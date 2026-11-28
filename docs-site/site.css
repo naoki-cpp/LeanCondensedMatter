@@ -440,7 +440,7 @@ select:disabled {
 }
 .explorer-map-theme :is(.graph-view-controls button, .graph-back):hover { border-color: var(--map-ink); }
 .explorer-map-theme .map-toolbar :is(.graph-view-controls button, .graph-back) {
-  background: color-mix(in srgb, var(--map-control-surface) 78%, transparent);
+  background: color-mix(in srgb, var(--map-control-surface) 48%, transparent);
 }
 .explorer-map-theme .graph-toolbar,
 .explorer-map-theme .graph-directions { color: var(--map-muted); border-color: var(--map-border); }
