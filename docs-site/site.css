@@ -110,7 +110,7 @@ p { text-wrap: pretty; }
   gap: 4px 12px;
 }
 .map-heading-row h2 { flex: 1 1 12rem; min-width: 0; }
-.map-tabs-slot { margin-inline-start: auto; }
+.map-tabs-slot { max-inline-size: 100%; margin-inline-start: auto; }
 .map-tabs-slot .explorer-tabs {
   padding: 0;
   border: 1px solid var(--map-border);
@@ -342,16 +342,25 @@ select:disabled {
   align-content: start;
   flex-wrap: wrap;
   gap: 8px 12px;
-  block-size: 0;
   min-height: 0;
-  margin: 0;
-  padding: 0 12px;
+  margin: 12px 0 8px;
+  padding: 0;
   border: 0;
-  inset-block-start: 12px;
+}
+@media (min-width: 900px) and (min-height: 500px) {
+  .explorer-map-theme .map-toolbar:not([hidden]) {
+    block-size: 0;
+    margin: 0;
+    padding-inline: 12px;
+    inset-block-start: 12px;
+  }
+}
+.explorer-map-theme .map-toolbar {
   pointer-events: none;
 }
 .map-toolbar :is(.map-search-slot, .graph-view-controls button, .graph-back) { pointer-events: auto; }
 .map-toolbar .graph-view-controls {
+  max-inline-size: 100%;
   margin-inline-start: auto;
   padding: 0;
   gap: 0;
@@ -433,7 +442,7 @@ select:disabled {
   background: var(--map-control-surface);
 }
 .explorer-map-theme .graph-controls select:focus-visible { outline: 2px solid var(--map-ink); outline-offset: 2px; }
-.explorer-map-stage { inline-size: 100%; aspect-ratio: 960 / 670; }
+.explorer-map-stage { inline-size: 100%; min-block-size: 220px; aspect-ratio: 960 / 670; }
 @media (min-width: 900px) {
   .explorer-map-stage {
     /* Keep room for the page header, search field, and zoom controls. */
@@ -441,7 +450,7 @@ select:disabled {
   }
 }
 .svg-map-panel .graph-back { width: auto; margin-block-start: 2px; min-height: 44px; padding: 2px 9px; }
-.svg-map-panel .graph-scroll { height: auto; min-height: 0; }
+.svg-map-panel .graph-scroll { height: auto; min-height: 220px; }
 .explorer-map-theme :is(.graph-view-controls button, .graph-back) {
   color: var(--map-ink);
   background: var(--map-control-surface);
