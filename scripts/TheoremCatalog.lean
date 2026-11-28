@@ -713,7 +713,8 @@ private def structuredStatement (name : Name) (info : ConstantInfo) : MetaM Json
 
 /-- The declaration graph includes every compiled project constant. Source ranges are queried
 directly: Lean's convenience range lookup inherits ranges for generated recursors. -/
-private def declarationGraph (audit : Json) : CommandElabM Json := do
+private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.mkObj []) :
+    CommandElabM Json := do
   let env ← getEnv
   let constants := env.constants.toList.filter fun (name, _) =>
     ((declarationModule? env name).map projectModule?).getD false
@@ -757,6 +758,8 @@ private def declarationGraph (audit : Json) : CommandElabM Json := do
     let docString ← liftIO <| findDocString? env name
     let presentation ← liftTermElabM do
       if ranges.isNone then return Json.null
+      if let .ok cached := cachedPresentations.getObjVal? name.toString then
+        return cached
       try
         structuredStatement name info
       catch _ =>
@@ -793,7 +796,15 @@ run_cmd do
     let audit ← match Json.parse auditText with
       | .ok audit => pure audit
       | .error error => throwError "Invalid theorem audit JSON: {error}"
-    let declarations ← declarationGraph audit
+    let cachePath ← liftIO <| IO.getEnv "LCM_PRESENTATION_CACHE"
+    let cachedPresentations ← match cachePath with
+      | none => pure (Json.mkObj [])
+      | some path =>
+          let text ← liftIO <| IO.FS.readFile path
+          match Json.parse text with
+          | .ok cache => pure cache
+          | .error error => throwError "Invalid presentation cache JSON: {error}"
+    let declarations ← declarationGraph audit cachedPresentations
     liftIO <| IO.FS.writeFile (outputDir / "declarations.json") declarations.pretty
     logInfo m!"Generated declaration graph with {(declarations.getArr?.toOption.getD #[]).size} declarations"
     return
