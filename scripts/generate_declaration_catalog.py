@@ -25,8 +25,86 @@ def collector_source(source, modules):
     return source.replace(anchor, imports + "\n", 1)
 
 
-def generate():
-    modules = [row["name"] for row in export_modules()["modules"]]
+def module_fingerprints(inventory, root):
+    """Fingerprint project source and transitive imports for the experimental presentation cache."""
+    graph = {row["name"]: row for row in inventory}
+    inputs = ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
+              "scripts/TheoremCatalog.lean", "scripts/generate_declaration_catalog.py",
+              "scripts/export_module_import_graph.py", "scripts/architecture_audit_common.py")
+    context = sha256(compact_json([
+        sorted(graph),
+        [(path, sha256((root / path).read_bytes()).hexdigest()) for path in inputs],
+    ])).hexdigest()
+    fingerprints = {}
+    visiting = set()
+
+    def fingerprint(name):
+        if name in fingerprints:
+            return fingerprints[name]
+        if name in visiting or name not in graph:
+            raise ValueError(f"invalid project import closure: {name}")
+        visiting.add(name)
+        row = graph[name]
+        source = sha256((root / row["sourceFile"]).read_bytes()).hexdigest()
+        dependencies = [(dep, fingerprint(dep)) for dep in sorted(row["imports"])]
+        digest = sha256(compact_json([context, name, source, dependencies])).hexdigest()
+        visiting.remove(name)
+        fingerprints[name] = digest
+        return digest
+
+    for name in graph:
+        fingerprint(name)
+    return fingerprints
+
+
+def cached_presentations(path, fingerprints):
+    try:
+        previous = json.loads(path.read_text(encoding="utf-8"))
+        if previous["version"] != 1:
+            return {}
+        modules = previous["modules"]
+        if not isinstance(modules, dict):
+            return {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+    presentations = {}
+    for name, fingerprint in fingerprints.items():
+        entry = modules.get(name)
+        if not isinstance(entry, dict) or entry.get("fingerprint") != fingerprint:
+            continue
+        statements = entry.get("statements")
+        if isinstance(statements, dict):
+            presentations.update((decl, value) for decl, value in statements.items()
+                                 if isinstance(value, dict) and value.get("version") == 1)
+    return presentations
+
+
+def save_presentations(path, fingerprints, declarations):
+    modules = {}
+    for row in declarations:
+        value = row.get("structuredStatement")
+        module = row["module"]
+        if not isinstance(value, dict) or module not in fingerprints:
+            continue
+        entry = modules.setdefault(module, {
+            "fingerprint": fingerprints[module], "statements": {},
+        })
+        entry["statements"][row["name"]] = value
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(compact_json({"version": 1, "modules": modules}))
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            raise
+    temporary.replace(path)
+
+
+def generate(presentation_cache=None):
+    inventory = export_modules()["modules"]
+    modules = [row["name"] for row in inventory]
     source = collector_source((ROOT / "scripts/TheoremCatalog.lean").read_text(encoding="utf-8"), modules)
     environment = os.environ.copy()
     environment["LCM_CATALOG_MODE"] = "audit"
@@ -38,8 +116,20 @@ def generate():
     with tempfile.TemporaryDirectory(prefix="declaration-catalog-", dir=ROOT / "scripts") as directory:
         collector = Path(directory) / "AllDeclarations.lean"
         collector.write_text(source, encoding="utf-8")
+        environment.pop("LCM_PRESENTATION_CACHE", None)
+        if presentation_cache is not None:
+            fingerprints = module_fingerprints(inventory, ROOT)
+            cached = cached_presentations(presentation_cache, fingerprints)
+            cache_input = Path(directory) / "presentations.json"
+            cache_input.write_bytes(compact_json(cached))
+            environment["LCM_PRESENTATION_CACHE"] = str(cache_input.resolve())
+            print(f"Experimental presentation cache: {len(cached)} candidate hits", flush=True)
         subprocess.run(["lake", "env", "lean", str(collector.relative_to(ROOT))],
                        cwd=ROOT, env=environment, check=True)
+        if presentation_cache is not None:
+            declarations = json.loads((ROOT / "docs/generated/declarations.json").read_text(
+                encoding="utf-8"))
+            save_presentations(presentation_cache, fingerprints, declarations)
 
 
 def compact_json(value):
@@ -76,10 +166,14 @@ def export_explorer_data(declarations, destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--export-explorer", type=Path, metavar="DESTINATION")
+    parser.add_argument("--presentation-cache", type=Path, metavar="FILE",
+                        help="experimental module-local cache; off by default")
     args = parser.parse_args()
+    if args.export_explorer is not None and args.presentation_cache is not None:
+        parser.error("choose generation with a presentation cache or Explorer export")
     try:
         if args.export_explorer is None:
-            generate()
+            generate(args.presentation_cache)
         else:
             declarations = json.loads((ROOT / "docs/generated/declarations.json").read_text(
                 encoding="utf-8"))
