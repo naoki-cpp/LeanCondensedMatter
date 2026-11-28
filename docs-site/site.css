@@ -413,12 +413,11 @@ select:disabled {
   background: var(--map-control-surface);
 }
 .explorer-map-theme .graph-controls select:focus-visible { outline: 2px solid var(--map-ink); outline-offset: 2px; }
-.explorer-map-stage { aspect-ratio: 960 / 670; }
+.explorer-map-stage { inline-size: 100%; aspect-ratio: 960 / 670; }
 @media (min-width: 900px) {
   .explorer-map-stage {
     /* Keep room for the page header, search field, and zoom controls. */
-    max-inline-size: calc(max(260px, 100svh - 360px) / 670 * 960);
-    margin-inline: auto;
+    max-block-size: max(260px, 100svh - 320px);
   }
 }
 .svg-map-panel .graph-back { width: auto; margin-block-start: 2px; min-height: 44px; padding: 2px 9px; }

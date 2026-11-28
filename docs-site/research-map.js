@@ -6,7 +6,7 @@ import { addMapSearchSlot, createMapHeader } from "./map-header.js";
 import { ZOOM_STEP, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { declarationRelations, declarationSourceLink, declarationStatement } from "./declaration-details.js";
 
-const width = 960;
+const defaultWidth = 960;
 const height = 670;
 const categories = [
   ["Theorems", MAP_NODE_COLORS.blue, (entry) => entry.kind === "theorem"],
@@ -29,6 +29,7 @@ function button(text, action, className = "") {
 }
 
 export function renderResearchMap(children, onOpenDeclaration, onRegionChange, overviewHeader, rootName, hierarchy, mapCounts, selectedName, initialModule, onMapStateChange) {
+  let width = defaultWidth;
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
   const { header, heading, status: declarationCount } = createMapHeader(rootName);
   const controlsSlot = element("div", "map-controls-slot");
@@ -65,10 +66,13 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   const caption = element("span", "", "Declaration");
   const select = element("select", "");
   picker.append(caption, select);
-  const scene = createMapScene(children, hierarchy, width, height);
-  const { allRegions, points } = scene;
-  const labels = new Map(allRegions.map((region) => [region, makeLabel(region)]));
-  const colors = new Map(points.map((point) => [point, categories.find(([, , matches]) => matches(point.entry))[1]]));
+  let scene = createMapScene(children, hierarchy, width, height);
+  let labels = sceneLabels();
+  const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
+
+  function sceneLabels() {
+    return new Map(scene.allRegions.map((region) => [region, makeLabel(region)]));
+  }
 
   function makeLabel(region) {
     const { name } = region;
@@ -103,8 +107,9 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     }
     connectionDetails.replaceChildren(element("summary", "", title), list);
   }
-  const navigation = createMapNavigation(width, height);
-  const { screen, pointOnScreen } = navigation;
+  let navigation = createMapNavigation(width, height);
+  const screen = (x, y) => navigation.screen(x, y);
+  const pointOnScreen = (point) => navigation.pointOnScreen(point);
   const parentControl = button("Parent region", () => { if (navigation.active?.parent) openRegion(navigation.active.parent); });
   parentControl.hidden = true;
   let hovered = null;
@@ -240,8 +245,8 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     for (const [, color] of categories) {
       ctx.fillStyle = color;
       ctx.beginPath();
-      for (const point of points) {
-        if (colors.get(point) !== color || (selected && point === selected)) continue;
+      for (const point of scene.points) {
+        if (colors.get(point.entry) !== color || (selected && point === selected)) continue;
         const [x, y] = pointOnScreen(point);
         if (x < -8 || x > width + 8 || y < -8 || y > height + 8) continue;
         const r = nearby.has(point) ? 4 : Math.min(3, 1.35 + view.zoom * .15);
@@ -495,7 +500,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   const overviewFooter = element("div", "research-map-overview");
   overviewFooter.append(...overviewHeader);
   section.append(header, toolbar, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
-  const sortedPoints = [...points].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
+  const sortedPoints = [...scene.points].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
   populatePicker(null);
   reset(false);
   onRegionChange(null, browseMap);
@@ -506,19 +511,42 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
   if (selectedName) openPoint(scene.point(selectedName));
   let resizeObserver;
+  function resize() {
+    const { clientWidth, clientHeight } = stage;
+    const nextWidth = clientHeight ? Math.round(height * clientWidth / clientHeight) : width;
+    if (nextWidth > 0 && Math.abs(nextWidth - width) > 2) {
+      const moduleName = navigation.active?.moduleName;
+      const name = navigation.selected?.entry.name;
+      stopCamera();
+      hovered = null;
+      drag = null;
+      width = nextWidth;
+      canvas.width = width * 2;
+      scene = createMapScene(children, hierarchy, width, height);
+      navigation = createMapNavigation(width, height);
+      const region = moduleName && scene.region(moduleName);
+      const point = name && scene.point(name);
+      if (region) navigation.open(region, false);
+      if (point) navigation.select(point);
+      for (const label of labels.values()) label.remove();
+      labels = sceneLabels();
+      hoverLabel.before(...labels.values());
+    }
+    draw();
+  }
   return {
     element: section,
     mount() {
-      draw();
+      resize();
       if (typeof ResizeObserver === "function") {
-        resizeObserver = new ResizeObserver(draw);
+        resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(stage);
-      } else window.addEventListener?.("resize", draw);
+      } else window.addEventListener?.("resize", resize);
     },
     dispose() {
       stopCamera();
       resizeObserver?.disconnect();
-      window.removeEventListener?.("resize", draw);
+      window.removeEventListener?.("resize", resize);
     },
   };
 }
