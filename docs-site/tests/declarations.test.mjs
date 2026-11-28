@@ -81,6 +81,12 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   assert.equal(overview.find("p").find((item) => item.className === "research-map-declaration-count")?.text(), "2 definitions · 0 proved theorems");
   region.click();
   assert.equal(mapTitle?.text(), "Mixed Order Data");
+  const back = overview.find("button").find((item) => item.text() === "↶");
+  assert.equal(back.hidden, false);
+  back.click();
+  assert.equal(mapTitle?.text(), "LeanCondensedMatter");
+  assert.equal(back.hidden, true);
+  region.click();
   assert.equal(overview.find("canvas").length, 1);
   const canvas = overview.find("canvas")[0];
   const hover = overview.find("div").find((item) => item.className === "research-map-hover");

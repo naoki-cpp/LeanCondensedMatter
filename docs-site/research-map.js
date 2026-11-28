@@ -112,9 +112,8 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   const pointOnScreen = (point) => navigation.pointOnScreen(point);
   const parentControl = button("↶", () => {
     if (navigation.active?.parent) openRegion(navigation.active.parent);
+    else returnToWholeMap();
   }, "map-zoom-button");
-  parentControl.setAttribute("aria-label", "Back to parent region");
-  parentControl.title = "Back to parent region";
   parentControl.hidden = true;
   let hovered = null;
   const hoverLabel = element("div", "research-map-hover");
@@ -296,7 +295,10 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     heading.textContent = region?.name ?? rootName;
     showDeclarationCount(region?.module.visibleCounts ?? mapCounts);
     onRegionChange(region?.moduleName ?? null, browseMap);
-    parentControl.hidden = !region?.parent;
+    parentControl.hidden = !region;
+    const backLabel = region?.parent ? "Back to parent region" : "Back to whole map";
+    parentControl.setAttribute("aria-label", backLabel);
+    parentControl.title = backLabel;
     populatePicker(region);
   }
 
@@ -317,6 +319,11 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     select.value = "";
     preview.textContent = hint;
     draw();
+  }
+
+  function returnToWholeMap() {
+    reset();
+    publishSelection();
   }
 
   function browseMap(moduleName) {
@@ -496,10 +503,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   zoomOut.setAttribute("aria-label", "Zoom out");
   const zoomIn = button("+", () => zoomBy(ZOOM_STEP), "map-zoom-button");
   zoomIn.setAttribute("aria-label", "Zoom in");
-  controls.append(parentControl, zoomOut, zoomIn, button("Whole map", () => {
-    reset();
-    publishSelection();
-  }));
+  controls.append(parentControl, zoomOut, zoomIn, button("Whole map", returnToWholeMap));
   stage.append(canvas, ...labels.values(), hoverLabel);
   const overviewFooter = element("div", "research-map-overview");
   overviewFooter.append(...overviewHeader);
