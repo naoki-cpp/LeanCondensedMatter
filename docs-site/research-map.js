@@ -110,7 +110,11 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   let navigation = createMapNavigation(width, height);
   const screen = (x, y) => navigation.screen(x, y);
   const pointOnScreen = (point) => navigation.pointOnScreen(point);
-  const parentControl = button("Parent region", () => { if (navigation.active?.parent) openRegion(navigation.active.parent); });
+  const parentControl = button("↶", () => {
+    if (navigation.active?.parent) openRegion(navigation.active.parent);
+  }, "map-zoom-button");
+  parentControl.setAttribute("aria-label", "Back to parent region");
+  parentControl.title = "Back to parent region";
   parentControl.hidden = true;
   let hovered = null;
   const hoverLabel = element("div", "research-map-hover");
