@@ -22,7 +22,7 @@
       "name": "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra/FinsuppDiagonal.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
@@ -5033,7 +5033,7 @@
         "LeanCondensedMatter.Analysis.InfiniteSum.FinsuppProduct",
         "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.Completed.FreeGibbs",
