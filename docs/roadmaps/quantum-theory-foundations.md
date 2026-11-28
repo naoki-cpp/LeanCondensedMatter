@@ -126,7 +126,12 @@ nonnegative `NNReal` values, are summable with total probability `1`, and are pa
 `bornPMF P ρ : PMF M`. The real-valued compatibility view is derived from the same probability rather
 than by taking an arbitrary complex real part.
 
-Continuous-outcome POVMs, instruments, and state-update theory remain open.
+General measurable-outcome POVMs and PVMs use scalar diagonal measures to express weak countable
+additivity. The Born measure is constructed as a spectral mixture of these measures, normalized,
+and identified with the density trace on measurable events. Measurement expectations are Bochner
+integrals; the trace representation is proved when integrability and an observable first-moment
+representation are supplied. Constructing the spectral PVM of every bounded self-adjoint
+operator, connecting the discrete API, instruments, and state-update theory remain open.
 
 ## Von Neumann entropy
 
