@@ -7,7 +7,10 @@ import unittest
 from unittest.mock import patch
 
 from check_declaration_catalog import validate, validate_completed_catalog, validate_retained_catalog
-from generate_declaration_catalog import collector_source, export_explorer_data, generate
+from generate_declaration_catalog import (
+    cached_presentations, collector_source, export_explorer_data, generate,
+    module_fingerprints, save_presentations,
+)
 from export_module_import_graph import export_modules
 
 
@@ -70,6 +73,41 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual([mode for _, mode in calls], ["audit", None, "declarations"])
             self.assertEqual(calls[1][0], ["lake", "build", "+LeanCondensedMatter", "+LeanCondensedMatter.Unexported"])
             self.assertEqual(list((root / "scripts").iterdir()), [root / "scripts/TheoremCatalog.lean"])
+
+    def test_presentation_cache_transitive_invalidation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inventory = [
+                {"name": "A", "sourceFile": "A.lean", "imports": []},
+                {"name": "B", "sourceFile": "B.lean", "imports": ["A"]},
+                {"name": "C", "sourceFile": "C.lean", "imports": ["B"]},
+                {"name": "D", "sourceFile": "D.lean", "imports": []},
+            ]
+            for path in ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
+                         "scripts/TheoremCatalog.lean", "scripts/generate_declaration_catalog.py",
+                         "scripts/export_module_import_graph.py", "scripts/architecture_audit_common.py",
+                         *(row["sourceFile"] for row in inventory)):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(path, encoding="utf-8")
+            first = module_fingerprints(inventory, root)
+            self.assertEqual(first, module_fingerprints(list(reversed(inventory)), root))
+            cache = root / "cache.json"
+            presentation = {"version": 1, "conclusion": {"kind": "const", "name": "Nat"}}
+            rows = [dict(name=name.lower(), module=name, structuredStatement=presentation)
+                    for name in first]
+            rows.append(dict(name="failed", module="D", structuredStatement=None))
+            self.assertEqual(cached_presentations(cache, first), {})
+            save_presentations(cache, first, rows)
+            self.assertEqual(set(cached_presentations(cache, first)), {"a", "b", "c", "d"})
+            (root / "A.lean").write_text("changed", encoding="utf-8")
+            changed = module_fingerprints(inventory, root)
+            self.assertEqual({name for name in first if first[name] != changed[name]}, {"A", "B", "C"})
+            self.assertEqual(cached_presentations(cache, changed), {"d": presentation})
+            (root / "lean-toolchain").write_text("changed", encoding="utf-8")
+            self.assertEqual(cached_presentations(cache, module_fingerprints(inventory, root)), {})
+            cache.write_text("not JSON", encoding="utf-8")
+            self.assertEqual(cached_presentations(cache, first), {})
 
     def test_explorer_index_and_shards_round_trip(self):
         rows = fixture()
