@@ -97,13 +97,6 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     module
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
-  unfold forceMatrixTraceNumerator
-  rw [hOppositeProjector, hProjector]
-  change Matrix.trace
-      (((1 / 2 : ℂ) • ((1 : Matrix2) - InternalSpace.pauliCombination u)) *
-        (((v : ℝ) : ℂ) • sigmaX) *
-        ((1 / 2 : ℂ) • ((1 : Matrix2) + InternalSpace.pauliCombination u)) *
-        (((v : ℝ) : ℂ) • sigmaY)) = _
   let x : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis (v : ℂ) 0 0
   let y : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis 0 (v : ℂ) 0
   have hx : InternalSpace.pauliCombination x = (v : ℂ) • sigmaX := by
@@ -112,6 +105,8 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     simp [y, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
   have h := InternalSpace.trace_oppositePauliProjectors u x y 0 0
   simp only [hx, hy, zero_smul, zero_add] at h
+  rw [← hOppositeProjector, ← hProjector] at h
+  change forceMatrixTraceNumerator 0 1 band v m px py = _ at h
   rw [h]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, u, diracPauliCoefficients]

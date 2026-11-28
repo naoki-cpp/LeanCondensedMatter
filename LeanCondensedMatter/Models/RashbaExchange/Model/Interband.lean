@@ -99,19 +99,6 @@ theorem forceMatrixTraceNumerator_xy_eq
       ← spinOrbitEnergy_sq, Complex.ofReal_pow]
     simp only [smul_eq_mul, Complex.ofReal_div]
     cases band <;> simp [bandSign] <;> field_simp [hEc]
-  unfold forceMatrixTraceNumerator
-  rw [hOppositeProjector, hProjector]
-  change Matrix.trace
-      (((1 / 2 : ℂ) •
-          ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u)) *
-        ((((px / params.effectiveMass : ℝ) : ℂ)) •
-          (1 : InternalSpace.PauliMatrix) -
-          ((params.rashbaVelocity : ℝ) : ℂ) • InternalSpace.pauliY) *
-        ((1 / 2 : ℂ) •
-          ((1 : InternalSpace.PauliMatrix) + InternalSpace.pauliCombination u)) *
-        ((((py / params.effectiveMass : ℝ) : ℂ)) •
-          (1 : InternalSpace.PauliMatrix) +
-          ((params.rashbaVelocity : ℝ) : ℂ) • InternalSpace.pauliX)) = _
   let x : InternalSpace.PauliAxis → ℂ := fun axis =>
     InternalSpace.pauliAxisComponent axis 0 (-(params.rashbaVelocity : ℂ)) 0
   let y : InternalSpace.PauliAxis → ℂ := fun axis =>
@@ -125,6 +112,8 @@ theorem forceMatrixTraceNumerator_xy_eq
   have h := InternalSpace.trace_oppositePauliProjectors u x y
     ((px / params.effectiveMass : ℝ) : ℂ) ((py / params.effectiveMass : ℝ) : ℂ)
   simp only [hx, hy, ← sub_eq_add_neg] at h
+  rw [← hOppositeProjector, ← hProjector] at h
+  change forceMatrixTraceNumerator params 0 1 band px py = _ at h
   rw [h, hnorm]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, u, rashbaPauliCoefficients]
