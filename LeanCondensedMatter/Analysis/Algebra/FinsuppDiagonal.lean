@@ -1,4 +1,6 @@
 import Mathlib.Algebra.Algebra.Pi
+import Mathlib.Algebra.Algebra.Tower
+import Mathlib.Data.Finsupp.Pointwise
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 
 set_option linter.style.header false
@@ -14,57 +16,14 @@ namespace Finsupp
 
 variable {R Config : Type*} [CommSemiring R]
 
-private noncomputable def diagonalOperatorLinear (a : Config → R) :
-    (Config →₀ R) →ₗ[R] (Config →₀ R) where
-  toFun x := Finsupp.onFinset x.support (fun i => a i * x i)
-    (fun i hi => Finsupp.mem_support_iff.mpr (fun h => hi (by rw [h, mul_zero])))
-  map_add' x y := by
-    ext i
-    change a i * (x i + y i) = a i * x i + a i * y i
-    exact mul_add _ _ _
-  map_smul' c x := by
-    ext i
-    change a i * (c * x i) = c * (a i * x i)
-    exact mul_left_comm _ _ _
-
 /-- Pointwise scalar multiplication defines an algebra representation on a free module. -/
 noncomputable def diagonalOperator :
-    (Config → R) →ₐ[R] ((Config →₀ R) →ₗ[R] (Config →₀ R)) where
-  toFun := diagonalOperatorLinear
-  map_zero' := by
-    apply LinearMap.ext
-    intro x
-    apply Finsupp.ext
-    intro i
-    change (0 : R) * x i = 0
-    exact zero_mul _
-  map_one' := by
-    apply LinearMap.ext
-    intro x
-    apply Finsupp.ext
-    intro i
-    change (1 : R) * x i = x i
-    exact one_mul _
-  map_add' a b := by
-    apply LinearMap.ext
-    intro x
-    apply Finsupp.ext
-    intro i
-    change (a i + b i) * x i = a i * x i + b i * x i
-    exact add_mul _ _ _
-  map_mul' a b := by
-    apply LinearMap.ext
-    intro x
-    apply Finsupp.ext
-    intro i
-    change (a i * b i) * x i = a i * (b i * x i)
-    exact mul_assoc _ _ _
-  commutes' k := by
-    apply LinearMap.ext
-    intro x
-    apply Finsupp.ext
-    intro i
-    rfl
+    (Config → R) →ₐ[R] ((Config →₀ R) →ₗ[R] (Config →₀ R)) := by
+  letI : SMulCommClass (Config → R) R (Config →₀ R) :=
+    ⟨fun a r x => Finsupp.ext fun i => by
+      change a i * (r * x i) = r * (a i * x i)
+      exact mul_left_comm _ _ _⟩
+  exact Algebra.lsmul R R (Config →₀ R)
 
 /-- Diagonal endomorphisms multiply each coordinate by its specified scalar. -/
 theorem diagonalOperator_apply (a : Config → R) (x : Config →₀ R) (c : Config) :
