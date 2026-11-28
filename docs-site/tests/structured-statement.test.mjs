@@ -13,6 +13,9 @@ function expectationStatement() {
   const H = variable("H");
   const real = app("QuantumTheory.observableExpValue", variable("A"), variable("psi", "ψ"));
   const inclusion = { ...app("Complex.ofReal", real), argumentType: "Real", resultType: "Complex" };
+  const psi = app("Subtype.val", variable("psi", "ψ"));
+  const Apsi = app("DFunLike.coe", app("Subtype.val", variable("A")), psi);
+  const matrixElement = { ...app("Inner.inner", psi, Apsi), resultType: "Complex" };
   return { version: 1, fields: [], binders: [
     binder("H", "type", { kind: "sort", isProp: false }),
     binder("norm", "instance", app("NormedAddCommGroup", H)),
@@ -20,8 +23,8 @@ function expectationStatement() {
     binder("complete", "instance", app("CompleteSpace", H), ["norm"]),
     binder("A", "variable", app("QuantumTheory.Observable", H)),
     { ...binder("psi", "variable", app("QuantumTheory.StateVector", H)), name: "ψ" },
-  ], conclusion: { ...app("Eq", inclusion, app("QuantumTheory.expValue", variable("A"), variable("psi", "ψ"))),
-    text: "↑(QuantumTheory.observableExpValue A ψ) = QuantumTheory.expValue A ψ" } };
+  ], conclusion: { ...app("Eq", inclusion, matrixElement),
+    text: "↑(QuantumTheory.observableExpValue A ψ) = inner ℂ ψ.1 (A.1 ψ.1)" } };
 }
 
 test("typed expectation statement separates a compatible Hilbert setting and variables", () => {
@@ -267,8 +270,6 @@ test("operator application and Dirac notation require matching typed operands", 
   assert.equal(render(app("InnerProductSpace.rankOne", constant("Complex"), u, v)),
     "\\left|\\mathrm{u}\\right\\rangle\\left\\langle \\mathrm{v}\\right|");
   assert.match(render(app("InnerProductSpace.rankOne", constant("Real"), u, v)), /rankOne/);
-  assert.equal(render(app("QuantumTheory.expValue", variable("A"), variable("psi", "ψ"))),
-    "\\left\\langle \\psi\\middle|\\hat{\\mathrm{A}}\\middle|\\psi\\right\\rangle");
   assert.match(render(app("QuantumTheory.observableExpValue", variable("A"), variable("psi", "ψ"))), /observableExpValue/);
 });
 

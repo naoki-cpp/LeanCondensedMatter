@@ -63,7 +63,8 @@ theorem heisenbergObservable_eq_self_of_commute_hamiltonian
 theorem expValue_evolveState_eq_of_commute_hamiltonian
     (A : Observable H) (hA : Commute system.hamiltonian.1 A.1)
     (ψ : StateVector H) (t : ℝ) :
-    expValue A (evolveState system ψ t) = expValue A ψ := by
+    inner ℂ (evolveState system ψ t).1 (A.1 (evolveState system ψ t).1) =
+      inner ℂ ψ.1 (A.1 ψ.1) := by
   rw [expValue_evolveState_eq_heisenberg system,
     heisenbergObservable_eq_self_of_commute_hamiltonian system A hA t]
 
@@ -95,8 +96,8 @@ theorem observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian
 
 /-- The Hamiltonian expectation is conserved in every pure state. -/
 theorem expValue_hamiltonian_evolveState (ψ : StateVector H) (t : ℝ) :
-    expValue system.hamiltonian (evolveState system ψ t) =
-      expValue system.hamiltonian ψ :=
+    inner ℂ (evolveState system ψ t).1 (system.hamiltonian.1 (evolveState system ψ t).1) =
+      inner ℂ ψ.1 (system.hamiltonian.1 ψ.1) :=
   expValue_evolveState_eq_of_commute_hamiltonian system
     system.hamiltonian (Commute.refl system.hamiltonian.1) ψ t
 

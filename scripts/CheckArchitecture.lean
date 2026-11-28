@@ -347,7 +347,6 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
   let freeEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
   let recursionModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
   #[
-    { declaration := `QuantumTheory.expValueSelfAdjoint, moduleName := postulatesModule },
     { declaration := `QuantumTheory.coe_observableExpValue, moduleName := postulatesModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectationSelfAdjoint, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_observable, moduleName := observableExpectationModule },
@@ -394,7 +393,7 @@ private def namespaceRequirements : Array NamespaceRequirement := #[
 private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := Id.run do
   let mut errors : Array String := #[]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.coe_observableExpValue #[
-    `QuantumTheory.observableExpValue, `QuantumTheory.expValue]
+    `QuantumTheory.observableExpValue, `Inner.inner]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.DensityOperator.expectation_observable #[
     `QuantumTheory.DensityOperator.expectation, `QuantumTheory.DensityOperator.observableExpectation]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
