@@ -85,7 +85,9 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   have hOppositeProjector :
       bandProjector (oppositeBand band) v m px py =
         (1 / 2 : ℂ) • ((1 : Matrix2) - InternalSpace.pauliCombination u) := by
-    rw [eq_sub_of_add_eq' (bandProjector_add_oppositeBand band v m px py), hProjector]
+    have hsum := sum_bandProjector_eq_one v m px py
+    rw [sum_band_eq_add_oppositeBand _ band] at hsum
+    rw [eq_sub_of_add_eq' hsum, hProjector]
     module
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE

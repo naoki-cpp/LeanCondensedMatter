@@ -106,17 +106,7 @@ theorem bandProjector_eq_pauliCombination
 theorem sum_bandProjector_eq_one
     (params : HamiltonianParameters) (px py : ℝ) :
     ∑ band : TwoBand, bandProjector params band px py = 1 := by
-  simpa only [sum_band, bandProjector, bandSign_lower, bandSign_upper, Complex.ofReal_div,
-    Complex.ofReal_neg, Complex.ofReal_one, neg_neg] using
-    (Algebra.quadratic_projector_add_neg (spinHamiltonian params px py) (spinOrbitEnergy params px py : ℂ) (-1 : ℂ))
-
-/-- Either projector plus its opposite-band partner resolves the identity. -/
-theorem bandProjector_add_oppositeBand
-    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
-    bandProjector params band px py +
-        bandProjector params (oppositeBand band) px py = 1 := by
-  rw [← sum_band_eq_add_oppositeBand (fun b => bandProjector params b px py) band]
-  exact sum_bandProjector_eq_one params px py
+  exact TwoBand.sum_quadraticProjector_eq_one (spinHamiltonian params px py) (spinOrbitEnergy params px py)
 
 /-- Away from the degeneracy, the two band energies are distinct. -/
 theorem bandEnergy_injective
@@ -150,17 +140,9 @@ theorem bandProjector_completeOrthogonalIdempotents
     (hE : spinOrbitEnergy params px py ≠ 0) :
     CompleteOrthogonalIdempotents
       (fun band : TwoBand => bandProjector params band px py) := by
-  simpa only [bandProjector, Complex.ofReal_div] using
-    (Algebra.quadratic_projectors_completeOrthogonalIdempotents
-      (spinHamiltonian params px py) ((spinOrbitEnergy params px py : ℝ) : ℂ)
-      (fun band : TwoBand => ((bandSign band : ℝ) : ℂ))
-      (by exact_mod_cast hE)
-      (by simpa only [← spinOrbitEnergy_sq, Complex.ofReal_pow] using
-        spinHamiltonian_mul_self params px py)
-      (by intro band; exact_mod_cast bandSign_sq band)
-      (by intro i j hij; cases i <;> cases j <;> simp_all [bandSign])
-      (by simpa only [bandProjector, Complex.ofReal_div] using
-        sum_bandProjector_eq_one params px py))
+  exact TwoBand.quadraticProjector_completeOrthogonalIdempotents
+    (spinHamiltonian params px py) (spinOrbitEnergy params px py) hE
+    (by simpa only [← spinOrbitEnergy_sq] using spinHamiltonian_mul_self params px py)
 
 end
 
