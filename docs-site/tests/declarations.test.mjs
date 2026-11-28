@@ -82,10 +82,10 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   region.click();
   assert.equal(mapTitle?.text(), "Mixed Order Data");
   const back = overview.find("button").find((item) => item.text() === "↶");
-  assert.equal(back.hidden, false);
+  assert.equal(back.disabled, false);
   back.click();
   assert.equal(mapTitle?.text(), "LeanCondensedMatter");
-  assert.equal(back.hidden, true);
+  assert.equal(back.disabled, true);
   region.click();
   assert.equal(overview.find("canvas").length, 1);
   const canvas = overview.find("canvas")[0];

@@ -114,7 +114,9 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     if (navigation.active?.parent) openRegion(navigation.active.parent);
     else returnToWholeMap();
   }, "map-zoom-button");
-  parentControl.hidden = true;
+  parentControl.disabled = true;
+  parentControl.setAttribute("aria-label", "Back to parent region");
+  parentControl.title = "Already at the whole map";
   let hovered = null;
   const hoverLabel = element("div", "research-map-hover");
   hoverLabel.hidden = true;
@@ -295,10 +297,10 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     heading.textContent = region?.name ?? rootName;
     showDeclarationCount(region?.module.visibleCounts ?? mapCounts);
     onRegionChange(region?.moduleName ?? null, browseMap);
-    parentControl.hidden = !region;
-    const backLabel = region?.parent ? "Back to parent region" : "Back to whole map";
+    parentControl.disabled = !region;
+    const backLabel = region && !region.parent ? "Back to whole map" : "Back to parent region";
     parentControl.setAttribute("aria-label", backLabel);
-    parentControl.title = backLabel;
+    parentControl.title = region ? backLabel : "Already at the whole map";
     populatePicker(region);
   }
 

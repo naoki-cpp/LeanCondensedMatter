@@ -316,6 +316,7 @@ select:disabled {
 }
 .graph-view-controls button:hover { background: var(--hover); border-color: var(--cyan); }
 .graph-view-controls .map-zoom-button { min-width: 44px; min-height: 44px; font: 500 1.25rem/1 var(--ui-font); }
+.graph-view-controls .map-zoom-button:disabled { opacity: .5; cursor: default; }
 
 .explorer-map-theme {
   --map-surface: #142421;
