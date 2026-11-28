@@ -57,18 +57,10 @@ theorem CarriesShift.sum (s : Finset ι)
     (A : ι → (Config →₀ R) →ₗ[R] (Config →₀ R))
     (q : G) (hA : ∀ i ∈ s, CarriesShift grading (A i) q) :
     CarriesShift grading (∑ i ∈ s, A i) q := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      simpa only [Finset.sum_empty] using
-        (CarriesShift.zero grading q (R := R))
-  | @insert i s hi ih =>
-      have hhead : CarriesShift grading (A i) q :=
-        hA i (Finset.mem_insert_self i s)
-      have htail : ∀ j ∈ s, CarriesShift grading (A j) q := by
-        intro j hj
-        exact hA j (Finset.mem_insert_of_mem hj)
-      simpa only [Finset.sum_insert hi] using hhead.add (ih htail)
+  intro m n hmn
+  simp only [LinearMap.sum_apply, Finsupp.finsetSum_apply] at hmn
+  obtain ⟨i, hi, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hmn
+  exact hA i hi m n hne
 
 /-- A map sending each basis vector to a multiple of a single basis vector
 carries a shift when all nonzero multiples have the prescribed target grade. -/
@@ -90,23 +82,15 @@ theorem CarriesShift.of_single_smul {target : Config → Config} {coeff : Config
 theorem CarriesShift.comp (hA : CarriesShift grading A qA) (hB : CarriesShift grading B qB) :
     CarriesShift grading (A.comp B) (qA + qB) := by
   intro m n hmn
-  by_contra hshift
-  apply hmn
-  change A (B (Finsupp.single n 1)) m = 0
+  change A (B (Finsupp.single n 1)) m ≠ 0 at hmn
   rw [Finsupp.linearMap_apply_eq_finsetSum_of_support_subset A
-    (B (Finsupp.single n 1)) (B (Finsupp.single n 1)).support (subset_refl _) m]
-  apply Finset.sum_eq_zero
-  intro k _
-  by_cases hAk : A (Finsupp.single k 1) m = 0
-  · simp [hAk]
-  · by_cases hBk : B (Finsupp.single n 1) k = 0
-    · simp [hBk]
-    · exfalso
-      apply hshift
-      calc
-        grading m = grading k + qA := hA m k hAk
-        _ = (grading n + qB) + qA := by rw [hB k n hBk]
-        _ = grading n + (qA + qB) := by ac_rfl
+    (B (Finsupp.single n 1)) (B (Finsupp.single n 1)).support (subset_refl _) m] at hmn
+  obtain ⟨k, hk, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hmn
+  have hAk : A (Finsupp.single k 1) m ≠ 0 := fun hz => hne (by rw [hz, zero_mul])
+  calc
+    grading m = grading k + qA := hA m k hAk
+    _ = (grading n + qB) + qA := by rw [hB k n (Finsupp.mem_support_iff.mp hk)]
+    _ = grading n + (qA + qB) := by ac_rfl
 
 /-- A nonzero shift forces every diagonal coordinate to vanish. -/
 theorem CarriesShift.diagonal_eq_zero (hA : CarriesShift grading A q)
