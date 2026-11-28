@@ -503,7 +503,10 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   zoomOut.setAttribute("aria-label", "Zoom out");
   const zoomIn = button("+", () => zoomBy(ZOOM_STEP), "map-zoom-button");
   zoomIn.setAttribute("aria-label", "Zoom in");
-  controls.append(parentControl, zoomOut, zoomIn, button("Whole map", returnToWholeMap));
+  const home = button("⌂", returnToWholeMap, "map-zoom-button");
+  home.setAttribute("aria-label", "Whole map");
+  home.title = "Whole map";
+  controls.append(parentControl, zoomOut, zoomIn, home);
   stage.append(canvas, ...labels.values(), hoverLabel);
   const overviewFooter = element("div", "research-map-overview");
   overviewFooter.append(...overviewHeader);
