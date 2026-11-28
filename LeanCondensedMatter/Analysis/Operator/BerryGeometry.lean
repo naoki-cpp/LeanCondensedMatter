@@ -323,7 +323,7 @@ theorem signedInterbandBerryWeight_eq
   simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
     Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_sub]
   rw [mul_pow, mul_pow, hs]
-  field_simp [hE]; ring
+  field_simp [hE]
 
 /-- Pointwise two-level Berry weight for real Pauli coefficients. The scalar
 derivative terms drop out. The spectral specialization has `E = |h|` and `s = ±1`. -/
