@@ -2,7 +2,7 @@ import { DEFINITION_KINDS } from "./declaration-model.js";
 import { MAP_NODE_COLORS } from "./graph-style.js";
 import { createMapNavigation } from "./map-navigation.js";
 import { createMapScene } from "./map-scene.js";
-import { createMapHeader } from "./map-header.js";
+import { addMapSearchSlot, createMapHeader } from "./map-header.js";
 import { ZOOM_STEP, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { declarationRelations, declarationSourceLink, declarationStatement } from "./declaration-details.js";
 
@@ -43,7 +43,12 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     item.append(dot, document.createTextNode(label));
     legend.append(item);
   }
-  const controls = element("div", "research-map-controls graph-view-controls");
+  const toolbar = element("div", "");
+  addMapSearchSlot(toolbar);
+  const controls = element("div", "graph-view-controls");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Map view");
+  toolbar.append(controls);
   const stage = element("div", "research-map-stage explorer-map-stage");
   const canvas = element("canvas", "");
   canvas.width = width * 2;
@@ -489,7 +494,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   stage.append(canvas, ...labels.values(), hoverLabel);
   const overviewFooter = element("div", "research-map-overview");
   overviewFooter.append(...overviewHeader);
-  section.append(header, controls, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
+  section.append(header, toolbar, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
   const sortedPoints = [...points].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
   populatePicker(null);
   reset(false);

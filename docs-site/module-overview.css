@@ -126,11 +126,6 @@
   overflow-wrap: anywhere;
   pointer-events: none;
 }
-.research-map-controls { flex-wrap: wrap; justify-content: flex-end; }
-.research-map-controls button {
-  min-width: 36px;
-  min-height: 34px;
-}
 .research-map-preview {
   min-height: 1.5em;
   margin: 10px 0 0;

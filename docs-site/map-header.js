@@ -7,11 +7,17 @@ export function createMapHeader(title = "", header = document.createElement("hea
   heading.textContent = title;
   const tabs = document.createElement("div");
   tabs.className = "map-tabs-slot";
-  const search = document.createElement("div");
-  search.className = "map-search-slot";
   const status = document.createElement("p");
   status.className = "research-map-declaration-count";
   row.append(heading, tabs);
-  header.append(row, status, search);
-  return { header, heading, status, tabs, search };
+  header.append(row, status);
+  return { header, heading, status, tabs };
+}
+
+export function addMapSearchSlot(toolbar) {
+  toolbar.classList.add("map-toolbar");
+  const search = document.createElement("div");
+  search.className = "map-search-slot";
+  toolbar.prepend(search);
+  return search;
 }

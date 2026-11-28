@@ -3,7 +3,7 @@ import { catalogData } from "./catalog-data.js";
 import { createGraphPresentation } from "./graph-presentation.js";
 import { readExplorerLocation, writeExplorerLocation } from "./explorer-location.js";
 import { createExplorerComposition } from "./explorer-composition.js";
-import { createMapHeader } from "./map-header.js";
+import { addMapSearchSlot, createMapHeader } from "./map-header.js";
 import { ZOOM_STEP, cameraProgress, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { createModuleOverview } from "./module-overview.js";
 import { createDeclarationVisibility } from "./declaration-visibility.js";
@@ -49,6 +49,7 @@ const state = {
   drag: null,
 };
 
+const graphToolbar = document.querySelector(".graph-toolbar");
 const ui = {
   overviewLink: document.querySelector("#overview-link"),
   moduleImportsLink: document.querySelector("#module-imports-link"),
@@ -77,7 +78,8 @@ const ui = {
   graph: document.querySelector("#graph"),
   viewport: document.querySelector("#graph-viewport"),
   overview: document.querySelector("#overview"),
-  graphToolbar: document.querySelector(".graph-toolbar"),
+  graphToolbar,
+  graphMapSearch: addMapSearchSlot(graphToolbar),
   graphStatus: document.querySelector("#graph-status"),
   detail: document.querySelector("#detail"),
   highlightInputs: [...document.querySelectorAll("[data-highlight]")],
