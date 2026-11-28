@@ -334,15 +334,22 @@ select:disabled {
   border-radius: 8px;
 }
 .explorer-map-theme .map-toolbar:not([hidden]) {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: start;
+  align-content: start;
   flex-wrap: wrap;
   gap: 8px 12px;
+  block-size: 0;
   min-height: 0;
-  margin: 12px 0 8px;
-  padding: 0;
+  margin: 0;
+  padding: 0 12px;
   border: 0;
+  inset-block-start: 12px;
+  pointer-events: none;
 }
+.map-toolbar :is(.map-search-slot, .graph-view-controls button, .graph-back) { pointer-events: auto; }
 .map-toolbar .graph-view-controls { margin-inline-start: auto; padding: 2px 0; flex-wrap: wrap; justify-content: flex-end; }
 .map-search-slot {
   flex: 1 1 15rem;
@@ -394,6 +401,9 @@ select:disabled {
   background: var(--map-control-surface);
   border-color: var(--map-border);
 }
+.map-toolbar .map-search-slot .search-form input {
+  background: color-mix(in srgb, var(--map-control-surface) 78%, transparent);
+}
 .map-search-slot .search-form input::placeholder { color: var(--map-muted); }
 .map-search-slot .search-form .search-result { color: var(--map-ink); }
 .map-search-slot .search-form .search-result small { color: var(--map-muted); }
@@ -428,6 +438,9 @@ select:disabled {
   border-color: var(--map-border);
 }
 .explorer-map-theme :is(.graph-view-controls button, .graph-back):hover { border-color: var(--map-ink); }
+.explorer-map-theme .map-toolbar :is(.graph-view-controls button, .graph-back) {
+  background: color-mix(in srgb, var(--map-control-surface) 78%, transparent);
+}
 .explorer-map-theme .graph-toolbar,
 .explorer-map-theme .graph-directions { color: var(--map-muted); border-color: var(--map-border); }
 .explorer-map-theme .node:is(:hover, :focus, .node-selected) .node-dot { stroke: var(--map-ink); }
