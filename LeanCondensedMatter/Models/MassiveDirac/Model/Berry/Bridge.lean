@@ -126,7 +126,7 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature (band : TwoBand) (v m px py 
     interbandEnergyGap_eq]
   simpa only [berryCurvature, Complex.ofReal_neg, mul_assoc] using
     (BerryGeometry.signedInterbandBerryWeight_eq
-      (-(v ^ 4 * px * py / energy v m px py ^ 2))
+      (-(v ^ 4 * (px * py) / energy v m px py ^ 2))
       (bandSign band) (energy v m px py) (m * v ^ 2) (bandSign_sq band) hE)
 
 /-- Canonical specialization from the generic pointwise Berry curvature to the closed

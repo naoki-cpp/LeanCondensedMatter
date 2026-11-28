@@ -148,7 +148,7 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
     interbandEnergyGap_eq]
   simpa only [berryCurvature, Complex.ofReal_neg, mul_assoc] using
     (BerryGeometry.signedInterbandBerryWeight_eq
-      (-(params.rashbaVelocity ^ 4 * px * py / spinOrbitEnergy params px py ^ 2))
+      (-(params.rashbaVelocity ^ 4 * (px * py) / spinOrbitEnergy params px py ^ 2))
       (bandSign band) (spinOrbitEnergy params px py)
       (params.exchangeSplitting * params.rashbaVelocity ^ 2) (bandSign_sq band) hE)
 
