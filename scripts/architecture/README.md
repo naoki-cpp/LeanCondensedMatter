@@ -22,6 +22,15 @@ force a library build, while advisory theorem-catalog tooling remains outside th
 On `main`, advisory-tooling changes may request a build cache so the separate Lean Insights workflow
 can run against the merged commit.
 
+For a one-off structured-statement performance comparison, manually dispatch Lean Insights with
+`benchmark_presentation_cache` enabled. It generates a cold cache and reruns the generator
+against the same commit, comparing the complete declaration JSON and theorem audit outputs
+byte for byte. The summary reports elapsed time, peak RSS and candidate cache hits.
+Benchmark runs do not publish graph data; ordinary runs remain uncached. Equality on the same
+commit does not establish cache correctness across source changes, particularly changes to
+global notation or delaborators in the all-module import environment.
+
+
 Run the source audit with:
 
 ```bash
