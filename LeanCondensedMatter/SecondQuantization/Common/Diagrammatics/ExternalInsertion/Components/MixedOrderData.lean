@@ -220,13 +220,16 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
       A₀ (((d.componentOrderedDiagram B).pairingInMixedOrder
         localExternalTime localInteractionTime).partner p) =
         (d.componentOrderedDiagram B).pairing.partner (A₀ p) := by
-    change A₀ (((d.componentOrderedDiagram B).pairing.transport A₀).partner p) = _
-    rw [Combinatorics.PairingOn.transport_partner, Equiv.apply_symm_apply]
+    dsimp only [A₀]
+    unfold ExternalInsertionDiagram.pairingInMixedOrder
+    simp only [Combinatorics.PairingOn.transport_partner, Equiv.apply_symm_apply]
   have hrestrict :
       c.symm ((d.componentOrderedDiagram B).pairing.partner (A₀ p)) =
         (d.restrictComponent B).pairing.partner (c.symm (A₀ p)) := by
-    change c.symm (((d.restrictComponent B).pairing.transport c.symm).partner (A₀ p)) = _
-    rw [Combinatorics.PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
+    dsimp only [c, T]
+    unfold ExternalInsertionDiagram.componentOrderedDiagram
+    simp only [ExternalInsertionDiagram.slotCongr, Combinatorics.PairingOn.transport_partner,
+      Equiv.symm_symm, Equiv.symm_apply_apply]
   apply A.injective
   rw [hglobal, hpos, hpos]
   rw [hlocal, hrestrict]
