@@ -326,8 +326,8 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
   let observableExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
   #[
-    { declaration := `QuantumTheory.POVM,
-      moduleName := `LeanCondensedMatter.QuantumTheory.POVM.Basic },
+    { declaration := `POVM,
+      moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
     { declaration := `QuantumTheory.observableExpValue, moduleName := postulatesModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectation,
       moduleName := observableExpectationModule },

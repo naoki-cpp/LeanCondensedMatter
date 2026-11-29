@@ -46,7 +46,7 @@ quantity `Tr(ρ²)` with the same dimension-independent purity API.
 
 ### Measurements
 
-`QuantumTheory.POVM H M` represents a measurement on an arbitrary measurable outcome space.
+`POVM H M` represents a measurement on an arbitrary measurable outcome space.
 Strongly normalized positive effect families construct this same type, and countable singleton
 probabilities are given by `QuantumTheory.probNNReal`.
 
@@ -232,7 +232,7 @@ and later thermodynamic limits is documented in
 | Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Measurable POVM | `QuantumTheory.POVM H M` | `QuantumTheory/POVM/Basic.lean` |
+| Measurable POVM | `POVM H M` | `Analysis/Operator/POVM/Basic.lean` |
 | Born probability | `QuantumTheory.probNNReal` | `QuantumTheory/POVM/Born.lean` |
 | Von Neumann entropy | `QuantumTheory.vonNeumannEntropy` | `QuantumTheory/Entropy.lean` |
 | Gibbs operator | `QuantumTheory.gibbsOp` | `QuantumTheory/Gibbs/State.lean` |

@@ -1,5 +1,8 @@
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import Mathlib.MeasureTheory.Measure.Map
+import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 /-!
@@ -11,8 +14,6 @@ effects; the countable strongly normalized family constructor lives in `Discrete
 -/
 
 noncomputable section
-
-namespace QuantumTheory
 
 open MeasureTheory ContinuousLinearMap
 open scoped ENNReal
@@ -127,6 +128,41 @@ theorem map_effect {N : Type*} [MeasurableSpace N] (P : POVM H M)
   rw [(P.map g hg).effect_apply s hs, P.effect_apply _ (hg hs)]
   rfl
 
+/-- The diagonal singleton effects sum to the norm squared, by countable additivity. -/
+theorem hasSum_inner_apply [Countable M] [MeasurableSingletonClass M] (P : POVM H M) (x : H) :
+    HasSum (fun m => (inner ℂ x (P.E m x) : ℂ)) (inner ℂ x x) := by
+  let μ := P.vectorMeasure x
+  have hu : (∑' m : M, μ {m}) = μ Set.univ := by
+    simpa using μ.tsum_indicator_apply_singleton Set.univ MeasurableSet.univ
+  have hfin : (∑' m : M, μ {m}) ≠ ∞ := hu.trans_ne (measure_ne_top μ _)
+  have hr := ENNReal.hasSum_toReal hfin
+  have hm : μ Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := P.vectorMeasure_univ x
+  rw [← ENNReal.tsum_toReal_eq (fun m => measure_ne_top μ {m}), hu,
+    hm, ENNReal.toReal_ofReal (by positivity)] at hr
+  have hc := Complex.hasSum_ofReal.mpr hr
+  have hnorm : Complex.ofReal (‖x‖ ^ 2) = inner ℂ x x := by
+    rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]
+    exact inner_self_ofReal_re x
+  rw [hnorm] at hc
+  apply HasSum.congr_fun hc
+  intro m
+  change inner ℂ x (P.E m x) = Complex.ofReal ((P.vectorMeasure x).real {m})
+  rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
+    coe_diagonalExpectationValue_right]
+  rfl
+
+/-- All effects are determined by the scalar vector measures. -/
+theorem effect_eq_of_vectorMeasure_eq (P Q : POVM H M)
+    (h : ∀ x, P.vectorMeasure x = Q.vectorMeasure x) (s : Set M) :
+    P.effect s = Q.effect s := by
+  classical
+  by_cases hs : MeasurableSet s
+  · apply ContinuousLinearMap.coe_injective
+    apply (ext_inner_map _ _).mp
+    intro x
+    change inner ℂ (P.effect s x) x = inner ℂ (Q.effect s x) x
+    rw [P.effect_diagonal x s hs, Q.effect_diagonal x s hs, h x]
+  · rw [P.effect_nonmeasurable s hs, Q.effect_nonmeasurable s hs]
+
 end POVM
 
-end QuantumTheory

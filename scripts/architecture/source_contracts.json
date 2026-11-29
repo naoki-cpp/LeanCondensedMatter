@@ -147,7 +147,7 @@
       "id": "quantumPovmPublicUmbrella",
       "path": "LeanCondensedMatter/QuantumTheory/POVM.lean",
       "modules": [
-        "LeanCondensedMatter.QuantumTheory.POVM.Basic",
+        "LeanCondensedMatter.Analysis.Operator.POVM",
         "LeanCondensedMatter.QuantumTheory.POVM.Born"
       ]
     },

@@ -72,7 +72,7 @@ applies.
   normalized representatives define the same physical pure state exactly when they differ by a
   unit-modulus global phase. A separate projective/ray quotient presentation is not implemented.
 
-- **Unbounded spectral resolutions and instruments remain incomplete.** `QuantumTheory.POVM`
+- **Unbounded spectral resolutions and instruments remain incomplete.** `POVM`
   supports measurable outcomes, including continuous ones. The general bounded spectral resolution uses the cyclic L² calculus; instruments/state update and unbounded observables remain outside this construction.
 
 ## Second quantization

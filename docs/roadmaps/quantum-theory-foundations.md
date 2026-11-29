@@ -121,7 +121,7 @@ use. A projective/ray presentation remains optional rather than the storage type
 
 Status: general measurable POVM/PVM framework with countable strongly normalized effect-family constructors.
 
-`QuantumTheory.POVM H M` uses scalar diagonal measures to express countable additivity. Born probabilities have canonical
+`POVM H M` uses scalar diagonal measures to express countable additivity. Born probabilities have canonical
 nonnegative `NNReal` values, are summable with total probability `1`, and are packaged as
 `bornPMF P ρ : PMF M`. The real-valued compatibility view is derived from the same probability rather
 than by taking an arbitrary complex real part.

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.POVM.Basic
+import LeanCondensedMatter.Analysis.Operator.POVM.Basic
 
 /-!
 # Projection-valued measures
@@ -8,8 +8,6 @@ The discrete idempotent and orthogonal effects are consequences of this conditio
 -/
 
 noncomputable section
-
-namespace QuantumTheory
 
 open ContinuousLinearMap
 
@@ -55,4 +53,3 @@ theorem orthogonal (P : PVM H M) (m n : M) (hmn : m ≠ n) :
 
 end PVM
 
-end QuantumTheory

@@ -29,29 +29,6 @@ open scoped ENNReal
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M]
 
-/-- The diagonal singleton effects sum to the norm squared, by countable additivity. -/
-theorem POVM.hasSum_inner_apply [Countable M] (P : POVM H M) (x : H) :
-    HasSum (fun m => (inner ℂ x (P.E m x) : ℂ)) (inner ℂ x x) := by
-  let μ := P.vectorMeasure x
-  have hu : (∑' m : M, μ {m}) = μ Set.univ := by
-    simpa using μ.tsum_indicator_apply_singleton Set.univ MeasurableSet.univ
-  have hfin : (∑' m : M, μ {m}) ≠ ∞ := hu.trans_ne (measure_ne_top μ _)
-  have hr := ENNReal.hasSum_toReal hfin
-  have hm : μ Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := P.vectorMeasure_univ x
-  rw [← ENNReal.tsum_toReal_eq (fun m => measure_ne_top μ {m}), hu,
-    hm, ENNReal.toReal_ofReal (by positivity)] at hr
-  have hc := Complex.hasSum_ofReal.mpr hr
-  have hnorm : Complex.ofReal (‖x‖ ^ 2) = inner ℂ x x := by
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]
-    exact inner_self_ofReal_re x
-  rw [hnorm] at hc
-  apply HasSum.congr_fun hc
-  intro m
-  change inner ℂ x (P.E m x) = Complex.ofReal ((P.vectorMeasure x).real {m})
-  rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
-    coe_diagonalExpectationValue_right]
-  rfl
-
 /-- The canonical nonnegative Born probability. The real value is obtained losslessly from the
 proved-self-adjoint complex expectation, and positivity of the effect supplies the nonnegativity
 proof required by `NNReal`. -/
@@ -70,10 +47,8 @@ theorem DensityOperator.expectation_effect_eq_probNNReal
     ρ.expectation (P.E m) = ((probNNReal P ρ m : ℝ) : ℂ) :=
   ρ.expectation_observable ⟨P.E m, (P.E_pos m).isSelfAdjoint⟩
 
-namespace POVM
-
 /-- Singleton masses recover the typed Born probabilities. -/
-theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H) (m : M) :
+theorem _root_.POVM.bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H) (m : M) :
     P.bornMeasure ρ {m} = (probNNReal P ρ m : ENNReal) := by
   calc
     _ = ENNReal.ofReal (ρ.observableExpectation ⟨P.E m, (P.E_pos m).isSelfAdjoint⟩) :=
@@ -81,8 +56,6 @@ theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H) (m : M) :
     _ = _ := by
       change ENNReal.ofReal (probNNReal P ρ m : ℝ) = _
       exact ENNReal.ofReal_coe_nnreal
-
-end POVM
 
 variable [Countable M]
 

@@ -45,20 +45,22 @@ Canonical ownership is feature-based:
   embedding, expectation, purity, diagonal formulas, and finite-dimensional specializations;
 - `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
   projection identities for bounded self-adjoint operators, independently of quantum states;
-- `QuantumTheory/POVM/` owns general measurable measurements and Born probabilities;
+- `Analysis/Operator/POVM/` owns general positive and projection-valued measures, discrete constructors,
+  and first-moment representations;
+- `QuantumTheory/POVM/` owns Born probabilities and state-dependent measurement expectations;
 - `QuantumTheory/Entropy/` owns von Neumann entropy and its diagonal/finite specializations;
 - `QuantumTheory/Gibbs/` owns bounded Gibbs states, energy and free-energy results, entropy,
   equality/minimizer uniqueness, diagonal formulas, and pure-point Gibbs constructions.
 
 Public package entry points are `QuantumTheory.DensityOperator`,
 `QuantumTheory.POVM`, and `QuantumTheory.Entropy`. The focused
-`QuantumTheory.POVM` umbrella exposes `POVM.Basic` and `POVM.Born` without
+`QuantumTheory.POVM` umbrella exposes the mathematical `Analysis.Operator.POVM` and `POVM.Born` without
 requiring consumers to import all of `QuantumTheory.DensityOperator`.
 `QuantumTheory.DensityOperator` also re-exports POVM, but the declarations
-remain owned by the `QuantumTheory/POVM/` leaves.
+remain owned by the corresponding mathematical and quantum measurement leaves.
 
 For implementation code, use `QuantumTheory.DensityOperator.Basic`,
-`QuantumTheory.POVM.Basic`, `QuantumTheory.POVM.Born`, or another narrow
+`Analysis.Operator.POVM.Basic`, `QuantumTheory.POVM.Born`, or another narrow
 declaration-owning leaf. Importing a broader umbrella does not make its
 transitive declarations new canonical owners. Finite-dimensional specializations
 remain with the feature they specialize rather than forming a parallel
@@ -141,7 +143,7 @@ exist, but it does not inspect the proof strategy used by a finite corollary.
 
 ## Discrete measurements
 
-`QuantumTheory.POVM H M` supports arbitrary measurable outcome spaces; countable strongly normalized effect families construct this same type. The scalar boundary is intentionally split
+`POVM H M` supports arbitrary measurable outcome spaces; countable strongly normalized effect families construct this same type. The scalar boundary is intentionally split
 into semantic types:
 
 - `probNNReal P ρ m : NNReal` as the canonical nonnegative probability;

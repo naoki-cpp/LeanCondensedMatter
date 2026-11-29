@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.POVM.Basic
+import LeanCondensedMatter.Analysis.Operator.POVM.Moment
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -15,9 +15,7 @@ spectral weights. Discrete, continuous and mixed distributions are all permitted
 
 noncomputable section
 
-namespace QuantumTheory
-
-open MeasureTheory ContinuousLinearMap
+open QuantumTheory MeasureTheory ContinuousLinearMap
 open scoped ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -47,36 +45,6 @@ def measurementExpectation (P : POVM H Ω) (ρ : DensityOperator H)
     (f : Ω → ℝ) : ℝ :=
   ∫ x, f x ∂P.bornMeasure ρ
 
-/-- A bounded observable represents the first moment when its diagonal matrix elements
-agree with the scalar spectral integrals for all vectors. This is an explicit representation
-condition, not an assumed existence theorem. -/
-def RepresentsFirstMoment (P : POVM H Ω) (f : Ω → ℝ) (A : Observable H) : Prop :=
-  ∀ x : H, Integrable f (P.vectorMeasure x) ∧
-    (∫ y, f y ∂P.vectorMeasure x) = diagonalExpectationValue A.1 A.2 x
-
-/-- A represented first moment is uniquely determined by the scalar integrals. -/
-theorem RepresentsFirstMoment.unique {P : POVM H Ω} {f : Ω → ℝ} {A B : Observable H}
-    (hA : P.RepresentsFirstMoment f A) (hB : P.RepresentsFirstMoment f B) : A = B := by
-  apply Subtype.ext
-  apply ContinuousLinearMap.coe_injective
-  apply (ext_inner_map _ _).mp
-  intro x
-  change inner ℂ (A.1 x) x = inner ℂ (B.1 x) x
-  rw [← coe_diagonalExpectationValue A.1 A.2 x,
-    ← coe_diagonalExpectationValue B.1 B.2 x, ← (hA x).2, (hB x).2]
-
-/-- A first moment of a relabeled measurement represents the pulled-back function. -/
-theorem RepresentsFirstMoment.comp_map {N : Type*} [MeasurableSpace N]
-    {P : POVM H Ω} {g : Ω → N} {hg : Measurable g} {f : N → ℝ} {A : Observable H}
-    (hA : (P.map g hg).RepresentsFirstMoment f A) :
-    P.RepresentsFirstMoment (f ∘ g) A := by
-  intro x
-  have h := hA x
-  change Integrable f (Measure.map g (P.vectorMeasure x)) ∧
-    (∫ y, f y ∂Measure.map g (P.vectorMeasure x)) = _ at h
-  exact ⟨(integrable_map_measure h.1.aestronglyMeasurable hg.aemeasurable).mp h.1,
-    (integral_map hg.aemeasurable h.1.aestronglyMeasurable).symm.trans h.2⟩
-
 /-- If an observable represents the scalar first moments, the integrable measurement mean
 is exactly its real trace pairing in every density state. -/
 theorem measurementExpectation_eq_observableExpectation
@@ -90,19 +58,6 @@ theorem measurementExpectation_eq_observableExpectation
   apply tsum_congr
   intro a
   rw [integral_smul_measure, ENNReal.toReal_ofReal (ρ.eigenvalue_nonneg a), smul_eq_mul, (hA _).2]
-
-/-- All effects are determined by the scalar vector measures. -/
-theorem effect_eq_of_vectorMeasure_eq (P Q : POVM H Ω)
-    (h : ∀ x, P.vectorMeasure x = Q.vectorMeasure x) (s : Set Ω) :
-    P.effect s = Q.effect s := by
-  classical
-  by_cases hs : MeasurableSet s
-  · apply ContinuousLinearMap.coe_injective
-    apply (ext_inner_map _ _).mp
-    intro x
-    change inner ℂ (P.effect s x) x = inner ℂ (Q.effect s x) x
-    rw [P.effect_diagonal x s hs, Q.effect_diagonal x s hs, h x]
-  · rw [P.effect_nonmeasurable s hs, Q.effect_nonmeasurable s hs]
 
 /-- Event probabilities are the represented moments of their indicator functions. -/
 theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
@@ -156,5 +111,3 @@ theorem measurementExpectation_pure (P : POVM H Ω) (ψ : StateVector H)
     coe_diagonalExpectationValue_right]
 
 end POVM
-
-end QuantumTheory

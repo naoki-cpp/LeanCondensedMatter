@@ -50,7 +50,7 @@ private theorem spectralEval_inner (A : { T : H →L[ℂ] H // IsSelfAdjoint T }
     _ = Complex.ofReal (∫ t, f t * g t ∂μ) := h.symm
     _ = _ := by
       rw [MeasureTheory.ContinuousMap.inner_toLp]
-      simp [mul_comm]
+      simp [μ, mul_comm]
 
 private theorem spectralEval_norm (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H)
     (f : C(spectrum ℝ A.1, ℝ)) :
@@ -246,7 +246,7 @@ theorem spectralEvent_mul (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
   intro x
   change inner ℂ ((spectralEvent A s hs).1 ((spectralEvent A t ht).1 x)) x =
     inner ℂ ((spectralEvent A (s ∩ t) (hs.inter ht)).1 x) x
-  rw [(spectralEvent A s hs).2.isSymmetric, spectralEvent_apply A t ht,
+  rw [(spectralEvent A s hs).2.isSymmetric.apply_clm, spectralEvent_apply A t ht,
     spectralEvent_apply A s hs, spectralL2_inner A,
     L2.real_inner_indicatorConstLp_one_indicatorConstLp_one,
     Set.inter_comm t s, ← spectralEvent_diagonal A (s ∩ t) (hs.inter ht) x,

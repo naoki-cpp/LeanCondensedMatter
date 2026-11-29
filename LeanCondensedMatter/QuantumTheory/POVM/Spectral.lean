@@ -1,5 +1,5 @@
-import LeanCondensedMatter.QuantumTheory.POVM.DiscreteMeasure
-import LeanCondensedMatter.QuantumTheory.POVM.Expectation
+import LeanCondensedMatter.Analysis.Operator.POVM.DiscreteMeasure
+import LeanCondensedMatter.Analysis.Operator.POVM.Moment
 import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
@@ -15,9 +15,7 @@ claim of uniqueness of the labeled PVM.
 
 noncomputable section
 
-namespace QuantumTheory
-
-open ContinuousLinearMap MeasureTheory
+open QuantumTheory ContinuousLinearMap MeasureTheory
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
@@ -57,7 +55,7 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
 
 end PVM
 
-namespace Observable
+namespace QuantumTheory.Observable
 
 /-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
 theorem spectralOperatorIntegral_eq_firstMoment_map (A : Observable H)
@@ -93,6 +91,4 @@ theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOpera
       A.spectralValue _ Integrable.of_finite (A.eigenbasisPVM.toPOVM.firstMoment_represents _),
     A.eigenbasisPVM_firstMoment]
 
-end Observable
-
-end QuantumTheory
+end QuantumTheory.Observable

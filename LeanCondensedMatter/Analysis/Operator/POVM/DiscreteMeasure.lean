@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.POVM.PVM
+import LeanCondensedMatter.Analysis.Operator.POVM.PVM
 import Mathlib.MeasureTheory.Measure.Dirac
 import Mathlib.MeasureTheory.Measure.Module
 import Mathlib.MeasureTheory.Measure.Sum
@@ -17,8 +17,6 @@ Orthogonal projection families give projection-valued measures.
 -/
 
 noncomputable section
-
-namespace QuantumTheory
 
 open MeasureTheory ContinuousLinearMap
 open scoped ENNReal
@@ -162,4 +160,3 @@ theorem ofEffects_E [MeasurableSingletonClass M] (F : M → H →L[ℂ] H) (hF :
 
 end PVM
 
-end QuantumTheory
