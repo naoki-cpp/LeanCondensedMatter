@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
-import LeanCondensedMatter.Analysis.Matrix.PauliRotation
+import LeanCondensedMatter.Analysis.Matrix.Pauli
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent

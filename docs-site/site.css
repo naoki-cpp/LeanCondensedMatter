@@ -110,7 +110,7 @@ p { text-wrap: pretty; }
   gap: 4px 12px;
 }
 .map-heading-row h2 { flex: 1 1 12rem; min-width: 0; }
-.map-tabs-slot { margin-inline-start: auto; }
+.map-tabs-slot { max-inline-size: 100%; margin-inline-start: auto; }
 .map-tabs-slot .explorer-tabs {
   padding: 0;
   border: 1px solid var(--map-border);
@@ -316,6 +316,7 @@ select:disabled {
 }
 .graph-view-controls button:hover { background: var(--hover); border-color: var(--cyan); }
 .graph-view-controls .map-zoom-button { min-width: 44px; min-height: 44px; font: 500 1.25rem/1 var(--ui-font); }
+.graph-view-controls .map-zoom-button:disabled { opacity: .5; cursor: default; }
 
 .explorer-map-theme {
   --map-surface: #142421;
@@ -333,7 +334,45 @@ select:disabled {
   padding: clamp(16px, 4vw, 34px);
   border-radius: 8px;
 }
-.map-search-slot { margin: 12px 0 16px; font-family: var(--ui-font); }
+.explorer-map-theme .map-toolbar:not([hidden]) {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: start;
+  align-content: start;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 0;
+  margin: 12px 0 8px;
+  padding: 0;
+  border: 0;
+}
+@media (min-width: 900px) and (min-height: 500px) {
+  .explorer-map-theme .map-toolbar:not([hidden]) {
+    block-size: 0;
+    margin: 0;
+    padding-inline: 12px;
+    inset-block-start: 12px;
+  }
+}
+.explorer-map-theme .map-toolbar {
+  pointer-events: none;
+}
+.map-toolbar :is(.map-search-slot, .graph-view-controls button, .graph-back) { pointer-events: auto; }
+.map-toolbar .graph-view-controls {
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+  padding: 0;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.map-search-slot {
+  flex: 1 1 15rem;
+  min-inline-size: min(100%, 12rem);
+  max-inline-size: 30rem;
+  font-family: var(--ui-font);
+}
 .map-controls-slot { margin: 16px 0 12px; }
 .map-search-slot .search-form > label {
   position: absolute;
@@ -372,10 +411,14 @@ select:disabled {
 }
 .map-search-slot .search-form input { min-height: 48px; padding-inline-start: 43px; font-size: 1rem; }
 .map-search-slot .search-form .control-help { color: var(--map-muted); }
+.map-search-slot .search-form .control-help:empty { display: none; }
 .map-search-slot .search-form :is(input, .search-results) {
   color: var(--map-ink);
   background: var(--map-control-surface);
   border-color: var(--map-border);
+}
+.map-toolbar .map-search-slot .search-form input {
+  background: color-mix(in srgb, var(--map-control-surface) 78%, transparent);
 }
 .map-search-slot .search-form input::placeholder { color: var(--map-muted); }
 .map-search-slot .search-form .search-result { color: var(--map-ink); }
@@ -396,16 +439,34 @@ select:disabled {
   background: var(--map-control-surface);
 }
 .explorer-map-theme .graph-controls select:focus-visible { outline: 2px solid var(--map-ink); outline-offset: 2px; }
-.svg-map-panel .graph-toolbar { justify-content: flex-end; min-height: 0; padding: 0; border: 0; }
-.explorer-map-stage { aspect-ratio: 960 / 670; }
-.svg-map-panel .graph-back { margin-inline-end: auto; min-height: 34px; padding: 2px 9px; }
-.svg-map-panel .graph-scroll { height: auto; min-height: 0; }
+.explorer-map-stage { inline-size: 100%; min-block-size: 220px; aspect-ratio: 960 / 670; }
+@media (min-width: 900px) {
+  .explorer-map-stage {
+    /* Keep room for the page header, search field, and zoom controls. */
+    max-block-size: max(260px, 100svh - 320px);
+  }
+}
+.svg-map-panel .graph-back { width: auto; margin-block-start: 2px; min-height: 44px; padding: 2px 9px; }
+.svg-map-panel .graph-scroll { height: auto; min-height: 220px; }
 .explorer-map-theme :is(.graph-view-controls button, .graph-back) {
   color: var(--map-ink);
   background: var(--map-control-surface);
   border-color: var(--map-border);
 }
 .explorer-map-theme :is(.graph-view-controls button, .graph-back):hover { border-color: var(--map-ink); }
+.explorer-map-theme .map-toolbar :is(.graph-view-controls button, .graph-back) {
+  background: color-mix(in srgb, var(--map-control-surface) 48%, transparent);
+}
+.explorer-map-theme .map-toolbar .graph-view-controls button {
+  min-height: 48px;
+}
+.explorer-map-theme .map-toolbar .graph-view-controls button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--map-ink) 14%, transparent);
+}
+.explorer-map-theme .map-toolbar :is(button, input):focus-visible {
+  outline: 2px solid var(--map-ink);
+  outline-offset: -3px;
+}
 .explorer-map-theme .graph-toolbar,
 .explorer-map-theme .graph-directions { color: var(--map-muted); border-color: var(--map-border); }
 .explorer-map-theme .node:is(:hover, :focus, .node-selected) .node-dot { stroke: var(--map-ink); }
@@ -611,6 +672,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .graph-scroll { min-height: 0; height: 58vh; }
   .detail-panel { min-height: 0; padding: 18px 16px 28px; border-top: 1px solid var(--line); }
   .search-results { max-height: 55vh; }
+}
+
+@media (max-width: 520px) {
+  .map-toolbar .map-search-slot,
+  .map-toolbar .graph-view-controls {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+  .map-toolbar .graph-view-controls {
+    flex-wrap: nowrap;
+    margin-inline-start: 0;
+  }
+  .explorer-map-theme .map-toolbar .graph-view-controls button {
+    flex: 1 1 0;
+    min-inline-size: 44px;
+    min-block-size: 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

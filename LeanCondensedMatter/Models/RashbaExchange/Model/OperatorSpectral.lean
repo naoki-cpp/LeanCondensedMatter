@@ -35,14 +35,9 @@ theorem bandProjectorOperator_completeOrthogonalIdempotents
     (hE : spinOrbitEnergy params px py ≠ 0) :
     CompleteOrthogonalIdempotents
       (fun band : TwoBand => bandProjectorOperator params band px py) := by
-  let φ : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ]
-      (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) :=
-    Matrix.toEuclideanCLM
-  change CompleteOrthogonalIdempotents
-    ((φ.toRingEquiv.toRingHom) ∘
-      (fun band : TwoBand => bandProjector params band px py))
   exact (bandProjector_completeOrthogonalIdempotents params px py hE).map
-    φ.toRingEquiv.toRingHom
+    (Matrix.toEuclideanCLM : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ]
+      (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))).toRingEquiv.toRingHom
 
 /-- The Hamiltonian acts on each projector with its shifted band energy. -/
 theorem hamiltonianOperator_mul_bandProjectorOperator

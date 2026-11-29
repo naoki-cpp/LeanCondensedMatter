@@ -41,13 +41,6 @@ theorem interbandEnergyGap_eq
       -interbandEnergyGap params band px py := by
   simp only [interbandEnergyGap, oppositeBand_oppositeBand, neg_sub]
 
-theorem interbandEnergyGap_ne_zero_of_spinOrbitEnergy_ne_zero
-    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0) :
-    interbandEnergyGap params band px py ≠ 0 := by
-  exact sub_ne_zero.mpr
-    ((bandEnergy_injective params px py hE).ne (ne_oppositeBand band))
-
 /-- Gauge-independent interband velocity numerator
 `Tr(P_op v_μ P_band v_ν)`. -/
 def forceMatrixTraceNumerator
@@ -81,10 +74,9 @@ theorem forceMatrixTraceNumerator_xy_eq
       bandProjector params (oppositeBand band) px py =
         (1 / 2 : ℂ) •
           ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u) := by
-    have hsum := sum_bandProjector_eq_one params px py
-    rw [sum_band_eq_add_oppositeBand _ band] at hsum
-    rw [eq_sub_of_add_eq' hsum, hProjector]
-    module
+    simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
+      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+    simp only [neg_smul]
   have hEc : (((spinOrbitEnergy params px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
   have hnorm : dotProduct u u = 1 := by

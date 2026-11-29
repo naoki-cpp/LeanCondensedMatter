@@ -42,16 +42,12 @@ theorem pow_three_eq_one_of_trace_neg_one_det_one (M : Matrix (Fin 2) (Fin 2) R)
 /-- A determinant-one `2 × 2` matrix over a commutative ring with trace `1` has sixth power one. -/
 theorem pow_six_eq_one_of_trace_one_det_one (M : Matrix (Fin 2) (Fin 2) R)
     (htrace : M.trace = 1) (hdet : M.det = 1) : M ^ 6 = 1 := by
-  have hquad : M ^ 2 - M + 1 = 0 := by
-    simpa [Matrix.charpoly_fin_two, htrace, hdet] using M.aeval_self_charpoly
-  have hcube : M ^ 3 = -(1 : Matrix (Fin 2) (Fin 2) R) := by
-    calc
-      M ^ 3 = (M ^ 2 - M + 1) * (M + 1) - 1 := by noncomm_ring
-      _ = -1 := by rw [hquad]; simp
+  have hcube : (-M) ^ 3 = 1 :=
+    (-M).pow_three_eq_one_of_trace_neg_one_det_one
+      (by simp [Matrix.trace_neg, htrace]) (by simp [Matrix.det_neg, hdet])
   calc
-    M ^ 6 = (M ^ 3) ^ 2 := by rw [show (6 : ℕ) = 3 * 2 by decide, pow_mul]
-    _ = (-1 : Matrix (Fin 2) (Fin 2) R) ^ 2 := by rw [hcube]
-    _ = 1 := by simp
+    M ^ 6 = ((-M) ^ 3) ^ 2 := by noncomm_ring
+    _ = 1 := by rw [hcube]; simp
 
 
 omit [Nontrivial R] in

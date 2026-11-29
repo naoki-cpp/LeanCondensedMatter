@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Operator.Schwartz1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import Mathlib.Algebra.Lie.OfAssociative

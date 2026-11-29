@@ -107,20 +107,13 @@ theorem star_mul_evolution_eq_one_of_star_eq
   let q : ℝ → A := fun s => star (U s) * U s - 1
   have hUcont : ContinuousOn U (Icc (0 : ℝ) β) := by
     simpa [U] using continuousOn_evolution_of_bound h lam
-  have hUEq : ∀ s ∈ Icc (0 : ℝ) β,
-      U s = 1 - lam • ∫ u in (0 : ℝ)..s, V u * U u := by
-    intro s hs
-    simpa [U] using evolution_eq_one_sub_integral_of_bound h hs lam
-  have hUderiv : ∀ s ∈ Ico (0 : ℝ) β,
-      HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s := by
-    intro s hs
-    exact hasDerivWithinAt_of_volterra h.interaction_continuous hβ hs lam hUcont hUEq
   have hqcont : ContinuousOn q (Icc (0 : ℝ) β) := by
     exact (hUcont.star.mul hUcont).sub continuousOn_const
   have hqderiv : ∀ s ∈ Ico (0 : ℝ) β,
       HasDerivWithinAt q 0 (Ici s) s := by
     intro s hs
-    have hUd := hUderiv s hs
+    have hUd : HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s :=
+      hasDerivWithinAt_evolution_of_bound hβ h hs lam
     have hprod := hUd.star.mul hUd
     have hsub := hprod.sub_const (1 : A)
     have hzero :
@@ -154,20 +147,13 @@ theorem mul_star_evolution_eq_one_of_star_eq
   let q' : ℝ → A := fun s => lam • (q s * V s - V s * q s)
   have hUcont : ContinuousOn U (Icc (0 : ℝ) β) := by
     simpa [U] using continuousOn_evolution_of_bound h lam
-  have hUEq : ∀ s ∈ Icc (0 : ℝ) β,
-      U s = 1 - lam • ∫ u in (0 : ℝ)..s, V u * U u := by
-    intro s hs
-    simpa [U] using evolution_eq_one_sub_integral_of_bound h hs lam
-  have hUderiv : ∀ s ∈ Ico (0 : ℝ) β,
-      HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s := by
-    intro s hs
-    exact hasDerivWithinAt_of_volterra h.interaction_continuous hβ hs lam hUcont hUEq
   have hqcont : ContinuousOn q (Icc (0 : ℝ) β) := by
     exact (hUcont.mul hUcont.star).sub continuousOn_const
   have hqderiv : ∀ s ∈ Ico (0 : ℝ) β,
       HasDerivWithinAt q (q' s) (Ici s) s := by
     intro s hs
-    have hUd := hUderiv s hs
+    have hUd : HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s :=
+      hasDerivWithinAt_evolution_of_bound hβ h hs lam
     have hprod := hUd.mul hUd.star
     have hsub := hprod.sub_const (1 : A)
     have hstar :

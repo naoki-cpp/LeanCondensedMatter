@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen
-import LeanCondensedMatter.Analysis.Matrix.PauliRotation
+import LeanCondensedMatter.Analysis.Matrix.Pauli
 
 set_option linter.style.header false
 
@@ -94,34 +94,6 @@ noncomputable def finiteCutoffContinuumBornDysonAngularGreenEntryKernel
         (((Real.cos angle : ℝ) : ℂ) * (data.x • sigmaX) i j +
           (((Real.sin angle : ℝ) : ℂ)) * (data.x • sigmaY) i j))
 
-/-- Algebraic spinor covariance of the K0/K1 polar momentum integrand.
-Both the angular and radial-axis matrices are expressed with the same
-canonical Pauli coefficients, avoiding any additional covariance hypothesis. -/
-private theorem angularGreenPauliKernel_eq_spinRotation
-    (momentum k0 k1 a b d : ℂ) (angle : ℝ) :
-    (fun i j : Fin 2 =>
-      momentum *
-        (k0 * (a • (1 : Matrix2) + d • sigmaZ) i j +
-          k1 * ((((Real.cos angle : ℝ) : ℂ)) * (b • sigmaX) i j +
-            (((Real.sin angle : ℝ) : ℂ)) * (b • sigmaY) i j))) =
-      inPlaneSpinRotation angle *
-        (momentum • polarPauliMatrix (k0 * a) (k1 * b) (k0 * d) 0) *
-        inPlaneSpinRotationInverse angle := by
-  have hangular :
-      (fun i j : Fin 2 =>
-        momentum *
-          (k0 * (a • (1 : Matrix2) + d • sigmaZ) i j +
-            k1 * ((((Real.cos angle : ℝ) : ℂ)) * (b • sigmaX) i j +
-              (((Real.sin angle : ℝ) : ℂ)) * (b • sigmaY) i j))) =
-        momentum • polarPauliMatrix (k0 * a) (k1 * b) (k0 * d) angle := by
-    ext i j
-    simp only [polarPauliMatrix, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]
-    ring
-  rw [hangular, polarPauliMatrix_eq_spinRotation]
-  simp only [mul_smul_comm, smul_mul_assoc]
-  rfl
-
 /-- The actual full-angle finite-cutoff Born-Dyson Green momentum kernel
 is the spinor conjugate of its radial-axis Pauli K0/K1 kernel. The
 physical momentum factor and radial Fourier coefficients remain unchanged.
@@ -145,19 +117,12 @@ theorem finiteCutoffContinuumBornDysonAngularGreenEntryKernel_eq_spinRotation
         ((p : ℂ) • polarPauliMatrix (k0 * a) (k1 * b) (k0 * d) 0) *
         inPlaneSpinRotationInverse angle := by
   dsimp only
-  simpa only [finiteCutoffContinuumBornDysonAngularGreenEntryKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData] using
-    (angularGreenPauliKernel_eq_spinRotation
-      (p : ℂ)
-      (polarFourierZerothAngularKernel (p * radius / hbar))
-      (polarFourierFirstCosineAngularKernel (p * radius / hbar))
-      (finiteCutoffContinuumBornDysonScalarCoefficient
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-      (finiteCutoffContinuumBornDysonPauliCoefficient .x
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-      (finiteCutoffContinuumBornDysonPauliCoefficient .z
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-      angle)
+  rw [mul_smul_comm, smul_mul_assoc, ← polarPauliMatrix_eq_spinRotation]
+  ext i j
+  simp only [finiteCutoffContinuumBornDysonAngularGreenEntryKernel,
+    finiteCutoffContinuumBornDysonRadialPauliData, polarPauliMatrix,
+    Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  ring
 
 /-- At an arbitrary real-space polar angle, the massive-Dirac Born-Dyson
 Green matrix reduces entrywise to the canonical `K0`/`K1` channels.

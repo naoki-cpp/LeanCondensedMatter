@@ -26,6 +26,8 @@ Map region changes update the current history entry, which also stores the selec
 
 `docs-site/declaration-details.js` supplies statement and definition body display, source links, and relation counts to both declaration views. Each view resolves the relations it can open.
 
+`docs-site/statement-types.js` classifies structured binders and compound expressions using type evidence and supplies setting summaries. `docs-site/statement-notation.js` owns mathematical symbols and notation rules, including the shared Dirac rendering. `docs-site/statement-model.js` traverses the expression tree, manages binder scopes and assembles the statement model. `docs-site/statement-view.js` renders that model into DOM elements; `docs-site/lean-math.js` supplies the Lean-text fallback and MathJax integration.
+
 `docs-site/graph.js` owns browser state, data loading, navigation, DOM rendering, selection, and viewport interaction. It supplies the filter predicate and renders the results from the layout and presentation modules.
 
 Tests exercise the same presentation and layout interfaces as the browser. Presentation tests check that declaration and import legends match drawing rules. Layout tests cover cyclic references, missing neighbors, filtering, direction, determinism, and truncation.

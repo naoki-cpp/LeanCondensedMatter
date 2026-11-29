@@ -53,14 +53,14 @@ export function createExplorerComposition(ui) {
       for (const className of ["svg-map-panel", "explorer-map-theme", "explorer-map-frame"]) {
         graphPanel.classList.toggle(className, !overview);
       }
-      const { header, heading, status, tabs, search } = ui.graphMapHeader;
+      const { header, heading, status, tabs } = ui.graphMapHeader;
       header.hidden = overview;
       ui.graphMapControls.hidden = overview;
       ui.backToMap.hidden = overview || imports;
       if (!overview) {
         heading.textContent = graphTitle;
         if (ui.graphStatus.parentElement !== status) status.append(ui.graphStatus);
-        mount(tabs, ui.graphMapControls, search);
+        mount(tabs, ui.graphMapControls, ui.graphMapSearch);
       } else if (!initial) {
         mountOverview();
       }

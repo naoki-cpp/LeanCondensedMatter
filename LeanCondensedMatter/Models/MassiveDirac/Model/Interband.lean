@@ -52,12 +52,6 @@ theorem radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass
   exact lt_of_lt_of_le hradius
     (two_mul_abs_mass_le_abs_interbandEnergyGap band v m px py)
 
-/-- Away from the Dirac degeneracy, the interband energy gap is nonzero. -/
-theorem interbandEnergyGap_ne_zero_of_energy_ne_zero
-    (band : TwoBand) (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
-    interbandEnergyGap band v m px py ≠ 0 := by
-  exact sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (ne_oppositeBand band))
-
 /-- Gauge-independent direction-indexed interband force-matrix numerator.
 
 For rank-one spectral projectors this trace equals
@@ -85,10 +79,9 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   have hOppositeProjector :
       bandProjector (oppositeBand band) v m px py =
         (1 / 2 : ℂ) • ((1 : Matrix2) - InternalSpace.pauliCombination u) := by
-    have hsum := sum_bandProjector_eq_one v m px py
-    rw [sum_band_eq_add_oppositeBand _ band] at hsum
-    rw [eq_sub_of_add_eq' hsum, hProjector]
-    module
+    simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
+      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+    simp only [neg_smul]
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
   let x : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis (v : ℂ) 0 0

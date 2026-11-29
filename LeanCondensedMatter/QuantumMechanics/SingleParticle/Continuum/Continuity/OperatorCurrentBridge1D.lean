@@ -43,17 +43,14 @@ noncomputable section
 /-- Real local expectation density `Re (star ψ * χ)` of two complex Schwartz functions. -/
 noncomputable def schwartzRealInnerProductDensity1D
     (ψ χ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℝ :=
-  SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ)
-      (schwartzRealPart1D ψ) (schwartzRealPart1D χ) +
-    SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ)
-      (schwartzImaginaryPart1D ψ) (schwartzImaginaryPart1D χ)
+  (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ)
+    (ψ.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)) χ).postcompCLM Complex.reCLM
 
 @[simp]
 theorem schwartzRealInnerProductDensity1D_apply
     (ψ χ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    schwartzRealInnerProductDensity1D ψ χ x = (star (ψ x) * χ x).re := by
-  change (ψ x).re * (χ x).re + (ψ x).im * (χ x).im = (star (ψ x) * χ x).re
-  simp [Complex.mul_re]
+    schwartzRealInnerProductDensity1D ψ χ x = (star (ψ x) * χ x).re :=
+  rfl
 
 /-- Local real expectation density of the concrete Schwartz velocity operator. -/
 noncomputable def schwartzVelocityExpectationCurrent1D

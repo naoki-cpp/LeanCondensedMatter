@@ -51,12 +51,6 @@ theorem bandProjector_eq_pauliCombination
   rw [bandProjector_eq_pauliCombination]
   exact InternalSpace.trace_half_one_add_pauliCombination _
 
-/-- The finite sum of massive-Dirac band projectors resolves the identity, including at the
-algebraic `E = 0` value of the definition. -/
-theorem sum_bandProjector_eq_one (v m px py : ℝ) :
-    ∑ band : TwoBand, bandProjector band v m px py = 1 := by
-  exact TwoBand.sum_quadraticProjector_eq_one (hamiltonian v m px py) (energy v m px py)
-
 /-- Away from the band degeneracy, the two band energies are distinct. -/
 theorem bandEnergy_injective (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     Function.Injective (fun band : TwoBand => bandEnergy band v m px py) := by
@@ -77,7 +71,7 @@ theorem hamiltonian_mul_bandProjector (band : TwoBand) (v m px py : ℝ)
 
 /-- Away from the Dirac degeneracy, the matrix band projectors are a complete
 orthogonal family. Their completeness also holds at zero energy by
-`sum_bandProjector_eq_one`. -/
+`TwoBand.sum_quadraticProjector_eq_one`. -/
 theorem bandProjector_completeOrthogonalIdempotents
     (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     CompleteOrthogonalIdempotents

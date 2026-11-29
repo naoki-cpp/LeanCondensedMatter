@@ -32,7 +32,8 @@ test("only the current overview mounts shared controls after asynchronous prepar
     "graphStatus", "graphToolbar", "backToMap", "overview", "viewport", "searchForm",
   ].map((key) => [key, container()]));
   ui.graph = { closest: () => container() };
-  ui.graphMapHeader = Object.fromEntries(["header", "heading", "status", "tabs", "search"]
+  ui.graphMapSearch = container();
+  ui.graphMapHeader = Object.fromEntries(["header", "heading", "status", "tabs"]
     .map((key) => [key, container()]));
   const composition = createExplorerComposition(ui);
   const unavailable = () => assert.fail("Unexpected unavailable overview");
@@ -45,12 +46,12 @@ test("only the current overview mounts shared controls after asynchronous prepar
   composition.show("imports", "Example");
   assert.equal(ui.tabs.parentElement, ui.graphMapHeader.tabs);
   assert.equal(ui.controls.parentElement, ui.graphMapControls);
-  assert.equal(ui.searchForm.parentElement, ui.graphMapHeader.search);
+  assert.equal(ui.searchForm.parentElement, ui.graphMapSearch);
   assert.equal(ui.backToMap.hidden, true);
   composition.show("theorem", "Dependency graph for Example");
   assert.equal(ui.tabs.parentElement, ui.graphMapHeader.tabs);
   assert.equal(ui.controls.parentElement, ui.graphMapControls);
-  assert.equal(ui.searchForm.parentElement, ui.graphMapHeader.search);
+  assert.equal(ui.searchForm.parentElement, ui.graphMapSearch);
   assert.equal(ui.graphMapHeader.heading.textContent, "Dependency graph for Example");
   assert.equal(ui.backToMap.hidden, false);
   composition.show("overview");
