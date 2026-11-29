@@ -1,7 +1,11 @@
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Algebra.Lie.OfAssociative
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.Algebra.Lie.OfAssociative
+
+public section
 
 set_option linter.style.header false
 
@@ -24,7 +28,7 @@ section Semiring
 variable [CommSemiring K] [AddCommMonoid M] [Module K M]
 
 /-- Componentwise application, bundled as a linear map in the endomorphism. -/
-def componentwiseLinear (ι : Type*) :
+@[expose] def componentwiseLinear (ι : Type*) :
     (M →ₗ[K] M) →ₗ[K] ((ι → M) →ₗ[K] (ι → M)) where
   toFun A := A.compLeft ι
   map_add' _ _ := LinearMap.ext fun _ => rfl
@@ -33,7 +37,7 @@ def componentwiseLinear (ι : Type*) :
 variable [Fintype ι]
 
 /-- A finite internal matrix acting on the internal index and leaving the module-valued component intact. -/
-noncomputable def internalOperator (S : Matrix ι ι K) : (ι → M) →ₗ[K] (ι → M) where
+@[expose] noncomputable def internalOperator (S : Matrix ι ι K) : (ι → M) →ₗ[K] (ι → M) where
   toFun := fun ψ a => ∑ b : ι, S a b • ψ b
   map_add' := by
     intro ψ χ
@@ -50,7 +54,7 @@ theorem internalOperator_apply (S : Matrix ι ι K) (ψ : (ι → M)) (a : ι) :
   rfl
 
 /-- The internal-matrix action is linear in the supplied internal matrix. -/
-noncomputable def internalOperatorLinear :
+@[expose] noncomputable def internalOperatorLinear :
     Matrix ι ι K →ₗ[K] ((ι → M) →ₗ[K] (ι → M)) where
   toFun := internalOperator
   map_add' := by
