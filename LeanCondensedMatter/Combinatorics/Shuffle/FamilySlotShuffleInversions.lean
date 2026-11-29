@@ -47,6 +47,20 @@ theorem FamilySlotShuffleTo.blockInversionCount_of_ne {size : ι → ℕ} {total
   classical
   simp [FamilySlotShuffleTo.blockInversionCount, hij]
 
+/-- An empty block contributes no inter-block inversions in either argument. -/
+theorem FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero
+    {size : ι → ℕ} {total : ℕ} (shuffle : FamilySlotShuffleTo size total)
+    (i j : ι) (h : size i = 0 ∨ size j = 0) :
+    shuffle.blockInversionCount i j = 0 := by
+  classical
+  by_cases hij : i = j
+  · subst j
+    exact shuffle.blockInversionCount_self i
+  · rw [shuffle.blockInversionCount_of_ne hij]
+    rcases h with hi | hj
+    · simp [hi]
+    · simp [hj]
+
 /-- The actual ambient positions occupied by one block of a finite-family
 shuffle. This set is independent of how the block's local slots are named. -/
 noncomputable def FamilySlotShuffleTo.blockSlotSet
