@@ -36,9 +36,11 @@
       "name": "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra/FinsuppTrace.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates"
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
@@ -151,20 +153,6 @@
       "externalImportCount": 5
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Dyson.Basic",
-      "sourceFile": "LeanCondensedMatter/Analysis/Dyson/Basic.lean",
-      "imports": [],
-      "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Dyson.Bounds",
-      "sourceFile": "LeanCondensedMatter/Analysis/Dyson/Bounds.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Dyson.Basic"
-      ],
-      "externalImportCount": 6
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Dyson.EvolutionProperties",
       "sourceFile": "LeanCondensedMatter/Analysis/Dyson/EvolutionProperties.lean",
       "imports": [
@@ -173,10 +161,16 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.Analysis.Dyson.Series",
+      "sourceFile": "LeanCondensedMatter/Analysis/Dyson/Series.lean",
+      "imports": [],
+      "externalImportCount": 9
+    },
+    {
       "name": "LeanCondensedMatter.Analysis.Dyson.Volterra",
       "sourceFile": "LeanCondensedMatter/Analysis/Dyson/Volterra.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Dyson.Bounds"
+        "LeanCondensedMatter.Analysis.Dyson.Series"
       ],
       "externalImportCount": 4
     },
@@ -184,9 +178,8 @@
       "name": "LeanCondensedMatter.Analysis.Dyson",
       "sourceFile": "LeanCondensedMatter/Analysis/Dyson.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Dyson.Basic",
-        "LeanCondensedMatter.Analysis.Dyson.Bounds",
         "LeanCondensedMatter.Analysis.Dyson.EvolutionProperties",
+        "LeanCondensedMatter.Analysis.Dyson.Series",
         "LeanCondensedMatter.Analysis.Dyson.Volterra"
       ],
       "externalImportCount": 0
@@ -229,20 +222,12 @@
       "externalImportCount": 3
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.ImproperLimit",
-      "sourceFile": "LeanCondensedMatter/Analysis/Fourier/PolarRadialKernels/ImproperLimit.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Primitive"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Primitive",
-      "sourceFile": "LeanCondensedMatter/Analysis/Fourier/PolarRadialKernels/Primitive.lean",
+      "name": "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
+      "sourceFile": "LeanCondensedMatter/Analysis/Fourier/PolarRadialKernels/IntegrationByParts.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Bessel"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels",
@@ -251,8 +236,7 @@
         "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Bessel",
         "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative",
-        "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.ImproperLimit",
-        "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Primitive"
+        "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.IntegrationByParts"
       ],
       "externalImportCount": 0
     },
@@ -408,7 +392,7 @@
       "name": "LeanCondensedMatter.Analysis.Operator.AdjointConjugation",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/AdjointConjugation.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.Antiunitary",
@@ -636,14 +620,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Operator.Unitary",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Unitary.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Operator.AdjointConjugation"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Operator",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator.lean",
       "imports": [
@@ -664,8 +640,7 @@
         "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D",
         "LeanCondensedMatter.Analysis.Operator.Spectral",
         "LeanCondensedMatter.Analysis.Operator.TraceClass",
-        "LeanCondensedMatter.Analysis.Operator.Unbounded",
-        "LeanCondensedMatter.Analysis.Operator.Unitary"
+        "LeanCondensedMatter.Analysis.Operator.Unbounded"
       ],
       "externalImportCount": 0
     },
@@ -2582,7 +2557,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.QuadraticKernel",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialFourier/QuadraticKernel.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.ImproperLimit",
+        "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic"
       ],
       "externalImportCount": 2
@@ -3342,7 +3317,7 @@
         "LeanCondensedMatter.Analysis.ConservationLaw.FluxBalanceLaw",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D",
@@ -3407,14 +3382,6 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzIntegral1D",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/SchwartzIntegral1D.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzSpinCurrent1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/SchwartzSpinCurrent1D.lean",
       "imports": [
@@ -3438,7 +3405,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.TotalProbability1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/TotalProbability1D.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzIntegral1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Probability.Integral1D"
       ],
       "externalImportCount": 1
@@ -3477,7 +3444,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Electromagnetic.MinimalCoupling1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Electromagnetic/MinimalCoupling1D.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
@@ -3500,7 +3467,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.RepresentativeContinuity1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/RepresentativeContinuity1D.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzIntegral1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D"
       ],
       "externalImportCount": 0
@@ -4279,7 +4246,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Dyson.Bounds",
+        "LeanCondensedMatter.Analysis.Dyson.Series",
         "LeanCondensedMatter.Analysis.Dyson.Volterra",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary"
       ],
@@ -4611,10 +4578,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/LadderTraceCyclicity.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.DiagonalTrace"
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
@@ -4797,6 +4764,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Pairing",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/Quartic/Thermal/DysonExpansion/Pairing.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.DysonAmplitude",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries",
@@ -4930,6 +4898,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteMixedTwoPoint",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/ConcreteMixedTwoPoint.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.TwoPoint",
@@ -4943,6 +4912,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/ConcretePairKernel.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteMixedTwoPoint",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField"
@@ -4953,6 +4923,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/FreeFirstPair.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel"
@@ -4963,6 +4934,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/FreeKMSRotation.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity",
         "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
@@ -5002,6 +4974,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteMixedTwoPoint",
@@ -5019,6 +4992,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BoltzmannSummability.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical"
@@ -5050,8 +5024,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/ConvergenceAwareGibbs.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.TwoPoint",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.DiagonalTrace",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
       ],
       "externalImportCount": 0
@@ -5125,16 +5099,6 @@
       "externalImportCount": 5
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.DiagonalTrace",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/DiagonalTrace.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean",
       "imports": [
@@ -5164,9 +5128,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/FiniteTrace.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.DiagonalTrace"
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis",
@@ -5917,7 +5882,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/KMSRotation.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.DiagonalTrace",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution"
       ],
       "externalImportCount": 0
@@ -6010,7 +5974,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/ContinuousDyson.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
-        "LeanCondensedMatter.Analysis.Dyson.Basic",
+        "LeanCondensedMatter.Analysis.Dyson.Series",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge"
       ],
@@ -6105,6 +6069,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/GibbsExpectation/Recursion.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace",
@@ -6125,6 +6090,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace"
       ],
       "externalImportCount": 0
@@ -6226,6 +6192,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/FiniteGibbsCoordinate.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral",
@@ -6275,7 +6242,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.DiagonalTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis",
@@ -7995,7 +7961,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.TMatrix",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TMatrix.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TraceBridge",
