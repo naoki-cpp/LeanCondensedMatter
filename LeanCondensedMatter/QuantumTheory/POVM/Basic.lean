@@ -45,11 +45,10 @@ theorem vectorMeasure_univ (P : POVM H M) (x : H) :
     P.vectorMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
   rw [P.vectorMeasure_apply x Set.univ MeasurableSet.univ]
   apply congrArg ENNReal.ofReal
-  have h := congrArg Complex.re
-    (coe_diagonalExpectationValue_right (P.effect Set.univ)
-      (P.pos Set.univ MeasurableSet.univ).isSelfAdjoint x)
-  rw [P.effect_univ] at h
-  simpa only [Complex.ofReal_re, ContinuousLinearMap.id_apply, inner_self_eq_norm_sq] using h
+  calc
+    _ = (inner ℂ x (P.effect Set.univ x)).re := congrArg Complex.re
+      (coe_diagonalExpectationValue_right _ (P.pos _ MeasurableSet.univ).isSelfAdjoint x)
+    _ = _ := by rw [P.effect_univ]; exact inner_self_eq_norm_sq (𝕜 := ℂ) x
 
 instance vectorMeasure_isFiniteMeasure (P : POVM H M) (x : H) :
     IsFiniteMeasure (P.vectorMeasure x) :=
@@ -58,16 +57,17 @@ instance vectorMeasure_isFiniteMeasure (P : POVM H M) (x : H) :
 /-- The empty event has zero effect. -/
 @[simp]
 theorem effect_empty (P : POVM H M) : P.effect ∅ = 0 := by
-  apply ContinuousLinearMap.toLinearMap_injective
-  apply (LinearMap.ext_inner_map _ _).mp
+  apply ContinuousLinearMap.coe_injective
+  apply (inner_map_self_eq_zero _).mp
   intro x
   have h := P.vectorMeasure_apply x ∅ MeasurableSet.empty
   rw [measure_empty] at h
   have hz : diagonalExpectationValue (P.effect ∅) (P.pos ∅ MeasurableSet.empty).isSelfAdjoint x = 0 :=
     le_antisymm (ENNReal.ofReal_eq_zero.mp h.symm)
       (diagonalExpectationValue_nonneg _ (P.pos ∅ MeasurableSet.empty) x)
-  rw [← coe_diagonalExpectationValue _ (P.pos ∅ MeasurableSet.empty).isSelfAdjoint x, hz]
-  simp
+  change inner ℂ (P.effect ∅ x) x = 0
+  rw [← coe_diagonalExpectationValue _ (P.pos ∅ MeasurableSet.empty).isSelfAdjoint x, hz,
+    Complex.ofReal_zero]
 
 end POVM
 

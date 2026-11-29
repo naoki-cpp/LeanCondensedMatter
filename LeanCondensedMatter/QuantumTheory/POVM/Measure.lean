@@ -1,6 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.POVM.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
@@ -23,7 +22,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The scalar measure obtained by mixing vector measures with the spectral weights of a density
-operator. This construction is shared by discrete and general measurable outcomes. -/
+operator. This construction applies to arbitrary measurable outcomes. -/
 def densityMeasure (ρ : DensityOperator H) (ν : H → Measure Ω) : Measure Ω :=
   Measure.sum fun a : EigenvectorIndex ρ.op =>
     ENNReal.ofReal a.1.1 • ν (eigenvectorFamily ρ.spectralTraceClass.compact a)

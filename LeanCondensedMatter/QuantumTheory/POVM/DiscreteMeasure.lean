@@ -63,14 +63,10 @@ private theorem eventLinear_positive (s : Set M) :
 private def eventOperator (s : Set M) : H →L[ℂ] H :=
   ⟨eventLinear F hnorm s, (eventLinear_positive F hF hnorm s).isSymmetric.continuous⟩
 
-private theorem eventOperator_positive (s : Set M) :
-    (eventOperator F hF hnorm s).IsPositive :=
-  eventLinear_positive F hF hnorm s
-
 /-- Build a general POVM from a strongly normalized family of positive effects. -/
 def ofEffects : POVM H M where
   effect := eventOperator F hF hnorm
-  pos s _ := eventOperator_positive F hF hnorm s
+  pos s _ := eventLinear_positive F hF hnorm s
   effect_univ := by
     ext x
     change (∑' m : (Set.univ : Set M), F m x) = x
@@ -84,7 +80,7 @@ def ofEffects : POVM H M where
     have hsum : Summable (fun m : s => d m) :=
       Complex.summable_ofReal.mp (eventDiagonal_hasSum F hF hnorm s x).summable
     have hdiag : diagonalExpectationValue (eventOperator F hF hnorm s)
-        (eventOperator_positive F hF hnorm s).isSelfAdjoint x =
+        (eventLinear_positive F hF hnorm s).isSelfAdjoint x =
         ∑' m : s, d m := by
       apply Complex.ofReal_injective
       rw [coe_diagonalExpectationValue_right]
@@ -106,11 +102,7 @@ theorem ofEffects_effect_apply (s : Set M) (x : H) :
 @[simp]
 theorem ofEffects_E (m : M) : (ofEffects F hF hnorm).E m = F m := by
   ext x
-  rw [E, ofEffects_effect_apply, tsum_subtype]
-  classical
-  simpa [Set.indicator_apply] using (tsum_eq_single m
-    (f := fun n => ({m} : Set M).indicator (fun k => F k x) n)
-    (fun n hn => by simp [Set.indicator_apply, hn]))
+  rw [E, ofEffects_effect_apply, tsum_singleton]
 
 end POVM
 

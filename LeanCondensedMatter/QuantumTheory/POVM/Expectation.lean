@@ -31,7 +31,7 @@ theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
   simp [measureReal_def, P.bornMeasure_singleton, smul_eq_mul, mul_comm]
 
 /-- The first-moment operator of a real-valued finite measurement. -/
-noncomputable def firstMoment (P : POVM H M) (f : M → ℝ) : H →L[ℂ] H :=
+def firstMoment (P : POVM H M) (f : M → ℝ) : H →L[ℂ] H :=
   ∑ m, (f m : ℂ) • P.E m
 
 /-- Real measurement values give a self-adjoint first-moment operator. -/
@@ -44,7 +44,7 @@ theorem firstMoment_isSelfAdjoint (P : POVM H M) (f : M → ℝ) :
   simp
 
 /-- The first moment considered as a bounded observable. -/
-noncomputable def firstMomentObservable (P : POVM H M) (f : M → ℝ) : Observable H :=
+def firstMomentObservable (P : POVM H M) (f : M → ℝ) : Observable H :=
   ⟨P.firstMoment f, P.firstMoment_isSelfAdjoint f⟩
 
 /-- The probabilistic mean is exactly the complex trace functional of the first moment. -/

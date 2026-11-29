@@ -35,8 +35,7 @@ def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
   intro s t _ _
   have hzero (m n : M) (hmn : m ≠ n) (x : H) : F m (F n x) = 0 := by
     change (F m * F n) x = 0
-    rw [horth m n hmn]
-    rfl
+    simp [horth m n hmn]
   have hterm (m : M) (x : H) :
       F m (P.effect t x) = t.indicator (fun n => F n x) m := by
     have hsum := (F m).hasSum ((hnorm x).summable.subtype (· ∈ t)).hasSum
@@ -85,12 +84,8 @@ theorem idempotent (P : PVM H M) (m : M) :
 /-- Distinct singleton effects are orthogonal. -/
 theorem orthogonal (P : PVM H M) (m n : M) (hmn : m ≠ n) :
     P.toPOVM.E m * P.toPOVM.E n = 0 := by
-  have h : ({m} : Set M) ∩ {n} = ∅ := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨rfl, rfl⟩
-    exact hmn rfl
-  simpa [POVM.E, h] using P.effect_inter {m} {n}
+  simpa [POVM.E, Set.singleton_inter_eq_empty.mpr
+    (show m ∉ ({n} : Set M) from hmn)] using P.effect_inter {m} {n}
     (measurableSet_singleton m) (measurableSet_singleton n)
 
 variable [Fintype M]

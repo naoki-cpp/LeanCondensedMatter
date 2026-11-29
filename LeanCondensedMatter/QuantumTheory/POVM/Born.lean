@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import LeanCondensedMatter.QuantumTheory.POVM.Measure
-import LeanCondensedMatter.QuantumTheory.POVM.Basic
 import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.Probability.ProbabilityMassFunction.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -43,7 +42,8 @@ theorem POVM.hasSum_inner_apply (P : POVM H M) (x : H) :
     hm, ENNReal.toReal_ofReal (by positivity)] at hr
   have hc := Complex.hasSum_ofReal.mpr hr
   have hnorm : Complex.ofReal (‖x‖ ^ 2) = inner ℂ x x := by
-    simpa only [Complex.ofReal_pow] using (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x).symm
+    rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]
+    exact inner_self_ofReal_re x
   rw [hnorm] at hc
   apply HasSum.congr_fun hc
   intro m
@@ -98,8 +98,8 @@ noncomputable def bornPMF (P : POVM H M) (ρ : DensityOperator H) : PMF M :=
 probability, embedded in `ENNReal`. -/
 @[simp]
 theorem bornPMF_apply (P : POVM H M) (ρ : DensityOperator H) (m : M) :
-    bornPMF P ρ m = (probNNReal P ρ m : ENNReal) := by
-  exact P.bornMeasure_singleton ρ m
+    bornPMF P ρ m = (probNNReal P ρ m : ENNReal) :=
+  P.bornMeasure_singleton ρ m
 
 /-- The canonical nonnegative Born probabilities have sum one. -/
 theorem hasSum_probNNReal (P : POVM H M) (ρ : DensityOperator H) :
