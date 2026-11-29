@@ -45,7 +45,7 @@ end Countable
 
 section Finite
 
-variable [Fintype M] [MeasurableSpace M]
+variable [Fintype M]
 
 /-- The effect of a set of finite measurement outcomes. -/
 def eventEffect (P : POVM H M) (s : Set M) : H →L[ℂ] H := by
@@ -57,6 +57,8 @@ theorem eventEffect_isPositive (P : POVM H M) (s : Set M) :
   classical
   unfold eventEffect
   exact ContinuousLinearMap.isPositive_sum _ (fun m _ => P.pos m)
+
+variable [MeasurableSpace M]
 
 /-- A finite discrete POVM induces a POVM on measurable sets. -/
 def toMeasurePOVM (P : POVM H M) : MeasurePOVM H M where
@@ -89,8 +91,9 @@ def toMeasurePOVM (P : POVM H M) : MeasurePOVM H M where
     apply Finset.sum_congr rfl
     intro m _
     rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hs]
-    by_cases hm : m ∈ s <;> simp [Set.indicator_apply, hm]
+    by_cases hm : m ∈ s <;> simp [hm]
 
+omit [MeasurableSpace M] in
 /-- The effect of a single outcome is the original discrete effect. -/
 theorem eventEffect_singleton (P : POVM H M) (m : M) :
     P.eventEffect {m} = P.E m := by
@@ -105,13 +108,16 @@ theorem toMeasurePOVM_bornMeasure (P : POVM H M) (ρ : DensityOperator H)
   intro m
   rw [MeasurePOVM.bornMeasure_apply _ _ _ (measurableSet_singleton m),
     P.bornMeasure_singleton ρ m]
-  have h : ρ.observableExpectation
-      ⟨P.toMeasurePOVM.effect {m}, (P.toMeasurePOVM.pos _ (measurableSet_singleton m)).isSelfAdjoint⟩ =
-      (probNNReal P ρ m : ℝ) := by
+  let A : Observable H :=
+    ⟨P.toMeasurePOVM.effect {m}, (P.toMeasurePOVM.pos _ (measurableSet_singleton m)).isSelfAdjoint⟩
+  have h : ρ.observableExpectation A = (probNNReal P ρ m : ℝ) := by
     apply Complex.ofReal_injective
-    rw [← DensityOperator.expectation_observable]
-    change ρ.expectation (P.eventEffect {m}) = _
-    rw [P.eventEffect_singleton, DensityOperator.expectation_effect_eq_probNNReal]
+    calc
+      _ = ρ.expectation A.1 := (ρ.expectation_observable A).symm
+      _ = ρ.expectation (P.E m) :=
+        congrArg (fun T : H →L[ℂ] H => ρ.expectation T) (P.eventEffect_singleton m)
+      _ = _ := ρ.expectation_effect_eq_probNNReal P m
+  change ENNReal.ofReal (ρ.observableExpectation A) = _
   rw [h]
   simp
 
