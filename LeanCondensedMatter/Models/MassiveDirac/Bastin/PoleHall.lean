@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleFactor
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 
@@ -7,9 +7,9 @@ set_option linter.style.header false
 /-!
 # Hall-direction target-centered massive-Dirac Bastin pole factor
 
-The direction-indexed interband spectator is defined upstream by `PoleFactor`. This module
-specializes it to the ordered Hall current pair `(x,y)` in target-centered energy coordinates,
-identifies it with the generic interband-pole regular factor, and evaluates its target-pole value.
+The interband spectator consists of the opposite-band resolvent squares and ordered current
+blocks. Its Hall specialization in target-centered energy coordinates is identified with the
+generic interband-pole regular factor.
 
 Regularity of the generic factor away from the shifted interband gap is already available through
 `Transport.Streda.InterbandPole` without a model-specific continuity wrapper.
@@ -20,6 +20,19 @@ namespace QuantumTheory.Models.MassiveDirac
 noncomputable section
 
 open QuantumTheory.Transport QuantumTheory.TwoBand
+
+/-- The regular current factor multiplying the target-band Lorentzian pole in an interband Bastin
+pair for an ordered current-direction pair `(μ,ν)`. The source band is fixed to the opposite band. -/
+noncomputable def interbandSpectatorCurrentFactor
+    (μ ν : Fin 2) (band : TwoBand) (e v m px py probeEnergy broadening : ℝ) : ℂ :=
+  let r := scalarResolventCoefficient
+    (retardedSpectralParameter probeEnergy broadening)
+    (bandEnergy (oppositeBand band) v m px py)
+  let a := scalarResolventCoefficient
+    (advancedSpectralParameter probeEnergy broadening)
+    (bandEnergy (oppositeBand band) v m px py)
+  r ^ 2 * currentBandBlockTrace μ ν (oppositeBand band) band e v m px py -
+    a ^ 2 * currentBandBlockTrace ν μ (oppositeBand band) band e v m px py
 
 /-- The regular Hall interband spectator/current factor written in target-centered coordinates
 `(offset, broadening)`. -/
