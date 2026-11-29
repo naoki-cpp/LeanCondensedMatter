@@ -82,7 +82,8 @@ theorem forceMatrixTraceNumerator_xy_eq
         (1 / 2 : ℂ) •
           ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u) := by
     simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
-      Complex.ofReal_neg, neg_smul, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u] <;>
+      simp only [neg_smul]
   have hEc : (((spinOrbitEnergy params px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
   have hnorm : dotProduct u u = 1 := by
