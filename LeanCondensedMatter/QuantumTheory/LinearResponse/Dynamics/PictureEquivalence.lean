@@ -117,10 +117,8 @@ theorem expectation_evolveDensityOperator_eq_heisenberg
 /-- The complex pure-state expectation is identical in the Schrödinger and Heisenberg pictures. -/
 theorem expValue_evolveState_eq_heisenberg
     (A : Observable H) (ψ : StateVector H) (t : ℝ) :
-    expValue A (evolveState system ψ t) =
-      expValue (heisenbergObservable system A t) ψ := by
-  change inner ℂ (evolveState system ψ t).1 (A.1 (evolveState system ψ t).1) =
-    inner ℂ ψ.1 ((heisenbergObservable system A t).1 ψ.1)
+    inner ℂ (evolveState system ψ t).1 (A.1 (evolveState system ψ t).1) =
+      inner ℂ ψ.1 ((heisenbergObservable system A t).1 ψ.1) := by
   rw [← DensityOperator.expectation_pure (evolveState system ψ t) A.1,
     ← evolveDensityOperator_pure, expectation_evolveDensityOperator_eq_heisenberg]
   exact DensityOperator.expectation_pure ψ (heisenbergObservable system A t).1

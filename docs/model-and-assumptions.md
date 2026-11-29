@@ -11,7 +11,7 @@ the current Lean APIs. Module ownership is described in the track roadmaps and a
 - A physical pure state is `QuantumTheory.PureState H`, a density operator known to equal
   `QuantumTheory.pure ψ` for some normalized representative `ψ`.
 - An observable is a bounded self-adjoint operator `QuantumTheory.Observable H`.
-- `QuantumTheory.expValue` is the vector-representative expectation value.
+- The vector-representative expectation is the inner product `inner ℂ ψ.1 (A.1 ψ.1)`.
 - Unit-modulus global phases leave `QuantumTheory.pure ψ` unchanged, and
   `QuantumTheory.pure_eq_iff_exists_phase` proves that two normalized representatives define the
   same rank-one density operator exactly when they differ by such a phase. The corresponding result
@@ -229,7 +229,7 @@ and later thermodynamic limits is documented in
 | Normalized pure-state representative | `QuantumTheory.StateVector H` | `QuantumTheory/Postulates.lean` |
 | Physical pure state | `QuantumTheory.PureState H` | `QuantumTheory/DensityOperator/PureState.lean` |
 | Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Postulates.lean` |
-| Vector-state expectation | `QuantumTheory.expValue` | `QuantumTheory/Postulates.lean` |
+| Vector-state expectation | `inner ℂ ψ.1 (A.1 ψ.1)` | `QuantumTheory/Postulates.lean` |
 | Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |

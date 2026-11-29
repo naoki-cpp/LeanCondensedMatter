@@ -220,7 +220,7 @@ theorem twoSiteDimerTable_contact_eq_expValue_of_eigenstate
     (ψ : QuantumTheory.StateVector TwoSiteHilbertFock)
     (hψ : twoSiteDimerContact 1 ψ.1 =
       twoSiteDimerGroundStateConductivityTable.contact • ψ.1) :
-    QuantumTheory.expValue twoSiteDimerContactObservable ψ =
+    inner ℂ ψ.1 (twoSiteDimerContactObservable.1 ψ.1) =
       twoSiteDimerGroundStateConductivityTable.contact := by
   change inner ℂ ψ.1 (twoSiteDimerContact 1 ψ.1) =
     twoSiteDimerGroundStateConductivityTable.contact

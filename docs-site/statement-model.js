@@ -125,13 +125,6 @@ function operatorNotation(node, args, depth, roles) {
         left.field === "Complex" && right?.kind === "operator" && node.resultType === right.map) {
       return x + "\\," + y;
     }
-    if (name === "QuantumTheory.expValue") {
-      if (left?.wrapper === "QuantumTheory.Observable" && right?.kind === "ket" &&
-          left.space !== undefined && left.space === right.space) {
-        const psi = identifier(node.args[1].name);
-        return "\\left\\langle " + psi + "\\middle|" + args[0] + "\\middle|" + psi + "\\right\\rangle";
-      }
-    }
     // Both operands must be known from the statement telescope. A wrapped
     // normalized state is not interchangeable with an unwrapped Hilbert vector.
     if (["DFunLike.coe", "FunLike.coe", "LinearMap.toFun", "ContinuousLinearMap.toFun"].includes(name) &&
