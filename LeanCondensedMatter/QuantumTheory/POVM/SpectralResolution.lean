@@ -92,19 +92,13 @@ theorem spectralPVM_represents_integral (A : Observable H) (f : spectrum ℝ A.1
     A.spectralPVM.toPOVM.RepresentsFirstMoment f (A.spectralOperatorIntegral f hf) :=
   fun x => ⟨MemLp.integrable (by norm_num) (hf x), (A.spectralOperatorIntegral_diagonal f hf x).symm⟩
 
-/-- Bounded measurable spectral functions are square integrable in every vector measure. -/
-theorem spectralMemLp_of_bounded (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
-    (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) (x : H) :
-    MemLp f 2 (A.vectorSpectralMeasure x) :=
-  MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)
-
 /-- Bounded measurable spectral functions have the Born-integral trace representation. -/
 theorem measurementExpectation_spectralOperatorIntegral (A : Observable H)
     (ρ : DensityOperator H) (f : spectrum ℝ A.1 → ℝ)
     (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) :
     A.spectralPVM.toPOVM.measurementExpectation ρ f =
       ρ.observableExpectation (A.spectralOperatorIntegral f
-        (A.spectralMemLp_of_bounded f hf C hC)) :=
+        (fun _ => MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))) :=
   A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ f _
     (MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
       (MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)))
@@ -132,11 +126,6 @@ theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
   have h := A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ
     (fun x => f x) B hf (A.spectralPVM_represents_continuous f)
   exact (congrArg Complex.ofReal h).trans (ρ.expectation_observable B).symm
-
-/-- The vector spectral measure of a normalized state agrees with its Born measure. -/
-theorem vectorSpectralMeasure_eq_pure (A : Observable H) (ψ : StateVector H) :
-    A.vectorSpectralMeasure ψ.1 = A.spectralMeasure (pure ψ) :=
-  (A.spectralPVM.toPOVM.bornMeasure_pure ψ).symm
 
 /-- The physical mean is the general measurement expectation of the spectral coordinate. -/
 def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
@@ -175,12 +164,6 @@ theorem spectralPVM_effect_unique (A : Observable H) (P : PVM H (spectrum ℝ A.
   apply Measure.ext_of_integral_eq_on_compactlySupported
   intro f
   exact ((hP f x).2).trans (A.spectralPVM_represents_continuous f x).2.symm
-
-/-- The real-line and spectrum-subtype measurements have the same mean. -/
-theorem spectralPVMReal_expectation (A : Observable H) (ρ : DensityOperator H) :
-    A.spectralPVMReal.toPOVM.measurementExpectation ρ id = A.measurementExpectation ρ :=
-  A.spectralPVM.toPOVM.measurementExpectation_map ρ Subtype.val measurable_subtype_coe id
-    continuous_id.stronglyMeasurable
 
 end Observable
 

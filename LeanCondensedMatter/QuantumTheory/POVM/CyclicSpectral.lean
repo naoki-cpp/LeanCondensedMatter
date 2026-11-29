@@ -120,7 +120,7 @@ private theorem restrictL2_continuous {X : Type*} [TopologicalSpace X] [Measurab
   exact restrictL2_toLp h hν hμ
 
 /-- Evaluate a measurable spectral function on a vector, assuming square integrability. -/
-def spectralFunctionVector (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+private def spectralFunctionVector (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) : H :=
   A.spectralL2 x ((hf x).toLp f)
 
@@ -153,7 +153,7 @@ private theorem spectralFunctionVector_smul_add (A : Observable H) (f : spectrum
     restrictL2_toLp hy hμ (hf y), restrictL2_toLp hz hμ (hf (c • x + y))] using h (hμ.toLp f)
 
 /-- The diagonal pairing of the spectral integral is its scalar integral. -/
-theorem spectralFunctionVector_inner (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+private theorem spectralFunctionVector_inner (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) :
     inner ℂ (A.spectralFunctionVector f hf x) x =
       Complex.ofReal (∫ t, f t ∂A.vectorSpectralMeasure x) := by

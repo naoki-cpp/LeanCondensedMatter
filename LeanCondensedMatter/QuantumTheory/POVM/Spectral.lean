@@ -80,8 +80,11 @@ theorem eigenbasisPVM_firstMoment (A : Observable H) :
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
     A.measurementExpectation ρ =
       A.eigenbasisPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
-  rw [A.measurementExpectation_eq_observableExpectation,
-    POVM.finiteMeasurementExpectation_eq_observableExpectation, eigenbasisPVM_firstMoment]
+  rw [A.measurementExpectation_eq_observableExpectation]
+  have h := A.eigenbasisPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ
+    A.spectralValue _ Integrable.of_finite (A.eigenbasisPVM.toPOVM.firstMoment_represents _)
+  rw [A.eigenbasisPVM_firstMoment] at h
+  exact h.symm
 
 end Observable
 

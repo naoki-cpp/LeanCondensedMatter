@@ -54,13 +54,6 @@ theorem firstMoment_represents (P : POVM H M) (f : M → ℝ) :
   rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
     coe_diagonalExpectationValue_right, mul_comm]
 
-/-- The finite measurement mean is the general moment representation specialized to a finite space. -/
-theorem finiteMeasurementExpectation_eq_observableExpectation
-    (P : POVM H M) (ρ : DensityOperator H) (f : M → ℝ) :
-    P.measurementExpectation ρ f = ρ.observableExpectation (P.firstMoment f) :=
-  P.measurementExpectation_eq_observableExpectation ρ f _ Integrable.of_finite
-    (P.firstMoment_represents f)
-
 end POVM
 
 end QuantumTheory

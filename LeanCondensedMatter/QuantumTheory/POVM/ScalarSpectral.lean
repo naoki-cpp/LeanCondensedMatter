@@ -83,13 +83,6 @@ theorem vectorSpectralMeasure_univ (A : Observable H) (x : H) :
   have hr := hr'.trans (inner_self_eq_norm_sq (𝕜 := ℂ) x)
   rw [← hr, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
-/-- Each event gives a nonnegative quadratic-form candidate bounded by the squared norm. -/
-theorem vectorSpectralMeasure_le_norm_sq (A : Observable H) (x : H)
-    (s : Set (spectrum ℝ A.1)) :
-    A.vectorSpectralMeasure x s ≤ ENNReal.ofReal (‖x‖ ^ 2) := by
-  rw [← A.vectorSpectralMeasure_univ x]
-  exact measure_mono (Set.subset_univ s)
-
 end Observable
 
 end QuantumTheory
