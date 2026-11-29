@@ -52,12 +52,6 @@ theorem radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass
   exact lt_of_lt_of_le hradius
     (two_mul_abs_mass_le_abs_interbandEnergyGap band v m px py)
 
-/-- Away from the Dirac degeneracy, the interband energy gap is nonzero. -/
-theorem interbandEnergyGap_ne_zero_of_energy_ne_zero
-    (band : TwoBand) (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
-    interbandEnergyGap band v m px py ≠ 0 := by
-  exact sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (ne_oppositeBand band))
-
 /-- Gauge-independent direction-indexed interband force-matrix numerator.
 
 For rank-one spectral projectors this trace equals
