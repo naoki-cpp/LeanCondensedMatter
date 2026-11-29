@@ -52,12 +52,12 @@ current correlation; the contact expectation is reciprocal by operator
 covariance and Hermiticity. The finite-time, exponentially switched Kubo
 response with canonical electric-field normalization thus satisfies
 `ConductivityTensor.IsOnsagerReciprocal`. This is a finite-time statement,
-not the earlier infinite-time Lehmann evaluation. The `QuantumTheory.LinearResponse.Dynamics.Antiunitary.Operator`
+not the earlier infinite-time Lehmann evaluation. The `Analysis.Operator.Antiunitary`
 module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
 a Mathlib continuous star-linear equivalence and proves the algebraic,
 and finite-dimensional exponential transformation laws without imposing a
 constraint on the square of the state-space antiunitary.
-The `QuantumTheory.LinearResponse.Dynamics.Antiunitary.Trace` module
+The `Analysis.Operator.Antiunitary` module
 proves finite-dimensional trace conjugation. `KuboTimeReversalData` now uses
 these derived laws directly, retaining only the model-dependent operator
 covariance and equilibrium assumptions.
@@ -152,9 +152,10 @@ This controls **all finite-ensemble clean-ladder iterations** under an explicit
 microscopic smallness condition, without identifying the result with the
 continuum massive-Dirac Born–Dyson/SCBA ladder or a physical DC conductivity.
 
-This is the first explicit **cubic truncation bound** on a two-particle covariance;
-the comparison is to a **single Born rung**, not the resummed noncrossing ladder
-or a dressed continuum vertex. All bounds are at fixed nonzero regulators.
+The cubic truncation bound compares the covariance with a single Born rung.
+The additional geometric-tail estimate above controls its comparison with the resummed
+finite clean ladder under `q < 1`. Neither comparison is a bound against a dressed
+continuum vertex. All bounds are at fixed nonzero regulators.
 
 The exact two-Green Středa trace also admits an algebraic decomposition of its difference from a
 *supplied* dressed-vertex RA trace: left/right mean-Green mismatches plus a connected-vertex
@@ -183,18 +184,18 @@ Finite-cutoff real-space Fourier reduction uses explicit full-angle zeroth, firs
 and second-cosine kernels as the canonical radial intermediate. Mathlib v4.35.0 introduces
 `Complex.besselJ` in `Mathlib.Analysis.SpecialFunctions.Bessel`, including integer-order
 analyticity and parity laws. The project now proves the normalized zeroth-kernel bridge
-`polarFourierZerothAngularKernel_eq_besselJ`: `K₀(z) = 2π J₀(z)` for real `z`,
+`PolarRadialKernels.polarFourierZerothAngularKernel_eq_besselJ`: `K₀(z) = 2π J₀(z)` for real `z`,
 using cosine moments and justified termwise integration. Consequently, the zeroth-kernel
 evenness theorem can be obtained from Mathlib's integer-order Bessel parity.
 
 The first-cosine bridge is also proved:
-`polarFourierFirstCosineAngularKernel_eq_besselJ` gives
+`PolarRadialKernels.polarFourierFirstCosineAngularKernel_eq_besselJ` gives
 `K₁(z) = 2π i J₁(z)` by comparing the derivative of the J₀ bridge with the
 existing derivative of the angular kernel. The needed special-function
 derivative is established from Mathlib's regularized hypergeometric series.
 
 The second-cosine bridge is also established:
-`polarFourierSecondCosineAngularKernel_eq_besselJ` gives
+`PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ` gives
 `K₂(z) = -2π J₂(z)`. Its proof connects the angular-integration-by-parts
 recurrence to the Bessel recurrence `2 J₁(z) = z (J₀(z) + J₂(z))`, derived
 from regularized hypergeometric coefficients; the origin is handled by the
@@ -229,7 +230,11 @@ L_RA(Γ) = C₂(Gᴿ Γ Gᴬ)
 
 together with finite iteration and conditional resummation/uniqueness under the canonical
 `IsUnit (1 - L_RA)` hypothesis. Separate inverse-data, one-rung, and residual-routing wrappers are
-not public APIs. Ladder convergence remains open. A **finite, conditional charge-vertex Ward-consistency identity** is already proved in `Disorder.Ward` from supplied SCBA inverse/fixed-point data, a charge symmetry of the common second-moment action, and `IsUnit (1 - L_RA)`; see the [impurity vertex-correction roadmap](impurity-vertex-correction.md#conservation-bridge). This is not a full electromagnetic Ward–Takahashi identity, a derivation of nonlinear SCBA existence, or a conductivity/DC-limit theorem.
+not public APIs. For the clean finite-ensemble ladder, `Disorder.LadderNormBound` proves
+Neumann invertibility under `q = M²/(|γL||γR|) < 1` and bounds the resummed tail;
+`Disorder.ConnectedLadderNormBound` controls the exact covariance comparison for centered disorder.
+General supplied dressed-ladder convergence and nonlinear SCBA existence/convergence remain open.
+A **finite, conditional charge-vertex Ward-consistency identity** is already proved in `Disorder.Ward` from supplied SCBA inverse/fixed-point data, a charge symmetry of the common second-moment action, and `IsUnit (1 - L_RA)`; see the [impurity vertex-correction roadmap](impurity-vertex-correction.md#conservation-bridge). This is not a full electromagnetic Ward–Takahashi identity, a derivation of nonlinear SCBA existence, or a conductivity/DC-limit theorem.
 
 ## Proved model-specific checkpoints
 
@@ -289,7 +294,8 @@ thermodynamic/DC limit.
 - vertex-corrected Kubo–Bastin/Středa conductivity with stated source/contact assumptions;
 - trace per unit volume and controlled thermodynamic limits;
 - justified DC and zero-broadening limits;
-- convergence-aware SCBA/ladder results where needed;
+- nonlinear SCBA existence/convergence and dressed-ladder convergence beyond the proved
+  fixed-regulator finite clean-ladder smallness regime;
 - controlled two-particle vertex and error-to-Hall-response estimates, including physical
   continuum-disorder matching and noncommuting regulator/DC limits;
 - exact two-Green connected insertion to diagrammatic non-crossing / diffuson and full Kubo

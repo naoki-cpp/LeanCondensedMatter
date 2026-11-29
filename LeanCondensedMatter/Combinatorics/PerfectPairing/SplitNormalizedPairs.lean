@@ -18,11 +18,11 @@ variable {α β γ : Type*}
   [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β] [Fintype γ] [LinearOrder γ]
 
 /-- Endpoint equivalence for the two local pair families of a binary splitting. -/
-private noncomputable def PairingOn.splitPairEndpointEquiv (P : PairingOn α) (Q : PairingOn β) :
-    (P.NormalizedPair ⊕ Q.NormalizedPair) × Fin 2 ≃
-      α ⊕ β :=
-  (Equiv.sumProdDistrib P.NormalizedPair Q.NormalizedPair (Fin 2)).trans
-    (Equiv.sumCongr P.pairEndpointEquiv Q.pairEndpointEquiv)
+private noncomputable def PairingOn.splitPairEndpointEquiv
+    (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
+    (P.NormalizedPair ⊕ Q.NormalizedPair) × Fin 2 ≃ γ :=
+  ((Equiv.sumProdDistrib P.NormalizedPair Q.NormalizedPair (Fin 2)).trans
+    (Equiv.sumCongr P.pairEndpointEquiv Q.pairEndpointEquiv)).trans e
 
 omit [Fintype γ] [LinearOrder γ] in
 /-- Partner compatibility of the transported endpoints for a binary pairing split. -/
@@ -30,21 +30,15 @@ private theorem PairingOn.ofSplit_pairEndpointEquiv_partner
     (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β)
     (pr : P.NormalizedPair ⊕ Q.NormalizedPair) :
     (PairingOn.ofSplit e P Q).partner
-        (e (PairingOn.splitPairEndpointEquiv P Q (pr, 0))) =
-      e (PairingOn.splitPairEndpointEquiv P Q (pr, 1)) := by
+        (PairingOn.splitPairEndpointEquiv e P Q (pr, 0)) =
+      PairingOn.splitPairEndpointEquiv e P Q (pr, 1) := by
   cases pr with
   | inl p =>
-      change (PairingOn.ofSplit e P Q).partner (e (Sum.inl p.1.1)) =
-        e (Sum.inl p.1.2)
-      rw [PairingOn.ofSplit_partner_inl]
-      exact congrArg (fun x => e (Sum.inl x))
-        ((P.mem_pairs_iff p.1.1 p.1.2).mp p.2).2
+      exact P.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
+        (fun i => e (Sum.inl i)) (PairingOn.ofSplit_partner_inl e P Q) p
   | inr p =>
-      change (PairingOn.ofSplit e P Q).partner (e (Sum.inr p.1.1)) =
-        e (Sum.inr p.1.2)
-      rw [PairingOn.ofSplit_partner_inr]
-      exact congrArg (fun x => e (Sum.inr x))
-        ((Q.mem_pairs_iff p.1.1 p.1.2).mp p.2).2
+      exact Q.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
+        (fun i => e (Sum.inr i)) (PairingOn.ofSplit_partner_inr e P Q) p
 
 /-- Normalized pairs of a pairing assembled from two independent parts are precisely
 the normalized pairs of those parts, tagged by their side.
@@ -56,7 +50,7 @@ noncomputable def PairingOn.ofSplitNormalizedPairEquiv
     (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
     P.NormalizedPair ⊕ Q.NormalizedPair ≃ (PairingOn.ofSplit e P Q).NormalizedPair :=
   (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv
-    (PairingOn.splitPairEndpointEquiv P Q) e
+    (PairingOn.splitPairEndpointEquiv e P Q)
     (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q)
 
 /-- A normalized pair in an arbitrary binary position split has the two transported
@@ -73,14 +67,10 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap
         (match pr with
          | Sum.inl p => (e (Sum.inl p.1.2), e (Sum.inl p.1.1))
          | Sum.inr p => (e (Sum.inr p.1.2), e (Sum.inr p.1.1))) := by
-  change
-    ((PairingOn.ofSplit e P Q).normalizedPairOfEndpointEquiv
-      (PairingOn.splitPairEndpointEquiv P Q) e pr).1 = _ ∨
-      ((PairingOn.ofSplit e P Q).normalizedPairOfEndpointEquiv
-        (PairingOn.splitPairEndpointEquiv P Q) e pr).1 = _
+  unfold PairingOn.ofSplitNormalizedPairEquiv
   have h :=
-    (PairingOn.ofSplit e P Q).normalizedPairOfEndpointEquiv_pair_eq_or_swap
-      (PairingOn.splitPairEndpointEquiv P Q) e
+    (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
+      (PairingOn.splitPairEndpointEquiv e P Q)
       (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) pr
   cases pr with
   | inl p => simpa [PairingOn.splitPairEndpointEquiv] using h
@@ -103,15 +93,13 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
       | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
       | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2)) := by
   have h :=
-    (PairingOn.ofSplit e P Q).normalizedPairOfEndpointEquiv_pair_eq_of_lt
-      (PairingOn.splitPairEndpointEquiv P Q) e
+    (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
+      (PairingOn.splitPairEndpointEquiv e P Q)
       (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) pr (by
         cases pr with
         | inl p => exact horder
         | inr p => exact horder)
-  change
-    ((PairingOn.ofSplit e P Q).normalizedPairOfEndpointEquiv
-      (PairingOn.splitPairEndpointEquiv P Q) e pr).1 = _
+  unfold PairingOn.ofSplitNormalizedPairEquiv
   cases pr with
   | inl p => simpa [PairingOn.splitPairEndpointEquiv] using h
   | inr p => simpa [PairingOn.splitPairEndpointEquiv] using h
@@ -153,9 +141,7 @@ theorem PairingOn.prod_pairs_ofSplit
     _ = _ := by
       rw [Fintype.prod_sum_type]
       exact congrArg₂ (· * ·)
-        (Finset.prod_subtype P.pairs (fun _ => Iff.rfl)
-          (fun pr => leftValue pr.1 pr.2)).symm
-        (Finset.prod_subtype Q.pairs (fun _ => Iff.rfl)
-          (fun pr => rightValue pr.1 pr.2)).symm
+        (P.prod_normalizedPair_eq_prod_pairs leftValue)
+        (Q.prod_normalizedPair_eq_prod_pairs rightValue)
 
 end Combinatorics

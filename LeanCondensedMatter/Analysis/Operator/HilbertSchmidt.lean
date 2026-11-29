@@ -1,6 +1,6 @@
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.InnerProductSpace.l2Space
+import LeanCondensedMatter.Analysis.Operator.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import LeanCondensedMatter.Analysis.Operator.Compact
 import Mathlib.Analysis.Normed.Group.FunctionSeries
@@ -40,9 +40,8 @@ theorem hasSum_norm_sq_matrix_coeff {ι κ : Type*} (d : HilbertBasis ι ℂ H)
   set g : ι × κ → ℝ := fun p => ‖(inner ℂ (T (d p.1)) (f p.2) : ℂ)‖ ^ 2 with hg_def
   have hg_nonneg : ∀ p, 0 ≤ g p := fun p => sq_nonneg _
   have hrow : ∀ i, HasSum (fun j => g (i, j)) (‖T (d i)‖ ^ 2) := fun i => by
-    simpa only [show (2 : ENNReal).toReal = (2 : ℝ) by norm_num, Real.rpow_two,
-      f.repr_apply_apply, f.repr.norm_map, norm_inner_symm, hg_def] using
-      (lp.hasSum_norm (p := 2) (by norm_num) (f.repr (T (d i))))
+    simpa only [hg_def, norm_inner_symm (𝕜 := ℂ) (T (d i))] using
+      f.hasSum_norm_sq_inner (T (d i))
   have hg_summable : Summable g :=
     (summable_prod_of_nonneg hg_nonneg).mpr ⟨fun i => (hrow i).summable, by
       simpa only [fun i => (hrow i).tsum_eq] using hd.summable⟩
@@ -89,19 +88,13 @@ private theorem hasSum_inner_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι 
   have hrow : ∀ i, HasSum (fun j => g (i, j)) ((inner ℂ (S (d i)) (T (d i)) : ℂ)) := fun i =>
     f.hasSum_inner_mul_inner (S (d i)) (T (d i))
   -- Column sums of `g`: rewrite via the adjoint, then the resolution of the identity along `d`.
-  have hcol_point : ∀ i j, g (i, j) =
-      (inner ℂ (ContinuousLinearMap.adjoint T (f j)) (d i) : ℂ) *
-        (inner ℂ (d i) (ContinuousLinearMap.adjoint S (f j)) : ℂ) := fun i j => by
-    rw [hg_def]
-    simp only
-    rw [← ContinuousLinearMap.adjoint_inner_right S (d i) (f j),
-      ← ContinuousLinearMap.adjoint_inner_left T (d i) (f j), mul_comm]
   have hcol : ∀ j, HasSum (fun i => g (i, j))
       ((inner ℂ (ContinuousLinearMap.adjoint T (f j)) (ContinuousLinearMap.adjoint S (f j)) :
         ℂ)) := fun j => by
-    simp_rw [hcol_point]
-    exact d.hasSum_inner_mul_inner (ContinuousLinearMap.adjoint T (f j))
-      (ContinuousLinearMap.adjoint S (f j))
+    simpa only [hg_def, ContinuousLinearMap.adjoint_inner_left,
+      ContinuousLinearMap.adjoint_inner_right, mul_comm] using
+      d.hasSum_inner_mul_inner (ContinuousLinearMap.adjoint T (f j))
+        (ContinuousLinearMap.adjoint S (f j))
   have hcolSum := ((Equiv.prodComm κ ι).hasSum_iff.mpr hg_summable.hasSum).prod_fiberwise hcol
   rwa [← (hg_summable.hasSum.prod_fiberwise hrow).tsum_eq] at hcolSum
 
@@ -112,9 +105,7 @@ theorem hasSum_norm_sq_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (hd : HasSum (fun i => ‖T (d i)‖ ^ 2) a) :
     HasSum (fun j => ‖(ContinuousLinearMap.adjoint T) (f j)‖ ^ 2) a := by
   have hself (x : H) : (inner ℂ x x : ℂ) = ((‖x‖ ^ 2 : ℝ) : ℂ) := by
-    calc
-      inner ℂ x x = (‖x‖ : ℂ) ^ 2 := inner_self_eq_norm_sq_to_K x
-      _ = ((‖x‖ ^ 2 : ℝ) : ℂ) := (Complex.ofReal_pow _ _).symm
+    exact (inner_self_eq_norm_sq_to_K x).trans (Complex.ofReal_pow _ _).symm
   have hdiag : HasSum (fun i => (inner ℂ (T (d i)) (T (d i)) : ℂ)) (a : ℂ) := by
     simp_rw [hself]
     exact Complex.hasSum_ofReal.mpr hd
@@ -219,13 +210,10 @@ the latter with `innerHS f S T`. -/
 theorem innerHS_eq_of_isHilbertSchmidt {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
     (hT : IsHilbertSchmidt T) : innerHS d S T = innerHS f S T := by
-  have hSd := hS.summable_norm_sq_apply d
-  have hTd := hT.summable_norm_sq_apply d
-  have hSf := hS.summable_norm_sq_apply f
-  have hTf := hT.summable_norm_sq_apply f
-  have h2 := hasSum_inner_adjoint_apply d d hSd hTd
-  have h3 := hasSum_inner_adjoint_apply f d hSf hTf
-  exact h2.tsum_eq.symm.trans h3.tsum_eq
+  exact (hasSum_inner_adjoint_apply d d
+    (hS.summable_norm_sq_apply d) (hT.summable_norm_sq_apply d)).tsum_eq.symm.trans
+    (hasSum_inner_adjoint_apply f d
+      (hS.summable_norm_sq_apply f) (hT.summable_norm_sq_apply f)).tsum_eq
 
 /-- Right composition can be transferred between the two Hilbert--Schmidt factors by taking the
 adjoint:
@@ -235,23 +223,12 @@ theorem innerHS_comp_right {ι : Type*} (d : HilbertBasis ι ℂ H)
     (W : H →L[ℂ] H) :
     innerHS d S (T * W) =
       innerHS d (S * ContinuousLinearMap.adjoint W) T := by
-  have hTW : IsHilbertSchmidt (T * W) := isHilbertSchmidt_comp_right hT W
-  have hSW : IsHilbertSchmidt (S * ContinuousLinearMap.adjoint W) :=
-    isHilbertSchmidt_comp_right hS (ContinuousLinearMap.adjoint W)
   have hleft := hasSum_inner_adjoint_apply d d
     (hS.summable_norm_sq_apply d)
-    (hTW.summable_norm_sq_apply d)
+    ((isHilbertSchmidt_comp_right hT W).summable_norm_sq_apply d)
   have hright := hasSum_inner_adjoint_apply d d
-    (hSW.summable_norm_sq_apply d)
+    ((isHilbertSchmidt_comp_right hS (ContinuousLinearMap.adjoint W)).summable_norm_sq_apply d)
     (hT.summable_norm_sq_apply d)
-  have hAdjTW :
-      ContinuousLinearMap.adjoint (T * W) =
-        ContinuousLinearMap.adjoint W * ContinuousLinearMap.adjoint T := by
-    simp only [← ContinuousLinearMap.star_eq_adjoint, star_mul]
-  have hAdjSW :
-      ContinuousLinearMap.adjoint (S * ContinuousLinearMap.adjoint W) =
-        W * ContinuousLinearMap.adjoint S := by
-    simp only [← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star]
   unfold innerHS
   calc
     (∑' i, (inner ℂ (S (d i)) ((T * W) (d i)) : ℂ)) =
@@ -261,10 +238,10 @@ theorem innerHS_comp_right {ι : Type*} (d : HilbertBasis ι ℂ H)
           (ContinuousLinearMap.adjoint (S * ContinuousLinearMap.adjoint W) (d i)) : ℂ) := by
       apply tsum_congr
       intro i
-      rw [hAdjTW, hAdjSW, mul_apply_eq_comp, mul_apply_eq_comp]
-      exact ContinuousLinearMap.adjoint_inner_left W
-        (ContinuousLinearMap.adjoint S (d i))
-        (ContinuousLinearMap.adjoint T (d i))
+      simpa only [ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,
+        ContinuousLinearMap.adjoint_adjoint, ContinuousLinearMap.comp_apply] using
+        (ContinuousLinearMap.adjoint_inner_left W
+          (ContinuousLinearMap.adjoint S (d i)) (ContinuousLinearMap.adjoint T (d i)))
     _ = ∑' i, (inner ℂ ((S * ContinuousLinearMap.adjoint W) (d i)) (T (d i)) : ℂ) :=
       hright.tsum_eq
 
@@ -313,14 +290,13 @@ theorem normSq_nonneg {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
 theorem normSq_pos {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) (hne : T ≠ 0) :
     0 < hT.normSq := by
   by_contra! hle
-  have hzero : hT.normSq = 0 := le_antisymm hle hT.normSq_nonneg
   obtain ⟨w, b, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
   have hb (i : w) : T (b i) = 0 := by
-    have hterm := (hT.summable_norm_sq_apply b).le_tsum i
-      (fun j _ => sq_nonneg ‖T (b j)‖)
-    rw [← hT.normSq_eq_tsum_norm_sq_apply b, hzero] at hterm
     by_contra hi
-    exact (not_lt_of_ge hterm) (pow_pos (norm_pos_iff.mpr hi) 2)
+    apply (not_lt_of_ge hle)
+    rw [hT.normSq_eq_tsum_norm_sq_apply b]
+    exact (hT.summable_norm_sq_apply b).tsum_pos (fun _ => sq_nonneg _) i
+      (pow_pos (norm_pos_iff.mpr hi) 2)
   apply hne
   ext x
   have hsum := (b.hasSum_repr x).mapL T
@@ -375,22 +351,21 @@ theorem summable_norm_inner_apply_and_tsum_le {S T : H →L[ℂ] H}
     Summable (fun i => ‖inner ℂ (S (d i)) (T (d i))‖) ∧
       ∑' i, ‖inner ℂ (S (d i)) (T (d i))‖ ≤
         Real.sqrt hS.normSq * Real.sqrt hT.normSq := by
-  obtain ⟨C, -, hC, hsum⟩ :=
-    Real.inner_le_Lp_mul_Lq_hasSum_of_nonneg (p := 2) (q := 2)
+  obtain ⟨hsum, hC⟩ :=
+    Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (p := 2) (q := 2)
       (f := fun i => ‖S (d i)‖) (g := fun i => ‖T (d i)‖)
-      (A := Real.sqrt hS.normSq) (B := Real.sqrt hT.normSq)
       (by rw [Real.holderConjugate_iff]; norm_num)
-      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
       (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-      (by simpa only [Real.rpow_two, Real.sq_sqrt hS.normSq_nonneg] using hS.hasSum_norm_sq_apply d)
-      (by simpa only [Real.rpow_two, Real.sq_sqrt hT.normSq_nonneg] using hT.hasSum_norm_sq_apply d)
+      (by simpa only [Real.rpow_two] using hS.summable_norm_sq_apply d)
+      (by simpa only [Real.rpow_two] using hT.summable_norm_sq_apply d)
   have hle (i : ι) : ‖inner ℂ (S (d i)) (T (d i))‖ ≤
       ‖S (d i)‖ * ‖T (d i)‖ :=
     norm_inner_le_norm (S (d i)) (T (d i))
   have hinner : Summable (fun i => ‖inner ℂ (S (d i)) (T (d i))‖) :=
-    Summable.of_nonneg_of_le (fun i => norm_nonneg _) hle hsum.summable
-  rw [← hsum.tsum_eq] at hC
-  exact ⟨hinner, (hinner.tsum_le_tsum hle hsum.summable).trans hC⟩
+    Summable.of_nonneg_of_le (fun i => norm_nonneg _) hle hsum
+  refine ⟨hinner, (hinner.tsum_le_tsum hle hsum).trans ?_⟩
+  simpa only [Real.rpow_two, (hS.hasSum_norm_sq_apply d).tsum_eq,
+    (hT.hasSum_norm_sq_apply d).tsum_eq, ← Real.sqrt_eq_rpow] using hC
 
 /-- The Hilbert--Schmidt diagonal pairing is summable in every Hilbert basis. -/
 theorem summable_inner_apply {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
@@ -448,19 +423,12 @@ private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι 
   refine (T - finiteRangeApprox d T s).opNorm_le_bound (Real.sqrt_nonneg tail) fun x => ?_
   rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (Real.sqrt_nonneg tail) (norm_nonneg x)),
     mul_pow, Real.sq_sqrt htail_nonneg]
-  have hparse :
-      HasSum
-        (fun i : ι => ‖(inner ℂ (d i) ((T - finiteRangeApprox d T s) x) : ℂ)‖ ^ 2)
-        (‖(T - finiteRangeApprox d T s) x‖ ^ 2) := by
-    simpa only [show (2 : ENNReal).toReal = (2 : ℝ) by norm_num, Real.rpow_two,
-      d.repr_apply_apply, d.repr.norm_map] using
-      (lp.hasSum_norm (p := 2) (by norm_num) (d.repr ((T - finiteRangeApprox d T s) x)))
   have hzero :
-      ∑ i ∈ s, ‖(inner ℂ (d i) ((T - finiteRangeApprox d T s) x) : ℂ)‖ ^ 2 = 0 := by
-    apply Finset.sum_eq_zero
-    intro i hi
-    simp [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply, hi]
-  have htail := s.hasSum_iff_compl.mp hparse
+      ∑ i ∈ s, ‖(inner ℂ (d i) ((T - finiteRangeApprox d T s) x) : ℂ)‖ ^ 2 = 0 :=
+    Finset.sum_eq_zero fun i hi => by
+      simp [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply, hi]
+  have htail := s.hasSum_iff_compl.mp
+    (d.hasSum_norm_sq_inner ((T - finiteRangeApprox d T s) x))
   rw [hzero, sub_zero] at htail
   exact hasSum_le (fun i => by
     rw [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply, ite_eq_right i.2, sub_zero,
@@ -480,11 +448,10 @@ theorem isCompact {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
     simpa [tail] using
       (tendsto_tsum_compl_atTop_zero
         (fun i : ι => ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2))
-  have hsqrt : Tendsto (fun s => Real.sqrt (tail s)) atTop (𝓝 0) := by
-    simpa using htail.sqrt
   have happ : Tendsto (finiteRangeApprox d T) atTop (𝓝 T) := by
     apply tendsto_iff_norm_sub_tendsto_zero.2
-    refine squeeze_zero (fun s => norm_nonneg _) (fun s => ?_) hsqrt
+    refine squeeze_zero (fun s => norm_nonneg _)
+      (fun s => ?_) (by simpa using htail.sqrt)
     simpa [norm_sub_rev, tail] using norm_sub_finiteRangeApprox_le d hd s
   exact isCompactOperator_of_tendsto happ
     (Filter.Eventually.of_forall (finiteRangeApprox_isCompact d T))

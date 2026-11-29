@@ -1,6 +1,7 @@
+import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
 import LeanCondensedMatter.Models.HolsteinPrimakoff
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
-import LeanCondensedMatter.Analysis.Operator.AlgebraRestriction
+import LeanCondensedMatter.Analysis.Algebra.Restriction
 import Mathlib.LinearAlgebra.Finsupp.Supported
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 
@@ -11,8 +12,10 @@ set_option linter.style.header false
 
 Every site's occupation is bounded by 2s. For finitely many sites, the configuration
 Hilbert space is identified linearly with this sector of algebraic bosonic Fock space.
-The latter has no completed Hilbert-space structure here; no isometry is asserted.
-The bosonic mode labels here denote localized spin sites.
+This linear identification does not assert an isometry into a completed bosonic Fock space.
+The bosonic mode labels denote localized spin sites. The spin algebra preserves the simultaneous
+occupation sector, so the representation uses invariant-submodule restriction from
+`Analysis.Algebra.Restriction`.
 -/
 
 namespace Models.HolsteinPrimakoff
@@ -126,12 +129,13 @@ private theorem spinZ_comm_spinZ (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode) :
     Commute (spinZ hbar twiceSpin i) (spinZ hbar twiceSpin j) := by
   let w (k : Mode) (n : Occupation Mode) : ℂ :=
     (hbar : ℂ) * ((twiceSpin : ℂ) / 2 - n k)
-  have hd (k : Mode) : spinZ hbar twiceSpin k = Common.diagonalOperator (w k) := by
-    apply Common.eq_diagonalOperator_of_basisState
+  have hd (k : Mode) : spinZ hbar twiceSpin k = Finsupp.diagonalOperator (w k) := by
+    apply Common.linearMap_ext_basisState
     intro n
+    rw [Common.diagonalOperator_basisState]
     exact spinZ_basisState hbar twiceSpin k n
   rw [hd i, hd j]
-  exact (Commute.all (w i) (w j)).map Common.diagonalOperator
+  exact (Commute.all (w i) (w j)).map Finsupp.diagonalOperator
 
 /-- Distinct sites' local spin algebras commute, including all local spin polynomials.
 This holds on the ambient algebraic Fock space and hence on its physical sector. -/

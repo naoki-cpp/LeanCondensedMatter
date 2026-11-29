@@ -57,17 +57,17 @@ theorem probabilityCurrentPairingValue_phase_mul
     (phase ψ χ : ℂ) (hphase : phase.re ^ 2 + phase.im ^ 2 = 1) :
     probabilityCurrentPairingValue (phase * ψ) (phase * χ) =
       probabilityCurrentPairingValue ψ χ := by
-  rw [probabilityCurrentPairingValue_eq_coordinates,
-    probabilityCurrentPairingValue_eq_coordinates]
-  simp only [Complex.mul_re, Complex.mul_im]
+  have hnorm : Complex.normSq phase = 1 := by
+    simpa only [Complex.normSq_apply, pow_two] using hphase
+  have hunit : phase * star phase = 1 := by
+    rw [Complex.star_def, Complex.mul_conj, hnorm, Complex.ofReal_one]
+  unfold probabilityCurrentPairingValue
+  apply congrArg Complex.im
   calc
-    (phase.re * ψ.re - phase.im * ψ.im) *
-          (phase.re * χ.im + phase.im * χ.re) -
-        (phase.re * ψ.im + phase.im * ψ.re) *
-          (phase.re * χ.re - phase.im * χ.im) =
-      (phase.re ^ 2 + phase.im ^ 2) *
-        (ψ.re * χ.im - ψ.im * χ.re) := by ring
-    _ = ψ.re * χ.im - ψ.im * χ.re := by rw [hphase, one_mul]
+    star (phase * ψ) * (phase * χ) = (phase * star phase) * (star ψ * χ) := by
+      rw [star_mul]
+      ring
+    _ = star ψ * χ := by rw [hunit, one_mul]
 
 /-- Pointwise one-dimensional probability current for kinetic coefficient `κ`.
 

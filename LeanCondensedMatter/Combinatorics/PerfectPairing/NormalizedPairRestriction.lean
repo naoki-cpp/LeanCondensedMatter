@@ -59,8 +59,9 @@ noncomputable def PairingOn.normalizedPairSubtypeEquivOfEndpointEquiv {α β : T
     pairing.NormalizedPairSubtype p ≃ localPairing.NormalizedPair := by
   classical
   exact localPairing.normalizedPairEquivOfEndpointEquiv
-    (pairing.normalizedPairSubtypeEndpointEquiv p hpartner) e
+    ((pairing.normalizedPairSubtypeEndpointEquiv p hpartner).trans e)
     (fun pr => by
+      simp only [Equiv.trans_apply]
       rw [hlocal]
       apply congrArg e
       apply Subtype.ext
@@ -79,12 +80,9 @@ noncomputable def PairingOn.normalizedPairSubtypeEquivOfPartnerEquiv
     source.NormalizedPairSubtype p ≃ target.NormalizedPairSubtype q :=
   (source.normalizedPairEquivOfPartnerEquiv target e hpartner).subtypeEquiv
     (fun pr => by
-      have hends := target.normalizedPairOfEndpointEquiv_pair_eq_or_swap
-        source.pairEndpointEquiv e
-        (fun r => by
-          change target.partner (e r.1.1) = e r.1.2
-          rw [hpartner]
-          exact congrArg e (((source.mem_pairs_iff r.1.1 r.1.2).1 r.2).2))
+      have hends := target.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
+        (source.pairEndpointEquiv.trans e)
+        (source.partner_map_normalizedPair target e hpartner)
         pr
       change (source.normalizedPairEquivOfPartnerEquiv target e hpartner pr).1 =
           (e pr.1.1, e pr.1.2) ∨

@@ -247,7 +247,6 @@ private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   let pictureModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
   let adjointConjugationModule := `LeanCondensedMatter.Analysis.Operator.AdjointConjugation
-  let unitaryModule := `LeanCondensedMatter.Analysis.Operator.Unitary
   let traceClassOpsModule :=
     `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
   #[
@@ -257,11 +256,11 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
-    { declaration := `ContinuousLinearMap.unitaryOfAdjointInverse, moduleName := unitaryModule },
+    { declaration := `ContinuousLinearMap.unitaryOfAdjointInverse, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate_rankOne, moduleName := adjointConjugationModule },
-    { declaration := `ContinuousLinearMap.eigenspace_adjointConjugate, moduleName := unitaryModule },
-    { declaration := `ContinuousLinearMap.finrank_eigenspace_adjointConjugate, moduleName := unitaryModule },
+    { declaration := `ContinuousLinearMap.eigenspace_adjointConjugate, moduleName := adjointConjugationModule },
+    { declaration := `ContinuousLinearMap.finrank_eigenspace_adjointConjugate, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.IsTraceClass.adjointConjugate,
       moduleName := traceClassOpsModule },
     { declaration := `ContinuousLinearMap.IsTraceClass.trace_adjointConjugate,
@@ -334,7 +333,7 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
     { declaration := `QuantumTheory.energyExpValue_eq_tsum_common_eigenbasis,
-      moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.DiagonalEnergy },
+      moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
   ]
 
 private def semanticOwnerRequirements : Array OwnerRequirement :=
@@ -347,7 +346,6 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
   let freeEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
   let recursionModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
   #[
-    { declaration := `QuantumTheory.expValueSelfAdjoint, moduleName := postulatesModule },
     { declaration := `QuantumTheory.coe_observableExpValue, moduleName := postulatesModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectationSelfAdjoint, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_observable, moduleName := observableExpectationModule },
@@ -394,7 +392,7 @@ private def namespaceRequirements : Array NamespaceRequirement := #[
 private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := Id.run do
   let mut errors : Array String := #[]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.coe_observableExpValue #[
-    `QuantumTheory.observableExpValue, `QuantumTheory.expValue]
+    `QuantumTheory.observableExpValue, `Inner.inner]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.DensityOperator.expectation_observable #[
     `QuantumTheory.DensityOperator.expectation, `QuantumTheory.DensityOperator.observableExpectation]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot

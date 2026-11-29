@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Common.FiniteOrder
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Data.Finset.Sort
@@ -291,6 +292,17 @@ noncomputable def familyOrderDecompositionEquivOfSize {total : ℕ} (size : ι �
     ext z
     simp [order, assembleFamilyOrderOfSize]
 
+omit [Fintype ι] [Fintype α] in
+/-- The inverse shuffle of a decomposed global order recovers the
+family index of the vertex occupying each ambient slot. -/
+theorem familyOrderDecompositionEquivOfSize_owner {total : ℕ} (size : ι → ℕ)
+    (hcard : ∀ i, Fintype.card (F i) = size i)
+    (ambientEquiv : α ≃ Σ i, F i)
+    (order : Fin total ≃ α) (v : Fin total) :
+    ((familyOrderDecompositionEquivOfSize F size hcard ambientEquiv order).2.slotEquiv.symm v).1 =
+      (ambientEquiv (order v)).1 := by
+  rfl
+
 omit [Fintype ι] [Fintype α] [∀ i, Fintype (F i)] in
 /-- Reassembling a family order places the prescribed block-local
 vertex at exactly its shuffled global slot. Unlike the inverse
@@ -331,37 +343,20 @@ theorem FamilySlotShuffleTo.eq_of_same_owner
   apply FamilySlotShuffleTo.ext
   apply Equiv.ext
   rintro ⟨i, j⟩
-  let s : Finset (Fin total) :=
-    Finset.univ.image (fun k : Fin (size i) => σ.slotEquiv ⟨i, k⟩)
-  have hsize : s.card = size i := by
-    dsimp [s]
-    rw [Finset.card_image_of_injective _
-      (fun a b hab => (σ.strictMono i).injective hab)]
-    simp
-  have hσmem (k : Fin (size i)) : σ.slotEquiv ⟨i, k⟩ ∈ s :=
-    Finset.mem_image.mpr ⟨k, Finset.mem_univ _, rfl⟩
-  have hτmem (k : Fin (size i)) : τ.slotEquiv ⟨i, k⟩ ∈ s := by
+  have hsubset (k : Fin (size i)) :
+      ∃ q : Fin (size i), σ.slotEquiv ⟨i, q⟩ = τ.slotEquiv ⟨i, k⟩ := by
     have hi : (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)).1 = i := by
       simpa using howner (τ.slotEquiv ⟨i, k⟩)
     rcases heq : σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩) with ⟨i', q⟩
     have hii : i' = i := by simpa [heq] using hi
     subst i'
-    have hback : σ.slotEquiv ⟨i, q⟩ = τ.slotEquiv ⟨i, k⟩ := by
-      calc
-        σ.slotEquiv ⟨i, q⟩ =
-            σ.slotEquiv (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)) :=
-          congrArg σ.slotEquiv heq.symm
-        _ = _ := σ.slotEquiv.apply_symm_apply _
-    exact Finset.mem_image.mpr ⟨q, Finset.mem_univ _, hback⟩
-  have hσ := Finset.orderEmbOfFin_unique
-    (s := s) (h := hsize)
-    (f := fun k : Fin (size i) => σ.slotEquiv ⟨i, k⟩)
-    hσmem (σ.strictMono i)
-  have hτ := Finset.orderEmbOfFin_unique
-    (s := s) (h := hsize)
-    (f := fun k : Fin (size i) => τ.slotEquiv ⟨i, k⟩)
-    hτmem (τ.strictMono i)
-  exact congrFun (hσ.trans hτ.symm) j
+    refine ⟨q, ?_⟩
+    calc
+      σ.slotEquiv ⟨i, q⟩ =
+          σ.slotEquiv (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)) :=
+        congrArg σ.slotEquiv heq.symm
+      _ = _ := σ.slotEquiv.apply_symm_apply _
+  exact congrFun ((σ.strictMono i).eq_of_fin_range_subset (τ.strictMono i) hsubset) j
 
 open Classical in
 /-- Every shuffle has exactly the prescribed number of ambient slots
@@ -418,16 +413,9 @@ theorem assignmentShuffleOfSize_symm_owner
     (v : Fin total) :
     ((assignmentShuffleOfSize owner hcard).slotEquiv.symm v).1 = owner v := by
   classical
-  let σ := assignmentShuffleOfSize owner hcard
-  rcases hslot : σ.slotEquiv.symm v with ⟨i, j⟩
-  have hback : σ.slotEquiv ⟨i, j⟩ = v := by
-    calc
-      σ.slotEquiv ⟨i, j⟩ =
-          σ.slotEquiv (σ.slotEquiv.symm v) :=
-        congrArg σ.slotEquiv hslot.symm
-      _ = v := σ.slotEquiv.apply_symm_apply v
-  simpa [σ, hback] using
-    (assignmentShuffleOfSize_apply_owner owner hcard i j).symm
+  exact familyOrderDecompositionEquivOfSize_owner
+    (fun i : ι => {v : Fin total // owner v = i}) size hcard
+    (Equiv.sigmaFiberEquiv owner).symm (Equiv.refl (Fin total)) v
 
 open Classical in
 /-- The canonically increasing shuffle determined by an assignment of

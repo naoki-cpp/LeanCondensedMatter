@@ -121,10 +121,9 @@ theorem fullAngleCosineMoment_norm_le (n : ℕ) :
 end
 end AngularHarmonics
 
-namespace QuantumTheory
+namespace PolarRadialKernels
 
 open AngularHarmonics
-namespace Transport
 
 open BesselHypergeometric
 
@@ -311,11 +310,13 @@ theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
           (-((z : ℂ) / 2) ^ 2) ^ n) := by
       rw [tsum_mul_left]
     _ = ((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 (z : ℂ) := by
-      rw [besselJZero_eq_regularizedHGTsum]
+      congr 1
+      symm
+      simpa only [Nat.cast_zero, Nat.zero_add, Nat.cast_one, pow_zero, one_mul] using
+        besselJ_nat_eq_tsum 0 (z : ℂ)
 
 end
-end Transport
-end QuantumTheory
+end PolarRadialKernels
 
 /-!
 ## Higher polar Fourier harmonics and symmetry
@@ -325,9 +326,8 @@ recurrence, weighted radial moments, and parity/conjugation laws. This
 pure analysis layer has no physical-momentum normalization.
 -/
 
-namespace QuantumTheory
+namespace PolarRadialKernels
 open BesselHypergeometric
-namespace Transport
 
 noncomputable section
 
@@ -344,7 +344,7 @@ theorem polarFourierFirstCosineAngularKernel_eq_besselJ (z : ℝ) :
         Complex.besselJ 0 (t : ℂ)) = polarFourierZerothAngularKernel := by
     funext t
     exact (polarFourierZerothAngularKernel_eq_besselJ t).symm
-  have hJ := ((besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal).const_mul
+  have hJ := (besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal.const_mul
     ((2 * Real.pi : ℝ) : ℂ)
   change HasDerivAt
     (fun t : ℝ => ((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 (t : ℂ))
@@ -470,7 +470,9 @@ theorem polarFourierSecondCosineAngularKernel_eq_besselJ (z : ℝ) :
     have hK := polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second z
     rw [polarFourierFirstCosineAngularKernel_eq_besselJ,
       polarFourierZerothAngularKernel_eq_besselJ] at hK
-    have hJ := besselJ_zero_one_two_recurrence (z : ℂ)
+    have hJ : 2 * Complex.besselJ 1 (z : ℂ) =
+        (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) := by
+      simpa using besselJ_nat_recurrence 0 (z : ℂ)
     apply mul_left_cancel₀ (mul_ne_zero Complex.I_ne_zero hzc)
     linear_combination hK - (((2 * Real.pi : ℝ) : ℂ) * Complex.I) * hJ
 
@@ -605,5 +607,4 @@ private theorem integral_polarFourier_conj (f : ℝ → ℂ) :
     _ = polarFourierSecondCosineAngularKernel z := polarFourierSecondCosineAngularKernel_neg z
 
 end
-end Transport
-end QuantumTheory
+end PolarRadialKernels

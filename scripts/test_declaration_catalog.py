@@ -1,11 +1,16 @@
 import copy
+from hashlib import sha256
+import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from check_declaration_catalog import validate, validate_retained_catalog
-from generate_declaration_catalog import collector_source, generate
+from check_declaration_catalog import validate, validate_completed_catalog, validate_retained_catalog
+from generate_declaration_catalog import (
+    cached_presentations, collector_source, export_explorer_data, generate,
+    module_fingerprints, save_presentations,
+)
 from export_module_import_graph import export_modules
 
 
@@ -38,9 +43,9 @@ class CatalogTests(unittest.TestCase):
         imports = {line.removeprefix("import ") for line in expanded.splitlines()
                    if line.startswith("import ")}
         self.assertTrue(set(modules) <= imports)
-        self.assertIn("LeanCondensedMatter.Analysis.Operator.SchwartzTwoLevel1D", imports)
+        self.assertIn("LeanCondensedMatter.Analysis.Operator.Schwartz1D", imports)
         # The legacy collector must retain its public-umbrella import boundary.
-        self.assertNotIn("import LeanCondensedMatter.Analysis.Operator.SchwartzTwoLevel1D\n", source)
+        self.assertNotIn("import LeanCondensedMatter.Analysis.Operator.Schwartz1D\n", source)
 
     def test_full_collection_preserves_the_legacy_audit(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as directory:
@@ -68,6 +73,92 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual([mode for _, mode in calls], ["audit", None, "declarations"])
             self.assertEqual(calls[1][0], ["lake", "build", "+LeanCondensedMatter", "+LeanCondensedMatter.Unexported"])
             self.assertEqual(list((root / "scripts").iterdir()), [root / "scripts/TheoremCatalog.lean"])
+
+    def test_presentation_cache_transitive_invalidation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inventory = [
+                {"name": "A", "sourceFile": "A.lean", "imports": []},
+                {"name": "B", "sourceFile": "B.lean", "imports": ["A"]},
+                {"name": "C", "sourceFile": "C.lean", "imports": ["B"]},
+                {"name": "D", "sourceFile": "D.lean", "imports": []},
+            ]
+            for path in ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
+                         "scripts/TheoremCatalog.lean", "scripts/generate_declaration_catalog.py",
+                         "scripts/export_module_import_graph.py", "scripts/architecture_audit_common.py",
+                         *(row["sourceFile"] for row in inventory)):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(path, encoding="utf-8")
+            first = module_fingerprints(inventory, root)
+            self.assertEqual(first, module_fingerprints(list(reversed(inventory)), root))
+            cache = root / "cache.json"
+            presentation = {"version": 1, "conclusion": {"kind": "const", "name": "Nat"}}
+            rows = [dict(name=name.lower(), module=name, structuredStatement=presentation)
+                    for name in first]
+            rows.append(dict(name="failed", module="D", structuredStatement=None))
+            self.assertEqual(cached_presentations(cache, first), {})
+            save_presentations(cache, first, rows)
+            self.assertEqual(set(cached_presentations(cache, first)), {"a", "b", "c", "d"})
+            (root / "A.lean").write_text("changed", encoding="utf-8")
+            changed = module_fingerprints(inventory, root)
+            self.assertEqual({name for name in first if first[name] != changed[name]}, {"A", "B", "C"})
+            self.assertEqual(cached_presentations(cache, changed), {"d": presentation})
+            (root / "lean-toolchain").write_text("changed", encoding="utf-8")
+            self.assertEqual(cached_presentations(cache, module_fingerprints(inventory, root)), {})
+            cache.write_text("not JSON", encoding="utf-8")
+            self.assertEqual(cached_presentations(cache, first), {})
+
+    def test_explorer_index_and_shards_round_trip(self):
+        rows = fixture()
+        rows[0]["structuredStatement"] = {"version": 1, "text": "∀ x, x = x"}
+        rows[1]["structuredStatement"] = None
+        rows[2]["module"] = "LeanCondensedMatter.Other"
+        rows[2]["structuredStatement"] = {"version": 1, "text": "ℂ"}
+        rows[3]["structuredStatement"] = None
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            export_explorer_data(rows, destination)
+            index_path = destination / "declaration-index.json"
+            original = index_path.read_bytes()
+            index = json.loads(original)
+            self.assertEqual(index["version"], 1)
+            self.assertEqual(len(index["modules"]), 2)
+            self.assertTrue(all("structuredStatement" not in row
+                                for row in index["declarations"]))
+            shards = {}
+            for module, path in index["modules"].items():
+                payload = (destination / path).read_bytes()
+                self.assertEqual(Path(path).stem, sha256(payload).hexdigest())
+                shards[module] = json.loads(payload)
+            rebuilt = [dict(row, structuredStatement=shards.get(row["module"], {}).get(row["name"]))
+                       for row in index["declarations"]]
+            self.assertEqual(rebuilt, rows)
+            export_explorer_data(rows, destination)
+            self.assertEqual(index_path.read_bytes(), original)
+
+    def test_completed_catalog_checks_exact_names_and_owners(self):
+        document = (
+            "| Target | Track | Lean declaration(s) | Source |\n"
+            "|---|---|---|---|\n"
+            "| Result | A | `a`, `b` | `LeanCondensedMatter/Fixture.lean` |\n"
+        )
+        rows = fixture()
+        validate_completed_catalog(document, rows)
+        for bad in [
+            document.replace("`a`", "`missing`"),
+            document.replace("Fixture.lean", "Old.lean"),
+            document.replace("`a`, `b`", "`a`, `a`"),
+            document.replace("`a`, `b`", ""),
+            document.replace("`LeanCondensedMatter/Fixture.lean`", ""),
+            document.replace("`LeanCondensedMatter/Fixture.lean`",
+                             "`LeanCondensedMatter/Fixture.lean`, `Extra.lean`"),
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                validate_completed_catalog(bad, rows)
+        rows[0]["generated"] = True
+        with self.assertRaises(AssertionError):
+            validate_completed_catalog(document, rows)
 
     def test_retained_catalog_names_match_compiled_kind_and_mentions(self):
         document = (

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzIntegral1D
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D
 
 set_option linter.style.header false
 
@@ -24,7 +24,7 @@ namespace Continuum
 noncomputable section
 
 open MeasureTheory
-open scoped ENNReal MeasureTheory InnerProductSpace SchwartzMap
+open scoped ENNReal MeasureTheory InnerProductSpace SchwartzMap Interval
 
 variable {κ : ℝ} {potential : ℝ → ℝ}
 variable {hpotential : MemLp (fun x => (potential x : ℂ)) ∞ (volume : Measure ℝ)}
@@ -45,12 +45,9 @@ structure ContinuumSchwartzEvolutionRepresentative1D
   represents_propagator : ∀ t,
     (wavefunction t).toLp 2 (volume : Measure ℝ) =
       evolution.propagator t ((wavefunction 0).toLp 2 (volume : Measure ℝ))
-  /-- Pointwise real-part time differentiability. -/
-  hasDerivAt_re : ∀ t x,
-    HasDerivAt (fun τ : ℝ => (wavefunction τ x).re) (timeDerivative t x).re t
-  /-- Pointwise imaginary-part time differentiability. -/
-  hasDerivAt_im : ∀ t x,
-    HasDerivAt (fun τ : ℝ => (wavefunction τ x).im) (timeDerivative t x).im t
+  /-- Pointwise time differentiability of the complex representative. -/
+  hasDerivAt_wavefunction : ∀ t x,
+    HasDerivAt (fun τ : ℝ => wavefunction τ x) (timeDerivative t x) t
   /-- The chosen representative and time derivative satisfy the pointwise Schrödinger equation. -/
   schrodinger : ∀ t x,
     Complex.I * (evolution.hbar : ℂ) * timeDerivative t x =
@@ -74,8 +71,7 @@ theorem ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity
     (ψt := representative.timeDerivative t x)
     (t := t) (x := x)
   · rfl
-  · exact representative.hasDerivAt_re t x
-  · exact representative.hasDerivAt_im t x
+  · exact representative.hasDerivAt_wavefunction t x
   · exact representative.schrodinger t x
 
 /-- Interval-weak continuity for an operator-generated Schwartz representative. The test-function
@@ -89,11 +85,9 @@ theorem ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval
       (fun x => probabilityCurrentDivergenceValue1D evolution.hbar κ
         (representative.wavefunction t x)
         (schwartzSpatialSecondDerivative1D (representative.wavefunction t) x)) volume a b) :
-    intervalSmearedDensityRate1D a b test
-        (fun x => probabilityDensityTimeDerivativeValue
+    (∫ x in a..b, test x * probabilityDensityTimeDerivativeValue
           (representative.wavefunction t x) (representative.timeDerivative t x)) =
-      intervalSmearedCurrentPairing1D a b testDerivative
-          (fun x => probabilityCurrentValue1D evolution.hbar κ
+      (∫ x in a..b, testDerivative x * probabilityCurrentValue1D evolution.hbar κ
             (representative.wavefunction t x)
             (schwartzSpatialDerivative1D (representative.wavefunction t) x)) -
         weightedBoundaryCurrent1D a b test

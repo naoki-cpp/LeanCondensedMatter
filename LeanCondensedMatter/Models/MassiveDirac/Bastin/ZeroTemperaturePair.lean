@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge
+import LeanCondensedMatter.QuantumTheory.TwoBand
+import LeanCondensedMatter.Transport.Streda.InterbandPole
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -8,26 +10,23 @@ set_option linter.style.header false
 /-!
 # Zero-temperature occupation-weighted interband Bastin pair
 
-The finite-radial dominated-convergence chain built so far concerns the target-centered interband
-pair before the physical occupation factor is applied.  This file starts the final occupation
-bridge by inserting the zero-temperature Fermi weight directly in that finite-broadening pair.
-
-Because the occupation takes only the values `0` and `1`, it does not enlarge the uniform radial
-bound already proved for the unweighted pair.  This gives the domination input needed for the later
-occupation-weighted momentum DCT while keeping the exact Fermi-edge limit separate.
+The target-centered finite-broadening interband pair is weighted by the zero-temperature
+Fermi occupation. Since the occupation takes values in `{0, 1}`, the weighted pair satisfies
+the same uniform radial bound as the unweighted pair. This provides a domination estimate
+for momentum integration; the exact Fermi-edge limit requires a separate theorem.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open QuantumTheory.Transport QuantumTheory.TwoBand
 
 open MeasureTheory QuantumTheory.Transport
 
 /-- Target-centered regular pole integral with the physical zero-temperature occupation inserted. -/
 noncomputable def targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
-    (band : Band) (e v m px py fermiEnergy radius broadening : ℝ) : ℂ :=
+    (band : TwoBand) (e v m px py fermiEnergy radius broadening : ℝ) : ℂ :=
   ∫ offset in -radius..radius,
     ((zeroTemperatureOccupation fermiEnergy
         (bandEnergy band v m px py + offset) : ℝ) : ℂ) *
@@ -38,7 +37,7 @@ noncomputable def targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleInte
 /-- Target-centered interband Bastin Hall pair with the physical zero-temperature occupation
 inserted before the energy integration. -/
 noncomputable def targetCenteredZeroTemperatureInterbandBastinPairIntegral
-    (band : Band) (e v m px py fermiEnergy radius broadening : ℝ) : ℂ :=
+    (band : TwoBand) (e v m px py fermiEnergy radius broadening : ℝ) : ℂ :=
   ∫ offset in -radius..radius,
     ((zeroTemperatureOccupation fermiEnergy
         (bandEnergy band v m px py + offset) : ℝ) : ℂ) *
@@ -47,7 +46,7 @@ noncomputable def targetCenteredZeroTemperatureInterbandBastinPairIntegral
 
 /-- For nonzero broadening, occupation weighting preserves the exact `-2 i` pole factorization. -/
 theorem targetCenteredZeroTemperatureInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
-    (band : Band) (e v m px py fermiEnergy radius broadening : ℝ)
+    (band : TwoBand) (e v m px py fermiEnergy radius broadening : ℝ)
     (hbroadening : broadening ≠ 0) :
     targetCenteredZeroTemperatureInterbandBastinPairIntegral
         band e v m px py fermiEnergy radius broadening =
@@ -59,27 +58,17 @@ theorem targetCenteredZeroTemperatureInterbandBastinPairIntegral_eq_neg_two_i_mu
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro offset _
-  change
-    ((zeroTemperatureOccupation fermiEnergy
-        (bandEnergy band v m px py + offset) : ℝ) : ℂ) *
-        bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
-          (bandEnergy band v m px py + offset) broadening =
-      (-2 * Complex.I) *
-        (((zeroTemperatureOccupation fermiEnergy
-            (bandEnergy band v m px py + offset) : ℝ) : ℂ) *
-          ((Lorentzian.spectralKernel offset broadening : ℂ) *
-            targetCenteredInterbandSpectatorCurrentFactor
-              band e v m px py (offset, broadening)))
-  rw [bastinBandPairContribution_opposite_source_eq_lorentzian
-    0 1 band e v m px py (bandEnergy band v m px py + offset) broadening hbroadening]
-  unfold targetCenteredInterbandSpectatorCurrentFactor
-  rw [show bandEnergy band v m px py + offset - bandEnergy band v m px py = offset by ring]
+  dsimp only
+  unfold bastinBandPairContribution
+  rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening,
+    targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
+  simp only [interbandEnergyGap]
   ring
 
 /-- Inserting zero-temperature occupation does not enlarge the pointwise Lorentzian/spectator
 bound on the radial axis. -/
 theorem norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
-    (band : Band) (e v m p fermiEnergy offset radius broadening : ℝ)
+    (band : TwoBand) (e v m p fermiEnergy offset radius broadening : ℝ)
     (hm : m ≠ 0) (hradius : radius < 2 * |m|) (hoffset : |offset| ≤ radius)
     (hbroadening : 0 ≤ broadening) :
     ‖((zeroTemperatureOccupation fermiEnergy
@@ -113,7 +102,7 @@ theorem norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
 /-- The occupation-weighted regular pole integral inherits exactly the same uniform Lorentzian-mass
 bound as the unweighted one. -/
 theorem norm_targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral_radial_le
-    (band : Band) (e v m p fermiEnergy radius broadening : ℝ)
+    (band : TwoBand) (e v m p fermiEnergy radius broadening : ℝ)
     (hm : m ≠ 0) (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|)
     (hbroadening : 0 < broadening) :
     ‖targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
@@ -149,7 +138,7 @@ theorem norm_targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral_
 /-- The complete occupation-weighted target-centered pair is uniformly bounded in radial momentum
 and positive broadening by the same constant as the unweighted pair. -/
 theorem norm_targetCenteredZeroTemperatureInterbandBastinPairIntegral_radial_le
-    (band : Band) (e v m p fermiEnergy radius broadening : ℝ)
+    (band : TwoBand) (e v m p fermiEnergy radius broadening : ℝ)
     (hm : m ≠ 0) (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|)
     (hbroadening : 0 < broadening) :
     ‖targetCenteredZeroTemperatureInterbandBastinPairIntegral

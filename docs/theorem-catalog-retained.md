@@ -262,9 +262,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumMechanics.SingleParticle.Continuum.realLInfMultiplier1D_coeFn` — continuum-vocabulary
   normalization theorem exposing the almost-everywhere representative of a bounded real multiplier;
   it is the bridge used by the probability-density layer.
-- `QuantumTheory.bandStateOccupation_zeroTemperature_eq_one_of_isFilledBand` — canonical
-  physical endpoint that every state of a filled band has unit zero-temperature occupation, paired
-  with the retained empty-band theorem.
+- `QuantumTheory.zeroTemperatureOccupation_eq_one_of_isFilledBand` — canonical
+  physical endpoint that every state of a filled band has unit zero-temperature occupation.
 - `SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem` — semantic normalization
   rule for the named flattened-leg component predicate, identifying it with membership of the
   incident vertex in the corresponding component part.
@@ -417,15 +416,15 @@ using a zero-consumer signal as grounds for changing its retention.
   every matrix coefficient `F` contributes.
 - `SecondQuantization.Common.finiteGibbsExpectation_operatorIntervalIntegral` — The canonical finite
   Gibbs expectation commutes with coefficientwise finite operator integration.
-- `SecondQuantization.Common.finiteSupportIntervalIntegral_apply` — If every vector in the family is
+- `Finsupp.finiteSupportIntervalIntegral_apply` — If every vector in the family is
   supported in `S`, the finite reconstruction agrees with the coordinatewise interval integral at
-  every configuration.
+  every index.
 - `SecondQuantization.Common.measurableSet_twoPointOrderSignatureFiber` — canonical measurability
   theorem for a mixed two-point order-signature chamber, used as an analytic boundary for
   chamberwise integration.
 - `SecondQuantization.Common.mixedTimeOrderedAtomicLegPosition_lt_uniform` — Legs in one mixed-time
   event block have identical comparison with every leg outside that block.
-- `SecondQuantization.Common.support_finiteSupportIntervalIntegral_subset` — Coordinatewise
+- `Finsupp.support_finiteSupportIntervalIntegral_subset` — Coordinatewise
   reconstruction cannot create support outside the supplied finite set.
 - `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
   Applying an interaction-picture insertion to a vector supported at one reachable order produces
@@ -549,7 +548,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero` — The zero-source algebraic derivative of a scaled Peierls Hamiltonian commutator with any fixed bounded observable is the same scaled commutator with the negative directional current; this derives contact variation rather than postulating it.
 - `SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero` — The algebraic derivative of a measured geometric Peierls current along an independently chosen source direction is the mixed contact at zero source; no restriction to equal directions is required.
 - `ConservationLaw.FluxBalanceLaw.evolution_eq_zero_of_differential_eq_zero_of_source_eq_zero` — physical conservation criterion: a test configuration annihilated by the differential and source has zero localized evolution. The compact proof uses intrinsic transport factorization without choosing an extension current.
-- `ConservationLaw.FluxBalanceLaw.sourceFreeFlux_unique` — uniqueness of test-space transport for a source-free balance law with fixed evolution and localized quantity; independently expresses the no-source uniqueness boundary even when no compiled consumer invokes it.
+- `ConservationLaw.FluxBalanceLaw.sourceFreeFlux_unique` — equality of the full test-space transport maps for source-free balance laws with fixed evolution and localized quantity, even for different differential maps and target spaces; no additive cancellation hypothesis is required.
 - `Fredholm.diagonalDet_reindex` — canonical invariance of the diagonal Fredholm determinant under an arbitrary equivalence of coefficient indices, expressing independence of enumeration in the infinite-product definition.
 - `Fredholm.diagonalDet_eq_finsetProd` — finite-support reduction of the diagonal Fredholm determinant even when the ambient index type is infinite; this is distinct from the finite-index-type formula.
 - `Fredholm.diagonalDet_eq_det_one_add_diagonalOp` — canonical finite-dimensional consistency theorem identifying the diagonal Fredholm determinant with the ordinary determinant of `1 + diagonalOp`.
@@ -579,10 +578,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Models.HolsteinPrimakoff.comm_spinZ_spinMinus` — Exact Holstein–Primakoff [Sᶻ,S⁻] = −ℏ S⁻ operator relation in its algebraic representation; retain the lowering counterpart of the spin commutator.
 - `ZMod.cyclicLaplacianEigenvalue_pos` — Strict positivity of every nonzero cyclic-Laplacian Fourier excitation energy at positive coupling; records the finite-ring one-magnon spectrum's nonzero-mode stability rather than a continuum magnon gap.
 - `QuantumTheory.Models.MassiveDirac.energySq_neg_momentum` — canonical `[simp]` invariance of the quadratic Dirac dispersion under simultaneous momentum reversal, reused by propagator calculations.
-- `QuantumTheory.Models.MassiveDirac.bandSign_lower` — canonical `[simp]` constructor evaluation of the lower-band energy sign; terminal status reflects the normal-form role, not dead API.
-- `QuantumTheory.Models.MassiveDirac.bandSign_upper` — canonical `[simp]` constructor evaluation of the upper-band energy sign; terminal status reflects the normal-form role, not dead API.
-- `QuantumTheory.Models.MassiveDirac.oppositeBand_lower` — canonical `[simp]` evaluation of band interchange on the lower band, providing the model's public two-band normalization.
-- `QuantumTheory.Models.MassiveDirac.oppositeBand_upper` — canonical `[simp]` evaluation of band interchange on the upper band, providing the model's public two-band normalization.
+- `QuantumTheory.TwoBand.bandSign_lower` — canonical `[simp]` constructor evaluation of the lower-band energy sign; terminal status reflects the normal-form role, not dead API.
+- `QuantumTheory.TwoBand.bandSign_upper` — canonical `[simp]` constructor evaluation of the upper-band energy sign; terminal status reflects the normal-form role, not dead API.
+- `QuantumTheory.TwoBand.oppositeBand_lower` — canonical `[simp]` evaluation of band interchange on the lower band, providing the shared two-band normalization.
+- `QuantumTheory.TwoBand.oppositeBand_upper` — canonical `[simp]` evaluation of band interchange on the upper band, providing the shared two-band normalization.
 - `QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_eq` — Exact conventional out-of-plane Rashba spin-current matrix: the spin-orbit velocity term cancels in the anticommutator, leaving the parabolic velocity times the z-spin operator; no proper-current identification follows.
 - `QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_retardedKernel` — Finite single-momentum z-spin/charge Kubo selection rule: the retarded kernel at the momentum origin vanishes for arbitrary normalized expectations under the model regularity assumptions; not a bulk spin Hall cancellation.
 - `QuantumTheory.Models.RashbaExchange.no_pointwise_rashba_position_of_nonzero_parabolic_velocity` — Trace obstruction to a pointwise two-by-two position matrix realizing the Rashba velocity by a Hamiltonian commutator whenever the parabolic velocity is nonzero; does not exclude momentum-mixing or spatial position operators.

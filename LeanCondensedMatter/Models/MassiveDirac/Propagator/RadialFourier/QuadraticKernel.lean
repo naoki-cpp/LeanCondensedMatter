@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialDenominator
-import LeanCondensedMatter.Transport.Analysis.PolarFourierRadialLimit
+import LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic
+import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.IntegrationByParts
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
 
@@ -17,6 +17,7 @@ namespace QuantumTheory.Models.MassiveDirac
 noncomputable section
 
 open QuantumTheory.Transport
+open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 

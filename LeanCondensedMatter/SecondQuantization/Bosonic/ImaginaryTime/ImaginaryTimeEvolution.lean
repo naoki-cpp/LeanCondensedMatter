@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
+import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.EnergyShift
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.InteractionPicture
@@ -79,7 +81,7 @@ theorem freeEigenvalue_removeOccupation_of_pos {ε : Mode → ℝ} {i : Mode} {n
 /-- The free bosonic Hamiltonian, diagonal in the occupation basis. -/
 noncomputable def freeHamiltonian (ε : Mode → ℝ) :
     FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Common.diagonalOperator fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)
+  Finsupp.diagonalOperator fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)
 
 theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
     freeHamiltonian ε (basisState n) = (freeEigenvalue ε n : ℂ) • basisState n :=
@@ -106,8 +108,8 @@ noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
 
 /-- Annihilation at mode `i` carries free-energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
-    Common.CarriesShift (freeEigenvalue ε) (annihilate i) (-ε i) := by
-  refine Common.CarriesShift.of_basisState_smul
+    Finsupp.CarriesShift (freeEigenvalue ε) (annihilate i) (-ε i) := by
+  refine Finsupp.CarriesShift.of_single_smul
     (target := removeOccupation i)
     (coeff := fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
     (annihilate_basisState_eq i) ?_
@@ -120,8 +122,8 @@ theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
 
 /-- Creation at mode `i` carries free-energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
-    Common.CarriesShift (freeEigenvalue ε) (create i) (ε i) := by
-  refine Common.CarriesShift.of_basisState_smul
+    Finsupp.CarriesShift (freeEigenvalue ε) (create i) (ε i) := by
+  refine Finsupp.CarriesShift.of_single_smul
     (target := createOccupation i)
     (coeff := fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))
     (create_basisState_eq i) ?_
@@ -150,7 +152,7 @@ theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
 This is an algebraic coordinate evaluation, not a thermal expectation or operator trace. -/
 theorem diagonalCoeff_evolve_annihilate_comp_create
     (ε : Mode → ℝ) (τ : ℝ) (i j : Mode) (n : Occupation Mode) :
-    Common.diagonalCoeff ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) n =
+    Common.matrixCoeff ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) n n =
       if i = j then Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * ((n i : ℂ) + 1) else 0 := by
   by_cases hij : i = j
   · subst j

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Transport.Analysis.PolarFourierRadialDerivative
+import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -23,7 +23,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open PolarRadialKernels
 
 /-- The reciprocal quadratic resolvent norm is bounded by the
 inverse half-dispersion beyond the center-dependent UV threshold. -/
@@ -143,7 +143,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open PolarRadialKernels
 open MeasureTheory
 
 /-- The differentiated massive-Dirac resolvent remainder is at most

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.Analysis.Matrix.Pauli
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
@@ -17,8 +18,8 @@ consumers without choosing a global gauge of eigenvectors over parameter space.
 At one parameter point we store an orthonormal eigenbasis of a self-adjoint Hamiltonian together
 with directional derivatives of the Hamiltonian, eigenvectors, and eigenvalues indexed by a type
 `κ` of parameter directions. The differentiated eigenpair and orthonormality identities are
-explicit fields. They can later be supplied by a `HasFDerivAt`-based family, but that global analytic
-layer is not required for the algebraic identities proved here.
+explicit fields. A differentiable eigenbasis family is not required for the pointwise algebra;
+`ofSimpleSpectrum` constructs compatible derivative data for a simple spectrum.
 
 The convention in direction `μ` is
 
@@ -299,16 +300,8 @@ theorem bornFock_inner (μ : κ) {m n : ι} (hmn : m ≠ n)
     exact_mod_cast sub_ne_zero.mpr henergy.symm
   apply (eq_div_iff hgap).2
   unfold hamiltonianDerivativeMatrixElement
-  have hF :
-      inner ℂ (data.eigenbasis m) (data.hamiltonianDerivative μ (data.eigenbasis n)) =
-        ((data.energy n : ℝ) : ℂ) *
-            inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) -
-          ((data.energy m : ℝ) : ℂ) *
-            inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) :=
-    (eq_sub_iff_add_eq).2 h
-  rw [hF]
   push_cast
-  ring
+  linear_combination -h
 
 /-- Born--Fock formula in Berry-connection form. -/
 theorem bornFock_berryConnection (μ : κ) {m n : ι} (hmn : m ≠ n)
@@ -320,6 +313,42 @@ theorem bornFock_berryConnection (μ : κ) {m n : ι} (hmn : m ≠ n)
   ring
 
 end PointwiseEigenbasisData
+
+/-- The real part of an interband numerator does not contribute to Berry
+curvature; the signed gap reduces using `s² = 1`. -/
+theorem signedInterbandBerryWeight_eq
+    (r s E t : ℝ) (hs : s ^ 2 = 1) (hE : E ≠ 0) :
+    2 * ((r : ℂ) - ((s * t / E : ℝ) : ℂ) * Complex.I).im / (2 * s * E) ^ 2 =
+      -(s * t) / (2 * E ^ 3) := by
+  simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_sub]
+  rw [mul_pow, mul_pow, hs]
+  field_simp [hE]
+
+/-- Pointwise two-level Berry weight for real Pauli coefficients. The scalar
+derivative terms drop out. The spectral specialization has `E = |h|` and `s = ±1`. -/
+theorem pauliInterbandBerryWeight_eq
+    (h v w : InternalSpace.PauliAxis → ℝ) (s E c d : ℝ)
+    (hs : s ^ 2 = 1) (hE : E ≠ 0) :
+    let u := InternalSpace.pauliCombination (fun a => ((s / E * h a : ℝ) : ℂ))
+    let V := (c : ℂ) • (1 : InternalSpace.PauliMatrix) +
+      InternalSpace.pauliCombination (fun a => (v a : ℂ))
+    let W := (d : ℂ) • (1 : InternalSpace.PauliMatrix) +
+      InternalSpace.pauliCombination (fun a => (w a : ℂ))
+    2 * (Matrix.trace
+        (((1 / 2 : ℂ) • ((1 : InternalSpace.PauliMatrix) - u)) * V *
+          ((1 / 2 : ℂ) • ((1 : InternalSpace.PauliMatrix) + u)) * W)).im /
+      (2 * s * E) ^ 2 =
+      -(s * (h .x * (v .y * w .z - v .z * w .y) +
+        h .y * (v .z * w .x - v .x * w .z) +
+        h .z * (v .x * w .y - v .y * w .x))) / (2 * E ^ 3) := by
+  dsimp only
+  rw [InternalSpace.trace_oppositePauliProjectors,
+    ← signedInterbandBerryWeight_eq 0 s E _ hs hE]
+  simp [InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross, cross_apply,
+    InternalSpace.pauliAxisComponent, Complex.mul_im, Complex.mul_re,
+    Complex.div_im, Complex.normSq]
+  ring
 
 end
 end BerryGeometry
@@ -383,40 +412,30 @@ noncomputable def berryCurvature (μ ν : κ) (n : ι) : ℝ :=
 theorem berryCurvature_swap (μ ν : κ) (n : ι) :
     data.berryCurvature ν μ n = -data.berryCurvature μ ν n := by
   unfold berryCurvature
-  have him :
-      -(inner ℂ (data.eigenvectorDerivative ν n) (data.eigenvectorDerivative μ n)).im =
-        (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenvectorDerivative ν n)).im := by
-    have h := congrArg Complex.im
-      (inner_conj_symm (𝕜 := ℂ)
-        (data.eigenvectorDerivative μ n) (data.eigenvectorDerivative ν n))
-    simpa only [Complex.conj_im] using h
-  linarith
+  have him := inner_im_symm (𝕜 := ℂ)
+    (data.eigenvectorDerivative ν n) (data.eigenvectorDerivative μ n)
+  change (inner ℂ (data.eigenvectorDerivative ν n) (data.eigenvectorDerivative μ n)).im =
+    -(inner ℂ (data.eigenvectorDerivative μ n) (data.eigenvectorDerivative ν n)).im at him
+  rw [him]
+  ring
 
 /-- The band-diagonal completeness term has zero imaginary part. It therefore does not contribute
 to Berry curvature. -/
 private theorem diagonal_innerProduct_im_eq_zero (μ ν : κ) (n : ι) :
     (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n) *
       inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ν n)).im = 0 := by
-  have hμ := congrArg Complex.re (data.differentiatedOrthonormality μ n n)
-  have hν := congrArg Complex.re (data.differentiatedOrthonormality ν n n)
-  simp only [Complex.add_re, Complex.zero_re] at hμ hν
-  have hμsym :
-      (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative μ n)).re =
-        (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n)).re := by
-    have h := congrArg Complex.re
-      (inner_conj_symm (𝕜 := ℂ) (data.eigenvectorDerivative μ n) (data.eigenbasis n))
-    simpa only [Complex.conj_re] using h
-  have hνsym :
-      (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ν n)).re =
-        (inner ℂ (data.eigenvectorDerivative ν n) (data.eigenbasis n)).re := by
-    have h := congrArg Complex.re
-      (inner_conj_symm (𝕜 := ℂ) (data.eigenvectorDerivative ν n) (data.eigenbasis n))
-    simpa only [Complex.conj_re] using h
-  have hμre : (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n)).re = 0 := by
+  have hre (ρ : κ) :
+      (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ρ n)).re = 0 := by
+    have h := congrArg Complex.re (data.differentiatedOrthonormality ρ n n)
+    simp only [Complex.add_re, Complex.zero_re] at h
+    have hsym := inner_re_symm (𝕜 := ℂ) (data.eigenvectorDerivative ρ n) (data.eigenbasis n)
+    change (inner ℂ (data.eigenvectorDerivative ρ n) (data.eigenbasis n)).re =
+      (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ρ n)).re at hsym
+    rw [hsym] at h
     linarith
-  have hνre : (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ν n)).re = 0 := by
-    linarith
-  simp [Complex.mul_im, hμre, hνre]
+  have hμ : (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n)).re = 0 := by
+    exact (inner_re_symm (𝕜 := ℂ) (data.eigenvectorDerivative μ n) (data.eigenbasis n)).trans (hre μ)
+  simp [Complex.mul_im, hμ, hre ν]
 
 /-- The left derivative-state matrix element is the Hermitian-conjugate Born--Fock term. -/
 private theorem innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div
@@ -470,25 +489,10 @@ private theorem curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
     dsimp [z]
     simp [data.star_hamiltonianDerivativeMatrixElement μ hselfμ,
       data.star_hamiltonianDerivativeMatrixElement ν hselfν]
-  have him :
-      -z.im =
-        ((data.hamiltonianDerivativeMatrixElement μ m n /
-          (((data.energy n - data.energy m : ℝ) : ℂ))) *
-        (data.hamiltonianDerivativeMatrixElement ν n m /
-          (((data.energy n - data.energy m : ℝ) : ℂ)))).im := by
-    have h := congrArg Complex.im hstar
-    simpa only [Complex.conj_im] using h
-  change -2 * z.im =
-    2 * ((data.hamiltonianDerivativeMatrixElement μ m n /
-      (((data.energy n - data.energy m : ℝ) : ℂ))) *
-      (data.hamiltonianDerivativeMatrixElement ν n m /
-        (((data.energy n - data.energy m : ℝ) : ℂ)))).im
-  calc
-    -2 * z.im = 2 * (-z.im) := by ring
-    _ = 2 * ((data.hamiltonianDerivativeMatrixElement μ m n /
-      (((data.energy n - data.energy m : ℝ) : ℂ))) *
-      (data.hamiltonianDerivativeMatrixElement ν n m /
-        (((data.energy n - data.energy m : ℝ) : ℂ)))).im := by rw [him]
+  have him := congrArg Complex.im hstar
+  simp only [Complex.conj_im] at him
+  change -2 * z.im = _
+  linarith
 
 /-- Force/Hamiltonian-derivative matrix-element representation of Berry curvature for a
 nondegenerate band.

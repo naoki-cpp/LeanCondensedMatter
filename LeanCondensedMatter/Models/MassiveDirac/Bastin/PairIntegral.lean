@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleHall
+import LeanCondensedMatter.QuantumTheory.TwoBand
+import LeanCondensedMatter.Transport.Streda.InterbandPole
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -18,41 +20,22 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open QuantumTheory.Transport QuantumTheory.TwoBand
 
 open Filter QuantumTheory.Transport
 
 /-- Lorentzian-weighted target-centered integral of the regular interband spectator/current factor. -/
 noncomputable def targetCenteredInterbandSpectatorCurrentPoleIntegral
-    (band : Band) (e v m px py radius broadening : ℝ) : ℂ :=
+    (band : TwoBand) (e v m px py radius broadening : ℝ) : ℂ :=
   ∫ offset in -radius..radius,
     (Lorentzian.spectralKernel offset broadening : ℂ) *
       targetCenteredInterbandSpectatorCurrentFactor
         band e v m px py (offset, broadening)
 
-/-- The model-specific pole integral is the generic isolated-interband regular-factor integral. -/
-private theorem targetCenteredInterbandSpectatorCurrentPoleIntegral_eq_interbandPoleRegularFactorIntegral
-    (band : Band) (e v m px py radius broadening : ℝ) :
-    targetCenteredInterbandSpectatorCurrentPoleIntegral
-        band e v m px py radius broadening =
-      interbandPoleRegularFactorIntegral
-        (interbandEnergyGap band v m px py)
-        (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
-        (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
-        radius broadening := by
-  unfold targetCenteredInterbandSpectatorCurrentPoleIntegral
-    interbandPoleRegularFactorIntegral
-  apply intervalIntegral.integral_congr
-  intro offset _
-  simpa only using congrArg
-    (fun z : ℂ => (Lorentzian.spectralKernel offset broadening : ℂ) * z)
-    (targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor
-      band e v m px py (offset, broadening))
-
 /-- Fixed target-centered energy-window integral of the interband Bastin Hall pair whose source is
 the opposite band and whose target is `band`. -/
 noncomputable def targetCenteredInterbandBastinPairIntegral
-    (band : Band) (e v m px py radius broadening : ℝ) : ℂ :=
+    (band : TwoBand) (e v m px py radius broadening : ℝ) : ℂ :=
   ∫ offset in -radius..radius,
     bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
       (bandEnergy band v m px py + offset) broadening
@@ -60,7 +43,7 @@ noncomputable def targetCenteredInterbandBastinPairIntegral
 /-- For nonzero broadening, the integrated opposite-source Bastin pair is exactly `-2 i` times the
 regular-factor pole integral. -/
 theorem targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
-    (band : Band) (e v m px py radius broadening : ℝ)
+    (band : TwoBand) (e v m px py radius broadening : ℝ)
     (hbroadening : broadening ≠ 0) :
     targetCenteredInterbandBastinPairIntegral
         band e v m px py radius broadening =
@@ -72,23 +55,17 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro offset _
-  change
-    bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
-        (bandEnergy band v m px py + offset) broadening =
-      (-2 * Complex.I) *
-        ((Lorentzian.spectralKernel offset broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m px py (offset, broadening))
-  rw [bastinBandPairContribution_opposite_source_eq_lorentzian
-    0 1 band e v m px py (bandEnergy band v m px py + offset) broadening hbroadening]
-  unfold targetCenteredInterbandSpectatorCurrentFactor
-  rw [show bandEnergy band v m px py + offset - bandEnergy band v m px py = offset by ring]
+  dsimp only
+  unfold bastinBandPairContribution
+  rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening,
+    targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
+  simp only [interbandEnergyGap]
   ring
 
 /-- At nonzero broadening, the concrete massive-Dirac pair integral is the generic isolated
 interband Bastin pole integral. -/
 theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
-    (band : Band) (e v m px py radius broadening : ℝ)
+    (band : TwoBand) (e v m px py radius broadening : ℝ)
     (hbroadening : broadening ≠ 0) :
     targetCenteredInterbandBastinPairIntegral
         band e v m px py radius broadening =
@@ -99,8 +76,9 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
         radius broadening := by
   rw [targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
     band e v m px py radius broadening hbroadening]
-  unfold interbandBastinPoleIntegral
-  rw [targetCenteredInterbandSpectatorCurrentPoleIntegral_eq_interbandPoleRegularFactorIntegral]
+  simp only [interbandBastinPoleIntegral, targetCenteredInterbandSpectatorCurrentPoleIntegral,
+    interbandPoleRegularFactorIntegral,
+    targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
 
 end
 

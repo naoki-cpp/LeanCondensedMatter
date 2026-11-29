@@ -62,7 +62,7 @@ The reusable finite coordinate layer is split by responsibility:
 | `Common/Thermal/GibbsExpectation.lean` | Summability-aware Gibbs expectation on bounded completed operators, independent of finite configuration types. |
 | `Common/Thermal/FiniteGibbsExpectationBridge.lean` | Finite algebraic Gibbs adapter and finite probability formula. |
 | `Common/Thermal/FiniteGibbsCoordinate.lean` | Complex Boltzmann weights, diagonal-evolution traces, and trace-ratio formulas. |
-| `Common/Algebra/DiagonalTrace.lean` | Summability-aware diagonal trace infrastructure. |
+| `Analysis/Algebra/FinsuppTrace.lean` | Summability-aware diagonal trace infrastructure. |
 | `Common/Algebra/FiniteTrace.lean` | Canonical finite algebraic Fock trace and unnormalized scalar weight sums. |
 | `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean` | Statistics-independent normalized two-point diagonal trace identity with explicit summability and nonzero denominators. |
 | `Common/Thermal/BlochDeDominicis/GibbsExpectation/` | Finite Gibbs-state specializations: two-point, peel, four-point, recursion, and its finite Gibbs pairing theorem. |
@@ -230,7 +230,7 @@ arbitrary-diagonal thermal expectation API.
 
 Bosonic two-field occupation-diagonal coefficients are algebraic imaginary-time facts, owned by
 `Bosonic/ImaginaryTime/ImaginaryTimeEvolution.lean`. The single mode-indexed theorem
-`diagonalCoeff_evolve_annihilate_comp_create` uses `Common.diagonalCoeff` directly; its equal-mode
+`diagonalCoeff_evolve_annihilate_comp_create` uses `Common.matrixCoeff` at equal occupation indices; its equal-mode
 and distinct-mode cases do not require Gibbs summability or temperature assumptions.
 
 ## Bosonic boundary
@@ -319,7 +319,7 @@ remain separate targets.
 ## Scalar exchange expansion
 
 The finite position-indexed expansion of a recursive exchange sum is owned by
-`Analysis/ScalarExchange/Basic.lean`. `ScalarExchange.peelSum_eq_sum` applies to labelled
+`Analysis/Algebra/ScalarExchange.lean`. `ScalarExchange.peelSum_eq_sum` applies to labelled
 factors; `ScalarExchange.peelSumWithCoefficients_eq_sum` applies to factors paired with their
 scalar coefficients. The coefficient-paired form specializes the labelled recursion instead
 of maintaining a second implementation. Both preserve ordered products after deleting one position

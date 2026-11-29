@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Analysis.InternalSpace.Pauli
+import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -27,8 +28,9 @@ The in-plane Cartesian direction is the standard finite index `Fin 2`, with coor
 and `1 = y`. The direction-indexed `velocity` and `current` definitions are the public model-level
 owners used throughout the transport stack. The Pauli-vector basis uses the model-independent
 `InternalSpace.PauliAxis`, since its `z` component is an internal mass/pseudospin channel rather than
-a third momentum direction. The closed Berry-curvature benchmark is recorded directly here; its
-agreement with the model-specific force-matrix expression is proved downstream.
+a third momentum direction. The spectrum uses `QuantumTheory.TwoBand` for the lower and upper branches and their signs.
+The closed Berry-curvature formula is identified with the force-matrix expression in the
+spectral geometry layer.
 
 The generic charge-like current theory is the authority for the canonical `q v` interpretation;
 this model file records only its concrete electron-current realization `j_μ = -e v_μ`.
@@ -36,11 +38,13 @@ this model file records only its concrete electron-current realization `j_μ = -
 With this convention the continuum measure is `d²p / (2πℏ)²`; its scalar normalization is owned by
 `Transport.Analysis.ContinuumMeasure`.
 
-Disorder, Fermi occupation, Kubo–Středa integration, and ultraviolet regularization remain
-separate downstream phases.
+The clean model does not assume disorder, occupation weights, response integration, or
+ultraviolet regularization.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
+
+open QuantumTheory.TwoBand
 
 noncomputable section
 
@@ -109,47 +113,12 @@ def energySq (v m px py : ℝ) : ℝ :=
 def energy (v m px py : ℝ) : ℝ :=
   Real.sqrt (energySq v m px py)
 
-/-- Two bands of the massive Dirac Hamiltonian. -/
-inductive Band where
-  | lower
-  | upper
-  deriving DecidableEq
-
-instance : Fintype Band where
-  elems := {.lower, .upper}
-  complete := by intro band; cases band <;> simp
-
-/-- A finite sum over the massive-Dirac bands is the lower-band term plus the upper-band term. -/
-theorem sum_band {M : Type*} [AddCommMonoid M] (f : Band → M) :
-    ∑ band : Band, f band = f .lower + f .upper := by
-  change ∑ band ∈ ({.lower, .upper} : Finset Band), f band = _
-  simp
-
-/-- The other band in the two-band massive-Dirac model. -/
-def oppositeBand : Band → Band
-  | .lower => .upper
-  | .upper => .lower
-
-@[simp] theorem oppositeBand_lower : oppositeBand .lower = .upper := rfl
-@[simp] theorem oppositeBand_upper : oppositeBand .upper = .lower := rfl
-@[simp] theorem oppositeBand_oppositeBand (band : Band) : oppositeBand (oppositeBand band) = band := by
-  cases band <;> rfl
-
-/-- Sign of the band energy: lower `↦ -1`, upper `↦ +1`. -/
-def bandSign : Band → ℝ
-  | .lower => -1
-  | .upper => 1
-
-@[simp] theorem bandSign_oppositeBand (band : Band) :
-    bandSign (oppositeBand band) = -bandSign band := by
-  cases band <;> simp [oppositeBand, bandSign]
-
 /-- Band energy `E_± = ±E`. -/
-def bandEnergy (band : Band) (v m px py : ℝ) : ℝ :=
+def bandEnergy (band : TwoBand) (v m px py : ℝ) : ℝ :=
   bandSign band * energy v m px py
 
 /-- Closed clean massive-Dirac Berry-curvature benchmark before occupation/integration. -/
-def berryCurvature (band : Band) (v m px py : ℝ) : ℝ :=
+def berryCurvature (band : TwoBand) (v m px py : ℝ) : ℝ :=
   -(bandSign band * m * v ^ 2) / (2 * energy v m px py ^ 3)
 
 /-- `E²` recovers the dispersion polynomial. -/
@@ -201,9 +170,6 @@ theorem hamiltonian_mul_self (v m px py : ℝ) :
     simp [diracPauliCoefficients, energySq]
     ring
   rw [hamiltonian_eq_pauliCombination, InternalSpace.pauliCombination_mul_self, hdot]
-
-@[simp] theorem bandSign_lower : bandSign .lower = -1 := rfl
-@[simp] theorem bandSign_upper : bandSign .upper = 1 := rfl
 
 @[simp] theorem bandEnergy_lower (v m px py : ℝ) :
     bandEnergy .lower v m px py = -energy v m px py := by

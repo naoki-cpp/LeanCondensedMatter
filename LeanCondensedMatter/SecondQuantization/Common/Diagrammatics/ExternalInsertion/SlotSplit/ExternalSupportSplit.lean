@@ -92,69 +92,6 @@ theorem ExternalInsertionDiagram.hasNoVacuumComponent_iff_externallySupportedInt
     refine ⟨e, ?_⟩
     exact (d.vertexGraph.mem_componentBlock (Sum.inr v) (Sum.inl e)).1 he
 
-private theorem ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (leg : Fin (2 * (2 * S.card + E))) :
-    (∃ i : Fin (2 * (2 * d.externallySupportedInteractionPart.card + E)),
-        externalInsertionSlotLegSplitting (E := E)
-            d.externallySupportedInteractionPart_subset (Sum.inl i) = leg) ↔
-      ComponentMeetsExternal
-        (d.vertexGraph.componentBlock
-          (externalInsertionVertexOfLeg leg)) := by
-  classical
-  let T := d.externallySupportedInteractionPart
-  let hT : T ⊆ S := d.externallySupportedInteractionPart_subset
-  constructor
-  · rintro ⟨i, rfl⟩
-    let x := externalInsertionLegEquiv E T i
-    have hi : i = (externalInsertionLegEquiv E T).symm x := by
-      simp [x]
-    cases hx : x with
-    | inl e =>
-        rw [hx] at hi
-        rw [hi, externalInsertionSlotLegSplitting_external]
-        change ComponentMeetsExternal
-          (d.vertexGraph.componentBlock
-            (externalInsertionVertexOfLeg (externalInsertionExternalLeg E S e)))
-        simpa using
-          (show ComponentMeetsExternal
-              (d.vertexGraph.componentBlock (Sum.inl e)) from
-            ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩)
-    | inr p =>
-        obtain ⟨v, l⟩ := p
-        rw [hx] at hi
-        rw [hi, externalInsertionSlotLegSplitting_left_interaction]
-        let vS : ↥S := ⟨v.1, hT v.2⟩
-        change ComponentMeetsExternal
-          (d.vertexGraph.componentBlock
-            (externalInsertionVertexOfLeg
-              (externalInsertionInteractionLeg (E := E) vS l)))
-        simpa using
-          ((d.mem_externallySupportedInteractionPart vS).1 v.2)
-  · intro hmeet
-    let x := externalInsertionLegEquiv E S leg
-    cases hx : x with
-    | inl e =>
-        refine ⟨(externalInsertionLegEquiv E T).symm (Sum.inl e), ?_⟩
-        rw [externalInsertionSlotLegSplitting_external]
-        apply (externalInsertionLegEquiv E S).injective
-        simpa [x] using hx.symm
-    | inr p =>
-        obtain ⟨v, l⟩ := p
-        have hmeet' :
-            ComponentMeetsExternal
-              (d.vertexGraph.componentBlock (Sum.inr v)) := by
-          simpa [externalInsertionVertexOfLeg, x, hx] using hmeet
-        have hvT : v.1 ∈ T := by
-          exact (d.mem_externallySupportedInteractionPart v).2 hmeet'
-        refine
-          ⟨(externalInsertionLegEquiv E T).symm
-              (Sum.inr (⟨v.1, hvT⟩, l)), ?_⟩
-        rw [externalInsertionSlotLegSplitting_left_interaction]
-        apply (externalInsertionLegEquiv E S).injective
-        simpa [x] using hx.symm
-
 /-- The canonical divide between externally supported interaction slots and the remaining vacuum
 slots is respected by the ambient pairing. -/
 theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
@@ -164,30 +101,55 @@ theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionP
       (externalInsertionSlotLegSplitting (E := E)
         d.externallySupportedInteractionPart_subset) := by
   classical
+  let T := d.externallySupportedInteractionPart
+  let hT : T ⊆ S := d.externallySupportedInteractionPart_subset
+  let split := externalInsertionSlotLegSplitting (E := E) hT
+  have hleft (leg : Fin (2 * (2 * S.card + E))) :
+      (∃ i : Fin (2 * (2 * T.card + E)), split (Sum.inl i) = leg) ↔
+        ComponentMeetsExternal
+          (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg leg)) := by
+    constructor
+    · rintro ⟨i, rfl⟩
+      obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective i
+      dsimp only [split]
+      rcases x with e | ⟨v, l⟩
+      · rw [externalInsertionSlotLegSplitting_external]
+        change ComponentMeetsExternal
+          (d.vertexGraph.componentBlock
+            (externalInsertionVertexOfLeg (externalInsertionExternalLeg E S e)))
+        simpa using
+          (show ComponentMeetsExternal (d.vertexGraph.componentBlock (Sum.inl e)) from
+            ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩)
+      · rw [externalInsertionSlotLegSplitting_left_interaction]
+        let vS : ↥S := ⟨v.1, hT v.2⟩
+        change ComponentMeetsExternal
+          (d.vertexGraph.componentBlock
+            (externalInsertionVertexOfLeg (externalInsertionInteractionLeg (E := E) vS l)))
+        simpa using (d.mem_externallySupportedInteractionPart vS).1 v.2
+    · obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective leg
+      intro hmeet
+      rcases x with e | ⟨v, l⟩
+      · exact ⟨(externalInsertionLegEquiv E T).symm (Sum.inl e),
+          externalInsertionSlotLegSplitting_external hT e⟩
+      · change ComponentMeetsExternal
+          (d.vertexGraph.componentBlock
+            (externalInsertionVertexOfLeg (externalInsertionInteractionLeg (E := E) v l))) at hmeet
+        rw [externalInsertionVertexOfLeg_interactionLeg] at hmeet
+        have hvT : v.1 ∈ T := (d.mem_externallySupportedInteractionPart v).2 hmeet
+        exact ⟨(externalInsertionLegEquiv E T).symm (Sum.inr (⟨v.1, hvT⟩, l)),
+          externalInsertionSlotLegSplitting_left_interaction hT ⟨v.1, hvT⟩ l⟩
   intro i
-  let split :=
-    externalInsertionSlotLegSplitting (E := E)
-      d.externallySupportedInteractionPart_subset
   let leg := split (Sum.inl i)
-  have hmeet :
-      ComponentMeetsExternal
-        (d.vertexGraph.componentBlock
-          (externalInsertionVertexOfLeg leg)) :=
-    (d.exists_externalSupportLeftSlot_iff leg).1 ⟨i, rfl⟩
-  have hblock :=
-    d.pairing.vertexGraph_componentBlock_partner
-      (externalInsertionVertexOfLeg (E := E)) leg
-  have hpartner :
-      ComponentMeetsExternal
-        (d.vertexGraph.componentBlock
-          (externalInsertionVertexOfLeg (d.pairing.partner leg))) := by
-    change ComponentMeetsExternal
-      ((d.pairing.vertexGraph (externalInsertionVertexOfLeg (E := E))).componentBlock
-        (externalInsertionVertexOfLeg (d.pairing.partner leg)))
+  have hmeet := (hleft leg).1 ⟨i, rfl⟩
+  have hblock :
+      d.vertexGraph.componentBlock (externalInsertionVertexOfLeg leg) =
+        d.vertexGraph.componentBlock (externalInsertionVertexOfLeg (d.pairing.partner leg)) :=
+    d.pairing.vertexGraph_componentBlock_partner (externalInsertionVertexOfLeg (E := E)) leg
+  have hpartner : ComponentMeetsExternal
+      (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg (d.pairing.partner leg))) := by
     rw [← hblock]
-    simpa [ExternalInsertionDiagram.vertexGraph] using hmeet
-  obtain ⟨j, hj⟩ :=
-    (d.exists_externalSupportLeftSlot_iff (d.pairing.partner leg)).2 hpartner
+    exact hmeet
+  obtain ⟨j, hj⟩ := (hleft (d.pairing.partner leg)).2 hpartner
   exact ⟨j, hj.symm⟩
 
 end Common

@@ -19,13 +19,16 @@ The displayed map `ι : ℝ ↪ ℂ` for `Complex.ofReal` when its elaborated ar
 Structured records become available after the declaration catalog is regenerated and published to the `graph-data` branch. Existing catalog data continues to display Lean expressions until then.
 
 **Math view**:
-A best-effort display of a Lean pretty-printed expression as a mathematical formula. The rendering maps a supported set of Lean notation to mathematical symbols without changing the stored Lean expression. Unsupported syntax, or an unavailable formula renderer, is shown in Lean notation instead.
+A best-effort display of an elaborated Lean expression (or its pretty-printed text when structured data is unavailable). Recognized fully qualified constants with matching explicit arity render as mathematical notation: sums, products, adjoints, traces, norms, exponentials, inner products and scalar actions. Finite sum and product notation retains the domain and applies the supplied function to a fresh display index; `tsum` notation does not assert summability. Generic `Star.star` is distinct from an operator adjoint. Unsupported syntax or an unavailable formula renderer is shown in Lean notation instead. The original Lean statement remains authoritative.
 
 **Lean notation**:
-The Lean text kept with a formula. Statements use Lean's pretty-printed type; definition bodies retain the original source expression.
+The Lean text kept with a formula. Statements use Lean's pretty-printed type. A structured definition body retains the pretty-printed elaborated expression in the statement telescope; a source-backed body retains the original source expression.
 
 **Definition body**:
-The source body of a source-backed definition or abbreviation. The Explorer reads it from the public Lean source only when its collapsed disclosure is opened, then applies the same math view and Lean-notation fallback as for statements. Equation-style declarations that cannot be isolated are shown as Lean source.
+The body of a definition or abbreviation. When supplied, the optional `structuredStatement.definitionBody` expression tree (with a `text` field) shares the statement telescope and symbol names. The Explorer prefers that record and falls back to loading the public Lean source on demand when it is absent. Only `def` and `abbrev` bodies are eligible. The catalog producer emits this optional record for a small, explicitly reviewed selection in `scripts/TheoremCatalog.lean`. The selection is independent of retained-theorem audit status. The definition's leading lambdas are opened using the same local variables as its statement; nested lambdas retain scoped variable IDs. Each expression tree has a fixed node budget. The catalog validator checks that exactly the selected source-backed definitions are exported and that structured variable references are in scope. Equation-style declarations that cannot be isolated are shown as Lean source.
+
+**Lambda binder**:
+An expression node with `kind: "lambda"`, a `binder` containing its elaborated variable `id` and `type` expression, and a `body` expression in that scope. The renderer identifies bound occurrences by ID and gives them fresh display names. Finite sums, products, and total sums of explicit lambdas use the bound expression directly. Opaque text within a renamed scope falls back rather than guessing its bindings. Total sums do not assert summability.
 
 **Opaque declaration**:
 A declaration whose value is intentionally not exposed by the Explorer. Its type is shown as a statement; no body is read or published.

@@ -1,4 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic
 
 set_option linter.style.header false
@@ -199,6 +201,338 @@ theorem connectedCorrelation_bilinearCurrentInsertion_eq_four_fields
   apply Finset.sum_congr rfl
   intro l _
   ring
+
+/-- The fixed elementary field labels of two number-conserving bilinears.
+The order is creation, annihilation, creation, annihilation. -/
+def pairedCurrentExternalLabels (i j k l : Mode) : Fin 4 → ExternalFieldLabel Mode :=
+  fun e => if e = 0 then .creation i else if e = 1 then .annihilation j
+    else if e = 2 then .creation k else .annihilation l
+
+/-- The elementary field pair of each composite event, or an unchanged full
+interaction vertex. This is the fixed-index integrand before summing the
+current matrix elements. -/
+noncomputable def pairedCurrentTimedEventOperator {n : ℕ}
+    (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
+    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    Common.ExternalInsertionTimedEvent 1 n →
+      OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
+  | .inl e =>
+      if e = 0 then
+        (externalFieldOperator ε τ (.creation i)).comp
+          (externalFieldOperator ε τ (.annihilation j))
+      else
+        (externalFieldOperator ε τ' (.creation k)).comp
+          (externalFieldOperator ε τ' (.annihilation l))
+  | .inr v => Common.interactionPicture (fermionEnergy ε)
+      (quarticVertexOperator (q v)) (σ v)
+
+omit [Fintype Mode] in
+private theorem pairedCurrentTimedEventOperator_eq_blockProduct {n : ℕ}
+    (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
+    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (event : Common.ExternalInsertionTimedEvent 1 n) :
+    ((Common.pairedExternalEventBlock event).map
+      (externalInsertionTimedEventOperator ε (pairedCurrentExternalLabels i j k l)
+        (Common.pairedExternalTimes τ τ') q σ)).prod =
+      pairedCurrentTimedEventOperator ε τ τ' i j k l q σ event := by
+  cases event with
+  | inl e =>
+      fin_cases e <;>
+        simp [Common.pairedExternalEventBlock, pairedCurrentTimedEventOperator,
+          pairedCurrentExternalLabels, Common.pairedExternalTimes,
+          externalInsertionTimedEventOperator, Module.End.mul_eq_comp,
+          Module.End.one_eq_id]
+  | inr v =>
+      simp [Common.pairedExternalEventBlock, pairedCurrentTimedEventOperator,
+        externalInsertionTimedEventOperator]
+
+omit [Fintype Mode] in
+/-- At every perturbative order, the signed four-field interaction-picture
+product is the ordinary stable time-ordered product of two even bilinear
+events and the full quartic interaction vertices. No fermionic sign is
+attached to exchanging the composite events. At equal current times this
+identity uses the stable fixed-block order, not symmetric current ordering. -/
+theorem externalInsertionMixedTimeOrderedVertexComp_eq_pairedCurrentProduct
+    {n : ℕ} (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
+    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+        (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ =
+      ((Common.orderedExternalInsertionTimedEvents (E := 1)
+          (fun e => if e = 0 then τ else τ') σ).map
+        (pairedCurrentTimedEventOperator ε τ τ' i j k l q σ)).prod := by
+  unfold externalInsertionMixedTimeOrderedVertexComp
+  rw [Common.orderedExternalInsertionTimedEvents_paired]
+  have hsign : externalInsertionMixedAtomicOrderSign (E := 2)
+      (Common.pairedExternalTimes τ τ') σ = 1 := by
+    simp [externalInsertionMixedAtomicOrderSign,
+      Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_paired]
+  rw [hsign, one_smul]
+  rw [List.map_flatMap]
+  simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def,
+    pairedCurrentTimedEventOperator_eq_blockProduct]
+
+
+/-- The two full current insertions and unchanged interaction-picture vertices
+in the stable composite-event ordering. -/
+noncomputable def bilinearCurrentTimedEventOperator {n : ℕ}
+    (ε : Mode → ℝ) (τ τ' : ℝ) (jx jy : Mode → Mode → ℂ)
+    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    Common.ExternalInsertionTimedEvent 1 n →
+      OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
+  | .inl e => if e = 0 then bilinearCurrentInsertion ε τ jx
+      else bilinearCurrentInsertion ε τ' jy
+  | .inr v => Common.interactionPicture (fermionEnergy ε)
+      (quarticVertexOperator (q v)) (σ v)
+
+/-- At every perturbative order, the stable product of full currents and
+interaction vertices is the current-kernel-weighted sum of the canonical
+signed four-field products. Each composite current occurs exactly once.
+The equal-current-time convention is stable, not half-symmetrized. -/
+theorem bilinearCurrentTimedEventProduct_eq_four_fields {n : ℕ}
+    (ε : Mode → ℝ) (τ τ' : ℝ) (jx jy : Mode → Mode → ℂ)
+    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    ((Common.orderedExternalInsertionTimedEvents (E := 1)
+        (fun e => if e = 0 then τ else τ') σ).map
+      (bilinearCurrentTimedEventOperator ε τ τ' jx jy q σ)).prod =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        (jx i j * jy k l) • externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+          (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ := by
+  classical
+  let times : Fin 2 → ℝ := fun e => if e = 0 then τ else τ'
+  let L := Common.orderedExternalInsertionTimedEvents (E := 1) times σ
+  let op (X Y : Module.End ℂ (OccupationFock Mode)) :
+      Common.ExternalInsertionTimedEvent 1 n → Module.End ℂ (OccupationFock Mode)
+    | .inl e => if e = 0 then X else Y
+    | .inr v => Common.interactionPicture (fermionEnergy ε)
+        (quarticVertexOperator (q v)) (σ v)
+  let x (p : Mode × Mode) := (externalFieldOperator ε τ (.creation p.1)).comp
+    (externalFieldOperator ε τ (.annihilation p.2))
+  let y (p : Mode × Mode) := (externalFieldOperator ε τ' (.creation p.1)).comp
+    (externalFieldOperator ε τ' (.annihilation p.2))
+  let wx (p : Mode × Mode) := jx p.1 p.2
+  let wy (p : Mode × Mode) := jy p.1 p.2
+  let X := bilinearCurrentInsertion ε τ jx
+  let Y := bilinearCurrentInsertion ε τ' jy
+  have hn : L.Nodup := Common.orderedExternalInsertionTimedEvents_nodup (E := 1) times σ
+  have hm (e : Common.ExternalInsertionTimedEvent 1 n) : e ∈ L :=
+    Common.orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ e
+  have hx : X = ∑ p : Mode × Mode, wx p • x p := by
+    simp only [X, bilinearCurrentInsertion, Fintype.sum_prod_type, wx, x]
+  have hy : Y = ∑ p : Mode × Mode, wy p • y p := by
+    simp only [Y, bilinearCurrentInsertion, Fintype.sum_prod_type, wy, y]
+  have hfirst : (L.map (op X Y)).prod =
+      ∑ p : Mode × Mode, wx p • (L.map (op (x p) Y)).prod := by
+    refine ScalarExchange.list_prod_map_weighted_sum_at L (.inl 0) (hm _) hn wx
+      (op X Y) (fun p => op (x p) Y) ?_ ?_
+    · exact hx
+    · intro p e he
+      cases e with
+      | inl e =>
+          fin_cases e
+          · exact (he rfl).elim
+          · rfl
+      | inr v => rfl
+  have hsecond (p : Mode × Mode) : (L.map (op (x p) Y)).prod =
+      ∑ r : Mode × Mode, wy r • (L.map (op (x p) (y r))).prod := by
+    refine ScalarExchange.list_prod_map_weighted_sum_at L (.inl 1) (hm _) hn wy
+      (op (x p) Y) (fun r => op (x p) (y r)) ?_ ?_
+    · exact hy
+    · intro r e he
+      cases e with
+      | inl e =>
+          fin_cases e
+          · rfl
+          · exact (he rfl).elim
+      | inr v => rfl
+  have hexp : (L.map (op X Y)).prod =
+      ∑ p : Mode × Mode, ∑ r : Mode × Mode,
+        (wx p * wy r) • (L.map (op (x p) (y r))).prod := by
+    rw [hfirst]
+    simp_rw [hsecond, Finset.smul_sum, smul_smul]
+  have hfull : op X Y = bilinearCurrentTimedEventOperator ε τ τ' jx jy q σ := by
+    funext e
+    cases e with
+    | inl e => fin_cases e <;> rfl
+    | inr v => rfl
+  have hfixed (p r : Mode × Mode) : op (x p) (y r) =
+      pairedCurrentTimedEventOperator ε τ τ' p.1 p.2 r.1 r.2 q σ := by
+    funext e
+    cases e with
+    | inl e => fin_cases e <;> rfl
+    | inr v => rfl
+  simpa only [hfull, hfixed, wx, wy, Fintype.sum_prod_type,
+    externalInsertionMixedTimeOrderedVertexComp_eq_pairedCurrentProduct] using hexp
+
+/-- The weighted four-field identity holds for every complex-linear expectation,
+in particular the free-Gibbs expectation in the vertex Dyson integrand. -/
+theorem bilinearCurrentTimedEventProduct_expectation_eq_four_fields {n : ℕ}
+    (ε : Mode → ℝ) (τ τ' : ℝ) (jx jy : Mode → Mode → ℂ)
+    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (expectation : (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) →ₗ[ℂ] ℂ) :
+    expectation (((Common.orderedExternalInsertionTimedEvents (E := 1)
+        (fun e => if e = 0 then τ else τ') σ).map
+      (bilinearCurrentTimedEventOperator ε τ τ' jx jy q σ)).prod) =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        (jx i j * jy k l) * expectation
+          (externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+            (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ) := by
+  rw [bilinearCurrentTimedEventProduct_eq_four_fields]
+  simp only [map_sum, map_smul, smul_eq_mul]
+
+
+/-- The stable two-current Dyson coefficient at finite perturbative order,
+with physical time evolution at ε and free Gibbs weight at ε − μ. Equal
+current times use stable block order rather than symmetric time ordering. -/
+noncomputable def bilinearCurrentDysonCoefficient
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) (n : ℕ) : ℂ :=
+  intervalIntegral.orderedSimplexIntegral n β
+    (fun σ => (-1 : ℂ) ^ n *
+      ∑ q : Fin n → QuarticVertexLabel Mode,
+        (∏ i : Fin n, g (q i)) *
+          Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+            (((Common.orderedExternalInsertionTimedEvents (E := 1)
+                (fun e => if e = 0 then τ else τ') σ).map
+              (bilinearCurrentTimedEventOperator ε τ τ' jx jy q σ)).prod))
+
+/-- Integrating the composite-current product gives a finite weighted sum of
+the canonical four-external-field Dyson coefficients. The sum/integral
+exchange is justified by measurable local boundedness, including at time
+crossings; no convergence of a perturbation series is assumed. -/
+theorem bilinearCurrentDysonCoefficient_eq_four_fields
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) (n : ℕ) :
+    bilinearCurrentDysonCoefficient ε β μ τ τ' g jx jy n =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        (jx i j * jy k l) *
+          externalInsertionVertexDysonCoefficient (E := 2) ε β μ g
+            (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') n := by
+  classical
+  let F (p : (Mode × Mode) × (Mode × Mode)) (σ : Fin n → ℝ) :=
+    (-1 : ℂ) ^ n *
+      ∑ q : Fin n → QuarticVertexLabel Mode,
+        (∏ i : Fin n, g (q i)) *
+          Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+            (externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
+              (pairedCurrentExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
+              (Common.pairedExternalTimes τ τ') q σ)
+  let w (p : (Mode × Mode) × (Mode × Mode)) := jx p.1.1 p.1.2 * jy p.2.1 p.2.2
+  have hpoint (σ : Fin n → ℝ) :
+      (-1 : ℂ) ^ n *
+        (∑ q : Fin n → QuarticVertexLabel Mode,
+          (∏ i : Fin n, g (q i)) *
+            Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+              (((Common.orderedExternalInsertionTimedEvents (E := 1)
+                  (fun e => if e = 0 then τ else τ') σ).map
+                (bilinearCurrentTimedEventOperator ε τ τ' jx jy q σ)).prod)) =
+        ∑ p, w p * F p σ := by
+    simp only [Common.finiteGibbsExpectation,
+      bilinearCurrentTimedEventProduct_expectation_eq_four_fields, F, w, Fintype.sum_prod_type]
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro l _
+    apply Finset.sum_congr rfl
+    intro q _
+    ring
+  unfold bilinearCurrentDysonCoefficient
+  rw [intervalIntegral.orderedSimplexIntegral_congr hpoint]
+  rw [intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
+    Finset.univ n β (fun p σ => w p * F p σ) (by
+      intro p _
+      exact (intervalIntegral.measurableLocallyBounded_const (w p)).mul
+        (measurableLocallyBounded_externalInsertionVertexDysonIntegrand (E := 2) ε β μ g
+          (pairedCurrentExternalLabels p.1.1 p.1.2 p.2.1 p.2.2)
+          (Common.pairedExternalTimes τ τ')))]
+  simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
+  simpa only [Fintype.sum_prod_type, w, F, externalInsertionVertexDysonCoefficient]
+
+
+
+omit [LinearOrder Mode] [Fintype Mode] in
+/-- The two number-conserving current blocks carry no net chemical-potential
+factor: each creation and annihilation share the same time. -/
+theorem externalFieldFamilyChemicalPotentialFactor_pairedCurrent
+    (μ τ τ' : ℝ) (i j k l : Mode) :
+    externalFieldFamilyChemicalPotentialFactor μ (pairedCurrentExternalLabels i j k l)
+      (Common.pairedExternalTimes τ τ') = 1 := by
+  simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_four,
+    pairedCurrentExternalLabels, Common.pairedExternalTimes,
+    externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+
+/-- Formal series of the independently integrated stable two-current coefficients. -/
+noncomputable def bilinearCurrentDysonSeries
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) : PowerSeries ℂ :=
+  PowerSeries.mk (bilinearCurrentDysonCoefficient ε β μ τ τ' g jx jy)
+
+/-- The series-level weighted sum follows coefficientwise from the integrated
+four-field identity, without an analytic convergence assumption. -/
+theorem bilinearCurrentDysonSeries_eq_four_fields
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) :
+    bilinearCurrentDysonSeries ε β μ τ τ' g jx jy =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        PowerSeries.C (jx i j * jy k l) *
+          externalInsertionVertexDysonSeries (E := 2) ε β μ g
+            (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') := by
+  ext n
+  simp only [bilinearCurrentDysonSeries, map_sum, PowerSeries.coeff_mk,
+    PowerSeries.coeff_C_mul, externalInsertionVertexDysonSeries]
+  exact bilinearCurrentDysonCoefficient_eq_four_fields ε β μ τ τ' g jx jy n
+
+/-- Vacuum normalization uses the same free-state-normalized partition series
+as the canonical arbitrary-external insertion expansion. -/
+noncomputable def partitionFunctionNormalizedBilinearCurrentDysonSeries
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ)
+    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) : PowerSeries ℂ :=
+  bilinearCurrentDysonSeries ε β μ τ τ' g jx jy *
+    (PowerSeries.normalizeByConstantCoeff
+      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+        (quarticInteraction g)))⁻¹
+
+/-- The existing arbitrary-external linked-cluster factorization removes
+exactly the pure-vacuum components from the weighted two-current series.
+The remaining diagrams may have distinct externally supported components;
+this is not yet the connected composite-current cumulant. -/
+theorem partitionFunctionNormalizedBilinearCurrentDysonSeries_eq_vacuumFree
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) :
+    partitionFunctionNormalizedBilinearCurrentDysonSeries ε β μ τ τ' g jx jy =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        PowerSeries.C (jx i j * jy k l) *
+          vacuumFreeExternalInsertionDysonSeries (E := 2) (fun m => ε m - μ) β g
+            (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') := by
+  rw [partitionFunctionNormalizedBilinearCurrentDysonSeries]
+  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
+      (Common.constantCoeff_dysonTraceSeries_ne_zero
+        (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g))]
+    exact one_ne_zero
+  · rw [bilinearCurrentDysonSeries_eq_four_fields]
+    simp only [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_congr rfl
+    intro k _
+    apply Finset.sum_congr rfl
+    intro l _
+    rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+      (E := 2) ε β μ hβ g (pairedCurrentExternalLabels i j k l)
+      (Common.pairedExternalTimes τ τ')]
+    simp only [externalFieldFamilyChemicalPotentialFactor_pairedCurrent μ τ τ' i j k l,
+      map_one, one_mul, mul_assoc]
 
 end
 end Transport

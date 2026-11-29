@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Dyson.Bounds
+import LeanCondensedMatter.Analysis.Dyson.Series
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Analysis.ODE.Gronwall
@@ -23,6 +23,26 @@ open Set
 noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
+
+/-- A solution of the interaction-picture differential equation with unit initial value
+satisfies the Volterra integral equation. This uses only the Banach-algebra structure and
+continuity of the interaction; the endpoint can have either sign. -/
+theorem eq_one_sub_integral_of_hasDerivAt {V U : ℝ → A}
+    (hV : Continuous V) (lam : ℂ) (hzero : U 0 = 1)
+    (hderiv : ∀ t : ℝ, HasDerivAt U (-(lam • (V t * U t))) t)
+    (τ : ℝ) :
+    U τ = 1 - lam • ∫ σ in (0 : ℝ)..τ, V σ * U σ := by
+  have hU : Continuous U :=
+    continuous_iff_continuousAt.2 fun t => (hderiv t).continuousAt
+  have hf : Continuous (fun σ : ℝ => -(lam • (V σ * U σ))) :=
+    (continuous_const.smul (hV.mul hU)).neg
+  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun σ _ => hderiv σ) (hf.intervalIntegrable 0 τ)
+  rw [hzero, intervalIntegral.integral_neg, intervalIntegral.integral_smul] at hFTC
+  calc
+    U τ = 1 + (U τ - 1) := by abel
+    _ = 1 + (-(lam • ∫ σ in (0 : ℝ)..τ, V σ * U σ)) := by rw [← hFTC]
+    _ = _ := by abel
 
 /-- The `n`th term in the Volterra integrand, including the external coupling. -/
 noncomputable def integrand (V : ℝ → A) (lam : ℂ) (n : ℕ) (σ : ℝ) : A :=
@@ -215,6 +235,16 @@ theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} (hV : Continuous V)
     rw [show rhs τ = (1 : A) - lam • ∫ σ in (0 : ℝ)..τ, gExt σ by rfl, hintEq]
     simpa only [g] using hEq τ hτIcc
   exact hrhs.congr_of_eventuallyEq heq hpoint
+
+/-- The bounded Dyson series satisfies its interaction-picture differential equation
+on the right of each time strictly below the interval endpoint. -/
+theorem hasDerivWithinAt_evolution_of_bound {V : ℝ → A} {β M t : ℝ}
+    (hβ : 0 ≤ β) (h : ContinuousBoundedInteraction V β M)
+    (ht : t ∈ Ico (0 : ℝ) β) (lam : ℂ) :
+    HasDerivWithinAt (evolution V lam) (-(lam • (V t * evolution V lam t))) (Ici t) t :=
+  hasDerivWithinAt_of_volterra h.interaction_continuous hβ ht lam
+    (continuousOn_evolution_of_bound h lam)
+    (fun _ hs => evolution_eq_one_sub_integral_of_bound h hs lam)
 
 /-- Two continuous solutions of the same bounded Dyson–Volterra equation agree on `[0, β]`. -/
 theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} (hVcont : Continuous V)

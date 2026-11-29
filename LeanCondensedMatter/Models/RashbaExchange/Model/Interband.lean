@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
+import LeanCondensedMatter.Analysis.Operator.BerryGeometry
+import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -15,47 +17,34 @@ velocities; the exact interband trace below proves that those pieces cancel from
 
 namespace QuantumTheory.Models.RashbaExchange
 
+open QuantumTheory.TwoBand
+
 noncomputable section
 
 /-- Energy denominator between one band and its opposite partner. -/
 def interbandEnergyGap
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ) : ℝ :=
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) : ℝ :=
   bandEnergy params band px py -
     bandEnergy params (oppositeBand band) px py
 
 /-- The scalar kinetic shift cancels from the interband gap. -/
 theorem interbandEnergyGap_eq
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ) :
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     interbandEnergyGap params band px py =
       2 * bandSign band * spinOrbitEnergy params px py := by
-  cases band <;>
-    simp [interbandEnergyGap, bandEnergy, bandSign] <;> ring
+  exact TwoBand.shiftedEnergy_sub_oppositeBand band
+    (kineticEnergy params px py) (spinOrbitEnergy params px py)
 
 @[simp] theorem interbandEnergyGap_oppositeBand
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ) :
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     interbandEnergyGap params (oppositeBand band) px py =
       -interbandEnergyGap params band px py := by
   simp only [interbandEnergyGap, oppositeBand_oppositeBand, neg_sub]
 
-theorem interbandEnergyGap_ne_zero_of_spinOrbitEnergy_ne_zero
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0) :
-    interbandEnergyGap params band px py ≠ 0 := by
-  rw [interbandEnergyGap_eq]
-  cases band <;> simp [bandSign, hE]
-
-theorem bandEnergy_ne_oppositeBandEnergy
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0) :
-    bandEnergy params band px py ≠
-      bandEnergy params (oppositeBand band) px py := by
-  apply (bandEnergy_injective params px py hE).ne
-  cases band <;> decide
-
 /-- Gauge-independent interband velocity numerator
 `Tr(P_op v_μ P_band v_ν)`. -/
 def forceMatrixTraceNumerator
-    (params : HamiltonianParameters) (μ ν : Fin 2) (band : Band) (px py : ℝ) : ℂ :=
+    (params : HamiltonianParameters) (μ ν : Fin 2) (band : TwoBand) (px py : ℝ) : ℂ :=
   Matrix.trace
     (bandProjector params (oppositeBand band) px py *
       velocityOperator params μ px py *
@@ -65,7 +54,7 @@ def forceMatrixTraceNumerator
 /-- Exact x-y interband velocity trace.  The terms proportional to `p_i/m_eff I` cancel once the
 projectors are nondegenerate, leaving only the Rashba/exchange Pauli geometry. -/
 theorem forceMatrixTraceNumerator_xy_eq
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ)
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
     forceMatrixTraceNumerator params 0 1 band px py =
       -(((params.rashbaVelocity ^ 4 * px * py /
@@ -85,68 +74,58 @@ theorem forceMatrixTraceNumerator_xy_eq
       bandProjector params (oppositeBand band) px py =
         (1 / 2 : ℂ) •
           ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u) := by
-    calc
-      _ = 1 - bandProjector params band px py :=
-        eq_sub_of_add_eq' (bandProjector_add_oppositeBand params band px py)
-      _ = _ := by rw [hProjector]; module
+    simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
+      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+    simp only [neg_smul]
   have hEc : (((spinOrbitEnergy params px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
   have hnorm : dotProduct u u = 1 := by
-    rw [InternalSpace.dotProduct_pauliAxis]
-    simp [u, rashbaPauliCoefficients]
-    have hsq := spinOrbitEnergy_sq params px py
-    unfold spinOrbitEnergySq at hsq
-    field_simp [hEc]
-    have hreal :
-        bandSign band ^ 2 *
-            (params.rashbaVelocity ^ 2 * (py ^ 2 + px ^ 2) +
-              params.exchangeSplitting ^ 2) =
-          spinOrbitEnergy params px py ^ 2 := by
-      rw [bandSign_sq, hsq]
-      ring
-    exact_mod_cast hreal
-  unfold forceMatrixTraceNumerator
-  rw [hOppositeProjector, hProjector]
-  change Matrix.trace
-      (((1 / 2 : ℂ) •
-          ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u)) *
-        ((((px / params.effectiveMass : ℝ) : ℂ)) •
-          (1 : InternalSpace.PauliMatrix) -
-          ((params.rashbaVelocity : ℝ) : ℂ) • InternalSpace.pauliY) *
-        ((1 / 2 : ℂ) •
-          ((1 : InternalSpace.PauliMatrix) + InternalSpace.pauliCombination u)) *
-        ((((py / params.effectiveMass : ℝ) : ℂ)) •
-          (1 : InternalSpace.PauliMatrix) +
-          ((params.rashbaVelocity : ℝ) : ℂ) • InternalSpace.pauliX)) = _
-  rw [InternalSpace.trace_oppositePauliProjectors_shiftedYX u
-    (((px / params.effectiveMass : ℝ) : ℂ))
-    (((py / params.effectiveMass : ℝ) : ℂ))
-    (((params.rashbaVelocity : ℝ) : ℂ)) hnorm]
-  cases band <;>
-    simp [u, rashbaPauliCoefficients, bandSign] <;>
-    field_simp [hEc]
+    dsimp only [u]
+    rw [smul_dotProduct, dotProduct_smul, rashbaPauliCoefficients_dot_self,
+      ← spinOrbitEnergy_sq, Complex.ofReal_pow]
+    simp only [smul_eq_mul, Complex.ofReal_div]
+    cases band <;> simp [bandSign] <;> field_simp [hEc]
+  let x : InternalSpace.PauliAxis → ℂ := fun axis =>
+    InternalSpace.pauliAxisComponent axis 0 (-(params.rashbaVelocity : ℂ)) 0
+  let y : InternalSpace.PauliAxis → ℂ := fun axis =>
+    InternalSpace.pauliAxisComponent axis (params.rashbaVelocity : ℂ) 0 0
+  have hx : InternalSpace.pauliCombination x = -((params.rashbaVelocity : ℂ) •
+      InternalSpace.pauliY) := by
+    simp [x, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
+  have hy : InternalSpace.pauliCombination y = (params.rashbaVelocity : ℂ) •
+      InternalSpace.pauliX := by
+    simp [y, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
+  have h := InternalSpace.trace_oppositePauliProjectors u x y
+    ((px / params.effectiveMass : ℝ) : ℂ) ((py / params.effectiveMass : ℝ) : ℂ)
+  simp only [hx, hy, ← sub_eq_add_neg] at h
+  rw [← hOppositeProjector, ← hProjector] at h
+  change forceMatrixTraceNumerator params 0 1 band px py = _ at h
+  rw [h, hnorm]
+  simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
+    cross_apply, InternalSpace.pauliAxisComponent, u, rashbaPauliCoefficients]
+  cases band <;> simp [bandSign] <;> field_simp [hEc]
 
 /-- The force-matrix expression for the x-y Berry curvature. -/
 def forceMatrixBerryCurvature
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ) : ℝ :=
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) : ℝ :=
   2 * (forceMatrixTraceNumerator params 0 1 band px py).im /
     interbandEnergyGap params band px py ^ 2
 
 /-- The gauge-independent force-matrix curvature equals the model's closed Berry-curvature formula
 away from the band degeneracy. -/
 theorem forceMatrixBerryCurvature_eq_berryCurvature
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ)
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
     forceMatrixBerryCurvature params band px py =
       berryCurvature params band px py := by
   rw [forceMatrixBerryCurvature,
     forceMatrixTraceNumerator_xy_eq params band px py hE,
     interbandEnergyGap_eq]
-  simp only [Complex.sub_im, Complex.neg_im, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im]
-  cases band <;>
-    simp [berryCurvature, bandSign] <;>
-    field_simp [hE]
+  simpa only [berryCurvature, Complex.ofReal_neg, mul_assoc] using
+    (BerryGeometry.signedInterbandBerryWeight_eq
+      (-(params.rashbaVelocity ^ 4 * (px * py) / spinOrbitEnergy params px py ^ 2))
+      (bandSign band) (spinOrbitEnergy params px py)
+      (params.exchangeSplitting * params.rashbaVelocity ^ 2) (bandSign_sq band) hE)
 
 end
 

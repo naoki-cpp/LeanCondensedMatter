@@ -1,5 +1,5 @@
-import Mathlib.RingTheory.Idempotents
 import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
+import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 
 set_option linter.style.header false
@@ -7,8 +7,8 @@ set_option linter.style.header false
 /-!
 # Spectral projectors for the two-dimensional massive Dirac model
 
-This file supplies the gauge-independent band-projector layer missing between the concrete
-massive-Dirac Hamiltonian and the generic Berry-geometry force-matrix API.
+The gauge-independent band projectors connect the massive-Dirac Hamiltonian to the
+generic spectral and Berry-geometry APIs.
 
 For band sign `s = ±1` and positive-energy magnitude `E`, the spectral projector candidate is
 
@@ -22,11 +22,13 @@ eigenvector gauge is introduced.
 
 namespace QuantumTheory.Models.MassiveDirac
 
+open QuantumTheory.TwoBand
+
 noncomputable section
 
 /-- Gauge-independent spectral projector candidate
 `P_s = 1/2 (I + s H₀/E)` for the massive-Dirac band with sign `s`. -/
-def bandProjector (band : Band) (v m px py : ℝ) : Matrix2 :=
+def bandProjector (band : TwoBand) (v m px py : ℝ) : Matrix2 :=
   (1 / 2 : ℂ) •
     ((1 : Matrix2) +
       (((bandSign band / energy v m px py : ℝ) : ℂ)) • hamiltonian v m px py)
@@ -34,7 +36,7 @@ def bandProjector (band : Band) (v m px py : ℝ) : Matrix2 :=
 /-- Pauli/Bloch form of the massive-Dirac band projector. This is the canonical spectral-layer
 bridge from the model Hamiltonian to the shared internal-space Pauli algebra. -/
 theorem bandProjector_eq_pauliCombination
-    (band : Band) (v m px py : ℝ) :
+    (band : TwoBand) (v m px py : ℝ) :
     bandProjector band v m px py =
       (1 / 2 : ℂ) •
         ((1 : Matrix2) +
@@ -44,39 +46,19 @@ theorem bandProjector_eq_pauliCombination
   simp [bandProjector, hamiltonian_eq_pauliCombination]
 
 /-- Each massive-Dirac band projector has trace one. -/
-@[simp] theorem trace_bandProjector (band : Band) (v m px py : ℝ) :
+@[simp] theorem trace_bandProjector (band : TwoBand) (v m px py : ℝ) :
     Matrix.trace (bandProjector band v m px py) = 1 := by
-  rw [bandProjector_eq_pauliCombination, Matrix.trace_smul, Matrix.trace_add,
-    InternalSpace.trace_pauliCombination]
-  norm_num [Matrix.trace]
-
-/-- The finite sum of massive-Dirac band projectors resolves the identity, including at the
-algebraic `E = 0` value of the definition. -/
-theorem sum_bandProjector_eq_one (v m px py : ℝ) :
-    ∑ band : Band, bandProjector band v m px py = 1 := by
-  simp only [sum_band, bandProjector, bandSign_lower, bandSign_upper]
-  push_cast
-  module
-
-/-- Either band projector and its opposite-band partner resolve the identity. -/
-theorem bandProjector_add_oppositeBand (band : Band) (v m px py : ℝ) :
-    bandProjector band v m px py + bandProjector (oppositeBand band) v m px py = 1 := by
-  cases band <;> simpa only [sum_band, oppositeBand_lower, oppositeBand_upper, add_comm] using
-    sum_bandProjector_eq_one v m px py
-
-/-- The two band signs square to one. -/
-@[simp] theorem bandSign_sq (band : Band) : bandSign band ^ 2 = 1 := by
-  cases band <;> simp
+  rw [bandProjector_eq_pauliCombination]
+  exact InternalSpace.trace_half_one_add_pauliCombination _
 
 /-- Away from the band degeneracy, the two band energies are distinct. -/
 theorem bandEnergy_injective (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
-    Function.Injective (fun band : Band => bandEnergy band v m px py) := by
-  intro a b hab
-  cases a <;> cases b <;> try rfl
-  all_goals exact (hE (by simp only [bandEnergy_lower, bandEnergy_upper] at hab; linarith)).elim
+    Function.Injective (fun band : TwoBand => bandEnergy band v m px py) := by
+  simpa only [bandEnergy, zero_add] using
+    (TwoBand.shiftedEnergy_injective 0 (energy v m px py) hE)
 
 /-- Away from the band degeneracy, `H₀ P_s = E_s P_s`. -/
-theorem hamiltonian_mul_bandProjector (band : Band) (v m px py : ℝ)
+theorem hamiltonian_mul_bandProjector (band : TwoBand) (v m px py : ℝ)
     (hE : energy v m px py ≠ 0) :
     hamiltonian v m px py * bandProjector band v m px py =
       ((bandEnergy band v m px py : ℝ) : ℂ) • bandProjector band v m px py := by
@@ -84,31 +66,19 @@ theorem hamiltonian_mul_bandProjector (band : Band) (v m px py : ℝ)
     (hamiltonian v m px py) (((energy v m px py : ℝ) : ℂ))
     0 (((bandSign band : ℝ) : ℂ)) (by exact_mod_cast hE)
     (by simpa only [← energy_sq, Complex.ofReal_pow] using hamiltonian_mul_self v m px py)
-    (by cases band <;> norm_num [bandSign])
+    (by exact_mod_cast bandSign_sq band)
   simpa [bandProjector, bandEnergy] using h
 
 /-- Away from the Dirac degeneracy, the matrix band projectors are a complete
 orthogonal family. Their completeness also holds at zero energy by
-`sum_bandProjector_eq_one`. -/
+`TwoBand.sum_quadraticProjector_eq_one`. -/
 theorem bandProjector_completeOrthogonalIdempotents
     (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     CompleteOrthogonalIdempotents
-      (fun band : Band => bandProjector band v m px py) := by
-  have hLower : IsIdempotentElem (bandProjector .lower v m px py) := by
-    simpa [bandProjector, Complex.ofReal_div] using
-      (Algebra.quadratic_projector_isIdempotent
-        (hamiltonian v m px py) (((energy v m px py : ℝ) : ℂ))
-        (((bandSign Band.lower : ℝ) : ℂ)) (by exact_mod_cast hE)
-        (by simpa only [← energy_sq, Complex.ofReal_pow] using hamiltonian_mul_self v m px py)
-        (by norm_num [bandSign]))
-  have hUpper : bandProjector .upper v m px py =
-      1 - bandProjector .lower v m px py :=
-    eq_sub_of_add_eq' (by simpa only [sum_band] using sum_bandProjector_eq_one v m px py)
-  refine CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
-    ⟨?_, sum_bandProjector_eq_one v m px py⟩
-  intro i j hij
-  cases i <;> cases j <;>
-    simp_all [mul_sub, sub_mul, hLower.eq]
+      (fun band : TwoBand => bandProjector band v m px py) := by
+  exact TwoBand.quadraticProjector_completeOrthogonalIdempotents
+    (hamiltonian v m px py) (energy v m px py) hE
+    (by simpa only [← energy_sq] using hamiltonian_mul_self v m px py)
 
 end
 

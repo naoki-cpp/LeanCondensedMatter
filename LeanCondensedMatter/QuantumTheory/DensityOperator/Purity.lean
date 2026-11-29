@@ -51,8 +51,7 @@ theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
 @[simp]
 theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
     ρ.expectation ρ.op = (purity ρ : ℂ) := by
-  have hexpect := (ρ.summable_expectation_term ρ.op).hasSum
-  rw [← ρ.expectation_eq_spectral_tsum ρ.op] at hexpect
+  have hexpect := ρ.hasSum_expectation_term ρ.op
   have hpoint :
       (fun a : EigenvectorIndex ρ.op =>
         (a.1.1 : ℂ) * inner ℂ (eigenvectorFamily ρ.spectralTraceClass.compact a)
@@ -77,7 +76,7 @@ theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
 theorem purity_pure (ψ : StateVector H) : purity (pure ψ) = 1 := by
   apply Complex.ofReal_injective
   rw [← (pure ψ).expectation_op,
-    DensityOperator.expectation_pure_observable ψ ⟨(pure ψ).op, (pure ψ).isSelfAdjoint⟩]
+    DensityOperator.expectation_pure ψ (pure ψ).op]
   change inner ℂ ψ.1 ((InnerProductSpace.rankOne ℂ ψ.1 ψ.1) ψ.1) = 1
   simp [InnerProductSpace.rankOne_apply, inner_self_eq_norm_sq_to_K, ψ.2]
 

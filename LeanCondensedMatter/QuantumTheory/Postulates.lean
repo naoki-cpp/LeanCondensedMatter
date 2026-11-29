@@ -1,6 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Symmetric
-import Mathlib.LinearAlgebra.Complex.Module
+import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 
 set_option linter.style.header false
 
@@ -35,7 +35,7 @@ theorem phaseState_val (c : ℂ) (hc : ‖c‖ = 1) (ψ : StateVector H) :
   rfl
 
 /-- **Observable (definition).** An observable is a self-adjoint bounded linear operator
-on the state space. Self-adjointness is what makes `expValue_im_eq_zero` below hold; it is
+on the state space. Self-adjointness guarantees real diagonal matrix elements; it is
 not an independent postulate but the defining property that makes an operator eligible to
 represent a measurable physical quantity. -/
 def Observable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :=
@@ -44,45 +44,22 @@ def Observable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Com
 variable [CompleteSpace H]
 variable (A : Observable H) (ψ : StateVector H)
 
-/-- The canonical complex expectation of an observable `A` in a state-vector representative `ψ`,
-`⟨ψ|A|ψ⟩`. -/
-noncomputable def expValue : ℂ := inner ℂ ψ.1 (A.1 ψ.1)
-
-/-- For a self-adjoint observable, the canonical `⟨ψ|A|ψ⟩` orientation also equals
-`⟨Aψ|ψ⟩`. -/
-theorem expValue_eq_inner_apply_left :
-    expValue A ψ = inner ℂ (A.1 ψ.1) ψ.1 :=
-  (A.2.isSymmetric ψ.1 ψ.1).symm
-
-/-- Expectation values of observables are real, as required for them to represent
-measurable physical quantities. -/
-theorem expValue_im_eq_zero : (expValue A ψ).im = 0 := by
-  simpa [expValue] using A.2.isSymmetric.im_inner_self_apply ψ.1
-
-/-- The complex vector-state expectation bundled with the proof that it is self-adjoint. -/
-noncomputable def expValueSelfAdjoint : selfAdjoint ℂ :=
-  ⟨expValue A ψ,
-    (Complex.im_eq_zero_iff_isSelfAdjoint _).mp (expValue_im_eq_zero A ψ)⟩
-
-/-- The real observable expectation of a normalized vector representative, obtained losslessly from
-the proved-self-adjoint complex expectation rather than by projecting an arbitrary scalar with `.re`. -/
+/-- The real observable expectation of a normalized vector representative is the general
+lossless diagonal matrix element. -/
 noncomputable def observableExpValue : ℝ :=
-  Complex.selfAdjointEquiv (expValueSelfAdjoint A ψ)
+  ContinuousLinearMap.diagonalExpectationValue A.1 A.2 ψ.1
 
-/-- Embedding the real vector-state observable expectation back into `ℂ` recovers the canonical
-complex expectation exactly. -/
+/-- Embedding the real expectation into `ℂ` recovers the vector matrix element exactly. -/
 @[simp]
 theorem coe_observableExpValue :
-    (observableExpValue A ψ : ℂ) = expValue A ψ := by
-  apply Complex.ext
-  · rfl
-  · simpa [observableExpValue, expValueSelfAdjoint, Complex.selfAdjointEquiv] using
-      (expValue_im_eq_zero A ψ).symm
+    (observableExpValue A ψ : ℂ) = inner ℂ ψ.1 (A.1 ψ.1) :=
+  ContinuousLinearMap.coe_diagonalExpectationValue_right A.1 A.2 ψ.1
 
 /-- **Phase indeterminacy.** Multiplying a representative by a unit-modulus complex number (a global
 phase) does not change the expectation value of any observable. -/
 theorem expValue_smul_of_norm_eq_one {c : ℂ} (hc : ‖c‖ = 1) :
-    expValue A (phaseState c hc ψ) = expValue A ψ := by
+    inner ℂ (phaseState c hc ψ).1 (A.1 (phaseState c hc ψ).1) =
+      inner ℂ ψ.1 (A.1 ψ.1) := by
   change inner ℂ (c • ψ.1) (A.1 (c • ψ.1)) = inner ℂ ψ.1 (A.1 ψ.1)
   have h1 : c * (starRingEnd ℂ) c = 1 := by
     rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hc]; norm_num

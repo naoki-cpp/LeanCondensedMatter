@@ -1,5 +1,6 @@
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteSupportIntegral
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ReachableSupport
+import LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates
+import LeanCondensedMatter.Analysis.Calculus.FinsuppIntegral
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.InteractionPicture
 
 set_option linter.style.header false
 
@@ -25,27 +26,37 @@ namespace Common
 
 variable {Config : Type*}
 
+/-- Applying an interaction-picture insertion to a vector supported at one reachable order produces
+only configurations reachable at the next order. -/
+theorem support_interactionPicture_apply_subset_reachableSupport_succ
+    (energy : Config → ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (τ : ℝ) (order : ℕ) (n : Config) (x : AlgebraicFock Config)
+    (hx : x.support ⊆ Finsupp.reachableSupport V order n) :
+    (interactionPicture energy V τ x).support ⊆ Finsupp.reachableSupport V (order + 1) n :=
+  Finsupp.support_apply_subset_reachableSupport_succ (interactionPicture energy V τ) V
+    (support_interactionPicture_basisState_subset energy V τ) order n x hx
+
 private noncomputable def dysonBasis (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     ℕ → ℝ → Config → AlgebraicFock Config
   | 0, _, n => basisState n
   | order + 1, τ, n =>
-      - finiteSupportIntervalIntegral (reachableSupport V (order + 1) n)
+      - Finsupp.finiteSupportIntervalIntegral (Finsupp.reachableSupport V (order + 1) n)
           (fun σ => interactionPicture energy V σ (dysonBasis energy V order σ n)) 0 τ
 
 private theorem support_dysonBasis_subset_reachableSupport (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    ∀ order τ n, (dysonBasis energy V order τ n).support ⊆ reachableSupport V order n := by
+    ∀ order τ n, (dysonBasis energy V order τ n).support ⊆ Finsupp.reachableSupport V order n := by
   intro order
   induction order with
   | zero =>
       intro τ n
-      simp [dysonBasis, basisState, reachableSupport]
+      simp [dysonBasis, basisState, Finsupp.reachableSupport]
   | succ order ih =>
       intro τ n
       simp only [dysonBasis]
-      simpa using support_finiteSupportIntervalIntegral_subset
-        (reachableSupport V (order + 1) n)
+      simpa using Finsupp.support_finiteSupportIntervalIntegral_subset
+        (Finsupp.reachableSupport V (order + 1) n)
         (fun σ => interactionPicture energy V σ (dysonBasis energy V order σ n))
         0 τ
 
@@ -80,10 +91,10 @@ theorem dysonCoeff_succ_basisState_apply (energy : Config → ℝ)
             (dysonCoeff energy V order σ (basisState n)) m := by
   simp only [dysonCoeff_basisState]
   simp only [dysonBasis]
-  change - finiteSupportIntervalIntegral (reachableSupport V (order + 1) n)
+  change - Finsupp.finiteSupportIntervalIntegral (Finsupp.reachableSupport V (order + 1) n)
       (fun σ => interactionPicture energy V σ (dysonBasis energy V order σ n))
       0 τ m = _
-  rw [finiteSupportIntervalIntegral_apply]
+  rw [Finsupp.finiteSupportIntervalIntegral_apply]
   intro σ
   exact support_interactionPicture_apply_subset_reachableSupport_succ energy V σ order n
     (dysonBasis energy V order σ n)
@@ -93,7 +104,7 @@ theorem dysonCoeff_succ_basisState_apply (energy : Config → ℝ)
 theorem support_dysonCoeff_basisState_subset_reachableSupport (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (order : ℕ) (τ : ℝ) (n : Config) :
-    (dysonCoeff energy V order τ (basisState n)).support ⊆ reachableSupport V order n := by
+    (dysonCoeff energy V order τ (basisState n)).support ⊆ Finsupp.reachableSupport V order n := by
   rw [dysonCoeff_basisState]
   exact support_dysonBasis_subset_reachableSupport energy V order τ n
 
@@ -112,14 +123,14 @@ theorem continuous_matrixCoeff_dysonCoeff (energy : Config → ℝ)
       have hcont : Continuous (fun σ : ℝ =>
           interactionPicture energy V σ
             (dysonCoeff energy V order σ (basisState n)) m) := by
-        let S := reachableSupport V order n
+        let S := Finsupp.reachableSupport V order n
         have heq : (fun σ : ℝ => interactionPicture energy V σ
               (dysonCoeff energy V order σ (basisState n)) m) =
             (fun σ : ℝ => ∑ k ∈ S,
               matrixCoeff (interactionPicture energy V σ) m k *
                 dysonCoeff energy V order σ (basisState n) k) := by
           funext σ
-          exact linearMap_apply_eq_finsetSum_of_support_subset
+          exact Finsupp.linearMap_apply_eq_finsetSum_of_support_subset
             (interactionPicture energy V σ)
             (dysonCoeff energy V order σ (basisState n)) S
             (support_dysonCoeff_basisState_subset_reachableSupport energy V order σ n) m

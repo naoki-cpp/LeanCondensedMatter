@@ -1,5 +1,6 @@
+import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.ExchangeAlgebra
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
@@ -7,18 +8,29 @@ set_option linter.style.header false
 /-!
 # The fermionic number operator, and the reordering identity `c_i c_i† = id - N_i`
 
-The fermionic counterpart of `Bosonic/Algebra/NumberOperator.lean`: `numberOperator i := create i ∘
-annihilate i`, its eigenvalue equation on basis states, and the reordering identity `c_i c_i† =
-id - N_i` (from CAR's `{c_i, c_i†} = id`, via the unified `ζ`-commutator
-`Common.exchangeCommutator`). Split out from `Hamiltonian.lean` (which still holds
-`totalNumberOperator`/`freeHamiltonian`/`interactionHamiltonian`, all built on top of this) so
-both statistics' number-operator layers expose the same physical endpoints, up to the sign of `ζ`.
+The single-mode number operator is `Nᵢ = cᵢ† cᵢ`; its eigenvalues are zero or one.
+The concrete exchange-algebra instance supplies the reordering identity `cᵢ cᵢ† = id - Nᵢ`.
 -/
 
 namespace SecondQuantization
 namespace Fermionic
 
 variable {Mode : Type*} [LinearOrder Mode]
+
+/-- The fermionic exchange algebra. -/
+noncomputable instance exchangeAlgebra :
+    Common.ExchangeAlgebra Common.Statistics.fermion Mode (Occupation Mode) where
+  annihilate := annihilate
+  create := create
+  annihilate_create i j := by
+    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
+      anticomm_annihilate_create i j
+  annihilate_annihilate i j := by
+    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
+      anticomm_annihilate_annihilate i j
+  create_create i j := by
+    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
+      anticomm_create_create i j
 
 /-- **The single-mode number operator** `Nᵢ := aᵢ† aᵢ`. -/
 noncomputable def numberOperator (i : Mode) :
@@ -47,9 +59,10 @@ mode `i`. This is the canonical bridge from the CAR definition `aᵢ† aᵢ` to
 basis-diagonal operator API. -/
 theorem numberOperator_eq_diagonalOperator (i : Mode) :
     numberOperator i =
-      Common.diagonalOperator (fun n : Occupation Mode => if i ∈ n then (1 : ℂ) else 0) := by
-  apply Common.eq_diagonalOperator_of_basisState
+      Finsupp.diagonalOperator (fun n : Occupation Mode => if i ∈ n then (1 : ℂ) else 0) := by
+  apply Common.linearMap_ext_basisState
   intro n
+  rw [Common.diagonalOperator_basisState]
   by_cases hi : i ∈ n <;>
     simpa [basisState, hi] using (numberOperator_basisState i n)
 
@@ -64,7 +77,7 @@ theorem annihilate_comp_create_self (i : Mode) :
 /-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
 theorem numberOperator_comp_self (i : Mode) :
     (numberOperator i).comp (numberOperator i) = numberOperator i := by
-  simp only [numberOperator_eq_diagonalOperator, Common.diagonalOperator_comp]
+  simp only [numberOperator_eq_diagonalOperator, Finsupp.diagonalOperator_comp]
   congr 1
   funext n
   by_cases hi : i ∈ n <;> simp [hi]

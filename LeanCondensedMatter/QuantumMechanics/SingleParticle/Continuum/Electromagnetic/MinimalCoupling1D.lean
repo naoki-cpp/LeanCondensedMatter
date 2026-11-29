@@ -1,5 +1,6 @@
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -67,14 +68,13 @@ theorem kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative
     kineticMomentumValue1D q ℏ vectorPotential ψ ψx =
       -(Complex.I * (ℏ : ℂ)) *
         gaugeCovariantDerivativeValue1D q ℏ vectorPotential ψ ψx := by
-  apply Complex.ext
-  · simp [kineticMomentumValue1D, gaugeCovariantDerivativeValue1D,
-      gaugeConnectionCoefficientValue1D]
-    field_simp [hℏ]
-  · simp [kineticMomentumValue1D, gaugeCovariantDerivativeValue1D,
-      gaugeConnectionCoefficientValue1D]
-    field_simp [hℏ]
-    ring
+  have hℏC : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
+  unfold kineticMomentumValue1D gaugeCovariantDerivativeValue1D
+    gaugeConnectionCoefficientValue1D
+  push_cast
+  linear_combination (norm := skip) -((q : ℂ) * (vectorPotential : ℂ) * ψ) * Complex.I_sq
+  field_simp [hℏC]
+  ring
 
 /-- The value obtained by differentiating `(-iℏ ∂ₓ - q A) ψ` once in space, with `Aₓ`, `ψₓ`, and
 `ψₓₓ` supplied explicitly. -/
@@ -100,13 +100,9 @@ theorem kineticMomentumSquaredValue1D_eq_expanded
         Complex.I * ((q * ℏ * vectorPotentialDerivative : ℝ) : ℂ) * ψ +
         2 * Complex.I * ((q * ℏ * vectorPotential : ℝ) : ℂ) * ψx +
         ((q ^ 2 * vectorPotential ^ 2 : ℝ) : ℂ) * ψ := by
-  apply Complex.ext
-  · simp [kineticMomentumSquaredValue1D, kineticMomentumDerivativeValue1D,
-      kineticMomentumValue1D, pow_two]
-    ring
-  · simp [kineticMomentumSquaredValue1D, kineticMomentumDerivativeValue1D,
-      kineticMomentumValue1D, pow_two]
-    ring
+  unfold kineticMomentumSquaredValue1D kineticMomentumDerivativeValue1D kineticMomentumValue1D
+  push_cast
+  linear_combination ((ℏ : ℂ) ^ 2 * ψxx) * Complex.I_sq
 
 /-- The pointwise right-hand side of the minimally coupled Schrödinger equation
 `(1 / (2m)) π_A² ψ + q φ ψ`. -/

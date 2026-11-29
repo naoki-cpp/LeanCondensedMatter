@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
@@ -66,7 +67,7 @@ theorem tendsto_disorder_mul_momentum_integral
   unfold finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
   simp only [inPlaneLadderAction_apply_x,
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
-    continuumBornDisorderMeasurePrefactor]
+    weightedMomentumMeasurePrefactor]
   push_cast
   field_simp [hdisorderC, hmeasure]
 

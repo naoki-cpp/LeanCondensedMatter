@@ -186,7 +186,7 @@ A future genuinely narrower public thermal package should be driven by
 a documented consumer need, not by an import-count target.
 
 One-body generalized current work that does not use second quantization should instead import the
-appropriate `Analysis` or `QuantumTheory.ConservationLaw` leaf.
+appropriate `Analysis` leaf or `QuantumTheory.ConservationLaw` module.
 
 Leaf implementation files are not a compatibility surface. A routing module without reusable
 semantics should be removed in favor of the canonical declaration owner.
@@ -231,10 +231,10 @@ proof-routing wrappers.
 lets the existing ordered `Pairing` API carry fermionic crossing data without a separate parity
 witness. At `E = 1` it has the same external/interaction shape as the established two-point
 diagram data, but the mature two-point representation remains independent so its definitional
-normal forms are preserved. A bridge is introduced only when a concrete higher-point consumer needs
-semantic transport between the two representations. Odd external sectors are outside this
-paired-diagram representation and should be handled by a separate vanishing statement when a
-physical consumer requires them. Flattened leg order is explicit: external insertions come first,
+normal forms are preserved. The fixed-leg equivalence transports the diagram data and vertex graph; the fermionic bridge
+also identifies the mixed-time pairings, field families and Dyson amplitudes. Odd external
+sectors are outside this paired-diagram representation and their subset moments and connected
+series vanish by fermion parity. Flattened leg order is explicit: external insertions come first,
 followed by interaction vertices in increasing ambient index and local legs in `0,1,2,3` order.
 This fixed enumeration, rather than an arbitrary finite-type equivalence, is the ordering boundary
 used by later fermionic crossing/sign transport.
@@ -365,8 +365,10 @@ leg product reaches the sequence through the Common row-major product theorem an
 
 The finite-mode fermionic formal and analytic partition-function endpoints belong to
 `Fermionic.Diagrammatics.LinkedCluster`; the two-point endpoint belongs to
-`Fermionic.Diagrammatics.TwoPointDiagramExpansion`. Their declarations,
-hypotheses, and higher-point limitations are documented in the
+`Fermionic.Diagrammatics.TwoPointDiagramExpansion`. The arbitrary-external signed subset
+moment and connected source-cumulant endpoints belong to
+`Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment`. Their declarations,
+hypotheses, and analytic limitations are documented in the
 [linked-cluster roadmap](../roadmaps/linked-cluster-theorem.md) and
 [completed theorem index](../completed.md).
 
@@ -378,9 +380,12 @@ The statistics-independent algebraic boundary is owned by `Combinatorics`.
 power series into that representation, and `MultiplicativeWeight` expresses factorization over
 connected components. The formal linked-cluster bridge consumes these objects directly.
 
-There is no separate source-functional wrapper in the current API. Pre-normalized external-insertion
-moments, Grassmann variables, and arbitrary higher-point source semantics remain downstream research
-targets and should introduce a source abstraction only when concrete consumers require one.
+There is no separate analytic source-functional wrapper in the current API. Finite-mode
+external-insertion subset moments and their Koszul-weighted source cumulants are implemented
+as formal power series; the physical-H normalization and arbitrary-`μ` connected identity
+are proved for `0 ≤ β`. Analytic generating functionals, Grassmann source variables, and
+source derivatives remain downstream research targets and should introduce a source abstraction
+only when concrete consumers require one.
 
 ## Fermionic field/current boundary
 
@@ -389,8 +394,6 @@ The basis-independent algebraic field architecture is documented separately in
 
 ```text
 Mathlib.Algebra.Lie.OfAssociative (`⁅A,B⁆`)
-        ↓
-Analysis.ConservationLaw.CurrentRepresentation
         ↓
 Analysis.ConservationLaw.FluxBalanceLaw
         ↓
@@ -429,10 +432,15 @@ one-body observable boundary.
 ## Algebraic Fock operator coordinates
 
 `SecondQuantization.Common.Algebra.AlgebraicFock` owns the reusable occupation-basis coordinate API.
+The scalar-generic support selection rule `Finsupp.CarriesShift` is owned by
+`Analysis.Algebra.FinsuppSupportShift`; particle-number and energy shifts specialize it.
 For fixed basis labels, `matrixCoeffLinear m n` is the canonical complex-linear functional on
 algebraic-Fock endomorphisms; composition formulas belong there rather than in the trace layer.
+The underlying finite-support coordinate expansion is the scalar-generic theorem in
+`Analysis.Algebra.FinsuppCoordinates`; basis expansion and extensionality use Mathlib's
+`Finsupp` and `Basis` APIs.
 Basis-diagonal operators are represented by the algebra homomorphism
-`diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.
+`Finsupp.diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.
 
 Imaginary-time diagonal evolution specializes that algebra representation. Its invertible form is
 `diagonalEvolutionEquiv`, and operator Heisenberg evolution is the conjugation algebra equivalence
@@ -440,7 +448,7 @@ Imaginary-time diagonal evolution specializes that algebra representation. Its i
 interface rather than operation-specific forwarding lemmas.
 
 This algebraic coordinate layer is dimension-independent. Ordinary `LinearMap.trace` is only used
-for finite configuration types; possibly infinite occupation bases use `tsumTrace` together with
+for finite configuration types; possibly infinite occupation bases use `Finsupp.tsumTrace` together with
 explicit summability hypotheses.
 
 Normalized two-point trace algebra is owned by

@@ -39,7 +39,8 @@ directly without importing the permutation-sign theorem.
 and right position sets, complement enumeration, and uniqueness from the left position set.
 `slotShuffleLeftSlotSetEquiv` constructs its inverse by increasing enumeration of the left set
 and its complement, independently of recursive binary shuffles and their cardinality.
-The ambient binomial-cardinality theorem follows from this direct equivalence.
+The left-slot subsets use Mathlib's `Set.powersetCard`; the ambient binomial-cardinality theorem
+follows from this direct equivalence and `Set.powersetCard.card`.
 
 The construction reuses Mathlib's `Finset.orderIsoOfFin` and the generic
 `Combinatorics.SetPartition.SubsetSplit` equivalence `subsetSumSdiffEquiv`, which is backed
@@ -55,6 +56,23 @@ module directly. The ordered-simplex product proof still uses recursive binary s
 while its integrand is attached to the ambient `SlotShuffle`.
 
 ## Component crossing parity and family shuffles
+
+`PerfectPairing.Crossing` owns reindexing of the crossing count through any normalized-pair
+presentation, crossing-sum transport along strictly monotone endpoint maps, and conversion
+from two oriented crossing sums to a single geometric crossing sum. Binary and component
+decompositions and ordered-presentation parity use these laws. `PairEndpoints` owns the product
+conversion between a normalized-pair subtype and its underlying finite set. It also constructs normalized-pair
+equivalences directly from a single equivalence `A × Fin 2 ≃ α` and partner compatibility;
+intermediate coordinate changes are composed at the caller. Endpoint orientation laws are stated
+on the induced normalized-pair equivalence itself, rather than on a separate unbundled map.
+
+`PerfectPairing.CrossingParity` owns endpoint-swap invariance and the crossing parity of an
+arbitrary ordered normalized-pair presentation. `PerfectPairing.Sign` uses that parity theorem
+and owns the consecutive two-slot permutation sign calculation.
+
+`PerfectPairing.CrossingParity` owns the common parity identity for two disjoint families of
+normalized pairs, allowing either local endpoint orientation. Binary splitting and component
+crossing counts use this same identity to reindex endpoint inversions into position inversions.
 
 `PerfectPairing.ComponentCrossing` owns the relation between a pairing's residual inter-component
 crossing parity and a compatible family shuffle's ordered block-inversion parity.
@@ -75,6 +93,14 @@ remain in generic combinatorics; time ordering and physical exchange weights rem
 
 ## Binary pairing splits
 
+`PerfectPairing.Split` also owns the bipartite side-matching interface for equal finite sides:
+all partners cross the side boundary, in contrast to a split pairing's invariant sides.
+The permutation-weighted reduction remains in `Permutation.PairingBridge`.
+
+`PerfectPairing.Restriction` owns restriction along an injective position map with partner-invariant
+image, including its partner compatibility and uniqueness. `PerfectPairing.Split` applies these
+laws to the two summand injections; assembly and the binary split equivalence remain there.
+
 `PerfectPairing.SplitNormalizedPairs` owns the normalized-pair equivalence, endpoint orientation,
 and product factorization for an arbitrary binary position splitting. It does not import crossing
 geometry. `PerfectPairing.SplitCrossing` uses that equivalence to decompose crossing counts and
@@ -93,11 +119,10 @@ first-pair crossing, and the pairing core for scalar evaluation. The full `Perfe
 an aggregate entry point rather than a dependency of these foundational consumers.
 
 `PerfectPairing.Core` owns normalized pairs of `PairingOn` on finite linear orders, including
-membership preservation and reflection under partner-intertwining order embeddings. `PerfectPairing.Embedding` owns normalized-pair embeddings between finite linear orders induced by partner-intertwining order
-embeddings, including preservation and reflection of crossings. Quartic fixed-order component pairs
-use that construction with the canonical component-local vertex orders and component shuffle.
-The equality of the assembled vertex order with the fixed order supplies the partner compatibility;
-component assignment remains in the Quartic adapter.
+membership preservation and reflection under partner-intertwining order embeddings.
+`PerfectPairing.PairEndpoints` owns the induced embeddings of normalized pairs and their image
+characterization. `PerfectPairing.Crossing` owns preservation and reflection of crossings under
+these embeddings.
 
 The component decomposition uses arbitrary finite linearly ordered position fibers. Binary splitting
 and its inverse laws use arbitrary sum equivalences, without finiteness or order assumptions; only
@@ -106,8 +131,9 @@ and permutation-sign statements retain their explicit finite-index coordinates.
 
 ## Removing the first pair
 
-`PerfectPairing.Core` owns the first pair, namely the pair containing position zero.
-`PerfectPairing.EraseZero` owns the smaller pairing, its increasing position map, and the residual
+`PerfectPairing.Core` owns the pairing bundle, disjoint-sum assembly and transport along
+arbitrary position equivalences, as well as the first pair containing position zero.
+`PerfectPairing.FirstPair` owns the smaller pairing, its increasing position map, and the residual
 pair structure. `eraseZeroPairEmbedding` maps both endpoints back to ambient positions;
 `pairs_erase_firstPair_eq_image` identifies all ambient pairs other than the first pair with the
 image of the smaller pairing's pairs. Its membership proofs reuse the core order-embedding law
@@ -115,7 +141,7 @@ and endpoint separation from `PerfectPairing.PairEndpoints`. Inverse-coordinate 
 private to that owner.
 
 `FiniteIndex.DeletedPositions` also supplies the sum equivalence separating the two removed
-positions from the remaining ordered positions. `PerfectPairing.InsertFirstPair` transports
+positions from the remaining ordered positions. `PerfectPairing.FirstPair` transports
 the disjoint sum of a two-element pairing and the smaller pairing along that equivalence.
 It owns both the product decomposition of the normalized
 pair set and the additive reindexing of sums through `Pairing.equivSigma`. These structural laws

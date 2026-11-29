@@ -46,9 +46,8 @@ homomorphic normalization rules:
 - `coe_diagonalExpectationValue_right`
 - `coe_diagonalExpectationNNReal`
 - `diagonalExpectationValue_add`
-- `SchwartzTwoLevel1D.spatialLift_apply`
-- `SchwartzTwoLevel1D.internalOperator_apply`
-- `SchwartzTwoLevel1D.multiplicationOperator_apply`
+- `FiniteComponents.internalOperator_apply`
+- `SchwartzComponents1D.multiplicationOperator_apply`
 - `nonrealShiftLinearEquiv_apply`
 - `nonrealShiftInverseDomain_apply`
 - `nonrealResolvent_apply`
@@ -97,7 +96,6 @@ rules, or empty/zero cases. In particular this covers the current simp API in:
 - `Cumulant/Normalized`
 - `Cumulant/Moment`
 - `Cumulant/Inversion`
-- `Cumulant/ConnectedDecompositionInversion`
 - `PerfectPairing/Core`
 - `PerfectPairing/Transport`
 - `PerfectPairing/Restriction`
@@ -255,7 +253,7 @@ The following current simp boundaries are Green:
 - all current simp rules in `QuantumTheory/Occupation/ZeroTemperature`
 - all current simp rules in `QuantumTheory/Occupation/BandFilling`
 - all current simp rules in `Models/MassiveDirac/Propagator/Symmetry`
-- all current simp rules in `Models/MassiveDirac/Vertex/InPlaneLadder`
+- all current simp rules in `Transport/Disorder/InPlaneLadder`
 - `energySq_polar`
 - `energy_polar_eq_radial`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder`

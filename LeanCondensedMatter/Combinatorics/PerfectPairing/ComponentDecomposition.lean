@@ -20,10 +20,10 @@ variable {ι α : Type*} {β : ι → Type*}
   [Fintype α] [LinearOrder α] [∀ B, Fintype (β B)] [∀ B, LinearOrder (β B)]
 
 private noncomputable def PairingOn.componentPairEndpointEquiv
-    (componentPairing : ∀ B, PairingOn (β B)) :
-    (Σ B, (componentPairing B).NormalizedPair) × Fin 2 ≃ Σ B, β B :=
-  (Equiv.sigmaProdDistrib (fun B => (componentPairing B).NormalizedPair) (Fin 2)).trans
-    (Equiv.sigmaCongrRight fun B => (componentPairing B).pairEndpointEquiv)
+    (componentPairing : ∀ B, PairingOn (β B)) (positionEquiv : (Σ B, β B) ≃ α) :
+    (Σ B, (componentPairing B).NormalizedPair) × Fin 2 ≃ α :=
+  ((Equiv.sigmaProdDistrib (fun B => (componentPairing B).NormalizedPair) (Fin 2)).trans
+    (Equiv.sigmaCongrRight fun B => (componentPairing B).pairEndpointEquiv)).trans positionEquiv
 
 omit [Fintype α] [LinearOrder α] in
 private theorem PairingOn.componentPairEndpointEquiv_partner
@@ -34,13 +34,11 @@ private theorem PairingOn.componentPairEndpointEquiv_partner
         positionEquiv ⟨B, (componentPairing B).partner p⟩)
     (x : Σ B, (componentPairing B).NormalizedPair) :
     global.partner
-        (positionEquiv (PairingOn.componentPairEndpointEquiv componentPairing (x, 0))) =
-      positionEquiv (PairingOn.componentPairEndpointEquiv componentPairing (x, 1)) := by
+        (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv (x, 0)) =
+      PairingOn.componentPairEndpointEquiv componentPairing positionEquiv (x, 1) := by
   rcases x with ⟨B, pr⟩
-  have hpr := ((componentPairing B).mem_pairs_iff pr.1.1 pr.1.2).1 pr.2
-  simpa [PairingOn.componentPairEndpointEquiv] using
-    (hpartner B pr.1.1).trans
-      (congrArg (fun p => positionEquiv ⟨B, p⟩) hpr.2)
+  exact (componentPairing B).partner_map_normalizedPair global
+    (fun p => positionEquiv ⟨B, p⟩) (hpartner B) pr
 
 /-- Component-local normalized pairs are equivalent to the normalized pairs of a global pairing
 when the component position fibers partition the ambient positions and intertwine partner maps. -/
@@ -52,7 +50,7 @@ noncomputable def PairingOn.normalizedPairSigmaEquiv
         positionEquiv ⟨B, (componentPairing B).partner p⟩) :
     (Σ B, (componentPairing B).NormalizedPair) ≃ global.NormalizedPair :=
   global.normalizedPairEquivOfEndpointEquiv
-    (PairingOn.componentPairEndpointEquiv componentPairing) positionEquiv
+    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv)
     (global.componentPairEndpointEquiv_partner componentPairing positionEquiv hpartner)
 
 /-- If each component position map is strictly monotone, the component-pair equivalence preserves
@@ -67,13 +65,10 @@ theorem PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
     (B : ι) (pr : (componentPairing B).NormalizedPair) :
     (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
       (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) := by
-  change
-    (global.normalizedPairOfEndpointEquiv
-      (PairingOn.componentPairEndpointEquiv componentPairing) positionEquiv ⟨B, pr⟩).1 = _
-  apply global.normalizedPairOfEndpointEquiv_pair_eq_of_lt
-    (PairingOn.componentPairEndpointEquiv componentPairing) positionEquiv
+  exact global.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
+    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv)
     (global.componentPairEndpointEquiv_partner componentPairing positionEquiv hpartner)
-  exact hmono B (((componentPairing B).mem_pairs_iff pr.1.1 pr.1.2).1 pr.2).1
+    ⟨B, pr⟩ (hmono B ((componentPairing B).pairs_normalized pr.2))
 
 
 /-- A product over the pairs of a global pairing factors over component pairings whenever a
@@ -102,9 +97,7 @@ theorem PairingOn.prod_pairs_eq_prod_components [Fintype ι]
       rw [Fintype.prod_sigma]
       apply Fintype.prod_congr
       intro B
-      exact (Finset.prod_subtype
-        (componentPairing B).pairs (fun _ => Iff.rfl)
-        (fun pr => localPairValue B pr.1 pr.2)).symm
+      exact (componentPairing B).prod_normalizedPair_eq_prod_pairs (localPairValue B)
 
 /-- Scalar pairing evaluation factors into a residual factor and component evaluations when both
 its weight and its pair kernel respect the component-pair decomposition. -/

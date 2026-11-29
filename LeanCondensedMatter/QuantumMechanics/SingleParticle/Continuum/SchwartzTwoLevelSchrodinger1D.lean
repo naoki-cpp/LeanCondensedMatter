@@ -1,5 +1,6 @@
-import LeanCondensedMatter.Analysis.InternalSpace.Pauli
-import LeanCondensedMatter.Analysis.Operator.SchwartzTwoLevel1D
+import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.Analysis.Algebra.FiniteComponents
+import LeanCondensedMatter.Analysis.Operator.Schwartz1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D
 import Mathlib.Algebra.Lie.OfAssociative
 
@@ -18,38 +19,38 @@ namespace SingleParticle
 namespace Continuum
 namespace SchwartzTwoLevelSchrodinger1D
 
-open SchwartzTwoLevel1D
+open SchwartzComponents1D FiniteComponents
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 noncomputable section
 
 /-- Componentwise Schwartz velocity operator. -/
-noncomputable def velocityOperator (ℏ κ : ℝ) : State →ₗ[ℂ] State :=
-  spatialLift (SchwartzSchrodinger1D.velocityOperator ℏ κ)
+noncomputable def velocityOperator (ℏ κ : ℝ) : State (Fin 2) →ₗ[ℂ] State (Fin 2) :=
+  (SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft (Fin 2)
 
 /-- Componentwise scalar Schrodinger Hamiltonian. -/
-noncomputable def spatialHamiltonian (κ : ℝ) (potential : Spatial) : State →ₗ[ℂ] State :=
-  spatialLift (SchwartzSchrodinger1D.schrodingerOperator κ potential)
+noncomputable def spatialHamiltonian (κ : ℝ) (potential : Spatial) : State (Fin 2) →ₗ[ℂ] State (Fin 2) :=
+  (SchwartzSchrodinger1D.schrodingerOperator κ potential).compLeft (Fin 2)
 
 /-- State Hamiltonian consisting of scalar spatial dynamics plus an arbitrary internal matrix.
 
 The internal term is an arbitrary two-level on-site coupling at this abstract level.
 It commutes with spatial localization; its physical interpretation belongs downstream. -/
 noncomputable def hamiltonian
-    (κ : ℝ) (potential : Spatial) (internalH : InternalSpace.PauliMatrix) : State →ₗ[ℂ] State :=
-  spatialHamiltonian κ potential + internalOperator internalH
+    (κ : ℝ) (potential : Spatial) (internalH : InternalSpace.PauliMatrix) : State (Fin 2) →ₗ[ℂ] State (Fin 2) :=
+  spatialHamiltonian κ potential + internalOperator (M := Spatial) internalH
 
 /-- The localization commutator of the two-level state Hamiltonian is unaffected by the internal matrix term. -/
 theorem lie_hamiltonian_localization_eq_spatial
     (κ : ℝ) (potential : Spatial) (internalH : InternalSpace.PauliMatrix) (f : Spatial) :
-    ⁅hamiltonian κ potential internalH, multiplicationOperator f⁆ =
-      ⁅spatialHamiltonian κ potential, multiplicationOperator f⁆ := by
+    ⁅hamiltonian κ potential internalH, multiplicationOperator (ι := Fin 2) f⁆ =
+      ⁅spatialHamiltonian κ potential, multiplicationOperator (ι := Fin 2) f⁆ := by
   rw [hamiltonian, add_lie]
-  have h := lie_spatialLift_internalOperator_eq_zero
+  have h := lie_compLeft_internalOperator_eq_zero
     (SchwartzKinetic1D.multiplicationOperator f) internalH
-  have hzero : ⁅internalOperator internalH, multiplicationOperator f⁆ = 0 := by
-    change ⁅internalOperator internalH,
-      spatialLift (SchwartzKinetic1D.multiplicationOperator f)⁆ = 0
+  have hzero : ⁅internalOperator (M := Spatial) internalH, multiplicationOperator (ι := Fin 2) f⁆ = 0 := by
+    change ⁅internalOperator (M := Spatial) internalH,
+      (SchwartzKinetic1D.multiplicationOperator f).compLeft (Fin 2)⁆ = 0
     simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
       sub_eq_zero] at h ⊢
     exact h.symm
@@ -60,27 +61,33 @@ Schwartz model, independently of the internal Hamiltonian matrix. -/
 theorem heisenberg_localization_eq_symmetrized_velocity
     (ℏ κ : ℝ) (potential : Spatial) (internalH : InternalSpace.PauliMatrix) (f : Spatial) :
     (Complex.I / (ℏ : ℂ)) •
-        ⁅hamiltonian κ potential internalH, multiplicationOperator f⁆ =
+        ⁅hamiltonian κ potential internalH, multiplicationOperator (ι := Fin 2) f⁆ =
       (1 / 2 : ℂ) •
-        ((multiplicationOperator (SchwartzKinetic1D.derivative f)).comp (velocityOperator ℏ κ) +
-          (velocityOperator ℏ κ).comp (multiplicationOperator (SchwartzKinetic1D.derivative f))) := by
+        ((multiplicationOperator (ι := Fin 2) (SchwartzKinetic1D.derivative f)).comp (velocityOperator ℏ κ) +
+          (velocityOperator ℏ κ).comp (multiplicationOperator (ι := Fin 2) (SchwartzKinetic1D.derivative f))) := by
   rw [lie_hamiltonian_localization_eq_spatial]
   apply LinearMap.ext
   intro ψ
   funext a
-  have hbase := congrArg
-    (fun T : Spatial →ₗ[ℂ] Spatial => T (ψ a))
+  change ((Complex.I / (ℏ : ℂ)) •
+      ⁅SchwartzSchrodinger1D.schrodingerOperator κ potential,
+        SchwartzKinetic1D.multiplicationOperator f⁆) (ψ a) =
+    ((1 / 2 : ℂ) •
+      ((SchwartzKinetic1D.multiplicationOperator (SchwartzKinetic1D.derivative f)).comp
+          (SchwartzSchrodinger1D.velocityOperator ℏ κ) +
+        (SchwartzSchrodinger1D.velocityOperator ℏ κ).comp
+          (SchwartzKinetic1D.multiplicationOperator (SchwartzKinetic1D.derivative f)))) (ψ a)
+  exact congrArg (fun T : Spatial →ₗ[ℂ] Spatial => T (ψ a))
     (SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity ℏ κ potential f)
-  simpa [spatialHamiltonian, multiplicationOperator, velocityOperator, spatialLift] using hbase
 
 /-- For the full two-level Hamiltonian, the commutator with any internal operator is entirely
 generated by the internal Hamiltonian matrix; scalar spatial dynamics contributes nothing. -/
 theorem lie_hamiltonian_internalOperator_eq_internal
     (κ : ℝ) (potential : Spatial) (internalH S : InternalSpace.PauliMatrix) :
-    ⁅hamiltonian κ potential internalH, internalOperator S⁆ =
-      ⁅internalOperator internalH, internalOperator S⁆ := by
+    ⁅hamiltonian κ potential internalH, internalOperator (M := Spatial) S⁆ =
+      ⁅internalOperator (M := Spatial) internalH, internalOperator (M := Spatial) S⁆ := by
   simp only [hamiltonian, add_lie, spatialHamiltonian,
-    lie_spatialLift_internalOperator_eq_zero, zero_add]
+    lie_compLeft_internalOperator_eq_zero, zero_add]
 end
 end SchwartzTwoLevelSchrodinger1D
 end Continuum

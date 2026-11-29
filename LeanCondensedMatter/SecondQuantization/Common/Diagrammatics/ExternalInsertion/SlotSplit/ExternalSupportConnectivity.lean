@@ -323,76 +323,52 @@ theorem interactionSector_slotSplitVacuumComponentPart
     (Classical.choose (vac.vertexGraph.componentPartitionOn.part_surjOn C.2)) = _
   exact (Classical.choose_spec (vac.vertexGraph.componentPartitionOn.part_surjOn C.2)).2
 
-/-- The quartic-to-ambient vacuum component map is injective. -/
-private theorem slotSplitVacuumComponentPart_injective :
-    Function.Injective (slotSplitVacuumComponentPart h ext vac) := by
-  intro C D hCD
-  apply Subtype.ext
-  have hparts := congrArg (fun B => B.1.1) hCD
-  have hint := congrArg interactionSector hparts
-  rw [interactionSector_slotSplitVacuumComponentPart,
-    interactionSector_slotSplitVacuumComponentPart] at hint
-  exact hint
-
-/-- If the external piece is vacuum-free, an interaction vertex in an ambient vacuum
-component must lie on the quartic right side. -/
-private theorem not_mem_left_of_mem_vacuumComponentPart
-    (hext : HasNoVacuumComponent ext.vertexGraph)
-    (B : ↥(vacuumComponentParts (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph))
-    (w : ↥S) (hwB : (Sum.inr w : ExternalInsertionVertex E S) ∈ (B.1 : Finset (ExternalInsertionVertex E S))) :
-    (w : Fin N) ∉ T := by
-  intro hwT
-  let d := ExternalInsertionDiagram.ofSlotSplit h ext vac
-  have hm : w.1 ∈ d.externallySupportedInteractionPart := by
-    rw [ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit h ext vac hext]
-    exact hwT
-  have hmeet := (d.mem_externallySupportedInteractionPart w).1 hm
-  have hBlocks : B.1.1 = d.vertexGraph.componentBlock (Sum.inr w) :=
-    ((d.vertexGraph.componentBlock_eq_iff_mem B.1.2 _).2 hwB).symm
-  exact ((mem_vacuumComponentParts d.vertexGraph B.1).1 B.2)
-    (by rw [hBlocks]; exact hmeet)
-
-/-- With a vacuum-free left piece, every ambient vacuum component comes from a quartic
-right-side component. -/
-private theorem slotSplitVacuumComponentPart_surjective
-    (hext : HasNoVacuumComponent ext.vertexGraph) :
-    Function.Surjective (slotSplitVacuumComponentPart h ext vac) := by
-  intro B
-  obtain ⟨x, hxB⟩ :=
-    (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.componentPartition.nonempty_of_mem_parts B.1.2
-  cases x with
-  | inl e =>
-      have hVac :
-          ComponentIsVacuum (B.1 : Finset (ExternalInsertionVertex E S)) :=
-        (mem_vacuumComponentParts (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph B.1).1 B.2
-      exact False.elim (hVac ⟨e, hxB⟩)
-  | inr w =>
-      have hwNot : (w : Fin N) ∉ T :=
-        not_mem_left_of_mem_vacuumComponentPart h ext vac hext B w hxB
-      let v : ↥(S \ T) := ⟨w.1, Finset.mem_sdiff.mpr ⟨w.2, hwNot⟩⟩
-      let C : vac.vertexGraph.componentPartitionOn.parts :=
-        ⟨vac.vertexGraph.componentBlockOn v, by
-          unfold SimpleGraph.componentBlockOn
-          exact vac.vertexGraph.componentPartitionOn.part_mem.2 v.2⟩
-      refine ⟨C, ?_⟩
-      apply Subtype.ext
-      apply interactionSector_component_unique
-        (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph w
-      · rw [interactionSector_slotSplitVacuumComponentPart]
-        change (w : Fin N) ∈ vac.vertexGraph.componentPartitionOn.part (v : Fin N)
-        exact vac.vertexGraph.componentPartitionOn.mem_part v.2
-      · exact (mem_interactionSector_subtype
-          (B.1 : Finset (ExternalInsertionVertex E S)) w).2 hxB
-
 /-- Connected components of the quartic vacuum piece are equivalent to vacuum components of the
 reassembled external-insertion diagram when the external piece is vacuum-free. -/
 noncomputable def slotSplitVacuumComponentEquiv
     (hext : HasNoVacuumComponent ext.vertexGraph) :
     vac.vertexGraph.componentPartitionOn.parts ≃
-      ↥(vacuumComponentParts (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph) :=
-  Equiv.ofBijective (slotSplitVacuumComponentPart h ext vac)
-    ⟨slotSplitVacuumComponentPart_injective h ext vac,
-      slotSplitVacuumComponentPart_surjective h ext vac hext⟩
+      ↥(vacuumComponentParts (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph) := by
+  refine Equiv.ofBijective (slotSplitVacuumComponentPart h ext vac) ⟨?_, ?_⟩
+  · intro C D hCD
+    apply Subtype.ext
+    simpa only [interactionSector_slotSplitVacuumComponentPart] using
+      congrArg (fun B => interactionSector B.1.1) hCD
+  · intro B
+    obtain ⟨x, hxB⟩ :=
+      (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.componentPartition.nonempty_of_mem_parts B.1.2
+    cases x with
+    | inl e =>
+        have hVac :
+            ComponentIsVacuum (B.1 : Finset (ExternalInsertionVertex E S)) :=
+          (mem_vacuumComponentParts (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph B.1).1 B.2
+        exact False.elim (hVac ⟨e, hxB⟩)
+    | inr w =>
+        have hwNot : (w : Fin N) ∉ T := by
+          intro hwT
+          let d := ExternalInsertionDiagram.ofSlotSplit h ext vac
+          have hm : w.1 ∈ d.externallySupportedInteractionPart := by
+            rw [ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit h ext vac hext]
+            exact hwT
+          have hmeet := (d.mem_externallySupportedInteractionPart w).1 hm
+          have hBlocks : B.1.1 = d.vertexGraph.componentBlock (Sum.inr w) :=
+            ((d.vertexGraph.componentBlock_eq_iff_mem B.1.2 _).2 hxB).symm
+          exact ((mem_vacuumComponentParts d.vertexGraph B.1).1 B.2)
+            (by rw [hBlocks]; exact hmeet)
+        let v : ↥(S \ T) := ⟨w.1, Finset.mem_sdiff.mpr ⟨w.2, hwNot⟩⟩
+        let C : vac.vertexGraph.componentPartitionOn.parts :=
+          ⟨vac.vertexGraph.componentBlockOn v, by
+            unfold SimpleGraph.componentBlockOn
+            exact vac.vertexGraph.componentPartitionOn.part_mem.2 v.2⟩
+        refine ⟨C, ?_⟩
+        apply Subtype.ext
+        apply interactionSector_component_unique
+          (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph w
+        · rw [interactionSector_slotSplitVacuumComponentPart]
+          change (w : Fin N) ∈ vac.vertexGraph.componentPartitionOn.part (v : Fin N)
+          exact vac.vertexGraph.componentPartitionOn.mem_part v.2
+        · exact (mem_interactionSector_subtype
+            (B.1 : Finset (ExternalInsertionVertex E S)) w).2 hxB
 
 @[simp]
 theorem slotSplitVacuumComponentEquiv_apply

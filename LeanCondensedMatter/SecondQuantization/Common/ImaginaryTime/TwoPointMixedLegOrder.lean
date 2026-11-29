@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Common.StableOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.Diagram
 import LeanCondensedMatter.Combinatorics.Common.ListFlatMapOrder
@@ -51,8 +52,8 @@ noncomputable def mixedTimeOrderedAtomicLegs {n : ℕ} (τ τ' : ℝ) (σ : Fin 
     List (OrderedTwoPointLeg n) :=
   (orderedTwoPointTimedEvents τ τ' σ).flatMap twoPointTimedEventAtomicLegs
 
-/-- The legacy mixed atomic-leg list is exactly the two-external specialization
-of the general mixed order, not just a permutation of it. -/
+/-- The two-point mixed atomic-leg list equals the two-external specialization of the
+general mixed order as a list. -/
 theorem mixedTimeOrderedAtomicLegs_eq_externalInsertion {n : ℕ}
     (τ τ' : ℝ) (σ : Fin n → ℝ) :
     mixedTimeOrderedAtomicLegs τ τ' σ =
@@ -396,7 +397,7 @@ theorem mixedTimeOrderedAtomicLegEquiv_eq_of_comparisons
       twoPointTimedEventBeforeOrEqual τ τ' υ := by
     funext a b
     apply propext
-    exact stableTimedEventBeforeOrEqual_congr
+    exact Combinatorics.stableTimedEventBeforeOrEqual_congr
       (twoPointTimedEventTime τ τ' σ)
       (twoPointTimedEventTime τ τ' υ) twoPointTimedEventRank h a b
   have hordered : orderedTwoPointTimedEvents τ τ' σ =

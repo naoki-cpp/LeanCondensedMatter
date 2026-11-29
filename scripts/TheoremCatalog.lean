@@ -58,35 +58,31 @@ private def declarationModule? (env : Environment) (declName : Name) : Option Na
   let moduleIdx ← env.const2ModIdx.get? declName
   env.header.moduleNames[moduleIdx]?
 
-private def collectCandidates : CommandElabM (Array Candidate × NameSet) := do
+/-- Collect source-backed audit inputs in one environment scan. Theorem-valued
+projections are consumers, not independently proved audit targets. -/
+private def collectInputs :
+    CommandElabM (Array Candidate × NameSet × NameSet × Array (Name × Expr)) := do
   let env ← getEnv
   let mut candidates := #[]
   let mut theoremNames := NameSet.empty
-  for (declName, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := declarationModule? env declName | continue
-    unless projectModule? moduleName do continue
-    -- Prop-valued structure fields elaborate to theorem-valued projection functions.
-    -- They have source ranges, but they are assumptions of the structure rather than
-    -- independently proved theorems to review, privatize, or remove.
-    if env.isProjectionFn declName then continue
-    -- Other generated declarations, such as structure extensionality and injectivity
-    -- theorems, do not have their own source declaration range.
-    unless (← findDeclarationRanges? declName).isSome do continue
-    candidates := candidates.push { name := declName, moduleName, theoremInfo }
-    theoremNames := theoremNames.insert declName
-  return (candidates, theoremNames)
-
-private def collectProjectAxioms : CommandElabM NameSet := do
-  let env ← getEnv
   let mut projectAxioms := NameSet.empty
+  let mut otherConsumers := #[]
   for (declName, info) in env.constants.toList do
-    let .axiomInfo _ := info | continue
     let some moduleName := declarationModule? env declName | continue
     unless projectModule? moduleName do continue
     unless (← findDeclarationRanges? declName).isSome do continue
-    projectAxioms := projectAxioms.insert declName
-  return projectAxioms
+    match info with
+    | .thmInfo theoremInfo =>
+      if env.isProjectionFn declName then
+        otherConsumers := otherConsumers.push (declName, theoremInfo.value)
+      else
+        candidates := candidates.push { name := declName, moduleName, theoremInfo }
+        theoremNames := theoremNames.insert declName
+    | .axiomInfo _ => projectAxioms := projectAxioms.insert declName
+    | .defnInfo info => otherConsumers := otherConsumers.push (declName, info.value)
+    | .opaqueInfo info => otherConsumers := otherConsumers.push (declName, info.value)
+    | _ => pure ()
+  return (candidates, theoremNames, projectAxioms, otherConsumers)
 
 private def directProjectTheoremDependencyNames
     (projectTheorems : NameSet) (declName : Name) (value : Expr) : Array Name :=
@@ -187,11 +183,10 @@ private def addConsumer
   consumers.insert dependency updated
 
 private def collectEntries
-    (projectAxioms : NameSet) :
-    CommandElabM (Array Entry × NameSet × NameMap (Array String)) := do
+    (candidates : Array Candidate) (projectTheorems projectAxioms : NameSet) :
+    CommandElabM (Array Entry × NameMap (Array String)) := do
   let env ← getEnv
   let simpTheorems := simpExtension.getState env
-  let (candidates, projectTheorems) ← collectCandidates
   let mut entries := #[]
   let mut theoremDependents : NameMap (Array String) := {}
   for candidate in candidates do
@@ -231,26 +226,15 @@ private def collectEntries
       directWrapperTargetModule
       crossModuleDirectWrapper
     }
-  return (
-    entries.qsort fun left right => left.name < right.name,
-    projectTheorems,
-    theoremDependents)
+  return (entries.qsort (fun left right => left.name < right.name), theoremDependents)
 
+/-- Reuse the edges already collected from audited theorem proofs and extend
+them with references from the remaining source-backed consumers. -/
 private def collectCompiledConsumers
-    (projectTheorems : NameSet) : CommandElabM (NameMap (Array String)) := do
-  let env ← getEnv
-  let mut consumers : NameMap (Array String) := {}
-  for (declName, info) in env.constants.toList do
-    let some moduleName := declarationModule? env declName | continue
-    unless projectModule? moduleName do continue
-    unless (← findDeclarationRanges? declName).isSome do continue
-    let value? :=
-      match info with
-      | .thmInfo theoremInfo => some theoremInfo.value
-      | .defnInfo definitionInfo => some definitionInfo.value
-      | .opaqueInfo opaqueInfo => some opaqueInfo.value
-      | _ => none
-    let some value := value? | continue
+    (projectTheorems : NameSet) (theoremDependents : NameMap (Array String))
+    (otherConsumers : Array (Name × Expr)) : NameMap (Array String) := Id.run do
+  let mut consumers := theoremDependents
+  for (declName, value) in otherConsumers do
     let dependencyNames := directProjectTheoremDependencyNames projectTheorems declName value
     for dependency in dependencyNames do
       consumers := addConsumer consumers dependency declName.toString
@@ -264,10 +248,10 @@ private def mentionedInCompleted (completed declName : String) : Bool :=
     containsSubstring completed s!"`{declarationBaseName declName}`"
 
 private def mentionedInRetained
-    (retained : String) (allDeclarationNames : Array String) (declName : String) : Bool :=
+    (retained : String) (baseNameCounts : Std.HashMap String Nat) (declName : String) : Bool :=
   let baseName := declarationBaseName declName
   containsSubstring retained s!"- `{declName}`" ||
-    ((allDeclarationNames.filter fun name => declarationBaseName name == baseName).size == 1 &&
+    ((baseNameCounts[baseName]?).getD 0 == 1 &&
       containsSubstring retained s!"- `{baseName}`")
 
 private def retainedDeclarationNames (retained : String) : Array String :=
@@ -288,7 +272,9 @@ private def annotateEntries
     (entries : Array Entry)
     (theoremDependents compiledConsumers : NameMap (Array String))
     (completed retained : String) : Array CatalogEntry :=
-  let allDeclarationNames := entries.map fun entry => entry.name
+  let baseNameCounts := entries.foldl (init := ({} : Std.HashMap String Nat)) fun counts entry =>
+    let baseName := declarationBaseName entry.name
+    counts.insert baseName ((counts[baseName]?).getD 0 + 1)
   entries.map fun entry =>
     let dependents := sortedConsumers theoremDependents entry.declName
     let compiledConsumers := sortedConsumers compiledConsumers entry.declName
@@ -299,7 +285,7 @@ private def annotateEntries
       | [consumer] => privateDeclarationString? consumer
       | _ => false
     let terminal := dependents.isEmpty
-    let retainedMention := mentionedInRetained retained allDeclarationNames entry.name
+    let retainedMention := mentionedInRetained retained baseNameCounts entry.name
     let retainedNeedsReview :=
       retainedMention && (terminal || compiledConsumers.isEmpty || singleCompiledConsumer ||
         entry.directWrapperOf.isSome)
@@ -651,17 +637,28 @@ private def presentationText (value : Expr) : MetaM String := do
 private def presentationTypeName (value : Expr) : MetaM String := do
   return ((← inferType value).getAppFn.constName?).map Name.toString |>.getD ""
 
-/-- Serialize only type expressions, never declaration values or proof bodies. Implicit
-application arguments are omitted from the display tree; their projection roots are recorded
-separately for checking setting summaries. Each tree has a fixed node budget. -/
-private partial def presentationExpression (value : Expr) : StateT Nat MetaM Json := do
+/-- Serialize presentation expressions, including reviewed definition bodies but never theorem
+proofs or opaque values. Implicit application arguments are omitted; each tree has a fixed node
+budget. Scoped lambda export is opt-in for the reviewed bodies. -/
+private partial def presentationExpression (value : Expr) (includeLambdas : Bool := false) : StateT Nat MetaM Json := do
   let fallback : MetaM Json := do
     return Json.mkObj [("kind", .str "text"), ("text", .str (← presentationText value))]
   let remaining ← get
   if remaining == 0 then return ← liftM fallback
   set (remaining - 1)
   match value with
-  | .mdata _ body => presentationExpression body
+  | .mdata _ body => presentationExpression body includeLambdas
+  | .lam binderName domain body binderInfo =>
+      if !includeLambdas then return ← liftM fallback
+      let domainTree ← presentationExpression domain includeLambdas
+      let budget ← get
+      let (node, rest) ← liftM <| withLocalDecl binderName binderInfo domain fun parameter => do
+        let (bodyTree, rest) ← (presentationExpression (body.instantiate1 parameter) includeLambdas).run budget
+        let binder := Json.mkObj [("id", .str parameter.fvarId!.name.toString),
+          ("name", .str (← presentationText parameter)), ("type", domainTree)]
+        return (Json.mkObj [("kind", .str "lambda"), ("binder", binder), ("body", bodyTree)], rest)
+      set rest
+      return node
   | .fvar id =>
       return .mkObj [("kind", .str "var"), ("id", .str id.name.toString),
         ("name", .str (← liftM <| presentationText value))]
@@ -677,9 +674,9 @@ private partial def presentationExpression (value : Expr) : StateT Nat MetaM Jso
         let .forallE _ _ body binderInfo ← liftM <| whnf fnType
           | return ← liftM fallback
         if binderInfo == .default then
-          arguments := arguments.push (← presentationExpression argument)
+          arguments := arguments.push (← presentationExpression argument includeLambdas)
         fnType := body.instantiate1 argument
-      return .mkObj [("kind", .str "app"), ("fn", ← presentationExpression fn),
+      return .mkObj [("kind", .str "app"), ("fn", ← presentationExpression fn includeLambdas),
         ("args", .arr arguments),
         ("argumentType", .str (← liftM <| presentationTypeName (value.getAppArgs.back!))),
         ("resultType", .str (← liftM <| presentationTypeName value))]
@@ -687,6 +684,29 @@ private partial def presentationExpression (value : Expr) : StateT Nat MetaM Jso
 
 private def presentationTree (value : Expr) : MetaM Json :=
   (presentationExpression value).run' 128
+
+/-- A small reviewed presentation selection, independent of theorem retention and audit policy.
+Use exact names; a new body needs semantic review before joining this list. -/
+private def reviewedDefinitionBody (name : Name) : Bool :=
+  name == `QuantumTheory.Transport.IsSelfEnergy ||
+  name == `QuantumTheory.Transport.spectralParameterOfRegulator ||
+  name == `QuantumTheory.ConservationLaw.heisenbergScale ||
+  name == `Finpartition.partitionProduct ||
+  name == `Finpartition.weightedMomentFromCumulant
+
+/-- Open the definition's leading lambdas using the very same local variables as its type.
+Do not unfold called definitions or expose theorem/opaque values. A nonmatching telescope
+falls back to the existing source-backed presentation. -/
+private def definitionBodyPresentation (name : Name) (info : ConstantInfo)
+    (parameters : Array Expr) : MetaM Json := do
+  if !reviewedDefinitionBody name then return Json.null
+  let .defnInfo definition := info | return Json.null
+  let mut body := definition.value
+  for parameter in parameters do
+    let .lam _ _ rest _ := body | return Json.null
+    body := rest.instantiate1 parameter
+  let tree ← (presentationExpression body true).run' 128
+  return tree.setObjVal! "text" (.str (← presentationText body))
 
 private def structuredStatement (name : Name) (info : ConstantInfo) : MetaM Json := do
   forallTelescope info.type fun parameters conclusion => do
@@ -721,13 +741,21 @@ private def structuredStatement (name : Name) (info : ConstantInfo) : MetaM Json
             ("type", ← presentationTree fieldType),
             ("typeText", .str (← presentationText fieldType))]
         return result
-    return .mkObj [("version", .num 1), ("binders", .arr binders),
+    let result := Json.mkObj [("version", .num 1), ("binders", .arr binders),
       ("conclusion", (← presentationTree conclusion).setObjVal! "text" (.str (← presentationText conclusion))),
       ("fields", .arr fields)]
+    let body ← try
+      definitionBodyPresentation name info parameters
+    catch _ =>
+      pure Json.null
+    return match body with
+    | .null => result
+    | _ => result.setObjVal! "definitionBody" body
 
 /-- The declaration graph includes every compiled project constant. Source ranges are queried
 directly: Lean's convenience range lookup inherits ranges for generated recursors. -/
-private def declarationGraph (audit : Json) : CommandElabM Json := do
+private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.mkObj []) :
+    CommandElabM Json := do
   let env ← getEnv
   let constants := env.constants.toList.filter fun (name, _) =>
     ((declarationModule? env name).map projectModule?).getD false
@@ -771,6 +799,8 @@ private def declarationGraph (audit : Json) : CommandElabM Json := do
     let docString ← liftIO <| findDocString? env name
     let presentation ← liftTermElabM do
       if ranges.isNone then return Json.null
+      if let .ok cached := cachedPresentations.getObjVal? name.toString then
+        return cached
       try
         structuredStatement name info
       catch _ =>
@@ -807,13 +837,21 @@ run_cmd do
     let audit ← match Json.parse auditText with
       | .ok audit => pure audit
       | .error error => throwError "Invalid theorem audit JSON: {error}"
-    let declarations ← declarationGraph audit
+    let cachePath ← liftIO <| IO.getEnv "LCM_PRESENTATION_CACHE"
+    let cachedPresentations ← match cachePath with
+      | none => pure (Json.mkObj [])
+      | some path =>
+          let text ← liftIO <| IO.FS.readFile path
+          match Json.parse text with
+          | .ok cache => pure cache
+          | .error error => throwError "Invalid presentation cache JSON: {error}"
+    let declarations ← declarationGraph audit cachedPresentations
     liftIO <| IO.FS.writeFile (outputDir / "declarations.json") declarations.pretty
     logInfo m!"Generated declaration graph with {(declarations.getArr?.toOption.getD #[]).size} declarations"
     return
-  let projectAxioms ← collectProjectAxioms
-  let (entries, projectTheorems, theoremDependents) ← collectEntries projectAxioms
-  let compiledConsumers ← collectCompiledConsumers projectTheorems
+  let (candidates, projectTheorems, projectAxioms, otherConsumers) ← collectInputs
+  let (entries, theoremDependents) ← collectEntries candidates projectTheorems projectAxioms
+  let compiledConsumers := collectCompiledConsumers projectTheorems theoremDependents otherConsumers
   let completed ← liftIO <| IO.FS.readFile ("docs" / "completed.md")
   let retained ← liftIO <| IO.FS.readFile ("docs" / "theorem-catalog-retained.md")
   let catalog := annotateEntries entries theoremDependents compiledConsumers completed retained

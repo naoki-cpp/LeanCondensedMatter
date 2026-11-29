@@ -1,5 +1,5 @@
-import Mathlib.RingTheory.Idempotents
 import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
+import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -32,6 +32,8 @@ All projector identities that require separated bands are stated under `E ≠ 0`
 -/
 
 namespace QuantumTheory.Models.RashbaExchange
+
+open QuantumTheory.TwoBand
 
 noncomputable section
 
@@ -74,7 +76,7 @@ theorem spinHamiltonian_mul_self (params : HamiltonianParameters) (px py : ℝ) 
     rashbaPauliCoefficients_dot_self]
 
 /-- Gauge-independent projector onto one Rashba-exchange band. -/
-def bandProjector (params : HamiltonianParameters) (band : Band) (px py : ℝ) :
+def bandProjector (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     InternalSpace.PauliMatrix :=
   (1 / 2 : ℂ) •
     ((1 : InternalSpace.PauliMatrix) +
@@ -83,7 +85,7 @@ def bandProjector (params : HamiltonianParameters) (band : Band) (px py : ℝ) :
 
 /-- Pauli/Bloch form of the band projector. -/
 theorem bandProjector_eq_pauliCombination
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ) :
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     bandProjector params band px py =
       (1 / 2 : ℂ) •
         ((1 : InternalSpace.PauliMatrix) +
@@ -95,41 +97,23 @@ theorem bandProjector_eq_pauliCombination
 
 /-- Every band projector has trace one. -/
 @[simp] theorem trace_bandProjector
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ) :
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     Matrix.trace (bandProjector params band px py) = 1 := by
-  rw [bandProjector_eq_pauliCombination, Matrix.trace_smul, Matrix.trace_add,
-    InternalSpace.trace_pauliCombination]
-  norm_num [Matrix.trace]
-
-/-- The two band projectors resolve the identity, including at the totalized `E = 0` value. -/
-theorem sum_bandProjector_eq_one
-    (params : HamiltonianParameters) (px py : ℝ) :
-    ∑ band : Band, bandProjector params band px py = 1 := by
-  simp only [sum_band, bandProjector, bandSign]
-  push_cast
-  module
-
-/-- Either projector plus its opposite-band partner resolves the identity. -/
-theorem bandProjector_add_oppositeBand
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ) :
-    bandProjector params band px py +
-        bandProjector params (oppositeBand band) px py = 1 := by
-  cases band <;> simpa only [sum_band, oppositeBand_lower, oppositeBand_upper, add_comm] using
-    sum_bandProjector_eq_one params px py
+  rw [bandProjector_eq_pauliCombination]
+  exact InternalSpace.trace_half_one_add_pauliCombination _
 
 /-- Away from the degeneracy, the two band energies are distinct. -/
 theorem bandEnergy_injective
     (params : HamiltonianParameters) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    Function.Injective (fun band : Band => bandEnergy params band px py) := by
-  intro a b hab
-  cases a <;> cases b <;> try rfl
-  all_goals exact (hE (by simp [bandEnergy, bandSign] at hab; linarith)).elim
+    Function.Injective (fun band : TwoBand => bandEnergy params band px py) := by
+  exact TwoBand.shiftedEnergy_injective
+    (kineticEnergy params px py) (spinOrbitEnergy params px py) hE
 
 /-- Away from the degeneracy, the Hamiltonian acts on `P_s` with the corresponding shifted band
 energy `ε₀+sE`. -/
 theorem hamiltonian_mul_bandProjector
-    (params : HamiltonianParameters) (band : Band) (px py : ℝ)
+    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
     hamiltonian params px py * bandProjector params band px py =
       (((bandEnergy params band px py : ℝ) : ℂ)) •
@@ -140,7 +124,7 @@ theorem hamiltonian_mul_bandProjector
     (by exact_mod_cast hE)
     (by simpa only [← spinOrbitEnergy_sq, Complex.ofReal_pow] using
       spinHamiltonian_mul_self params px py)
-    (by cases band <;> norm_num [bandSign])
+    (by exact_mod_cast bandSign_sq band)
   simpa [hamiltonian_eq_kinetic_add_spinHamiltonian, bandProjector, bandEnergy] using h
 
 /-- Away from the spin-orbit degeneracy, the matrix band projectors are
@@ -149,23 +133,10 @@ theorem bandProjector_completeOrthogonalIdempotents
     (params : HamiltonianParameters) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
     CompleteOrthogonalIdempotents
-      (fun band : Band => bandProjector params band px py) := by
-  have hLower : IsIdempotentElem (bandProjector params .lower px py) := by
-    simpa [bandProjector, Complex.ofReal_div] using
-      (Algebra.quadratic_projector_isIdempotent
-        (spinHamiltonian params px py) (((spinOrbitEnergy params px py : ℝ) : ℂ))
-        (((bandSign Band.lower : ℝ) : ℂ)) (by exact_mod_cast hE)
-        (by simpa only [← spinOrbitEnergy_sq, Complex.ofReal_pow] using
-          spinHamiltonian_mul_self params px py)
-        (by norm_num [bandSign]))
-  have hUpper : bandProjector params .upper px py =
-      1 - bandProjector params .lower px py :=
-    eq_sub_of_add_eq' (by simpa only [sum_band] using sum_bandProjector_eq_one params px py)
-  refine CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
-    ⟨?_, sum_bandProjector_eq_one params px py⟩
-  intro i j hij
-  cases i <;> cases j <;>
-    simp_all [mul_sub, sub_mul, hLower.eq]
+      (fun band : TwoBand => bandProjector params band px py) := by
+  exact TwoBand.quadraticProjector_completeOrthogonalIdempotents
+    (spinHamiltonian params px py) (spinOrbitEnergy params px py) hE
+    (by simpa only [← spinOrbitEnergy_sq] using spinHamiltonian_mul_self params px py)
 
 end
 

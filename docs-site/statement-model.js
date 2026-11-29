@@ -1,22 +1,7 @@
 import { leanPrettyToTex } from "./lean-math.js";
-
-const SYMBOLS = new Map([["Real", "\\mathbb{R}"], ["Complex", "\\mathbb{C}"],
-  ["Nat", "\\mathbb{N}"], ["Int", "\\mathbb{Z}"], ["Rat", "\\mathbb{Q}"]]);
-const INFIX = new Map([["Eq", "="], ["Iff", "\\iff"], ["And", "\\land"],
-  ["Or", "\\lor"], ["HAdd.hAdd", "+"], ["HSub.hSub", "-"],
-  ["HMul.hMul", "\\cdot"], ["HDiv.hDiv", "/"], ["LE.le", "\\le"], ["LT.lt", "<"]]);
-// A generic Coe instance with these types need not be the canonical inclusion.
-const COERCIONS = new Set(["Complex.ofReal"]);
-
-function identifier(name) {
-  if (typeof name !== "string" || !name) return null;
-  return leanPrettyToTex(name) ?? "\\mathrm{" + name.replace(/[\\{}#$%&_^~]/gu,
-    (character) => ({ "\\": "\\backslash{}", "^": "\\textasciicircum{}", "~": "\\textasciitilde{}" }[character] ?? "\\" + character)) + "}";
-}
-
-function head(node) { return node?.kind === "app" ? node.fn?.name : node?.name; }
-function argumentsOf(node) { return node?.kind === "app" && Array.isArray(node.args) ? node.args : []; }
-function isVar(node, id) { return node?.kind === "var" && node.id === id; }
+import { argumentsOf, statementContext } from "./statement-types.js";
+import { SYMBOLS, INFIX, identifier, styledVariable, applicationNotation, parenthesized,
+  displayIndex, summationNotation } from "./statement-notation.js";
 
 // Full identifiers remain available in the symbol key. Colliding short names stay qualified.
 function constantLabels(presentation) {
@@ -27,10 +12,13 @@ function constantLabels(presentation) {
     if (node.kind === "const" && typeof node.name === "string") names.add(node.name);
     if (node.kind === "var") variables.add(node.name);
     visit(node.fn, depth + 1);
+    visit(node.binder?.type, depth + 1);
+    visit(node.body, depth + 1);
     for (const argument of argumentsOf(node)) visit(argument, depth + 1);
   }
   for (const binder of presentation.binders) visit(binder.type);
   visit(presentation.conclusion);
+  visit(presentation.definitionBody);
   for (const field of presentation.fields ?? []) visit(field.type);
   const counts = new Map();
   for (const name of names) {
@@ -41,27 +29,45 @@ function constantLabels(presentation) {
     counts.get(name.split(".").at(-1)) === 1 && !variables.has(name.split(".").at(-1)) ? name.split(".").at(-1) : name]));
 }
 
-export function expressionToTex(node, labels = new Map(), depth = 0) {
+// A lambda binder is identified by its elaborated free-variable ID, not its name.
+// Synthetic names cannot capture Lean identifiers or enclosing synthetic binders.
+function lambdaParts(node, depth, bound, render, prefix = "v") {
+  if (node?.kind !== "lambda" || typeof node.binder?.id !== "string" ||
+      !node.binder.type || !node.body || bound.has(node.binder.id) || depth > 32) return null;
+  const index = displayIndex(depth, prefix);
+  const type = render(node.binder.type);
+  const scoped = new Map(bound);
+  scoped.set(node.binder.id, index);
+  const body = render(node.body, scoped);
+  return type === null || body === null ? null : { index, type, body };
+}
+
+export function expressionToTex(node, labels = new Map(), depth = 0, bound = new Map(), roles = new Map()) {
   if (!node || depth > 32) return null;
   if (node.kind === "const") return SYMBOLS.get(node.name) ?? identifier(labels.get(node.name) ?? node.name);
-  if (node.kind === "var") return identifier(node.name);
+  if (node.kind === "var") return bound.get(node.id) ?? styledVariable(node, roles);
   if (node.kind === "sort") return node.isProp ? "\\mathrm{Prop}" : "\\mathrm{Type}";
-  if (node.kind === "text") return leanPrettyToTex(node.text);
+  // A pretty-printed fallback may mention a binder whose name was replaced.
+  // Under a renamed binder, do not silently display such text as a free variable.
+  if (node.kind === "text") return bound.size && !/^\d+(?:\.\d+)?$/u.test(node.text)
+    ? null : leanPrettyToTex(node.text);
+  const render = (child, scope = bound) => expressionToTex(child, labels, depth + 1, scope, roles);
+  const renderLambda = (lambda, prefix) => lambdaParts(lambda, depth, bound, render, prefix);
+  if (node.kind === "lambda") {
+    const parts = renderLambda(node);
+    return parts ? "\\lambda " + parts.index + "\\mathrel{:}" + parts.type + ".\\," + parts.body : null;
+  }
   if (node.kind !== "app" || !Array.isArray(node.args)) return null;
-  const args = node.args.map((arg) => expressionToTex(arg, labels, depth + 1));
+  const sum = summationNotation(node, depth, render, (lambda) => renderLambda(lambda, "i"));
+  if (sum !== null) return sum;
+  const args = node.args.map((arg) => render(arg));
   if (args.some((arg) => arg === null)) return null;
-  const name = head(node);
-  if (INFIX.has(name) && args.length === 2) {
-    return "\\left(" + args[0] + "\\right) " + INFIX.get(name) + " \\left(" + args[1] + "\\right)";
-  }
-  if (name === "Not" && args.length === 1) return "\\lnot\\left(" + args[0] + "\\right)";
-  if (name === "HPow.hPow" && args.length === 2) return "\\left(" + args[0] + "\\right)^{" + args[1] + "}";
-  if (COERCIONS.has(name) && args.length === 1 && node.argumentType === "Real" && node.resultType === "Complex") {
-    return "\\iota_{\\mathbb{R}\\hookrightarrow\\mathbb{C}}\\left(" + args[0] + "\\right)";
-  }
-  const fn = expressionToTex(node.fn, labels, depth + 1);
+  const notation = applicationNotation(node, args, roles, render);
+  if (notation !== null) return notation;
+  const fn = render(node.fn);
   if (fn === null) return null;
-  return args.length ? fn + "\\left(" + args.join(",\\,") + "\\right)" : fn;
+  const appliedFn = node.fn.kind === "lambda" ? parenthesized(fn) : fn;
+  return args.length ? appliedFn + parenthesized(args.join(",\\,")) : fn;
 }
 
 export function buildStatementModel(presentation) {
@@ -71,29 +77,18 @@ export function buildStatementModel(presentation) {
         presentation.fields.some((field) => !field || typeof field.name !== "string" || !field.type)))) return null;
   const labels = constantLabels(presentation);
   const bindings = presentation.binders;
-  const covered = new Set();
-  const settings = [];
-  for (const type of bindings.filter((binder) => binder.role === "type")) {
-    const norm = bindings.find((binder) => binder.role === "instance" && head(binder.type) === "NormedAddCommGroup" &&
-      argumentsOf(binder.type).length === 1 && isVar(argumentsOf(binder.type)[0], type.id));
-    const inner = bindings.find((binder) => binder.role === "instance" && head(binder.type) === "InnerProductSpace" &&
-      argumentsOf(binder.type).length === 2 && head(argumentsOf(binder.type)[0]) === "Complex" &&
-      isVar(argumentsOf(binder.type)[1], type.id) && binder.instanceRoots?.includes(norm?.id));
-    const complete = bindings.find((binder) => binder.role === "instance" && head(binder.type) === "CompleteSpace" &&
-      argumentsOf(binder.type).length === 1 && isVar(argumentsOf(binder.type)[0], type.id) &&
-      binder.instanceRoots?.includes(norm?.id));
-    if (norm && inner && complete) {
-      settings.push({ name: type.name, text: "complex Hilbert space", evidence: [norm, inner, complete] });
-      for (const binder of [type, norm, inner, complete]) covered.add(binder.id);
-    }
-  }
-  const row = (binder) => ({ ...binder, tex: expressionToTex(binder.type, labels) });
+  const { covered, settings, roles } = statementContext(bindings);
+  const render = (node) => expressionToTex(node, labels, 0, new Map(), roles);
+  const row = (binder) => ({ ...binder, tex: render(binder.type) });
   return {
     settings,
     variables: bindings.filter((binder) => !covered.has(binder.id) && ["type", "variable"].includes(binder.role)).map(row),
     assumptions: bindings.filter((binder) => !covered.has(binder.id) && !["type", "variable"].includes(binder.role)).map(row),
-    conclusion: { ...presentation.conclusion, tex: expressionToTex(presentation.conclusion, labels) },
+    conclusion: { ...presentation.conclusion, tex: render(presentation.conclusion) },
     fields: (Array.isArray(presentation.fields) ? presentation.fields : []).map(row),
+    definitionBody: typeof presentation.definitionBody?.text === "string"
+      ? { text: presentation.definitionBody.text, tex: render(presentation.definitionBody) }
+      : null,
     symbols: [...labels].filter(([name]) => !SYMBOLS.has(name) && !INFIX.has(name)),
   };
 }

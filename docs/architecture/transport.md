@@ -31,6 +31,10 @@ generic spectral resolvent algebra, and Lorentzian analysis stays under `LeanCon
 transport, and differentiation laws. Transport consumers attach response meaning and normalization
 separately; the trace module has no disorder or conductivity semantics.
 
+The opt-in mathematical `Analysis.Geometry.FiniteAngularKernel` owns finite gain-minus-loss
+operators, supplied angular moments, and their mode eigenvalue identities. Physical kinetic
+closures remain model-owned.
+
 ## Generic owners
 
 ```text
@@ -41,7 +45,7 @@ Transport/
 ├── FiniteConductivityTable/Eigenbasis.lean
 │                  statistics-independent eigenbasis/channel-to-scalar adapter
 ├── Reciprocity/   operator time-reversal covariance and finite-time Kubo conductivity
-├── Scattering/    finite-state collision operators and angular-mode eigenvalue laws
+├── Scattering/    physical angular scattering weights
 ├── Resolvent/     signed spectral regulator, physical spectral sides, self-energy algebra
 ├── Spectral/      response-neutral adapters from supplied spectral data to resolvent algebra
 ├── Analysis/      occupations, 2D continuum measure, polar Fourier, relaxation time
@@ -109,9 +113,9 @@ belong to that transition data; concrete validation and conductivity adapters co
 The diagonal-weight vanishing theorem remains a canonical simplification rule, independently of
 any response or physical conductivity prefactor.
 
-`QuantumTheory.Occupation.Band` owns arbitrary occupation-law composition with band energies, while
+Energy-based occupation laws are evaluated directly at band energies.
 `QuantumTheory.Occupation.ZeroTemperature` owns the strict scalar Fermi step and its pointwise
-properties. Neither requires transport theory.
+properties. The scalar law does not require transport theory.
 `QuantumTheory.Occupation.BandFilling` owns zero-temperature occupied regions, Fermi surfaces,
 filled/empty/partially-filled band predicates, and their correspondence to the spectral occupation
 law. These are independent of response theory. `Analysis.ZeroTemperatureLorentzian` owns the
@@ -125,7 +129,11 @@ owns the reusable constant/first/second harmonic
 coefficient decomposition and ordinary full-angle cancellation laws. `Transport.Analysis.PolarFourier`
 consumes the same coefficient data for phase-weighted radial-axis reduction while keeping the
 zeroth, first-cosine, and second-cosine kernels explicit. Model layers supply coefficient values;
-Pauli algebra, propagator data, and radial physics remain model-owned.
+Model-independent Pauli algebra belongs to `Analysis.Matrix.Pauli`; propagator data and
+physical radial normalizations remain model-owned. The opt-in mathematical
+modules `LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative`, `Primitive`, and
+`ImproperLimit` own uniform angular bounds, finite radial differentiation, integration by parts,
+and conditional improper limits without a physical momentum measure.
 
 ## Resolvent and response boundary
 
@@ -250,7 +258,8 @@ must be supplied explicitly.
 The module needs neither a Fock-space realization nor spectral data or a conductivity definition;
 an eigenbasis density state can be supplied by a physical consumer.
 
-`Disorder.Moments` owns the exact second-moment action `C₂(X) = E[Vω X Vω]` and centered-disorder
+`Analysis.Algebra.FiniteAverage` owns the scalar and commuting-element identities for
+weighted algebra sandwiches. `Disorder.Moments` owns the exact second-moment action `C₂(X) = E[Vω X Vω]` and centered-disorder
 data.
 
 `Disorder.AveragedSelfEnergy` is exact: at arbitrary nonzero `γ` it proves invertibility of the exact
@@ -294,7 +303,7 @@ The remaining steps are recorded in [the scattering-theory roadmap](../roadmaps/
 MassiveDirac.Disorder.TMatrix.ScalarImpurity owns the scalar-impurity parameters, unit-guarded
 T-matrix and self-energy algebra, and the quadratic small-strength remainder for a supplied
 2×2 Green loop. The dimension-independent T-matrix norm bound lives in
-Transport.Disorder.TMatrix.NormBound.
+Transport.Disorder.TMatrix.
 
 MassiveDirac.Disorder.TMatrix.BornDysonLoop owns the finite-cutoff Born-Dyson loop at the
 spatial origin, its zero-disorder clean-loop identity, and the Born self-energy coefficient
@@ -305,7 +314,7 @@ imports BornDysonLoop directly.
 
 The `Models.RashbaExchange` family owns its clean Rashba-exchange Hamiltonian and spectral
 identities in `Model`, `Model/Spectral`, and `Model/Interband`. The finite-response bundle
-and momentum disk live in `ResponseParameters`. The clean bounded Hamiltonian and velocity are defined in `Operator`; their band-projector
+and momentum disk live in `Current`, using `Transport.Core.FiniteResponseParameters`. The clean bounded Hamiltonian and velocity are defined in `Operator`; their band-projector
 spectral identities are in `Model/OperatorSpectral`. The signed charge and bounded current
 vertices, including ordered projector-current traces, live in `Current`; retarded/advanced
 resolvents are in `Green`. Berry/force-matrix bridges and finite Bastin/Středa response stay
@@ -316,8 +325,8 @@ under `Transport`.
 normalization benchmark. It keeps effective mass, chemical potential, radial cutoff, positive
 spectral broadening, signed charge/current convention, reduced Planck constant, and momentum-measure
 normalization explicit. `Model` owns only the clean Hamiltonian and velocity;
-`ResponseParameters` owns the finite-response parameter bundle and cutoff domain;
-`Green` owns finite-broadening scalar/operator resolvents; and `Response` owns
+`Green` owns the finite-response parameter bundle (using `Transport.Core.FiniteResponseParameters`),
+cutoff data, and finite-broadening scalar/operator resolvents; and `Response` owns
 charge-current vertices together with the finite conductivity calculation. The pointwise response consumes the
 common finite-broadening Středa surface kernel `RA - (RR + AA)/2` through these operators. The reduced
 finite-cutoff response remains a response-level object until the named `ℏ/(2π)` Kubo trace
@@ -355,7 +364,7 @@ at the result boundaries that consume them; the regime package is not a replacem
 domain or for generic denominator APIs.
 
 The Hall and longitudinal Středa radial integrals use the shared integration law for
-`inPlaneLadderAction` from `Vertex.InPlaneLadder`. Their fixed-disorder zero-broadening proofs use
+`inPlaneLadderAction` from `Transport.Disorder.InPlaneLadder`. Their fixed-disorder zero-broadening proofs use
 the existing full-vector convergence law for the same action. The ordered Hall sign and the
 longitudinal bare RR/AA remainder remain with their respective response constructions.
 
@@ -377,8 +386,8 @@ Středa remainder merely to obtain a radial logarithmic primitive. The RR/AA
 same-side remainder stays in its own response-specific module.
 
 `Disorder.Vertex.BornDyson.DressedCurrent` owns the source-indexed dressed current,
-its source evaluations, and its fixed-disorder zero-broadening insertion. Continuity of the
-in-plane rotation and current realization belongs to `Vertex.InPlaneLadder` and `Model.Operator`.
+its source evaluations, and its fixed-disorder zero-broadening insertion. Continuity of the in-plane coefficient action belongs to `Transport.Disorder.InPlaneLadder`;
+the Pauli current realization belongs to `Model.Operator`.
 Středa trace adapters consume these results; the same-side remainder and conductivity normalization
 remain separate.
 
@@ -389,7 +398,7 @@ and assumptions local.
 
 The massive-Dirac continuum normalization keeps each physical factor at the narrowest owner.
 `Analysis.ContinuumMeasure` owns both the bare physical-momentum measure and its exact full-angle
-radial prefactor. `Disorder.ContinuumMeasurePrefactor` owns one external scalar-disorder line times
+radial prefactor. Its `weightedMomentumMeasurePrefactor` specializes to one external scalar-disorder line times
 one bare physical-momentum measure independently of where angular reduction is performed, while
 `Streda.ConductivityNormalization` owns the model-independent Bastin/Středa trace prefactor and its
 composition with continuum normalization. Momentum-space non-crossing
@@ -407,14 +416,15 @@ K0/K1/K2 momentum moments. Intermediate harmonic reductions stay private in that
 the explicit moments to attach physical current and trace prefactors. Ordered radial
 kernels remain distinct from the antisymmetric trace used for Hall conductivity.
 
-`Analysis.InternalSpace.Pauli` owns coefficient extraction through entrywise interval
-integrals with a complex prefactor. These laws use Mathlib's integral addition,
-subtraction, division, and constant-multiplication results; no additional linear-map
-representation is needed. `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`
+`Analysis.Matrix.Pauli` owns the model-independent two-level matrix algebra and
+`pauliScalarCoefficient_prefactor_intervalIntegral` /
+`pauliVectorCoefficient_prefactor_intervalIntegral`, which extract Pauli coefficients through
+entrywise interval integrals with a complex prefactor. The identities use Mathlib's
+integral linearity with explicit integrability; physical spin normalization belongs downstream. `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`
 owns the radial Green coefficient integration laws, while
 `Streda.GaussianCrossed.RealSpace` owns the crossed-current coefficient integration laws
-alongside their pointwise kernels. Both models use the same model-independent Pauli
-integration identities with explicit entrywise integrability.
+alongside their pointwise kernels. Both radial Green and crossed-current constructions consume the same model-independent
+Pauli integration identities with explicit entrywise integrability.
 
 Concrete models may consume generic Transport and Analysis results, but reusable mathematics or
 transport infrastructure should be moved upstream rather than duplicated in a concrete model.

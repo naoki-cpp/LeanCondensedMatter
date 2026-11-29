@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
 
 set_option linter.style.header false
 
@@ -62,7 +63,8 @@ theorem heisenbergObservable_eq_self_of_commute_hamiltonian
 theorem expValue_evolveState_eq_of_commute_hamiltonian
     (A : Observable H) (hA : Commute system.hamiltonian.1 A.1)
     (ψ : StateVector H) (t : ℝ) :
-    expValue A (evolveState system ψ t) = expValue A ψ := by
+    inner ℂ (evolveState system ψ t).1 (A.1 (evolveState system ψ t).1) =
+      inner ℂ ψ.1 (A.1 ψ.1) := by
   rw [expValue_evolveState_eq_heisenberg system,
     heisenbergObservable_eq_self_of_commute_hamiltonian system A hA t]
 
@@ -94,8 +96,8 @@ theorem observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian
 
 /-- The Hamiltonian expectation is conserved in every pure state. -/
 theorem expValue_hamiltonian_evolveState (ψ : StateVector H) (t : ℝ) :
-    expValue system.hamiltonian (evolveState system ψ t) =
-      expValue system.hamiltonian ψ :=
+    inner ℂ (evolveState system ψ t).1 (system.hamiltonian.1 (evolveState system ψ t).1) =
+      inner ℂ ψ.1 (system.hamiltonian.1 ψ.1) :=
   expValue_evolveState_eq_of_commute_hamiltonian system
     system.hamiltonian (Commute.refl system.hamiltonian.1) ψ t
 
@@ -147,6 +149,17 @@ theorem isStationary_toNormalizedExpectation_of_commute_hamiltonian
     DensityOperator.toNormalizedExpectation_apply]
   rw [← expectation_evolveDensityOperator_eq_heisenberg system ρ A t]
   rw [evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ t]
+
+/-- A normalized real-energy eigenvector supplies a stationary physical
+rank-one density expectation, including on non-self-adjoint operators. -/
+theorem isStationary_pure_of_eigenvector
+    (ψ : StateVector H) (energy : ℝ)
+    (hψ : system.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
+    IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedExpectation := by
+  intro t A
+  simp only [DensityOperator.toNormalizedExpectation_apply, DensityOperator.expectation_pure]
+  rw [inner_heisenbergEvolution_of_eigenvectors system ψ.1 ψ.1 energy energy hψ hψ A t]
+  simp
 
 end
 end LinearResponse

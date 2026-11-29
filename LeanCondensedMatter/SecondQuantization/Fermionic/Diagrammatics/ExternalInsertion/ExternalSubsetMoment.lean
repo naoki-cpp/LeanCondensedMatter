@@ -1,4 +1,7 @@
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign
+import LeanCondensedMatter.Combinatorics.Cumulant.WeightedInversion
+import Mathlib.RingTheory.PowerSeries.Basic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.BooleanAlgebra
@@ -19,6 +22,28 @@ namespace Fermionic
 
 open Common
 open scoped BigOperators
+
+section
+
+variable {E : ℕ}
+
+/-- Fermionic source cumulants, recursively reconstructed from the complete
+subset moment function using the canonical fermionic partition signs.
+The empty connected contribution is zero. -/
+noncomputable def externalSubsetSourceCumulantSeries
+    (M : Finset (Fin (2 * E)) → PowerSeries ℂ) :
+    Finset (Fin (2 * E)) → PowerSeries ℂ :=
+  Finpartition.weightedCumulantFromMoment
+    (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) M
+
+@[simp]
+theorem externalSubsetSourceCumulantSeries_empty
+    (M : Finset (Fin (2 * E)) → PowerSeries ℂ) :
+    externalSubsetSourceCumulantSeries M ∅ = 0 := by
+  exact Finpartition.weightedCumulantFromMoment_empty
+    (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) M
+
+end
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
 
@@ -767,7 +792,8 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnecte
 /-- With exactly two external fermion insertions, every physical Wick pairing
 connects both external vertices. Removing vacuum components therefore already
 selects the fully externally connected diagrams, coefficient by coefficient.
-This does not identify the independent legacy two-point diagram model. -/
+This identity concerns the arbitrary-external-insertion representation specialized to two
+external legs; transport to the separate two-point representation is a distinct statement. -/
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_connected_two
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin 2 → ExternalFieldLabel Mode)
@@ -794,19 +820,6 @@ theorem vacuumFreeExternalInsertionDysonSeries_eq_connected_two
   exact congrArg PowerSeries.mk (funext fun n =>
     vacuumFreeExternalInsertionDysonCoefficient_eq_connected_two
       ε β g labels times n)
-
-/-- The physical vacuum-free and connected Dyson series agree for any
-external pair count *proved equal* to one; this dependent form avoids
-casts in the source-subset moment theorem. -/
-theorem vacuumFreeExternalInsertionDysonSeries_eq_connected_of_single_pair
-    {K : ℕ} (hK : K = 1)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) :
-    vacuumFreeExternalInsertionDysonSeries ε β g labels times =
-      connectedExternalInsertionDysonSeries ε β g labels times := by
-  subst K
-  exact vacuumFreeExternalInsertionDysonSeries_eq_connected_two ε β g labels times
 
 open Classical in
 /-- The physical vacuum-free Dyson series is the finite Koszul-signed
@@ -1349,28 +1362,6 @@ theorem externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
     ε β hβ g (evenExternalSubsetLabels labels S heven)
       (evenExternalSubsetTimes times S heven)
 
-/-- The source-subset moment is the vacuum-normalized *physical* vertex-Dyson
-correlator for every nonempty even external subset. Multiplication by the
-normalized vacuum partition series recovers the operator insertion series.
-This bridge uses the existing Gibbs/Wick and Cauchy factorization theorems;
-it does not assume the distinct external components are connected. -/
-theorem externalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * E) → ExternalFieldLabel Mode)
-    (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
-    externalSubsetMomentSeries ε β g labels times S *
-        PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g)) =
-      externalInsertionVertexDysonSeries ε β 0 g
-        (evenExternalSubsetLabels labels S heven)
-        (evenExternalSubsetTimes times S heven) := by
-  simpa [externalSubsetMomentSeries, hS, heven] using
-    (externalInsertionVertexDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
-      ε β hβ g (evenExternalSubsetLabels labels S heven)
-      (evenExternalSubsetTimes times S heven)).symm
-
 /-- A connected-diagram contribution for each external subset. Odd and empty
 subsets contribute zero. This is defined from the actual integrated diagrams,
 not by a formal inversion of the moment function. -/
@@ -1686,14 +1677,19 @@ theorem externalSubsetMomentSeries_eq_signedConnected_two
     _ = externalSubsetConnectedDiagramSeries (E := 1) ε β g labels times S := by
       simp only [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries,
         hEmpty, hEven, dite_eq_left]
-      exact vacuumFreeExternalInsertionDysonSeries_eq_connected_of_single_pair
-        (show S.card / 2 = 1 by omega) ε β g
+      have hK : S.card / 2 = 1 := by omega
+      exact (Eq.rec (motive := fun K _ =>
+        ∀ (ls : Fin (2 * K) → ExternalFieldLabel Mode) (ts : Fin (2 * K) → ℝ),
+          vacuumFreeExternalInsertionDysonSeries ε β g ls ts =
+            connectedExternalInsertionDysonSeries ε β g ls ts)
+        (vacuumFreeExternalInsertionDysonSeries_eq_connected_two ε β g) hK.symm)
         (evenExternalSubsetLabels (E := 1) labels S hEven)
         (evenExternalSubsetTimes (E := 1) times S hEven)
     _ = _ :=
-      (externalPartitionWeightedMoment_eq_of_proper_zero (E := 1)
+      (Finpartition.weightedMomentFromCumulant_eq_of_proper_zero
+        (fun _ π => PowerSeries.C (externalPartitionSourceSign (E := 1) π))
         (externalSubsetConnectedDiagramSeries (E := 1) ε β g labels times)
-        S hEmpty hproper).symm
+        S hEmpty (by rw [externalPartitionSourceSign_top (E := 1) S, map_one]) hproper).symm
 
 /-- The source cumulant of physical vacuum-normalized Dyson moments
 equals the fully externally connected diagram series for any finite
@@ -1710,12 +1706,11 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
     externalSubsetSourceCumulantSeries
         (externalSubsetMomentSeries ε β g labels times) =
       externalSubsetConnectedDiagramSeries ε β g labels times := by
-  apply externalPartitionWeightedMoment_injective
-  · simp
-  · intro S
-    exact (externalSubsetSourceCumulantSeries_reconstruct
-      (externalSubsetMomentSeries ε β g labels times) (by simp) S).trans
-      (externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times S)
+  unfold externalSubsetSourceCumulantSeries
+  exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
+    (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) _ _
+    (fun S => by simp [externalPartitionSourceSign_top]) (by simp) (by simp)
+    (externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times)
 
 
 /-- For two external insertions, the source cumulant equals the
@@ -1727,14 +1722,13 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two
     externalSubsetSourceCumulantSeries (E := 1)
         (externalSubsetMomentSeries (E := 1) ε β g labels times) =
       externalSubsetConnectedDiagramSeries (E := 1) ε β g labels times := by
-  apply externalPartitionWeightedMoment_injective (E := 1)
-  · simp only [externalSubsetSourceCumulantSeries_empty,
-      externalSubsetConnectedDiagramSeries_empty]
-  · intro S
-    exact (externalSubsetSourceCumulantSeries_reconstruct (E := 1)
-      (externalSubsetMomentSeries (E := 1) ε β g labels times)
-      (externalSubsetMomentSeries_empty (E := 1) ε β g labels times) S).trans
-      (externalSubsetMomentSeries_eq_signedConnected_two ε β g labels times S)
+  unfold externalSubsetSourceCumulantSeries
+  exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
+    (fun _ π => PowerSeries.C (externalPartitionSourceSign (E := 1) π)) _ _
+    (fun S => by rw [externalPartitionSourceSign_top (E := 1) S, map_one])
+    (externalSubsetMomentSeries_empty (E := 1) ε β g labels times)
+    (externalSubsetConnectedDiagramSeries_empty (E := 1) ε β g labels times)
+    (externalSubsetMomentSeries_eq_signedConnected_two ε β g labels times)
 
 
 /-- Vacuum-normalized source moment at physical dispersion ε and chemical potential μ.
@@ -1897,14 +1891,14 @@ private theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of
     externalSubsetSourceCumulantSeries
         (grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) =
       grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times := by
-  apply externalPartitionWeightedMoment_injective
-  · simp [grandCanonicalExternalSubsetConnectedDiagramSeries]
-  · intro S
-    exact (externalSubsetSourceCumulantSeries_reconstruct
-      (grandCanonicalExternalSubsetMomentSeries ε β μ g labels times)
-      (by simp [grandCanonicalExternalSubsetMomentSeries]) S).trans
-      (grandCanonicalExternalSubsetMomentSeries_eq_signedConnected_of_shifted
-        ε β μ g labels times hshift S)
+  unfold externalSubsetSourceCumulantSeries
+  exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
+    (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) _ _
+    (fun S => by simp [externalPartitionSourceSign_top])
+    (by simp [grandCanonicalExternalSubsetMomentSeries])
+    (by simp [grandCanonicalExternalSubsetConnectedDiagramSeries])
+    (grandCanonicalExternalSubsetMomentSeries_eq_signedConnected_of_shifted
+      ε β μ g labels times hshift)
 
 /-- Finite-mode fermionic arbitrary-external linked-cluster theorem at explicit μ:
 the physical-H vacuum-normalized source cumulant equals the fully connected

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceCumulant
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentIntegral
 import Mathlib.Data.Fintype.EquivFin
@@ -66,15 +66,9 @@ private theorem pairing_heq_of_finCongr_transport
     (hpair : P.transport
       (finCongr (congrArg (fun k : ℕ => 2 * k) h)).symm = Q) :
     HEq P Q := by
+  rw [← Combinatorics.Pairing.cast_eq_transport h P] at hpair
   cases h
-  have hself : P.transport (Equiv.refl _) = P := by
-    apply Combinatorics.PairingOn.ext
-    apply Equiv.ext
-    intro i
-    simp only [Combinatorics.PairingOn.transport_partner, Equiv.refl_apply,
-      Equiv.refl_symm]
-  exact heq_of_eq (by
-    simpa only [finCongr_refl, Equiv.refl_symm, hself] using hpair)
+  exact heq_of_eq hpair
 
 /-- Two dependent external-insertion diagrams are the same diagram
 after equality of their external sizes and interaction supports, provided
@@ -379,18 +373,14 @@ theorem ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
   let targetTimes :=
     evenExternalSubsetTimes times (B : Finset (Fin (2 * E)))
       (layout.evenBlocks B)
-  have h :=
-    ExternalInsertionDiagram.sum_preconnectedSlotCongr
-      (E := (B : Finset (Fin (2 * E))).card / 2)
-      (N := n) (M := T.card) (T := T)
-      (U := (Finset.univ : Finset (Fin T.card)))
-      (ExternalLabel := ExternalFieldLabel Mode)
-      (InternalLabel := QuarticVertexLabel Mode)
-      (Combinatorics.standardSlotEquiv T)
-      (fun d : ExternalInsertionWickDiagram Mode
-        ((B : Finset (Fin (2 * E))).card / 2) T.card =>
-        if d.externalLabel = targetLabels then
-          d.dysonAmplitude ε β g targetTimes else 0)
+  let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
+    (E := (B : Finset (Fin (2 * E))).card / 2)
+    (ExternalLabel := ExternalFieldLabel Mode)
+    (InternalLabel := QuarticVertexLabel Mode)
+    (Combinatorics.standardSlotEquiv T)
+  have h := Equiv.sum_comp φ (fun d =>
+    if d.1.externalLabel = targetLabels then
+      ExternalInsertionWickDiagram.dysonAmplitude d.1 ε β g targetTimes else 0)
   convert h using 1
   all_goals
     apply Finset.sum_congr
@@ -403,10 +393,9 @@ open Classical in
 /-- For one physical external-component layout, the complete integrated
 interaction-shuffle orbit summed over independent connected Wick
 families equals the signed product of *standardized consecutive-slot*
-local Dyson sums. All interactions are now referred to their blockwise
-cardinalities, enabling comparison across distinct physical owner
-assignments. This still does not equate a single canonical Dyson
-integral with its full shuffle orbit. -/
+local Dyson sums indexed by their blockwise interaction cardinalities.
+The equality concerns the full shuffle orbit, not an individual canonical
+Dyson integral. -/
 theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standardized
     {n : ℕ} (layout : ExternalInsertionBlockLayout E n)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)

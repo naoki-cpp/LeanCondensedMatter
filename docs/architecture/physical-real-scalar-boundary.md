@@ -60,7 +60,7 @@ through `Complex.ofRealCLM` when a complex equality is the natural target.
 The optional local architecture audit inspects selected typed bridges rather than the text of their
 implementation. It can check canonical ownership and semantic relationships for endpoints including:
 
-- `QuantumTheory.expValueSelfAdjoint` and `QuantumTheory.coe_observableExpValue`;
+- `ContinuousLinearMap.coe_diagonalExpectationValue_right` and `QuantumTheory.coe_observableExpValue`;
 - `DensityOperator.observableExpectationSelfAdjoint` and `DensityOperator.expectation_observable`;
 - `QuantumTheory.probSelfAdjoint`, `DensityOperator.expectation_effect_eq_probNNReal`, and
   `QuantumTheory.hasSum_probNNReal`;

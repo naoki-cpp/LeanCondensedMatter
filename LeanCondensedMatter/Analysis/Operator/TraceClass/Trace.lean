@@ -2,7 +2,7 @@ import LeanCondensedMatter.Analysis.Operator.TraceClass.General
 import LeanCondensedMatter.Analysis.Operator.HilbertSchmidt
 import LeanCondensedMatter.Analysis.Operator.Polar
 import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.Analysis.InnerProductSpace.l2Space
+import LeanCondensedMatter.Analysis.Operator.HilbertBasis
 import LeanCondensedMatter.Analysis.Operator.Diagonal
 
 set_option linter.style.header false
@@ -33,11 +33,7 @@ theorem summable_norm_inner_left_and_tsum_le_of_factorization
       ∑' i, ‖inner ℂ (W (d i)) (T (d i))‖ ≤
         Real.sqrt hA.normSq * Real.sqrt hB.normSq := by
   have hAW : IsHilbertSchmidt (A * W) := isHilbertSchmidt_comp_right hA W
-  have hpoint (x : H) :
-      inner ℂ (W x) (T x) = inner ℂ ((A * W) x) (B x) := by
-    rw [← hfactor, mul_apply_eq_comp, mul_apply_eq_comp]
-    exact ContinuousLinearMap.adjoint_inner_right A (W x) (B x)
-  simp_rw [hpoint]
+  simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
   have hpair := hAW.summable_norm_inner_apply_and_tsum_le hB d
   exact ⟨hpair.1, hpair.2.trans
     (mul_le_mul_of_nonneg_right
@@ -84,10 +80,8 @@ theorem exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
     rw [← ContinuousLinearMap.star_eq_adjoint, norm_star]
     exact hUnorm
   have hAnorm_le : hA.normSq ≤ hT.traceNorm := by
-    calc
-      hA.normSq ≤ hS.normSq :=
-        hS.normSq_comp_right_le_of_norm_le_one (ContinuousLinearMap.adjoint U) hAdjUnorm
-      _ = hT.traceNorm := hSnorm
+    simpa only [hSnorm] using
+      hS.normSq_comp_right_le_of_norm_le_one (ContinuousLinearMap.adjoint U) hAdjUnorm
   have hlower := hT.traceNorm_le_sqrt_normSq_mul_of_factorization hA hS hfactor
   have hmean : Real.sqrt hA.normSq * Real.sqrt hS.normSq ≤
       (hA.normSq + hS.normSq) / 2 := by
@@ -136,13 +130,6 @@ end IsTraceClass
 
 /-! ## Basis-independent trace -/
 
-private theorem diagonal_eq_hilbertSchmidt_inner
-    {T A B : H →L[ℂ] H} (hfactor : ContinuousLinearMap.adjoint A * B = T)
-    (x : H) :
-    inner ℂ x (T x) = inner ℂ (A x) (B x) := by
-  rw [← hfactor, mul_apply_eq_comp]
-  exact ContinuousLinearMap.adjoint_inner_right A x (B x)
-
 /-- The complex diagonal series of a trace-class operator is absolutely summable in every Hilbert
 basis. -/
 theorem IsTraceClass.summable_trace_diagonal {T : H →L[ℂ] H}
@@ -150,8 +137,8 @@ theorem IsTraceClass.summable_trace_diagonal {T : H →L[ℂ] H}
     Summable (fun i => inner ℂ (d i) (T (d i))) := by
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  have hsum := hA.summable_inner_apply hB d
-  exact hsum.congr fun i => (diagonal_eq_hilbertSchmidt_inner hfactor (d i)).symm
+  simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
+    hA.summable_inner_apply hB d
 
 /-- The diagonal `tsum` of a trace-class operator is independent of the Hilbert basis. -/
 private theorem trace_tsum_eq {ι κ : Type*} (d : HilbertBasis ι ℂ H)
@@ -159,7 +146,7 @@ private theorem trace_tsum_eq {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (∑' i, inner ℂ (d i) (T (d i))) = ∑' j, inner ℂ (f j) (T (f j)) := by
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  simp_rw [diagonal_eq_hilbertSchmidt_inner hfactor]
+  simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
   exact innerHS_eq_of_isHilbertSchmidt d f hA hB
 
 namespace IsTraceClass
@@ -196,8 +183,7 @@ theorem trace_eq_innerHS_of_factorization
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
     hT.trace = innerHS d A B := by
   rw [hT.trace_eq_tsum_inner d]
-  unfold innerHS
-  exact tsum_congr fun i => diagonal_eq_hilbertSchmidt_inner hfactor (d i)
+  simp only [innerHS, ← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
 
 /-- The canonical trace depends only on the underlying operator, not on the supplied
 trace-class witnesses. -/
@@ -282,9 +268,7 @@ theorem isTraceClass_rankOne_self (x : H) :
   have habs : CFC.abs T = T :=
     CFC.abs_of_nonneg T (nonneg_iff_isPositive.mpr hpos)
   have hsum : HasSum (fun i => ‖(inner ℂ x (b i) : ℂ)‖ ^ 2) (‖x‖ ^ 2) := by
-    simpa only [show (2 : ENNReal).toReal = (2 : ℝ) by norm_num, Real.rpow_two,
-      b.repr_apply_apply, b.repr.norm_map, norm_inner_symm] using
-      (lp.hasSum_norm (p := 2) (by norm_num) (b.repr x))
+    simpa only [norm_inner_symm (𝕜 := ℂ) x] using b.hasSum_norm_sq_inner x
   simpa only [IsTraceClassWrt, habs] using
     (hsum.summable.congr fun i => (hdiag i).symm)
 
@@ -295,9 +279,8 @@ theorem traceNorm_eq_realTrace {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (hpos : T.IsPositive) :
     hT.traceNorm = hT.realTrace hpos.isSelfAdjoint := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  exact
-    (hT.hasSum_diagonalExpectationValue_eq_traceNorm hpos d).unique
-      (hT.hasSum_realTrace hpos.isSelfAdjoint d)
+  exact (hT.hasSum_diagonalExpectationValue_eq_traceNorm hpos d).unique
+    (hT.hasSum_realTrace hpos.isSelfAdjoint d)
 
 /-- A nonzero positive trace-class operator has strictly positive lossless real trace. -/
 theorem realTrace_pos {T : H →L[ℂ] H}
@@ -350,14 +333,8 @@ theorem diagonalOp_isTraceClass (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     IsTraceClass (diagonalOp b (fun i => (a i : ℂ))) := by
   let T : H →L[ℂ] H := diagonalOp b (fun i => (a i : ℂ))
   let hpos : T.IsPositive := diagonalOp_isPositive b a ha ha_nonneg
-  have hdiag :
-      Summable (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i)) := by
-    have hpoint :
-        (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i)) = a := by
-      funext i
-      simpa [T] using diagonalExpectationValue_diagonalOp b a ha ha_nonneg i
-    rw [hpoint]
-    exact Summable.of_norm ha
+  have hdiag : Summable (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i)) :=
+    (Summable.of_norm ha).congr fun i => (diagonalExpectationValue_diagonalOp b a ha ha_nonneg i).symm
   apply (isTraceClass_iff_isTraceClassWrt b T).mpr
   have hnonneg : 0 ≤ T := nonneg_iff_isPositive.mpr hpos
   have habs : CFC.abs T = T := CFC.abs_of_nonneg T hnonneg

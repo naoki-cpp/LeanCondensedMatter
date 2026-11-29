@@ -77,8 +77,8 @@ operator/norm differentiable form. Conservation results show that observables co
 have stationary expectations and density operators commuting with `H₀` are fixed by the free
 evolution.
 
-Reusable bounded adjoint conjugation lives in `Analysis/Operator/AdjointConjugation.lean`, while
-unitary-specific eigenspace transport lives in `Analysis/Operator/Unitary.lean`. General trace-class
+Reusable bounded adjoint conjugation and unitary eigenspace transport live in
+`Analysis/Operator/AdjointConjugation.lean`. General trace-class
 closure and trace invariance under adjoint conjugation live in
 `Analysis/Operator/TraceClass/Ops.lean`. The physics layer consumes these
 analysis-owned APIs.

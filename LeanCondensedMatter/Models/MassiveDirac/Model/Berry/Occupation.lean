@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Symmetry
+import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.QuantumTheory.Occupation.BandFilling
+import LeanCondensedMatter.Analysis.Calculus.CompactSupportInterval
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 set_option linter.style.header false
@@ -30,6 +32,8 @@ massless cone. No infinite-cutoff limit and no `e²/h` transport prefactor are c
 
 namespace QuantumTheory.Models.MassiveDirac
 
+open QuantumTheory.TwoBand
+
 noncomputable section
 
 open MeasureTheory Set
@@ -40,18 +44,18 @@ open scoped Interval
 This is the result of combining `Ω_s(p) = -s m v²/(2E³)` with the radial Jacobian
 `p dp = E dE / v²`; hence the velocity cancels before the energy integration. Integer power
 `ε⁻²` is used so the finite-shell integral is handled directly by Mathlib's `integral_zpow`. -/
-def radialBerryEnergyDensity (band : Band) (m ε : ℝ) : ℝ :=
+def radialBerryEnergyDensity (band : TwoBand) (m ε : ℝ) : ℝ :=
   -(bandSign band * m / 2) * ε ^ (-2 : ℤ)
 
 /-- Berry weight accumulated over a finite positive-energy shell. -/
-def energyShellBerryWeight (band : Band) (m ε₀ ε₁ : ℝ) : ℝ :=
+def energyShellBerryWeight (band : TwoBand) (m ε₀ ε₁ : ℝ) : ℝ :=
   ∫ ε in ε₀..ε₁, radialBerryEnergyDensity band m ε
 
 /-- Exact finite-shell Berry-weight integral for `0 < ε₀ ≤ ε₁`.
 
 The shell avoids the singularity at zero, so the `zpow` integral at exponent `-2` applies
 without introducing a derivative/NormedSpace instance into the model layer. -/
-theorem energyShellBerryWeight_eq (band : Band) (m ε₀ ε₁ : ℝ)
+theorem energyShellBerryWeight_eq (band : TwoBand) (m ε₀ ε₁ : ℝ)
     (hε₀ : 0 < ε₀) (hord : ε₀ ≤ ε₁) :
     energyShellBerryWeight band m ε₀ ε₁ =
       (bandSign band * m / 2) * (ε₁⁻¹ - ε₀⁻¹) := by
@@ -73,15 +77,14 @@ theorem energyShellBerryWeight_eq (band : Band) (m ε₀ ε₁ : ℝ)
 actual signed band energy `s ε`, while `ε` itself remains the positive energy coordinate used by the
 radial reduction. -/
 def zeroTemperatureOccupiedRadialBerryEnergyDensity
-    (band : Band) (m fermiEnergy ε : ℝ) : ℝ :=
-  bandStateOccupation (zeroTemperatureOccupation fermiEnergy)
-      (fun band ε => bandSign band * ε) band ε *
+    (band : TwoBand) (m fermiEnergy ε : ℝ) : ℝ :=
+  zeroTemperatureOccupation fermiEnergy (bandSign band * ε) *
     radialBerryEnergyDensity band m ε
 
 /-- Zero-temperature occupied Berry weight of one band inside the common positive-energy cutoff
 interval `[|m|, Λ]`. -/
 def zeroTemperatureOccupiedBandBerryWeightCutoff
-    (band : Band) (m fermiEnergy Λ : ℝ) : ℝ :=
+    (band : TwoBand) (m fermiEnergy Λ : ℝ) : ℝ :=
   ∫ ε in |m|..Λ,
     zeroTemperatureOccupiedRadialBerryEnergyDensity band m fermiEnergy ε
 
@@ -90,7 +93,7 @@ bands are integrated over the same cutoff interval; the generic spectral occupat
 filled lower band and the occupied part of the upper band. -/
 def zeroTemperatureOccupiedBerryWeightCutoff
     (m fermiEnergy Λ : ℝ) : ℝ :=
-  ∑ band : Band, zeroTemperatureOccupiedBandBerryWeightCutoff band m fermiEnergy Λ
+  ∑ band : TwoBand, zeroTemperatureOccupiedBandBerryWeightCutoff band m fermiEnergy Λ
 
 /-- If `|m| ≤ εF ≤ Λ`, zero-temperature occupation leaves the lower-band Berry density unchanged
 throughout the finite cutoff interval, with the massless endpoint handled by the vanishing density. -/
@@ -109,12 +112,11 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_lower_eq
     intro ε hε
     rw [uIcc_of_le hmΛ] at hε
     have hocc :
-        bandStateOccupation (zeroTemperatureOccupation εF)
-            (fun band ε => bandSign band * ε) .lower ε = 1 := by
-      apply bandStateOccupation_zeroTemperature_eq_one_of_lt
+        zeroTemperatureOccupation εF (bandSign .lower * ε) = 1 := by
+      apply zeroTemperatureOccupation_eq_one
       simp only [bandSign]
       linarith [hmAbsPos, hmF, hε.1]
-    simp [zeroTemperatureOccupiedRadialBerryEnergyDensity, hocc]
+    simp only [zeroTemperatureOccupiedRadialBerryEnergyDensity, hocc, one_mul]
 
 /-- If `|m| ≤ εF ≤ Λ`, zero-temperature occupation truncates the upper-band Berry integral at
 `εF`. The strict endpoint convention differs only at the singleton `{εF}`, which is invisible to
@@ -124,24 +126,10 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq
     zeroTemperatureOccupiedBandBerryWeightCutoff .upper m εF Λ =
       energyShellBerryWeight .upper m |m| εF := by
   unfold zeroTemperatureOccupiedBandBerryWeightCutoff energyShellBerryWeight
-  calc
-    (∫ ε in |m|..Λ,
-        zeroTemperatureOccupiedRadialBerryEnergyDensity .upper m εF ε) =
-        ∫ ε in |m|..Λ,
-          Set.indicator {ε : ℝ | ε ≤ εF}
-            (fun ε => radialBerryEnergyDensity .upper m ε) ε := by
-      apply intervalIntegral.integral_congr_ae
-      filter_upwards [(volume : Measure ℝ).ae_ne εF] with ε hne
-      intro _
-      unfold zeroTemperatureOccupiedRadialBerryEnergyDensity bandStateOccupation
-      simp only [bandSign, one_mul]
-      by_cases hlt : ε < εF
-      · simp [zeroTemperatureOccupation, hlt, hlt.le]
-      · have hgt : εF < ε :=
-          lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm hne)
-        simp [zeroTemperatureOccupation, hlt, not_le.mpr hgt]
-    _ = ∫ ε in |m|..εF, radialBerryEnergyDensity .upper m ε := by
-      exact intervalIntegral.integral_indicator ⟨hmF, hFΛ⟩
+  simpa only [zeroTemperatureOccupiedRadialBerryEnergyDensity,
+    bandSign, one_mul, zeroTemperatureOccupation] using
+    (MeasureTheory.integral_strictThreshold_mul
+      (fun ε => radialBerryEnergyDensity .upper m ε) hmF hFΛ)
 
 /-- The canonical occupation-derived finite-cutoff response keeps the single-cone regulator term
 explicit, including the massless endpoint where both sides vanish. -/

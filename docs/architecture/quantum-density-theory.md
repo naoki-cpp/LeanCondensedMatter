@@ -70,15 +70,14 @@ the density-state modules.
 
 ## Pure-state expectations and dynamics
 
-The Lean API defines the canonical complex vector-representative expectation
+The complex vector-representative expectation is expressed directly using the inner product
 
 ```lean
-expValue A ψ = inner ℂ ψ (A ψ)
+inner ℂ ψ.1 (A.1 ψ.1)
 ```
 
-and proves that for a self-adjoint observable it agrees with the reversed inner-product orientation.
-The real observable value is obtained losslessly from a proved self-adjoint complex scalar through
-`Complex.selfAdjointEquiv`:
+For a self-adjoint observable, mathlib's symmetry identity also gives the reversed orientation.
+The real observable value reuses the general lossless `ContinuousLinearMap.diagonalExpectationValue`:
 
 ```lean
 observableExpValue A ψ : ℝ
@@ -134,7 +133,7 @@ square-root/Hilbert--Schmidt bridge is part of the public API.
 These modules must remain free of accidental `[FiniteDimensional ...]` and `[Fintype ...]`
 assumptions. The density umbrella exports the canonical diagonal formula module.
 
-For a Hamiltonian, `Gibbs/DiagonalEnergy.lean` exposes the countable common-eigenbasis
+For a Hamiltonian, `Gibbs/EigenbasisExpectation.lean` exposes the countable common-eigenbasis
 `HilbertBasis`/`tsum` theorem as the generic foundation. Architecture CI requires that foundation to
 exist, but it does not inspect the proof strategy used by a finite corollary.
 

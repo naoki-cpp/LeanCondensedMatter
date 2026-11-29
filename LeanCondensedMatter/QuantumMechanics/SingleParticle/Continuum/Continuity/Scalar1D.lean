@@ -1,5 +1,6 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Probability.Basic1D
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
@@ -57,52 +58,44 @@ theorem probabilityCurrentDivergenceValue1D_eq_coordinates
       (2 * κ / ℏ) * (ψ.re * ψxx.im - ψ.im * ψxx.re) := by
   rw [probabilityCurrentDivergenceValue1D, probabilityCurrentPairingValue_eq_coordinates]
 
-/-- Coordinatewise differentiability gives the expected real probability-density derivative.
-
-The coordinate hypotheses are explicit in this first pointwise layer. A later convenience theorem
-may bundle them behind a stable complex-to-real differentiability bridge. -/
+/-- Real differentiation of a complex wavefunction gives the probability-density derivative. -/
 theorem hasDerivAt_probabilityDensityValue
     {ψ : ℝ → ℂ} {ψt : ℂ} {t : ℝ}
-    (hre : HasDerivAt (fun s => (ψ s).re) ψt.re t)
-    (him : HasDerivAt (fun s => (ψ s).im) ψt.im t) :
+    (hψ : HasDerivAt ψ ψt t) :
     HasDerivAt (fun s => probabilityDensityValue (ψ s))
       (probabilityDensityTimeDerivativeValue (ψ t) ψt) t := by
-  have hraw := HasDerivAt.add (HasDerivAt.mul hre hre) (HasDerivAt.mul him him)
-  have hderiv :
-      (ψt.re * (ψ t).re + (ψ t).re * ψt.re) +
-          (ψt.im * (ψ t).im + (ψ t).im * ψt.im) =
-        probabilityDensityTimeDerivativeValue (ψ t) ψt := by
-    simp [probabilityDensityTimeDerivativeValue]
+  have hconj : HasDerivAt (fun s => star (ψ s)) (star ψt) t :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp_hasDerivAt t hψ
+  have hraw : HasDerivAt (fun s => (ψ s * star (ψ s)).re)
+      (ψt * star (ψ t) + ψ t * star ψt).re t :=
+    Complex.reCLM.hasFDerivAt.comp_hasDerivAt t (hψ.mul hconj)
+  have hvalue : (ψt * star (ψ t) + ψ t * star ψt).re =
+      probabilityDensityTimeDerivativeValue (ψ t) ψt := by
+    simp only [Complex.star_def, Complex.add_re, Complex.mul_re, Complex.conj_re,
+      Complex.conj_im, probabilityDensityTimeDerivativeValue]
     ring
-  rw [hderiv] at hraw
-  rw [hasDerivAt_iff_tendsto]
-  rw [hasDerivAt_iff_tendsto] at hraw
-  simpa [probabilityDensityValue, Complex.normSq_apply, pow_two, Pi.mul_apply, Pi.add_apply]
-    using hraw
+  rw [hvalue] at hraw
+  simpa only [Complex.star_def, Complex.mul_conj, Complex.ofReal_re,
+    probabilityDensityValue] using hraw
 
 /-- Differentiating the standard one-dimensional current cancels the two mixed first-derivative
 terms, leaving only the second spatial derivative. -/
 theorem hasDerivAt_probabilityCurrentValue1D
     (ℏ κ : ℝ) {ψ ψx : ℝ → ℂ} {ψxx : ℂ} {x : ℝ}
-    (hψre : HasDerivAt (fun y => (ψ y).re) (ψx x).re x)
-    (hψim : HasDerivAt (fun y => (ψ y).im) (ψx x).im x)
-    (hψxre : HasDerivAt (fun y => (ψx y).re) ψxx.re x)
-    (hψxim : HasDerivAt (fun y => (ψx y).im) ψxx.im x) :
+    (hψ : HasDerivAt ψ (ψx x) x)
+    (hψx : HasDerivAt ψx ψxx x) :
     HasDerivAt (fun y => probabilityCurrentValue1D ℏ κ (ψ y) (ψx y))
       (probabilityCurrentDivergenceValue1D ℏ κ (ψ x) ψxx) x := by
-  have hraw := HasDerivAt.sub
-    (HasDerivAt.mul hψre hψxim) (HasDerivAt.mul hψim hψxre)
-  have hderiv :
-      ((ψx x).re * (ψx x).im + (ψ x).re * ψxx.im) -
-          ((ψx x).im * (ψx x).re + (ψ x).im * ψxx.re) =
-        (ψ x).re * ψxx.im - (ψ x).im * ψxx.re := by
-    ring
-  rw [hderiv] at hraw
-  have hscaled := hraw.const_mul (2 * κ / ℏ)
-  rw [hasDerivAt_iff_tendsto]
-  rw [hasDerivAt_iff_tendsto] at hscaled
-  simpa [probabilityCurrentValue1D_eq_coordinates,
-    probabilityCurrentDivergenceValue1D_eq_coordinates, Pi.mul_apply, Pi.sub_apply] using hscaled
+  have hconj : HasDerivAt (fun y => star (ψ y)) (star (ψx x)) x :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).hasFDerivAt.comp_hasDerivAt x hψ
+  have hpair : HasDerivAt (fun y => (star (ψ y) * ψx y).im)
+      (star (ψx x) * ψx x + star (ψ x) * ψxx).im x :=
+    Complex.imCLM.hasFDerivAt.comp_hasDerivAt x (hconj.mul hψx)
+  have hzero : (star (ψx x) * ψx x).im = 0 := by
+    rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.ofReal_im]
+  rw [Complex.add_im, hzero, zero_add] at hpair
+  simpa only [probabilityCurrentValue1D, probabilityCurrentDivergenceValue1D,
+    probabilityCurrentPairingValue] using hpair.const_mul (2 * κ / ℏ)
 
 /-- Pointwise continuity balance derived directly from the nonrelativistic Schrödinger equation with
 a real scalar potential. -/
@@ -112,22 +105,15 @@ theorem probability_continuity_balance_of_schrodinger
       Complex.I * (ℏ : ℂ) * ψt = -(κ : ℂ) * ψxx + (potential : ℂ) * ψ) :
     probabilityDensityTimeDerivativeValue ψ ψt +
       probabilityCurrentDivergenceValue1D ℏ κ ψ ψxx = 0 := by
-  have hcomponents :
-      ℏ * ψt.im = κ * ψxx.re - potential * ψ.re ∧
-        ℏ * ψt.re = -κ * ψxx.im + potential * ψ.im := by
-    have hre := congrArg Complex.re hschrodinger
-    have him := congrArg Complex.im hschrodinger
-    simp at hre him
-    constructor
-    · linear_combination -hre
-    · linear_combination him
-  rcases hcomponents with ⟨hreal, himag⟩
+  have him := congrArg (fun z : ℂ => (star ψ * z).im) hschrodinger
+  simp at him
   unfold probabilityDensityTimeDerivativeValue probabilityCurrentDivergenceValue1D
   rw [probabilityCurrentPairingValue_eq_coordinates]
+  linear_combination (norm := skip) (2 / ℏ) * him
   field_simp [hℏ]
-  linear_combination 2 * ψ.re * himag + 2 * ψ.im * hreal
+  ring
 
-/-- One-dimensional pointwise continuity equation for coordinatewise differentiable time and space
+/-- One-dimensional pointwise continuity equation for real-differentiable complex time and space
 slices of a wavefunction.
 
 The two supplied functions represent the time slice through a fixed spatial point and the spatial
@@ -137,20 +123,17 @@ theorem oneDimensional_schrodinger_continuity
     (ℏ κ potential : ℝ) (hℏ : ℏ ≠ 0)
     {ψTime ψSpace ψx : ℝ → ℂ} {ψt ψxx : ℂ} {t x : ℝ}
     (hsame : ψTime t = ψSpace x)
-    (htimeRe : HasDerivAt (fun s => (ψTime s).re) ψt.re t)
-    (htimeIm : HasDerivAt (fun s => (ψTime s).im) ψt.im t)
-    (hspaceRe : HasDerivAt (fun y => (ψSpace y).re) (ψx x).re x)
-    (hspaceIm : HasDerivAt (fun y => (ψSpace y).im) (ψx x).im x)
-    (hspaceDerivativeRe : HasDerivAt (fun y => (ψx y).re) ψxx.re x)
-    (hspaceDerivativeIm : HasDerivAt (fun y => (ψx y).im) ψxx.im x)
+    (htime : HasDerivAt ψTime ψt t)
+    (hspace : HasDerivAt ψSpace (ψx x) x)
+    (hspaceDerivative : HasDerivAt ψx ψxx x)
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt =
         -(κ : ℂ) * ψxx + (potential : ℂ) * ψSpace x) :
     deriv (fun s => probabilityDensityValue (ψTime s)) t +
       deriv (fun y => probabilityCurrentValue1D ℏ κ (ψSpace y) (ψx y)) x = 0 := by
-  rw [(hasDerivAt_probabilityDensityValue htimeRe htimeIm).deriv,
-    (hasDerivAt_probabilityCurrentValue1D ℏ κ hspaceRe hspaceIm
-      hspaceDerivativeRe hspaceDerivativeIm).deriv]
+  rw [(hasDerivAt_probabilityDensityValue htime).deriv,
+    (hasDerivAt_probabilityCurrentValue1D ℏ κ hspace
+      hspaceDerivative).deriv]
   rw [hsame]
   exact probability_continuity_balance_of_schrodinger
     ℏ κ potential (ψSpace x) ψt ψxx hℏ hschrodinger

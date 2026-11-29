@@ -11,7 +11,7 @@ the current Lean APIs. Module ownership is described in the track roadmaps and a
 - A physical pure state is `QuantumTheory.PureState H`, a density operator known to equal
   `QuantumTheory.pure ψ` for some normalized representative `ψ`.
 - An observable is a bounded self-adjoint operator `QuantumTheory.Observable H`.
-- `QuantumTheory.expValue` is the vector-representative expectation value.
+- The vector-representative expectation is the inner product `inner ℂ ψ.1 (A.1 ψ.1)`.
 - Unit-modulus global phases leave `QuantumTheory.pure ψ` unchanged, and
   `QuantumTheory.pure_eq_iff_exists_phase` proves that two normalized representatives define the
   same rank-one density operator exactly when they differ by such a phase. The corresponding result
@@ -136,9 +136,11 @@ thermal state is the vacuum.
 The statistics-independent normalized moment boundary is expressed by
 `Combinatorics.NormalizedSetFunction`, `Combinatorics.powerSeriesMomentSetFunction`, and
 `Combinatorics.MultiplicativeWeight`. The zero-source linked-cluster theorem uses these objects
-directly. A distinct source-functional representation is not currently part of the API;
-pre-normalized external insertions and arbitrary higher-point source expansions remain to be
-supplied and may introduce one when concrete source semantics require it.
+directly. Finite-mode fermionic external-subset moments and connected source cumulants
+are formal Dyson series, with Koszul-signed partition weights. The arbitrary-external
+physical-H connected identity assumes `0 ≤ β` and allows arbitrary real `μ`; see the
+[linked-cluster roadmap](roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants).
+A distinct analytic source-functional representation and source derivatives remain open.
 
 The formal/combinatorial core does not assert convergence of an infinite-volume perturbation series
 or existence of a thermodynamic limit.
@@ -227,7 +229,7 @@ and later thermodynamic limits is documented in
 | Normalized pure-state representative | `QuantumTheory.StateVector H` | `QuantumTheory/Postulates.lean` |
 | Physical pure state | `QuantumTheory.PureState H` | `QuantumTheory/DensityOperator/PureState.lean` |
 | Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Postulates.lean` |
-| Vector-state expectation | `QuantumTheory.expValue` | `QuantumTheory/Postulates.lean` |
+| Vector-state expectation | `inner ℂ ψ.1 (A.1 ψ.1)` | `QuantumTheory/Postulates.lean` |
 | Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |

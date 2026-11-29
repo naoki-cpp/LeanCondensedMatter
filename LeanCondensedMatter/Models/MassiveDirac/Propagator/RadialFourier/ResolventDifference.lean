@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.FieldSimp
@@ -31,6 +32,7 @@ namespace QuantumTheory.Models.MassiveDirac
 noncomputable section
 
 open QuantumTheory.Transport
+open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 

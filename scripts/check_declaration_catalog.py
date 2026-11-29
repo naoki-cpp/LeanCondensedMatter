@@ -41,6 +41,32 @@ def validate(declarations, theorems):
 
 
 
+def validate_completed_catalog(document, declarations):
+    """Check completed table declaration names and their owning source files."""
+    declared = {row["name"]: row for row in declarations if not row["generated"]}
+    header = "| Target | Track | Lean declaration(s) | Source |"
+    assert document.count(header) == 1, "missing or duplicate completed table"
+    rows = document.split(header, 1)[1].splitlines()[2:]
+    count = 0
+    for line in rows:
+        if not line.startswith("|"):
+            break
+        columns = line.strip("|").split("|")
+        assert len(columns) == 4, ("invalid completed row", line)
+        names, sources = (re.findall(r"`([^`]+)`", column) for column in columns[2:])
+        assert names and sources, ("missing completed declarations or sources", line)
+        assert len(names) == len(set(names)) and len(sources) == len(set(sources)), (
+            "duplicate completed declaration or source", line)
+        unknown = sorted(set(names) - set(declared))
+        assert not unknown, ("stale completed declarations", unknown)
+        actual_sources = {declared[name]["sourceFile"] for name in names}
+        assert actual_sources == set(sources), (
+            "completed declaration source mismatch", names,
+            sorted(actual_sources), sorted(sources))
+        count += 1
+    assert count, "empty completed table"
+
+
 def validate_retained_catalog(document, declarations, theorems):
     """Check all retained names against compiled declarations, not source-text matches."""
     theorem_header = "## Retained declarations\n"
@@ -91,11 +117,57 @@ def validate_retained_catalog(document, declarations, theorems):
     )
 
 
+
+def validate_reviewed_definition_bodies(declarations):
+    """Check the compiled pilot selection and lexical scope of structured body nodes."""
+    expected = {
+        "QuantumTheory.Transport.IsSelfEnergy",
+        "QuantumTheory.Transport.spectralParameterOfRegulator",
+        "QuantumTheory.ConservationLaw.heisenbergScale",
+        "Finpartition.partitionProduct",
+        "Finpartition.weightedMomentFromCumulant",
+    }
+    bodies = {
+        row["name"]: row for row in declarations
+        if (row.get("structuredStatement") or {}).get("definitionBody") is not None
+    }
+    assert set(bodies) == expected, ("reviewed body selection mismatch",
+                                     sorted(expected - set(bodies)),
+                                     sorted(set(bodies) - expected))
+
+    def visit(node, scope):
+        assert isinstance(node, dict), ("invalid presentation node", node)
+        kind = node["kind"]
+        if kind == "var":
+            assert node["id"] in scope, ("unbound variable in definition body", node)
+        elif kind == "lambda":
+            binder = node["binder"]
+            assert binder["id"] not in scope, ("duplicate lambda ID", binder)
+            visit(binder["type"], scope)
+            visit(node["body"], scope | {binder["id"]})
+        elif kind == "app":
+            visit(node["fn"], scope)
+            for argument in node["args"]:
+                visit(argument, scope)
+        else:
+            assert kind in {"const", "sort", "text"}, ("unknown presentation node", kind)
+
+    for name, row in bodies.items():
+        assert row["kind"] in {"def", "abbrev"} and not row["generated"], name
+        presentation = row["structuredStatement"]
+        body = presentation["definitionBody"]
+        assert isinstance(body.get("text"), str) and body["text"].strip(), name
+        visit(body, {binder["id"] for binder in presentation["binders"]})
+    print(f"Validated {len(bodies)} reviewed definition bodies")
+
 def main():
     directory = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/generated")
     declarations = json.loads((directory / "declarations.json").read_text(encoding="utf-8"))
     theorems = json.loads((directory / "theorems.json").read_text(encoding="utf-8"))
     validate(declarations, theorems)
+    validate_reviewed_definition_bodies(declarations)
+    completed = Path("docs/completed.md").read_text(encoding="utf-8")
+    validate_completed_catalog(completed, declarations)
     retained = Path("docs/theorem-catalog-retained.md").read_text(encoding="utf-8")
     validate_retained_catalog(retained, declarations, theorems)
     # Check the actual general mixed-component APIs after retiring the two-point-only module.
@@ -107,10 +179,11 @@ def main():
     assert {row["name"].split(".")[-1] for row in rows} == expected
     assert all(row["kind"] == "def" for row in rows)
     assert all(row["dependencies"] for row in rows), "definitions must retain dependency edges"
-    rows = [row for row in declarations if row["sourceFile"].endswith("/SchwartzTwoLevel1D.lean")
+    rows = [row for row in declarations if row["sourceFile"].endswith("/Schwartz1D.lean")
+            and row["name"].startswith("SchwartzComponents1D.")
             and not row["generated"]]
-    assert any(row["kind"] == "theorem" for row in rows), "missing SchwartzTwoLevel1D theorems"
-    assert any(row["kind"] in {"def", "abbrev"} for row in rows), "missing SchwartzTwoLevel1D definitions"
+    assert any(row["kind"] == "theorem" for row in rows), "missing SchwartzComponents1D theorems"
+    assert any(row["kind"] in {"def", "abbrev"} for row in rows), "missing SchwartzComponents1D definitions"
     print(f"Validated {len(declarations)} declarations and {len(theorems)} theorem audit entries")
 
 

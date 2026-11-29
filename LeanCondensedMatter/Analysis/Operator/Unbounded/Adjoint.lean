@@ -121,7 +121,8 @@ noncomputable section
 open Set
 open scoped InnerProductSpace
 
-variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
+variable {𝕜 H : Type*} [RCLike 𝕜]
+  [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
 variable {A : H →ₗ.[𝕜] H}
 
 /-- For a densely defined symmetric partial operator, self-adjointness is equivalent to the reverse

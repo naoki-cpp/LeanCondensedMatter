@@ -1,4 +1,6 @@
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
+import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
 import Mathlib.Tactic.Ring
 
@@ -22,9 +24,9 @@ specific consumers specialize those indices, while the ladder consumes the compl
 rung vector. The solved bare-`σₓ` ladder is owned here as one `Fin 2 → ℂ` coefficient vector;
 downstream consumers preserve that vector until a concrete measured coordinate is required. Radial
 integration attaches the polar Jacobian `p dp` and consumes the shared external scalar-disorder-line
-plus physical-momentum-measure prefactor exactly once. This module also owns the common RA
-denominator form and the determinant condition that licenses interpreting the algebraic vector as
-the actual ladder fixed point.
+plus physical-momentum-measure prefactor exactly once. The model supplies the RA denominator form and the radial rung vector.
+`Transport.Disorder.InPlaneLadder` supplies the algebraic ladder solution and the determinant
+condition under which it represents the fixed point.
 
 This module does not insert the vertex into Kubo/Středa, take broadening or disorder limits, or
 identify the Born-Dyson approximation with an exact disorder average.
@@ -166,7 +168,7 @@ upstream, so the shared external prefactor attaches one scalar-disorder line and
 def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
     (i j : Fin 2)
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  (continuumBornDisorderMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
+  (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
       i j v m p probeEnergy broadening disorderStrength hbar pMax
 
@@ -184,7 +186,7 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeff
       i j v m probeEnergy broadening 0 hbar pMax = 0 := by
   simp [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient,
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-    continuumBornDisorderMeasurePrefactor]
+    weightedMomentumMeasurePrefactor]
 
 /-- Canonical finite-`η` source-`σₓ` current rung as one in-plane coefficient vector. -/
 noncomputable def finiteCutoffContinuumBornDysonCurrentRungVector

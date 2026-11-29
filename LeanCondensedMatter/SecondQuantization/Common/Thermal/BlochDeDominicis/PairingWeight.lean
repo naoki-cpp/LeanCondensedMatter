@@ -10,12 +10,11 @@ set_option linter.style.header false
 /-!
 # The exchange-statistics weight of a Bloch–de Dominicis pairing
 
-`Pairing.lean` is purely combinatorial — `crossingCount`, `eraseZeroPair`, `insertFirstPair`,
-`equivSigma` — with no `Statistics`/`ℂ` dependency. This file adds the one physics-facing quantity
-built on top of it: the exchange-statistics weight `ζ ^ crossingCount`, where `ζ = +1` for bosons
-and `ζ = -1` for fermions (`Statistics.zetaInt`). Splitting this out keeps the pairing
-combinatorics reusable independent of the exchange-statistics choice, and isolates the one place a
-future general/arbitrary-ring generalization of `Statistics` would need to touch.
+`Combinatorics.PerfectPairing` supplies the pairing structure, crossing count, and
+finite reindexing laws independently of statistics. The exchange-statistics weight is
+`ζ ^ crossingCount`, where `ζ = +1` for bosons and `ζ = -1` for fermions
+(`Statistics.zetaInt`). This module proves the corresponding weight and evaluation
+identities under pair deletion, order-preserving transport, and decomposition.
 
 At four positions the adjacent, crossing, and nested pairings have weights `1`, `ζ`, and `1`,
 respectively (`four_position_pairings_and_weights`) — the sign pattern the four-point Bloch–de
@@ -115,9 +114,9 @@ theorem Pairing.weight_ofSplit_eq_positionInversions_mul (s : Statistics)
 
 /-- The signed evaluation of two independently paired sectors factorizes into their
 local evaluations and the right-before-left ambient position-shuffle sign.
-Both local position embeddings must preserve order, and the two kernel-locality
-hypotheses refer to *normalized ambient pairs*. No symmetry of pair kernels
-under endpoint exchange is used. -/
+Both local position embeddings must preserve order, so kernel locality can be
+stated directly on the embedded endpoints of each normalized local pair.
+No symmetry of pair kernels under endpoint exchange is used. -/
 theorem Pairing.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
     {a b n : ℕ} (e : PositionSplitting a b n)
     (left : Pairing a) (right : Pairing b)
@@ -127,12 +126,10 @@ theorem Pairing.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
     (hleftMono : StrictMono (fun i : Fin (2 * a) => e (Sum.inl i)))
     (hrightMono : StrictMono (fun j : Fin (2 * b) => e (Sum.inr j)))
     (hleft : ∀ pr : left.NormalizedPair,
-      value (PairingOn.ofSplitNormalizedPairEquiv e left right (Sum.inl pr)).1.1
-        (PairingOn.ofSplitNormalizedPairEquiv e left right (Sum.inl pr)).1.2 =
+      value (e (Sum.inl pr.1.1)) (e (Sum.inl pr.1.2)) =
       leftValue pr.1.1 pr.1.2)
     (hright : ∀ pr : right.NormalizedPair,
-      value (PairingOn.ofSplitNormalizedPairEquiv e left right (Sum.inr pr)).1.1
-        (PairingOn.ofSplitNormalizedPairEquiv e left right (Sum.inr pr)).1.2 =
+      value (e (Sum.inr pr.1.1)) (e (Sum.inr pr.1.2)) =
       rightValue pr.1.1 pr.1.2) :
     (PairingOn.ofSplit e left right).evaluation
         (Pairing.weight s (PairingOn.ofSplit e left right)) value =
@@ -145,7 +142,14 @@ theorem Pairing.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
     Pairing.weight_ofSplit_eq_positionInversions_mul s e left right
       hleftMono hrightMono,
     PairingOn.prod_pairs_ofSplit e left right value leftValue rightValue
-      hleft hright]
+      (fun pr => by
+        rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+          (Sum.inl pr) (hleftMono (left.pairs_normalized pr.2))]
+        exact hleft pr)
+      (fun pr => by
+        rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+          (Sum.inr pr) (hrightMono (right.pairs_normalized pr.2))]
+        exact hright pr)]
   simp only [PairingOn.evaluation]
   ring
 

@@ -19,27 +19,48 @@ noncomputable section
 open Set
 open scoped Interval
 
-/-- A product supported inside the interval has the same interval and full-line integrals.
-No integrability assertion is needed for this equality of total integrals. -/
-theorem integral_mul_eq_integral_of_tsupport_subset_Ioo
-    {a b : ℝ} {f g : ℝ → ℝ}
-    (hf : tsupport f ⊆ Ioo a b) :
-    (∫ x in a..b, f x * g x) = ∫ x, f x * g x := by
-  apply intervalIntegral.integral_eq_integral_of_support_subset
-  exact (Function.support_mul_subset_left f g).trans
-    (subset_closure.trans (hf.trans fun _ hx => ⟨hx.1, hx.2.le⟩))
+/-- A strict threshold truncates the integral at an interior cut. The value at the
+cut itself does not matter for Lebesgue integration. -/
+theorem integral_strictThreshold_mul {a b c : ℝ} (f : ℝ → ℝ)
+    (ha : a ≤ c) (hb : c ≤ b) :
+    (∫ x in a..b, (if x < c then 1 else 0) * f x) =
+      ∫ x in a..c, f x := by
+  calc
+    (∫ x in a..b, (if x < c then 1 else 0) * f x) =
+        ∫ x in a..b, Set.indicator {x : ℝ | x ≤ c} f x := by
+      apply intervalIntegral.integral_congr_ae
+      filter_upwards [(volume : Measure ℝ).ae_ne c] with x hne
+      intro _
+      by_cases hlt : x < c
+      · simp [hlt, hlt.le]
+      · have hgt : c < x := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm hne)
+        simp [hlt, not_le.mpr hgt]
+    _ = ∫ x in a..c, f x := intervalIntegral.integral_indicator ⟨ha, hb⟩
 
-/-- The derivative has topological support contained in that of the original function. -/
-theorem integral_deriv_mul_eq_integral_of_tsupport_subset_Ioo
-    {a b : ℝ} {f g : ℝ → ℝ}
+
+/-- A pairing that vanishes when its first argument is zero has the same interval
+and full-line integrals if the first argument is supported inside the interval.
+No continuity or integrability assertion is needed for this equality of total integrals. -/
+theorem integral_pairing_eq_integral_of_tsupport_subset_Ioo
+    {E F G : Type*} [Zero E] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {a b : ℝ} {f : ℝ → E} {g : ℝ → F}
+    (B : E → F → G) (hzero : ∀ y, B 0 y = 0)
     (hf : tsupport f ⊆ Ioo a b) :
-    (∫ x in a..b, deriv f x * g x) = ∫ x, deriv f x * g x :=
-  integral_mul_eq_integral_of_tsupport_subset_Ioo (tsupport_deriv_subset.trans hf)
+    (∫ x in a..b, B (f x) (g x)) = ∫ x, B (f x) (g x) := by
+  apply intervalIntegral.integral_eq_integral_of_support_subset
+  intro x hx
+  have hfx : x ∈ Function.support f := by
+    intro hz
+    apply hx
+    change B (f x) (g x) = 0
+    rw [hz, hzero]
+  have h := hf (subset_closure hfx)
+  exact ⟨h.1, h.2.le⟩
 
 /-- A function whose topological support is strictly inside an interval vanishes at both
 endpoints. -/
 theorem endpoint_values_eq_zero_of_tsupport_subset_Ioo
-    {a b : ℝ} {f : ℝ → ℝ}
+    {E : Type*} [Zero E] {a b : ℝ} {f : ℝ → E}
     (hf : tsupport f ⊆ Ioo a b) :
     f a = 0 ∧ f b = 0 := by
   constructor

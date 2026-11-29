@@ -28,7 +28,7 @@ boundary modes are later work.
 
 | Reusable source | Contribution and boundary |
 | --- | --- |
-| [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean), and [Pauli algebra](../../LeanCondensedMatter/Analysis/InternalSpace/Pauli.lean) | The canonical finite-spin configuration space and Hilbert space, with spin-1/2 matrices and Hermitian real spin components. [SpinHalf/Finite](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean) uses the general space at 2s=1 for site action, exchange, and the isometric one-magnon embedding. |
+| [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean), and [Pauli algebra](../../LeanCondensedMatter/Analysis/Matrix/Pauli.lean) | The canonical finite-spin configuration space and Hilbert space, with spin-1/2 matrices and Hermitian real spin components. [SpinHalf/Finite](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean) uses the general space at 2s=1 for site action, exchange, and the isometric one-magnon embedding. |
 | [Bosonic creation/annihilation](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean), [CCR](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean), and [number operator](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/NumberOperator.lean) | Algebraic oscillator actions; the [HP bridge](../../LeanCondensedMatter/Models/HolsteinPrimakoff/MultiSite.lean) identifies finite-spin states with the capped sector and transports its spin action. Unrestricted Fock space is not identified with spin space. |
 | [Completed free Gibbs theory](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/Completed/FreeGibbs.lean) | Finite-mode trace-class Gibbs construction for strictly positive mode energies; a zero-energy mode needs separate treatment. |
 | [Bosonic quartic interaction](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/Quartic/Interaction.lean) | Existing ordered four-field vertices; a magnon coefficient and its derivation remain model-specific. |
@@ -124,7 +124,7 @@ as are [S+, S-] = 2 hbar Sz and [Sz, S±] = ± hbar S±. The first commutator is
 restricted to the physical sector. These are algebraic-domain statements, not
 Hilbert-space completion or truncated canonical bosonic commutators.
 
-The square-root factor uses `Common.diagonalOperator` and bosonic creation and
+The square-root factor uses `Finsupp.diagonalOperator` and bosonic creation and
 annihilation. The ordered factors implement the exact Holstein–Primakoff
 relations, not a low-occupation expansion.
 
@@ -146,7 +146,7 @@ algebras on both domains, including their linear combinations and products.
 The state correspondence is complex-linear; no completed Fock-space isometry or
 adjoint-compatibility theorem is claimed.
 
-[AlgebraRestriction](../../LeanCondensedMatter/Analysis/Operator/AlgebraRestriction.lean)
+[AlgebraRestriction](../../LeanCondensedMatter/Analysis/Algebra/Restriction.lean)
 restricts endomorphism subalgebras preserving the physical sector. Configuration
 and occupation coordinates use canonical equivalences, not a separate oscillator representation.
 
