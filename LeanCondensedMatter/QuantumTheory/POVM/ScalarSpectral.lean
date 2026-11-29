@@ -73,10 +73,13 @@ theorem integral_vectorSpectralMeasure (A : Observable H) (x : H)
     RealRMK.integral_rieszMeasure (A.spectralFunctional
       ((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x))
       (fun _ hT => hT.re_inner_nonneg_right x)) f
-  rw [hr]
   have him := (cfcHom_predicate A.2 f.toContinuousMap).isSymmetric.im_inner_self_apply x
-  simpa only [him, Complex.ofReal_zero, zero_mul, add_zero] using
-    (Complex.re_add_im (inner ℂ x (cfcHom A.2 f.toContinuousMap x)))
+  calc
+    _ = Complex.ofReal (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).re :=
+      congrArg Complex.ofReal hr
+    _ = _ := by
+      simpa only [him, Complex.ofReal_zero, zero_mul, add_zero] using
+        (Complex.re_add_im (inner ℂ x (cfcHom A.2 f.toContinuousMap x)))
 
 /-- The vector spectral measure has total mass equal to the squared vector norm. -/
 theorem vectorSpectralMeasure_univ (A : Observable H) (x : H) :

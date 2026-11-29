@@ -27,10 +27,10 @@ open ContinuousLinearMap MeasureTheory
 open scoped ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Countable M]
+variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M]
 
 /-- The diagonal singleton effects sum to the norm squared, by countable additivity. -/
-theorem POVM.hasSum_inner_apply (P : POVM H M) (x : H) :
+theorem POVM.hasSum_inner_apply [Countable M] (P : POVM H M) (x : H) :
     HasSum (fun m => (inner ℂ x (P.E m x) : ℂ)) (inner ℂ x x) := by
   let μ := P.vectorMeasure x
   have hu : (∑' m : M, μ {m}) = μ Set.univ := by
@@ -89,6 +89,8 @@ theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H) (m : M) :
       exact ENNReal.ofReal_coe_nnreal
 
 end POVM
+
+variable [Countable M]
 
 /-- The normalized countable Born distribution is the PMF of the discrete Born measure. -/
 noncomputable def bornPMF (P : POVM H M) (ρ : DensityOperator H) : PMF M :=

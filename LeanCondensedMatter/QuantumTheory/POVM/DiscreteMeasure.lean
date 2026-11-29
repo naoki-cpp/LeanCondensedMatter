@@ -18,7 +18,7 @@ open MeasureTheory ContinuousLinearMap
 open scoped ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable {M : Type*} [MeasurableSpace M]
+variable {M : Type*}
 
 namespace POVM
 
@@ -47,6 +47,7 @@ private theorem eventDiagonal (s : Set M) (x : H) :
       Complex.ofReal (∑' m : s, diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) :=
   (eventDiagonal_hasSum F hF hnorm s x).tsum_eq.symm.trans (Complex.ofReal_tsum _).symm
 
+include hF in
 private theorem eventLinear_positive (s : Set M) :
     (eventLinear F hnorm s).IsPositive := by
   rw [LinearMap.isPositive_iff_complex]
@@ -62,6 +63,8 @@ private theorem eventLinear_positive (s : Set M) :
 
 private def eventOperator (s : Set M) : H →L[ℂ] H :=
   ⟨eventLinear F hnorm s, (eventLinear_positive F hF hnorm s).isSymmetric.continuous⟩
+
+variable [MeasurableSpace M]
 
 /-- Build a general POVM from a strongly normalized family of positive effects. -/
 def ofEffects : POVM H M where
