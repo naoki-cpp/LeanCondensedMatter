@@ -53,6 +53,28 @@ def RepresentsFirstMoment (P : POVM H Ω) (f : Ω → ℝ) (A : Observable H) : 
   ∀ x : H, Integrable f (P.vectorMeasure x) ∧
     (∫ y, f y ∂P.vectorMeasure x) = diagonalExpectationValue A.1 A.2 x
 
+/-- A represented first moment is uniquely determined by the scalar integrals. -/
+theorem RepresentsFirstMoment.unique {P : POVM H Ω} {f : Ω → ℝ} {A B : Observable H}
+    (hA : P.RepresentsFirstMoment f A) (hB : P.RepresentsFirstMoment f B) : A = B := by
+  apply Subtype.ext
+  apply ContinuousLinearMap.coe_injective
+  apply (ext_inner_map _ _).mp
+  intro x
+  rw [← coe_diagonalExpectationValue A.1 A.2 x,
+    ← coe_diagonalExpectationValue B.1 B.2 x, ← (hA x).2, (hB x).2]
+
+/-- A first moment of a relabeled measurement represents the pulled-back function. -/
+theorem RepresentsFirstMoment.comp_map {N : Type*} [MeasurableSpace N]
+    {P : POVM H Ω} {g : Ω → N} {hg : Measurable g} {f : N → ℝ} {A : Observable H}
+    (hA : (P.map g hg).RepresentsFirstMoment f A) :
+    P.RepresentsFirstMoment (f ∘ g) A := by
+  intro x
+  have h := hA x
+  change Integrable f (Measure.map g (P.vectorMeasure x)) ∧
+    (∫ y, f y ∂Measure.map g (P.vectorMeasure x)) = _ at h
+  exact ⟨(integrable_map_measure h.1.aestronglyMeasurable hg.aemeasurable).mp h.1,
+    (integral_map hg.aemeasurable h.1.aestronglyMeasurable).symm.trans h.2⟩
+
 /-- If an observable represents the scalar first moments, the integrable measurement mean
 is exactly its real trace pairing in every density state. -/
 theorem measurementExpectation_eq_observableExpectation
@@ -110,13 +132,9 @@ theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
     (ρ : DensityOperator H) (g : Ω → N) (hg : Measurable g) :
     (P.map g hg).bornMeasure ρ = Measure.map g (P.bornMeasure ρ) := by
   ext s hs
-  rw [Measure.map_apply hg hs, bornMeasure_apply _ _ _ hs,
-    P.bornMeasure_apply ρ _ (hg hs)]
-  apply congrArg ENNReal.ofReal
-  have he : (⟨(P.map g hg).effect s, ((P.map g hg).pos s hs).isSelfAdjoint⟩ : Observable H) =
-      ⟨P.effect (g ⁻¹' s), (P.pos _ (hg hs)).isSelfAdjoint⟩ :=
-    Subtype.ext (P.map_effect g hg s hs)
-  rw [he]
+  rw [Measure.map_apply hg hs]
+  simp only [bornMeasure, Measure.sum_apply _ hs, Measure.sum_apply _ (hg hs),
+    Measure.smul_apply, POVM.map, Measure.map_apply hg hs]
 
 /-- Relabeling outcomes commutes with the probabilistic mean. -/
 theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
@@ -130,11 +148,10 @@ theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H �
 
 /-- Pure-state means are diagonal matrix elements of any represented first moment. -/
 theorem measurementExpectation_pure (P : POVM H Ω) (ψ : StateVector H)
-    (f : Ω → ℝ) (A : Observable H) (hf : Integrable f (P.bornMeasure (pure ψ)))
-    (hA : P.RepresentsFirstMoment f A) :
+    (f : Ω → ℝ) (A : Observable H) (hA : P.RepresentsFirstMoment f A) :
     (P.measurementExpectation (pure ψ) f : ℂ) = inner ℂ ψ.1 (A.1 ψ.1) := by
-  rw [P.measurementExpectation_eq_observableExpectation (pure ψ) f A hf hA,
-    ← (pure ψ).expectation_observable A, DensityOperator.expectation_pure]
+  rw [measurementExpectation, P.bornMeasure_pure, (hA ψ.1).2,
+    coe_diagonalExpectationValue_right]
 
 end POVM
 

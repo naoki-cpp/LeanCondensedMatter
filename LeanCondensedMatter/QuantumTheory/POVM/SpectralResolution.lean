@@ -115,6 +115,22 @@ theorem spectralPVM_represents_continuous (A : Observable H)
   rw [coe_diagonalExpectationValue_right]
   exact A.integral_vectorSpectralMeasure x f
 
+/-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
+theorem spectralOperatorIntegral_eq_firstMoment_map (A : Observable H)
+    {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
+    (g : spectrum ℝ A.1 → M) (hg : Measurable g) (f : M → ℝ)
+    (hf : ∀ x, MemLp (f ∘ g) 2 (A.vectorSpectralMeasure x)) :
+    A.spectralOperatorIntegral (f ∘ g) hf = (A.spectralPVM.toPOVM.map g hg).firstMoment f :=
+  (A.spectralPVM_represents_integral (f ∘ g) hf).unique
+    (A.spectralPVM.toPOVM.firstMoment_map_represents g hg f)
+
+/-- Continuous functions recover the original continuous functional calculus. -/
+theorem spectralOperatorIntegral_continuous (A : Observable H) (f : C(spectrum ℝ A.1, ℝ))
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) :
+    (A.spectralOperatorIntegral f hf).1 = cfcHom A.2 f :=
+  congrArg Subtype.val ((A.spectralPVM_represents_integral f hf).unique
+    (A.spectralPVM_represents_continuous ⟨f, HasCompactSupport.of_compactSpace f⟩))
+
 /-- Continuous test functions have the functional-calculus trace representation. -/
 theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
     (f : C_c(spectrum ℝ A.1, ℝ)) :

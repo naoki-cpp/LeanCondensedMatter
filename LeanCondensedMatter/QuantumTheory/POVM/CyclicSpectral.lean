@@ -215,16 +215,6 @@ theorem spectralOperatorIntegral_diagonal (A : Observable H) (f : spectrum ℝ A
   rw [coe_diagonalExpectationValue]
   exact A.spectralFunctionVector_inner f hf x
 
-/-- Continuous functions recover the original continuous functional calculus. -/
-theorem spectralOperatorIntegral_continuous (A : Observable H) (f : C(spectrum ℝ A.1, ℝ))
-    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) :
-    (A.spectralOperatorIntegral f hf).1 = cfcHom A.2 f := by
-  ext x
-  change A.spectralL2 x ((hf x).toLp f) = _
-  rw [show (hf x).toLp f = f.toLp 2 (A.vectorSpectralMeasure x) ℝ from
-    Lp.ext ((hf x).coeFn_toLp.trans (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) _ f).symm)]
-  exact A.spectralL2_toLp x f
-
 end Observable
 
 end QuantumTheory

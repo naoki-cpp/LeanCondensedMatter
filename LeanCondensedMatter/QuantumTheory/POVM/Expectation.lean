@@ -54,6 +54,12 @@ theorem firstMoment_represents (P : POVM H M) (f : M → ℝ) :
   rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
     coe_diagonalExpectationValue_right, mul_comm]
 
+/-- Finite relabeling gives a first moment on an arbitrary measurable outcome space. -/
+theorem firstMoment_map_represents {Ω : Type*} [MeasurableSpace Ω]
+    (P : POVM H Ω) (g : Ω → M) (hg : Measurable g) (f : M → ℝ) :
+    P.RepresentsFirstMoment (f ∘ g) ((P.map g hg).firstMoment f) :=
+  ((P.map g hg).firstMoment_represents f).comp_map
+
 end POVM
 
 end QuantumTheory
