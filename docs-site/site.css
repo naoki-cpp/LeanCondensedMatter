@@ -682,6 +682,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .search-results { max-height: 55vh; }
 }
 
+@media (max-width: 520px) {
+  .map-toolbar .map-search-slot,
+  .map-toolbar .graph-view-controls {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+  .map-toolbar .graph-view-controls {
+    flex-wrap: nowrap;
+    margin-inline-start: 0;
+  }
+  .explorer-map-theme .map-toolbar .graph-view-controls button {
+    flex: 1 1 0;
+    min-inline-size: 44px;
+    min-block-size: 48px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
