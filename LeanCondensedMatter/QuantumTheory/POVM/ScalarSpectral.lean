@@ -72,13 +72,11 @@ theorem integral_vectorSpectralMeasure (A : Observable H) (x : H)
     RealRMK.integral_rieszMeasure (A.spectralFunctional
       ((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x))
       (fun _ hT => hT.re_inner_nonneg_right x)) f
-  have him := (cfcHom_predicate A.2 f.toContinuousMap).isSymmetric.im_inner_self_apply x
-  calc
-    _ = Complex.ofReal (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).re :=
-      congrArg Complex.ofReal hr
-    _ = _ := by
-      simpa only [him, Complex.ofReal_zero, zero_mul, add_zero] using
-        (Complex.re_add_im (inner ℂ x (cfcHom A.2 f.toContinuousMap x)))
+  have him : (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).im = 0 :=
+    (cfcHom_predicate A.2 f.toContinuousMap).isSymmetric.im_inner_self_apply x
+  apply Complex.ext
+  · exact hr
+  · simpa only [Complex.ofReal_im] using him.symm
 
 /-- The vector spectral measure has total mass equal to the squared vector norm. -/
 theorem vectorSpectralMeasure_univ (A : Observable H) (x : H) :
@@ -89,9 +87,9 @@ theorem vectorSpectralMeasure_univ (A : Observable H) (x : H) :
     inner ℂ x (cfcHom A.2 (1 : C(spectrum ℝ A.1, ℝ)) x) at h
   rw [map_one] at h
   change _ = inner ℂ x x at h
-  have hr : (A.vectorSpectralMeasure x).real Set.univ = ‖x‖ ^ 2 := by
-    simpa only [integral_const, smul_eq_mul, mul_one, Complex.ofReal_re,
-      inner_self_eq_norm_sq] using congrArg Complex.re h
+  have hr' : (A.vectorSpectralMeasure x).real Set.univ = (inner ℂ x x).re := by
+    simpa only [integral_const, smul_eq_mul, mul_one, Complex.ofReal_re] using congrArg Complex.re h
+  have hr := hr'.trans (inner_self_eq_norm_sq (𝕜 := ℂ) x)
   rw [← hr, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
 /-- Each event gives a nonnegative quadratic-form candidate bounded by the squared norm. -/

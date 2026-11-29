@@ -47,7 +47,7 @@ theorem POVM.hasSum_inner_apply [Countable M] (P : POVM H M) (x : H) :
   rw [hnorm] at hc
   apply HasSum.congr_fun hc
   intro m
-  change Complex.ofReal ((P.vectorMeasure x).real {m}) = _
+  change inner ℂ x (P.E m x) = Complex.ofReal ((P.vectorMeasure x).real {m})
   rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
     coe_diagonalExpectationValue_right]
 

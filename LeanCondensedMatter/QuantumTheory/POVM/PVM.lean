@@ -60,7 +60,8 @@ def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
     _ = P.effect (s ∩ t) x := by
       rw [show P.effect (s ∩ t) x = ∑' m : s ∩ t, F m x from
         POVM.ofEffects_effect_apply F hF hnorm _ (hs.inter ht) x]
-      rw [tsum_subtype, tsum_subtype]
+      rw [tsum_subtype s (fun m : M => t.indicator (fun n => F n x) m),
+        tsum_subtype (s ∩ t) (fun m : M => F m x)]
       apply tsum_congr
       intro m
       by_cases hs : m ∈ s <;> by_cases ht : m ∈ t <;>
