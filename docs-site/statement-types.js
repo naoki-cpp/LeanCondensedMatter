@@ -1,0 +1,92 @@
+export function head(node) { return node?.kind === "app" ? node.fn?.name : node?.name; }
+export function argumentsOf(node) { return node?.kind === "app" && Array.isArray(node.args) ? node.args : []; }
+function isVar(node, id) { return node?.kind === "var" && node.id === id; }
+export function constantHead(node) {
+  const fn = node?.kind === "app" ? node.fn : node;
+  return fn?.kind === "const" ? fn.name : undefined;
+}
+
+// A semilinear self-map is not necessarily a complex-linear operator.
+// Require the actual RingHom.id Complex and the same Hilbert-space variable.
+function variableRoles(bindings, hilbertSpaces) {
+  const roles = new Map();
+  for (const binder of bindings) {
+    if (binder.role !== "variable") continue;
+    const name = constantHead(binder.type);
+    const args = argumentsOf(binder.type);
+    if (args.length === 0 && (name === "Real" || name === "Complex")) {
+      roles.set(binder.id, { kind: "scalar", field: name });
+    } else if (args.length === 1 && ["QuantumTheory.Observable", "QuantumTheory.DensityOperator", "QuantumTheory.StateVector"].includes(name)) {
+      roles.set(binder.id, { kind: name === "QuantumTheory.StateVector" ? "ket" : "operator-wrapper",
+        wrapper: name, space: args[0]?.kind === "var" ? args[0].id : undefined });
+    } else if (binder.type.kind === "var" && hilbertSpaces.has(binder.type.id)) {
+      roles.set(binder.id, { kind: "hilbert-vector", space: binder.type.id });
+    } else if (["LinearMap", "ContinuousLinearMap"].includes(name) && args.length === 3 &&
+        constantHead(args[0]) === "RingHom.id" && argumentsOf(args[0]).length === 1 &&
+        constantHead(argumentsOf(args[0])[0]) === "Complex" &&
+        args[1]?.kind === "var" && isVar(args[2], args[1].id) &&
+        hilbertSpaces.has(args[1].id)) {
+      roles.set(binder.id, { kind: "operator", space: args[1].id, map: name });
+    }
+  }
+  return roles;
+}
+
+export const MAP_APPLICATIONS = new Set(["DFunLike.coe", "FunLike.coe", "LinearMap.toFun", "ContinuousLinearMap.toFun"]);
+const OPERATOR_BINARY = new Set(["HAdd.hAdd", "HSub.hSub", "HMul.hMul", "LinearMap.comp", "ContinuousLinearMap.comp"]);
+
+function sameOperator(left, right) {
+  return left?.kind === "operator" && right?.kind === "operator" &&
+    left.space === right.space && left.map === right.map;
+}
+
+// Infer only the small closed algebra of operations on already recognized
+// endomorphisms. A result head by itself does not establish the domain.
+export function roleOf(node, roles, depth = 0) {
+  if (!node || depth > 32) return undefined;
+  if (node.kind === "var") return roles.get(node.id);
+  if (node.kind !== "app" || node.fn?.kind !== "const" || !Array.isArray(node.args)) return undefined;
+  const name = node.fn.name;
+  const [a, b] = node.args;
+  if (node.args.length === 1) {
+    const operand = roleOf(a, roles, depth + 1);
+    if (operand?.kind === "operator" && node.resultType === operand.map &&
+        (name === "Neg.neg" || (name === "ContinuousLinearMap.adjoint" && operand.map === "ContinuousLinearMap"))) return operand;
+  }
+  if (node.args.length === 2) {
+    const left = roleOf(a, roles, depth + 1);
+    const right = roleOf(b, roles, depth + 1);
+    if (OPERATOR_BINARY.has(name) && sameOperator(left, right) && node.resultType === left.map &&
+        (!name.endsWith(".comp") || name === left.map + ".comp")) return left;
+    if ((name === "HSMul.hSMul" || name === "SMul.smul") && left?.kind === "scalar" &&
+        left.field === "Complex" && right?.kind === "operator" && node.resultType === right.map) return right;
+    if (MAP_APPLICATIONS.has(name) && left?.kind === "operator" &&
+        right?.kind === "hilbert-vector" && left.space === right.space &&
+        (!name.endsWith(".toFun") || name === left.map + ".toFun")) {
+      return { kind: "hilbert-vector", space: left.space };
+    }
+  }
+  return undefined;
+}
+
+export function statementContext(bindings) {
+  const covered = new Set();
+  const settings = [];
+  const hilbertSpaces = new Set();
+  for (const type of bindings.filter((binder) => binder.role === "type")) {
+    const norm = bindings.find((binder) => binder.role === "instance" && head(binder.type) === "NormedAddCommGroup" &&
+      argumentsOf(binder.type).length === 1 && isVar(argumentsOf(binder.type)[0], type.id));
+    const inner = bindings.find((binder) => binder.role === "instance" && head(binder.type) === "InnerProductSpace" &&
+      argumentsOf(binder.type).length === 2 && head(argumentsOf(binder.type)[0]) === "Complex" &&
+      isVar(argumentsOf(binder.type)[1], type.id) && binder.instanceRoots?.includes(norm?.id));
+    const complete = bindings.find((binder) => binder.role === "instance" && head(binder.type) === "CompleteSpace" &&
+      argumentsOf(binder.type).length === 1 && isVar(argumentsOf(binder.type)[0], type.id) &&
+      binder.instanceRoots?.includes(norm?.id));
+    if (norm && inner && complete) {
+      settings.push({ name: type.name, text: "complex Hilbert space", evidence: [norm, inner, complete] });
+      hilbertSpaces.add(type.id);
+      for (const binder of [type, norm, inner, complete]) covered.add(binder.id);
+    }
+  }
+  return { covered, settings, roles: variableRoles(bindings, hilbertSpaces) };
+}
