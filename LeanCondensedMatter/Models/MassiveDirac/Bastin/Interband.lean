@@ -64,15 +64,13 @@ theorem bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvat
     two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature
       (oppositeBand band) e v m px py hE
   rw [pointwiseBerryCurvature_xy_eq_berryCurvature band v m px py hE] at hband
-  rw [pointwiseBerryCurvature_xy_eq_berryCurvature (oppositeBand band) v m px py hE,
-    interbandEnergyGap_oppositeBand, berryCurvature_oppositeBand] at hopp
-  simp [pow_two] at hopp
-  unfold bastinInterbandBlockDifference
-  rw [currentBandBlockTrace_swap 0 1 (oppositeBand band) band]
-  rw [Complex.sub_im]
-  have hgap := interbandEnergyGap_ne_zero_of_energy_ne_zero band v m px py hE
-  field_simp [hgap] at hband hopp ⊢
-  nlinarith
+  rw [pointwiseBerryCurvature_xy_eq_berryCurvature (oppositeBand band) v m px py hE] at hopp
+  simp only [oppositeBand_oppositeBand, interbandEnergyGap_oppositeBand,
+    berryCurvature_oppositeBand, neg_sq] at hopp
+  rw [bastinInterbandBlockDifference, currentBandBlockTrace_swap 0 1 (oppositeBand band) band,
+    Complex.sub_im, sub_div]
+  rw [mul_div_assoc] at hband hopp
+  linarith only [hband, hopp]
 
 end
 
