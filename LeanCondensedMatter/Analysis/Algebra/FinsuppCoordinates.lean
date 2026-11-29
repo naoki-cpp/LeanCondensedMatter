@@ -34,6 +34,15 @@ theorem linearMap_apply_eq_finsetSum_of_support_subset
       intro k _ hk
       rw [Finsupp.notMem_support_iff.mp hk, mul_zero]
 
+/-- A nonzero output coordinate has a contributing nonzero input coordinate
+and a nonzero entry in the corresponding matrix column. -/
+theorem exists_mem_support_of_apply_ne_zero
+    {R ι κ : Type*} [CommSemiring R]
+    (A : (ι →₀ R) →ₗ[R] (κ →₀ R)) (x : ι →₀ R) {m : κ}
+    (hm : A x m ≠ 0) : ∃ k ∈ x.support, A (Finsupp.single k 1) m ≠ 0 := by
+  rw [linearMap_apply_eq_finsetSum_of_support_subset A x x.support (subset_refl _) m] at hm
+  obtain ⟨k, hk, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hm
+  exact ⟨k, hk, fun hz => hne (by rw [hz, zero_mul])⟩
 
 section
 
@@ -65,13 +74,10 @@ theorem support_apply_subset_reachableSupport_succ
     (hx : x.support ⊆ reachableSupport B order n) :
     (A x).support ⊆ reachableSupport B (order + 1) n := by
   intro m hm
-  rw [Finsupp.mem_support_iff,
-    linearMap_apply_eq_finsetSum_of_support_subset A x x.support (subset_refl _) m] at hm
-  obtain ⟨k, hk, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hm
+  obtain ⟨k, hk, hne⟩ := exists_mem_support_of_apply_ne_zero A x
+    (Finsupp.mem_support_iff.mp hm)
   rw [reachableSupport_succ, Finset.mem_biUnion]
-  refine ⟨k, hx hk, hAB k (Finsupp.mem_support_iff.mpr ?_)⟩
-  intro hz
-  exact hne (by rw [hz, zero_mul])
+  exact ⟨k, hx hk, hAB k (Finsupp.mem_support_iff.mpr hne)⟩
 
 end
 

@@ -12,7 +12,7 @@ index type is needed.
 
 namespace Finsupp
 
-variable {R Config G H ι : Type*} [CommSemiring R] [AddCommGroup G]
+variable {R Config G H ι : Type*} [CommSemiring R] [AddCommMonoid G]
 
 /-- Every nonzero coordinate connects indices whose grades differ by `q`. -/
 def CarriesShift (grading : Config → G)
@@ -23,7 +23,7 @@ variable {grading : Config → G}
 variable {A B : (Config →₀ R) →ₗ[R] (Config →₀ R)} {q qA qB : G}
 
 /-- A fixed support shift transports along an additive homomorphism. -/
-theorem CarriesShift.map [AddCommGroup H]
+theorem CarriesShift.map [AddCommMonoid H]
     (hA : CarriesShift grading A q) (f : G →+ H) :
     CarriesShift (f ∘ grading) A (f q) := by
   intro m n hmn
@@ -83,17 +83,15 @@ theorem CarriesShift.comp (hA : CarriesShift grading A qA) (hB : CarriesShift gr
     CarriesShift grading (A.comp B) (qA + qB) := by
   intro m n hmn
   change A (B (Finsupp.single n 1)) m ≠ 0 at hmn
-  rw [Finsupp.linearMap_apply_eq_finsetSum_of_support_subset A
-    (B (Finsupp.single n 1)) (B (Finsupp.single n 1)).support (subset_refl _) m] at hmn
-  obtain ⟨k, hk, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hmn
-  have hAk : A (Finsupp.single k 1) m ≠ 0 := fun hz => hne (by rw [hz, zero_mul])
+  obtain ⟨k, hk, hAk⟩ := exists_mem_support_of_apply_ne_zero A
+    (B (Finsupp.single n 1)) hmn
   calc
     grading m = grading k + qA := hA m k hAk
     _ = (grading n + qB) + qA := by rw [hB k n (Finsupp.mem_support_iff.mp hk)]
     _ = grading n + (qA + qB) := by ac_rfl
 
 /-- A nonzero shift forces every diagonal coordinate to vanish. -/
-theorem CarriesShift.diagonal_eq_zero (hA : CarriesShift grading A q)
+theorem CarriesShift.diagonal_eq_zero [IsLeftCancelAdd G] (hA : CarriesShift grading A q)
     (hq : q ≠ 0) (n : Config) : A (Finsupp.single n 1) n = 0 := by
   by_contra h
   have hshift := hA n n h
