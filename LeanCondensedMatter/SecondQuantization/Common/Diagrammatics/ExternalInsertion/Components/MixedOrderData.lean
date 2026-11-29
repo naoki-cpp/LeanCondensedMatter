@@ -211,14 +211,25 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
     have h := externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv
       localExternalTime localInteractionTime q
     rw [← h, Equiv.symm_apply_apply]
+  have hglobal (q : Fin (2 * (2 * n + E))) :
+      A ((d.pairingInMixedOrder externalTime σ).partner q) =
+        d.pairing.partner (A q) := by
+    change A ((d.pairing.transport A).partner q) = _
+    rw [Combinatorics.PairingOn.transport_partner, Equiv.apply_symm_apply]
+  have hlocal :
+      A₀ (((d.componentOrderedDiagram B).pairingInMixedOrder
+        localExternalTime localInteractionTime).partner p) =
+        (d.componentOrderedDiagram B).pairing.partner (A₀ p) := by
+    change A₀ (((d.componentOrderedDiagram B).pairing.transport A₀).partner p) = _
+    rw [Combinatorics.PairingOn.transport_partner, Equiv.apply_symm_apply]
+  have hrestrict :
+      c.symm ((d.componentOrderedDiagram B).pairing.partner (A₀ p)) =
+        (d.restrictComponent B).pairing.partner (c.symm (A₀ p)) := by
+    change c.symm (((d.restrictComponent B).pairing.transport c.symm).partner (A₀ p)) = _
+    rw [Combinatorics.PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
   apply A.injective
-  change A ((d.pairing.transport A).partner
-      (d.componentMixedPosition externalTime σ B p)) =
-    A (d.componentMixedPosition externalTime σ B
-      ((((d.restrictComponent B).pairing.transport c.symm).transport A₀).partner p))
-  rw [Combinatorics.PairingOn.transport_partner, Equiv.apply_symm_apply, hpos, hpos]
-  simp only [Combinatorics.PairingOn.transport_partner, Equiv.symm_symm,
-    Equiv.symm_apply_apply, Equiv.apply_symm_apply]
+  rw [hglobal, hpos, hpos]
+  rw [hlocal, hrestrict]
   exact (d.componentDiagramLeg_restrictComponent_pairing_partner B _).symm
 
 /-- The dependent sum of all component-local mixed positions is equivalent to the ambient
