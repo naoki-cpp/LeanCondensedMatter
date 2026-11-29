@@ -43,28 +43,17 @@ theorem exp_neg_beta_energy_le_gibbs_diagonal (hamiltonian : Observable H) (β :
 the inverse temperature. Both follow from the same diagonal scalar comparison. -/
 theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) :
+    let d := eigenvectorFamily ρ.spectralTraceClass.compact
+    let h := fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a)
+    let q := fun a => diagonalExpectationValue (gibbsOp hamiltonian β)
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)
+    let Z := spectralTrace (gibbsOp hamiltonian β)
     vonNeumannEntropy ρ ≠ ⊤ ∧
-    (vonNeumannEntropy ρ).toReal ≤
-      β * hamiltonian.measurementExpectation ρ + Real.log (spectralTrace (gibbsOp hamiltonian β)) ∧
-    ((vonNeumannEntropy ρ).toReal =
-      β * hamiltonian.measurementExpectation ρ + Real.log (spectralTrace (gibbsOp hamiltonian β)) →
-      (∑' a : EigenvectorIndex ρ.op,
-          diagonalExpectationValue (gibbsOp hamiltonian β)
-            (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
-            (eigenvectorFamily ρ.spectralTraceClass.compact a)) =
-          spectralTrace (gibbsOp hamiltonian β) ∧
-        (∀ a : EigenvectorIndex ρ.op,
-          a.1.1 =
-            diagonalExpectationValue (gibbsOp hamiltonian β)
-              (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
-              (eigenvectorFamily ρ.spectralTraceClass.compact a) /
-                spectralTrace (gibbsOp hamiltonian β)) ∧
-        (∀ a : EigenvectorIndex ρ.op,
-          Real.exp (-β * diagonalExpectationValue hamiltonian.1 hamiltonian.2
-            (eigenvectorFamily ρ.spectralTraceClass.compact a)) =
-            diagonalExpectationValue (gibbsOp hamiltonian β)
-              (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
-              (eigenvectorFamily ρ.spectralTraceClass.compact a))) := by
+      (vonNeumannEntropy ρ).toReal ≤ β * hamiltonian.measurementExpectation ρ + Real.log Z ∧
+      ((vonNeumannEntropy ρ).toReal = β * hamiltonian.measurementExpectation ρ + Real.log Z →
+        (∑' a, q a) = Z ∧
+          (∀ a, a.1.1 = q a / Z) ∧ (∀ a, Real.exp (-β * h a) = q a)) := by
+  dsimp only
   set d := eigenvectorFamily ρ.spectralTraceClass.compact with hd_def
   set p : EigenvectorIndex ρ.op → ℝ := fun a => a.1.1 with hp_def
   set h : EigenvectorIndex ρ.op → ℝ :=
@@ -104,21 +93,16 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   · rw [hToReal, ← hph_hasSum.tsum_eq]
     exact hfinal
   · intro hEntropyTarget
-    have hnMLTarget :
-        ∑' a, Real.negMulLog (p a) = β * hamiltonian.measurementExpectation ρ + Real.log Z := by
-      rw [← hToReal]
-      exact hEntropyTarget
+    rw [hToReal] at hEntropyTarget
     have hequality := (Real.tsum_negMulLog_eq_gibbs_iff
       p q h β Z (fun a => ρ.eigenvalue_nonneg a) hp_hasSum hph_hasSum.summable
       hq_summable_and_le.1 hq_summable_and_le.2 hqpos hZpos hstep2).mp
-        (by rw [hph_hasSum.tsum_eq]; exact hnMLTarget)
+        (by rw [hph_hasSum.tsum_eq]; exact hEntropyTarget)
     obtain ⟨hqsum_eq, hscalar⟩ := hequality
     have hpeierls : ∀ a, Real.exp (-β * h a) = q a := fun a => by
       have hlogeq : Real.log (q a) = -β * h a := by
         linarith [(hscalar a).2]
-      calc
-        Real.exp (-β * h a) = Real.exp (Real.log (q a)) := by rw [hlogeq]
-        _ = q a := Real.exp_log (hqpos a)
+      rw [← hlogeq, Real.exp_log (hqpos a)]
     refine ⟨?_, ?_, ?_⟩
     · simpa [d, q, Z] using hqsum_eq
     · intro a

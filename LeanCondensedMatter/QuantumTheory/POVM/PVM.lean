@@ -36,24 +36,21 @@ def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
   let P := POVM.ofEffects F hF hnorm
   refine { toPOVM := P, effect_inter := ?_ }
   intro s t hs ht
-  have hzero (m n : M) (hmn : m ≠ n) (x : H) : F m (F n x) = 0 := by
-    change (F m * F n) x = 0
-    simp [horth m n hmn]
   have hterm (m : M) (x : H) :
       F m (P.effect t x) = t.indicator (fun n => F n x) m := by
     have hsum := (F m).hasSum ((hnorm x).summable.subtype (· ∈ t)).hasSum
-    rw [show P.effect t x = ∑' n : t, F n x from POVM.ofEffects_effect_apply F hF hnorm t ht x]
-    rw [← hsum.tsum_eq]
-    by_cases hm : m ∈ t
-    · simp only [Set.indicator_apply, hm, if_true]
-      rw [tsum_eq_single (⟨m, hm⟩ : t)]
-      · exact congrArg (fun T : H →L[ℂ] H => T x) (hidem m)
-      · intro n hn
-        exact hzero m n (fun h => hn (Subtype.ext h.symm)) x
-    · simp only [Set.indicator_apply, hm, if_false]
-      have hz : ∀ n : t, F m (F n x) = 0 :=
-        fun n => hzero m n (fun h => hm (h ▸ n.property)) x
-      simp [hz]
+    rw [show P.effect t x = ∑' n : t, F n x from POVM.ofEffects_effect_apply F hF hnorm t ht x,
+      ← hsum.tsum_eq, tsum_subtype t (fun n : M => F m (F n x))]
+    rw [tsum_eq_single m]
+    · by_cases hm : m ∈ t
+      · simpa [Set.indicator_apply, hm] using
+          congrArg (fun T : H →L[ℂ] H => T x) (hidem m)
+      · simp [Set.indicator_apply, hm]
+    · intro n hn
+      have hz : F m (F n x) = 0 := by
+        change (F m * F n) x = 0
+        simp [horth m n hn.symm]
+      simp [Set.indicator_apply, hz]
   ext x
   change P.effect s (P.effect t x) = P.effect (s ∩ t) x
   calc
