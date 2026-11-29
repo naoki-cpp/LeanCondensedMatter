@@ -241,9 +241,11 @@ theorem star_finiteCutoffContinuumBornDysonGreenOperator
     side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdenOpposite
   exact left_inv_eq_right_inv
-    (by simpa only [star_mul, star_one, star_finiteCutoffContinuumBornDysonShiftOperator
-      side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-      using congrArg star hside) hopposite
+    (by
+      simpa only [star_mul, star_one,
+        star_finiteCutoffContinuumBornDysonShiftOperator
+          side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
+        using congrArg star hside) hopposite
 
 end
 
