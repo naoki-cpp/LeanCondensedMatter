@@ -29,19 +29,11 @@ open scoped Interval ComplexConjugate
 def polarPoint2D (radius angle : ℝ) : Fin 2 → ℝ :=
   ![radius * Real.cos angle, radius * Real.sin angle]
 
-/-- The two-dimensional polar point is the generic finite-dimensional radial scaling specialized to
-its usual unit direction `(cos φ, sin φ)`. -/
-theorem polarPoint2D_eq_radialPoint (radius angle : ℝ) :
-    polarPoint2D radius angle =
-      radialPoint radius ![Real.cos angle, Real.sin angle] := by
-  funext i
-  fin_cases i <;> simp [polarPoint2D, radialPoint]
-
 /-- Negating the radius negates a two-dimensional polar point at fixed angle. -/
 theorem neg_polarPoint2D (radius angle : ℝ) :
     -(polarPoint2D radius angle) = polarPoint2D (-radius) angle := by
-  rw [polarPoint2D_eq_radialPoint, polarPoint2D_eq_radialPoint,
-    radialPoint_neg_radius]
+  funext i
+  fin_cases i <;> simp [polarPoint2D]
 
 /-- Fourier phase `exp(i p·r / ℏ)` for polar momentum `(p cos θ, p sin θ)` in two dimensions. -/
 def physicalMomentumPolarFourierPhase
