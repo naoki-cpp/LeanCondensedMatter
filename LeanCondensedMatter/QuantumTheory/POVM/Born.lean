@@ -132,7 +132,9 @@ theorem bornPMF_apply (P : POVM H M) (ρ : DensityOperator H) (m : M) :
 theorem hasSum_probNNReal (P : POVM H M) (ρ : DensityOperator H) :
     HasSum (probNNReal P ρ) 1 := by
   apply ENNReal.hasSum_coe.mp
-  simpa only [bornPMF_apply, ENNReal.coe_one] using (bornPMF P ρ).hasSum_coe_one
+  change HasSum (fun m : M => (probNNReal P ρ m : ENNReal)) (1 : ENNReal)
+  exact HasSum.congr_fun (bornPMF P ρ).hasSum_coe_one fun m =>
+    (bornPMF_apply P ρ m).symm
 
 /-- Every canonical discrete Born probability is at most one. -/
 theorem probNNReal_le_one (P : POVM H M) (ρ : DensityOperator H) (m : M) :
