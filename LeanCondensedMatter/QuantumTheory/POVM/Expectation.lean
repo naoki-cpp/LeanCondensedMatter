@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.POVM.Born
+import LeanCondensedMatter.QuantumTheory.POVM.DiscreteMeasure
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
 
 /-!
@@ -13,7 +13,8 @@ noncomputable section
 
 namespace QuantumTheory
 
-open scoped BigOperators
+open MeasureTheory
+open scoped BigOperators ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [Fintype M]
@@ -23,7 +24,20 @@ namespace POVM
 /-- The probabilistic mean of a real-valued measurement result. -/
 noncomputable def measurementExpectation (P : POVM H M) (ρ : DensityOperator H)
     (f : M → ℝ) : ℝ :=
-  ∑ m, f m * (probNNReal P ρ m : ℝ)
+  letI : MeasurableSpace M := ⊤
+  ∫ m, f m ∂P.bornMeasure ρ
+
+/-- The integral over the finite Born measure is its familiar weighted sum. -/
+theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
+    (f : M → ℝ) :
+    P.measurementExpectation ρ f = ∑ m, f m * (probNNReal P ρ m : ℝ) := by
+  classical
+  letI : MeasurableSpace M := ⊤
+  letI : MeasurableSingletonClass M := ⟨fun _ => trivial⟩
+  change (∫ m, f m ∂P.bornMeasure ρ) = _
+  rw [← Measure.sum_smul_dirac (P.bornMeasure ρ),
+    integral_sum_dirac (fun m => by rw [P.bornMeasure_singleton ρ m]; simp), tsum_fintype]
+  simp [P.bornMeasure_singleton, smul_eq_mul, mul_comm]
 
 /-- The first-moment operator of a real-valued finite measurement. -/
 noncomputable def firstMoment (P : POVM H M) (f : M → ℝ) : H →L[ℂ] H :=
@@ -48,7 +62,7 @@ theorem expectation_firstMoment (P : POVM H M) (ρ : DensityOperator H) (f : M �
   classical
   simp only [firstMoment, map_sum, map_smul, smul_eq_mul,
     DensityOperator.expectation_effect_eq_probNNReal]
-  unfold measurementExpectation
+  rw [measurementExpectation_eq_sum]
   push_cast
   rfl
 

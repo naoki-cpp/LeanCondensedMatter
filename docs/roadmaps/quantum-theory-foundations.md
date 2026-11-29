@@ -141,8 +141,11 @@ General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode
 additivity. The Born measure is constructed as a spectral mixture, normalized and identified with
 the density trace on measurable events. Measurement expectations are Bochner integrals; their
 trace representation follows under integrability and a supplied observable first-moment
-representation. General spectral PVM existence, coalescing degenerate outcomes, the discrete-to-measure
-bridge, instruments and state-update theory remain open.
+representation. The discrete Born PMF induces a probability measure, and finite event effects
+construct a general measurable POVM with the same Born measure on a discrete measurable space.
+Finite measurement means are defined as integrals and the finite sum is a representation theorem.
+General spectral PVM existence, coalescing degenerate outcomes, countably infinite event-effect
+construction, instruments and state-update theory remain open.
 
 ## Von Neumann entropy
 
