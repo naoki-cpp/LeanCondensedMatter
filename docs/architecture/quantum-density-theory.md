@@ -199,8 +199,8 @@ For bounded Hamiltonians, an invertible compact Gibbs exponential requires finit
 Genuine infinite-dimensional Gibbs states therefore require the separate unbounded/domain-aware line
 or explicit pure-point spectral data.
 
-`energyExpValue` is the finite-dimensional Hamiltonian-facing measurement mean, defined through
-its spectral PVM. Its equality to the analytic real trace expectation is a theorem; general
+`energyExpValue` is the Hamiltonian-facing measurement mean, defined through the regular scalar
+spectral measure of a bounded Hamiltonian in a density state, with no finite-dimensional restriction. Its equality to the analytic real trace expectation is a theorem; general
 bounded trace expectations and countable pure-point energy series retain their existing scope. Architecture CI protects ownership and
 the countable diagonal foundation, not the exact source expression used to define or prove each
 specialization.

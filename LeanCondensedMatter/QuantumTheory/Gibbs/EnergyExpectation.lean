@@ -1,19 +1,17 @@
-import LeanCondensedMatter.QuantumTheory.POVM.Spectral
+import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
 
 /-!
 # Energy expectation values
 
-In finite dimension, energy expectation is the mean of the Hamiltonian's sharp measurement.
-The analytic trace formula is a representation theorem. Countable pure-point energy series and
-dimension-independent bounded-operator trace functionals remain available separately.
+Energy expectation is the mean of the Hamiltonian's scalar spectral measure on its compact
+real spectrum. The analytic trace formula is a representation theorem in every Hilbert space.
 -/
 
 namespace QuantumTheory
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable [FiniteDimensional ℂ H]
 
-/-- The mean of the Hamiltonian's spectral measurement outcomes. -/
+/-- The mean of the Hamiltonian's scalar spectral distribution. -/
 noncomputable def energyExpValue (ρ : DensityOperator H) (Hop : Observable H) : ℝ :=
   Hop.measurementExpectation ρ
 

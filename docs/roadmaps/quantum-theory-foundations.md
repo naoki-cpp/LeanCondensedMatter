@@ -134,8 +134,8 @@ These results do not assume finite Hilbert-space dimension.
 
 In finite dimension, the spectral theorem constructs a rank-one sharp measurement from every
 self-adjoint operator, with eigenvalues as measurement values. Its first moment reconstructs the
-operator; the Born-weighted mean agrees with the analytic trace. Finite-dimensional Gibbs energy
-expectations now use this measurement definition.
+operator; the Born-weighted mean agrees with the analytic trace. Gibbs energy expectations use the scalar spectral integral, with the finite eigenbasis mean
+as a representation theorem.
 
 General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode weak countable
 additivity. The Born measure is constructed as a spectral mixture, normalized and identified with
@@ -145,8 +145,11 @@ representation. Discrete and general Born measures share the density spectral-mi
 PMF is recovered from singleton masses. Finite event effects construct a general measurable
 POVM with the definitionally same Born measure.
 Finite measurement means are defined as integrals and the finite sum is a representation theorem.
-General spectral PVM existence, coalescing degenerate outcomes, countably infinite event-effect
-construction, instruments and state-update theory remain open.
+For arbitrary bounded self-adjoint operators, continuous functional calculus and the
+Riesz–Markov–Kakutani theorem construct the regular scalar spectral probability measure
+and its continuous-test-function trace representation without finite-dimensional assumptions.
+The general operator-valued spectral resolution, coalescing degenerate outcomes, countably infinite
+event-effect construction, instruments and state-update theory remain open.
 
 ## Von Neumann entropy
 

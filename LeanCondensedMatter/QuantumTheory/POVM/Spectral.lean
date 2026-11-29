@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.POVM.PVM
+import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
 
@@ -81,18 +82,14 @@ theorem spectralPVM_firstMoment (A : Observable H) :
   PVM.firstMoment_ofOrthonormalBasis_eq _ _ A
     (fun m => A.2.isSymmetric.apply_eigenvectorBasis rfl m)
 
-/-- The expectation of an observable, defined as the mean of its spectral measurement outcomes. -/
-noncomputable def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
-  A.spectralPVM.toPOVM.measurementExpectation ρ A.spectralValue
-
-/-- The measurement-based expectation recovers the analytic real trace expectation. -/
-theorem measurementExpectation_eq_observableExpectation (A : Observable H)
-    (ρ : DensityOperator H) :
-    A.measurementExpectation ρ = ρ.observableExpectation A := by
+/-- The finite eigenbasis measurement gives the same mean as the general scalar spectral measure. -/
+theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
+    A.measurementExpectation ρ =
+      A.spectralPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
+  rw [A.measurementExpectation_eq_observableExpectation]
   apply Complex.ofReal_injective
-  rw [← ρ.expectation_observable A]
-  unfold measurementExpectation
-  rw [← POVM.expectation_firstMoment, spectralPVM_firstMoment]
+  rw [← ρ.expectation_observable A,
+    ← POVM.expectation_firstMoment, spectralPVM_firstMoment]
 
 end Observable
 

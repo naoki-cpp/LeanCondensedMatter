@@ -3,6 +3,7 @@ import LeanCondensedMatter.QuantumTheory.POVM.Born
 import LeanCondensedMatter.QuantumTheory.POVM.Expectation
 import LeanCondensedMatter.QuantumTheory.POVM.PVM
 import LeanCondensedMatter.QuantumTheory.POVM.Spectral
+import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
 import LeanCondensedMatter.QuantumTheory.POVM.Measure
 import LeanCondensedMatter.QuantumTheory.POVM.DiscreteMeasure
 
