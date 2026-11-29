@@ -1,5 +1,4 @@
-import LeanCondensedMatter.Analysis.Dyson.Basic
-import LeanCondensedMatter.Analysis.Dyson.Bounds
+import LeanCondensedMatter.Analysis.Dyson.Series
 import LeanCondensedMatter.Analysis.Dyson.Volterra
 import LeanCondensedMatter.Analysis.Dyson.EvolutionProperties
 

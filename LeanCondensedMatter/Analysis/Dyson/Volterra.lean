@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Dyson.Bounds
+import LeanCondensedMatter.Analysis.Dyson.Series
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Analysis.ODE.Gronwall
