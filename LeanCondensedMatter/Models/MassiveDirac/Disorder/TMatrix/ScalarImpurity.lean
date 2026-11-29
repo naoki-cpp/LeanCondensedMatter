@@ -75,104 +75,17 @@ theorem eventually_isUnit_scalarImpurityShiftMatrix (greenLoop : Matrix2) :
     ∀ᶠ impurityStrength : ℝ in 𝓝 0,
       IsUnit
         ((1 : Matrix2) - (((impurityStrength : ℝ) : ℂ)) • greenLoop) := by
-  have hofReal :
-      Tendsto (fun impurityStrength : ℝ => (impurityStrength : ℂ)) (𝓝 0) (𝓝 0) := by
-    simpa using Complex.continuous_ofReal.tendsto 0
-  have hzero :
-      Tendsto
-        (fun impurityStrength : ℝ =>
-          (((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop)
-        (𝓝 0) (𝓝 0) := by
-    simpa using hofReal.smul_const (matrixOperator greenLoop)
-  have hnorm :
-      Tendsto
-        (fun impurityStrength : ℝ =>
-          ‖(((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop‖)
-        (𝓝 0) (𝓝 0) := by
-    simpa [Function.comp_def] using
-      (continuous_norm.tendsto
-        (0 : DiracHilbert →L[ℂ] DiracHilbert)).comp hzero
-  have hsmall :
-      ∀ᶠ impurityStrength : ℝ in 𝓝 0,
-        ‖(((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop‖ < 1 :=
-    hnorm (Iio_mem_nhds zero_lt_one)
   let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := Matrix.toEuclideanCLM
-  filter_upwards [hsmall] with impurityStrength hstrength
-  have hoperator :
-      IsUnit
-        ((1 : DiracHilbert →L[ℂ] DiracHilbert) -
-          (((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop) :=
-    isUnit_one_sub_of_norm_lt_one hstrength
-  have hmap :
-      φ ((1 : Matrix2) - (((impurityStrength : ℝ) : ℂ)) • greenLoop) =
-        (1 : DiracHilbert →L[ℂ] DiracHilbert) -
-          (((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop := by
-    simp only [φ, matrixOperator, map_sub, map_one, map_smul]
-  apply (isUnit_map_iff φ
-    ((1 : Matrix2) - (((impurityStrength : ℝ) : ℂ)) • greenLoop)).mp
-  rw [hmap]
-  exact hoperator
-
-/-- For a fixed Green loop, the operator-valued scalar-impurity T-matrix has a genuine quadratic
-remainder at zero impurity strength:
-`T(v_imp) - v_imp I = O(v_imp²)`.
-The use of `Ring.inverse` only totalizes the family away from the unit neighborhood; locally it is
-the ordinary inverse by `eventually_isUnit_scalarImpurityShiftMatrix`. -/
-theorem scalarImpurityTMatrixOperator_sub_bare_isBigO_sq
-    (greenLoop : Matrix2) :
-    (fun impurityStrength : ℝ =>
-      (((impurityStrength : ℝ) : ℂ)) •
-          Ring.inverse
-            ((1 : DiracHilbert →L[ℂ] DiracHilbert) -
-              (((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop) -
-        (((impurityStrength : ℝ) : ℂ)) •
-          (1 : DiracHilbert →L[ℂ] DiracHilbert))
-      =O[𝓝 0] (fun impurityStrength : ℝ => impurityStrength ^ 2) := by
-  have hofReal :
-      Tendsto (fun impurityStrength : ℝ => (impurityStrength : ℂ)) (𝓝 0) (𝓝 0) := by
-    simpa using Complex.continuous_ofReal.tendsto 0
-  have hbase :
-      Tendsto
-        (fun impurityStrength : ℝ =>
-          (((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop)
-        (𝓝 0) (𝓝 0) := by
-    simpa using hofReal.smul_const (matrixOperator greenLoop)
-  have hzero :
-      Tendsto
-        (fun impurityStrength : ℝ =>
-          -((((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop))
-        (𝓝 0) (𝓝 0) := by
-    simpa using hbase.neg
-  have hinverse :=
-    (NormedRing.inverse_add_norm_diff_first_order
-      (R := DiracHilbert →L[ℂ] DiracHilbert)
-      (1 : (DiracHilbert →L[ℂ] DiracHilbert)ˣ)).comp_tendsto hzero
-  rcases isBigO_iff'.mp hinverse with ⟨C, _hCpos, hC⟩
-  refine IsBigO.of_bound (C * ‖matrixOperator greenLoop‖) ?_
-  filter_upwards [hC] with impurityStrength hbound
-  have hbound' :
-      ‖Ring.inverse
-            ((1 : DiracHilbert →L[ℂ] DiracHilbert) -
-              (((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop) -
-          (1 : DiracHilbert →L[ℂ] DiracHilbert)‖ ≤
-        C * ‖(((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop‖ := by
-    simpa [Function.comp_def, sub_eq_add_neg, norm_neg, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _)] using hbound
-  rw [← smul_sub, norm_smul]
-  calc
-    ‖((impurityStrength : ℝ) : ℂ)‖ *
-        ‖Ring.inverse
-            ((1 : DiracHilbert →L[ℂ] DiracHilbert) -
-              (((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop) -
-          (1 : DiracHilbert →L[ℂ] DiracHilbert)‖ ≤
-      ‖((impurityStrength : ℝ) : ℂ)‖ *
-        (C * ‖(((impurityStrength : ℝ) : ℂ)) • matrixOperator greenLoop‖) :=
-      mul_le_mul_of_nonneg_left hbound' (norm_nonneg _)
-    _ = (C * ‖matrixOperator greenLoop‖) * ‖impurityStrength ^ 2‖ := by
-      rw [norm_smul]
-      simp only [Complex.norm_real, Real.norm_eq_abs, norm_pow]
-      ring
-
+  have hcont : Continuous (fun strength : ℝ =>
+      (1 : DiracHilbert →L[ℂ] DiracHilbert) - (strength : ℂ) • matrixOperator greenLoop) :=
+    continuous_const.sub (Complex.continuous_ofReal.smul continuous_const)
+  have ht : Tendsto (fun strength : ℝ =>
+      (1 : DiracHilbert →L[ℂ] DiracHilbert) - (strength : ℂ) • matrixOperator greenLoop)
+      (𝓝 0) (𝓝 1) := by
+    simpa using hcont.continuousAt (x := (0 : ℝ))
+  filter_upwards [ht (Units.nhds (1 : (DiracHilbert →L[ℂ] DiracHilbert)ˣ))] with strength hs
+  apply (isUnit_map_iff φ ((1 : Matrix2) - (strength : ℂ) • greenLoop)).mp
+  simpa only [φ, matrixOperator, map_sub, map_one, map_smul] using hs
 
 end
 
