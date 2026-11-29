@@ -24,16 +24,16 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 The conclusion uses the complex positive order directly: it asserts both that the matrix element is
 real and that its real value is strictly positive, rather than merely projecting it with `.re`. -/
-private theorem gibbsOp_inner_pos_of_norm_eq_one (Hop : Observable H) (β : ℝ) (v : H)
+private theorem gibbsOp_inner_pos_of_norm_eq_one (hamiltonian : Observable H) (β : ℝ) (v : H)
     (hv : ‖v‖ = 1) :
-    (0 : ℂ) < inner ℂ v (gibbsOp Hop β v) := by
+    (0 : ℂ) < inner ℂ v (gibbsOp hamiltonian β v) := by
   rw [lt_iff_le_and_ne]
-  refine ⟨(gibbsOp_isPositive Hop β).inner_nonneg_right v, ?_⟩
+  refine ⟨(gibbsOp_isPositive hamiltonian β).inner_nonneg_right v, ?_⟩
   intro hzero
-  have hpb := exp_neg_beta_energy_le_gibbs_diagonal Hop β v hv
+  have hpb := exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β v hv
   have hdiag_zero :
       diagonalExpectationValue
-        (gibbsOp Hop β) (gibbsOp_isPositive Hop β).isSelfAdjoint v = 0 := by
+        (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint v = 0 := by
     apply Complex.ofReal_injective
     rw [coe_diagonalExpectationValue_right]
     exact hzero.symm
@@ -43,24 +43,24 @@ private theorem gibbsOp_inner_pos_of_norm_eq_one (Hop : Observable H) (β : ℝ)
 /-- If an orthonormal family saturates the Gibbs spectral trace, its span has trivial orthogonal
 complement. -/
 private theorem gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace
-    [FiniteDimensional ℂ H] (Hop : Observable H) (β : ℝ)
+    [FiniteDimensional ℂ H] (hamiltonian : Observable H) (β : ℝ)
     {ι : Type*} {d : ι → H} (hd : Orthonormal ℂ d)
     (heq : ∑' i, diagonalExpectationValue
-        (gibbsOp Hop β) (gibbsOp_isPositive Hop β).isSelfAdjoint (d i) =
-      spectralTrace (gibbsOp Hop β)) :
+        (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
+      spectralTrace (gibbsOp hamiltonian β)) :
     (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
-  let htrace := gibbsOp_spectralTraceClass Hop β
+  let htrace := gibbsOp_spectralTraceClass hamiltonian β
   have heqNorm : ∑' i, diagonalExpectationValue
-      (gibbsOp Hop β) (gibbsOp_isPositive Hop β).isSelfAdjoint (d i) =
+      (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
       htrace.isTraceClass.traceNorm := by
-    rw [htrace.traceNorm_eq_spectralTrace (gibbsOp_isPositive Hop β)]
+    rw [htrace.traceNorm_eq_spectralTrace (gibbsOp_isPositive hamiltonian β)]
     exact heq
   apply htrace.isTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
-    (gibbsOp_isPositive Hop β) hd ?_ heqNorm
+    (gibbsOp_isPositive hamiltonian β) hd ?_ heqNorm
   intro v hv
-  have hpos := gibbsOp_inner_pos_of_norm_eq_one Hop β v hv
+  have hpos := gibbsOp_inner_pos_of_norm_eq_one hamiltonian β v hv
   rw [← coe_diagonalExpectationValue_right
-    (gibbsOp Hop β) (gibbsOp_isPositive Hop β).isSelfAdjoint v] at hpos
+    (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint v] at hpos
   exact_mod_cast hpos
 
 /-! ## Unique Gibbs minimizer -/
@@ -68,22 +68,22 @@ private theorem gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace
 /-- For nonzero inverse temperature, the Helmholtz equality case is attained exactly by the
 normalized Gibbs state. -/
 theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
-    (ρ : DensityOperator H) (Hop : Observable H) (β : ℝ) (hβ : β ≠ 0) :
-    Hop.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
-        -(1 / β) * Real.log (spectralTrace (gibbsOp Hop β)) ↔
-      ρ = gibbsState Hop β := by
+    (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0) :
+    hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
+        -(1 / β) * Real.log (spectralTrace (gibbsOp hamiltonian β)) ↔
+      ρ = gibbsState hamiltonian β := by
   constructor
   · intro hfree
-    let σ := gibbsState Hop β
+    let σ := gibbsState hamiltonian β
     set d := eigenvectorFamily ρ.spectralTraceClass.compact with hd_def
     set h : EigenvectorIndex ρ.op → ℝ :=
-      fun a => diagonalExpectationValue Hop.1 Hop.2 (d a) with hh_def
+      fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a) with hh_def
     set q : EigenvectorIndex ρ.op → ℝ := fun a =>
-      diagonalExpectationValue (gibbsOp Hop β)
-        (gibbsOp_isPositive Hop β).isSelfAdjoint (d a) with hq_def
-    set Z : ℝ := spectralTrace (gibbsOp Hop β) with hZ_def
+      diagonalExpectationValue (gibbsOp hamiltonian β)
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a) with hq_def
+    set Z : ℝ := spectralTrace (gibbsOp hamiltonian β) with hZ_def
     obtain ⟨hqsum, hpq, hpeierls⟩ :=
-      helmholtzFreeEnergy_eq_components ρ Hop β hβ hfree
+      helmholtzFreeEnergy_eq_components ρ hamiltonian β hβ hfree
     have hd_orth : Orthonormal ℂ d :=
       orthonormal_eigenvectorFamily ρ.spectralTraceClass.compact ρ.isSymmetric
     have hd_unit : ∀ a, ‖d a‖ = 1 := eigenvectorFamily_norm_eq_one ρ
@@ -97,24 +97,24 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
       simpa [d, h, q] using hpeierls a
     have hcomplete : (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
       apply gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace
-        Hop β hd_orth
+        hamiltonian β hd_orth
       simpa [q, Z] using hqsum'
     have henergyEigen : ∀ a,
-        (Hop.1 : H →ₗ[ℂ] H) (d a) = (h a : ℂ) • d a := by
+        (hamiltonian.1 : H →ₗ[ℂ] H) (d a) = (h a : ℂ) • d a := by
       intro a
       apply (gibbs_peierls_bogoliubov_eq_iff_eigenvector
-        Hop.1 Hop.2 β hβ (d a) (hd_unit a)).mp
+        hamiltonian.1 hamiltonian.2 β hβ (d a) (hd_unit a)).mp
       have heqComplex :
           (Real.exp (-β * h a) : ℂ) =
-            inner ℂ (gibbsOp Hop β (d a)) (d a) := by
+            inner ℂ (gibbsOp hamiltonian β (d a)) (d a) := by
         rw [← coe_diagonalExpectationValue
-          (gibbsOp Hop β) (gibbsOp_isPositive Hop β).isSelfAdjoint (d a)]
+          (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)]
         exact_mod_cast hpeierls' a
       simpa [h, gibbsOp] using heqComplex
     have honFamily : ∀ a, ρ.op (d a) = σ.op (d a) := by
       intro a
       have hρ := apply_eigenvectorFamily ρ.spectralTraceClass.compact a
-      have hσ := gibbsState_apply_eigenvector Hop β (henergyEigen a)
+      have hσ := gibbsState_apply_eigenvector hamiltonian β (henergyEigen a)
       have hcoeffReal : a.1.1 = Z⁻¹ * Real.exp (-β * h a) := by
         rw [hpq' a, hpeierls' a]
         ring
@@ -138,6 +138,6 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
     exact honFamily a
   · intro hρ
     rw [hρ]
-    exact gibbsState_helmholtzFreeEnergy_eq Hop β hβ
+    exact gibbsState_helmholtzFreeEnergy_eq hamiltonian β hβ
 
 end QuantumTheory

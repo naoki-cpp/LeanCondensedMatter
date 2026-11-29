@@ -170,8 +170,8 @@ Equality forces saturation of the comparison mass and logarithmic bounds; zero p
 allowed in the hypotheses. Operator-specific Peierls equality and spectral completeness remain downstream.
 
 
-For a bounded self-adjoint Hamiltonian `Hop`, `gibbsOp Hop β` is defined by continuous functional
-calculus as `exp (-β Hop)`. The public bounded `gibbsState` API assumes finite dimensionality
+For a bounded self-adjoint Hamiltonian `hamiltonian`, `gibbsOp hamiltonian β` is defined by continuous functional
+calculus as `exp (-β hamiltonian)`. The public bounded `gibbsState` API assumes finite dimensionality
 directly; compactness, spectral summability, and strictly positive trace are derived internally.
 
 `Gibbs/Boltzmann.lean` owns real energy-level weights and probabilities independently of
@@ -197,7 +197,7 @@ For bounded Hamiltonians, an invertible compact Gibbs exponential requires finit
 Genuine infinite-dimensional Gibbs states therefore require the separate unbounded/domain-aware line
 or explicit pure-point spectral data.
 
-The Hamiltonian energy mean is `Hop.measurementExpectation ρ`, the regular scalar spectral integral
+The Hamiltonian energy mean is `hamiltonian.measurementExpectation ρ`, the regular scalar spectral integral
 of a bounded Hamiltonian in a density state, without a finite-dimensional restriction. The generic
 `measurementExpectation_eq_observableExpectation` theorem gives the analytic real trace expectation;
 countable pure-point energy series retain their existing scope. Architecture CI protects ownership and

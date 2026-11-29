@@ -41,7 +41,7 @@ applies.
   convergent presentation-independent determinant construction.
 
 - **The bounded-Hamiltonian Gibbs API is finite-dimensional.**
-  `gibbsOp Hop β = exp (-β Hop)` is invertible. If it is compact, the identity is compact and the
+  `gibbsOp hamiltonian β = exp (-β hamiltonian)` is invertible. If it is compact, the identity is compact and the
   Hilbert space is finite-dimensional, so the public bounded `gibbsState` API states
   `FiniteDimensional ℂ H` directly. An infinite-dimensional pure-point Gibbs density
   can instead be built from summable Boltzmann weights and a Hilbert basis; deriving

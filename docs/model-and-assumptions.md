@@ -63,10 +63,10 @@ physical postulate and is not formalized as an equality in this project.
 
 ## Gibbs states and equilibrium
 
-For a bounded Hamiltonian `Hop`, the project defines
+For a bounded Hamiltonian `hamiltonian`, the project defines
 
 ```text
-gibbsOp Hop β = exp (-β Hop)
+gibbsOp hamiltonian β = exp (-β hamiltonian)
 ```
 
 through continuous functional calculus. The bounded-Hamiltonian `gibbsState` API is explicitly
