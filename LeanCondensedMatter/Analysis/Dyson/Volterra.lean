@@ -244,7 +244,7 @@ theorem hasDerivWithinAt_evolution_of_bound {V : ℝ → A} {β M t : ℝ}
     HasDerivWithinAt (evolution V lam) (-(lam • (V t * evolution V lam t))) (Ici t) t :=
   hasDerivWithinAt_of_volterra h.interaction_continuous hβ ht lam
     (continuousOn_evolution_of_bound h lam)
-    (fun s hs => evolution_eq_one_sub_integral_of_bound h hs lam)
+    (fun _ hs => evolution_eq_one_sub_integral_of_bound h hs lam)
 
 /-- Two continuous solutions of the same bounded Dyson–Volterra equation agree on `[0, β]`. -/
 theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} (hVcont : Continuous V)
