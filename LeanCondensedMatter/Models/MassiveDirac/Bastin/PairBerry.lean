@@ -36,7 +36,7 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_be
     (band : TwoBand) (e v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     (targetCenteredInterbandSpectatorCurrentFactor band e v m px py (0, 0)).im =
       -(e ^ 2 * berryCurvature band v m px py) := by
-  rw [targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor,
+  rw [targetCenteredInterbandSpectatorCurrentFactor,
     interbandPoleRegularFactor_zero]
   change
     (((((interbandEnergyGap band v m px py : ℝ) : ℂ))⁻¹) ^ 2 *
@@ -70,8 +70,7 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
   · intro broadening hbroadening
     exact targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
       band e v m px py radius broadening hbroadening.ne'
-  · rw [← targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
-    exact targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_berryCurvature
+  · exact targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_berryCurvature
       band e v m px py hE
 
 end
