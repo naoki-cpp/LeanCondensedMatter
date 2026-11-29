@@ -96,8 +96,9 @@ theorem spectralL2_inner (A : Observable H) (x : H)
         ((A.spectralL2 x).continuous.comp continuous_snd)
     · exact Complex.continuous_ofReal.comp (continuous_fst.inner continuous_snd)
   · intro f g
-    simpa only [spectralL2_toLp, spectralEval, LinearMap.coe_mk, AddHom.coe_mk] using
-      A.spectralEval_inner x f g
+    rw [spectralL2_toLp, spectralL2_toLp]
+    change inner ℂ (A.spectralEval x f) (A.spectralEval x g) = _
+    exact A.spectralEval_inner x f g
 
 /-- The same scalar function can be restricted from a dominating measure. -/
 private def restrictL2 {X : Type*} [MeasurableSpace X] {μ ν : Measure X} (h : μ ≤ ν) :

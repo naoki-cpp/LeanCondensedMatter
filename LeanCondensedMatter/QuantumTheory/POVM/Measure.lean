@@ -22,50 +22,37 @@ open scoped ENNReal
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- The scalar measure obtained by mixing vector measures with the spectral weights of a density
-operator. This construction applies to arbitrary measurable outcomes. -/
-def densityMeasure (ρ : DensityOperator H) (ν : H → Measure Ω) : Measure Ω :=
-  Measure.sum fun a : EigenvectorIndex ρ.op =>
-    ENNReal.ofReal a.1.1 • ν (eigenvectorFamily ρ.spectralTraceClass.compact a)
-
-/-- Mixing normalized unit-vector measures gives a probability measure. -/
-theorem densityMeasure_isProbabilityMeasure (ρ : DensityOperator H) (ν : H → Measure Ω)
-    (hν : ∀ x, ‖x‖ = 1 → ν x Set.univ = 1) :
-    IsProbabilityMeasure (densityMeasure ρ ν) where
-  measure_univ := by
-    rw [densityMeasure, Measure.sum_apply _ MeasurableSet.univ]
-    simp only [Measure.smul_apply, smul_eq_mul,
-      fun a : EigenvectorIndex ρ.op =>
-        hν _ (eigenvectorFamily_norm_eq_one ρ a), mul_one]
-    rw [← ENNReal.ofReal_tsum_of_nonneg ρ.eigenvalue_nonneg
-      ρ.hasSum_eigenvalues_eq_one.summable, ρ.tsum_eigenvalues_eq_one]
-    simp
-
-/-- Integrating a represented scalar moment against the density mixture gives the trace mean. -/
-theorem integral_densityMeasure_eq_observableExpectation (ρ : DensityOperator H)
-    (ν : H → Measure Ω) (f : Ω → ℝ) (A : Observable H)
-    (hf : Integrable f (densityMeasure ρ ν))
-    (hν : ∀ x, (∫ y, f y ∂ν x) = diagonalExpectationValue A.1 A.2 x) :
-    (∫ y, f y ∂densityMeasure ρ ν) = ρ.observableExpectation A := by
-  have hsum := ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
-    (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
-  unfold densityMeasure at *
-  rw [integral_sum_measure hf, ← hsum.tsum_eq]
-  apply tsum_congr
-  intro a
-  rw [integral_smul_measure, ENNReal.toReal_ofReal (ρ.eigenvalue_nonneg a), smul_eq_mul, hν]
-
 namespace POVM
 
 /-- A density state's Born measure is the positive mixture of its vector measures. -/
 def bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
-  densityMeasure ρ P.vectorMeasure
+  Measure.sum fun a : EigenvectorIndex ρ.op =>
+    ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.spectralTraceClass.compact a)
 
 /-- The Born measure is normalized. -/
 instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
-    IsProbabilityMeasure (P.bornMeasure ρ) :=
-  densityMeasure_isProbabilityMeasure ρ P.vectorMeasure (fun x hx => by
-    rw [P.vectorMeasure_univ, hx]; simp)
+    IsProbabilityMeasure (P.bornMeasure ρ) where
+  measure_univ := by
+    rw [bornMeasure, Measure.sum_apply _ MeasurableSet.univ]
+    simp only [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_univ,
+      eigenvectorFamily_norm_eq_one ρ, one_pow, ENNReal.ofReal_one, mul_one]
+    rw [← ENNReal.ofReal_tsum_of_nonneg ρ.eigenvalue_nonneg
+      ρ.hasSum_eigenvalues_eq_one.summable, ρ.tsum_eigenvalues_eq_one]
+    simp
+
+/-- Integrating a represented scalar moment against the Born measure gives the trace mean. -/
+private theorem integral_bornMeasure_eq_observableExpectation (P : POVM H Ω)
+    (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
+    (hf : Integrable f (P.bornMeasure ρ))
+    (hν : ∀ x, (∫ y, f y ∂P.vectorMeasure x) = diagonalExpectationValue A.1 A.2 x) :
+    (∫ y, f y ∂P.bornMeasure ρ) = ρ.observableExpectation A := by
+  have hsum := ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
+    (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
+  unfold bornMeasure at *
+  rw [integral_sum_measure hf, ← hsum.tsum_eq]
+  apply tsum_congr
+  intro a
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (ρ.eigenvalue_nonneg a), smul_eq_mul, hν]
 
 /-- The real mass of a measurable event is its lossless diagonal expectation. -/
 theorem vectorMeasure_real_apply (P : POVM H Ω) (x : H) (s : Set Ω)
@@ -97,7 +84,7 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
   have hconst : Integrable (1 : Ω → ℝ) (P.bornMeasure ρ) := integrable_const 1
   have hf : Integrable (s.indicator (1 : Ω → ℝ)) (P.bornMeasure ρ) :=
     Integrable.indicator hconst hs
-  have h := integral_densityMeasure_eq_observableExpectation ρ P.vectorMeasure
+  have h := P.integral_bornMeasure_eq_observableExpectation ρ
     (s.indicator (1 : Ω → ℝ)) ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩ hf (fun x => by
       rw [integral_indicator_one hs, P.vectorMeasure_real_apply x s hs])
   change (∫ y, s.indicator (1 : Ω → ℝ) y ∂P.bornMeasure ρ) = _ at h
@@ -156,7 +143,7 @@ theorem measurementExpectation_eq_observableExpectation
     (P : POVM H Ω) (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
     (hf : Integrable f (P.bornMeasure ρ)) (hA : P.RepresentsFirstMoment f A) :
     P.measurementExpectation ρ f = ρ.observableExpectation A := by
-  exact integral_densityMeasure_eq_observableExpectation ρ P.vectorMeasure f A hf
+  exact P.integral_bornMeasure_eq_observableExpectation ρ f A hf
     (fun x => (hA x).2)
 
 /-- Pure-state means are diagonal matrix elements of any represented first moment. -/
