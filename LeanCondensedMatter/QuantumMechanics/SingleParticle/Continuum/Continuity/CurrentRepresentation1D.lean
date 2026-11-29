@@ -34,40 +34,18 @@ noncomputable section
 
 open MeasureTheory
 
-/-- Real part of a complex Schwartz wavefunction, still a real Schwartz function. -/
-def schwartzRealPart1D (ψ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℝ :=
-  ψ.postcompCLM Complex.reCLM
-
-/-- Imaginary part of a complex Schwartz wavefunction, still a real Schwartz function. -/
-def schwartzImaginaryPart1D (ψ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℝ :=
-  ψ.postcompCLM Complex.imCLM
-
-@[simp]
-theorem schwartzRealPart1D_apply (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    schwartzRealPart1D ψ x = (ψ x).re :=
-  rfl
-
-@[simp]
-theorem schwartzImaginaryPart1D_apply (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    schwartzImaginaryPart1D ψ x = (ψ x).im :=
-  rfl
-
 /-- The real Schwartz function representing `Im (star ψ * χ)`. -/
 noncomputable def schwartzProbabilityCurrentPairing1D
     (ψ χ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℝ :=
-  SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ)
-      (schwartzRealPart1D ψ) (schwartzImaginaryPart1D χ) -
-    SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ)
-      (schwartzImaginaryPart1D ψ) (schwartzRealPart1D χ)
+  (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ)
+    (ψ.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)) χ).postcompCLM Complex.imCLM
 
 @[simp]
 theorem schwartzProbabilityCurrentPairing1D_apply
     (ψ χ : SchwartzMap ℝ ℂ) (x : ℝ) :
     schwartzProbabilityCurrentPairing1D ψ χ x =
-      probabilityCurrentPairingValue (ψ x) (χ x) := by
-  change (ψ x).re * (χ x).im - (ψ x).im * (χ x).re =
-    probabilityCurrentPairingValue (ψ x) (χ x)
-  exact (probabilityCurrentPairingValue_eq_coordinates (ψ x) (χ x)).symm
+      probabilityCurrentPairingValue (ψ x) (χ x) :=
+  rfl
 
 /-- The standard one-dimensional probability current, bundled as a real Schwartz function. -/
 noncomputable def schwartzProbabilityCurrent1D
@@ -79,10 +57,7 @@ noncomputable def schwartzProbabilityCurrent1D
 theorem schwartzProbabilityCurrent1D_apply
     (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
     schwartzProbabilityCurrent1D ℏ κ ψ x =
-      probabilityCurrentValue1D ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) := by
-  change (2 * κ / ℏ) *
-      schwartzProbabilityCurrentPairing1D ψ (schwartzSpatialDerivative1D ψ) x = _
-  rw [schwartzProbabilityCurrentPairing1D_apply]
+      probabilityCurrentValue1D ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) :=
   rfl
 
 /-- Charge current obtained by scaling the bundled Schwartz probability current by `q`. -/
@@ -94,9 +69,7 @@ noncomputable def schwartzChargeCurrent1D
 theorem schwartzChargeCurrent1D_apply
     (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
     schwartzChargeCurrent1D q ℏ κ ψ x =
-      chargeCurrentValue1D q ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) := by
-  change q * schwartzProbabilityCurrent1D ℏ κ ψ x = _
-  rw [schwartzProbabilityCurrent1D_apply]
+      chargeCurrentValue1D q ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) :=
   rfl
 
 /-- The canonical derivative on real one-dimensional Schwartz test functions, regarded as a linear
