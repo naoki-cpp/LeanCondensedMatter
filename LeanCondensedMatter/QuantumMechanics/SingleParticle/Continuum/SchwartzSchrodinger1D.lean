@@ -1,6 +1,6 @@
 module
 
-public import LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D
+public import LeanCondensedMatter.Analysis.Operator.Schwartz1D
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module

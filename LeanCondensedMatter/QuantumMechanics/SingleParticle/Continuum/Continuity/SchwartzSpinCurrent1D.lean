@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Operator.Schwartz1D
 import LeanCondensedMatter.Analysis.Matrix.Pauli
 import LeanCondensedMatter.Analysis.Algebra.FiniteComponents
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzTwoLevelSchrodinger1D
@@ -9,9 +10,8 @@ set_option linter.style.header false
 /-!
 # Spin-current representation on one-dimensional Schwartz spinors
 
-This module realizes the internal-spin specialization requested by #1159. The one-particle space is
-the finite-component Schwartz model from `Analysis.Operator.SchwartzComponents1D`, specialized here to
-spin-1/2. Spatial
+The one-particle space is the finite-component Schwartz model from `Analysis.Operator.Schwartz1D`,
+specialized here to spin-1/2. Spatial
 localization and velocity act componentwise, while `S(n) = ℏ (n · σ) / 2` acts only on the internal
 `Fin 2` index.
 
