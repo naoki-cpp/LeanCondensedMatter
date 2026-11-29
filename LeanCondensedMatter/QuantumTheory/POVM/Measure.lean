@@ -79,8 +79,9 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
     P.bornMeasure ρ s =
       ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) := by
+  have hconst : Integrable (1 : Ω → ℝ) (P.bornMeasure ρ) := integrable_const 1
   have hf : Integrable (s.indicator (1 : Ω → ℝ)) (P.bornMeasure ρ) :=
-    (integrable_const (1 : ℝ)).integrable_indicator hs
+    hconst.integrable_indicator hs
   have h := integral_densityMeasure_eq_observableExpectation ρ P.vectorMeasure
     (s.indicator (1 : Ω → ℝ)) ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩ hf (fun x => by
       rw [integral_indicator_one hs, P.vectorMeasure_real_apply x s hs])

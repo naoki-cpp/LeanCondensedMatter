@@ -77,25 +77,25 @@ def map {N : Type*} [MeasurableSpace N] (P : POVM H M)
   refine {
     effect := fun s => if MeasurableSet s then P.effect (g ⁻¹' s) else 0
     pos := ?_
-    effect_nonmeasurable := fun s hs => if_neg hs
+    effect_nonmeasurable := fun s hs => ite_eq_right hs
     effect_univ := ?_
     vectorMeasure := fun x => Measure.map g (P.vectorMeasure x)
     vectorMeasure_apply := ?_ }
   · intro s hs
-    simpa only [if_pos hs] using P.pos (g ⁻¹' s) (hg hs)
+    simpa only [ite_eq_left hs] using P.pos (g ⁻¹' s) (hg hs)
   · simp [P.effect_univ]
   · intro x s hs
     rw [Measure.map_apply hg hs, P.vectorMeasure_apply x _ (hg hs)]
     apply congrArg ENNReal.ofReal
     apply Complex.ofReal_injective
-    simp only [coe_diagonalExpectationValue_right, if_pos hs]
+    simp only [coe_diagonalExpectationValue_right, ite_eq_left hs]
 
 /-- The relabeled effect of a measurable event is its preimage effect. -/
 theorem map_effect {N : Type*} [MeasurableSpace N] (P : POVM H M)
     (g : M → N) (hg : Measurable g) (s : Set N) (hs : MeasurableSet s) :
     (P.map g hg).effect s = P.effect (g ⁻¹' s) := by
   classical
-  exact if_pos hs
+  exact ite_eq_left hs
 
 end POVM
 

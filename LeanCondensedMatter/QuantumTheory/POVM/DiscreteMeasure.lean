@@ -71,10 +71,10 @@ def ofEffects : POVM H M := by
   classical
   exact {
     effect := fun s => if MeasurableSet s then eventOperator F hF hnorm s else 0
-    pos := fun s hs => by simpa only [if_pos hs] using eventLinear_positive F hF hnorm s
-    effect_nonmeasurable := fun s hs => if_neg hs
+    pos := fun s hs => by simpa only [ite_eq_left hs] using eventLinear_positive F hF hnorm s
+    effect_nonmeasurable := fun s hs => ite_eq_right hs
     effect_univ := by
-      rw [if_pos MeasurableSet.univ]
+      rw [ite_eq_left MeasurableSet.univ]
       ext x
       change (∑' m : (Set.univ : Set M), F m x) = x
       rw [tsum_univ, (hnorm x).tsum_eq]
@@ -88,10 +88,10 @@ def ofEffects : POVM H M := by
         Complex.summable_ofReal.mp (eventDiagonal_hasSum F hF hnorm s x).summable
       have hdiag : diagonalExpectationValue
           (if MeasurableSet s then eventOperator F hF hnorm s else 0)
-          (by simpa only [if_pos hs] using (eventLinear_positive F hF hnorm s).isSelfAdjoint) x =
+          (by simpa only [ite_eq_left hs] using (eventLinear_positive F hF hnorm s).isSelfAdjoint) x =
           ∑' m : s, d m := by
         apply Complex.ofReal_injective
-        rw [coe_diagonalExpectationValue_right, if_pos hs]
+        rw [coe_diagonalExpectationValue_right, ite_eq_left hs]
         exact eventDiagonal F hF hnorm s x
       change (Measure.sum fun m => ENNReal.ofReal (d m) • Measure.dirac m) s = _
       rw [hdiag, ENNReal.ofReal_tsum_of_nonneg (fun m : s => hd m) hsum,
@@ -107,7 +107,7 @@ theorem ofEffects_effect_apply (s : Set M) (hs : MeasurableSet s) (x : H) :
     (ofEffects F hF hnorm).effect s x = ∑' m : s, F m x := by
   classical
   change (if MeasurableSet s then eventOperator F hF hnorm s else 0) x = _
-  rw [if_pos hs]
+  rw [ite_eq_left hs]
   rfl
 
 /-- Singleton effects recover the supplied family. -/
