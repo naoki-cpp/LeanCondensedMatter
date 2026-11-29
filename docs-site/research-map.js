@@ -2,11 +2,11 @@ import { DEFINITION_KINDS } from "./declaration-model.js";
 import { MAP_NODE_COLORS } from "./graph-style.js";
 import { createMapNavigation } from "./map-navigation.js";
 import { createMapScene } from "./map-scene.js";
-import { createMapHeader } from "./map-header.js";
+import { addMapSearchSlot, createMapHeader } from "./map-header.js";
 import { ZOOM_STEP, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { declarationRelations, declarationSourceLink, declarationStatement } from "./declaration-details.js";
 
-const width = 960;
+const defaultWidth = 960;
 const height = 670;
 const categories = [
   ["Theorems", MAP_NODE_COLORS.blue, (entry) => entry.kind === "theorem"],
@@ -29,6 +29,7 @@ function button(text, action, className = "") {
 }
 
 export function renderResearchMap(children, onOpenDeclaration, onRegionChange, overviewHeader, rootName, hierarchy, mapCounts, selectedName, initialModule, onMapStateChange) {
+  let width = defaultWidth;
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
   const { header, heading, status: declarationCount } = createMapHeader(rootName);
   const controlsSlot = element("div", "map-controls-slot");
@@ -43,7 +44,12 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     item.append(dot, document.createTextNode(label));
     legend.append(item);
   }
-  const controls = element("div", "research-map-controls graph-view-controls");
+  const toolbar = element("div", "");
+  addMapSearchSlot(toolbar);
+  const controls = element("div", "graph-view-controls");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Map view");
+  toolbar.append(controls);
   const stage = element("div", "research-map-stage explorer-map-stage");
   const canvas = element("canvas", "");
   canvas.width = width * 2;
@@ -60,10 +66,13 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   const caption = element("span", "", "Declaration");
   const select = element("select", "");
   picker.append(caption, select);
-  const scene = createMapScene(children, hierarchy, width, height);
-  const { allRegions, points } = scene;
-  const labels = new Map(allRegions.map((region) => [region, makeLabel(region)]));
-  const colors = new Map(points.map((point) => [point, categories.find(([, , matches]) => matches(point.entry))[1]]));
+  let scene = createMapScene(children, hierarchy, width, height);
+  let labels = sceneLabels();
+  const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
+
+  function sceneLabels() {
+    return new Map(scene.allRegions.map((region) => [region, makeLabel(region)]));
+  }
 
   function makeLabel(region) {
     const { name } = region;
@@ -98,10 +107,16 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     }
     connectionDetails.replaceChildren(element("summary", "", title), list);
   }
-  const navigation = createMapNavigation(width, height);
-  const { screen, pointOnScreen } = navigation;
-  const parentControl = button("Parent region", () => { if (navigation.active?.parent) openRegion(navigation.active.parent); });
-  parentControl.hidden = true;
+  let navigation = createMapNavigation(width, height);
+  const screen = (x, y) => navigation.screen(x, y);
+  const pointOnScreen = (point) => navigation.pointOnScreen(point);
+  const parentControl = button("↶", () => {
+    if (navigation.active?.parent) openRegion(navigation.active.parent);
+    else returnToWholeMap();
+  }, "map-zoom-button");
+  parentControl.disabled = true;
+  parentControl.setAttribute("aria-label", "Back to parent region");
+  parentControl.title = "Already at the whole map";
   let hovered = null;
   const hoverLabel = element("div", "research-map-hover");
   hoverLabel.hidden = true;
@@ -235,8 +250,8 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     for (const [, color] of categories) {
       ctx.fillStyle = color;
       ctx.beginPath();
-      for (const point of points) {
-        if (colors.get(point) !== color || (selected && point === selected)) continue;
+      for (const point of scene.points) {
+        if (colors.get(point.entry) !== color || (selected && point === selected)) continue;
         const [x, y] = pointOnScreen(point);
         if (x < -8 || x > width + 8 || y < -8 || y > height + 8) continue;
         const r = nearby.has(point) ? 4 : Math.min(3, 1.35 + view.zoom * .15);
@@ -282,7 +297,10 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     heading.textContent = region?.name ?? rootName;
     showDeclarationCount(region?.module.visibleCounts ?? mapCounts);
     onRegionChange(region?.moduleName ?? null, browseMap);
-    parentControl.hidden = !region?.parent;
+    parentControl.disabled = !region;
+    const backLabel = region && !region.parent ? "Back to whole map" : "Back to parent region";
+    parentControl.setAttribute("aria-label", backLabel);
+    parentControl.title = region ? backLabel : "Already at the whole map";
     populatePicker(region);
   }
 
@@ -303,6 +321,11 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     select.value = "";
     preview.textContent = hint;
     draw();
+  }
+
+  function returnToWholeMap() {
+    reset();
+    publishSelection();
   }
 
   function browseMap(moduleName) {
@@ -482,15 +505,15 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   zoomOut.setAttribute("aria-label", "Zoom out");
   const zoomIn = button("+", () => zoomBy(ZOOM_STEP), "map-zoom-button");
   zoomIn.setAttribute("aria-label", "Zoom in");
-  controls.append(parentControl, zoomOut, zoomIn, button("Whole map", () => {
-    reset();
-    publishSelection();
-  }));
+  const home = button("⌂", returnToWholeMap, "map-zoom-button");
+  home.setAttribute("aria-label", "Whole map");
+  home.title = "Whole map";
+  controls.append(parentControl, zoomOut, zoomIn, home);
   stage.append(canvas, ...labels.values(), hoverLabel);
   const overviewFooter = element("div", "research-map-overview");
   overviewFooter.append(...overviewHeader);
-  section.append(header, controls, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
-  const sortedPoints = [...points].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
+  section.append(header, toolbar, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
+  const sortedPoints = [...scene.points].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
   populatePicker(null);
   reset(false);
   onRegionChange(null, browseMap);
@@ -501,19 +524,42 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
   if (selectedName) openPoint(scene.point(selectedName));
   let resizeObserver;
+  function resize() {
+    const { clientWidth, clientHeight } = stage;
+    const nextWidth = clientHeight ? Math.round(height * clientWidth / clientHeight) : width;
+    if (nextWidth > 0 && Math.abs(nextWidth - width) > 2) {
+      const moduleName = navigation.active?.moduleName;
+      const name = navigation.selected?.entry.name;
+      stopCamera();
+      hovered = null;
+      drag = null;
+      width = nextWidth;
+      canvas.width = width * 2;
+      scene = createMapScene(children, hierarchy, width, height);
+      navigation = createMapNavigation(width, height);
+      const region = moduleName && scene.region(moduleName);
+      const point = name && scene.point(name);
+      if (region) navigation.open(region, false);
+      if (point) navigation.select(point);
+      for (const label of labels.values()) label.remove();
+      labels = sceneLabels();
+      hoverLabel.before(...labels.values());
+    }
+    draw();
+  }
   return {
     element: section,
     mount() {
-      draw();
+      resize();
       if (typeof ResizeObserver === "function") {
-        resizeObserver = new ResizeObserver(draw);
+        resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(stage);
-      } else window.addEventListener?.("resize", draw);
+      } else window.addEventListener?.("resize", resize);
     },
     dispose() {
       stopCamera();
       resizeObserver?.disconnect();
-      window.removeEventListener?.("resize", draw);
+      window.removeEventListener?.("resize", resize);
     },
   };
 }
