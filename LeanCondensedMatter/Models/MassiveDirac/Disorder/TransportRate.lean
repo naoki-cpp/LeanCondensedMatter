@@ -1,7 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.ScatteringRate
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate
-import LeanCondensedMatter.Transport.Scattering.IsotropicAngularWeights
+import LeanCondensedMatter.Analysis.Fourier.CircleMean
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -52,7 +52,7 @@ private theorem upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine
 /-- Upper-band overlap factor in the single-particle Born rate. -/
 def isotropicUpperBandSingleParticleAngularWeight
     (v m fermiEnergy : ℝ) : ℝ :=
-  isotropicSingleParticleAngularMean
+  AngularHarmonics.circleMean
     (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
 
 /-- The unweighted scalar-disorder overlap average is `(1 + m²/ε_F²)/2`. -/
@@ -62,13 +62,13 @@ theorem isotropicUpperBandSingleParticleAngularWeight_eq
       (1 + m ^ 2 / fermiEnergy ^ 2) / 2 := by
   unfold isotropicUpperBandSingleParticleAngularWeight
   rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine,
-    isotropicSingleParticleAngularMean_affineCosine]
+    AngularHarmonics.circleMean_affineCosine]
 
 /-- Upper-band transport mean, weighted by `1 - cos θ`. -/
 def isotropicUpperBandTransportAngularWeight
     (v m fermiEnergy : ℝ) : ℝ :=
-  isotropicTransportAngularMean
-    (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
+  AngularHarmonics.circleMean (fun θ =>
+    upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ * (1 - Real.cos θ))
 
 /-- The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`. -/
 theorem isotropicUpperBandTransportAngularWeight_eq
@@ -76,8 +76,10 @@ theorem isotropicUpperBandTransportAngularWeight_eq
     isotropicUpperBandTransportAngularWeight v m fermiEnergy =
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
   unfold isotropicUpperBandTransportAngularWeight
-  rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine,
-    isotropicTransportAngularMean_affineCosine]
+  rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine]
+  have h (θ : ℝ) : 1 - Real.cos θ = 1 + (-1) * Real.cos θ := by ring
+  simp_rw [h]
+  rw [AngularHarmonics.circleMean_mul_affineCosine]
   ring
 
 /-- Common continuum Born Fermi-circle rate prefactor after isolating the dimensionless projector
