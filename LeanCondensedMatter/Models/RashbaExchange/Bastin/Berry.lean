@@ -68,12 +68,9 @@ theorem interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
       params (oppositeBand band) px py hE
   simp only [oppositeBand_oppositeBand, interbandEnergyGap_oppositeBand,
     berryCurvature_oppositeBand, neg_sq] at hopp
-  rw [currentBandBlockTrace_swap params 0 1 (oppositeBand band) band]
-  rw [Complex.sub_im]
-  have hgap : interbandEnergyGap params band px py ≠ 0 :=
-    interbandEnergyGap_ne_zero_of_spinOrbitEnergy_ne_zero params band px py hE
-  field_simp [hgap] at hband hopp ⊢
-  nlinarith
+  rw [currentBandBlockTrace_swap params 0 1 (oppositeBand band) band, Complex.sub_im, sub_div]
+  rw [mul_div_assoc] at hband hopp
+  linarith only [hband, hopp]
 
 /-- Bastin operator integrand with canonical Green operators replaced by exact projector
 resolvents. -/
