@@ -72,17 +72,6 @@ theorem schwartzChargeCurrent1D_apply
       chargeCurrentValue1D q ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) :=
   rfl
 
-/-- The canonical derivative on real one-dimensional Schwartz test functions, regarded as a linear
-map for the abstract current-representation API. -/
-noncomputable def schwartzDifferential1D :
-    SchwartzMap ℝ ℝ →ₗ[ℝ] SchwartzMap ℝ ℝ :=
-  (SchwartzMap.derivCLM ℝ ℝ).toLinearMap
-
-@[simp]
-theorem schwartzDifferential1D_apply (test : SchwartzMap ℝ ℝ) (x : ℝ) :
-    schwartzDifferential1D test x = deriv test x :=
-  rfl
-
 /-- Zeroth-order local pairing `j, α ↦ ∫ α(x) j(x) dx` for real Schwartz current densities. -/
 noncomputable def schwartzLocalCurrentPairing1D :
     ConservationLaw.LocalCurrentPairing
@@ -108,48 +97,27 @@ theorem schwartzLocalCurrentPairing1D_apply
     schwartzLocalCurrentPairing1D current α = ∫ x, α x * current x :=
   rfl
 
-/-- Weak transport functional represented by one real Schwartz current density. -/
-noncomputable def schwartzWeakTransportFunctional1D
-    (current : SchwartzMap ℝ ℝ) : SchwartzMap ℝ ℝ →ₗ[ℝ] ℝ :=
-  (schwartzLocalCurrentPairing1D current).comp schwartzDifferential1D
-
-@[simp]
-theorem schwartzWeakTransportFunctional1D_apply
-    (current test : SchwartzMap ℝ ℝ) :
-    schwartzWeakTransportFunctional1D current test =
-      ∫ x, deriv test x * current x :=
-  rfl
-
-/-- Every real Schwartz current density gives a local current-density representation of its weak
-transport functional. -/
-noncomputable def schwartzLocalCurrentDensityRepresentation1D
-    (current : SchwartzMap ℝ ℝ) :
-    ConservationLaw.LocalCurrentDensityRepresentation
-      schwartzDifferential1D
-      (schwartzWeakTransportFunctional1D current)
-      schwartzLocalCurrentPairing1D where
-  val := current
-  property := rfl
-
 /-- The usual Schrödinger probability current is one concrete local current-density
 representation. -/
 noncomputable def schwartzProbabilityCurrentRepresentation1D
     (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) :
     ConservationLaw.LocalCurrentDensityRepresentation
-      schwartzDifferential1D
-      (schwartzWeakTransportFunctional1D (schwartzProbabilityCurrent1D ℏ κ ψ))
+      (SchwartzMap.derivCLM ℝ ℝ).toLinearMap
+      ((schwartzLocalCurrentPairing1D (schwartzProbabilityCurrent1D ℏ κ ψ)).comp
+        (SchwartzMap.derivCLM ℝ ℝ).toLinearMap)
       schwartzLocalCurrentPairing1D :=
-  schwartzLocalCurrentDensityRepresentation1D (schwartzProbabilityCurrent1D ℏ κ ψ)
+  ⟨schwartzProbabilityCurrent1D ℏ κ ψ, rfl⟩
 
 /-- The usual Schrödinger charge current is a local current-density representation obtained by
 scaling the probability current by the particle charge. -/
 noncomputable def schwartzChargeCurrentRepresentation1D
     (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) :
     ConservationLaw.LocalCurrentDensityRepresentation
-      schwartzDifferential1D
-      (schwartzWeakTransportFunctional1D (schwartzChargeCurrent1D q ℏ κ ψ))
+      (SchwartzMap.derivCLM ℝ ℝ).toLinearMap
+      ((schwartzLocalCurrentPairing1D (schwartzChargeCurrent1D q ℏ κ ψ)).comp
+        (SchwartzMap.derivCLM ℝ ℝ).toLinearMap)
       schwartzLocalCurrentPairing1D :=
-  schwartzLocalCurrentDensityRepresentation1D (schwartzChargeCurrent1D q ℏ κ ψ)
+  ⟨schwartzChargeCurrent1D q ℏ κ ψ, rfl⟩
 
 /-- Spatial differentiation of the bundled Schwartz probability current gives the standard
 probability-current divergence. -/
@@ -185,7 +153,7 @@ theorem schrodinger_weak_continuity_wholeSpace_of_schwartz
         -(κ : ℂ) * schwartzSpatialSecondDerivative1D ψ x +
           (potential x : ℂ) * ψ x) :
     (∫ x, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
-      schwartzWeakTransportFunctional1D (schwartzProbabilityCurrent1D ℏ κ ψ) test := by
+      ∫ x, deriv test x * schwartzProbabilityCurrent1D ℏ κ ψ x := by
   let current := schwartzProbabilityCurrent1D ℏ κ ψ
   have hpointwise : ∀ x,
       probabilityDensityTimeDerivativeValue (ψ x) (ψt x) = -deriv current x := by
@@ -211,10 +179,6 @@ theorem schrodinger_weak_continuity_wholeSpace_of_schwartz
     _ = ∫ x, deriv test x * current x := by
       rw [SchwartzMap.integral_mul_deriv_eq_neg_deriv_mul test current]
       simp
-    _ = schwartzWeakTransportFunctional1D current test := by
-      exact (schwartzWeakTransportFunctional1D_apply current test).symm
-    _ = schwartzWeakTransportFunctional1D (schwartzProbabilityCurrent1D ℏ κ ψ) test := by
-      rfl
 
 /-- The probability-current divergence integrates to zero for a Schwartz wavefunction:
 the bundled current and its derivative are both integrable on the real line. -/
