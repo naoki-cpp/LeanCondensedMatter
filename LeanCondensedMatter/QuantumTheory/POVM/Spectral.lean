@@ -16,7 +16,7 @@ noncomputable section
 
 namespace QuantumTheory
 
-open ContinuousLinearMap
+open ContinuousLinearMap MeasureTheory
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
@@ -69,6 +69,17 @@ noncomputable def spectralPVM (A : Observable H) : PVM H (Fin (Module.finrank �
 /-- The real measurement value attached to a spectral outcome. -/
 noncomputable def spectralValue (A : Observable H) : Fin (Module.finrank ℂ H) → ℝ :=
   A.2.isSymmetric.eigenvalues rfl
+
+/-- The real-valued sharp measurement, merging all basis labels with equal eigenvalue. -/
+def spectralPVMReal (A : Observable H) : PVM H ℝ :=
+  A.spectralPVM.map A.spectralValue (measurable_of_countable _)
+
+/-- The real-valued sharp measurement has the same mean as its eigenbasis refinement. -/
+theorem spectralPVMReal_expectation (A : Observable H) (ρ : DensityOperator H) :
+    A.spectralPVMReal.toPOVM.measurementExpectation ρ id =
+      A.spectralPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
+  exact A.spectralPVM.toPOVM.measurementExpectation_map ρ A.spectralValue
+    (measurable_of_countable _) id continuous_id.stronglyMeasurable
 
 /-- The spectral measurement recovers the original self-adjoint operator. -/
 theorem spectralPVM_firstMoment (A : Observable H) :

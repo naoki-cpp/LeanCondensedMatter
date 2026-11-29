@@ -99,9 +99,10 @@ theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
   rw [Measure.map_apply hg hs, bornMeasure_apply _ _ _ hs,
     P.bornMeasure_apply ρ _ (hg hs)]
   apply congrArg ENNReal.ofReal
-  congr 1
-  apply Subtype.ext
-  exact P.map_effect g hg s hs
+  have he : (⟨(P.map g hg).effect s, ((P.map g hg).pos s hs).isSelfAdjoint⟩ : Observable H) =
+      ⟨P.effect (g ⁻¹' s), (P.pos _ (hg hs)).isSelfAdjoint⟩ :=
+    Subtype.ext (P.map_effect g hg s hs)
+  rw [he]
 
 /-- The Born measure is normalized. -/
 instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
@@ -114,6 +115,16 @@ physical use of this value requires integrability, expressed separately. -/
 def measurementExpectation (P : POVM H Ω) (ρ : DensityOperator H)
     (f : Ω → ℝ) : ℝ :=
   ∫ x, f x ∂P.bornMeasure ρ
+
+/-- Relabeling outcomes commutes with the probabilistic mean. -/
+theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
+    (ρ : DensityOperator H) (g : Ω → N) (hg : Measurable g)
+    (f : N → ℝ) (hf : StronglyMeasurable f) :
+    (P.map g hg).measurementExpectation ρ f =
+      P.measurementExpectation ρ (f ∘ g) := by
+  unfold measurementExpectation
+  rw [P.bornMeasure_map ρ g hg, integral_map_of_stronglyMeasurable hg hf]
+  rfl
 
 /-- A bounded observable represents the first moment when its diagonal matrix elements
 agree with the scalar spectral integrals for all vectors. This is an explicit representation
