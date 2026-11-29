@@ -98,17 +98,6 @@ theorem ExternalInsertionDiagram.legInComponent_iff_vertex_mem {S : Finset (Fin 
   unfold ExternalInsertionDiagram.legInComponent
   exact d.vertexGraph.componentBlock_eq_iff_mem hB (externalInsertionVertexOfLeg leg)
 
-/-- Flattening preserves the component-membership predicate. -/
-private theorem ExternalInsertionDiagram.legInComponent_iff_unflattened {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) (leg : Fin (2 * (2 * S.card + E))) :
-    d.legInComponent B leg ↔
-      componentLegVertex (externalInsertionLegEquiv E S leg) ∈
-        (B : Finset (ExternalInsertionVertex E S)) := by
-  rw [d.legInComponent_iff_vertex_mem B.2 leg]
-  unfold externalInsertionVertexOfLeg
-  cases externalInsertionLegEquiv E S leg <;> rfl
-
 /-- Reindex the flattened legs of one component by its external and interaction data. -/
 private noncomputable def ExternalInsertionDiagram.componentBlockLegDataEquiv
     {S : Finset (Fin N)}
@@ -120,8 +109,10 @@ private noncomputable def ExternalInsertionDiagram.componentBlockLegDataEquiv
         (B : Finset (ExternalInsertionVertex E S))) ⊕
         (↥(interactionSector
           (B : Finset (ExternalInsertionVertex E S))) × Fin 4) :=
-  ((externalInsertionLegEquiv E S).subtypeEquiv fun leg =>
-      d.legInComponent_iff_unflattened B leg).trans
+  ((externalInsertionLegEquiv E S).subtypeEquiv fun leg => by
+      rw [d.legInComponent_iff_vertex_mem B.2 leg]
+      unfold externalInsertionVertexOfLeg
+      cases externalInsertionLegEquiv E S leg <;> rfl).trans
     (SecondQuantization.Common.componentLegDataEquiv
       (External := Fin (2 * E)) (Vertex := Fin N) (Local := Fin 4)
       (B := (B : Finset (ExternalInsertionVertex E S))))
@@ -292,36 +283,6 @@ theorem ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet
     refine ⟨(d.externalSectorOrderIso B).symm ⟨e, he⟩, ?_⟩
     simp [d.componentExternalShuffle_slotEquiv_apply]
 
-/-- Vacuum components do not contribute inversions with any other component when
-they occupy the left argument of the external-only shuffle. -/
-theorem ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts)
-    (hB : ComponentIsVacuum (B : Finset (ExternalInsertionVertex E S))) :
-    d.componentExternalShuffle.blockInversionCount B C = 0 := by
-  classical
-  by_cases hBC : B = C
-  · subst C
-    exact d.componentExternalShuffle.blockInversionCount_self B
-  · rw [d.componentExternalShuffle.blockInversionCount_of_ne hBC]
-    simp [d.externalPairCount_eq_zero_of_vacuum B hB]
-
-/-- Vacuum components do not contribute inversions with any other component when
-they occupy the right argument of the external-only shuffle. -/
-theorem ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts)
-    (hC : ComponentIsVacuum (C : Finset (ExternalInsertionVertex E S))) :
-    d.componentExternalShuffle.blockInversionCount B C = 0 := by
-  classical
-  by_cases hBC : B = C
-  · subst C
-    exact d.componentExternalShuffle.blockInversionCount_self B
-  · rw [d.componentExternalShuffle.blockInversionCount_of_ne hBC]
-    simp [d.externalPairCount_eq_zero_of_vacuum C hC]
-
 /-- Reindex the flattened legs of one component as the flattened legs of its local
 external-insertion diagram. -/
 noncomputable def ExternalInsertionDiagram.componentBlockLegEquiv
@@ -421,19 +382,6 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_interaction
     ExternalInsertionDiagram.componentBlockLegDataEquiv,
     componentLegDataEquiv, externalInsertionInteractionLeg]; rfl
 
-/-- The component-local flattened-leg embedding preserves the canonical external-insertion leg
-order. -/
-private theorem ExternalInsertionDiagram.componentDiagramLeg_strictMono
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    StrictMono (d.componentDiagramLeg B) := by
-  exact externalInsertionLegMap_strictMono
-    (interactionSector_subset (B : Finset (ExternalInsertionVertex E S)))
-    (d.componentDiagramLeg B) (fun e => (d.externalSectorOrderIso B e).1)
-    (fun _ _ h => (d.externalSectorOrderIso B).strictMono h)
-    (d.componentDiagramLeg_external B) (d.componentDiagramLeg_interaction B)
-
 /-- The component-local leg embeddings, taken over every connected component, form the canonical
 order-preserving family shuffle onto the full ambient flattened-leg enumeration. -/
 noncomputable def ExternalInsertionDiagram.componentLegShuffle
@@ -459,7 +407,11 @@ noncomputable def ExternalInsertionDiagram.componentLegShuffle
           d.vertexGraph.componentPartition.parts))
   strictMono := fun B => by
     change StrictMono (fun p => d.componentDiagramLeg B p)
-    exact d.componentDiagramLeg_strictMono B
+    exact externalInsertionLegMap_strictMono
+      (interactionSector_subset (B : Finset (ExternalInsertionVertex E S)))
+      (d.componentDiagramLeg B) (fun e => (d.externalSectorOrderIso B e).1)
+      (fun _ _ h => (d.externalSectorOrderIso B).strictMono h)
+      (d.componentDiagramLeg_external B) (d.componentDiagramLeg_interaction B)
 
 @[simp]
 theorem ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply
