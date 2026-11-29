@@ -97,6 +97,148 @@ theorem spectralL2_inner (A : Observable H) (x : H)
   · intro f g
     simpa only [spectralL2_toLp] using A.spectralEval_inner x f g
 
+/-- The same scalar function can be restricted from a dominating measure. -/
+private def restrictL2 {X : Type*} [MeasurableSpace X] {μ ν : Measure X} (h : μ ≤ ν) :
+    Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 μ :=
+  Lp.LpToLpOfMeasureLeSMul (c := 1) (by simp) (by simpa using h)
+
+private theorem restrictL2_toLp {X : Type*} [MeasurableSpace X] {μ ν : Measure X}
+    (h : μ ≤ ν) {f : X → ℝ} (hν : MemLp f 2 ν) (hμ : MemLp f 2 μ) :
+    restrictL2 h (hν.toLp f) = hμ.toLp f := by
+  apply Lp.ext
+  exact (Lp.coeFn_LpToLpOfMeasureLeSMul (c := 1) (by simp)
+    (by simpa using h) (hν.toLp f)).trans
+    ((h.absolutelyContinuous.ae_eq hν.coeFn_toLp).trans hμ.coeFn_toLp.symm)
+
+private theorem restrictL2_continuous {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+    [BorelSpace X] [CompactSpace X] [SecondCountableTopology X] {μ ν : Measure X}
+    [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)) :
+    restrictL2 h (f.toLp ℝ 2 ν) = f.toLp ℝ 2 μ := by
+  apply Lp.ext
+  exact (Lp.coeFn_LpToLpOfMeasureLeSMul (c := 1) (by simp)
+    (by simpa using h) (f.toLp ℝ 2 ν)).trans
+    ((h.absolutelyContinuous.ae_eq (ContinuousMap.coeFn_toLp 2 ν ℝ f)).trans
+      (ContinuousMap.coeFn_toLp 2 μ ℝ f).symm)
+
+/-- Evaluate a measurable spectral function on a vector, assuming square integrability. -/
+def spectralFunctionVector (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) : H :=
+  A.spectralL2 x ((hf x).toLp f)
+
+private theorem spectralFunctionVector_add (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x y : H) :
+    A.spectralFunctionVector f hf (x + y) =
+      A.spectralFunctionVector f hf x + A.spectralFunctionVector f hf y := by
+  let μ := A.vectorSpectralMeasure x + A.vectorSpectralMeasure y +
+    A.vectorSpectralMeasure (x + y)
+  have hx : A.vectorSpectralMeasure x ≤ μ :=
+    (Measure.le_add_right le_rfl).trans (Measure.le_add_right le_rfl)
+  have hy : A.vectorSpectralMeasure y ≤ μ :=
+    (Measure.le_add_left le_rfl).trans (Measure.le_add_right le_rfl)
+  have hz : A.vectorSpectralMeasure (x + y) ≤ μ := Measure.le_add_left le_rfl
+  letI : IsFiniteMeasure μ := by dsimp [μ]; infer_instance
+  have h (u : Lp ℝ 2 μ) :
+      A.spectralL2 (x + y) (restrictL2 hz u) =
+        A.spectralL2 x (restrictL2 hx u) + A.spectralL2 y (restrictL2 hy u) := by
+    refine (ContinuousMap.toLp_denseRange ℝ μ ℝ (by simp : (2 : ℝ≥0∞) ≠ ∞)).induction_on
+      u ?_ ?_
+    · exact isClosed_eq ((A.spectralL2 (x + y)).continuous.comp (restrictL2 hz).continuous)
+        (((A.spectralL2 x).continuous.comp (restrictL2 hx).continuous).add
+          ((A.spectralL2 y).continuous.comp (restrictL2 hy).continuous))
+    · intro g
+      simp only [restrictL2_continuous, spectralL2_toLp, map_add]
+  have hμ : MemLp f 2 μ := ((hf x).add_measure (hf y)).add_measure (hf (x + y))
+  simpa only [spectralFunctionVector, restrictL2_toLp hx hμ (hf x),
+    restrictL2_toLp hy hμ (hf y), restrictL2_toLp hz hμ (hf (x + y))] using h (hμ.toLp f)
+
+private theorem spectralFunctionVector_smul (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (c : ℂ) (x : H) :
+    A.spectralFunctionVector f hf (c • x) = c • A.spectralFunctionVector f hf x := by
+  let μ := A.vectorSpectralMeasure x + A.vectorSpectralMeasure (c • x)
+  have hx : A.vectorSpectralMeasure x ≤ μ := Measure.le_add_right le_rfl
+  have hz : A.vectorSpectralMeasure (c • x) ≤ μ := Measure.le_add_left le_rfl
+  letI : IsFiniteMeasure μ := by dsimp [μ]; infer_instance
+  have h (u : Lp ℝ 2 μ) :
+      A.spectralL2 (c • x) (restrictL2 hz u) = c • A.spectralL2 x (restrictL2 hx u) := by
+    refine (ContinuousMap.toLp_denseRange ℝ μ ℝ (by simp : (2 : ℝ≥0∞) ≠ ∞)).induction_on
+      u ?_ ?_
+    · exact isClosed_eq ((A.spectralL2 (c • x)).continuous.comp (restrictL2 hz).continuous)
+        (((A.spectralL2 x).continuous.comp (restrictL2 hx).continuous).const_smul c)
+    · intro g
+      simp only [restrictL2_continuous, spectralL2_toLp, map_smul]
+  have hμ : MemLp f 2 μ := (hf x).add_measure (hf (c • x))
+  simpa only [spectralFunctionVector, restrictL2_toLp hx hμ (hf x),
+    restrictL2_toLp hz hμ (hf (c • x))] using h (hμ.toLp f)
+
+private theorem spectralL2_one (A : Observable H) (x : H) :
+    A.spectralL2 x ((memLp_const (p := (2 : ℝ≥0∞)) (μ := A.vectorSpectralMeasure x)
+      (1 : ℝ)).toLp (fun _ => 1)) = x := by
+  have h : (memLp_const (p := (2 : ℝ≥0∞)) (μ := A.vectorSpectralMeasure x)
+      (1 : ℝ)).toLp (fun _ => 1) =
+      (1 : C(spectrum ℝ A.1, ℝ)).toLp ℝ 2 (A.vectorSpectralMeasure x) := by
+    apply Lp.ext
+    exact MemLp.coeFn_toLp _ |>.trans (ContinuousMap.coeFn_toLp 2 _ ℝ 1).symm
+  rw [h, spectralL2_toLp, map_one]
+  rfl
+
+/-- The diagonal pairing of the spectral integral is its scalar integral. -/
+theorem spectralFunctionVector_inner (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) :
+    inner ℂ (A.spectralFunctionVector f hf x) x =
+      Complex.ofReal (∫ t, f t ∂A.vectorSpectralMeasure x) := by
+  calc
+    _ = inner ℂ (A.spectralL2 x ((hf x).toLp f))
+        (A.spectralL2 x ((memLp_const (p := (2 : ℝ≥0∞)) (μ := A.vectorSpectralMeasure x)
+          (1 : ℝ)).toLp (fun _ => 1))) := by rw [A.spectralL2_one]; rfl
+    _ = _ := by
+      rw [spectralL2_inner, L2.inner_def]
+      apply congrArg Complex.ofReal
+      apply integral_congr_ae
+      filter_upwards [(hf x).coeFn_toLp,
+        (memLp_const (p := (2 : ℝ≥0∞)) (μ := A.vectorSpectralMeasure x) (1 : ℝ)).coeFn_toLp]
+        with t ht h1
+      simp [Real.inner_apply, ht, h1]
+ 
+private def spectralFunctionLinear (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) : H →ₗ[ℂ] H where
+  toFun := A.spectralFunctionVector f hf
+  map_add' := A.spectralFunctionVector_add f hf
+  map_smul' := A.spectralFunctionVector_smul f hf
+
+private theorem spectralFunctionLinear_symmetric (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) :
+    (A.spectralFunctionLinear f hf).IsSymmetric := by
+  apply (LinearMap.isSymmetric_iff_inner_map_self_real _).mpr
+  intro x
+  change IsSelfAdjoint (inner ℂ (A.spectralFunctionVector f hf x) x)
+  rw [A.spectralFunctionVector_inner f hf x]
+  simp
+
+/-- The everywhere-defined real spectral integral is self-adjoint and bounded by
+Hellinger–Toeplitz. No finite-dimensional or pure-point assumption is used. -/
+def spectralOperatorIntegral (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) : Observable H :=
+  ⟨⟨A.spectralFunctionLinear f hf, (A.spectralFunctionLinear_symmetric f hf).continuous⟩,
+    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr (A.spectralFunctionLinear_symmetric f hf)⟩
+
+theorem spectralOperatorIntegral_diagonal (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) :
+    diagonalExpectationValue (A.spectralOperatorIntegral f hf).1
+      (A.spectralOperatorIntegral f hf).2 x = ∫ t, f t ∂A.vectorSpectralMeasure x := by
+  apply Complex.ofReal_injective
+  rw [coe_diagonalExpectationValue]
+  exact A.spectralFunctionVector_inner f hf x
+
+/-- Continuous functions recover the original continuous functional calculus. -/
+theorem spectralOperatorIntegral_continuous (A : Observable H) (f : C(spectrum ℝ A.1, ℝ))
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) :
+    (A.spectralOperatorIntegral f hf).1 = cfcHom A.2 f := by
+  ext x
+  change A.spectralL2 x ((hf x).toLp f) = _
+  rw [show (hf x).toLp f = f.toLp ℝ 2 (A.vectorSpectralMeasure x) from
+    Lp.ext ((hf x).coeFn_toLp.trans (ContinuousMap.coeFn_toLp 2 _ ℝ f).symm)]
+  exact A.spectralL2_toLp x f
+
 end Observable
 
 end QuantumTheory
