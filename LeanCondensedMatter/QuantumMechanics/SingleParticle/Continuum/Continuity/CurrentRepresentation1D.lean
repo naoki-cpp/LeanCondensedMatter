@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.ConservationLaw.FluxBalanceLaw
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -21,7 +22,8 @@ pointwise formula carrying separate integrability hypotheses.
 
 The second part bundles the usual Schrödinger probability current and its charge multiple as real
 Schwartz current densities, then proves the whole-space weak probability-continuity identity for
-arbitrary real Schwartz test functions.
+arbitrary real Schwartz test functions, and proves the vanishing of the integrated current
+divergence and the corresponding total density rate.
 -/
 
 namespace QuantumMechanics
@@ -240,6 +242,50 @@ theorem schrodinger_weak_continuity_wholeSpace_of_schwartz
       exact (schwartzWeakTransportFunctional1D_apply current test).symm
     _ = schwartzWeakTransportFunctional1D (schwartzProbabilityCurrent1D ℏ κ ψ) test := by
       rfl
+
+/-- The probability-current divergence integrates to zero for a Schwartz wavefunction:
+the bundled current and its derivative are both integrable on the real line. -/
+theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
+    (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) :
+    (∫ x, probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
+      (schwartzSpatialSecondDerivative1D ψ x)) = 0 := by
+  simp_rw [← deriv_schwartzProbabilityCurrent1D]
+  exact MeasureTheory.integral_eq_zero_of_hasDerivAt_of_integrable
+    (fun x => (schwartzProbabilityCurrent1D ℏ κ ψ).hasDerivAt x)
+    (SchwartzMap.derivCLM ℝ ℝ (schwartzProbabilityCurrent1D ℏ κ ψ)).integrable
+    (schwartzProbabilityCurrent1D ℏ κ ψ).integrable
+
+/-- A scalar-potential Schrödinger equation has zero whole-space probability-density rate for a
+Schwartz spatial wavefunction. -/
+theorem integral_probabilityDensityTimeDerivativeValue_of_schrodinger_schwartz_eq_zero
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0)
+    (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ}
+    (hschrodinger : ∀ x,
+      Complex.I * (ℏ : ℂ) * ψt x =
+        -(κ : ℂ) * schwartzSpatialSecondDerivative1D ψ x +
+          (potential x : ℂ) * ψ x) :
+    (∫ x, probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) = 0 := by
+  have hpointwise : ∀ x,
+      probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =
+        -probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
+          (schwartzSpatialSecondDerivative1D ψ x) := by
+    intro x
+    have hbalance := probability_continuity_balance_of_schrodinger
+      ℏ κ (potential x) (ψ x) (ψt x)
+        (schwartzSpatialSecondDerivative1D ψ x) hℏ (hschrodinger x)
+    linarith
+  calc
+    (∫ x, probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
+        ∫ x, -probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
+          (schwartzSpatialSecondDerivative1D ψ x) := by
+      apply integral_congr_ae
+      filter_upwards with x
+      exact hpointwise x
+    _ = -(∫ x, probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
+          (schwartzSpatialSecondDerivative1D ψ x)) := by rw [integral_neg]
+    _ = 0 := by
+      rw [integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero]
+      simp
 
 end
 end Continuum
