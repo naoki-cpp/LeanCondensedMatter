@@ -36,7 +36,7 @@ private theorem eventLinear_positive (P : POVM H M) (s : Set M) (hs : Measurable
   rw [LinearMap.isPositive_iff_complex]
   intro x
   rw [P.eventLinear_diagonal s hs x]
-  exact ⟨by simp, by positivity⟩
+  exact ⟨by simp, ENNReal.toReal_nonneg⟩
 
 /-- The bounded effect of a measurable event; nonmeasurable sets have zero effect. -/
 def effect (P : POVM H M) (s : Set M) : H →L[ℂ] H := by
@@ -87,7 +87,8 @@ theorem effect_univ (P : POVM H M) : P.effect Set.univ = ContinuousLinearMap.id 
   change inner ℂ (P.effect Set.univ x) x = inner ℂ x x
   rw [P.effect_diagonal x _ MeasurableSet.univ, measureReal_def, P.vectorMeasure_univ,
     ENNReal.toReal_ofReal (by positivity)]
-  simpa only [Complex.ofReal_pow] using (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x).symm
+  rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]
+  exact inner_self_ofReal_re (𝕜 := ℂ) x
 
 /-- The effect of an individual outcome, as a specialization of the event effect. -/
 def E (P : POVM H M) (m : M) : H →L[ℂ] H :=
