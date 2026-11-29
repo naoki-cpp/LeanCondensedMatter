@@ -572,16 +572,16 @@ private theorem externalPartitionSourceSign_currentPairPartition :
     apply Finset.even_sum
     intro BC hBC
     by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
-    · rw [if_neg h]
-      exact even_zero
+    · rw [ite_eq_right h]
+      decide
   unfold externalPartitionSourceSign externalPartitionOrderSign
   rw [← externalPartitionShuffleFull_orderedBlockInversionCount]
   change (Common.Statistics.fermion.zetaInt : ℂ) ^
     shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
   rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-    neg_one_pow_eq_ite, if_pos hEven]
+    neg_one_pow_eq_ite, ite_eq_left hEven]
 
 /-- Vacuum normalization with four external slots, expressed in the ambient
 subset-moment API. -/
@@ -594,15 +594,15 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
   have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
   simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
   have hidx (e : Fin 4) :
-      (evenExternalSubsetOrderIso (E := 2) Finset.univ heven e).1 = e := by
-    fin_cases e <;> rfl
+      (evenExternalSubsetOrderIso (E := 2) Finset.univ heven e).1 = e :=
+    Combinatorics.univ_orderIsoOfFin_apply rfl e
   have hl : evenExternalSubsetLabels (E := 2) labels Finset.univ heven = labels := by
     funext e
     exact congrArg labels (hidx e)
   have ht : evenExternalSubsetTimes (E := 2) times Finset.univ heven = times := by
     funext e
     exact congrArg times (hidx e)
-  rw [hl, ht]
+  exact congrArg₂ (vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g) hl ht
 
 /-- Fixed-index normalized single-current moment, in the effective-dispersion
 two-external-leg diagram series. For two external legs, vacuum-free and
@@ -612,6 +612,25 @@ noncomputable def singleCurrentDiagramSeries
     (τ : ℝ) (i j : Mode) : PowerSeries ℂ :=
   connectedExternalInsertionDysonSeries (K := 1) ε β g
     (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
+
+/-- An increasing enumeration of two distinct slots must send its two
+indices to the lower and upper slots respectively. -/
+private theorem currentPairOrderIso_endpoints {a b : Fin 4} (hab : a < b)
+    (e : Fin 2 ≃o ↥({a, b} : Finset (Fin 4))) :
+    (e 0).1 = a ∧ (e 1).1 = b := by
+  have hlt : (e 0).1 < (e 1).1 := e.strictMono (by decide : (0 : Fin 2) < 1)
+  have h0 : (e 0).1 = a ∨ (e 0).1 = b := by
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 0).2
+  have h1 : (e 1).1 = a ∨ (e 1).1 = b := by
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 1).2
+  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
+  · rw [h0, h1] at hlt
+    exact (lt_irrefl _ hlt).elim
+  · exact ⟨h0, h1⟩
+  · rw [h0, h1] at hlt
+    exact (not_lt_of_ge hab.le hlt).elim
+  · rw [h0, h1] at hlt
+    exact (lt_irrefl _ hlt).elim
 
 private theorem currentSubsetConnected_left
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
@@ -623,7 +642,17 @@ private theorem currentSubsetConnected_left
   have he : Even ({0, 1} : Finset (Fin 4)).card := by decide
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
     singleCurrentDiagramSeries]
-  congr 1 <;> funext e <;> fin_cases e <;> rfl
+  have hidx := currentPairOrderIso_endpoints (by decide : (0 : Fin 4) < 1)
+    (evenExternalSubsetOrderIso (E := 2) {0, 1} he)
+  congr 1
+  · funext e
+    fin_cases e
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.1
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.2
+  · funext e
+    fin_cases e
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
 
 private theorem currentSubsetConnected_right
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
@@ -635,7 +664,17 @@ private theorem currentSubsetConnected_right
   have he : Even ({2, 3} : Finset (Fin 4)).card := by decide
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
     singleCurrentDiagramSeries]
-  congr 1 <;> funext e <;> fin_cases e <;> rfl
+  have hidx := currentPairOrderIso_endpoints (by decide : (2 : Fin 4) < 3)
+    (evenExternalSubsetOrderIso (E := 2) {2, 3} he)
+  congr 1
+  · funext e
+    fin_cases e
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.1
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.2
+  · funext e
+    fin_cases e
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
 
 open Classical in
 /-- For fixed current indices, subtracting the product of the two
@@ -665,9 +704,12 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
   change (∑ π, F π) - _ = ∑ π ∈ Finset.univ.erase currentPairPartition, F π
   have hsplit : F currentPairPartition =
       singleCurrentDiagramSeries ε β g τ i j * singleCurrentDiagramSeries ε β g τ' k l := by
-    simp only [F, externalPartitionSourceSign_currentPairPartition, map_one, one_mul,
-      Finpartition.partitionProduct, currentPairPartition]
-    rw [Finset.prod_insert (by decide : ({0, 1} : Finset (Fin 4)) ∉ {{2, 3}})]
+    change PowerSeries.C (externalPartitionSourceSign (E := 2) currentPairPartition) *
+      Finpartition.partitionProduct κ currentPairPartition = _
+    rw [externalPartitionSourceSign_currentPairPartition, map_one, one_mul]
+    change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
+    rw [Finset.prod_insert (by decide :
+      ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
     simp only [Finset.prod_singleton, κ, currentSubsetConnected_left, currentSubsetConnected_right]
   rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ currentPairPartition),
     hsplit, add_sub_cancel_right]
