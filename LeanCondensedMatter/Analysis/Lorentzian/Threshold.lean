@@ -80,7 +80,7 @@ theorem tendsto_strictThreshold_spectralKernel_below_finite_window
         (if energy < cutoff then (1 : ℝ) else 0) = 1 := by
       intro energy henergy
       rw [Set.uIcc_of_le hbounds] at henergy
-      exact if_pos (lt_of_le_of_lt henergy.2 (lt_of_not_ge hright))
+      exact ite_eq_left (lt_of_le_of_lt henergy.2 (lt_of_not_ge hright))
     have h := tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on
       (fun energy : ℝ => if energy < cutoff then 1 else 0) center 1 radius hradius
       (Filter.Eventually.of_forall hweight)
@@ -114,7 +114,7 @@ theorem tendsto_strictThreshold_spectralKernel_above_finite_window
         (if energy < cutoff then (1 : ℝ) else 0) = 0 := by
       intro energy henergy
       rw [Set.uIcc_of_le hbounds] at henergy
-      exact if_neg (not_lt.mpr (le_trans (le_of_not_ge hleft) henergy.1))
+      exact ite_eq_right (not_lt.mpr (le_trans (le_of_not_ge hleft) henergy.1))
     have h := tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on
       (fun energy : ℝ => if energy < cutoff then 1 else 0) center 0 radius hradius
       (Filter.Eventually.of_forall hweight)
