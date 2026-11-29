@@ -53,6 +53,7 @@ private def effectMeasure (x : H) : Measure M :=
   Measure.sum fun m =>
     ENNReal.ofReal (diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) • Measure.dirac m
 
+include hnorm in
 private theorem effectMeasure_apply (s : Set M) (hs : MeasurableSet s) (x : H) :
     effectMeasure F hF x s =
       ENNReal.ofReal (∑' m : s, diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) := by

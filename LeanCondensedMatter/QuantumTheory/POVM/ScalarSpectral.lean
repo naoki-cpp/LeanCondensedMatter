@@ -26,13 +26,10 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 namespace Observable
 
-/-- The positive functional on continuous real test functions on the spectrum.
-The real part is the real-linear realization of the trace pairing, which is real on
-the self-adjoint image of the real continuous functional calculus. -/
-private def spectralFunctional (A : Observable H)
-    (L : (H →L[ℂ] H) →L[ℂ] ℂ)
-    (hL : ∀ T : H →L[ℂ] H, T.IsPositive → 0 ≤ (L T).re) :
+/-- The positive functional associated with the vector-state quadratic form. -/
+private def spectralFunctional (A : Observable H) (x : H) :
     C_c(spectrum ℝ A.1, ℝ) →ₚ[ℝ] ℝ :=
+  let L := (innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x)
   PositiveLinearMap.mk₀
     { toFun := fun f => (L (cfcHom A.2 f.toContinuousMap)).re
       map_add' := fun f g => by
@@ -45,17 +42,13 @@ private def spectralFunctional (A : Observable H)
         rw [map_smul]
         simp [Complex.real_smul] }
     (fun f hf => by
-      apply hL
+      apply ContinuousLinearMap.IsPositive.re_inner_nonneg_right
       apply ContinuousLinearMap.nonneg_iff_isPositive.mp
-      apply (cfcHom_nonneg_iff A.2).mpr
-      intro x
-      exact hf x)
+      exact (cfcHom_nonneg_iff A.2).mpr (fun t => hf t))
 
 /-- Scalar spectral measure of an arbitrary, not necessarily normalized, vector. -/
 def vectorSpectralMeasure (A : Observable H) (x : H) : Measure (spectrum ℝ A.1) :=
-  RealRMK.rieszMeasure (A.spectralFunctional
-    ((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x))
-    (fun _ hT => hT.re_inner_nonneg_right x))
+  RealRMK.rieszMeasure (A.spectralFunctional x)
 
 instance vectorSpectralMeasure_isFiniteMeasure (A : Observable H) (x : H) :
     IsFiniteMeasure (A.vectorSpectralMeasure x) := by
@@ -69,9 +62,7 @@ theorem integral_vectorSpectralMeasure (A : Observable H) (x : H)
       inner ℂ x (cfcHom A.2 f.toContinuousMap x) := by
   have hr : (∫ t, f t ∂A.vectorSpectralMeasure x) =
       (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).re :=
-    RealRMK.integral_rieszMeasure (A.spectralFunctional
-      ((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x))
-      (fun _ hT => hT.re_inner_nonneg_right x)) f
+    RealRMK.integral_rieszMeasure (A.spectralFunctional x) f
   have him : (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).im = 0 :=
     (cfcHom_predicate A.2 f.toContinuousMap).isSymmetric.im_inner_self_apply x
   apply Complex.ext

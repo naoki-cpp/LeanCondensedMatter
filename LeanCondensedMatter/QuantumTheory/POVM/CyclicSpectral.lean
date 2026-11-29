@@ -51,13 +51,8 @@ private theorem spectralEval_inner (A : Observable H) (x : H)
       exact (cfcHom_predicate A.2 f).isSymmetric x (cfcHom A.2 g x)
     _ = Complex.ofReal (∫ t, f t * g t ∂μ) := h.symm
     _ = _ := by
-      rw [L2.inner_def]
-      apply congrArg Complex.ofReal
-      apply integral_congr_ae
-      filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) μ f,
-        ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) μ g] with t hf hg
-      change f t * g t = inner ℝ ((f.toLp 2 μ ℝ) t) ((g.toLp 2 μ ℝ) t)
-      rw [hf, hg, Real.inner_apply]
+      rw [MeasureTheory.ContinuousMap.inner_toLp]
+      simp [mul_comm]
 
 private theorem spectralEval_norm (A : Observable H) (x : H)
     (f : C(spectrum ℝ A.1, ℝ)) :
@@ -119,9 +114,10 @@ private theorem restrictL2_toLp {X : Type*} [MeasurableSpace X] {μ ν : Measure
 private theorem restrictL2_continuous {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
     [BorelSpace X] [CompactSpace X] [SecondCountableTopology X] {μ ν : Measure X}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)) :
-    restrictL2 h (f.toLp 2 ν ℝ) = f.toLp 2 μ ℝ :=
-  restrictL2_eq h ((h.absolutelyContinuous.ae_eq (ContinuousMap.coeFn_toLp (p := 2)
-    (𝕜 := ℝ) ν f)).trans (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) μ f).symm)
+    restrictL2 h (f.toLp 2 ν ℝ) = f.toLp 2 μ ℝ := by
+  let hν : MemLp f 2 ν := f.continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  let hμ : MemLp f 2 μ := f.continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  exact restrictL2_toLp h hν hμ
 
 /-- Evaluate a measurable spectral function on a vector, assuming square integrability. -/
 def spectralFunctionVector (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
