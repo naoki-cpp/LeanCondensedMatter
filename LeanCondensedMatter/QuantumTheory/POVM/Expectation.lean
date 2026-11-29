@@ -30,26 +30,18 @@ theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
   rw [integral_fintype Integrable.of_finite]
   simp [measureReal_def, P.bornMeasure_singleton, smul_eq_mul, mul_comm]
 
-/-- The first-moment operator of a real-valued finite measurement. -/
-def firstMoment (P : POVM H M) (f : M → ℝ) : H →L[ℂ] H :=
-  ∑ m, (f m : ℂ) • P.E m
-
-/-- Real measurement values give a self-adjoint first-moment operator. -/
-theorem firstMoment_isSelfAdjoint (P : POVM H M) (f : M → ℝ) :
-    IsSelfAdjoint (P.firstMoment f) := by
-  rw [isSelfAdjoint_iff, firstMoment, star_sum]
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [star_smul, (P.E_pos m).isSelfAdjoint.star_eq]
-  simp
-
-/-- The first moment considered as a bounded observable. -/
-def firstMomentObservable (P : POVM H M) (f : M → ℝ) : Observable H :=
-  ⟨P.firstMoment f, P.firstMoment_isSelfAdjoint f⟩
+/-- The first moment of a real-valued finite measurement is a bounded observable. -/
+def firstMoment (P : POVM H M) (f : M → ℝ) : Observable H :=
+  ⟨∑ m, (f m : ℂ) • P.E m, by
+    rw [isSelfAdjoint_iff, star_sum]
+    apply Finset.sum_congr rfl
+    intro m _
+    rw [star_smul, (P.E_pos m).isSelfAdjoint.star_eq]
+    simp⟩
 
 /-- The probabilistic mean is exactly the complex trace functional of the first moment. -/
 theorem expectation_firstMoment (P : POVM H M) (ρ : DensityOperator H) (f : M → ℝ) :
-    ρ.expectation (P.firstMoment f) = (P.measurementExpectation ρ f : ℂ) := by
+    ρ.expectation (P.firstMoment f).1 = (P.measurementExpectation ρ f : ℂ) := by
   classical
   simp only [firstMoment, map_sum, map_smul, smul_eq_mul,
     DensityOperator.expectation_effect_eq_probNNReal]
@@ -60,17 +52,17 @@ theorem expectation_firstMoment (P : POVM H M) (ρ : DensityOperator H) (f : M �
 /-- The measurement mean agrees with the real observable expectation of the first moment. -/
 theorem finiteMeasurementExpectation_eq_observableExpectation
     (P : POVM H M) (ρ : DensityOperator H) (f : M → ℝ) :
-    P.measurementExpectation ρ f = ρ.observableExpectation (P.firstMomentObservable f) := by
+    P.measurementExpectation ρ f = ρ.observableExpectation (P.firstMoment f) := by
   apply Complex.ofReal_injective
-  rw [← ρ.expectation_observable (P.firstMomentObservable f)]
+  rw [← ρ.expectation_observable (P.firstMoment f)]
   exact (P.expectation_firstMoment ρ f).symm
 
 /-- In a pure state, the probabilistic mean is the first moment's diagonal matrix element. -/
 theorem measurementExpectation_pure (P : POVM H M) (ψ : StateVector H) (f : M → ℝ) :
     (P.measurementExpectation (pure ψ) f : ℂ) =
-      inner ℂ ψ.1 (P.firstMoment f ψ.1) := by
+      inner ℂ ψ.1 ((P.firstMoment f).1 ψ.1) := by
   rw [← P.expectation_firstMoment (pure ψ) f]
-  exact DensityOperator.expectation_pure ψ (P.firstMoment f)
+  exact DensityOperator.expectation_pure ψ (P.firstMoment f).1
 
 end POVM
 

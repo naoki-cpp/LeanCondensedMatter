@@ -91,6 +91,18 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
   densityMeasure_apply ρ P.vectorMeasure s hs (P.effect s) (P.pos s hs)
     (fun x => P.vectorMeasure_apply x s hs)
 
+/-- Relabeling outcomes pushes the Born measure forward. -/
+theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
+    (ρ : DensityOperator H) (g : Ω → N) (hg : Measurable g) :
+    (P.map g hg).bornMeasure ρ = Measure.map g (P.bornMeasure ρ) := by
+  ext s hs
+  rw [Measure.map_apply hg hs, bornMeasure_apply _ _ _ hs,
+    P.bornMeasure_apply ρ _ (hg hs)]
+  apply congrArg ENNReal.ofReal
+  congr 1
+  apply Subtype.ext
+  exact P.map_effect g hg s hs
+
 /-- The Born measure is normalized. -/
 instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
     IsProbabilityMeasure (P.bornMeasure ρ) :=

@@ -62,7 +62,7 @@ implementation. It can check canonical ownership and semantic relationships for 
 
 - `ContinuousLinearMap.coe_diagonalExpectationValue_right` and `QuantumTheory.coe_observableExpValue`;
 - `DensityOperator.observableExpectationSelfAdjoint` and `DensityOperator.expectation_observable`;
-- `QuantumTheory.probSelfAdjoint`, `DensityOperator.expectation_effect_eq_probNNReal`, and
+- `DensityOperator.expectation_effect_eq_probNNReal`, and
   `QuantumTheory.hasSum_probNNReal`;
 - `QuantumTheory.bornPMF_apply` as the typed probability bridge.
 

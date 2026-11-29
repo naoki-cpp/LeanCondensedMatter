@@ -351,7 +351,6 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.DensityOperator.observableExpectationSelfAdjoint, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_observable, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectation_pure, moduleName := observableExpectationModule },
-    { declaration := `QuantumTheory.probSelfAdjoint, moduleName := bornModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.hasSum_probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF_apply, moduleName := bornModule },

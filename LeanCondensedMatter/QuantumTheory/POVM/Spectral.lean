@@ -39,8 +39,9 @@ noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M :=
 theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
     (f : M → ℝ) (A : Observable H)
     (hA : ∀ m, A.1 (b m) = (f m : ℂ) • b m) :
-    (ofOrthonormalBasis b).toPOVM.firstMoment f = A.1 := by
+    (ofOrthonormalBasis b).toPOVM.firstMoment f = A := by
   classical
+  apply Subtype.ext
   ext x
   simp only [POVM.firstMoment, ofOrthonormalBasis, PVM.ofEffects_E]
   change (∑ m, (f m : ℂ) • InnerProductSpace.rankOne ℂ (b m) (b m)) x = A.1 x
@@ -71,7 +72,7 @@ noncomputable def spectralValue (A : Observable H) : Fin (Module.finrank ℂ H) 
 
 /-- The spectral measurement recovers the original self-adjoint operator. -/
 theorem spectralPVM_firstMoment (A : Observable H) :
-    A.spectralPVM.toPOVM.firstMoment A.spectralValue = A.1 :=
+    A.spectralPVM.toPOVM.firstMoment A.spectralValue = A :=
   PVM.firstMoment_ofOrthonormalBasis_eq _ _ A
     (fun m => A.2.isSymmetric.apply_eigenvectorBasis rfl m)
 

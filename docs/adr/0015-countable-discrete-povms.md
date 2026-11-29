@@ -1,3 +1,7 @@
+---
+status: accepted
+---
+
 # Normalize countable discrete measurements pointwise
 
 Countable strongly normalized positive effect families now construct the general measurable-space `POVM` via `POVM.ofEffects`. The event operator acts by the corresponding strong subseries. Hellinger–Toeplitz supplies continuity, and Dirac mixtures supply the scalar measures. Singleton effects recover the original family. Operator-norm summability is not required.

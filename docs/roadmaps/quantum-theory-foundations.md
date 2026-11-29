@@ -133,7 +133,7 @@ These results do not assume finite Hilbert-space dimension.
 
 In finite dimension, the spectral theorem constructs a rank-one sharp measurement from every
 self-adjoint operator, with eigenvalues as measurement values. Its first moment reconstructs the
-operator; the Born-weighted mean agrees with the analytic trace. Gibbs energy expectations use the scalar spectral integral, with the finite eigenbasis mean
+operator; the Born-weighted mean agrees with the analytic trace. Measurable outcome maps push POVMs and PVMs forward, and their Born distributions are the corresponding measure pushforwards. Gibbs energy expectations use the scalar spectral integral, with the finite eigenbasis mean
 as a representation theorem.
 
 General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode weak countable

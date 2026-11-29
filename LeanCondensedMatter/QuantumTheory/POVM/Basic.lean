@@ -24,6 +24,7 @@ structure POVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (M : Type*) [MeasurableSpace M] where
   effect : Set M → H →L[ℂ] H
   pos : ∀ s, MeasurableSet s → (effect s).IsPositive
+  effect_nonmeasurable : ∀ s, ¬ MeasurableSet s → effect s = 0
   effect_univ : effect Set.univ = ContinuousLinearMap.id ℂ H
   vectorMeasure : H → Measure M
   vectorMeasure_apply : ∀ x s (hs : MeasurableSet s),
@@ -68,6 +69,33 @@ theorem effect_empty (P : POVM H M) : P.effect ∅ = 0 := by
   change inner ℂ (P.effect ∅ x) x = 0
   rw [← coe_diagonalExpectationValue _ (P.pos ∅ MeasurableSet.empty).isSelfAdjoint x, hz,
     Complex.ofReal_zero]
+
+/-- Relabel outcomes by a measurable function. Nonmeasurable events have zero effect. -/
+def map {N : Type*} [MeasurableSpace N] (P : POVM H M)
+    (g : M → N) (hg : Measurable g) : POVM H N := by
+  classical
+  refine {
+    effect := fun s => if MeasurableSet s then P.effect (g ⁻¹' s) else 0
+    pos := ?_
+    effect_nonmeasurable := fun s hs => if_neg hs
+    effect_univ := ?_
+    vectorMeasure := fun x => Measure.map g (P.vectorMeasure x)
+    vectorMeasure_apply := ?_ }
+  · intro s hs
+    simpa only [if_pos hs] using P.pos (g ⁻¹' s) (hg hs)
+  · simp [P.effect_univ]
+  · intro x s hs
+    rw [Measure.map_apply hg hs, P.vectorMeasure_apply x _ (hg hs)]
+    apply congrArg ENNReal.ofReal
+    apply Complex.ofReal_injective
+    simp only [coe_diagonalExpectationValue_right, if_pos hs]
+
+/-- The relabeled effect of a measurable event is its preimage effect. -/
+theorem map_effect {N : Type*} [MeasurableSpace N] (P : POVM H M)
+    (g : M → N) (hg : Measurable g) (s : Set N) (hs : MeasurableSet s) :
+    (P.map g hg).effect s = P.effect (g ⁻¹' s) := by
+  classical
+  exact if_pos hs
 
 end POVM
 

@@ -50,8 +50,7 @@ quantity `Tr(ρ²)` with the same dimension-independent purity API.
 Strongly normalized positive effect families construct this same type, and countable singleton
 probabilities are given by `QuantumTheory.probNNReal`.
 
-The current measurement model does not include continuous outcomes or operator-valued measures on
-measurable spaces.
+The measurement model permits continuous outcomes; the general operator-valued spectral theorem and instruments remain open.
 
 ### Entropy
 

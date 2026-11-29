@@ -67,45 +67,54 @@ private def eventOperator (s : Set M) : H →L[ℂ] H :=
 variable [MeasurableSpace M]
 
 /-- Build a general POVM from a strongly normalized family of positive effects. -/
-def ofEffects : POVM H M where
-  effect := eventOperator F hF hnorm
-  pos s _ := eventLinear_positive F hF hnorm s
-  effect_univ := by
-    ext x
-    change (∑' m : (Set.univ : Set M), F m x) = x
-    rw [tsum_univ, (hnorm x).tsum_eq]
-  vectorMeasure x := Measure.sum fun m =>
-    ENNReal.ofReal (diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) • Measure.dirac m
-  vectorMeasure_apply x s hs := by
-    classical
-    let d : M → ℝ := fun m => diagonalExpectationValue (F m) (hF m).isSelfAdjoint x
-    have hd : ∀ m, 0 ≤ d m := fun m => diagonalExpectationValue_nonneg (F m) (hF m) x
-    have hsum : Summable (fun m : s => d m) :=
-      Complex.summable_ofReal.mp (eventDiagonal_hasSum F hF hnorm s x).summable
-    have hdiag : diagonalExpectationValue (eventOperator F hF hnorm s)
-        (eventLinear_positive F hF hnorm s).isSelfAdjoint x =
-        ∑' m : s, d m := by
-      apply Complex.ofReal_injective
-      rw [coe_diagonalExpectationValue_right]
-      exact eventDiagonal F hF hnorm s x
-    change (Measure.sum fun m => ENNReal.ofReal (d m) • Measure.dirac m) s = _
-    rw [hdiag, ENNReal.ofReal_tsum_of_nonneg (fun m : s => hd m) hsum,
-      Measure.sum_apply _ hs, tsum_subtype]
-    apply tsum_congr
-    intro m
-    rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hs]
-    by_cases hm : m ∈ s <;> simp [hm]
+def ofEffects : POVM H M := by
+  classical
+  exact {
+    effect := fun s => if MeasurableSet s then eventOperator F hF hnorm s else 0
+    pos := fun s hs => by simpa only [if_pos hs] using eventLinear_positive F hF hnorm s
+    effect_nonmeasurable := fun s hs => if_neg hs
+    effect_univ := by
+      rw [if_pos MeasurableSet.univ]
+      ext x
+      change (∑' m : (Set.univ : Set M), F m x) = x
+      rw [tsum_univ, (hnorm x).tsum_eq]
+    vectorMeasure := fun x => Measure.sum fun m =>
+      ENNReal.ofReal (diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) • Measure.dirac m
+    vectorMeasure_apply := by
+      intro x s hs
+      let d : M → ℝ := fun m => diagonalExpectationValue (F m) (hF m).isSelfAdjoint x
+      have hd : ∀ m, 0 ≤ d m := fun m => diagonalExpectationValue_nonneg (F m) (hF m) x
+      have hsum : Summable (fun m : s => d m) :=
+        Complex.summable_ofReal.mp (eventDiagonal_hasSum F hF hnorm s x).summable
+      have hdiag : diagonalExpectationValue
+          (if MeasurableSet s then eventOperator F hF hnorm s else 0)
+          (by simpa only [if_pos hs] using (eventLinear_positive F hF hnorm s).isSelfAdjoint) x =
+          ∑' m : s, d m := by
+        apply Complex.ofReal_injective
+        rw [coe_diagonalExpectationValue_right, if_pos hs]
+        exact eventDiagonal F hF hnorm s x
+      change (Measure.sum fun m => ENNReal.ofReal (d m) • Measure.dirac m) s = _
+      rw [hdiag, ENNReal.ofReal_tsum_of_nonneg (fun m : s => hd m) hsum,
+        Measure.sum_apply _ hs, tsum_subtype]
+      apply tsum_congr
+      intro m
+      rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hs]
+      by_cases hm : m ∈ s <;> simp [hm]
+    }
 
 /-- The event operator acts by the convergent subseries of the original effects. -/
-theorem ofEffects_effect_apply (s : Set M) (x : H) :
-    (ofEffects F hF hnorm).effect s x = ∑' m : s, F m x :=
+theorem ofEffects_effect_apply (s : Set M) (hs : MeasurableSet s) (x : H) :
+    (ofEffects F hF hnorm).effect s x = ∑' m : s, F m x := by
+  classical
+  change (if MeasurableSet s then eventOperator F hF hnorm s else 0) x = _
+  rw [if_pos hs]
   rfl
 
 /-- Singleton effects recover the supplied family. -/
 @[simp]
-theorem ofEffects_E (m : M) : (ofEffects F hF hnorm).E m = F m := by
+theorem ofEffects_E [MeasurableSingletonClass M] (m : M) : (ofEffects F hF hnorm).E m = F m := by
   ext x
-  rw [E, ofEffects_effect_apply, tsum_singleton]
+  rw [E, ofEffects_effect_apply F hF hnorm _ (measurableSet_singleton m), tsum_singleton]
 
 end POVM
 

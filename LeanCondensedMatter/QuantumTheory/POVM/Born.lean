@@ -53,19 +53,14 @@ theorem POVM.hasSum_inner_apply [Countable M] (P : POVM H M) (x : H) :
     ENNReal.toReal_ofReal (diagonalExpectationValue_nonneg _ (P.E_pos m) x),
     coe_diagonalExpectationValue_right]
 
-/-- The self-adjoint complex scalar `Tr(ρ Eₘ)` representing a Born probability. -/
-noncomputable def probSelfAdjoint
-    (P : POVM H M) (ρ : DensityOperator H) (m : M) : selfAdjoint ℂ :=
-  ρ.observableExpectationSelfAdjoint ⟨P.E m, (P.E_pos m).isSelfAdjoint⟩
-
 /-- The canonical nonnegative Born probability. The real value is obtained losslessly from the
 proved-self-adjoint complex expectation, and positivity of the effect supplies the nonnegativity
 proof required by `NNReal`. -/
 noncomputable def probNNReal (P : POVM H M) (ρ : DensityOperator H) (m : M) : NNReal :=
   NNReal.mk
-    (Complex.selfAdjointEquiv (probSelfAdjoint P ρ m))
+    (ρ.observableExpectation ⟨P.E m, (P.E_pos m).isSelfAdjoint⟩)
     (by
-      unfold probSelfAdjoint DensityOperator.observableExpectationSelfAdjoint Complex.selfAdjointEquiv
+      unfold DensityOperator.observableExpectation DensityOperator.observableExpectationSelfAdjoint Complex.selfAdjointEquiv
       exact ρ.expectation_re_nonneg_of_isPositive (P.E_pos m))
 
 /-- The complex density-state expectation of a POVM effect is exactly the complex embedding of the

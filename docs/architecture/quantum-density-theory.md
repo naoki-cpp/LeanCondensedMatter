@@ -142,9 +142,7 @@ exist, but it does not inspect the proof strategy used by a finite corollary.
 `QuantumTheory.POVM H M` supports arbitrary measurable outcome spaces; countable strongly normalized effect families construct this same type. The scalar boundary is intentionally split
 into semantic types:
 
-- `probSelfAdjoint P ρ m : selfAdjoint ℂ` for the proved-real complex expectation;
 - `probNNReal P ρ m : NNReal` as the canonical nonnegative probability;
-- `prob P ρ m : ℝ` as a compatibility coercion;
 - `bornPMF P ρ : PMF M` as the normalized countable family.
 
 Architecture CI enforces unique ownership of `probNNReal` and `bornPMF`. It also retains one semantic
