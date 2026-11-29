@@ -39,7 +39,7 @@ private theorem spectralEvent_diagonal (A : Observable H) (s : Set (spectrum ℝ
 
 private theorem spectralEvent_positive (A : Observable H) (s : Set (spectrum ℝ A.1))
     (hs : MeasurableSet s) : (A.spectralEvent s hs).1.IsPositive := by
-  rw [← ContinuousLinearMap.isPositive_toLinearMap_iff, LinearMap.isPositive_iff_complex]
+  rw [ContinuousLinearMap.isPositive_iff_complex]
   intro x
   have h := A.spectralEvent_diagonal s hs x
   rw [← coe_diagonalExpectationValue _ (A.spectralEvent s hs).2, h]
@@ -63,14 +63,10 @@ private theorem spectralEvent_apply (A : Observable H) (s : Set (spectrum ℝ A.
     (hs : MeasurableSet s) (x : H) :
     (A.spectralEvent s hs).1 x =
       A.spectralL2 x (indicatorConstLp 2 hs (measure_ne_top (A.vectorSpectralMeasure x) s)
-        (1 : ℝ)) := by
-  change A.spectralL2 x ((A.spectralIndicator_memLp s hs x).toLp _) = _
-  congr 1
-  apply Lp.ext
-  exact (MemLp.coeFn_toLp _).trans (indicatorConstLp_coeFn _ _ _ _).symm
+        (1 : ℝ)) := rfl
 
 /-- The normalized spectral POVM constructed without any eigenbasis assumption. -/
-def spectralPOVM (A : Observable H) : POVM H (spectrum ℝ A.1) := by
+private def spectralPOVM (A : Observable H) : POVM H (spectrum ℝ A.1) := by
   classical
   refine {
     effect := fun s => if hs : MeasurableSet s then (A.spectralEvent s hs).1 else 0
@@ -115,24 +111,29 @@ def spectralPVM (A : Observable H) : PVM H (spectrum ℝ A.1) where
 def spectralPVMReal (A : Observable H) : PVM H ℝ :=
   A.spectralPVM.map Subtype.val measurable_subtype_coe
 
-/-- The scalar spectral measure is the Born measure of the canonical sharp measurement. -/
-def spectralMeasure (A : Observable H) (ρ : DensityOperator H) : Measure (spectrum ℝ A.1) :=
+/-- The Born measure on the real spectrum of an observable. -/
+abbrev spectralMeasure (A : Observable H) (ρ : DensityOperator H) : Measure (spectrum ℝ A.1) :=
   A.spectralPVM.toPOVM.bornMeasure ρ
 
-instance spectralMeasure_isProbabilityMeasure (A : Observable H) (ρ : DensityOperator H) :
-    IsProbabilityMeasure (A.spectralMeasure ρ) :=
-  A.spectralPVM.toPOVM.bornMeasure_isProbabilityMeasure ρ
+/-- All everywhere square-integrable spectral functions have their operator-integral
+representation in the canonical sharp measurement. -/
+theorem spectralPVM_represents_integral (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) :
+    A.spectralPVM.toPOVM.RepresentsFirstMoment f (A.spectralOperatorIntegral f hf) :=
+  fun x => ⟨MemLp.integrable (by norm_num) (hf x), (A.spectralOperatorIntegral_diagonal f hf x).symm⟩
 
 /-- Continuous functional calculus represents the corresponding spectral integral. -/
 theorem spectralPVM_represents_continuous (A : Observable H)
     (f : C_c(spectrum ℝ A.1, ℝ)) :
     A.spectralPVM.toPOVM.RepresentsFirstMoment (fun x => f x)
       ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩ := by
-  intro x
-  refine ⟨f.1.2.integrable_of_hasCompactSupport f.2, ?_⟩
-  apply Complex.ofReal_injective
-  rw [coe_diagonalExpectationValue_right]
-  exact A.integral_vectorSpectralMeasure x f
+  have hf (x : H) : MemLp (fun t => f t) 2 (A.vectorSpectralMeasure x) :=
+    f.1.2.memLp_of_hasCompactSupport f.2
+  have he : A.spectralOperatorIntegral (fun t => f t) hf =
+      ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩ :=
+    Subtype.ext (A.spectralOperatorIntegral_continuous f.toContinuousMap hf)
+  rw [← he]
+  exact A.spectralPVM_represents_integral _ hf
 
 /-- Continuous test functions have the functional-calculus trace representation. -/
 theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)

@@ -197,7 +197,7 @@ For bounded Hamiltonians, an invertible compact Gibbs exponential requires finit
 Genuine infinite-dimensional Gibbs states therefore require the separate unbounded/domain-aware line
 or explicit pure-point spectral data.
 
-The Hamiltonian energy mean is `hamiltonian.measurementExpectation ρ`, the regular scalar spectral integral
+The Hamiltonian energy mean is `hamiltonian.measurementExpectation ρ`, the spectral PVM Born integral
 of a bounded Hamiltonian in a density state, without a finite-dimensional restriction. The generic
 `measurementExpectation_eq_observableExpectation` theorem gives the analytic real trace expectation;
 countable pure-point energy series retain their existing scope. Architecture CI protects ownership and
@@ -261,7 +261,7 @@ elaborated-environment checks, or focused review.
 
 ## Scope boundaries
 
-The current API does not yet provide a projective/ray pure-state presentation, the general operator-valued spectral resolution of bounded observables, a full Schatten-ideal hierarchy, unbounded observables in the
+The current API does not yet provide a projective/ray pure-state presentation, unbounded operator-valued spectral resolutions, a full Schatten-ideal hierarchy, unbounded observables in the
 bounded core, or thermodynamic limits. An
 explicit one-dimensional-range predicate for pure density operators is likewise unnecessary for the
 current maximal-purity characterization and should be introduced only if it becomes a useful public

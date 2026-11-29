@@ -50,7 +50,7 @@ quantity `Tr(ρ²)` with the same dimension-independent purity API.
 Strongly normalized positive effect families construct this same type, and countable singleton
 probabilities are given by `QuantumTheory.probNNReal`.
 
-The measurement model permits continuous outcomes; the general operator-valued spectral theorem and instruments remain open.
+The measurement model permits continuous outcomes. The bounded self-adjoint spectral PVM is constructed by extending continuous functional calculus to cyclic L²; instruments and unbounded spectral resolutions remain outside this model.
 
 ### Entropy
 

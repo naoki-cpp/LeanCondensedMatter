@@ -40,8 +40,8 @@ private def spectralEval (A : Observable H) (x : H) :
 private theorem spectralEval_inner (A : Observable H) (x : H)
     (f g : C(spectrum ℝ A.1, ℝ)) :
     inner ℂ (A.spectralEval x f) (A.spectralEval x g) =
-      Complex.ofReal (inner ℝ (f.toLp ℝ 2 (A.vectorSpectralMeasure x))
-        (g.toLp ℝ 2 (A.vectorSpectralMeasure x))) := by
+      Complex.ofReal (inner ℝ (f.toLp 2 (A.vectorSpectralMeasure x) ℝ)
+        (g.toLp 2 (A.vectorSpectralMeasure x) ℝ)) := by
   let μ := A.vectorSpectralMeasure x
   have h := A.integral_vectorSpectralMeasure x
     (⟨f * g, HasCompactSupport.of_compactSpace _⟩ : C_c(spectrum ℝ A.1, ℝ))
@@ -55,21 +55,21 @@ private theorem spectralEval_inner (A : Observable H) (x : H)
       rw [L2.inner_def]
       apply congrArg Complex.ofReal
       apply integral_congr_ae
-      filter_upwards [ContinuousMap.coeFn_toLp 2 μ ℝ f,
-        ContinuousMap.coeFn_toLp 2 μ ℝ g] with t hf hg
+      filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) μ f,
+        ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) μ g] with t hf hg
       simp [Real.inner_apply, hf, hg]
 
 private theorem spectralEval_norm (A : Observable H) (x : H)
     (f : C(spectrum ℝ A.1, ℝ)) :
-    ‖A.spectralEval x f‖ = ‖f.toLp ℝ 2 (A.vectorSpectralMeasure x)‖ := by
+    ‖A.spectralEval x f‖ = ‖f.toLp 2 (A.vectorSpectralMeasure x) ℝ‖ := by
   have h := congrArg Complex.re (A.spectralEval_inner x f f)
   rw [inner_self_eq_norm_sq, Complex.ofReal_re, real_inner_self_eq_norm_sq] at h
   nlinarith [norm_nonneg (A.spectralEval x f),
-    norm_nonneg (f.toLp ℝ 2 (A.vectorSpectralMeasure x))]
+    norm_nonneg (f.toLp 2 (A.vectorSpectralMeasure x) ℝ)]
 
 /-- Continuous spectral functions are dense in the cyclic scalar L² space. -/
 private theorem spectralDense (A : Observable H) (x : H) :
-    DenseRange (ContinuousMap.toLp (E := ℝ) ℝ 2 (A.vectorSpectralMeasure x)) :=
+    DenseRange (ContinuousMap.toLp (E := ℝ) 2 (A.vectorSpectralMeasure x) ℝ) :=
   ContinuousMap.toLp_denseRange ℝ _ ℝ (by simp)
 
 /-- The cyclic L² isometry extending evaluation of continuous spectral functions. -/
@@ -79,7 +79,7 @@ def spectralL2 (A : Observable H) (x : H) :
 
 @[simp]
 theorem spectralL2_toLp (A : Observable H) (x : H) (f : C(spectrum ℝ A.1, ℝ)) :
-    A.spectralL2 x (f.toLp ℝ 2 (A.vectorSpectralMeasure x)) = cfcHom A.2 f x :=
+    A.spectralL2 x (f.toLp 2 (A.vectorSpectralMeasure x) ℝ) = cfcHom A.2 f x :=
   LinearMap.extendOfIsometry_eq (A.spectralEval x) (A.spectralDense x)
     (A.spectralEval_norm x) f
 
@@ -113,12 +113,12 @@ private theorem restrictL2_toLp {X : Type*} [MeasurableSpace X] {μ ν : Measure
 private theorem restrictL2_continuous {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
     [BorelSpace X] [CompactSpace X] [SecondCountableTopology X] {μ ν : Measure X}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)) :
-    restrictL2 h (f.toLp ℝ 2 ν) = f.toLp ℝ 2 μ := by
+    restrictL2 h (f.toLp 2 ν ℝ) = f.toLp 2 μ ℝ := by
   apply Lp.ext
   exact (Lp.coeFn_LpToLpOfMeasureLeSMul (c := 1) (by simp)
-    (by simpa using h) (f.toLp ℝ 2 ν)).trans
-    ((h.absolutelyContinuous.ae_eq (ContinuousMap.coeFn_toLp 2 ν ℝ f)).trans
-      (ContinuousMap.coeFn_toLp 2 μ ℝ f).symm)
+    (by simpa using h) (f.toLp 2 ν ℝ)).trans
+    ((h.absolutelyContinuous.ae_eq (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) ν f)).trans
+      (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) μ f).symm)
 
 /-- Evaluate a measurable spectral function on a vector, assuming square integrability. -/
 def spectralFunctionVector (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
@@ -175,9 +175,9 @@ private theorem spectralL2_one (A : Observable H) (x : H) :
       (1 : ℝ)).toLp (fun _ => 1)) = x := by
   have h : (memLp_const (p := (2 : ℝ≥0∞)) (μ := A.vectorSpectralMeasure x)
       (1 : ℝ)).toLp (fun _ => 1) =
-      (1 : C(spectrum ℝ A.1, ℝ)).toLp ℝ 2 (A.vectorSpectralMeasure x) := by
+      (1 : C(spectrum ℝ A.1, ℝ)).toLp 2 (A.vectorSpectralMeasure x) ℝ := by
     apply Lp.ext
-    exact MemLp.coeFn_toLp _ |>.trans (ContinuousMap.coeFn_toLp 2 _ ℝ 1).symm
+    exact MemLp.coeFn_toLp _ |>.trans (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) _ 1).symm
   rw [h, spectralL2_toLp, map_one]
   rfl
 
@@ -210,7 +210,7 @@ private theorem spectralFunctionLinear_symmetric (A : Observable H) (f : spectru
     (A.spectralFunctionLinear f hf).IsSymmetric := by
   apply (LinearMap.isSymmetric_iff_inner_map_self_real _).mpr
   intro x
-  change IsSelfAdjoint (inner ℂ (A.spectralFunctionVector f hf x) x)
+  change star (inner ℂ (A.spectralFunctionVector f hf x) x) = _
   rw [A.spectralFunctionVector_inner f hf x]
   simp
 
@@ -235,8 +235,8 @@ theorem spectralOperatorIntegral_continuous (A : Observable H) (f : C(spectrum �
     (A.spectralOperatorIntegral f hf).1 = cfcHom A.2 f := by
   ext x
   change A.spectralL2 x ((hf x).toLp f) = _
-  rw [show (hf x).toLp f = f.toLp ℝ 2 (A.vectorSpectralMeasure x) from
-    Lp.ext ((hf x).coeFn_toLp.trans (ContinuousMap.coeFn_toLp 2 _ ℝ f).symm)]
+  rw [show (hf x).toLp f = f.toLp 2 (A.vectorSpectralMeasure x) ℝ from
+    Lp.ext ((hf x).coeFn_toLp.trans (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) _ f).symm)]
   exact A.spectralL2_toLp x f
 
 end Observable
