@@ -83,6 +83,7 @@ theorem effect_eq_of_vectorMeasure_eq (P Q : POVM H Ω)
   · apply ContinuousLinearMap.coe_injective
     apply (ext_inner_map _ _).mp
     intro x
+    change inner ℂ (P.effect s x) x = inner ℂ (Q.effect s x) x
     rw [← coe_diagonalExpectationValue _ (P.pos s hs).isSelfAdjoint,
       ← coe_diagonalExpectationValue _ (Q.pos s hs).isSelfAdjoint,
       ← P.vectorMeasure_real_apply x s hs, ← Q.vectorMeasure_real_apply x s hs, h x]
@@ -95,7 +96,7 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
       ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) := by
   have hconst : Integrable (1 : Ω → ℝ) (P.bornMeasure ρ) := integrable_const 1
   have hf : Integrable (s.indicator (1 : Ω → ℝ)) (P.bornMeasure ρ) :=
-    hconst.integrable_indicator hs
+    Integrable.indicator hconst hs
   have h := integral_densityMeasure_eq_observableExpectation ρ P.vectorMeasure
     (s.indicator (1 : Ω → ℝ)) ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩ hf (fun x => by
       rw [integral_indicator_one hs, P.vectorMeasure_real_apply x s hs])
