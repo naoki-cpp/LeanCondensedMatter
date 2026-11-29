@@ -679,6 +679,38 @@ noncomputable def normalizedSingleCurrentDysonSeries
   ∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
     singleCurrentDiagramSeries (fun m => ε m - μ) β g τ i k
 
+/-- The single-current diagram moment is also the normalized weighted
+physical vertex Dyson series for the creation-annihilation pair. -/
+theorem normalizedSingleCurrentDysonSeries_eq_normalizedVertexSeries
+    (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ) :
+    (∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
+      externalInsertionVertexDysonSeries (E := 1) ε β μ g
+        (fun e => if e = 0 then .creation i else .annihilation k) (fun _ => τ)) *
+      (PowerSeries.normalizeByConstantCoeff
+        (Common.dysonTraceSeries (fermionEnergy (fun m => ε m - μ)) β
+          (quarticInteraction g)))⁻¹ =
+      normalizedSingleCurrentDysonSeries ε β μ τ g j := by
+  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
+      (Common.constantCoeff_dysonTraceSeries_ne_zero
+        (fermionEnergy (fun m => ε m - μ)) β (quarticInteraction g))]
+    exact one_ne_zero
+  · simp only [normalizedSingleCurrentDysonSeries, Finset.sum_mul, singleCurrentDiagramSeries]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+      (E := 1) ε β μ hβ]
+    have hfactor : externalFieldFamilyChemicalPotentialFactor μ
+        (fun e : Fin 2 => if e = 0 then ExternalFieldLabel.creation i else .annihilation k)
+        (fun _ => τ) = 1 := by
+      simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
+        externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+    rw [hfactor, map_one, one_mul, vacuumFreeExternalInsertionDysonSeries_eq_connected_two,
+      mul_assoc]
+
 /-- Connected composite-current response: subtract the product of the
 two normalized single-current moments, not the four-field cumulant. -/
 noncomputable def connectedBilinearCurrentDysonSeries
