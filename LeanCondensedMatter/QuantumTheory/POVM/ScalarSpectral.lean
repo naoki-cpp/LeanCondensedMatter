@@ -76,7 +76,7 @@ private theorem integral_spectralMeasureOf_complex (A : Observable H)
     Complex.ofReal (∫ t, f t ∂A.spectralMeasureOf L hL) =
       L (cfcHom A.2 f.toContinuousMap) := by
   rw [A.integral_spectralMeasureOf L hL f]
-  simpa only [him, zero_mul, add_zero] using (Complex.re_add_im (L (cfcHom A.2 f.toContinuousMap)))
+  simpa only [him, Complex.ofReal_zero, zero_mul, add_zero] using (Complex.re_add_im (L (cfcHom A.2 f.toContinuousMap)))
 
 /-- The total spectral mass is the functional evaluated at the identity. -/
 private theorem spectralMeasureOf_univ (A : Observable H)
@@ -136,11 +136,17 @@ theorem integral_vectorSpectralMeasure (A : Observable H) (x : H)
 /-- The vector spectral measure has total mass equal to the squared vector norm. -/
 theorem vectorSpectralMeasure_univ (A : Observable H) (x : H) :
     A.vectorSpectralMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
-  unfold vectorSpectralMeasure
-  rw [A.spectralMeasureOf_univ]
-  change ENNReal.ofReal (inner ℂ x x).re = _
-  rw [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow]
-  simp
+  calc
+    _ = ENNReal.ofReal
+        (((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x))
+          (ContinuousLinearMap.id ℂ H)).re :=
+      A.spectralMeasureOf_univ
+        ((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x))
+        (fun _ hT => hT.re_inner_nonneg_right x)
+    _ = _ := by
+      change ENNReal.ofReal (inner ℂ x x).re = _
+      rw [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow]
+      simp
 
 /-- Each event gives a nonnegative quadratic-form candidate bounded by the squared norm. -/
 theorem vectorSpectralMeasure_le_norm_sq (A : Observable H) (x : H)
