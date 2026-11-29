@@ -41,13 +41,6 @@ theorem interbandEnergyGap_eq
       -interbandEnergyGap params band px py := by
   simp only [interbandEnergyGap, oppositeBand_oppositeBand, neg_sub]
 
-theorem interbandEnergyGap_ne_zero_of_spinOrbitEnergy_ne_zero
-    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0) :
-    interbandEnergyGap params band px py ≠ 0 := by
-  exact sub_ne_zero.mpr
-    ((bandEnergy_injective params px py hE).ne (ne_oppositeBand band))
-
 /-- Gauge-independent interband velocity numerator
 `Tr(P_op v_μ P_band v_ν)`. -/
 def forceMatrixTraceNumerator
