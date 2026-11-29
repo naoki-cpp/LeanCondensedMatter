@@ -52,12 +52,14 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
   change (∑ m, (f m : ℂ) • InnerProductSpace.rankOne ℂ (b m) (b m)) x = A.1 x
   calc
     _ = ∑ m, (f m : ℂ) • (inner ℂ (b m) x • b m) := by
-      simp [ContinuousLinearMap.sum_apply, InnerProductSpace.rankOne_apply]
+      simp [InnerProductSpace.rankOne_apply]
     _ = ∑ m, inner ℂ (b m) x • A.1 (b m) := by
       apply Finset.sum_congr rfl
       intro m _
       rw [hA, smul_smul, smul_smul, mul_comm]
-    _ = A.1 x := by rw [← map_sum, b.sum_repr']
+    _ = A.1 x := by
+      simpa only [map_sum, map_smul] using
+        congrArg (fun y : H => A.1 y) (b.sum_repr' x)
 
 end PVM
 

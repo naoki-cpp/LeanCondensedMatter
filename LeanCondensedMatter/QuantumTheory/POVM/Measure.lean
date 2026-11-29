@@ -1,0 +1,122 @@
+import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+
+/-!
+# Measurements on measurable outcome spaces
+
+Positive operator-valued measures are normalized on the entire outcome space. Their weak
+diagonal measures encode countable additivity without imposing operator-norm convergence.
+Born measures are derived by mixing these scalar measures with the density operator's
+spectral weights. Discrete, continuous and mixed distributions are all permitted.
+-/
+
+noncomputable section
+
+namespace QuantumTheory
+
+open MeasureTheory ContinuousLinearMap
+open scoped ENNReal
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- A normalized POVM on an arbitrary measurable space, presented by its positive effects
+and diagonal scalar measures. Only measurable sets constrain the effect function.
+The scalar measures encode weak countable additivity and are uniquely determined by
+the diagonal effects on measurable sets. -/
+structure MeasurePOVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (Ω : Type*) [MeasurableSpace Ω] where
+  effect : Set Ω → H →L[ℂ] H
+  pos : ∀ s, MeasurableSet s → (effect s).IsPositive
+  effect_univ : effect Set.univ = ContinuousLinearMap.id ℂ H
+  vectorMeasure : H → Measure Ω
+  vectorMeasure_apply : ∀ x s (hs : MeasurableSet s),
+    vectorMeasure x s =
+      ENNReal.ofReal (diagonalExpectationValue (effect s) (pos s hs).isSelfAdjoint x)
+
+/-- A projection-valued measure is a POVM whose measurable-set effects multiply by
+intersection. Positivity already supplies self-adjointness. -/
+structure MeasurePVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (Ω : Type*) [MeasurableSpace Ω] extends MeasurePOVM H Ω where
+  effect_inter : ∀ s t, MeasurableSet s → MeasurableSet t →
+    effect s * effect t = effect (s ∩ t)
+
+namespace MeasurePOVM
+
+/-- A density state's Born measure is the positive mixture of vector measures with
+the density operator's spectral weights. -/
+def bornMeasure (P : MeasurePOVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
+  Measure.sum fun a : EigenvectorIndex ρ.op =>
+    ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.spectralTraceClass.compact a)
+
+/-- On measurable events the derived Born measure recovers the trace pairing. -/
+theorem bornMeasure_apply (P : MeasurePOVM H Ω) (ρ : DensityOperator H)
+    (s : Set Ω) (hs : MeasurableSet s) :
+    P.bornMeasure ρ s =
+      ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) := by
+  let A : Observable H := ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩
+  let g : EigenvectorIndex ρ.op → ℝ := fun a =>
+    a.1.1 * diagonalExpectationValue A.1 A.2
+      (eigenvectorFamily ρ.spectralTraceClass.compact a)
+  have hg : ∀ a, 0 ≤ g a := fun a => mul_nonneg (ρ.eigenvalue_nonneg a)
+    (diagonalExpectationValue_nonneg (P.effect s) (P.pos s hs) _)
+  have hsum : HasSum g (ρ.observableExpectation A) :=
+    ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
+      (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
+  change P.bornMeasure ρ s = ENNReal.ofReal (ρ.observableExpectation A)
+  rw [bornMeasure, Measure.sum_apply _ hs, ← hsum.tsum_eq,
+    ENNReal.ofReal_tsum_of_nonneg hg hsum.summable]
+  apply tsum_congr
+  intro a
+  rw [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_apply _ s hs]
+  exact (ENNReal.ofReal_mul (ρ.eigenvalue_nonneg a)).symm
+
+/-- The Born measure is normalized. -/
+instance bornMeasure_isProbabilityMeasure (P : MeasurePOVM H Ω) (ρ : DensityOperator H) :
+    IsProbabilityMeasure (P.bornMeasure ρ) where
+  measure_univ := by
+    rw [P.bornMeasure_apply ρ Set.univ MeasurableSet.univ]
+    let A : Observable H := ⟨P.effect Set.univ, (P.pos _ MeasurableSet.univ).isSelfAdjoint⟩
+    have h : ρ.observableExpectation A = 1 := by
+      apply Complex.ofReal_injective
+      rw [← ρ.expectation_observable A]
+      change ρ.expectation (P.effect Set.univ) = ((1 : ℝ) : ℂ)
+      rw [P.effect_univ, ρ.expectation_id]
+      norm_num
+    change ENNReal.ofReal (ρ.observableExpectation A) = 1
+    rw [h]
+    simp
+
+/-- The real mean of a measured random variable. As for Mathlib's Bochner integral,
+physical use of this value requires integrability, expressed separately. -/
+def measurementExpectation (P : MeasurePOVM H Ω) (ρ : DensityOperator H)
+    (f : Ω → ℝ) : ℝ :=
+  ∫ x, f x ∂P.bornMeasure ρ
+
+/-- A bounded observable represents the first moment when its diagonal matrix elements
+agree with the scalar spectral integrals for all vectors. This is an explicit representation
+condition, not an assumed existence theorem. -/
+def RepresentsFirstMoment (P : MeasurePOVM H Ω) (f : Ω → ℝ) (A : Observable H) : Prop :=
+  ∀ x : H, Integrable f (P.vectorMeasure x) ∧
+    (∫ y, f y ∂P.vectorMeasure x) = diagonalExpectationValue A.1 A.2 x
+
+/-- If an observable represents the scalar first moments, the integrable measurement mean
+is exactly its real trace pairing in every density state. -/
+theorem measurementExpectation_eq_observableExpectation
+    (P : MeasurePOVM H Ω) (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
+    (hf : Integrable f (P.bornMeasure ρ)) (hA : P.RepresentsFirstMoment f A) :
+    P.measurementExpectation ρ f = ρ.observableExpectation A := by
+  have hsum := ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
+    (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
+  unfold measurementExpectation bornMeasure at *
+  rw [integral_sum_measure hf, ← hsum.tsum_eq]
+  apply tsum_congr
+  intro a
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (ρ.eigenvalue_nonneg a), smul_eq_mul,
+    (hA (eigenvectorFamily ρ.spectralTraceClass.compact a)).2]
+
+end MeasurePOVM
+
+end QuantumTheory

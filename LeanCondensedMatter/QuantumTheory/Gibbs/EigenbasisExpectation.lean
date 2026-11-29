@@ -39,7 +39,7 @@ theorem energyExpValue_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (Hop :
     (b : HilbertBasis ι ℂ H) (w E : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)
     (hE : ∀ i, Hop.1 (b i) = (E i : ℂ) • b i) :
-    energyExpValue ρ Hop = ∑' i, w i * E i := by
+    ρ.observableExpectation Hop = ∑' i, w i * E i := by
   rw [ρ.observableExpectation_eq_tsum_diagonal Hop b w hρ]
   apply tsum_congr
   intro i

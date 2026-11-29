@@ -135,9 +135,14 @@ These results do not assume finite Hilbert-space dimension.
 In finite dimension, the spectral theorem constructs a rank-one sharp measurement from every
 self-adjoint operator, with eigenvalues as measurement values. Its first moment reconstructs the
 operator; the Born-weighted mean agrees with the analytic trace. Finite-dimensional Gibbs energy
-expectations now use this measurement definition. Coalescing degenerate outcomes, countable
-integrable measurement means, continuous-outcome POVMs, instruments, and state-update theory
-remain open.
+expectations now use this measurement definition.
+
+General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode weak countable
+additivity. The Born measure is constructed as a spectral mixture, normalized and identified with
+the density trace on measurable events. Measurement expectations are Bochner integrals; their
+trace representation follows under integrability and a supplied observable first-moment
+representation. General spectral PVM existence, coalescing degenerate outcomes, the discrete-to-measure
+bridge, instruments and state-update theory remain open.
 
 ## Von Neumann entropy
 
