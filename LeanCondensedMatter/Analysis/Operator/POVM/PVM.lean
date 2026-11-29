@@ -30,8 +30,6 @@ def map {N : Type*} [MeasurableSpace N] (P : PVM H M)
     (g : M → N) (hg : Measurable g) : PVM H N where
   toPOVM := P.toPOVM.map g hg
   effect_inter s t hs ht := by
-    change (P.toPOVM.map g hg).effect s * (P.toPOVM.map g hg).effect t =
-      (P.toPOVM.map g hg).effect (s ∩ t)
     rw [POVM.map_effect _ g hg s hs, POVM.map_effect _ g hg t ht,
       POVM.map_effect _ g hg _ (hs.inter ht), Set.preimage_inter]
     exact P.effect_inter _ _ (hg hs) (hg ht)

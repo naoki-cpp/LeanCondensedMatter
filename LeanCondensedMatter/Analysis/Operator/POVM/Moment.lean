@@ -69,7 +69,7 @@ theorem firstMoment_represents (P : POVM H M) (f : M → ℝ) :
   apply Complex.ofReal_injective
   rw [integral_fintype Integrable.of_finite, coe_diagonalExpectationValue_right]
   simp only [smul_eq_mul, Complex.ofReal_sum, Complex.ofReal_mul, firstMoment,
-    ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, inner_sum, inner_smul_right]
+    sum_apply, smul_apply, inner_sum, inner_smul_right]
   apply Finset.sum_congr rfl
   intro m _
   rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),

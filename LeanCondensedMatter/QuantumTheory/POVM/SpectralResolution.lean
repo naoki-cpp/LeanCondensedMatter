@@ -43,7 +43,6 @@ private theorem spectralPOVM_effect (A : Observable H) (s : Set (spectrum ℝ A.
 def spectralPVM (A : Observable H) : PVM H (spectrum ℝ A.1) where
   toPOVM := A.spectralPOVM
   effect_inter s t hs ht := by
-    change A.spectralPOVM.effect s * A.spectralPOVM.effect t = A.spectralPOVM.effect (s ∩ t)
     rw [A.spectralPOVM_effect s hs, A.spectralPOVM_effect t ht,
       A.spectralPOVM_effect (s ∩ t) (hs.inter ht)]
     exact ContinuousLinearMap.spectralEvent_mul A s t hs ht

@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.POVM.PVM
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.MeasureTheory.Measure.Module
 import Mathlib.MeasureTheory.Measure.Sum
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -128,7 +129,7 @@ def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
     · by_cases hm : m ∈ t
       · simpa [Set.indicator_apply, hm] using
           congrArg (fun T : H →L[ℂ] H => T x) (hidem m)
-      · simp [Set.indicator_apply, hm]
+      · simp [hm]
     · intro n hn
       have hz : F m (F n x) = 0 := by
         change (F m * F n) x = 0

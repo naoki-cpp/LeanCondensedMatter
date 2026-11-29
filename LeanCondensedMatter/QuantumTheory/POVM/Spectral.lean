@@ -51,8 +51,8 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
   have hE (n : M) : (ofOrthonormalBasis b).toPOVM.E n =
       InnerProductSpace.rankOne ℂ (b n) (b n) :=
     PVM.ofEffects_E _ _ _ _ _ n
-  simp only [POVM.firstMoment, ContinuousLinearMap.sum_apply,
-    ContinuousLinearMap.smul_apply, hE, InnerProductSpace.rankOne_apply]
+  simp only [POVM.firstMoment, sum_apply,
+    smul_apply, hE, InnerProductSpace.rankOne_apply]
   rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
   · rw [b.inner_eq_one, one_smul]
   · intro n _ hn

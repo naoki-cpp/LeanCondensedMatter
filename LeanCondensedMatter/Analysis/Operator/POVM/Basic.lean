@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import Mathlib.MeasureTheory.Measure.Map
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
