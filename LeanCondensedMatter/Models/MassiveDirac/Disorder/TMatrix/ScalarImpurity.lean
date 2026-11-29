@@ -82,8 +82,11 @@ theorem eventually_isUnit_scalarImpurityShiftMatrix (greenLoop : Matrix2) :
   have ht : Tendsto (fun strength : ℝ =>
       (1 : DiracHilbert →L[ℂ] DiracHilbert) - (strength : ℂ) • matrixOperator greenLoop)
       (𝓝 0) (𝓝 1) := by
-    simpa using hcont.continuousAt (x := (0 : ℝ))
+    simpa only [ContinuousAt, Complex.ofReal_zero, zero_smul, sub_zero] using
+      hcont.continuousAt (x := (0 : ℝ))
   filter_upwards [ht (Units.nhds (1 : (DiracHilbert →L[ℂ] DiracHilbert)ˣ))] with strength hs
+  change IsUnit ((1 : DiracHilbert →L[ℂ] DiracHilbert) -
+    (strength : ℂ) • matrixOperator greenLoop) at hs
   apply (isUnit_map_iff φ ((1 : Matrix2) - (strength : ℂ) • greenLoop)).mp
   simpa only [φ, matrixOperator, map_sub, map_one, map_smul] using hs
 
