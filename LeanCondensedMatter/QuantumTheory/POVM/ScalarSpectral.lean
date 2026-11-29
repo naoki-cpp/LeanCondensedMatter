@@ -76,9 +76,7 @@ private theorem integral_spectralMeasureOf_complex (A : Observable H)
     Complex.ofReal (∫ t, f t ∂A.spectralMeasureOf L hL) =
       L (cfcHom A.2 f.toContinuousMap) := by
   rw [A.integral_spectralMeasureOf L hL f]
-  apply Complex.ext
-  · simp
-  · simpa using him.symm
+  simpa only [him, zero_mul, add_zero] using (Complex.re_add_im (L (cfcHom A.2 f.toContinuousMap)))
 
 /-- The total spectral mass is the functional evaluated at the identity. -/
 private theorem spectralMeasureOf_univ (A : Observable H)

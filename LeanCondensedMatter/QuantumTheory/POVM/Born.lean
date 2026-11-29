@@ -38,8 +38,7 @@ theorem POVM.hasSum_inner_apply (P : POVM H M) (x : H) :
 /-- The self-adjoint complex scalar `Tr(ρ Eₘ)` representing a Born probability. -/
 noncomputable def probSelfAdjoint
     (P : POVM H M) (ρ : DensityOperator H) (m : M) : selfAdjoint ℂ :=
-  ⟨ρ.expectation (P.E m),
-    ρ.expectation_isSelfAdjoint_of_isSymmetric (P.pos m).isSelfAdjoint.isSymmetric⟩
+  ρ.observableExpectationSelfAdjoint ⟨P.E m, (P.pos m).isSelfAdjoint⟩
 
 /-- The canonical nonnegative Born probability. The real value is obtained losslessly from the
 proved-self-adjoint complex expectation, and positivity of the effect supplies the nonnegativity
@@ -48,7 +47,7 @@ noncomputable def probNNReal (P : POVM H M) (ρ : DensityOperator H) (m : M) : N
   NNReal.mk
     (Complex.selfAdjointEquiv (probSelfAdjoint P ρ m))
     (by
-      unfold probSelfAdjoint Complex.selfAdjointEquiv
+      unfold probSelfAdjoint DensityOperator.observableExpectationSelfAdjoint Complex.selfAdjointEquiv
       exact ρ.expectation_re_nonneg_of_isPositive (P.pos m))
 
 /-- The complex density-state expectation of a POVM effect is exactly the complex embedding of the
@@ -56,11 +55,8 @@ canonical nonnegative Born probability. -/
 @[simp]
 theorem DensityOperator.expectation_effect_eq_probNNReal
     (P : POVM H M) (ρ : DensityOperator H) (m : M) :
-    ρ.expectation (P.E m) = ((probNNReal P ρ m : ℝ) : ℂ) := by
-  apply Complex.ext
-  · rfl
-  · simpa [probNNReal, probSelfAdjoint, Complex.selfAdjointEquiv] using
-      ρ.expectation_im_eq_zero_of_isSymmetric (P.pos m).isSelfAdjoint.isSymmetric
+    ρ.expectation (P.E m) = ((probNNReal P ρ m : ℝ) : ℂ) :=
+  ρ.expectation_observable ⟨P.E m, (P.pos m).isSelfAdjoint⟩
 
 namespace POVM
 
@@ -101,9 +97,7 @@ theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H)
     [MeasurableSingletonClass M] (m : M) :
     P.bornMeasure ρ {m} = (probNNReal P ρ m : ENNReal) := by
   let A : Observable H := ⟨P.E m, (P.pos m).isSelfAdjoint⟩
-  have h : ρ.observableExpectation A = (probNNReal P ρ m : ℝ) := by
-    apply Complex.ofReal_injective
-    exact (ρ.expectation_observable A).symm.trans (ρ.expectation_effect_eq_probNNReal P m)
+  have h : ρ.observableExpectation A = (probNNReal P ρ m : ℝ) := rfl
   change densityMeasure ρ P.vectorMeasure {m} = _
   rw [densityMeasure_apply ρ P.vectorMeasure _ (measurableSet_singleton m) (P.E m) (P.pos m)
     (fun x => Measure.sum_smul_dirac_singleton)]
