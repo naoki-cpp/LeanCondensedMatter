@@ -53,7 +53,7 @@ theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [Lin
   rcases left with ⟨a, b⟩
   rcases right with ⟨c, d⟩
   simp only at hleft hright h11 h12 h21 h22 ⊢
-  simp only [pairEndpointInversionCount, Crosses, Prod.fst, Prod.snd]
+  simp only [pairEndpointInversionCount, Crosses]
   rcases lt_or_gt_of_ne h11 with hac | hca
   · have hca' := lt_asymm hac
     have hda' := lt_asymm (lt_trans hac hright)
