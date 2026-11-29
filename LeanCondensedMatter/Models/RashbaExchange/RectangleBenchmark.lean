@@ -22,8 +22,10 @@ noncomputable section
 
 namespace RectangleBenchmark
 
+/-- Spatial sites of the open two-by-three rectangle. -/
 abbrev Site := RectangularSite 2 3
 
+/-- One-particle Hilbert space including the two spin modes at each spatial site. -/
 abbrev OneParticleSpace := EuclideanSpace ℂ (SpinfulSite Site)
 
 /-- Center the open rectangle at (1/2, 1). -/
