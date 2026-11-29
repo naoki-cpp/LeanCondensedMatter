@@ -34,11 +34,9 @@ theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
   classical
   letI : MeasurableSpace M := ⊤
   letI : MeasurableSingletonClass M := ⟨fun _ => trivial⟩
-  change (∫ m, f m ∂P.toMeasurePOVM.bornMeasure ρ) = _
-  rw [P.toMeasurePOVM_bornMeasure ρ]
-  rw [← Measure.sum_smul_dirac (P.bornMeasure ρ),
-    integral_sum_dirac (fun m => by rw [P.bornMeasure_singleton ρ m]; simp), tsum_fintype]
-  simp [P.bornMeasure_singleton, smul_eq_mul, mul_comm]
+  change (∫ m, f m ∂P.bornMeasure ρ) = _
+  rw [integral_fintype Integrable.of_finite]
+  simp [measureReal_def, P.bornMeasure_singleton, smul_eq_mul, mul_comm]
 
 /-- The first-moment operator of a real-valued finite measurement. -/
 noncomputable def firstMoment (P : POVM H M) (f : M → ℝ) : H →L[ℂ] H :=

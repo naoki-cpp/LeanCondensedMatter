@@ -145,8 +145,7 @@ theorem vectorSpectralMeasure_univ (A : Observable H) (x : H) :
         (fun _ hT => hT.re_inner_nonneg_right x)
     _ = _ := by
       change ENNReal.ofReal (inner ℂ x x).re = _
-      rw [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow]
-      simp
+      exact congrArg ENNReal.ofReal (inner_self_eq_norm_sq (𝕜 := ℂ) x)
 
 /-- Each event gives a nonnegative quadratic-form candidate bounded by the squared norm. -/
 theorem vectorSpectralMeasure_le_norm_sq (A : Observable H) (x : H)

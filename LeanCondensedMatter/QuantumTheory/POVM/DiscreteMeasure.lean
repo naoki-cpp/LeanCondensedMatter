@@ -1,12 +1,10 @@
 import LeanCondensedMatter.QuantumTheory.POVM.Born
-import LeanCondensedMatter.QuantumTheory.POVM.Measure
 import Mathlib.Basic.ENNReal.BigOperators
 
 /-!
 # Discrete measurements as measures
 
-The Born PMF gives a probability measure on the outcome space. For finite outcomes,
-the operator-valued event measure itself is obtained by summing effects over the event.
+Finite event effects are sums of the discrete effects; the scalar Born measure is unchanged.
 -/
 
 noncomputable section

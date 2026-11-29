@@ -75,14 +75,9 @@ theorem vectorMeasure_univ (P : POVM H M) (x : H) (hx : ‖x‖ = 1) :
       ((1 : ℝ) : ℂ) := by
     simpa [coe_diagonalExpectationValue_right, inner_self_eq_norm_sq_to_K, hx] using
       P.hasSum_inner_apply x
-  have hreal := Complex.hasSum_ofReal.mp hcomplex
-  rw [vectorMeasure, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _),
-    mul_one]
-  rw [← ENNReal.ofReal_tsum_of_nonneg
-    (fun m => diagonalExpectationValue_nonneg (P.E m) (P.pos m) x) hreal.summable,
-    hreal.tsum_eq]
-  simp
+  exact (HasSum.isProbabilityMeasure_sum_dirac (d := fun m : M => m)
+    (fun m => diagonalExpectationValue_nonneg (P.E m) (P.pos m) x)
+    (Complex.hasSum_ofReal.mp hcomplex)).measure_univ
 
 /-- The Born measure of a discrete POVM uses the same density mixture as general POVMs. -/
 def bornMeasure (P : POVM H M) (ρ : DensityOperator H) : Measure M :=
@@ -96,14 +91,11 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H M) (ρ : DensityOperator H
 theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H)
     [MeasurableSingletonClass M] (m : M) :
     P.bornMeasure ρ {m} = (probNNReal P ρ m : ENNReal) := by
-  let A : Observable H := ⟨P.E m, (P.pos m).isSelfAdjoint⟩
-  have h : ρ.observableExpectation A = (probNNReal P ρ m : ℝ) := rfl
-  change densityMeasure ρ P.vectorMeasure {m} = _
-  rw [densityMeasure_apply ρ P.vectorMeasure _ (measurableSet_singleton m) (P.E m) (P.pos m)
-    (fun x => Measure.sum_smul_dirac_singleton)]
-  change ENNReal.ofReal (ρ.observableExpectation A) = _
-  rw [h]
-  simp
+  calc
+    _ = ENNReal.ofReal (ρ.observableExpectation ⟨P.E m, (P.pos m).isSelfAdjoint⟩) :=
+      densityMeasure_apply ρ P.vectorMeasure _ (measurableSet_singleton m) (P.E m) (P.pos m)
+        (fun _ => Measure.sum_smul_dirac_singleton)
+    _ = _ := ENNReal.ofReal_coe_nnreal
 
 end POVM
 
