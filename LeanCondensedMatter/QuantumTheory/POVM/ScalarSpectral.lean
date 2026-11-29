@@ -30,21 +30,23 @@ namespace Observable
 /-- The positive functional on continuous real test functions on the spectrum.
 The real part is the real-linear realization of the trace pairing, which is real on
 the self-adjoint image of the real continuous functional calculus. -/
-private def spectralFunctional (A : Observable H) (ρ : DensityOperator H) :
+private def spectralFunctional (A : Observable H)
+    (L : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (hL : ∀ T : H →L[ℂ] H, T.IsPositive → 0 ≤ (L T).re) :
     C_c(spectrum ℝ A.1, ℝ) →ₚ[ℝ] ℝ :=
   PositiveLinearMap.mk₀
-    { toFun := fun f => (ρ.expectation (cfcHom A.2 f.toContinuousMap)).re
+    { toFun := fun f => (L (cfcHom A.2 f.toContinuousMap)).re
       map_add' := fun f g => by
-        change (ρ.expectation (cfcHom A.2 (f.toContinuousMap + g.toContinuousMap))).re = _
+        change (L (cfcHom A.2 (f.toContinuousMap + g.toContinuousMap))).re = _
         rw [map_add, map_add, Complex.add_re]
       map_smul' := fun r f => by
-        change (ρ.expectation (cfcHom A.2 (r • f.toContinuousMap))).re = _
+        change (L (cfcHom A.2 (r • f.toContinuousMap))).re = _
         rw [map_smul]
-        change ((ρ.expectation.restrictScalars ℝ) (r • cfcHom A.2 f.toContinuousMap)).re = _
+        change ((L.restrictScalars ℝ) (r • cfcHom A.2 f.toContinuousMap)).re = _
         rw [map_smul]
         simp [Complex.real_smul] }
     (fun f hf => by
-      apply ρ.expectation_re_nonneg_of_isPositive
+      apply hL
       apply ContinuousLinearMap.nonneg_iff_isPositive.mp
       apply (cfcHom_nonneg_iff A.2).mpr
       intro x
@@ -53,7 +55,8 @@ private def spectralFunctional (A : Observable H) (ρ : DensityOperator H) :
 /-- The regular scalar spectral measure in a density state. The space is the actual compact
 real spectrum, not a list of eigenvalues. -/
 def spectralMeasure (A : Observable H) (ρ : DensityOperator H) : Measure (spectrum ℝ A.1) :=
-  RealRMK.rieszMeasure (A.spectralFunctional ρ)
+  RealRMK.rieszMeasure (A.spectralFunctional ρ.expectation
+    (fun _ hT => ρ.expectation_re_nonneg_of_isPositive hT))
 
 /-- Continuous test functions have the functional-calculus trace representation.
 The self-adjointness proof makes the real part lossless. -/
@@ -69,6 +72,64 @@ theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
   apply Complex.ext
   · simp
   · simpa using him.symm
+
+/-- Scalar spectral measure of an arbitrary, not necessarily normalized, vector.
+It is constructed by the same positive-functional representation as the density-state measure. -/
+def vectorSpectralMeasure (A : Observable H) (x : H) : Measure (spectrum ℝ A.1) :=
+  RealRMK.rieszMeasure (A.spectralFunctional
+    ((innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x))
+    (fun _ hT => hT.re_inner_nonneg_right x))
+
+instance vectorSpectralMeasure_isFiniteMeasure (A : Observable H) (x : H) :
+    IsFiniteMeasure (A.vectorSpectralMeasure x) := by
+  unfold vectorSpectralMeasure
+  infer_instance
+
+/-- The scalar vector measure represents every continuous real spectral test function. -/
+theorem integral_vectorSpectralMeasure (A : Observable H) (x : H)
+    (f : C_c(spectrum ℝ A.1, ℝ)) :
+    ((∫ t, f t ∂A.vectorSpectralMeasure x) : ℂ) =
+      inner ℂ x (cfcHom A.2 f.toContinuousMap x) := by
+  rw [vectorSpectralMeasure, RealRMK.integral_rieszMeasure]
+  have hself : IsSelfAdjoint (cfcHom A.2 f.toContinuousMap) :=
+    cfcHom_predicate A.2 f.toContinuousMap
+  have him : (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).im = 0 :=
+    hself.isSymmetric.im_inner_self_apply x
+  change (((inner ℂ x (cfcHom A.2 f.toContinuousMap x)).re : ℝ) : ℂ) = _
+  apply Complex.ext
+  · simp
+  · simpa using him.symm
+
+/-- The vector spectral measure has total mass equal to the squared vector norm. -/
+theorem vectorSpectralMeasure_univ (A : Observable H) (x : H) :
+    A.vectorSpectralMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
+  let f : C_c(spectrum ℝ A.1, ℝ) := ⟨1, HasCompactSupport.of_compactSpace 1⟩
+  have h := A.integral_vectorSpectralMeasure x f
+  change (((∫ _ : spectrum ℝ A.1, (1 : ℝ) ∂A.vectorSpectralMeasure x)) : ℂ) =
+    inner ℂ x (cfcHom A.2 (1 : C(spectrum ℝ A.1, ℝ)) x) at h
+  rw [map_one] at h
+  change _ = inner ℂ x x at h
+  rw [integral_const, smul_eq_mul, mul_one, inner_self_eq_norm_sq_to_K] at h
+  have hr : (A.vectorSpectralMeasure x).real Set.univ = ‖x‖ ^ 2 := by
+    exact Complex.ofReal_injective (by exact_mod_cast h)
+  rw [← hr, Measure.real, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+
+/-- Each event gives a nonnegative quadratic-form candidate bounded by the squared norm. -/
+theorem vectorSpectralMeasure_le_norm_sq (A : Observable H) (x : H)
+    (s : Set (spectrum ℝ A.1)) :
+    A.vectorSpectralMeasure x s ≤ ENNReal.ofReal (‖x‖ ^ 2) := by
+  rw [← A.vectorSpectralMeasure_univ x]
+  exact measure_mono (Set.subset_univ s)
+
+/-- The vector spectral measure of a normalized state agrees with its density-state measure. -/
+theorem vectorSpectralMeasure_eq_pure (A : Observable H) (ψ : StateVector H) :
+    A.vectorSpectralMeasure ψ.1 = A.spectralMeasure (pure ψ) := by
+  unfold vectorSpectralMeasure spectralMeasure
+  congr 1
+  ext f
+  change (inner ℂ ψ.1 (cfcHom A.2 f.toContinuousMap ψ.1)).re =
+    ((pure ψ).expectation (cfcHom A.2 f.toContinuousMap)).re
+  rw [DensityOperator.expectation_pure]
 
 /-- The spectrum's scalar measure is a probability measure. -/
 instance spectralMeasure_isProbabilityMeasure (A : Observable H) (ρ : DensityOperator H) :

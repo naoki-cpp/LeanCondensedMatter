@@ -148,7 +148,9 @@ Finite measurement means are defined as integrals and the finite sum is a repres
 For arbitrary bounded self-adjoint operators, continuous functional calculus and the
 Riesz–Markov–Kakutani theorem construct the regular scalar spectral probability measure
 and its continuous-test-function trace representation without finite-dimensional assumptions.
-The general operator-valued spectral resolution, coalescing degenerate outcomes, countably infinite
+The same positive-functional construction gives scalar spectral measures of arbitrary vectors,
+with squared-norm total mass, bounded event masses and agreement with normalized pure states.
+The operator-valued lift and its projection identities, coalescing degenerate outcomes, countably infinite
 event-effect construction, instruments and state-update theory remain open.
 
 ## Von Neumann entropy
