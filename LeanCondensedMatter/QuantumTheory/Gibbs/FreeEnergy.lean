@@ -45,9 +45,9 @@ theorem hasSum_eigenvalue_mul_energy (ρ : DensityOperator H) (Hop : Observable 
     HasSum (fun a : EigenvectorIndex ρ.op =>
       a.1.1 * diagonalExpectationValue Hop.1 Hop.2
         (eigenvectorFamily ρ.spectralTraceClass.compact a))
-      (energyExpValue ρ Hop) := by
+      (ρ.observableExpectation Hop) := by
   exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint Hop.1 Hop.2
-    (by simpa only [DensityOperator.expectation_apply, energyExpValue] using
+    (by simpa only [DensityOperator.expectation_apply] using
       ρ.expectation_observable Hop)
 
 /-- The Gibbs–Klein / Helmholtz free-energy inequality. -/
@@ -80,6 +80,7 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
   have hp_hasSum : HasSum p 1 := by
     simpa [p] using ρ.hasSum_eigenvalues_eq_one
   have hph_hasSum := hasSum_eigenvalue_mul_energy ρ Hop
+  rw [← energyExpValue_eq_observableExpectation ρ Hop] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace
       (gibbsOp_isPositive Hop β).toLinearMap hd_orth

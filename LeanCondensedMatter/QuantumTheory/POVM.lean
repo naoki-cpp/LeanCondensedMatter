@@ -2,6 +2,7 @@ import LeanCondensedMatter.QuantumTheory.POVM.Basic
 import LeanCondensedMatter.QuantumTheory.POVM.Born
 import LeanCondensedMatter.QuantumTheory.POVM.Expectation
 import LeanCondensedMatter.QuantumTheory.POVM.PVM
+import LeanCondensedMatter.QuantumTheory.POVM.Spectral
 
 set_option linter.style.header false
 

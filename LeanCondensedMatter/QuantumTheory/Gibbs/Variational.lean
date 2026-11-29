@@ -42,7 +42,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (by exact Summable.of_finite)
   rw [eigenbasisGibbsEnergyExpectation_eq_energyExpValue
     bE.toHilbertBasis E β hsum Hop hEbE] at h
-  exact h
+  simpa only [energyExpValue_eq_observableExpectation] using h
 
 /-- For nonzero inverse temperature, the normalized Gibbs state satisfies the exact Helmholtz
 free-energy identity. -/

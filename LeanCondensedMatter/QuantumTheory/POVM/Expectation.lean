@@ -49,7 +49,7 @@ theorem expectation_firstMoment (P : POVM H M) (œÅ : DensityOperator H) (f : M ‚
   simp only [firstMoment, map_sum, map_smul, smul_eq_mul,
     DensityOperator.expectation_effect_eq_probNNReal]
   unfold measurementExpectation
-  push_cast
+  push_cast <;> rfl
 
 /-- The measurement mean agrees with the real observable expectation of the first moment. -/
 theorem measurementExpectation_eq_observableExpectation

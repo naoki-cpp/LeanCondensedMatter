@@ -132,8 +132,12 @@ matrix-element representation theorems. `PVM` specializes the POVM to pairwise o
 idempotent effects, and its finite first moment acts by the measured value on each effect's range.
 These results do not assume finite Hilbert-space dimension.
 
-The converse construction of spectral PVMs from self-adjoint operators, countable integrable
-measurement means, continuous-outcome POVMs, instruments, and state-update theory remain open.
+In finite dimension, the spectral theorem constructs a rank-one sharp measurement from every
+self-adjoint operator, with eigenvalues as measurement values. Its first moment reconstructs the
+operator; the Born-weighted mean agrees with the analytic trace. Finite-dimensional Gibbs energy
+expectations now use this measurement definition. Coalescing degenerate outcomes, countable
+integrable measurement means, continuous-outcome POVMs, instruments, and state-update theory
+remain open.
 
 ## Von Neumann entropy
 

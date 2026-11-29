@@ -30,6 +30,7 @@
         {"upstream": "density", "downstream": "povm"},
         {"upstream": "density", "downstream": "entropy"},
         {"upstream": "entropy", "downstream": "gibbs"},
+        {"upstream": "povm", "downstream": "gibbs"},
         {"upstream": "gibbs", "downstream": "response"},
         {"upstream": "povm", "downstream": "response"},
         {"upstream": "response", "downstream": "manyBodyThermal"}

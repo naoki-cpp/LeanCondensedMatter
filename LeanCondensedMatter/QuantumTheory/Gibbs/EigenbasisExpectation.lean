@@ -1,6 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.DensityOperator.DiagonalFormula
-import LeanCondensedMatter.QuantumTheory.Gibbs.EnergyExpectation
 
 /-!
 # Gibbs energy expectations in an energy eigenbasis
@@ -34,14 +33,13 @@ theorem hasSum_eigenbasisGibbsEnergyExpectation
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- If `ρ` and `Hop` are diagonal in the same Hilbert basis, then
-`energyExpValue ρ Hop = ∑' i, w i * E i`. The series is absolutely convergent through the generic
+`ρ.observableExpectation Hop = ∑' i, w i * E i`. The series is absolutely convergent through the generic
 Hilbert–Schmidt diagonal-expectation theorem. -/
 theorem energyExpValue_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (Hop : Observable H)
     (b : HilbertBasis ι ℂ H) (w E : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)
     (hE : ∀ i, Hop.1 (b i) = (E i : ℂ) • b i) :
     energyExpValue ρ Hop = ∑' i, w i * E i := by
-  change ρ.observableExpectation Hop = ∑' i, w i * E i
   rw [ρ.observableExpectation_eq_tsum_diagonal Hop b w hρ]
   apply tsum_congr
   intro i
@@ -59,7 +57,7 @@ theorem eigenbasisGibbsEnergyExpectation_eq_energyExpValue [Nonempty ι]
     (hsum : EigenbasisGibbsSummable E β) (Hop : Observable H)
     (hE : ∀ i, Hop.1 (b i) = (E i : ℂ) • b i) :
     eigenbasisGibbsEnergyExpectation E β =
-      energyExpValue (eigenbasisGibbsDensityOperator b E β hsum) Hop := by
+      (eigenbasisGibbsDensityOperator b E β hsum).observableExpectation Hop := by
   simpa only [eigenbasisGibbsEnergyExpectation] using
     (energyExpValue_eq_tsum_common_eigenbasis
       (eigenbasisGibbsDensityOperator b E β hsum) Hop b
