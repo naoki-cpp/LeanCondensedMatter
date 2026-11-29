@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity
+import LeanCondensedMatter.Analysis.OrderedSimplex.Integral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import LeanCondensedMatter.Combinatorics.Shuffle.BinaryShuffleSlots

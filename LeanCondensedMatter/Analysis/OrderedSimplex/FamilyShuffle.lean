@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.OrderedSimplex.BinarySlotShuffle
-import LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity
+import LeanCondensedMatter.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Analysis.Complex.Basic
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleDecomposition
