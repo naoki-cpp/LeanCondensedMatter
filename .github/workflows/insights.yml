@@ -6,6 +6,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      benchmark_presentation_cache:
+        description: Compare cold and warm structured statement generation (no publication)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -109,10 +114,29 @@ jobs:
           fi
 
       - name: Generate theorem catalog
+        env:
+          BENCHMARK_PRESENTATION_CACHE: ${{ github.event_name == 'workflow_dispatch' && inputs.benchmark_presentation_cache }}
         shell: bash
         run: |
-          set -o pipefail
-          /usr/bin/time -f 'catalog generation: %e s, peak RSS %M KiB' python3 scripts/generate_declaration_catalog.py 2>&1 | tee theorem-catalog.log
+          set -euo pipefail
+          if [ "$BENCHMARK_PRESENTATION_CACHE" = true ]; then
+            benchmark_dir="$(mktemp -d)"
+            trap 'rm -rf "$benchmark_dir"' EXIT
+            cache="$benchmark_dir/presentations.json"
+            /usr/bin/time -f 'catalog generation: %e s, peak RSS %M KiB' python3 scripts/generate_declaration_catalog.py --presentation-cache "$cache" 2>&1 | tee theorem-catalog.log
+            cp docs/generated/{declarations.json,theorems.json,theorems.md} "$benchmark_dir/"
+            /usr/bin/time -f 'warm catalog generation: %e s, peak RSS %M KiB' python3 scripts/generate_declaration_catalog.py --presentation-cache "$cache" 2>&1 | tee -a theorem-catalog.log
+            {
+              echo "## Presentation cache benchmark (same commit)"
+              grep -E '^(catalog generation:|warm catalog generation:|Experimental presentation cache:)' theorem-catalog.log
+              for file in declarations.json theorems.json theorems.md; do
+                cmp "$benchmark_dir/$file" "docs/generated/$file" || exit 1
+              done
+              echo "Cold and warm catalog outputs are byte-identical."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            /usr/bin/time -f 'catalog generation: %e s, peak RSS %M KiB' python3 scripts/generate_declaration_catalog.py 2>&1 | tee theorem-catalog.log
+          fi
 
       - name: Generate module import graph
         run: python3 scripts/export_module_import_graph.py
@@ -169,7 +193,7 @@ jobs:
           retention-days: 7
 
       - name: Publish declaration and module graph data
-        if: success()
+        if: success() && !(github.event_name == 'workflow_dispatch' && inputs.benchmark_presentation_cache)
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_SHA: ${{ needs.detect.outputs.sha }}
