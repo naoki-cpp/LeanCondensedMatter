@@ -247,7 +247,6 @@ private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   let pictureModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
   let adjointConjugationModule := `LeanCondensedMatter.Analysis.Operator.AdjointConjugation
-  let unitaryModule := `LeanCondensedMatter.Analysis.Operator.Unitary
   let traceClassOpsModule :=
     `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
   #[
@@ -257,11 +256,11 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
-    { declaration := `ContinuousLinearMap.unitaryOfAdjointInverse, moduleName := unitaryModule },
+    { declaration := `ContinuousLinearMap.unitaryOfAdjointInverse, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate_rankOne, moduleName := adjointConjugationModule },
-    { declaration := `ContinuousLinearMap.eigenspace_adjointConjugate, moduleName := unitaryModule },
-    { declaration := `ContinuousLinearMap.finrank_eigenspace_adjointConjugate, moduleName := unitaryModule },
+    { declaration := `ContinuousLinearMap.eigenspace_adjointConjugate, moduleName := adjointConjugationModule },
+    { declaration := `ContinuousLinearMap.finrank_eigenspace_adjointConjugate, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.IsTraceClass.adjointConjugate,
       moduleName := traceClassOpsModule },
     { declaration := `ContinuousLinearMap.IsTraceClass.trace_adjointConjugate,
