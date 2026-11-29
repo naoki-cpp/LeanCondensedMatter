@@ -363,12 +363,9 @@ select:disabled {
   max-inline-size: 100%;
   margin-inline-start: auto;
   padding: 0;
-  gap: 0;
+  gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  border: 1px solid var(--map-border);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--map-control-surface) 48%, transparent);
 }
 .map-search-slot {
   flex: 1 1 15rem;
@@ -457,16 +454,11 @@ select:disabled {
   border-color: var(--map-border);
 }
 .explorer-map-theme :is(.graph-view-controls button, .graph-back):hover { border-color: var(--map-ink); }
-.explorer-map-theme .map-toolbar .graph-back {
+.explorer-map-theme .map-toolbar :is(.graph-view-controls button, .graph-back) {
   background: color-mix(in srgb, var(--map-control-surface) 48%, transparent);
 }
 .explorer-map-theme .map-toolbar .graph-view-controls button {
-  min-height: 46px;
-  border: 0;
-  background: transparent;
-}
-.map-toolbar .graph-view-controls button + button {
-  box-shadow: -1px 0 0 color-mix(in srgb, var(--map-border) 64%, transparent);
+  min-height: 48px;
 }
 .explorer-map-theme .map-toolbar .graph-view-controls button:hover:not(:disabled) {
   background: color-mix(in srgb, var(--map-ink) 14%, transparent);
