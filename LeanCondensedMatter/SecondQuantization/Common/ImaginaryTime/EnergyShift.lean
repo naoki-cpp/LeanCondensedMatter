@@ -34,9 +34,7 @@ theorem heisenbergEvolve_eq_smul_of_carriesShift
   rw [map_smul, matrixCoeffLinear_apply]
   by_cases hmn : matrixCoeff A m n = 0
   · simp [hmn]
-  · have hshift := hA m n hmn
-    have hdiff : energy m - energy n = q := by linarith
-    rw [hdiff]
+  · rw [sub_eq_iff_eq_add.mpr (hA m n hmn)]
     push_cast
     simp [smul_eq_mul]
 
@@ -48,12 +46,9 @@ theorem diagonalEvolution_comp_of_carriesShift
     (hA : Finsupp.CarriesShift energy A q) :
     (diagonalEvolution energy τ).comp A =
       Complex.exp ((τ : ℂ) * (q : ℂ)) • (A.comp (diagonalEvolution energy τ)) := by
-  have hevol :
-      heisenbergEvolve energy τ A = Complex.exp ((q * τ : ℝ) : ℂ) • A := by
-    have h := heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA
-    simpa [mul_comm] using h
-  have hcomp := diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy τ q A hevol
-  simpa [mul_comm] using hcomp
+  simpa [mul_comm] using
+    diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy τ q A
+      (by simpa [mul_comm] using heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA)
 
 end
 end Common
