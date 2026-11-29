@@ -39,7 +39,7 @@ on the state space. Self-adjointness guarantees real diagonal matrix elements; i
 not an independent postulate but the defining property that makes an operator eligible to
 represent a measurable physical quantity. -/
 def Observable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :=
-  { A : H →L[ℂ] H // IsSelfAdjoint A }
+  selfAdjoint (H →L[ℂ] H)
 
 variable [CompleteSpace H]
 variable (A : Observable H) (ψ : StateVector H)

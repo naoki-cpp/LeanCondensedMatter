@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
+import LeanCondensedMatter.Analysis.Operator.Spectral.ScalarSpectral
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Function.L2Space
@@ -14,8 +14,6 @@ spaces, yielding linearity in the underlying Hilbert-space vector.
 
 noncomputable section
 
-namespace QuantumTheory
-
 open MeasureTheory ContinuousLinearMap
 open scoped CompactlySupported ENNReal
 
@@ -23,9 +21,9 @@ attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-namespace Observable
+namespace selfAdjoint
 
-private def spectralEval (A : Observable H) (x : H) :
+private def spectralEval (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
     C(spectrum ℝ A.1, ℝ) →ₗ[ℝ] H where
   toFun f := cfcHom A.2 f x
   map_add' f g := by
@@ -36,7 +34,7 @@ private def spectralEval (A : Observable H) (x : H) :
     rw [map_smul]
     rfl
 
-private theorem spectralEval_inner (A : Observable H) (x : H)
+private theorem spectralEval_inner (A : selfAdjoint (H →L[ℂ] H)) (x : H)
     (f g : C(spectrum ℝ A.1, ℝ)) :
     inner ℂ (A.spectralEval x f) (A.spectralEval x g) =
       Complex.ofReal (inner ℝ (f.toLp 2 (A.vectorSpectralMeasure x) ℝ)
@@ -54,7 +52,7 @@ private theorem spectralEval_inner (A : Observable H) (x : H)
       rw [MeasureTheory.ContinuousMap.inner_toLp]
       simp [mul_comm]
 
-private theorem spectralEval_norm (A : Observable H) (x : H)
+private theorem spectralEval_norm (A : selfAdjoint (H →L[ℂ] H)) (x : H)
     (f : C(spectrum ℝ A.1, ℝ)) :
     ‖A.spectralEval x f‖ = ‖f.toLp 2 (A.vectorSpectralMeasure x) ℝ‖ := by
   have h := congrArg Complex.re (A.spectralEval_inner x f f)
@@ -64,23 +62,23 @@ private theorem spectralEval_norm (A : Observable H) (x : H)
     norm_nonneg (f.toLp 2 (A.vectorSpectralMeasure x) ℝ)]
 
 /-- Continuous spectral functions are dense in the cyclic scalar L² space. -/
-private theorem spectralDense (A : Observable H) (x : H) :
+private theorem spectralDense (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
     DenseRange (ContinuousMap.toLp (E := ℝ) 2 (A.vectorSpectralMeasure x) ℝ) :=
   ContinuousMap.toLp_denseRange ℝ _ ℝ (by simp)
 
 /-- The cyclic L² isometry extending evaluation of continuous spectral functions. -/
-def spectralL2 (A : Observable H) (x : H) :
+def spectralL2 (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
     Lp ℝ 2 (A.vectorSpectralMeasure x) →ₗᵢ[ℝ] H :=
   (A.spectralEval x).extendOfIsometry (A.spectralDense x) (A.spectralEval_norm x)
 
 @[simp]
-theorem spectralL2_toLp (A : Observable H) (x : H) (f : C(spectrum ℝ A.1, ℝ)) :
+theorem spectralL2_toLp (A : selfAdjoint (H →L[ℂ] H)) (x : H) (f : C(spectrum ℝ A.1, ℝ)) :
     A.spectralL2 x (f.toLp 2 (A.vectorSpectralMeasure x) ℝ) = cfcHom A.2 f x :=
   LinearMap.extendOfIsometry_eq (A.spectralEval x) (A.spectralDense x)
     (A.spectralEval_norm x) f
 
 /-- The complex inner product of two real cyclic spectral vectors is their real L² pairing. -/
-theorem spectralL2_inner (A : Observable H) (x : H)
+theorem spectralL2_inner (A : selfAdjoint (H →L[ℂ] H)) (x : H)
     (u v : Lp ℝ 2 (A.vectorSpectralMeasure x)) :
     inner ℂ (A.spectralL2 x u) (A.spectralL2 x v) = Complex.ofReal (inner ℝ u v) := by
   refine (A.spectralDense x).induction_on₂
@@ -120,13 +118,13 @@ private theorem restrictL2_continuous {X : Type*} [TopologicalSpace X] [Measurab
   exact restrictL2_toLp h hν hμ
 
 /-- Evaluate a measurable spectral function on a vector, assuming square integrability. -/
-private def spectralFunctionVector (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+private def spectralFunctionVector (A : selfAdjoint (H →L[ℂ] H)) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) : H :=
   A.spectralL2 x ((hf x).toLp f)
 
 /-- Linearity extends from continuous functions using one measure dominating
 the three cyclic vector measures. -/
-private theorem spectralFunctionVector_smul_add (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+private theorem spectralFunctionVector_smul_add (A : selfAdjoint (H →L[ℂ] H)) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (c : ℂ) (x y : H) :
     A.spectralFunctionVector f hf (c • x + y) =
       c • A.spectralFunctionVector f hf x + A.spectralFunctionVector f hf y := by
@@ -153,7 +151,7 @@ private theorem spectralFunctionVector_smul_add (A : Observable H) (f : spectrum
     restrictL2_toLp hy hμ (hf y), restrictL2_toLp hz hμ (hf (c • x + y))] using h (hμ.toLp f)
 
 /-- The diagonal pairing of the spectral integral is its scalar integral. -/
-private theorem spectralFunctionVector_inner (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+private theorem spectralFunctionVector_inner (A : selfAdjoint (H →L[ℂ] H)) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) :
     inner ℂ (A.spectralFunctionVector f hf x) x =
       Complex.ofReal (∫ t, f t ∂A.vectorSpectralMeasure x) := by
@@ -177,7 +175,7 @@ private theorem spectralFunctionVector_inner (A : Observable H) (f : spectrum �
       change inner ℝ (((hf x).toLp f) t) (one t) = f t
       rw [ht, show one t = 1 from h₁, Real.inner_apply, mul_one]
 
-private def spectralFunctionLinear (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+private def spectralFunctionLinear (A : selfAdjoint (H →L[ℂ] H)) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) : H →ₗ[ℂ] H where
   toFun := A.spectralFunctionVector f hf
   map_add' x y := by
@@ -190,7 +188,7 @@ private def spectralFunctionLinear (A : Observable H) (f : spectrum ℝ A.1 → 
     simpa only [add_zero, hzero, RingHom.id_apply] using
       A.spectralFunctionVector_smul_add f hf c x 0
 
-private theorem spectralFunctionLinear_symmetric (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+private theorem spectralFunctionLinear_symmetric (A : selfAdjoint (H →L[ℂ] H)) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) :
     (A.spectralFunctionLinear f hf).IsSymmetric := by
   apply (LinearMap.isSymmetric_iff_inner_map_self_real _).mpr
@@ -202,12 +200,12 @@ private theorem spectralFunctionLinear_symmetric (A : Observable H) (f : spectru
 
 /-- The everywhere-defined real spectral integral is self-adjoint and bounded by
 Hellinger–Toeplitz. No finite-dimensional or pure-point assumption is used. -/
-def spectralOperatorIntegral (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
-    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) : Observable H :=
+def spectralOperatorIntegral (A : selfAdjoint (H →L[ℂ] H)) (f : spectrum ℝ A.1 → ℝ)
+    (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) : selfAdjoint (H →L[ℂ] H) :=
   ⟨⟨A.spectralFunctionLinear f hf, (A.spectralFunctionLinear_symmetric f hf).continuous⟩,
     ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr (A.spectralFunctionLinear_symmetric f hf)⟩
 
-theorem spectralOperatorIntegral_diagonal (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+theorem spectralOperatorIntegral_diagonal (A : selfAdjoint (H →L[ℂ] H)) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (A.vectorSpectralMeasure x)) (x : H) :
     diagonalExpectationValue (A.spectralOperatorIntegral f hf).1
       (A.spectralOperatorIntegral f hf).2 x = ∫ t, f t ∂A.vectorSpectralMeasure x := by
@@ -215,6 +213,43 @@ theorem spectralOperatorIntegral_diagonal (A : Observable H) (f : spectrum ℝ A
   rw [coe_diagonalExpectationValue]
   exact A.spectralFunctionVector_inner f hf x
 
-end Observable
+private theorem spectralIndicator_memLp (A : selfAdjoint (H →L[ℂ] H)) (s : Set (spectrum ℝ A.1))
+    (hs : MeasurableSet s) (x : H) :
+    MemLp (s.indicator (1 : spectrum ℝ A.1 → ℝ)) 2 (A.vectorSpectralMeasure x) :=
+  memLp_indicator_const 2 hs.nullMeasurableSet 1 (Or.inr (measure_ne_top _ _))
 
-end QuantumTheory
+/-- The spectral projection associated with a measurable set. -/
+def spectralEvent (A : selfAdjoint (H →L[ℂ] H)) (s : Set (spectrum ℝ A.1))
+    (hs : MeasurableSet s) : selfAdjoint (H →L[ℂ] H) :=
+  A.spectralOperatorIntegral (s.indicator 1) (A.spectralIndicator_memLp s hs)
+
+/-- Its diagonal matrix elements are scalar spectral masses. -/
+theorem spectralEvent_diagonal (A : selfAdjoint (H →L[ℂ] H)) (s : Set (spectrum ℝ A.1))
+    (hs : MeasurableSet s) (x : H) :
+    diagonalExpectationValue (A.spectralEvent s hs).1 (A.spectralEvent s hs).2 x =
+      (A.vectorSpectralMeasure x).real s := by
+  rw [spectralEvent, spectralOperatorIntegral_diagonal, integral_indicator_one hs]
+
+private theorem spectralEvent_apply (A : selfAdjoint (H →L[ℂ] H)) (s : Set (spectrum ℝ A.1))
+    (hs : MeasurableSet s) (x : H) :
+    (A.spectralEvent s hs).1 x =
+      A.spectralL2 x (indicatorConstLp 2 hs (measure_ne_top (A.vectorSpectralMeasure x) s)
+        (1 : ℝ)) := rfl
+
+/-- Spectral projections multiply by intersection of measurable events. -/
+theorem spectralEvent_mul (A : selfAdjoint (H →L[ℂ] H))
+    (s t : Set (spectrum ℝ A.1)) (hs : MeasurableSet s) (ht : MeasurableSet t) :
+    (A.spectralEvent s hs).1 * (A.spectralEvent t ht).1 =
+      (A.spectralEvent (s ∩ t) (hs.inter ht)).1 := by
+  apply ContinuousLinearMap.coe_injective
+  apply (ext_inner_map _ _).mp
+  intro x
+  change inner ℂ ((A.spectralEvent s hs).1 ((A.spectralEvent t ht).1 x)) x =
+    inner ℂ ((A.spectralEvent (s ∩ t) (hs.inter ht)).1 x) x
+  rw [(A.spectralEvent s hs).2.isSymmetric, A.spectralEvent_apply t ht,
+    A.spectralEvent_apply s hs, A.spectralL2_inner,
+    L2.real_inner_indicatorConstLp_one_indicatorConstLp_one,
+    Set.inter_comm t s, ← A.spectralEvent_diagonal (s ∩ t) (hs.inter ht) x,
+    coe_diagonalExpectationValue]
+
+end selfAdjoint
