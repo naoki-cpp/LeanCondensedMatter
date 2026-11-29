@@ -60,6 +60,7 @@ theorem RepresentsFirstMoment.unique {P : POVM H Ω} {f : Ω → ℝ} {A B : Obs
   apply ContinuousLinearMap.coe_injective
   apply (ext_inner_map _ _).mp
   intro x
+  change inner ℂ (A.1 x) x = inner ℂ (B.1 x) x
   rw [← coe_diagonalExpectationValue A.1 A.2 x,
     ← coe_diagonalExpectationValue B.1 B.2 x, ← (hA x).2, (hB x).2]
 

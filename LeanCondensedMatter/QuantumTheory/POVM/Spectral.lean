@@ -42,19 +42,17 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
     (ofOrthonormalBasis b).toPOVM.firstMoment f = A := by
   classical
   apply Subtype.ext
-  ext x
-  simp only [POVM.firstMoment, ofOrthonormalBasis, PVM.ofEffects_E]
-  change (∑ m, (f m : ℂ) • InnerProductSpace.rankOne ℂ (b m) (b m)) x = A.1 x
-  calc
-    _ = ∑ m, (f m : ℂ) • (inner ℂ (b m) x • b m) := by
-      simp [InnerProductSpace.rankOne_apply]
-    _ = ∑ m, inner ℂ (b m) x • A.1 (b m) := by
-      apply Finset.sum_congr rfl
-      intro m _
-      rw [hA, smul_smul, smul_smul, mul_comm]
-    _ = A.1 x := by
-      simpa only [map_sum, map_smul] using
-        congrArg (fun y : H => A.1 y) (b.sum_repr' x)
+  apply ContinuousLinearMap.coe_injective
+  apply b.toBasis.ext
+  intro m
+  change ((ofOrthonormalBasis b).toPOVM.firstMoment f).1 (b m) = A.1 (b m)
+  rw [hA m]
+  simp only [POVM.firstMoment, ofOrthonormalBasis, PVM.ofEffects_E,
+    ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, InnerProductSpace.rankOne_apply]
+  rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
+  · rw [b.inner_eq_one, one_smul]
+  · intro n _ hn
+    rw [b.inner_eq_zero hn, zero_smul, smul_zero]
 
 end PVM
 
@@ -80,11 +78,10 @@ theorem eigenbasisPVM_firstMoment (A : Observable H) :
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
     A.measurementExpectation ρ =
       A.eigenbasisPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
-  rw [A.measurementExpectation_eq_observableExpectation]
-  have h := A.eigenbasisPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ
-    A.spectralValue _ Integrable.of_finite (A.eigenbasisPVM.toPOVM.firstMoment_represents _)
-  rw [A.eigenbasisPVM_firstMoment] at h
-  exact h.symm
+  rw [A.measurementExpectation_eq_observableExpectation,
+    A.eigenbasisPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ
+      A.spectralValue _ Integrable.of_finite (A.eigenbasisPVM.toPOVM.firstMoment_represents _),
+    A.eigenbasisPVM_firstMoment]
 
 end Observable
 

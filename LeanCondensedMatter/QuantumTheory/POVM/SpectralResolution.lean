@@ -122,7 +122,7 @@ theorem spectralOperatorIntegral_eq_firstMoment_map (A : Observable H)
     (hf : ∀ x, MemLp (f ∘ g) 2 (A.vectorSpectralMeasure x)) :
     A.spectralOperatorIntegral (f ∘ g) hf = (A.spectralPVM.toPOVM.map g hg).firstMoment f :=
   (A.spectralPVM_represents_integral (f ∘ g) hf).unique
-    (A.spectralPVM.toPOVM.firstMoment_map_represents g hg f)
+    ((A.spectralPVM.toPOVM.map g hg).firstMoment_represents f).comp_map
 
 /-- Continuous functions recover the original continuous functional calculus. -/
 theorem spectralOperatorIntegral_continuous (A : Observable H) (f : C(spectrum ℝ A.1, ℝ))
@@ -137,11 +137,9 @@ theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
     Complex.ofReal (∫ x, f x ∂A.spectralMeasure ρ) =
       ρ.expectation (cfcHom A.2 f.toContinuousMap) := by
   let B : Observable H := ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩
-  have hf : Integrable (fun x => f x) (A.spectralMeasure ρ) :=
-    f.1.2.integrable_of_hasCompactSupport f.2
-  have h := A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ
-    (fun x => f x) B hf (A.spectralPVM_represents_continuous f)
-  exact (congrArg Complex.ofReal h).trans (ρ.expectation_observable B).symm
+  exact (congrArg Complex.ofReal (A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation
+    ρ (fun x => f x) B (f.1.2.integrable_of_hasCompactSupport f.2)
+    (A.spectralPVM_represents_continuous f))).trans (ρ.expectation_observable B).symm
 
 /-- The physical mean is the general measurement expectation of the spectral coordinate. -/
 def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
