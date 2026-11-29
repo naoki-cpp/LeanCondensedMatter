@@ -142,23 +142,25 @@ theorem componentExternalOrderSign_eq_supportedParts
       (hBC : BC ∈ allParts.offDiag) (hnot : BC ∉ supported.offDiag) :
       weight BC = 0 := by
     have hne : BC.1 ≠ BC.2 := (Finset.mem_offDiag.mp hBC).2.2
-    by_cases hB : BC.1 ∈ supported
-    · by_cases hC : BC.2 ∈ supported
-      · exact (hnot (Finset.mem_offDiag.mpr ⟨hB, hC, hne⟩)).elim
-      · have hVac : Common.ComponentIsVacuum
-            (BC.2 : Finset (Common.ExternalInsertionVertex E S)) :=
-          fun h => hC ((Common.mem_externallySupportedComponentParts
-            d.vertexGraph BC.2).2 h)
-        simp [weight,
-          d.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum
-            BC.1 BC.2 hVac]
-    · have hVac : Common.ComponentIsVacuum
-          (BC.1 : Finset (Common.ExternalInsertionVertex E S)) :=
-        fun h => hB ((Common.mem_externallySupportedComponentParts
-          d.vertexGraph BC.1).2 h)
-      simp [weight,
-        d.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum
-          BC.1 BC.2 hVac]
+    have hsize : 2 * d.externalPairCount BC.1 = 0 ∨
+        2 * d.externalPairCount BC.2 = 0 := by
+      by_cases hB : BC.1 ∈ supported
+      · by_cases hC : BC.2 ∈ supported
+        · exact (hnot (Finset.mem_offDiag.mpr ⟨hB, hC, hne⟩)).elim
+        · right
+          have hVac : Common.ComponentIsVacuum
+              (BC.2 : Finset (Common.ExternalInsertionVertex E S)) :=
+            fun h => hC ((Common.mem_externallySupportedComponentParts
+              d.vertexGraph BC.2).2 h)
+          simp [d.externalPairCount_eq_zero_of_vacuum BC.2 hVac]
+      · left
+        have hVac : Common.ComponentIsVacuum
+            (BC.1 : Finset (Common.ExternalInsertionVertex E S)) :=
+          fun h => hB ((Common.mem_externallySupportedComponentParts
+            d.vertexGraph BC.1).2 h)
+        simp [d.externalPairCount_eq_zero_of_vacuum BC.1 hVac]
+    simp [weight, d.componentExternalShuffle.blockInversionCount_eq_zero_of_size_zero
+      BC.1 BC.2 hsize]
   change (Common.Statistics.fermion.zetaInt : ℂ) ^
       (∑ BC ∈ allParts.offDiag, weight BC) =
     (Common.Statistics.fermion.zetaInt : ℂ) ^
