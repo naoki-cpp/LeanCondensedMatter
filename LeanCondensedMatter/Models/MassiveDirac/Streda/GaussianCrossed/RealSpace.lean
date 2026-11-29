@@ -485,13 +485,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     polarPauliInPlaneHarmonics
       (advanced p).scalar (advanced p).x (advanced p).z
       (retarded p).scalar (retarded p).x (retarded p).z coefficients
-  let entryHarmonics : Fin 2 → Fin 2 → ℝ → AngularHarmonicCoefficients ℂ :=
-    fun i j p =>
-      { constant := (harmonics p).constant i j
-        firstCosine := (harmonics p).firstCosine i j
-        firstSine := (harmonics p).firstSine i j
-        secondCosine := (harmonics p).secondCosine i j
-        secondMixed := (harmonics p).secondMixed i j }
+  let entryHarmonics (i j : Fin 2) (p : ℝ) :=
+    (harmonics p).map (Matrix.entryLinearMap ℂ ℂ i j)
   have hvertex :
       coefficients 0 • sigmaX + coefficients 1 • sigmaY =
         factor • directionPauli source := by
@@ -524,11 +519,12 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
       ← hvertex, polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     simp [entryHarmonics, harmonics, advanced, retarded,
       finiteCutoffContinuumBornDysonRadialPauliData,
-      AngularHarmonicCoefficients.eval, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+      AngularHarmonicCoefficients.eval_map, Matrix.entryLinearMap_apply]
   rw [hfield]
   simpa [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonRadialPauliData,
-    factor, coefficients, harmonics, entryHarmonics, advanced, retarded] using
+    factor, coefficients, harmonics, entryHarmonics, AngularHarmonicCoefficients.map,
+    advanced, retarded] using
     (finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
       hbar pMax radius angle (entryHarmonics i j))
 
