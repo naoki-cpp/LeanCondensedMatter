@@ -23,9 +23,8 @@ noncomputable def finiteSupportIntervalIntegral (S : Finset ι)
 /-- Coordinatewise reconstruction cannot create support outside the supplied finite set. -/
 theorem support_finiteSupportIntervalIntegral_subset (S : Finset ι)
     (f : ℝ → (ι →₀ V)) (a b : ℝ) :
-    (finiteSupportIntervalIntegral S f a b).support ⊆ S := by
-  change (Finsupp.indicator S (fun m (_ : m ∈ S) => ∫ τ in a..b, f τ m)).support ⊆ S
-  exact Finsupp.support_indicator_subset S (fun m (_ : m ∈ S) => ∫ τ in a..b, f τ m)
+    (finiteSupportIntervalIntegral S f a b).support ⊆ S :=
+  Finsupp.support_indicator_subset S (fun m (_ : m ∈ S) => ∫ τ in a..b, f τ m)
 
 /-- If every vector in the family is supported in `S`, the finite reconstruction agrees with the
 coordinatewise interval integral at every index. -/
@@ -36,10 +35,8 @@ theorem finiteSupportIntervalIntegral_apply (S : Finset ι)
   by_cases hm : m ∈ S
   · rw [finiteSupportIntervalIntegral, Finsupp.indicator_of_mem hm]
   · rw [finiteSupportIntervalIntegral, Finsupp.indicator_of_notMem hm]
-    have hzero : (fun τ : ℝ => f τ m) = (0 : ℝ → V) := by
-      funext τ
-      by_contra hne
-      exact hm (hf τ (Finsupp.mem_support_iff.mpr hne))
+    have hzero : (fun τ : ℝ => f τ m) = (0 : ℝ → V) :=
+      funext fun τ => Finsupp.notMem_support_iff.mp (fun h => hm (hf τ h))
     rw [hzero]
     exact intervalIntegral.integral_zero.symm
 
