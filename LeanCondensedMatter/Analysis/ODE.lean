@@ -71,7 +71,8 @@ theorem energy_tendsto_zero_of_firstOrderSystem
     convert hH' using 1
     · rfl
     · dsimp [E, H]
-      field_simp [hrne] <;> ring
+      field_simp [hrne]
+      ring
   have hinterior (r : ℝ) (hr : r ∈ interior (Set.Ici (2 : ℝ))) : 2 ≤ r :=
     le_of_lt (by simpa only [interior_Ici, Set.mem_Ioi] using hr)
   have hanti : AntitoneOn H (Set.Ici (2 : ℝ)) := by
