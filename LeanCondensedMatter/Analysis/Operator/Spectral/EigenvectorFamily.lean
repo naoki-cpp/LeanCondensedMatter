@@ -305,8 +305,8 @@ theorem orthogonal_closure_span_eigenvectorFamily (hT : IsCompactOperator T)
     rw [hG_def, Module.End.eigenspace_zero]
     exact T.isClosed_ker
   haveI : CompleteSpace G := hGclosed.completeSpace_coe
-  have hGE : G ≤ E'ᗮ := Submodule.le_orthogonal_iff_le_orthogonal.mpr
-    (span_eigenvectorFamily_le_kernel_orthogonal hT hT')
+  have hGE : G ≤ E'ᗮ := (Submodule.le_orthogonal_orthogonal G).trans
+    (Submodule.orthogonal_le (span_eigenvectorFamily_le_kernel_orthogonal hT hT'))
   have hbot : Gᗮ ⊓ E'ᗮ = ⊥ := by
     rw [Submodule.inf_orthogonal, ← Submodule.orthogonal_closure,
       kernel_sup_span_eigenvectorFamily_dense hT hT', Submodule.top_orthogonal_eq_bot]
