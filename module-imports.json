@@ -428,6 +428,7 @@
       "name": "LeanCondensedMatter.Analysis.Operator.BerryGeometry",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/BerryGeometry.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
       ],
       "externalImportCount": 6
@@ -3123,6 +3124,7 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Model/Interband.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Operator.BerryGeometry",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],

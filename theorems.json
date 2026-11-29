@@ -1319,6 +1319,94 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (h v w : InternalSpace.PauliAxis → ℝ) (s E c d : ℝ),\n  s ^ 2 = 1 →\n    E ≠ 0 →\n      have u := InternalSpace.pauliCombination fun a => ↑(s / E * h a);\n      have V := ↑c • 1 + InternalSpace.pauliCombination fun a => ↑(v a);\n      have W := ↑d • 1 + InternalSpace.pauliCombination fun a => ↑(w a);\n      2 * ((1 / 2) • (1 - u) * V * (1 / 2) • (1 + u) * W).trace.im / (2 * s * E) ^ 2 =\n        -(s *\n              (h InternalSpace.PauliAxis.x *\n                    (v InternalSpace.PauliAxis.y * w InternalSpace.PauliAxis.z -\n                      v InternalSpace.PauliAxis.z * w InternalSpace.PauliAxis.y) +\n                  h InternalSpace.PauliAxis.y *\n                    (v InternalSpace.PauliAxis.z * w InternalSpace.PauliAxis.x -\n                      v InternalSpace.PauliAxis.x * w InternalSpace.PauliAxis.z) +\n                h InternalSpace.PauliAxis.z *\n                  (v InternalSpace.PauliAxis.x * w InternalSpace.PauliAxis.y -\n                    v InternalSpace.PauliAxis.y * w InternalSpace.PauliAxis.x))) /\n          (2 * E ^ 3)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "BerryGeometry.pauliInterbandBerryWeight_eq",
+    "module": "LeanCondensedMatter.Analysis.Operator.BerryGeometry",
+    "externalAxioms": [],
+    "docString": "Pointwise two-level Berry weight for real Pauli coefficients. The scalar\nderivative terms drop out. The spectral specialization has `E = |h|` and `s = ±1`. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "BerryGeometry.signedInterbandBerryWeight_eq",
+      "InternalSpace.dotProduct_pauliAxis",
+      "InternalSpace.trace_oppositePauliProjectors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r s E t : ℝ), s ^ 2 = 1 → E ≠ 0 → 2 * (↑r - ↑(s * t / E) * Complex.I).im / (2 * s * E) ^ 2 = -(s * t) / (2 * E ^ 3)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "BerryGeometry.signedInterbandBerryWeight_eq",
+    "module": "LeanCondensedMatter.Analysis.Operator.BerryGeometry",
+    "externalAxioms": [],
+    "docString": "The real part of an interband numerator does not contribute to Berry\ncurvature; the signed gap reduces using `s² = 1`. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "BerryGeometry.pauliInterbandBerryWeight_eq",
+      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "BerryGeometry.pauliInterbandBerryWeight_eq",
+      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (n : ℕ),\n  ↑(n + 1) ^ 2 * (PowerSeries.coeff (n + 1)) BesselFormal.besselFormalH0 =\n    (PowerSeries.coeff n) BesselFormal.besselFormalH0 +\n      ↑(n + 1) * (PowerSeries.coeff (n + 1)) BesselFormal.besselFormalJ0",
     "standardAxioms": [
@@ -31348,6 +31436,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "BerryGeometry.pauliInterbandBerryWeight_eq",
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.pauliShiftMatrix_mul_closedInverse",
       "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors",
@@ -31366,6 +31455,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "BerryGeometry.pauliInterbandBerryWeight_eq",
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.pauliShiftMatrix_mul_closedInverse",
       "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors",
@@ -31378,7 +31468,7 @@
       "QuantumTheory.Models.RashbaExchange.rashbaPauliCoefficients_dot_self",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap.0.QuantumTheory.Models.MassiveDirac.upperBandProjectorOverlap_eq"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32996,6 +33086,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "BerryGeometry.pauliInterbandBerryWeight_eq",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
     ],
@@ -33007,10 +33098,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "BerryGeometry.pauliInterbandBerryWeight_eq",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70334,7 +70426,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -70346,17 +70438,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70500,7 +70590,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -70512,17 +70602,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -81150,10 +81238,10 @@
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.berryCurvature_lower",
-      "QuantumTheory.Models.MassiveDirac.berryCurvature_upper",
+      "BerryGeometry.signedInterbandBerryWeight_eq",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
-      "QuantumTheory.Models.MassiveDirac.interbandEnergyGap_eq"
+      "QuantumTheory.Models.MassiveDirac.interbandEnergyGap_eq",
+      "QuantumTheory.TwoBand.bandSign_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -95848,8 +95936,10 @@
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
     ],
     "dependencies": [
+      "BerryGeometry.signedInterbandBerryWeight_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
-      "QuantumTheory.Models.RashbaExchange.interbandEnergyGap_eq"
+      "QuantumTheory.Models.RashbaExchange.interbandEnergyGap_eq",
+      "QuantumTheory.TwoBand.bandSign_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -109120,8 +109210,10 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
     ],
     "dependencies": [],
@@ -109129,11 +109221,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
