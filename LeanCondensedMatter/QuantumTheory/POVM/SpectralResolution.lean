@@ -69,7 +69,10 @@ theorem measurementExpectation_spectralOperatorIntegral (A : Observable H)
     (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) :
     A.spectralPVM.toPOVM.measurementExpectation ρ f =
       ρ.observableExpectation (ContinuousLinearMap.spectralOperatorIntegral A f
-        (fun _ => MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))) :=
+        (fun x => by
+          letI : IsFiniteMeasure (ContinuousLinearMap.vectorSpectralMeasure A x) :=
+            ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure A x
+          exact MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))) :=
   A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ f _
     (MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
       (MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)))
