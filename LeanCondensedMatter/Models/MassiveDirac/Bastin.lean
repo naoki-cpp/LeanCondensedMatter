@@ -2,7 +2,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Bastin.Berry
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Limit
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleFactor
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleHall
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.PairBerry
