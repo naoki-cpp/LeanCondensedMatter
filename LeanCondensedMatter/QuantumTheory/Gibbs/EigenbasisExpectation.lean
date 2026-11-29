@@ -35,7 +35,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-- If `ρ` and `Hop` are diagonal in the same Hilbert basis, then
 `ρ.observableExpectation Hop = ∑' i, w i * E i`. The series is absolutely convergent through the generic
 Hilbert–Schmidt diagonal-expectation theorem. -/
-theorem energyExpValue_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (Hop : Observable H)
+theorem observableExpectation_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (Hop : Observable H)
     (b : HilbertBasis ι ℂ H) (w E : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)
     (hE : ∀ i, Hop.1 (b i) = (E i : ℂ) • b i) :
@@ -52,14 +52,14 @@ theorem energyExpValue_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (Hop :
 
 /-- If the same energy data are represented by a bounded observable, the spectral-series energy
 expectation agrees with the density-operator energy expectation. -/
-theorem eigenbasisGibbsEnergyExpectation_eq_energyExpValue [Nonempty ι]
+theorem eigenbasisGibbsEnergyExpectation_eq_observableExpectation [Nonempty ι]
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β) (Hop : Observable H)
     (hE : ∀ i, Hop.1 (b i) = (E i : ℂ) • b i) :
     eigenbasisGibbsEnergyExpectation E β =
       (eigenbasisGibbsDensityOperator b E β hsum).observableExpectation Hop := by
   simpa only [eigenbasisGibbsEnergyExpectation] using
-    (energyExpValue_eq_tsum_common_eigenbasis
+    (observableExpectation_eq_tsum_common_eigenbasis
       (eigenbasisGibbsDensityOperator b E β hsum) Hop b
       (eigenbasisGibbsProbability E β) E
       (eigenbasisGibbsDensityOperator_apply_basis b E β hsum) hE).symm

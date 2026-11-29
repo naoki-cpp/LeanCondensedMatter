@@ -22,7 +22,7 @@ eigenvalue equals the normalized Gibbs diagonal weight, and every Peierls–Bogo
 saturated. -/
 theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (Hop : Observable H) (β : ℝ) (hβ : β ≠ 0)
-    (hfree : energyExpValue ρ Hop -
+    (hfree : Hop.measurementExpectation ρ -
         (1 / β) * (vonNeumannEntropy ρ).toReal =
       -(1 / β) * Real.log (spectralTrace (gibbsOp Hop β))) :
     (∑' a : EigenvectorIndex ρ.op,
@@ -65,7 +65,7 @@ theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ 
   have hp_hasSum : HasSum p 1 := by
     simpa [p] using ρ.hasSum_eigenvalues_eq_one
   have hph_hasSum := hasSum_eigenvalue_mul_energy ρ Hop
-  rw [← energyExpValue_eq_observableExpectation ρ Hop] at hph_hasSum
+  rw [← Hop.measurementExpectation_eq_observableExpectation ρ] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace
       (gibbsOp_isPositive Hop β).toLinearMap hd_orth
@@ -78,14 +78,14 @@ theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ 
   obtain ⟨-, hToReal⟩ :=
     vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ hnML_summable
   have hEntropyTarget :
-      (vonNeumannEntropy ρ).toReal = β * energyExpValue ρ Hop + Real.log Z := by
+      (vonNeumannEntropy ρ).toReal = β * Hop.measurementExpectation ρ + Real.log Z := by
     have hfree' := hfree
-    change energyExpValue ρ Hop - (1 / β) * (vonNeumannEntropy ρ).toReal =
+    change Hop.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
       -(1 / β) * Real.log Z at hfree'
     field_simp [hβ] at hfree'
     linarith
   have hnMLTarget :
-      ∑' a, Real.negMulLog (p a) = β * energyExpValue ρ Hop + Real.log Z := by
+      ∑' a, Real.negMulLog (p a) = β * Hop.measurementExpectation ρ + Real.log Z := by
     rw [← hToReal]
     exact hEntropyTarget
   have hequality := (Real.tsum_negMulLog_eq_gibbs_iff

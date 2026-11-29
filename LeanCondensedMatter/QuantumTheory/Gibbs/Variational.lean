@@ -21,7 +21,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (Hop : Observable H) (β : ℝ) :
     vonNeumannEntropy (gibbsState Hop β) ≠ ⊤ ∧
       (vonNeumannEntropy (gibbsState Hop β)).toReal =
-        β * energyExpValue (gibbsState Hop β) Hop +
+        β * Hop.measurementExpectation (gibbsState Hop β) +
           Real.log (spectralTrace (gibbsOp Hop β)) := by
   classical
   let E : Fin (Module.finrank ℂ H) → ℝ :=
@@ -40,15 +40,15 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction Hop β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
     (by exact Summable.of_finite)
-  rw [eigenbasisGibbsEnergyExpectation_eq_energyExpValue
+  rw [eigenbasisGibbsEnergyExpectation_eq_observableExpectation
     bE.toHilbertBasis E β hsum Hop hEbE] at h
-  simpa only [energyExpValue_eq_observableExpectation] using h
+  simpa only [Observable.measurementExpectation_eq_observableExpectation] using h
 
 /-- For nonzero inverse temperature, the normalized Gibbs state satisfies the exact Helmholtz
 free-energy identity. -/
 theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ H]
     (Hop : Observable H) (β : ℝ) (hβ : β ≠ 0) :
-    energyExpValue (gibbsState Hop β) Hop -
+    Hop.measurementExpectation (gibbsState Hop β) -
         (1 / β) * (vonNeumannEntropy
           (gibbsState Hop β)).toReal =
       -(1 / β) * Real.log (spectralTrace (gibbsOp Hop β)) := by
@@ -60,10 +60,10 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
 theorem gibbsState_minimizes_helmholtzFreeEnergy [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (Hop : Observable H)
     (β : ℝ) (hβ : 0 < β) :
-    energyExpValue (gibbsState Hop β) Hop -
+    Hop.measurementExpectation (gibbsState Hop β) -
         (1 / β) * (vonNeumannEntropy
           (gibbsState Hop β)).toReal ≤
-      energyExpValue ρ Hop - (1 / β) * (vonNeumannEntropy ρ).toReal := by
+      Hop.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal := by
   rw [gibbsState_helmholtzFreeEnergy_eq Hop β hβ.ne']
   exact (helmholtzFreeEnergy_ge_and_entropy_ne_top
     ρ Hop β hβ).2

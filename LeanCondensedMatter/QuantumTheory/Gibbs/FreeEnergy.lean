@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Inequalities.Gibbs
-import LeanCondensedMatter.QuantumTheory.Gibbs.EnergyExpectation
+import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.Entropy.Basic
 import LeanCondensedMatter.Analysis.Inequalities.PeierlsBogoliubov
@@ -40,7 +40,7 @@ theorem exp_neg_beta_energy_le_gibbs_diagonal (Hop : Observable H) (β : ℝ) (v
   exact_mod_cast hpb
 
 /-- The eigenvalue-weighted lossless energy-expectation series has sum
-`energyExpValue ρ Hop`. Summability follows from this `HasSum` result. -/
+`ρ.observableExpectation Hop`. Summability follows from this `HasSum` result. -/
 theorem hasSum_eigenvalue_mul_energy (ρ : DensityOperator H) (Hop : Observable H) :
     HasSum (fun a : EigenvectorIndex ρ.op =>
       a.1.1 * diagonalExpectationValue Hop.1 Hop.2
@@ -56,7 +56,7 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
     (β : ℝ) (hβ : 0 < β) :
     vonNeumannEntropy ρ ≠ ⊤ ∧
       -(1 / β) * Real.log (spectralTrace (gibbsOp Hop β)) ≤
-        energyExpValue ρ Hop - (1 / β) * (vonNeumannEntropy ρ).toReal := by
+        Hop.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal := by
   set d := eigenvectorFamily ρ.spectralTraceClass.compact with hd_def
   set p : EigenvectorIndex ρ.op → ℝ := fun a => a.1.1 with hp_def
   set h : EigenvectorIndex ρ.op → ℝ :=
@@ -80,7 +80,7 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
   have hp_hasSum : HasSum p 1 := by
     simpa [p] using ρ.hasSum_eigenvalues_eq_one
   have hph_hasSum := hasSum_eigenvalue_mul_energy ρ Hop
-  rw [← energyExpValue_eq_observableExpectation ρ Hop] at hph_hasSum
+  rw [← Hop.measurementExpectation_eq_observableExpectation ρ] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace
       (gibbsOp_isPositive Hop β).toLinearMap hd_orth
@@ -96,7 +96,7 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
   refine ⟨hEntropyNeTop, ?_⟩
   rw [hToReal]
   have hβinv : 0 < 1 / β := by positivity
-  have hcancel : (1 / β) * (β * energyExpValue ρ Hop) = energyExpValue ρ Hop := by
+  have hcancel : (1 / β) * (β * Hop.measurementExpectation ρ) = Hop.measurementExpectation ρ := by
     field_simp
   have hmul := mul_le_mul_of_nonneg_left hfinal hβinv.le
   rw [mul_add, hcancel] at hmul

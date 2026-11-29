@@ -333,7 +333,7 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
       moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
-    { declaration := `QuantumTheory.energyExpValue_eq_tsum_common_eigenbasis,
+    { declaration := `QuantumTheory.observableExpectation_eq_tsum_common_eigenbasis,
       moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
   ]
 

@@ -69,7 +69,7 @@ private theorem gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace
 normalized Gibbs state. -/
 theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (Hop : Observable H) (β : ℝ) (hβ : β ≠ 0) :
-    energyExpValue ρ Hop - (1 / β) * (vonNeumannEntropy ρ).toReal =
+    Hop.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
         -(1 / β) * Real.log (spectralTrace (gibbsOp Hop β)) ↔
       ρ = gibbsState Hop β := by
   constructor
