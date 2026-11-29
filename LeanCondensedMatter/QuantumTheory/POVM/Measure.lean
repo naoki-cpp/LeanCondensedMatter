@@ -99,21 +99,23 @@ theorem bornMeasure_apply (P : MeasurePOVM H Ω) (ρ : DensityOperator H)
   densityMeasure_apply ρ P.vectorMeasure s hs (P.effect s) (P.pos s hs)
     (fun x => P.vectorMeasure_apply x s hs)
 
+/-- The scalar measure of a unit vector has unit total mass. -/
+theorem vectorMeasure_univ (P : MeasurePOVM H Ω) (x : H) (hx : ‖x‖ = 1) :
+    P.vectorMeasure x Set.univ = 1 := by
+  rw [P.vectorMeasure_apply x Set.univ MeasurableSet.univ]
+  have h : diagonalExpectationValue (P.effect Set.univ)
+      (P.pos Set.univ MeasurableSet.univ).isSelfAdjoint x = 1 := by
+    apply Complex.ofReal_injective
+    rw [coe_diagonalExpectationValue_right, P.effect_univ]
+    change inner ℂ x x = ((1 : ℝ) : ℂ)
+    simp [inner_self_eq_norm_sq_to_K, hx]
+  rw [h]
+  simp
+
 /-- The Born measure is normalized. -/
 instance bornMeasure_isProbabilityMeasure (P : MeasurePOVM H Ω) (ρ : DensityOperator H) :
-    IsProbabilityMeasure (P.bornMeasure ρ) where
-  measure_univ := by
-    rw [P.bornMeasure_apply ρ Set.univ MeasurableSet.univ]
-    let A : Observable H := ⟨P.effect Set.univ, (P.pos _ MeasurableSet.univ).isSelfAdjoint⟩
-    have h : ρ.observableExpectation A = 1 := by
-      apply Complex.ofReal_injective
-      rw [← ρ.expectation_observable A]
-      change ρ.expectation (P.effect Set.univ) = ((1 : ℝ) : ℂ)
-      rw [P.effect_univ, ρ.expectation_id]
-      norm_num
-    change ENNReal.ofReal (ρ.observableExpectation A) = 1
-    rw [h]
-    simp
+    IsProbabilityMeasure (P.bornMeasure ρ) :=
+  densityMeasure_isProbabilityMeasure ρ P.vectorMeasure P.vectorMeasure_univ
 
 /-- The real mean of a measured random variable. As for Mathlib's Bochner integral,
 physical use of this value requires integrability, expressed separately. -/
