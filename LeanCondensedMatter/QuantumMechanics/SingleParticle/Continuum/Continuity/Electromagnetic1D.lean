@@ -94,7 +94,11 @@ theorem electromagnetic_probability_continuity_balance_of_schrodinger
     q ℏ mass vectorPotential vectorPotentialDerivative scalarPotential ψ ψx ψxx hmass]
     at hschrodinger
   have him := congrArg (fun z : ℂ => (star ψ * z).im) hschrodinger
-  simp at him
+  simp only [Complex.star_def, Complex.mul_re, Complex.mul_im, Complex.add_re,
+    Complex.add_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+    zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add, sub_zero, zero_sub,
+    neg_zero] at him
   simp only [electromagneticProbabilityCurrentDivergenceValue1D,
     probabilityDensityTimeDerivativeValue, probabilityDensityValue, Complex.normSq_apply]
   linear_combination (norm := skip) (2 / ℏ) * him
