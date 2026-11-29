@@ -593,9 +593,14 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
   have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
   have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
   simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
-  have hidx (e : Fin 4) :
-      (evenExternalSubsetOrderIso (E := 2) Finset.univ heven e).1 = e :=
-    Combinatorics.univ_orderIsoOfFin_apply rfl e
+  let o := evenExternalSubsetOrderIso (E := 2) Finset.univ heven
+  have hval (v : ↥(Finset.univ : Finset (Fin 4))) :
+      (o.symm v).val = v.val.val := by
+    change (((Finset.univ : Finset (Fin 4)).orderIsoOfFin _).symm v).val = v.val.val
+    exact Combinatorics.univ_orderIsoOfFin_symm_val _ v
+  have hidx (e : Fin 4) : (o e).1 = e := by
+    apply Fin.ext
+    simpa only [OrderIso.symm_apply_apply] using (hval (o e)).symm
   have hl : evenExternalSubsetLabels (E := 2) labels Finset.univ heven = labels := by
     funext e
     exact congrArg labels (hidx e)
@@ -710,7 +715,9 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
     change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
     rw [Finset.prod_insert (by decide :
       ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
-    simp only [Finset.prod_singleton, κ, currentSubsetConnected_left, currentSubsetConnected_right]
+    simp only [Finset.prod_singleton, κ]
+    rw [currentSubsetConnected_left ε β g τ τ' i j k l,
+      currentSubsetConnected_right ε β g τ τ' i j k l]
   rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ currentPairPartition),
     hsplit, add_sub_cancel_right]
 
