@@ -64,7 +64,7 @@ theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ 
     Real.neg_log_le_of_exp_le (u := β * h a) (by rw [← neg_mul]; exact hstep1 a)
   have hp_hasSum : HasSum p 1 := by
     simpa [p] using ρ.hasSum_eigenvalues_eq_one
-  have hph_hasSum := hasSum_eigenvalue_mul_energy ρ hamiltonian
+  have hph_hasSum := ρ.hasSum_observableExpectation hamiltonian
   rw [← hamiltonian.measurementExpectation_eq_observableExpectation ρ] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace

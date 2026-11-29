@@ -39,17 +39,6 @@ theorem exp_neg_beta_energy_le_gibbs_diagonal (hamiltonian : Observable H) (β :
     (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint v] at hpb
   exact_mod_cast hpb
 
-/-- The eigenvalue-weighted lossless energy-expectation series has sum
-`ρ.observableExpectation hamiltonian`. Summability follows from this `HasSum` result. -/
-theorem hasSum_eigenvalue_mul_energy (ρ : DensityOperator H) (hamiltonian : Observable H) :
-    HasSum (fun a : EigenvectorIndex ρ.op =>
-      a.1.1 * diagonalExpectationValue hamiltonian.1 hamiltonian.2
-        (eigenvectorFamily ρ.spectralTraceClass.compact a))
-      (ρ.observableExpectation hamiltonian) := by
-  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint hamiltonian.1 hamiltonian.2
-    (by simpa only [DensityOperator.expectation_apply] using
-      ρ.expectation_observable hamiltonian)
-
 /-- The Gibbs–Klein / Helmholtz free-energy inequality. -/
 theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (hamiltonian : Observable H)
@@ -79,7 +68,7 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
     Real.neg_log_le_of_exp_le (u := β * h a) (by rw [← neg_mul]; exact hstep1 a)
   have hp_hasSum : HasSum p 1 := by
     simpa [p] using ρ.hasSum_eigenvalues_eq_one
-  have hph_hasSum := hasSum_eigenvalue_mul_energy ρ hamiltonian
+  have hph_hasSum := ρ.hasSum_observableExpectation hamiltonian
   rw [← hamiltonian.measurementExpectation_eq_observableExpectation ρ] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace

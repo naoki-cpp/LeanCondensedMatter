@@ -115,13 +115,11 @@ theorem spectralPVM_represents_continuous (A : Observable H)
     (f : C_c(spectrum ℝ A.1, ℝ)) :
     A.spectralPVM.toPOVM.RepresentsFirstMoment (fun x => f x)
       ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩ := by
-  have hf (x : H) : MemLp (fun t => f t) 2 (A.vectorSpectralMeasure x) :=
-    f.1.2.memLp_of_hasCompactSupport f.2
-  have he : A.spectralOperatorIntegral (fun t => f t) hf =
-      ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩ :=
-    Subtype.ext (A.spectralOperatorIntegral_continuous f.toContinuousMap hf)
-  rw [← he]
-  exact A.spectralPVM_represents_integral _ hf
+  intro x
+  refine ⟨f.1.2.integrable_of_hasCompactSupport f.2, ?_⟩
+  apply Complex.ofReal_injective
+  rw [coe_diagonalExpectationValue_right]
+  exact A.integral_vectorSpectralMeasure x f
 
 /-- Continuous test functions have the functional-calculus trace representation. -/
 theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)

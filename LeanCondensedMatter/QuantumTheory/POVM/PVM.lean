@@ -112,12 +112,10 @@ theorem firstMoment_mul_effect (P : PVM H M) (f : M → ℝ) (m : M) :
   classical
   rw [POVM.firstMoment, Finset.sum_mul]
   simp only [smul_mul_assoc]
-  rw [Finset.sum_eq_single m]
+  rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
   · rw [P.idempotent m]
   · intro n _ hn
     rw [P.orthogonal n m hn, smul_zero]
-  · intro hm
-    exact (hm (Finset.mem_univ m)).elim
 
 end PVM
 

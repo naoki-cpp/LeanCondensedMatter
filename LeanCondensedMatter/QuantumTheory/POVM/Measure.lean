@@ -46,8 +46,7 @@ private theorem integral_bornMeasure_eq_observableExpectation (P : POVM H Ω)
     (hf : Integrable f (P.bornMeasure ρ))
     (hν : ∀ x, (∫ y, f y ∂P.vectorMeasure x) = diagonalExpectationValue A.1 A.2 x) :
     (∫ y, f y ∂P.bornMeasure ρ) = ρ.observableExpectation A := by
-  have hsum := ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
-    (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
+  have hsum := ρ.hasSum_observableExpectation A
   unfold bornMeasure at *
   rw [integral_sum_measure hf, ← hsum.tsum_eq]
   apply tsum_congr
