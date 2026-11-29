@@ -102,12 +102,6 @@ theorem bandProjector_eq_pauliCombination
   rw [bandProjector_eq_pauliCombination]
   exact InternalSpace.trace_half_one_add_pauliCombination _
 
-/-- The two band projectors resolve the identity, including at the totalized `E = 0` value. -/
-theorem sum_bandProjector_eq_one
-    (params : HamiltonianParameters) (px py : ℝ) :
-    ∑ band : TwoBand, bandProjector params band px py = 1 := by
-  exact TwoBand.sum_quadraticProjector_eq_one (spinHamiltonian params px py) (spinOrbitEnergy params px py)
-
 /-- Away from the degeneracy, the two band energies are distinct. -/
 theorem bandEnergy_injective
     (params : HamiltonianParameters) (px py : ℝ)

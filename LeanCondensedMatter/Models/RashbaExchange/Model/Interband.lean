@@ -81,10 +81,9 @@ theorem forceMatrixTraceNumerator_xy_eq
       bandProjector params (oppositeBand band) px py =
         (1 / 2 : ℂ) •
           ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u) := by
-    have hsum := sum_bandProjector_eq_one params px py
-    rw [sum_band_eq_add_oppositeBand _ band] at hsum
-    rw [eq_sub_of_add_eq' hsum, hProjector]
-    module
+    simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
+      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+    simp only [neg_smul]
   have hEc : (((spinOrbitEnergy params px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
   have hnorm : dotProduct u u = 1 := by
