@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Linarith
@@ -89,6 +91,27 @@ theorem shiftedEnergy_sub_oppositeBand (band : TwoBand) (ε E : ℝ) :
         (ε + bandSign (oppositeBand band) * E) = 2 * bandSign band * E := by
   rw [bandSign_oppositeBand]
   ring
+
+/-- Signed quadratic half-sums resolve the identity, including at zero splitting. -/
+theorem sum_quadraticProjector_eq_one {A : Type*} [Ring A] [Algebra ℂ A]
+    (H : A) (E : ℝ) :
+    ∑ band : TwoBand, (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H) = 1 := by
+  simpa only [sum_band, bandSign_lower, bandSign_upper, Complex.ofReal_div,
+    Complex.ofReal_neg, Complex.ofReal_one, neg_neg] using
+    (Algebra.quadratic_projector_add_neg H (E : ℂ) (-1 : ℂ))
+
+/-- A quadratic element with nonzero splitting gives a complete orthogonal two-band family. -/
+theorem quadraticProjector_completeOrthogonalIdempotents {A : Type*} [Ring A] [Algebra ℂ A]
+    (H : A) (E : ℝ) (hE : E ≠ 0) (hquad : H * H = ((E ^ 2 : ℝ) : ℂ) • (1 : A)) :
+    CompleteOrthogonalIdempotents
+      (fun band : TwoBand => (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H)) := by
+  simpa only [Complex.ofReal_div] using
+    (Algebra.quadratic_projectors_completeOrthogonalIdempotents H (E : ℂ)
+      (fun band : TwoBand => (bandSign band : ℂ)) (by exact_mod_cast hE)
+      (by simpa only [Complex.ofReal_pow] using hquad)
+      (by intro band; exact_mod_cast bandSign_sq band)
+      (by intro i j hij; cases i <;> cases j <;> simp_all [bandSign])
+      (by simpa only [Complex.ofReal_div] using sum_quadraticProjector_eq_one H E))
 
 end TwoBand
 end QuantumTheory
