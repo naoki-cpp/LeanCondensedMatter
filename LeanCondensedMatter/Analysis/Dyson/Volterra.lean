@@ -236,6 +236,16 @@ theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} (hV : Continuous V)
     simpa only [g] using hEq τ hτIcc
   exact hrhs.congr_of_eventuallyEq heq hpoint
 
+/-- The bounded Dyson series satisfies its interaction-picture differential equation
+on the right of each time strictly below the interval endpoint. -/
+theorem hasDerivWithinAt_evolution_of_bound {V : ℝ → A} {β M t : ℝ}
+    (hβ : 0 ≤ β) (h : ContinuousBoundedInteraction V β M)
+    (ht : t ∈ Ico (0 : ℝ) β) (lam : ℂ) :
+    HasDerivWithinAt (evolution V lam) (-(lam • (V t * evolution V lam t))) (Ici t) t :=
+  hasDerivWithinAt_of_volterra h.interaction_continuous hβ ht lam
+    (continuousOn_evolution_of_bound h lam)
+    (fun _ hs => evolution_eq_one_sub_integral_of_bound h hs lam)
+
 /-- Two continuous solutions of the same bounded Dyson–Volterra equation agree on `[0, β]`. -/
 theorem eqOn_of_volterra_of_bound {V U W : ℝ → A} (hVcont : Continuous V)
     {β M : ℝ} (hβ : 0 ≤ β)
