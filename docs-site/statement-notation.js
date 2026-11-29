@@ -23,30 +23,19 @@ function operatorFactor(node, tex) {
   return node.kind === "var" || constantHead(node) === "HMul.hMul" ? tex : parenthesized(tex);
 }
 
-// A matrix element uses the actual recognized application, not an arbitrary
-// expression that merely happens to have the same result type.
-function matrixElement(left, right, roles) {
-  if (left?.kind !== "var" || right?.kind !== "app" || !MAP_APPLICATIONS.has(constantHead(right)) ||
-      right.args.length !== 2 || right.args[1]?.kind !== "var") return null;
-  const bra = roleOf(left, roles);
-  const result = roleOf(right, roles);
-  if (bra?.kind !== "hilbert-vector" || result?.kind !== "hilbert-vector" || bra.space !== result.space) return null;
-  return { bra: left, operator: right.args[0], ket: right.args[1] };
-}
-
 // Both elaborated inner-product forms share the same typed Dirac notation.
+// Matrix elements require an actual recognized operator application.
 function diracInner(left, right, roles, renderOperand) {
-  const element = matrixElement(left, right, roles);
-  if (element) {
-    const op = renderOperand(element.operator);
-    if (op !== null) return "\\left\\langle " + identifier(element.bra.name) + "\\middle|" +
-      op + "\\middle|" + identifier(element.ket.name) + "\\right\\rangle";
-  }
+  if (left?.kind !== "var") return null;
   const bra = roleOf(left, roles);
   const ket = roleOf(right, roles);
-  if (left?.kind === "var" && right?.kind === "var" && bra?.kind === "hilbert-vector" &&
-      ket?.kind === "hilbert-vector" && bra.space === ket.space) {
-    return "\\left\\langle " + identifier(left.name) + "\\middle|" + identifier(right.name) + "\\right\\rangle";
+  if (bra?.kind !== "hilbert-vector" || ket?.kind !== "hilbert-vector" || bra.space !== ket.space) return null;
+  const prefix = "\\left\\langle " + identifier(left.name) + "\\middle|";
+  if (right.kind === "var") return prefix + identifier(right.name) + "\\right\\rangle";
+  if (right.kind === "app" && MAP_APPLICATIONS.has(constantHead(right)) &&
+      right.args.length === 2 && right.args[1]?.kind === "var") {
+    const op = renderOperand(right.args[0]);
+    if (op !== null) return prefix + op + "\\middle|" + identifier(right.args[1].name) + "\\right\\rangle";
   }
   return null;
 }
@@ -66,23 +55,22 @@ export function styledVariable(node, roles) {
 export function operatorNotation(node, args, depth, roles, renderOperand) {
   if (node.fn?.kind !== "const") return null;
   const name = node.fn.name;
-  const group = parenthesized;
   if (args.length === 1) {
     const x = args[0];
     switch (name) {
-      case "Neg.neg": return "-" + group(x);
-      case "Inv.inv": return group(x) + "^{-1}";
+      case "Neg.neg": return "-" + parenthesized(x);
+      case "Inv.inv": return parenthesized(x) + "^{-1}";
       case "Norm.norm": return "\\left\\lVert " + x + "\\right\\rVert";
-      case "Star.star": return group(x) + "^{\\star}";
+      case "Star.star": return parenthesized(x) + "^{\\star}";
       case "ContinuousLinearMap.adjoint":
-      case "Matrix.conjTranspose": return group(x) + "^{\\dagger}";
-      case "Matrix.trace": return "\\operatorname{Tr}" + group(x);
+      case "Matrix.conjTranspose": return parenthesized(x) + "^{\\dagger}";
+      case "Matrix.trace": return "\\operatorname{Tr}" + parenthesized(x);
       case "NormedSpace.exp":
       case "Real.exp":
-      case "Complex.exp": return "\\exp" + group(x);
+      case "Complex.exp": return "\\exp" + parenthesized(x);
       case "tsum": {
         const index = "\\mathsf{i}_{" + depth + "}";
-        return "\\sum_{" + index + "}" + group(group(x) + group(index));
+        return "\\sum_{" + index + "}" + parenthesized(parenthesized(x) + parenthesized(index));
       }
       default: return null;
     }
@@ -97,7 +85,7 @@ export function operatorNotation(node, args, depth, roles, renderOperand) {
     }
     if (MAP_APPLICATIONS.has(name) && roleOf(node, roles)?.kind === "hilbert-vector") {
       return operatorFactor(node.args[0], x) + "\\," +
-        (node.args[1].kind === "var" ? y : group(y));
+        (node.args[1].kind === "var" ? y : parenthesized(y));
     }
     if (name === "Inner.inner" && node.resultType === "Complex") {
       const dirac = diracInner(node.args[0], node.args[1], roles, renderOperand);
@@ -109,15 +97,15 @@ export function operatorNotation(node, args, depth, roles, renderOperand) {
         return "\\left\\langle " + x + ", " + y + "\\right\\rangle" +
           (SYMBOLS.has(node.resultType) ? "_{" + SYMBOLS.get(node.resultType) + "}" : "");
       case "HSMul.hSMul":
-      case "SMul.smul": return group(x) + "\\,\\bullet\\," + group(y);
+      case "SMul.smul": return parenthesized(x) + "\\,\\bullet\\," + parenthesized(y);
       case "Function.comp":
       case "LinearMap.comp":
-      case "ContinuousLinearMap.comp": return group(x) + "\\circ " + group(y);
+      case "ContinuousLinearMap.comp": return parenthesized(x) + "\\circ " + parenthesized(y);
       case "Finset.sum":
       case "Finset.prod": {
         const index = "\\mathsf{i}_{" + depth + "}";
         const symbol = name === "Finset.sum" ? "\\sum" : "\\prod";
-        return symbol + "_{" + index + "\\in " + x + "}" + group(group(y) + group(index));
+        return symbol + "_{" + index + "\\in " + x + "}" + parenthesized(parenthesized(y) + parenthesized(index));
       }
       default: return null;
     }
