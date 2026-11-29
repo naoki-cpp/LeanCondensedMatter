@@ -72,8 +72,9 @@ applies.
   normalized representatives define the same physical pure state exactly when they differ by a
   unit-modulus global phase. A separate projective/ray quotient presentation is not implemented.
 
-- **POVMs are countable and discrete.** The current `QuantumTheory.POVM` does not model continuous
-  outcomes, measurable operator-valued measures, or instruments/state update.
+- **General spectral resolutions and instruments remain incomplete.** `QuantumTheory.POVM`
+  supports measurable outcomes, including continuous ones. Constructing the operator-valued
+  spectral resolution of every bounded observable and instruments/state update remain open.
 
 ## Second quantization
 

@@ -44,13 +44,12 @@ theorem E_pos [MeasurableSingletonClass M] (P : POVM H M) (m : M) :
 theorem vectorMeasure_univ (P : POVM H M) (x : H) :
     P.vectorMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
   rw [P.vectorMeasure_apply x Set.univ MeasurableSet.univ]
-  congr 1
-  apply Complex.ofReal_injective
-  rw [coe_diagonalExpectationValue_right, P.effect_univ]
-  change inner ℂ x x = Complex.ofReal (‖x‖ ^ 2)
-  rw [inner_self_eq_norm_sq_to_K]
-  push_cast
-  rfl
+  apply congrArg ENNReal.ofReal
+  have h := congrArg Complex.re
+    (coe_diagonalExpectationValue_right (P.effect Set.univ)
+      (P.pos Set.univ MeasurableSet.univ).isSelfAdjoint x)
+  rw [P.effect_univ] at h
+  simpa only [Complex.ofReal_re, ContinuousLinearMap.id_apply, inner_self_eq_norm_sq] using h
 
 instance vectorMeasure_isFiniteMeasure (P : POVM H M) (x : H) :
     IsFiniteMeasure (P.vectorMeasure x) :=

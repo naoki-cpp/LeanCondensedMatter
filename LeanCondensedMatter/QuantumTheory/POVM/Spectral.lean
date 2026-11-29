@@ -23,45 +23,17 @@ variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M
 
 namespace PVM
 
-/-- The sharp measurement in an orthonormal basis, on the general measurable space. -/
-noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M := by
-  classical
-  let F : M → H →L[ℂ] H := fun m => InnerProductSpace.rankOne ℂ (b m) (b m)
-  have hF : ∀ m, (F m).IsPositive :=
-    fun m => InnerProductSpace.isPositive_rankOne_self (𝕜 := ℂ) (b m)
-  have hnorm : ∀ x : H, HasSum (fun m => F m x) x := by
-    intro x
-    simpa only [F, InnerProductSpace.rankOne_apply, HilbertBasis.repr_apply_apply,
-      OrthonormalBasis.coe_toHilbertBasis] using b.toHilbertBasis.hasSum_repr x
-  refine { POVM.ofEffects F hF hnorm with effect_inter := ?_ }
-  intro s t _ _
-  have hsum (u : Set M) : (POVM.ofEffects F hF hnorm).effect u =
-      ∑ m ∈ Finset.univ.filter (fun m => m ∈ u), F m := by
-    ext x
-    rw [POVM.ofEffects_effect_apply, tsum_subtype, tsum_fintype]
-    simp [Finset.sum_filter, Set.indicator_apply]
-  rw [hsum, hsum, hsum, Finset.sum_mul]
-  simp only [Finset.mul_sum]
-  rw [Finset.sum_filter, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro m _
-  by_cases hm : m ∈ s
-  · simp only [hm, if_true, Set.mem_inter_iff, true_and]
-    by_cases ht : m ∈ t
-    · rw [if_pos ht, Finset.sum_eq_single m]
-      · exact InnerProductSpace.isIdempotentElem_rankOne_self (𝕜 := ℂ) (b.orthonormal.1 m)
-      · intro n _ hnm
-        change F m * F n = 0
-        rw [F, ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-          b.inner_eq_zero (Ne.symm hnm), zero_smul]
-      · simp [ht]
-    · rw [if_neg ht]
-      apply Finset.sum_eq_zero
-      intro n hn
-      have hmn : m ≠ n := fun h => ht (h ▸ (Finset.mem_filter.mp hn).2)
-      rw [F, ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-        b.inner_eq_zero hmn, zero_smul]
-  · simp [hm, Set.mem_inter_iff]
+/-- The sharp measurement in an orthonormal basis. -/
+noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M :=
+  PVM.ofEffects (fun m => InnerProductSpace.rankOne ℂ (b m) (b m))
+    (fun m => InnerProductSpace.isPositive_rankOne_self (𝕜 := ℂ) (b m))
+    (fun x => by
+      simpa only [InnerProductSpace.rankOne_apply, HilbertBasis.repr_apply_apply,
+        OrthonormalBasis.coe_toHilbertBasis] using b.toHilbertBasis.hasSum_repr x)
+    (fun m => InnerProductSpace.isIdempotentElem_rankOne_self (𝕜 := ℂ) (b.orthonormal.1 m))
+    (fun m n h => by
+      rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
+        b.inner_eq_zero h, zero_smul])
 
 /-- An eigenbasis measurement with its eigenvalues reconstructs the operator. -/
 theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
@@ -70,7 +42,7 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
     (ofOrthonormalBasis b).toPOVM.firstMoment f = A.1 := by
   classical
   ext x
-  simp only [POVM.firstMoment, ofOrthonormalBasis, PVM.toPOVM_mk, POVM.ofEffects_E]
+  simp only [POVM.firstMoment, ofOrthonormalBasis, PVM.ofEffects_E]
   change (∑ m, (f m : ℂ) • InnerProductSpace.rankOne ℂ (b m) (b m)) x = A.1 x
   calc
     _ = ∑ m, (f m : ℂ) • (inner ℂ (b m) x • b m) := by

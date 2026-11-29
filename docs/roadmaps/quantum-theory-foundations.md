@@ -119,17 +119,16 @@ use. A projective/ray presentation remains optional rather than the storage type
 
 ## Discrete POVMs and Born probabilities
 
-Status: `proved` for countable discrete outcomes.
+Status: general measurable POVM/PVM framework with countable strongly normalized effect-family constructors.
 
-`QuantumTheory.POVM H M` uses strong pointwise normalization. Born probabilities have canonical
+`QuantumTheory.POVM H M` uses scalar diagonal measures to express countable additivity. Born probabilities have canonical
 nonnegative `NNReal` values, are summable with total probability `1`, and are packaged as
 `bornPMF P ρ : PMF M`. The real-valued compatibility view is derived from the same probability rather
 than by taking an arbitrary complex real part.
 
 For finite outcomes, `POVM.measurementExpectation` defines the Born-weighted mean of a real
 measurement value. `POVM.firstMoment` is its self-adjoint operator, with trace and pure-state
-matrix-element representation theorems. `PVM` specializes the POVM to pairwise orthogonal
-idempotent effects, and its finite first moment acts by the measured value on each effect's range.
+matrix-element representation theorems. `PVM` specializes the POVM to multiplicative measurable event effects, and its finite first moment acts by the measured value on each effect's range.
 These results do not assume finite Hilbert-space dimension.
 
 In finite dimension, the spectral theorem constructs a rank-one sharp measurement from every
@@ -144,7 +143,7 @@ trace representation follows under integrability and a supplied observable first
 representation. Discrete and general Born measures share the density spectral-mixture construction; the discrete
 PMF is recovered from singleton masses. Strongly normalized effect families construct the general measurable POVM directly;
 there is no parallel discrete structure or Born measure.
-Finite measurement means are defined as integrals and the finite sum is a representation theorem.
+The common measurement mean is an integral and the finite sum is a representation theorem.
 For arbitrary bounded self-adjoint operators, continuous functional calculus and the
 Riesz–Markov–Kakutani theorem construct the regular scalar spectral probability measure
 and its continuous-test-function trace representation without finite-dimensional assumptions.

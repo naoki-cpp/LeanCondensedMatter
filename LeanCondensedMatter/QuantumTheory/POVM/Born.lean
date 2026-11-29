@@ -38,10 +38,13 @@ theorem POVM.hasSum_inner_apply (P : POVM H M) (x : H) :
     simpa using μ.tsum_indicator_apply_singleton Set.univ MeasurableSet.univ
   have hfin : (∑' m : M, μ {m}) ≠ ∞ := hu.trans_ne (measure_ne_top μ _)
   have hr := ENNReal.hasSum_toReal hfin
+  have hm : μ Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := P.vectorMeasure_univ x
   rw [← ENNReal.tsum_toReal_eq (fun m => measure_ne_top μ {m}), hu,
-    P.vectorMeasure_univ, ENNReal.toReal_ofReal (by positivity)] at hr
+    hm, ENNReal.toReal_ofReal (by positivity)] at hr
   have hc := Complex.hasSum_ofReal.mpr hr
-  rw [Complex.ofReal_pow, ← inner_self_eq_norm_sq_to_K] at hc
+  have hnorm : Complex.ofReal (‖x‖ ^ 2) = inner ℂ x x := by
+    simpa only [Complex.ofReal_pow] using (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x).symm
+  rw [hnorm] at hc
   apply HasSum.congr_fun hc
   intro m
   rw [show μ {m} = ENNReal.ofReal

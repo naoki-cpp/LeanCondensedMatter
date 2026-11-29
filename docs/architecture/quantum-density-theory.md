@@ -43,7 +43,7 @@ Canonical ownership is feature-based:
   and vector-state expectations;
 - `QuantumTheory/DensityOperator/` owns density states, the physical `PureState` subtype, rank-one
   embedding, expectation, purity, diagonal formulas, and finite-dimensional specializations;
-- `QuantumTheory/POVM/` owns countable discrete measurements and Born probabilities;
+- `QuantumTheory/POVM/` owns general measurable measurements and Born probabilities;
 - `QuantumTheory/Entropy/` owns von Neumann entropy and its diagonal/finite specializations;
 - `QuantumTheory/Gibbs/` owns bounded Gibbs states, energy and free-energy results, entropy,
   equality/minimizer uniqueness, diagonal formulas, and pure-point Gibbs constructions.
@@ -139,7 +139,7 @@ exist, but it does not inspect the proof strategy used by a finite corollary.
 
 ## Discrete measurements
 
-`QuantumTheory.POVM H M` supports countable outcome types. The scalar boundary is intentionally split
+`QuantumTheory.POVM H M` supports arbitrary measurable outcome spaces; countable strongly normalized effect families construct this same type. The scalar boundary is intentionally split
 into semantic types:
 
 - `probSelfAdjoint P ρ m : selfAdjoint ℂ` for the proved-real complex expectation;
@@ -148,7 +148,7 @@ into semantic types:
 - `bornPMF P ρ : PMF M` as the normalized countable family.
 
 Architecture CI enforces unique ownership of `probNNReal` and `bornPMF`. It also retains one semantic
-safety guard for the internal probability kernel: physical real values must flow through
+semantic requirement for the Born measure: physical real values flow through
 `diagonalExpectationValue` and must not be defined by directly discarding an imaginary component with
 `.re`.
 
@@ -262,8 +262,7 @@ elaborated-environment checks, or focused review.
 
 ## Scope boundaries
 
-The current API does not yet provide a projective/ray pure-state presentation, a general
-continuous-outcome POVM theory, a full Schatten-ideal hierarchy, unbounded observables in the
+The current API does not yet provide a projective/ray pure-state presentation, the general operator-valued spectral resolution of bounded observables, a full Schatten-ideal hierarchy, unbounded observables in the
 bounded core, or thermodynamic limits. An
 explicit one-dimensional-range predicate for pure density operators is likewise unnecessary for the
 current maximal-purity characterization and should be introduced only if it becomes a useful public
