@@ -174,18 +174,6 @@ theorem vectorSpectralMeasure_eq_pure (A : Observable H) (ψ : StateVector H) :
 def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
   A.spectralPVM.toPOVM.measurementExpectation ρ Subtype.val
 
-/-- The spectral measurement mean equals the bounded trace expectation. -/
-theorem measurementExpectation_eq_observableExpectation (A : Observable H)
-    (ρ : DensityOperator H) :
-    A.measurementExpectation ρ = ρ.observableExpectation A := by
-  let f : C_c(spectrum ℝ A.1, ℝ) :=
-    ⟨(ContinuousMap.id ℝ).restrict (spectrum ℝ A.1), HasCompactSupport.of_compactSpace _⟩
-  have h := A.integral_spectralMeasure ρ f
-  change Complex.ofReal (A.measurementExpectation ρ) =
-    ρ.expectation (cfcHom A.2 ((ContinuousMap.id ℝ).restrict (spectrum ℝ A.1))) at h
-  rw [cfcHom_id] at h
-  exact Complex.ofReal_injective (h.trans (ρ.expectation_observable A))
-
 /-- Every bounded self-adjoint observable is represented by the first moment of its PVM. -/
 theorem spectralPVM_represents (A : Observable H) :
     A.spectralPVM.toPOVM.RepresentsFirstMoment Subtype.val A := by
@@ -198,6 +186,14 @@ theorem spectralPVM_represents (A : Observable H) :
     exact cfcHom_id A.2
   rw [he] at h
   exact h
+
+/-- The spectral measurement mean equals the bounded trace expectation. -/
+theorem measurementExpectation_eq_observableExpectation (A : Observable H)
+    (ρ : DensityOperator H) :
+    A.measurementExpectation ρ = ρ.observableExpectation A :=
+  A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ Subtype.val A
+    (continuous_subtype_val.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    A.spectralPVM_represents
 
 /-- Continuous test-function representations uniquely determine all spectral event effects. -/
 theorem spectralPVM_effect_unique (A : Observable H) (P : PVM H (spectrum ℝ A.1))

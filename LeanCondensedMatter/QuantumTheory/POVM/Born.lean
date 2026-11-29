@@ -50,6 +50,7 @@ theorem POVM.hasSum_inner_apply [Countable M] (P : POVM H M) (x : H) :
   change inner ℂ x (P.E m x) = Complex.ofReal ((P.vectorMeasure x).real {m})
   rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
     coe_diagonalExpectationValue_right]
+  rfl
 
 /-- The canonical nonnegative Born probability. The real value is obtained losslessly from the
 proved-self-adjoint complex expectation, and positivity of the effect supplies the nonnegativity
