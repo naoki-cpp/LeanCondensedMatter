@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.POVM.PVM
-import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
+import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
 
@@ -63,36 +63,25 @@ namespace Observable
 variable [FiniteDimensional ℂ H]
 
 /-- A finite sharp measurement refining the spectral measurement of a self-adjoint operator. -/
-noncomputable def spectralPVM (A : Observable H) : PVM H (Fin (Module.finrank ℂ H)) :=
+noncomputable def eigenbasisPVM (A : Observable H) : PVM H (Fin (Module.finrank ℂ H)) :=
   PVM.ofOrthonormalBasis (A.2.isSymmetric.eigenvectorBasis rfl)
 
 /-- The real measurement value attached to a spectral outcome. -/
 noncomputable def spectralValue (A : Observable H) : Fin (Module.finrank ℂ H) → ℝ :=
   A.2.isSymmetric.eigenvalues rfl
 
-/-- The real-valued sharp measurement, merging all basis labels with equal eigenvalue. -/
-def spectralPVMReal (A : Observable H) : PVM H ℝ :=
-  A.spectralPVM.map A.spectralValue (measurable_of_countable _)
-
-/-- The real-valued sharp measurement has the same mean as its eigenbasis refinement. -/
-theorem spectralPVMReal_expectation (A : Observable H) (ρ : DensityOperator H) :
-    A.spectralPVMReal.toPOVM.measurementExpectation ρ id =
-      A.spectralPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
-  exact A.spectralPVM.toPOVM.measurementExpectation_map ρ A.spectralValue
-    (measurable_of_countable _) id continuous_id.stronglyMeasurable
-
 /-- The spectral measurement recovers the original self-adjoint operator. -/
-theorem spectralPVM_firstMoment (A : Observable H) :
-    A.spectralPVM.toPOVM.firstMoment A.spectralValue = A :=
+theorem eigenbasisPVM_firstMoment (A : Observable H) :
+    A.eigenbasisPVM.toPOVM.firstMoment A.spectralValue = A :=
   PVM.firstMoment_ofOrthonormalBasis_eq _ _ A
     (fun m => A.2.isSymmetric.apply_eigenvectorBasis rfl m)
 
 /-- The finite eigenbasis measurement gives the same mean as the general scalar spectral measure. -/
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
     A.measurementExpectation ρ =
-      A.spectralPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
+      A.eigenbasisPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
   rw [A.measurementExpectation_eq_observableExpectation,
-    POVM.finiteMeasurementExpectation_eq_observableExpectation, spectralPVM_firstMoment]
+    POVM.finiteMeasurementExpectation_eq_observableExpectation, eigenbasisPVM_firstMoment]
 
 end Observable
 

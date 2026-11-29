@@ -89,6 +89,16 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
   rw [integral_indicator_one hs] at h
   rw [← h, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
+/-- For a normalized vector, the Born measure is its scalar diagonal measure. -/
+theorem bornMeasure_pure (P : POVM H Ω) (ψ : StateVector H) :
+    P.bornMeasure (pure ψ) = P.vectorMeasure ψ.1 := by
+  ext s hs
+  rw [P.bornMeasure_apply _ s hs, P.vectorMeasure_apply ψ.1 s hs]
+  apply congrArg ENNReal.ofReal
+  apply Complex.ofReal_injective
+  rw [← (pure ψ).expectation_observable ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩,
+    DensityOperator.expectation_pure, coe_diagonalExpectationValue_right]
+
 /-- Relabeling outcomes pushes the Born measure forward. -/
 theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
     (ρ : DensityOperator H) (g : Ω → N) (hg : Measurable g) :

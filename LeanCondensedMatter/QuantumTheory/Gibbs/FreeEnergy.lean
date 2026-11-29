@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Inequalities.Gibbs
-import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
+import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.Entropy.Basic
 import LeanCondensedMatter.Analysis.Inequalities.PeierlsBogoliubov

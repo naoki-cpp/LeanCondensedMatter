@@ -10,8 +10,7 @@ import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 
 The continuous functional calculus and the Riesz–Markov–Kakutani theorem construct a
 regular scalar measure on the compact real spectrum of any bounded self-adjoint operator.
-The coordinate integral represents its expectation, without a pure-point or finite-dimensional
-assumption. The operator-valued spectral resolution is a separate construction.
+These vector measures provide the input to the cyclic L² spectral calculus.
 -/
 
 noncomputable section
@@ -101,55 +100,6 @@ theorem vectorSpectralMeasure_le_norm_sq (A : Observable H) (x : H)
     A.vectorSpectralMeasure x s ≤ ENNReal.ofReal (‖x‖ ^ 2) := by
   rw [← A.vectorSpectralMeasure_univ x]
   exact measure_mono (Set.subset_univ s)
-
-/-- The scalar spectral measure in a density state is the same spectral mixture used for POVMs. -/
-def spectralMeasure (A : Observable H) (ρ : DensityOperator H) : Measure (spectrum ℝ A.1) :=
-  densityMeasure ρ A.vectorSpectralMeasure
-
-instance spectralMeasure_isProbabilityMeasure (A : Observable H) (ρ : DensityOperator H) :
-    IsProbabilityMeasure (A.spectralMeasure ρ) :=
-  densityMeasure_isProbabilityMeasure ρ A.vectorSpectralMeasure (fun x hx => by
-    rw [A.vectorSpectralMeasure_univ, hx]; simp)
-
-/-- Continuous test functions have the functional-calculus trace representation. -/
-theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
-    (f : C_c(spectrum ℝ A.1, ℝ)) :
-    Complex.ofReal (∫ x, f x ∂A.spectralMeasure ρ) =
-      ρ.expectation (cfcHom A.2 f.toContinuousMap) := by
-  let B : Observable H := ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩
-  have hf : Integrable (fun x => f x) (A.spectralMeasure ρ) :=
-    f.1.2.integrable_of_hasCompactSupport f.2
-  have h := integral_densityMeasure_eq_observableExpectation ρ A.vectorSpectralMeasure
-    (fun x => f x) B hf (fun x => by
-      apply Complex.ofReal_injective
-      rw [coe_diagonalExpectationValue_right]
-      exact A.integral_vectorSpectralMeasure x f)
-  exact (congrArg Complex.ofReal h).trans (ρ.expectation_observable B).symm
-
-/-- The vector spectral measure of a normalized state agrees with its density-state measure. -/
-theorem vectorSpectralMeasure_eq_pure (A : Observable H) (ψ : StateVector H) :
-    A.vectorSpectralMeasure ψ.1 = A.spectralMeasure (pure ψ) := by
-  apply Measure.ext_of_integral_eq_on_compactlySupported
-  intro f
-  apply Complex.ofReal_injective
-  rw [A.integral_vectorSpectralMeasure, A.integral_spectralMeasure, DensityOperator.expectation_pure]
-
-/-- The physical mean is the integral of the measured spectral coordinate. -/
-def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
-  ∫ x : spectrum ℝ A.1, (x : ℝ) ∂A.spectralMeasure ρ
-
-/-- The spectral measurement mean equals the bounded trace expectation, for every Hilbert
-space. -/
-theorem measurementExpectation_eq_observableExpectation (A : Observable H)
-    (ρ : DensityOperator H) :
-    A.measurementExpectation ρ = ρ.observableExpectation A := by
-  let f : C_c(spectrum ℝ A.1, ℝ) :=
-    ⟨(ContinuousMap.id ℝ).restrict (spectrum ℝ A.1), HasCompactSupport.of_compactSpace _⟩
-  have h := A.integral_spectralMeasure ρ f
-  change Complex.ofReal (A.measurementExpectation ρ) =
-    ρ.expectation (cfcHom A.2 ((ContinuousMap.id ℝ).restrict (spectrum ℝ A.1))) at h
-  rw [cfcHom_id] at h
-  exact Complex.ofReal_injective (h.trans (ρ.expectation_observable A))
 
 end Observable
 

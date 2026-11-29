@@ -73,8 +73,7 @@ applies.
   unit-modulus global phase. A separate projective/ray quotient presentation is not implemented.
 
 - **General spectral resolutions and instruments remain incomplete.** `QuantumTheory.POVM`
-  supports measurable outcomes, including continuous ones. Constructing the operator-valued
-  spectral resolution of every bounded observable and instruments/state update remain open.
+  supports measurable outcomes, including continuous ones. The general bounded spectral resolution uses the cyclic L² calculus; instruments/state update and unbounded observables remain outside this construction.
 
 ## Second quantization
 

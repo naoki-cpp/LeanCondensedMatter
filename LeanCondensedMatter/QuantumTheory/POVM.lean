@@ -5,6 +5,7 @@ import LeanCondensedMatter.QuantumTheory.POVM.PVM
 import LeanCondensedMatter.QuantumTheory.POVM.Spectral
 import LeanCondensedMatter.QuantumTheory.POVM.ScalarSpectral
 import LeanCondensedMatter.QuantumTheory.POVM.CyclicSpectral
+import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import LeanCondensedMatter.QuantumTheory.POVM.Measure
 import LeanCondensedMatter.QuantumTheory.POVM.DiscreteMeasure
 
