@@ -437,7 +437,7 @@ The scalar-generic support selection rule `Finsupp.CarriesShift` is owned by
 For fixed basis labels, `matrixCoeffLinear m n` is the canonical complex-linear functional on
 algebraic-Fock endomorphisms; composition formulas belong there rather than in the trace layer.
 The underlying finite-support coordinate expansion is the scalar-generic theorem in
-`Analysis.Algebra.FinsuppCoordinates`; basis expansion and extensionality use Mathlib's
+`Analysis.Algebra.FinsuppSupportShift`; basis expansion and extensionality use Mathlib's
 `Finsupp` and `Basis` APIs.
 Basis-diagonal operators are represented by the algebra homomorphism
 `Finsupp.diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.

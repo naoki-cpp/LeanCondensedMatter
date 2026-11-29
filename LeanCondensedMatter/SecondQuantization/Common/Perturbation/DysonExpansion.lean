@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates
+import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
 import LeanCondensedMatter.Analysis.Calculus.FinsuppIntegral
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.InteractionPicture
 

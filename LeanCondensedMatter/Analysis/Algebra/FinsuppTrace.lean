@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates
 import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
 import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
 import Mathlib.Analysis.Normed.Field.Lemmas
