@@ -147,8 +147,7 @@ The common measurement mean is an integral and the finite sum is a representatio
 For arbitrary bounded self-adjoint operators, continuous functional calculus and the
 Riesz–Markov–Kakutani theorem construct the regular scalar spectral probability measure
 and its continuous-test-function trace representation without finite-dimensional assumptions.
-The same positive-functional construction gives scalar spectral measures of arbitrary vectors,
-with squared-norm total mass, bounded event masses and agreement with normalized pure states.
+The positive-functional construction gives scalar spectral measures of arbitrary vectors with squared-norm total mass and bounded event masses. Density-state spectral measures use the same spectral mixture and trace-integral theorem as general POVMs, and agree with normalized pure-state vector measures.
 The operator-valued lift and its projection identities, coalescing degenerate outcomes, instruments and state-update theory remain open.
 
 ## Von Neumann entropy
