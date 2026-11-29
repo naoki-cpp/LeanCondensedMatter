@@ -13,7 +13,7 @@ noncomputable section
 
 namespace QuantumTheory
 
-open MeasureTheory
+open MeasureTheory ContinuousLinearMap
 open scoped BigOperators ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -47,9 +47,8 @@ theorem firstMoment_represents (P : POVM H M) (f : M → ℝ) :
   refine ⟨Integrable.of_finite, ?_⟩
   apply Complex.ofReal_injective
   rw [integral_fintype Integrable.of_finite, coe_diagonalExpectationValue_right]
-  push_cast
-  simp only [firstMoment, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
-    inner_sum, inner_smul_right, smul_eq_mul]
+  simp only [smul_eq_mul, Complex.ofReal_sum, Complex.ofReal_mul, firstMoment,
+    ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, inner_sum, inner_smul_right]
   apply Finset.sum_congr rfl
   intro m _
   rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),

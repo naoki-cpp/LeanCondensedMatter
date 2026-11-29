@@ -37,28 +37,6 @@ private theorem spectralEvent_diagonal (A : Observable H) (s : Set (spectrum ℝ
       (A.vectorSpectralMeasure x).real s := by
   rw [spectralEvent, spectralOperatorIntegral_diagonal, integral_indicator_one hs]
 
-private theorem spectralEvent_positive (A : Observable H) (s : Set (spectrum ℝ A.1))
-    (hs : MeasurableSet s) : (A.spectralEvent s hs).1.IsPositive := by
-  rw [ContinuousLinearMap.isPositive_iff_complex]
-  intro x
-  have h := A.spectralEvent_diagonal s hs x
-  rw [← coe_diagonalExpectationValue _ (A.spectralEvent s hs).2, h]
-  constructor
-  · simp
-  · positivity
-
-private theorem spectralEvent_univ (A : Observable H) :
-    (A.spectralEvent Set.univ MeasurableSet.univ).1 = ContinuousLinearMap.id ℂ H := by
-  apply ContinuousLinearMap.coe_injective
-  apply (ext_inner_map _ _).mp
-  intro x
-  change inner ℂ ((A.spectralEvent Set.univ MeasurableSet.univ).1 x) x = inner ℂ x x
-  rw [← coe_diagonalExpectationValue _ (A.spectralEvent Set.univ MeasurableSet.univ).2,
-    A.spectralEvent_diagonal, measureReal_def, A.vectorSpectralMeasure_univ,
-    ENNReal.toReal_ofReal (by positivity)]
-  rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]
-  exact inner_self_ofReal_re x
-
 private theorem spectralEvent_apply (A : Observable H) (s : Set (spectrum ℝ A.1))
     (hs : MeasurableSet s) (x : H) :
     (A.spectralEvent s hs).1 x =
@@ -66,28 +44,20 @@ private theorem spectralEvent_apply (A : Observable H) (s : Set (spectrum ℝ A.
         (1 : ℝ)) := rfl
 
 /-- The normalized spectral POVM constructed without any eigenbasis assumption. -/
-private def spectralPOVM (A : Observable H) : POVM H (spectrum ℝ A.1) := by
-  classical
-  refine {
-    effect := fun s => if hs : MeasurableSet s then (A.spectralEvent s hs).1 else 0
-    pos := fun s hs => by simpa only [dite_eq_left hs] using A.spectralEvent_positive s hs
-    effect_nonmeasurable := fun s hs => dite_eq_right hs
-    effect_univ := by simpa only [dite_eq_left MeasurableSet.univ] using A.spectralEvent_univ
-    vectorMeasure := A.vectorSpectralMeasure
-    vectorMeasure_apply := ?_ }
-  intro x s hs
-  have h : diagonalExpectationValue (if h : MeasurableSet s then (A.spectralEvent s h).1 else 0)
-      (by simpa only [dite_eq_left hs] using (A.spectralEvent s hs).2) x =
-      (A.vectorSpectralMeasure x).real s := by
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue, dite_eq_left hs, ← A.spectralEvent_diagonal s hs x,
-      coe_diagonalExpectationValue]
-  rw [h, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+private def spectralPOVM (A : Observable H) : POVM H (spectrum ℝ A.1) where
+  vectorMeasure := A.vectorSpectralMeasure
+  vectorMeasure_univ := A.vectorSpectralMeasure_univ
+  eventLinear s hs := (A.spectralEvent s hs).1.toLinearMap
+  eventLinear_diagonal s hs x := by
+    change inner ℂ ((A.spectralEvent s hs).1 x) x = _
+    rw [← coe_diagonalExpectationValue _ (A.spectralEvent s hs).2,
+      A.spectralEvent_diagonal s hs x]
 
 private theorem spectralPOVM_effect (A : Observable H) (s : Set (spectrum ℝ A.1))
     (hs : MeasurableSet s) : A.spectralPOVM.effect s = (A.spectralEvent s hs).1 := by
-  classical
-  exact dite_eq_left hs
+  ext x
+  rw [A.spectralPOVM.effect_apply s hs]
+  rfl
 
 /-- Spectral projections multiply by intersection of measurable events. -/
 def spectralPVM (A : Observable H) : PVM H (spectrum ℝ A.1) where

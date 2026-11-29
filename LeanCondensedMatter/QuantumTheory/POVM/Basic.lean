@@ -19,19 +19,75 @@ open scoped ENNReal
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [MeasurableSpace M]
 
-/-- A normalized positive operator-valued measure on an arbitrary measurable space. -/
+/-- A normalized family of scalar measures represented by complex-linear event maps.
+Positivity and boundedness are consequences of the nonnegative diagonal pairings. -/
 structure POVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (M : Type*) [MeasurableSpace M] where
-  effect : Set M → H →L[ℂ] H
-  pos : ∀ s, MeasurableSet s → (effect s).IsPositive
-  effect_nonmeasurable : ∀ s, ¬ MeasurableSet s → effect s = 0
-  effect_univ : effect Set.univ = ContinuousLinearMap.id ℂ H
   vectorMeasure : H → Measure M
-  vectorMeasure_apply : ∀ x s (hs : MeasurableSet s),
-    vectorMeasure x s =
-      ENNReal.ofReal (diagonalExpectationValue (effect s) (pos s hs).isSelfAdjoint x)
+  vectorMeasure_univ : ∀ x, vectorMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2)
+  eventLinear : ∀ s : Set M, MeasurableSet s → H →ₗ[ℂ] H
+  eventLinear_diagonal : ∀ s hs x,
+    inner ℂ (eventLinear s hs x) x = Complex.ofReal ((vectorMeasure x).real s)
 
 namespace POVM
+
+private theorem eventLinear_positive (P : POVM H M) (s : Set M) (hs : MeasurableSet s) :
+    (P.eventLinear s hs).IsPositive := by
+  rw [LinearMap.isPositive_iff_complex]
+  intro x
+  rw [P.eventLinear_diagonal s hs x]
+  exact ⟨by simp, by simp only [Complex.ofReal_re]; positivity⟩
+
+/-- The bounded effect of a measurable event; nonmeasurable sets have zero effect. -/
+def effect (P : POVM H M) (s : Set M) : H →L[ℂ] H := by
+  classical
+  exact if hs : MeasurableSet s then
+    ⟨P.eventLinear s hs, (P.eventLinear_positive s hs).isSymmetric.continuous⟩ else 0
+
+theorem effect_apply (P : POVM H M) (s : Set M) (hs : MeasurableSet s) (x : H) :
+    P.effect s x = P.eventLinear s hs x := by
+  classical
+  simp only [effect, dite_eq_left hs]
+  rfl
+
+theorem effect_nonmeasurable (P : POVM H M) (s : Set M) (hs : ¬ MeasurableSet s) :
+    P.effect s = 0 := by
+  classical
+  simp only [effect, dite_eq_right hs]
+
+theorem pos (P : POVM H M) (s : Set M) (hs : MeasurableSet s) : (P.effect s).IsPositive := by
+  classical
+  rw [← ContinuousLinearMap.isPositive_toLinearMap_iff, effect, dite_eq_left hs]
+  exact P.eventLinear_positive s hs
+
+theorem effect_diagonal (P : POVM H M) (x : H) (s : Set M) (hs : MeasurableSet s) :
+    inner ℂ (P.effect s x) x = Complex.ofReal ((P.vectorMeasure x).real s) := by
+  rw [P.effect_apply s hs, P.eventLinear_diagonal]
+
+instance vectorMeasure_isFiniteMeasure (P : POVM H M) (x : H) :
+    IsFiniteMeasure (P.vectorMeasure x) :=
+  ⟨by rw [P.vectorMeasure_univ]; exact ENNReal.ofReal_lt_top⟩
+
+theorem vectorMeasure_real_apply (P : POVM H M) (x : H) (s : Set M)
+    (hs : MeasurableSet s) :
+    (P.vectorMeasure x).real s = diagonalExpectationValue (P.effect s) (P.pos s hs).isSelfAdjoint x := by
+  apply Complex.ofReal_injective
+  rw [coe_diagonalExpectationValue, P.effect_diagonal x s hs]
+
+theorem vectorMeasure_apply (P : POVM H M) (x : H) (s : Set M) (hs : MeasurableSet s) :
+    P.vectorMeasure x s =
+      ENNReal.ofReal (diagonalExpectationValue (P.effect s) (P.pos s hs).isSelfAdjoint x) := by
+  rw [← P.vectorMeasure_real_apply x s hs, measureReal_def,
+    ENNReal.ofReal_toReal (measure_ne_top _ _)]
+
+theorem effect_univ (P : POVM H M) : P.effect Set.univ = ContinuousLinearMap.id ℂ H := by
+  apply ContinuousLinearMap.coe_injective
+  apply (ext_inner_map _ _).mp
+  intro x
+  change inner ℂ (P.effect Set.univ x) x = inner ℂ x x
+  rw [P.effect_diagonal x _ MeasurableSet.univ, measureReal_def, P.vectorMeasure_univ,
+    ENNReal.toReal_ofReal (by positivity)]
+  exact (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x).symm
 
 /-- The effect of an individual outcome, as a specialization of the event effect. -/
 def E (P : POVM H M) (m : M) : H →L[ℂ] H :=
@@ -41,61 +97,34 @@ theorem E_pos [MeasurableSingletonClass M] (P : POVM H M) (m : M) :
     (P.E m).IsPositive :=
   P.pos {m} (measurableSet_singleton m)
 
-/-- All diagonal measures have finite mass equal to the squared vector norm. -/
-theorem vectorMeasure_univ (P : POVM H M) (x : H) :
-    P.vectorMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
-  rw [P.vectorMeasure_apply x Set.univ MeasurableSet.univ]
-  apply congrArg ENNReal.ofReal
-  calc
-    _ = (inner ℂ x (P.effect Set.univ x)).re := congrArg Complex.re
-      (coe_diagonalExpectationValue_right _ (P.pos _ MeasurableSet.univ).isSelfAdjoint x)
-    _ = _ := by rw [P.effect_univ]; exact inner_self_eq_norm_sq (𝕜 := ℂ) x
-
-instance vectorMeasure_isFiniteMeasure (P : POVM H M) (x : H) :
-    IsFiniteMeasure (P.vectorMeasure x) :=
-  ⟨by rw [P.vectorMeasure_univ]; exact ENNReal.ofReal_lt_top⟩
-
 /-- The empty event has zero effect. -/
 @[simp]
 theorem effect_empty (P : POVM H M) : P.effect ∅ = 0 := by
   apply ContinuousLinearMap.coe_injective
   apply (inner_map_self_eq_zero _).mp
   intro x
-  have h := P.vectorMeasure_apply x ∅ MeasurableSet.empty
-  rw [measure_empty] at h
-  have hz : diagonalExpectationValue (P.effect ∅) (P.pos ∅ MeasurableSet.empty).isSelfAdjoint x = 0 :=
-    le_antisymm (ENNReal.ofReal_eq_zero.mp h.symm)
-      (diagonalExpectationValue_nonneg _ (P.pos ∅ MeasurableSet.empty) x)
   change inner ℂ (P.effect ∅ x) x = 0
-  rw [← coe_diagonalExpectationValue _ (P.pos ∅ MeasurableSet.empty).isSelfAdjoint x, hz,
-    Complex.ofReal_zero]
+  rw [P.effect_diagonal x ∅ MeasurableSet.empty]
+  simp [measureReal_def]
 
 /-- Relabel outcomes by a measurable function. Nonmeasurable events have zero effect. -/
 def map {N : Type*} [MeasurableSpace N] (P : POVM H M)
-    (g : M → N) (hg : Measurable g) : POVM H N := by
-  classical
-  refine {
-    effect := fun s => if MeasurableSet s then P.effect (g ⁻¹' s) else 0
-    pos := ?_
-    effect_nonmeasurable := fun s hs => ite_eq_right hs
-    effect_univ := ?_
-    vectorMeasure := fun x => Measure.map g (P.vectorMeasure x)
-    vectorMeasure_apply := ?_ }
-  · intro s hs
-    simpa only [ite_eq_left hs] using P.pos (g ⁻¹' s) (hg hs)
-  · simp [P.effect_univ]
-  · intro x s hs
-    rw [Measure.map_apply hg hs, P.vectorMeasure_apply x _ (hg hs)]
-    apply congrArg ENNReal.ofReal
-    apply Complex.ofReal_injective
-    simp only [coe_diagonalExpectationValue_right, ite_eq_left hs]
+    (g : M → N) (hg : Measurable g) : POVM H N where
+  vectorMeasure := fun x => Measure.map g (P.vectorMeasure x)
+  vectorMeasure_univ x := by rw [Measure.map_apply hg MeasurableSet.univ, Set.preimage_univ,
+    P.vectorMeasure_univ]
+  eventLinear s hs := P.eventLinear (g ⁻¹' s) (hg hs)
+  eventLinear_diagonal s hs x := by
+    rw [P.eventLinear_diagonal, measureReal_def, Measure.map_apply hg hs]
+    rfl
 
 /-- The relabeled effect of a measurable event is its preimage effect. -/
 theorem map_effect {N : Type*} [MeasurableSpace N] (P : POVM H M)
     (g : M → N) (hg : Measurable g) (s : Set N) (hs : MeasurableSet s) :
     (P.map g hg).effect s = P.effect (g ⁻¹' s) := by
-  classical
-  exact ite_eq_left hs
+  ext x
+  rw [(P.map g hg).effect_apply s hs, P.effect_apply _ (hg hs)]
+  rfl
 
 end POVM
 

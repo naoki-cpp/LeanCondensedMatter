@@ -20,9 +20,12 @@ variable {M : Type*} [MeasurableSpace M]
 structure PVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (M : Type*) [MeasurableSpace M] extends POVM H M where
   effect_inter : ∀ s t, MeasurableSet s → MeasurableSet t →
-    effect s * effect t = effect (s ∩ t)
+    toPOVM.effect s * toPOVM.effect t = toPOVM.effect (s ∩ t)
 
 namespace PVM
+
+/-- The event effect of a sharp measurement. -/
+abbrev effect (P : PVM H M) (s : Set M) : H →L[ℂ] H := P.toPOVM.effect s
 
 /-- A strongly normalized family of orthogonal projections induces a general PVM. -/
 def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
@@ -80,6 +83,8 @@ def map {N : Type*} [MeasurableSpace N] (P : PVM H M)
     (g : M → N) (hg : Measurable g) : PVM H N where
   toPOVM := P.toPOVM.map g hg
   effect_inter s t hs ht := by
+    change (P.toPOVM.map g hg).effect s * (P.toPOVM.map g hg).effect t =
+      (P.toPOVM.map g hg).effect (s ∩ t)
     rw [POVM.map_effect _ g hg s hs, POVM.map_effect _ g hg t ht,
       POVM.map_effect _ g hg _ (hs.inter ht), Set.preimage_inter]
     exact P.effect_inter _ _ (hg hs) (hg ht)
