@@ -61,7 +61,7 @@ theorem targetCenteredZeroTemperatureInterbandBastinPairIntegral_eq_neg_two_i_mu
   dsimp only
   unfold bastinBandPairContribution
   rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening,
-    targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
+    targetCenteredInterbandSpectatorCurrentFactor]
   simp only [interbandEnergyGap]
   ring
 
