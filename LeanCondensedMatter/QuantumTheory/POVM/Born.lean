@@ -47,10 +47,8 @@ theorem POVM.hasSum_inner_apply [Countable M] (P : POVM H M) (x : H) :
   rw [hnorm] at hc
   apply HasSum.congr_fun hc
   intro m
-  rw [show μ {m} = ENNReal.ofReal
-    (diagonalExpectationValue (P.E m) (P.E_pos m).isSelfAdjoint x) from
-      P.vectorMeasure_apply x {m} (measurableSet_singleton m),
-    ENNReal.toReal_ofReal (diagonalExpectationValue_nonneg _ (P.E_pos m) x),
+  change Complex.ofReal ((P.vectorMeasure x).real {m}) = _
+  rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
     coe_diagonalExpectationValue_right]
 
 /-- The canonical nonnegative Born probability. The real value is obtained losslessly from the

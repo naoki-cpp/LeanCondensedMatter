@@ -39,30 +39,28 @@ def firstMoment (P : POVM H M) (f : M → ℝ) : Observable H :=
     rw [star_smul, (P.E_pos m).isSelfAdjoint.star_eq]
     simp⟩
 
-/-- The probabilistic mean is exactly the complex trace functional of the first moment. -/
-theorem expectation_firstMoment (P : POVM H M) (ρ : DensityOperator H) (f : M → ℝ) :
-    ρ.expectation (P.firstMoment f).1 = (P.measurementExpectation ρ f : ℂ) := by
+/-- The finite weighted effect sum represents the general scalar integral. -/
+theorem firstMoment_represents (P : POVM H M) (f : M → ℝ) :
+    P.RepresentsFirstMoment f (P.firstMoment f) := by
   classical
-  simp only [firstMoment, map_sum, map_smul, smul_eq_mul,
-    DensityOperator.expectation_effect_eq_probNNReal]
-  rw [measurementExpectation_eq_sum]
+  intro x
+  refine ⟨Integrable.of_finite, ?_⟩
+  apply Complex.ofReal_injective
+  rw [integral_fintype Integrable.of_finite, coe_diagonalExpectationValue_right]
   push_cast
-  rfl
+  simp only [firstMoment, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
+    inner_sum, inner_smul_right, smul_eq_mul]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [P.vectorMeasure_real_apply x {m} (measurableSet_singleton m),
+    coe_diagonalExpectationValue_right, mul_comm]
 
-/-- The measurement mean agrees with the real observable expectation of the first moment. -/
+/-- The finite measurement mean is the general moment representation specialized to a finite space. -/
 theorem finiteMeasurementExpectation_eq_observableExpectation
     (P : POVM H M) (ρ : DensityOperator H) (f : M → ℝ) :
-    P.measurementExpectation ρ f = ρ.observableExpectation (P.firstMoment f) := by
-  apply Complex.ofReal_injective
-  rw [← ρ.expectation_observable (P.firstMoment f)]
-  exact (P.expectation_firstMoment ρ f).symm
-
-/-- In a pure state, the probabilistic mean is the first moment's diagonal matrix element. -/
-theorem measurementExpectation_pure (P : POVM H M) (ψ : StateVector H) (f : M → ℝ) :
-    (P.measurementExpectation (pure ψ) f : ℂ) =
-      inner ℂ ψ.1 ((P.firstMoment f).1 ψ.1) := by
-  rw [← P.expectation_firstMoment (pure ψ) f]
-  exact DensityOperator.expectation_pure ψ (P.firstMoment f).1
+    P.measurementExpectation ρ f = ρ.observableExpectation (P.firstMoment f) :=
+  P.measurementExpectation_eq_observableExpectation ρ f _ Integrable.of_finite
+    (P.firstMoment_represents f)
 
 end POVM
 

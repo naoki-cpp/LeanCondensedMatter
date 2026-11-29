@@ -67,6 +67,13 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
   densityMeasure_isProbabilityMeasure ρ P.vectorMeasure (fun x hx => by
     rw [P.vectorMeasure_univ, hx]; simp)
 
+/-- The real mass of a measurable event is its lossless diagonal expectation. -/
+theorem vectorMeasure_real_apply (P : POVM H Ω) (x : H) (s : Set Ω)
+    (hs : MeasurableSet s) :
+    (P.vectorMeasure x).real s = diagonalExpectationValue (P.effect s) (P.pos s hs).isSelfAdjoint x := by
+  rw [measureReal_def, P.vectorMeasure_apply x s hs,
+    ENNReal.toReal_ofReal (diagonalExpectationValue_nonneg _ (P.pos s hs) x)]
+
 /-- Event probabilities are the represented moments of their indicator functions. -/
 theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
@@ -76,8 +83,7 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
     (integrable_const (1 : ℝ)).integrable_indicator hs
   have h := integral_densityMeasure_eq_observableExpectation ρ P.vectorMeasure
     (s.indicator (1 : Ω → ℝ)) ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩ hf (fun x => by
-      rw [integral_indicator_one hs, measureReal_def, P.vectorMeasure_apply x s hs,
-        ENNReal.toReal_ofReal (diagonalExpectationValue_nonneg _ (P.pos s hs) x)])
+      rw [integral_indicator_one hs, P.vectorMeasure_real_apply x s hs])
   change (∫ y, s.indicator (1 : Ω → ℝ) y ∂P.bornMeasure ρ) = _ at h
   rw [integral_indicator_one hs] at h
   rw [← h, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
@@ -126,6 +132,14 @@ theorem measurementExpectation_eq_observableExpectation
     P.measurementExpectation ρ f = ρ.observableExpectation A := by
   exact integral_densityMeasure_eq_observableExpectation ρ P.vectorMeasure f A hf
     (fun x => (hA x).2)
+
+/-- Pure-state means are diagonal matrix elements of any represented first moment. -/
+theorem measurementExpectation_pure (P : POVM H Ω) (ψ : StateVector H)
+    (f : Ω → ℝ) (A : Observable H) (hf : Integrable f (P.bornMeasure (pure ψ)))
+    (hA : P.RepresentsFirstMoment f A) :
+    (P.measurementExpectation (pure ψ) f : ℂ) = inner ℂ ψ.1 (A.1 ψ.1) := by
+  rw [P.measurementExpectation_eq_observableExpectation (pure ψ) f A hf hA,
+    ← (pure ψ).expectation_observable A, DensityOperator.expectation_pure]
 
 end POVM
 

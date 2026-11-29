@@ -91,10 +91,8 @@ theorem spectralPVM_firstMoment (A : Observable H) :
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
     A.measurementExpectation ρ =
       A.spectralPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
-  rw [A.measurementExpectation_eq_observableExpectation]
-  apply Complex.ofReal_injective
-  rw [← ρ.expectation_observable A,
-    ← POVM.expectation_firstMoment, spectralPVM_firstMoment]
+  rw [A.measurementExpectation_eq_observableExpectation,
+    POVM.finiteMeasurementExpectation_eq_observableExpectation, spectralPVM_firstMoment]
 
 end Observable
 
