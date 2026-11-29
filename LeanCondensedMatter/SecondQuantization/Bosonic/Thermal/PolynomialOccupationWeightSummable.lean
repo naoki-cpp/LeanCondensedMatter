@@ -27,28 +27,15 @@ theorem summable_shiftedPow_oneModeBoltzmannWeight
     (β energy : ℝ) (hpos : 0 < β * energy) (shift power : ℕ) :
     Summable (fun k : ℕ =>
       ((k + shift : ℕ) : ℝ) ^ power * oneModeBoltzmannWeight β energy k) := by
-  let r : ℝ := Real.exp (-β * energy)
-  have hr : ‖r‖ < 1 := by
-    change ‖Real.exp (-β * energy)‖ < 1
-    rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _), Real.exp_lt_one_iff]
-    linarith
-  have hr0 : r ≠ 0 := by
-    dsimp [r]
-    exact Real.exp_ne_zero _
-  have h := summable_pow_mul_geometric_of_norm_lt_one (R := ℝ) power hr
   have htail : Summable (fun k : ℕ =>
-      ((k + shift : ℕ) : ℝ) ^ power * r ^ (k + shift)) := by
-    change Summable ((fun n : ℕ => (n : ℝ) ^ power * r ^ n) ∘ fun k : ℕ => k + shift)
-    exact h.comp_injective (fun _ _ hk => Nat.add_right_cancel hk)
-  have hscaled := htail.mul_left (r ^ shift)⁻¹
-  exact hscaled.congr fun k => by
-    symm
-    unfold oneModeBoltzmannWeight
-    rw [Real.exp_nat_mul]
-    change ((↑(k + shift) : ℝ) ^ power * r ^ k) =
-      (r ^ shift)⁻¹ * ((↑(k + shift) : ℝ) ^ power * r ^ (k + shift))
-    rw [pow_add]
-    field_simp [hr0]
+      ((k + shift : ℕ) : ℝ) ^ power * Real.exp (-(β * energy) * (k + shift : ℕ))) :=
+    (Real.summable_pow_mul_exp_neg_nat_mul power hpos).comp_injective
+      (fun _ _ hk => Nat.add_right_cancel hk)
+  refine (htail.mul_left (Real.exp (β * energy * (shift : ℝ)))).congr fun k => ?_
+  rw [mul_left_comm, ← Real.exp_add]
+  unfold oneModeBoltzmannWeight
+  rw [show β * energy * (shift : ℝ) + -(β * energy) * ((k + shift : ℕ) : ℝ) =
+    (k : ℝ) * (-β * energy) by push_cast; ring]
 
 variable {Mode : Type*} [Fintype Mode]
 
