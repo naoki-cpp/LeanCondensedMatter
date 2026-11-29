@@ -105,18 +105,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
-      "QuantumTheory.Models.MassiveDirac.sum_bandProjector_eq_one",
-      "QuantumTheory.Models.RashbaExchange.sum_bandProjector_eq_one"
+      "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
-      "QuantumTheory.Models.MassiveDirac.sum_bandProjector_eq_one",
-      "QuantumTheory.Models.RashbaExchange.sum_bandProjector_eq_one"
+      "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -182,7 +180,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -194,8 +192,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
     "dependencies": [
       "Algebra.quadratic_projector_add_neg",
@@ -204,10 +201,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1735,6 +1731,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "BesselFormal.besselFormalJ0_coeff_succ",
       "BesselFormal.besselFormalJ0_derivative_coeff_eq_regularizedHGFun",
       "BesselFormal.besselJZero_eq_formalTsum",
       "BesselFormal.summable_besselFormalJ0_eval"
@@ -1745,11 +1742,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "BesselFormal.besselFormalJ0_coeff_succ",
       "BesselFormal.besselFormalJ0_derivative_coeff_eq_regularizedHGFun",
       "BesselFormal.besselJZero_eq_formalTsum",
       "BesselFormal.summable_besselFormalJ0_eval"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1785,7 +1783,11 @@
     "dependents": [
       "BesselFormal.besselFormalJ0_frobenius"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "BesselFormal.besselFormalJ0_coeff_eq_regularizedHGFun",
+      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -2529,21 +2531,71 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "BesselFormal.besselFormalJ0_coeff_succ",
       "BesselFormal.besselFormalJ0_derivative_coeff_eq_regularizedHGFun",
       "BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt",
       "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "dependencies": [
-      "BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one"
+      "BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one",
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.mul_factorial_succ_reciprocal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "BesselFormal.besselFormalJ0_coeff_succ",
       "BesselFormal.besselFormalJ0_derivative_coeff_eq_regularizedHGFun",
       "BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt",
       "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (k n : ℕ), ↑(n + k + 1) * Complex.regularizedHGFunCoeff 0 {↑(k + 2)} n = Complex.regularizedHGFunCoeff 0 {↑(k + 1)} n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "externalAxioms": [],
+    "docString": "Shifting the lower parameter multiplies the coefficient by the corresponding factorial step. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "BesselFormal.besselFormalJ0_coeff_succ",
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+    ],
+    "dependencies": [
+      "BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one",
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.mul_factorial_succ_reciprocal"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "BesselFormal.besselFormalJ0_coeff_succ",
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2580,8 +2632,8 @@
       "BesselFormal.besselFormalJ0_coeff_eq_regularizedHGFun",
       "BesselHypergeometric.besselJ_nat_ofReal_re",
       "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
-      "PolarRadialKernels.polarFourierZerothMoment_even_eq_bessel",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
+      "PolarRadialKernels.polarFourierZerothMoment_even_eq_bessel"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -2590,8 +2642,8 @@
       "BesselFormal.besselFormalJ0_coeff_eq_regularizedHGFun",
       "BesselHypergeometric.besselJ_nat_ofReal_re",
       "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
-      "PolarRadialKernels.polarFourierZerothMoment_even_eq_bessel",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
+      "PolarRadialKernels.polarFourierZerothMoment_even_eq_bessel"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -5957,6 +6009,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (shuffle : Combinatorics.FamilySlotShuffleTo size total) (i j : ι),\n  size i = 0 ∨ size j = 0 → shuffle.blockInversionCount i j = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
+    "module": "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions",
+    "externalAxioms": [],
+    "docString": "An empty block contributes no inter-block inversions in either argument. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_self"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (shuffle : Combinatorics.FamilySlotShuffleTo size total) {i j : ι},\n  i ≠ j →\n    shuffle.blockInversionCount i j = ∑ p, ∑ q, if shuffle.slotEquiv ⟨j, q⟩ < shuffle.slotEquiv ⟨i, p⟩ then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -5978,10 +6075,9 @@
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount",
       "Combinatorics.Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
       "_private.LeanCondensedMatter.Combinatorics.Shuffle.BinarySplitPermutationSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
       "_private.LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_add_swap_mod_two",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_eq_sum",
@@ -5993,16 +6089,15 @@
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount",
       "Combinatorics.Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
       "_private.LeanCondensedMatter.Combinatorics.Shuffle.BinarySplitPermutationSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
       "_private.LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_add_swap_mod_two",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_eq_sum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_blockInversionCount_eq_sum"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -6037,9 +6132,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
     ],
     "dependencies": [],
@@ -6047,12 +6141,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20949,6 +21042,7 @@
       "HilbertBasis.diagonalExpectationValue_diagonalOp",
       "QuantumTheory.DensityOperator.hasSum_diagonal_weights",
       "QuantumTheory.DensityOperator.hasSum_observableExpectation_diagonal",
+      "QuantumTheory.coe_observableExpValue",
       "QuantumTheory.energyExpValue_eq_tsum_common_eigenbasis",
       "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
@@ -20976,6 +21070,7 @@
       "HilbertBasis.diagonalExpectationValue_diagonalOp",
       "QuantumTheory.DensityOperator.hasSum_diagonal_weights",
       "QuantumTheory.DensityOperator.hasSum_observableExpectation_diagonal",
+      "QuantumTheory.coe_observableExpValue",
       "QuantumTheory.energyExpValue_eq_tsum_common_eigenbasis",
       "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
@@ -20983,7 +21078,7 @@
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace",
       "_private.LeanCondensedMatter.QuantumTheory.POVM.Born.0.QuantumTheory.hasSum_probabilityKernel_outcome"
     ],
-    "compiledConsumerCount": 20,
+    "compiledConsumerCount": 21,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23812,6 +23907,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Dyson.eqOn_evolution_of_volterra_of_bound",
+      "Dyson.hasDerivWithinAt_evolution_of_bound",
       "Dyson.mul_star_evolution_eq_one_of_star_eq",
       "Dyson.star_mul_evolution_eq_one_of_star_eq"
     ],
@@ -23823,10 +23919,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Dyson.eqOn_evolution_of_volterra_of_bound",
+      "Dyson.hasDerivWithinAt_evolution_of_bound",
       "Dyson.mul_star_evolution_eq_one_of_star_eq",
       "Dyson.star_mul_evolution_eq_one_of_star_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24215,8 +24312,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Dyson.eqOn_evolution_of_volterra_of_bound",
-      "Dyson.mul_star_evolution_eq_one_of_star_eq",
-      "Dyson.star_mul_evolution_eq_one_of_star_eq",
+      "Dyson.hasDerivWithinAt_evolution_of_bound",
       "QuantumTheory.LinearResponse.timeDependentInteractionPropagator_eq_one_sub_integral_of_bound"
     ],
     "dependencies": [
@@ -24227,11 +24323,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Dyson.eqOn_evolution_of_volterra_of_bound",
-      "Dyson.mul_star_evolution_eq_one_of_star_eq",
-      "Dyson.star_mul_evolution_eq_one_of_star_eq",
+      "Dyson.hasDerivWithinAt_evolution_of_bound",
       "QuantumTheory.LinearResponse.timeDependentInteractionPropagator_eq_one_sub_integral_of_bound"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24561,6 +24656,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V : ℝ → A} {β M t : ℝ},\n  0 ≤ β →\n    Dyson.ContinuousBoundedInteraction V β M →\n      t ∈ Set.Ico 0 β →\n        ∀ (lam : ℂ), HasDerivWithinAt (Dyson.evolution V lam) (-(lam • (V t * Dyson.evolution V lam t))) (Set.Ici t) t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Dyson.hasDerivWithinAt_evolution_of_bound",
+    "module": "LeanCondensedMatter.Analysis.Dyson.Volterra",
+    "externalAxioms": [],
+    "docString": "The bounded Dyson series satisfies its interaction-picture differential equation\non the right of each time strictly below the interval endpoint. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Dyson.mul_star_evolution_eq_one_of_star_eq",
+      "Dyson.star_mul_evolution_eq_one_of_star_eq"
+    ],
+    "dependencies": [
+      "Dyson.continuousOn_evolution_of_bound",
+      "Dyson.evolution_eq_one_sub_integral_of_bound",
+      "Dyson.hasDerivWithinAt_of_volterra"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Dyson.mul_star_evolution_eq_one_of_star_eq",
+      "Dyson.star_mul_evolution_eq_one_of_star_eq"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] {V U : ℝ → A},\n  Continuous V →\n    ∀ {β τ : ℝ},\n      0 ≤ β →\n        τ ∈ Set.Ico 0 β →\n          ∀ (lam : ℂ),\n            ContinuousOn U (Set.Icc 0 β) →\n              (∀ u ∈ Set.Icc 0 β, U u = 1 - lam • ∫ (σ : ℝ) in 0..u, V σ * U σ) →\n                HasDerivWithinAt U (-(lam • (V τ * U τ))) (Set.Ici τ) τ",
     "standardAxioms": [
       "Classical.choice",
@@ -24581,18 +24724,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Dyson.eqOn_of_volterra_of_bound",
-      "Dyson.mul_star_evolution_eq_one_of_star_eq",
-      "Dyson.star_mul_evolution_eq_one_of_star_eq"
+      "Dyson.hasDerivWithinAt_evolution_of_bound"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Dyson.eqOn_of_volterra_of_bound",
-      "Dyson.mul_star_evolution_eq_one_of_star_eq",
-      "Dyson.star_mul_evolution_eq_one_of_star_eq"
+      "Dyson.hasDerivWithinAt_evolution_of_bound"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25114,9 +25255,8 @@
     ],
     "dependencies": [
       "Dyson.continuousOn_evolution_of_bound",
-      "Dyson.evolution_eq_one_sub_integral_of_bound",
       "Dyson.evolution_zero",
-      "Dyson.hasDerivWithinAt_of_volterra"
+      "Dyson.hasDerivWithinAt_evolution_of_bound"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -25399,9 +25539,8 @@
     ],
     "dependencies": [
       "Dyson.continuousOn_evolution_of_bound",
-      "Dyson.evolution_eq_one_sub_integral_of_bound",
       "Dyson.evolution_zero",
-      "Dyson.hasDerivWithinAt_of_volterra"
+      "Dyson.hasDerivWithinAt_evolution_of_bound"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -25960,7 +26099,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxisCosine_eq",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -26004,7 +26143,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxisDirection_rev",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -26048,7 +26187,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxis_first_moment",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": "First coordinate gain moment. ",
     "directWrapperTargetModule": null,
@@ -26090,7 +26229,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxis_second_moment",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": "Second coordinate gain moment, without any division by dimension. ",
     "directWrapperTargetModule": null,
@@ -26132,7 +26271,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxis_sum_direction",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -26174,7 +26313,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxis_sum_direction_mul",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -26216,7 +26355,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxis_sum_weighted",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": "Every weighted sum decomposes into the orthogonal-channel background and corrections\nat the parallel and antiparallel vectors. ",
     "directWrapperTargetModule": null,
@@ -26264,7 +26403,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxis_total_moment",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": "The total gain rate in any finite dimension. ",
     "directWrapperTargetModule": null,
@@ -26308,7 +26447,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteAngularKernel.signedAxis_unit",
-    "module": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
+    "module": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -28813,7 +28952,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  {grading : Config → G} {A B : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → Finsupp.CarriesShift grading B q → Finsupp.CarriesShift grading (A + B) q",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A B : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → Finsupp.CarriesShift grading B q → Finsupp.CarriesShift grading (A + B) q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28855,7 +28994,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  {grading : Config → G} {A B : (Config →₀ R) →ₗ[R] Config →₀ R} {qA qB : G},\n  Finsupp.CarriesShift grading A qA →\n    Finsupp.CarriesShift grading B qB → Finsupp.CarriesShift grading (A ∘ₗ B) (qA + qB)",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A B : (Config →₀ R) →ₗ[R] Config →₀ R} {qA qB : G},\n  Finsupp.CarriesShift grading A qA →\n    Finsupp.CarriesShift grading B qB → Finsupp.CarriesShift grading (A ∘ₗ B) (qA + qB)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28877,7 +29016,7 @@
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
     ],
     "dependencies": [
-      "Finsupp.linearMap_apply_eq_finsetSum_of_support_subset"
+      "Finsupp.exists_mem_support_of_apply_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -28899,7 +29038,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → q ≠ 0 → ∀ (n : Config), (A fun₀ | n => 1) n = 0",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} [IsLeftCancelAdd G],\n  Finsupp.CarriesShift grading A q → q ≠ 0 → ∀ (n : Config), (A fun₀ | n => 1) n = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28943,7 +29082,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} {H : Type u_4} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} [inst_2 : AddCommGroup H],\n  Finsupp.CarriesShift grading A q → ∀ (f : G →+ H), Finsupp.CarriesShift (⇑f ∘ grading) A (f q)",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} {H : Type u_4} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} [inst_2 : AddCommMonoid H],\n  Finsupp.CarriesShift grading A q → ∀ (f : G →+ H), Finsupp.CarriesShift (⇑f ∘ grading) A (f q)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28985,7 +29124,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} {target : Config → Config} {coeff : Config → R},\n  (∀ (n : Config), (A fun₀ | n => 1) = coeff n • fun₀ | target n => 1) →\n    (∀ (n : Config), coeff n ≠ 0 → grading (target n) = grading n + q) → Finsupp.CarriesShift grading A q",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} {target : Config → Config} {coeff : Config → R},\n  (∀ (n : Config), (A fun₀ | n => 1) = coeff n • fun₀ | target n => 1) →\n    (∀ (n : Config), coeff n ≠ 0 → grading (target n) = grading n + q) → Finsupp.CarriesShift grading A q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29041,7 +29180,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → ∀ (c : R), Finsupp.CarriesShift grading (c • A) q",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → ∀ (c : R), Finsupp.CarriesShift grading (c • A) q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29079,7 +29218,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} {ι : Type u_5} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  {grading : Config → G} (s : Finset ι) (A : ι → (Config →₀ R) →ₗ[R] Config →₀ R) (q : G),\n  (∀ i ∈ s, Finsupp.CarriesShift grading (A i) q) → Finsupp.CarriesShift grading (∑ i ∈ s, A i) q",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} {ι : Type u_5} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} (s : Finset ι) (A : ι → (Config →₀ R) →ₗ[R] Config →₀ R) (q : G),\n  (∀ i ∈ s, Finsupp.CarriesShift grading (A i) q) → Finsupp.CarriesShift grading (∑ i ∈ s, A i) q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29117,7 +29256,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommGroup G]\n  (grading : Config → G) (q : G), Finsupp.CarriesShift grading 0 q",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  (grading : Config → G) (q : G), Finsupp.CarriesShift grading 0 q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29335,6 +29474,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : CommSemiring R] (A : (ι →₀ R) →ₗ[R] κ →₀ R) (x : ι →₀ R) {m : κ},\n  (A x) m ≠ 0 → ∃ k ∈ x.support, (A fun₀ | k => 1) m ≠ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.exists_mem_support_of_apply_ne_zero",
+    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
+    "externalAxioms": [],
+    "docString": "A nonzero output coordinate has a contributing nonzero input coordinate\nand a nonzero entry in the corresponding matrix column. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finsupp.CarriesShift.comp",
+      "Finsupp.support_apply_subset_reachableSupport_succ"
+    ],
+    "dependencies": [
+      "Finsupp.linearMap_apply_eq_finsetSum_of_support_subset"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finsupp.CarriesShift.comp",
+      "Finsupp.support_apply_subset_reachableSupport_succ"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} {V : Type u_2} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] (S : Finset ι) (f : ℝ → ι →₀ V)\n  (a b : ℝ),\n  (∀ (τ : ℝ), (f τ).support ⊆ S) →\n    ∀ (m : ι), (Finsupp.finiteSupportIntervalIntegral S f a b) m = ∫ (τ : ℝ) in a..b, (f τ) m",
     "standardAxioms": [
       "Classical.choice",
@@ -29532,9 +29717,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finsupp.CarriesShift.comp",
+      "Finsupp.exists_mem_support_of_apply_ne_zero",
       "Finsupp.linearMap_apply_eq_tsum",
-      "Finsupp.support_apply_subset_reachableSupport_succ",
       "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff",
       "SecondQuantization.Common.matrixCoeff_comp"
     ],
@@ -29542,13 +29726,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finsupp.CarriesShift.comp",
+      "Finsupp.exists_mem_support_of_apply_ne_zero",
       "Finsupp.linearMap_apply_eq_tsum",
-      "Finsupp.support_apply_subset_reachableSupport_succ",
       "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff",
       "SecondQuantization.Common.matrixCoeff_comp"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29717,7 +29900,7 @@
       "SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ"
     ],
     "dependencies": [
-      "Finsupp.linearMap_apply_eq_finsetSum_of_support_subset",
+      "Finsupp.exists_mem_support_of_apply_ne_zero",
       "Finsupp.reachableSupport_succ"
     ],
     "crossModuleDirectWrapper": false,
@@ -32303,7 +32486,9 @@
       "InternalSpace.trace_oppositePauliProjectors",
       "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_eq_pauliCombination"
+      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.bandProjector_eq_pauliCombination",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -32313,9 +32498,11 @@
       "InternalSpace.trace_oppositePauliProjectors",
       "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_eq_pauliCombination"
+      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.bandProjector_eq_pauliCombination",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -51012,8 +51199,7 @@
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_electromagnetic_schrodinger_continuity"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_components",
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_component_equations"
+      "QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D_eq_expanded"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -52910,7 +53096,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
@@ -52923,7 +53109,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_component_equations"
+      "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger"
     ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.kineticMomentumSquaredValue1D_eq_expanded"
@@ -52931,7 +53117,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_component_equations"
+      "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -53444,15 +53630,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (ψ ψt : ℂ),\n  QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ψ ψt =\n    2 * (ψ.re * ψt.re + ψ.im * ψt.im)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -53463,16 +53649,12 @@
     "docString": "Coordinate expansion of the probability-density time derivative. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_components"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_components"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61456,7 +61638,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H)\n  (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.expValue A (QuantumTheory.LinearResponse.evolveState system ψ t) =\n    QuantumTheory.expValue (QuantumTheory.LinearResponse.heisenbergObservable system A t) ψ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H)\n  (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  inner ℂ (↑(QuantumTheory.LinearResponse.evolveState system ψ t))\n      (↑A ↑(QuantumTheory.LinearResponse.evolveState system ψ t)) =\n    inner ℂ (↑ψ) (↑(QuantumTheory.LinearResponse.heisenbergObservable system A t) ↑ψ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61504,7 +61686,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H),\n  Commute ↑system.hamiltonian ↑A →\n    ∀ (ψ : QuantumTheory.StateVector H) (t : ℝ),\n      QuantumTheory.expValue A (QuantumTheory.LinearResponse.evolveState system ψ t) = QuantumTheory.expValue A ψ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H),\n  Commute ↑system.hamiltonian ↑A →\n    ∀ (ψ : QuantumTheory.StateVector H) (t : ℝ),\n      inner ℂ (↑(QuantumTheory.LinearResponse.evolveState system ψ t))\n          (↑A ↑(QuantumTheory.LinearResponse.evolveState system ψ t)) =\n        inner ℂ (↑ψ) (↑A ↑ψ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61549,7 +61731,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.expValue system.hamiltonian (QuantumTheory.LinearResponse.evolveState system ψ t) =\n    QuantumTheory.expValue system.hamiltonian ψ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  inner ℂ (↑(QuantumTheory.LinearResponse.evolveState system ψ t))\n      (↑system.hamiltonian ↑(QuantumTheory.LinearResponse.evolveState system ψ t)) =\n    inner ℂ (↑ψ) (↑system.hamiltonian ↑ψ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70057,51 +70239,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.bandProjector band v m px py +\n      QuantumTheory.Models.MassiveDirac.bandProjector band.oppositeBand v m px py =\n    1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.bandProjector_add_oppositeBand",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
-    "externalAxioms": [],
-    "docString": "Either band projector and its opposite-band partner resolve the identity. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.sum_bandProjector_eq_one",
-      "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    CompleteOrthogonalIdempotents fun band => QuantumTheory.Models.MassiveDirac.bandProjector band v m px py",
     "standardAxioms": [
       "Classical.choice",
@@ -70117,17 +70254,15 @@
     "name": "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
     "externalAxioms": [],
-    "docString": "Away from the Dirac degeneracy, the matrix band projectors are a complete\northogonal family. Their completeness also holds at zero energy by\n`sum_bandProjector_eq_one`. ",
+    "docString": "Away from the Dirac degeneracy, the matrix band projectors are a complete\northogonal family. Their completeness also holds at zero energy by\n`TwoBand.sum_quadraticProjector_eq_one`. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_completeOrthogonalIdempotents"
     ],
     "dependencies": [
-      "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
-      "QuantumTheory.Models.MassiveDirac.sum_bandProjector_eq_one",
-      "QuantumTheory.TwoBand.bandSign_sq"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -70269,7 +70404,6 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.berryCurvature_oppositeBand",
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
-      "QuantumTheory.Models.MassiveDirac.interbandEnergyGap_ne_zero_of_energy_ne_zero",
       "QuantumTheory.Models.MassiveDirac.interbandEnergyGap_oppositeBand",
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature",
@@ -81334,9 +81468,10 @@
     "dependencies": [
       "InternalSpace.dotProduct_pauliAxis",
       "InternalSpace.pauliCombination_eq_components",
+      "InternalSpace.pauliCombination_smul",
       "InternalSpace.trace_oppositePauliProjectors",
-      "QuantumTheory.Models.MassiveDirac.bandProjector_add_oppositeBand",
-      "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination"
+      "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination",
+      "QuantumTheory.TwoBand.bandSign_oppositeBand"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -82365,7 +82500,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -82377,7 +82512,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re"
     ],
     "dependencies": [
@@ -82387,10 +82521,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -87397,53 +87530,6 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.Core.0.QuantumTheory.Models.MassiveDirac.star_continuumBornRadialGreenKernelOfRegulator"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v m px py : ℝ), ∑ band, QuantumTheory.Models.MassiveDirac.bandProjector band v m px py = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.sum_bandProjector_eq_one",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
-    "externalAxioms": [],
-    "docString": "The finite sum of massive-Dirac band projectors resolves the identity, including at the\nalgebraic `E = 0` value of the definition. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_add_oppositeBand",
-      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents"
-    ],
-    "dependencies": [
-      "Algebra.quadratic_projector_add_neg",
-      "QuantumTheory.TwoBand.sum_band"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_add_oppositeBand",
-      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94427,51 +94513,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.bandProjector params band px py +\n      QuantumTheory.Models.RashbaExchange.bandProjector params band.oppositeBand px py =\n    1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.bandProjector_add_oppositeBand",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
-    "externalAxioms": [],
-    "docString": "Either projector plus its opposite-band partner resolves the identity. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.sum_bandProjector_eq_one",
-      "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ≠ 0 →\n    CompleteOrthogonalIdempotents fun band => QuantumTheory.Models.RashbaExchange.bandProjector params band px py",
     "standardAxioms": [
       "Classical.choice",
@@ -94494,10 +94535,8 @@
       "QuantumTheory.Models.RashbaExchange.bandProjectorOperator_completeOrthogonalIdempotents"
     ],
     "dependencies": [
-      "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
       "QuantumTheory.Models.RashbaExchange.spinHamiltonian_mul_self",
-      "QuantumTheory.Models.RashbaExchange.sum_bandProjector_eq_one",
-      "QuantumTheory.TwoBand.bandSign_sq"
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -95985,11 +96024,12 @@
     "dependencies": [
       "InternalSpace.dotProduct_pauliAxis",
       "InternalSpace.pauliCombination_eq_components",
+      "InternalSpace.pauliCombination_smul",
       "InternalSpace.trace_oppositePauliProjectors",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_add_oppositeBand",
       "QuantumTheory.Models.RashbaExchange.bandProjector_eq_pauliCombination",
       "QuantumTheory.Models.RashbaExchange.rashbaPauliCoefficients_dot_self",
-      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq"
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq",
+      "QuantumTheory.TwoBand.bandSign_oppositeBand"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -96262,7 +96302,6 @@
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand",
       "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap",
-      "QuantumTheory.Models.RashbaExchange.interbandEnergyGap_ne_zero_of_spinOrbitEnergy_ne_zero",
       "QuantumTheory.Models.RashbaExchange.interbandEnergyGap_oppositeBand",
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature",
       "QuantumTheory.TwoBand.oppositeBand_oppositeBand"
@@ -96330,7 +96369,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.interbandEnergyGap params band px py ≠ 0",
     "standardAxioms": [
       "Classical.choice",
@@ -96338,7 +96377,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -96349,19 +96388,15 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.bandEnergy_injective",
       "QuantumTheory.TwoBand.ne_oppositeBand"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97424,53 +97459,6 @@
       "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping_hasHermitianAmplitudes"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (px py : ℝ),\n  ∑ band, QuantumTheory.Models.RashbaExchange.bandProjector params band px py = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.sum_bandProjector_eq_one",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
-    "externalAxioms": [],
-    "docString": "The two band projectors resolve the identity, including at the totalized `E = 0` value. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.bandProjector_add_oppositeBand",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
-    ],
-    "dependencies": [
-      "Algebra.quadratic_projector_add_neg",
-      "QuantumTheory.TwoBand.sum_band"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.bandProjector_add_oppositeBand",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109159,8 +109147,10 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial",
       "QuantumTheory.Models.MassiveDirac.berryCurvature_oppositeBand",
+      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.TwoBand.shiftedEnergy_sub_oppositeBand",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand"
     ],
@@ -109170,12 +109160,14 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial",
       "QuantumTheory.Models.MassiveDirac.berryCurvature_oppositeBand",
+      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.TwoBand.shiftedEnergy_sub_oppositeBand",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109209,25 +109201,23 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109424,6 +109414,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : Ring A] [inst_1 : Algebra ℂ A] (H : A) (E : ℝ),\n  E ≠ 0 → H * H = ↑(E ^ 2) • 1 → CompleteOrthogonalIdempotents fun band => (1 / 2) • (1 + ↑(band.bandSign / E) • H)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents",
+    "module": "LeanCondensedMatter.QuantumTheory.TwoBand",
+    "externalAxioms": [],
+    "docString": "A quadratic element with nonzero splitting gives a complete orthogonal two-band family. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
+    ],
+    "dependencies": [
+      "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
+      "QuantumTheory.TwoBand.bandSign_sq",
+      "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.bandProjector_completeOrthogonalIdempotents",
+      "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (ε E : ℝ), E ≠ 0 → Function.Injective fun band => ε + band.bandSign * E",
     "standardAxioms": [
       "Classical.choice",
@@ -109533,33 +109571,31 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.sum_bandProjector_eq_one",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq",
       "QuantumTheory.Models.RashbaExchange.antisymmetricBastinBandPairSum_eq_interband",
-      "QuantumTheory.Models.RashbaExchange.sum_bandProjector_eq_one",
       "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand",
-      "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite"
+      "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite",
+      "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.sum_bandProjector_eq_one",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq",
       "QuantumTheory.Models.RashbaExchange.antisymmetricBastinBandPairSum_eq_interband",
-      "QuantumTheory.Models.RashbaExchange.sum_bandProjector_eq_one",
       "QuantumTheory.TwoBand.sum_band_eq_add_oppositeBand",
-      "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite"
+      "QuantumTheory.TwoBand.sum_band_pair_eq_diagonal_add_opposite",
+      "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109581,7 +109617,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -109593,9 +109629,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_add_oppositeBand",
-      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_add_oppositeBand"
+      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature"
     ],
     "dependencies": [
       "QuantumTheory.TwoBand.sum_band"
@@ -109603,11 +109637,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_add_oppositeBand",
-      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_add_oppositeBand"
+      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109669,6 +109701,51 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : Ring A] [inst_1 : Algebra ℂ A] (H : A) (E : ℝ),\n  ∑ band, (1 / 2) • (1 + ↑(band.bandSign / E) • H) = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one",
+    "module": "LeanCondensedMatter.QuantumTheory.TwoBand",
+    "externalAxioms": [],
+    "docString": "Signed quadratic half-sums resolve the identity, including at zero splitting. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+    ],
+    "dependencies": [
+      "Algebra.quadratic_projector_add_neg",
+      "QuantumTheory.TwoBand.sum_band"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {M : Type u_2} [inst_3 : Countable M] (P : QuantumTheory.POVM H M) (ρ : QuantumTheory.DensityOperator H) (m : M),\n  (QuantumTheory.bornPMF P ρ) m = ↑(QuantumTheory.probNNReal P ρ m)",
     "standardAxioms": [
@@ -109708,7 +109785,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H),\n  ↑(QuantumTheory.observableExpValue A ψ) = QuantumTheory.expValue A ψ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H),\n  ↑(QuantumTheory.observableExpValue A ψ) = inner ℂ (↑ψ) (↑A ↑ψ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109723,7 +109800,7 @@
     "name": "QuantumTheory.coe_observableExpValue",
     "module": "LeanCondensedMatter.QuantumTheory.Postulates",
     "externalAxioms": [],
-    "docString": "Embedding the real vector-state observable expectation back into `ℂ` recovers the canonical\ncomplex expectation exactly. ",
+    "docString": "Embedding the real expectation into `ℂ` recovers the vector matrix element exactly. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -109732,7 +109809,7 @@
       "QuantumTheory.observableExpValue_smul_of_norm_eq_one"
     ],
     "dependencies": [
-      "QuantumTheory.expValue_im_eq_zero"
+      "ContinuousLinearMap.coe_diagonalExpectationValue_right"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -110973,88 +111050,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H), QuantumTheory.expValue A ψ = inner ℂ (↑A ↑ψ) ↑ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.expValue_eq_inner_apply_left",
-    "module": "LeanCondensedMatter.QuantumTheory.Postulates",
-    "externalAxioms": [],
-    "docString": "For a self-adjoint observable, the canonical `⟨ψ|A|ψ⟩` orientation also equals\n`⟨Aψ|ψ⟩`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H), (QuantumTheory.expValue A ψ).im = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.expValue_im_eq_zero",
-    "module": "LeanCondensedMatter.QuantumTheory.Postulates",
-    "externalAxioms": [],
-    "docString": "Expectation values of observables are real, as required for them to represent\nmeasurable physical quantities. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.coe_observableExpValue"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.coe_observableExpValue"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H) {c : ℂ} (hc : ‖c‖ = 1),\n  QuantumTheory.expValue A (QuantumTheory.phaseState c hc ψ) = QuantumTheory.expValue A ψ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H) {c : ℂ} (hc : ‖c‖ = 1),\n  inner ℂ (↑(QuantumTheory.phaseState c hc ψ)) (↑A ↑(QuantumTheory.phaseState c hc ψ)) = inner ℂ (↑ψ) (↑A ↑ψ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114318,7 +114315,7 @@
     "name": "RadialODE.energy_tendsto_zero_of_firstOrderSystem",
     "module": "LeanCondensedMatter.Analysis.ODE",
     "externalAxioms": [],
-    "docString": "A quantitative Lyapunov argument for the two-component radial first-order system.\nThe corrected energy `F = x² + y² - xy/r` obeys\n`d/dr (r F²) = F (-x²-y²+3xy/r) ≤ 0` for `r ≥ 2`.\nConsequently the energy tends to zero without assuming any\nspecial-function asymptotic expansion. ",
+    "docString": "For the two-component radial first-order system, the corrected energy\n`H = r (x² + y²) - xy + x² / (2r)` has derivative `-x² / (2r²)`.\nOn `r ≥ 2` it bounds `r (x² + y²) / 2` from above, giving decay\nwithout special-function asymptotics. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -127849,22 +127846,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedLeg_fixedPosition",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_external"
     ],
     "dependencies": [
-      "SecondQuantization.Common.interactionSector_subset",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_unflattened"
+      "SecondQuantization.Common.interactionSector_subset"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedLeg_fixedPosition",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_external"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127898,22 +127892,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedLeg_fixedPosition",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_interaction"
     ],
     "dependencies": [
-      "SecondQuantization.Common.interactionSector_subset",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_unflattened"
+      "SecondQuantization.Common.interactionSector_subset"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedLeg_fixedPosition",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_interaction"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127960,100 +127951,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.atomicLegPartner_componentOrderedLeg"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B C : ↥d.vertexGraph.componentPartition.parts),\n  SecondQuantization.Common.ComponentIsVacuum ↑B → d.componentExternalShuffle.blockInversionCount B C = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "Vacuum components do not contribute inversions with any other component when\nthey occupy the left argument of the external-only shuffle. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_self",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_slotEquiv_apply",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalPairCount_eq_zero_of_vacuum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B C : ↥d.vertexGraph.componentPartition.parts),\n  SecondQuantization.Common.ComponentIsVacuum ↑C → d.componentExternalShuffle.blockInversionCount B C = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "Vacuum components do not contribute inversions with any other component when\nthey occupy the right argument of the external-only shuffle. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_self",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_slotEquiv_apply",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalPairCount_eq_zero_of_vacuum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128131,8 +128028,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_eq_sum"
     ],
@@ -128140,12 +128035,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_eq_sum"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128950,7 +128843,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -128962,17 +128855,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum"
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum"
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129108,8 +128999,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
-      "SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -129123,10 +129013,9 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
       "SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber",
-      "SecondQuantization.Common.ExternalInsertionDiagram.vacuumDiagram",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.vacuumDiagram"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129235,9 +129124,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "retainedNeedsReview": false,
+    "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem",
@@ -129247,8 +129136,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_unflattened"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst"
     ],
     "dependencies": [
       "SimpleGraph.componentBlock_eq_iff_mem"
@@ -129256,10 +129144,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_unflattened"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129342,7 +129229,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -129351,7 +129238,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -129839,7 +129726,12 @@
     "dependencies": [
       "Combinatorics.Pairing.vertexGraph_componentBlock_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_subset",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.mem_externallySupportedInteractionPart",
+      "SecondQuantization.Common.externalInsertionSlotLegSplitting_external",
+      "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_interaction",
+      "SecondQuantization.Common.externalInsertionVertexOfLeg_externalLeg",
+      "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg",
+      "SimpleGraph.self_mem_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142306,8 +142198,7 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.blockLegEmbedding_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
-      "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono"
+      "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono"
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
@@ -142319,10 +142210,9 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.blockLegEmbedding_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
-      "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono"
+      "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143127,21 +143017,21 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
       "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
       "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -143225,11 +143115,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
       "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder.0.SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
     ],
     "dependencies": [
       "Combinatorics.subsetSumSdiffEquiv_inl_apply"
@@ -143237,11 +143127,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
       "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder.0.SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -143783,14 +143673,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -143827,14 +143717,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -146904,7 +146794,6 @@
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
       "SecondQuantization.Common.prod_eq_prod_interactionSectors",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedLeg_fixedPosition"
     ],
     "dependencies": [
@@ -146921,10 +146810,9 @@
       "SecondQuantization.Common.componentLegDataEquiv",
       "SecondQuantization.Common.prod_eq_prod_interactionSectors",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData.0.SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedLeg_fixedPosition"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164062,7 +163950,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (ψ : QuantumTheory.StateVector SecondQuantization.Fermionic.Validation.TwoSiteHilbertFock),\n  (SecondQuantization.Fermionic.Validation.twoSiteDimerContact 1) ↑ψ =\n      SecondQuantization.Fermionic.Validation.twoSiteDimerGroundStateConductivityTable.contact • ↑ψ →\n    QuantumTheory.expValue SecondQuantization.Fermionic.Validation.twoSiteDimerContactObservable ψ =\n      SecondQuantization.Fermionic.Validation.twoSiteDimerGroundStateConductivityTable.contact",
+    "statement": "∀ (ψ : QuantumTheory.StateVector SecondQuantization.Fermionic.Validation.TwoSiteHilbertFock),\n  (SecondQuantization.Fermionic.Validation.twoSiteDimerContact 1) ↑ψ =\n      SecondQuantization.Fermionic.Validation.twoSiteDimerGroundStateConductivityTable.contact • ↑ψ →\n    inner ℂ (↑ψ) (↑SecondQuantization.Fermionic.Validation.twoSiteDimerContactObservable ↑ψ) =\n      SecondQuantization.Fermionic.Validation.twoSiteDimerGroundStateConductivityTable.contact",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168030,8 +167918,8 @@
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_left_vacuum",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_zero_of_right_vacuum",
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalPairCount_eq_zero_of_vacuum",
       "SecondQuantization.Common.mem_externallySupportedComponentParts"
     ],
     "crossModuleDirectWrapper": false,
@@ -179014,14 +178902,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionBlock",
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
       "SecondQuantization.Common.TwoPointDiagram.externalVertex_mem_externalComponentPart",
       "SecondQuantization.Common.TwoPointDiagram.externalZero_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
       "SimpleGraph.componentBlock_eq_iff_reachable",
-      "SimpleGraph.reachable_finTwo_of_even_left_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
     "dependencies": [
       "SimpleGraph.mem_componentBlock"
@@ -179030,14 +178918,14 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionBlock",
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
       "SecondQuantization.Common.TwoPointDiagram.externalVertex_mem_externalComponentPart",
       "SecondQuantization.Common.TwoPointDiagram.externalZero_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
       "SimpleGraph.componentBlock_eq_iff_reachable",
-      "SimpleGraph.reachable_finTwo_of_even_left_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff"
+      "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
     "compiledConsumerCount": 9,
     "axioms": [
@@ -184689,36 +184577,36 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (k n : ℕ), ↑(n + k + 1) * Complex.regularizedHGFunCoeff 0 {↑(k + 2)} n = Complex.regularizedHGFunCoeff 0 {↑(k + 1)} n",
+    "statement": "∀ (n m : ℕ), ↑(n + 1) * (1 / (↑m.factorial * ↑(n + 1).factorial)) = 1 / (↑m.factorial * ↑n.factorial)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
+    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.mul_factorial_succ_reciprocal",
     "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
     "externalAxioms": [],
-    "docString": "Shifting the lower parameter multiplies the coefficient by the corresponding factorial step. ",
+    "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
     ],
-    "dependencies": [
-      "BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184757,9 +184645,9 @@
     ],
     "dependencies": [
       "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
       "BesselHypergeometric.regularizedHGFun_zero_eq_tsum",
-      "BesselHypergeometric.summable_regularizedHGFun_zero",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
+      "BesselHypergeometric.summable_regularizedHGFun_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -196603,94 +196491,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (q ℏ mass vectorPotential vectorPotentialDerivative scalarPotential : ℝ) (ψ ψt ψx ψxx : ℂ),\n  ℏ ≠ 0 →\n    mass ≠ 0 →\n      2 * mass * ℏ * ψt.im =\n          ℏ ^ 2 * ψxx.re + 2 * q * ℏ * vectorPotential * ψx.im + q * ℏ * vectorPotentialDerivative * ψ.im -\n            (q ^ 2 * vectorPotential ^ 2 + 2 * mass * q * scalarPotential) * ψ.re →\n        2 * mass * ℏ * ψt.re =\n            -(ℏ ^ 2 * ψxx.im) + 2 * q * ℏ * vectorPotential * ψx.re + q * ℏ * vectorPotentialDerivative * ψ.re +\n              (q ^ 2 * vectorPotential ^ 2 + 2 * mass * q * scalarPotential) * ψ.im →\n          QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ψ ψt +\n              QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentDivergenceValue1D q ℏ mass\n                vectorPotential vectorPotentialDerivative ψ ψx ψxx =\n            0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_components",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D",
-    "externalAxioms": [],
-    "docString": "The local probability balance from the electromagnetic component equations. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger"
-    ],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue_eq_coordinates"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (q ℏ mass vectorPotential vectorPotentialDerivative scalarPotential : ℝ) (ψ ψt ψx ψxx : ℂ),\n  mass ≠ 0 →\n    Complex.I * ↑ℏ * ψt =\n        QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D q ℏ mass vectorPotential\n          vectorPotentialDerivative scalarPotential ψ ψx ψxx →\n      2 * mass * ℏ * ψt.im =\n          ℏ ^ 2 * ψxx.re + 2 * q * ℏ * vectorPotential * ψx.im + q * ℏ * vectorPotentialDerivative * ψ.im -\n            (q ^ 2 * vectorPotential ^ 2 + 2 * mass * q * scalarPotential) * ψ.re ∧\n        2 * mass * ℏ * ψt.re =\n          -(ℏ ^ 2 * ψxx.im) + 2 * q * ℏ * vectorPotential * ψx.re + q * ℏ * vectorPotentialDerivative * ψ.re +\n            (q ^ 2 * vectorPotential ^ 2 + 2 * mass * q * scalarPotential) * ψ.im",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D.0.QuantumMechanics.SingleParticle.Continuum.electromagnetic_schrodinger_component_equations",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D",
-    "externalAxioms": [],
-    "docString": "Real and imaginary component equations of the minimally coupled Schrödinger equation, written\nwithout denominators after multiplication by `2m`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger"
-    ],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D_eq_expanded"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.electromagnetic_probability_continuity_balance_of_schrodinger"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (ℏ κ : ℝ), ℏ ≠ 0 → 2 * (Complex.I / ↑ℏ) * -↑κ = ↑(-(2 * κ / ℏ)) * Complex.I",
     "standardAxioms": [
       "Classical.choice",
@@ -200214,96 +200014,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts), StrictMono (d.componentDiagramLeg B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_strictMono",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "The component-local flattened-leg embedding preserves the canonical external-insertion leg\norder. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction",
-      "SecondQuantization.Common.externalInsertionLegMap_strictMono",
-      "SecondQuantization.Common.interactionSector_subset"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (leg : Fin (2 * (2 * S.card + E))),\n  d.legInComponent (↑B) leg ↔\n    SecondQuantization.Common.componentLegVertex ((SecondQuantization.Common.externalInsertionLegEquiv E S) leg) ∈ ↑B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_unflattened",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "Flattening preserves the component-membership predicate. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentBlockLegDataEquiv"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} {M : Type u_3} [inst : DecidableEq β] [inst_1 : AddCommMonoid M] (e : α ≃ β)\n  (s : Finset α) (weight : α → M), ∑ b ∈ Finset.image (⇑e) s, weight (e.symm b) = ∑ a ∈ s, weight a",
     "standardAxioms": [
@@ -201161,56 +200871,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (leg : Fin (2 * (2 * S.card + E))),\n  (∃ i, (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯) (Sum.inl i) = leg) ↔\n    SecondQuantization.Common.ComponentMeetsExternal\n      (d.vertexGraph.componentBlock (SecondQuantization.Common.externalInsertionVertexOfLeg leg))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit.0.SecondQuantization.Common.ExternalInsertionDiagram.exists_externalSupportLeftSlot_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_subset",
-      "SecondQuantization.Common.ExternalInsertionDiagram.mem_externallySupportedInteractionPart",
-      "SecondQuantization.Common.externalInsertionSlotLegSplitting_external",
-      "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_interaction",
-      "SecondQuantization.Common.externalInsertionVertexOfLeg_externalLeg",
-      "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg",
-      "SimpleGraph.self_mem_componentBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

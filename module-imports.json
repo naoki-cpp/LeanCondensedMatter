@@ -276,13 +276,7 @@
       "name": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
       "sourceFile": "LeanCondensedMatter/Analysis/Geometry/FiniteAngularKernel.lean",
       "imports": [],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
-      "sourceFile": "LeanCondensedMatter/Analysis/Geometry/SignedAxisMoments.lean",
-      "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Analysis.Geometry.SphericalMoments",
@@ -408,7 +402,7 @@
       "name": "LeanCondensedMatter.Analysis.ODE",
       "sourceFile": "LeanCondensedMatter/Analysis/ODE.lean",
       "imports": [],
-      "externalImportCount": 11
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.AdjointConjugation",
@@ -2978,7 +2972,6 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
-        "LeanCondensedMatter.Analysis.Geometry.SignedAxisMoments",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure"
       ],
       "externalImportCount": 4
@@ -4507,8 +4500,10 @@
     {
       "name": "LeanCondensedMatter.QuantumTheory.Postulates",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Postulates.lean",
-      "imports": [],
-      "externalImportCount": 3
+      "imports": [
+        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
+      ],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.ScatteringRate",
@@ -4546,8 +4541,10 @@
     {
       "name": "LeanCondensedMatter.QuantumTheory.TwoBand",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/TwoBand.lean",
-      "imports": [],
-      "externalImportCount": 4
+      "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization"
+      ],
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory",
