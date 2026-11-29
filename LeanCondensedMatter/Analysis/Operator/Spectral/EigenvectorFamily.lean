@@ -64,17 +64,11 @@ private theorem span_sigma_submodule_family {R M J : Type*} [Semiring R]
     (V : J → Submodule R M) (v : ∀ j, ι j → V j)
     (hv : ∀ j, Submodule.span R (Set.range (v j)) = ⊤) :
     Submodule.span R (Set.range fun a : Σ j, ι j => (v a.1 a.2 : M)) = ⨆ j, V j := by
-  apply le_antisymm
-  · rw [Submodule.span_le]
-    rintro _ ⟨a, rfl⟩
-    exact Submodule.mem_iSup_of_mem a.1 (v a.1 a.2).property
-  · refine iSup_le fun j => ?_
-    have hs : Submodule.span R (Subtype.val '' Set.range (v j)) = V j :=
-      ((V j).span_val_image_eq_iff _).2 (hv j)
-    rw [← hs]
-    apply Submodule.span_mono
-    rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-    exact ⟨⟨j, i⟩, rfl⟩
+  rw [Set.range_sigma_eq_iUnion_range, Submodule.span_iUnion]
+  refine iSup_congr fun j => ?_
+  change Submodule.span R (Set.range (Subtype.val ∘ v j)) = V j
+  rw [Set.range_comp]
+  exact ((V j).span_val_image_eq_iff _).2 (hv j)
 
 /-- The span of `complexEigenvectorFamily` is the sum of all nonzero complex eigenspaces. -/
 theorem span_complexEigenvectorFamily (hT : IsCompactOperator T) :
@@ -327,23 +321,15 @@ theorem hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range
     rw [Submodule.span_le]
     rintro y ⟨a, rfl⟩
     refine (Submodule.mem_orthogonal_singleton_iff_inner_left).2 ?_
-    have hne : j a ≠ x := by
-      intro h
-      exact hx ⟨a, h⟩
-    have horth : inner ℂ (b (j a)) (b x) = 0 := b.orthonormal.2 hne
-    rwa [hbj a] at horth
-  have hxorth :
-      (b x : H) ∈
-        (Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosureᗮ := by
-    rw [Submodule.orthogonal_closure, Submodule.mem_orthogonal]
-    intro y hy
-    exact (Submodule.mem_orthogonal_singleton_iff_inner_left).1 (hspan hy)
+    rw [← hbj a]
+    exact b.orthonormal.2 (fun h => hx ⟨a, h⟩)
   have hxker :
       (b x : H) ∈ Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ) := by
-    rw [← orthogonal_closure_span_eigenvectorFamily hT hT']
-    exact hxorth
-  have hxev := Module.End.mem_eigenspace_iff.mp hxker
-  simpa using hxev
+    rw [← orthogonal_closure_span_eigenvectorFamily hT hT',
+      Submodule.orthogonal_closure, Submodule.mem_orthogonal]
+    intro y hy
+    exact (Submodule.mem_orthogonal_singleton_iff_inner_left).1 (hspan hy)
+  simpa using Module.End.mem_eigenspace_iff.mp hxker
 
 /-- The canonical nonzero eigenvector family extends to a Hilbert basis, with every added
 basis vector in the kernel of the compact symmetric operator. -/
