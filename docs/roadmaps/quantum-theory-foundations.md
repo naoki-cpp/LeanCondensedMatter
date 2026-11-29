@@ -126,7 +126,14 @@ nonnegative `NNReal` values, are summable with total probability `1`, and are pa
 `bornPMF P ρ : PMF M`. The real-valued compatibility view is derived from the same probability rather
 than by taking an arbitrary complex real part.
 
-Continuous-outcome POVMs, instruments, and state-update theory remain open.
+For finite outcomes, `POVM.measurementExpectation` defines the Born-weighted mean of a real
+measurement value. `POVM.firstMoment` is its self-adjoint operator, with trace and pure-state
+matrix-element representation theorems. `PVM` specializes the POVM to pairwise orthogonal
+idempotent effects, and its finite first moment acts by the measured value on each effect's range.
+These results do not assume finite Hilbert-space dimension.
+
+The converse construction of spectral PVMs from self-adjoint operators, countable integrable
+measurement means, continuous-outcome POVMs, instruments, and state-update theory remain open.
 
 ## Von Neumann entropy
 
