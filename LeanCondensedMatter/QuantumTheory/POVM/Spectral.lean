@@ -34,13 +34,13 @@ noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M wh
     change InnerProductSpace.rankOne ℂ (b m) (b m)
       (InnerProductSpace.rankOne ℂ (b m) (b m) x) =
         InnerProductSpace.rankOne ℂ (b m) (b m) x
-    simp [InnerProductSpace.rankOne_apply, inner_smul_right,
+    simp [InnerProductSpace.rankOne_apply,
       inner_self_eq_norm_sq_to_K, b.orthonormal.1 m]
   orthogonal m n h := by
     ext x
     change InnerProductSpace.rankOne ℂ (b m) (b m)
       (InnerProductSpace.rankOne ℂ (b n) (b n) x) = 0
-    simp [InnerProductSpace.rankOne_apply, inner_smul_right, b.inner_eq_zero h]
+    simp [InnerProductSpace.rankOne_apply, b.inner_eq_zero h]
 
 /-- An eigenbasis measurement with its eigenvalues reconstructs the operator. -/
 theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)

@@ -21,28 +21,6 @@ variable {M : Type*}
 
 namespace POVM
 
-section Countable
-
-variable [Countable M] [MeasurableSpace M]
-
-/-- The existing discrete Born distribution regarded as a probability measure. -/
-def bornMeasure (P : POVM H M) (ρ : DensityOperator H) : Measure M :=
-  (bornPMF P ρ).toMeasure
-
-/-- The mass of a measurable singleton is its Born probability. -/
-theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H)
-    [MeasurableSingletonClass M] (m : M) :
-    P.bornMeasure ρ {m} = (probNNReal P ρ m : ENNReal) := by
-  rw [bornMeasure, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton m),
-    bornPMF_apply]
-
-instance bornMeasure_isProbabilityMeasure (P : POVM H M) (ρ : DensityOperator H) :
-    IsProbabilityMeasure (P.bornMeasure ρ) := by
-  unfold bornMeasure
-  infer_instance
-
-end Countable
-
 section Finite
 
 variable [Fintype M]
@@ -70,9 +48,7 @@ def toMeasurePOVM (P : POVM H M) : MeasurePOVM H M where
     have h := (P.hasSum_apply x).tsum_eq
     rw [tsum_fintype] at h
     simpa [eventEffect] using h
-  vectorMeasure x := Measure.sum fun m =>
-    ENNReal.ofReal (diagonalExpectationValue (P.E m) (P.pos m).isSelfAdjoint x) •
-      Measure.dirac m
+  vectorMeasure := P.vectorMeasure
   vectorMeasure_apply x s hs := by
     classical
     let d : M → ℝ := fun m =>
@@ -100,26 +76,10 @@ theorem eventEffect_singleton (P : POVM H M) (m : M) :
   classical
   simp [eventEffect, Finset.sum_filter]
 
-/-- Both routes to the Born measure coincide on a finite discrete measurable space. -/
-theorem toMeasurePOVM_bornMeasure (P : POVM H M) (ρ : DensityOperator H)
-    [MeasurableSingletonClass M] :
-    P.toMeasurePOVM.bornMeasure ρ = P.bornMeasure ρ := by
-  apply Measure.ext_of_singleton
-  intro m
-  rw [MeasurePOVM.bornMeasure_apply _ _ _ (measurableSet_singleton m),
-    P.bornMeasure_singleton ρ m]
-  let A : Observable H :=
-    ⟨P.toMeasurePOVM.effect {m}, (P.toMeasurePOVM.pos _ (measurableSet_singleton m)).isSelfAdjoint⟩
-  have h : ρ.observableExpectation A = (probNNReal P ρ m : ℝ) := by
-    apply Complex.ofReal_injective
-    calc
-      _ = ρ.expectation A.1 := (ρ.expectation_observable A).symm
-      _ = ρ.expectation (P.E m) :=
-        congrArg (fun T : H →L[ℂ] H => ρ.expectation T) (P.eventEffect_singleton m)
-      _ = _ := ρ.expectation_effect_eq_probNNReal P m
-  change ENNReal.ofReal (ρ.observableExpectation A) = _
-  rw [h]
-  simp
+/-- Both routes to the Born measure use the identical scalar-measure mixture. -/
+theorem toMeasurePOVM_bornMeasure (P : POVM H M) (ρ : DensityOperator H) :
+    P.toMeasurePOVM.bornMeasure ρ = P.bornMeasure ρ :=
+  rfl
 
 end Finite
 

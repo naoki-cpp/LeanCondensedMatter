@@ -43,35 +43,61 @@ structure MeasurePVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H
   effect_inter : ∀ s t, MeasurableSet s → MeasurableSet t →
     effect s * effect t = effect (s ∩ t)
 
+/-- The scalar measure obtained by mixing vector measures with the spectral weights of a density
+operator. This construction is shared by discrete and general measurable outcomes. -/
+def densityMeasure (ρ : DensityOperator H) (ν : H → Measure Ω) : Measure Ω :=
+  Measure.sum fun a : EigenvectorIndex ρ.op =>
+    ENNReal.ofReal a.1.1 • ν (eigenvectorFamily ρ.spectralTraceClass.compact a)
+
+/-- An event represented by a positive effect has its trace-pairing probability. -/
+theorem densityMeasure_apply (ρ : DensityOperator H) (ν : H → Measure Ω)
+    (s : Set Ω) (hs : MeasurableSet s) (T : H →L[ℂ] H) (hT : T.IsPositive)
+    (hν : ∀ x, ν x s = ENNReal.ofReal (diagonalExpectationValue T hT.isSelfAdjoint x)) :
+    densityMeasure ρ ν s =
+      ENNReal.ofReal (ρ.observableExpectation ⟨T, hT.isSelfAdjoint⟩) := by
+  let A : Observable H := ⟨T, hT.isSelfAdjoint⟩
+  let g : EigenvectorIndex ρ.op → ℝ := fun a =>
+    a.1.1 * diagonalExpectationValue A.1 A.2
+      (eigenvectorFamily ρ.spectralTraceClass.compact a)
+  have hg : ∀ a, 0 ≤ g a := fun a => mul_nonneg (ρ.eigenvalue_nonneg a)
+    (diagonalExpectationValue_nonneg T hT _)
+  have hsum : HasSum g (ρ.observableExpectation A) :=
+    ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
+      (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
+  change densityMeasure ρ ν s = ENNReal.ofReal (ρ.observableExpectation A)
+  rw [densityMeasure, Measure.sum_apply _ hs, ← hsum.tsum_eq,
+    ENNReal.ofReal_tsum_of_nonneg hg hsum.summable]
+  apply tsum_congr
+  intro a
+  rw [Measure.smul_apply, smul_eq_mul, hν]
+  exact (ENNReal.ofReal_mul (ρ.eigenvalue_nonneg a)).symm
+
+/-- Mixing normalized unit-vector measures gives a probability measure. -/
+theorem densityMeasure_isProbabilityMeasure (ρ : DensityOperator H) (ν : H → Measure Ω)
+    (hν : ∀ x, ‖x‖ = 1 → ν x Set.univ = 1) :
+    IsProbabilityMeasure (densityMeasure ρ ν) where
+  measure_univ := by
+    rw [densityMeasure, Measure.sum_apply _ MeasurableSet.univ]
+    simp only [Measure.smul_apply, smul_eq_mul,
+      fun a : EigenvectorIndex ρ.op =>
+        hν _ (eigenvectorFamily_norm_eq_one ρ a), mul_one]
+    rw [← ENNReal.ofReal_tsum_of_nonneg ρ.eigenvalue_nonneg
+      ρ.hasSum_eigenvalues_eq_one.summable, ρ.tsum_eigenvalues_eq_one]
+    simp
+
 namespace MeasurePOVM
 
-/-- A density state's Born measure is the positive mixture of vector measures with
-the density operator's spectral weights. -/
+/-- A density state's Born measure is the positive mixture of its vector measures. -/
 def bornMeasure (P : MeasurePOVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
-  Measure.sum fun a : EigenvectorIndex ρ.op =>
-    ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.spectralTraceClass.compact a)
+  densityMeasure ρ P.vectorMeasure
 
 /-- On measurable events the derived Born measure recovers the trace pairing. -/
 theorem bornMeasure_apply (P : MeasurePOVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
     P.bornMeasure ρ s =
-      ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) := by
-  let A : Observable H := ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩
-  let g : EigenvectorIndex ρ.op → ℝ := fun a =>
-    a.1.1 * diagonalExpectationValue A.1 A.2
-      (eigenvectorFamily ρ.spectralTraceClass.compact a)
-  have hg : ∀ a, 0 ≤ g a := fun a => mul_nonneg (ρ.eigenvalue_nonneg a)
-    (diagonalExpectationValue_nonneg (P.effect s) (P.pos s hs) _)
-  have hsum : HasSum g (ρ.observableExpectation A) :=
-    ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
-      (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
-  change P.bornMeasure ρ s = ENNReal.ofReal (ρ.observableExpectation A)
-  rw [bornMeasure, Measure.sum_apply _ hs, ← hsum.tsum_eq,
-    ENNReal.ofReal_tsum_of_nonneg hg hsum.summable]
-  apply tsum_congr
-  intro a
-  rw [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_apply _ s hs]
-  exact (ENNReal.ofReal_mul (ρ.eigenvalue_nonneg a)).symm
+      ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) :=
+  densityMeasure_apply ρ P.vectorMeasure s hs (P.effect s) (P.pos s hs)
+    (fun x => P.vectorMeasure_apply x s hs)
 
 /-- The Born measure is normalized. -/
 instance bornMeasure_isProbabilityMeasure (P : MeasurePOVM H Ω) (ρ : DensityOperator H) :
@@ -110,7 +136,7 @@ theorem measurementExpectation_eq_observableExpectation
     P.measurementExpectation ρ f = ρ.observableExpectation A := by
   have hsum := ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
     (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
-  unfold measurementExpectation bornMeasure at *
+  unfold measurementExpectation bornMeasure densityMeasure at *
   rw [integral_sum_measure hf, ← hsum.tsum_eq]
   apply tsum_congr
   intro a

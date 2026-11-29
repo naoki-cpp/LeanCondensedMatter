@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
+import LeanCondensedMatter.QuantumTheory.POVM.Measure
 import LeanCondensedMatter.QuantumTheory.POVM.Basic
 import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.Probability.ProbabilityMassFunction.Basic
@@ -16,16 +16,16 @@ expectation is first proved self-adjoint and transported losslessly to `ℝ`; it
 bundles the value as `NNReal`. `bornPMF` packages all countable outcomes as a normalized probability
 mass function.
 
-Probability normalization follows from a nonnegative summable double series over density
-eigenvectors and measurement outcomes. The internal kernel uses lossless diagonal expectations of
-positive effects and never defines a physical scalar by discarding an imaginary part with `.re`.
+The discrete scalar measures use Dirac masses. The general density-measure construction
+supplies normalization and trace evaluation; the PMF is recovered from singleton masses.
 -/
 
 noncomputable section
 
 namespace QuantumTheory
 
-open ContinuousLinearMap
+open ContinuousLinearMap MeasureTheory
+open scoped ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [Countable M]
@@ -62,72 +62,77 @@ theorem DensityOperator.expectation_effect_eq_probNNReal
   · simpa [probNNReal, probSelfAdjoint, Complex.selfAdjointEquiv] using
       ρ.expectation_im_eq_zero_of_isSymmetric (P.pos m).isSelfAdjoint.isSymmetric
 
-private noncomputable def probabilityKernel (P : POVM H M)
-    (ρ : DensityOperator H) (a : EigenvectorIndex ρ.op) (m : M) : ℝ :=
-  a.1.1 * diagonalExpectationValue (P.E m) (P.pos m).isSelfAdjoint
-    (eigenvectorFamily ρ.spectralTraceClass.compact a)
+namespace POVM
 
-private theorem hasSum_probabilityKernel_outcome (P : POVM H M)
-    (ρ : DensityOperator H) (a : EigenvectorIndex ρ.op) :
-    HasSum (fun m => probabilityKernel P ρ a m) a.1.1 := by
-  let e := eigenvectorFamily ρ.spectralTraceClass.compact a
-  have hinner : HasSum (fun m => (inner ℂ e (P.E m e) : ℂ)) (inner ℂ e e) :=
-    P.hasSum_inner_apply e
+variable [MeasurableSpace M]
+
+/-- The scalar measure of a discrete POVM in a vector. -/
+def vectorMeasure (P : POVM H M) (x : H) : Measure M :=
+  Measure.sum fun m =>
+    ENNReal.ofReal (diagonalExpectationValue (P.E m) (P.pos m).isSelfAdjoint x) • Measure.dirac m
+
+/-- Unit vectors give normalized scalar measures. -/
+theorem vectorMeasure_univ (P : POVM H M) (x : H) (hx : ‖x‖ = 1) :
+    P.vectorMeasure x Set.univ = 1 := by
   have hcomplex : HasSum
-      (fun m => ((diagonalExpectationValue (P.E m) (P.pos m).isSelfAdjoint e : ℝ) : ℂ))
+      (fun m => (diagonalExpectationValue (P.E m) (P.pos m).isSelfAdjoint x : ℂ))
       ((1 : ℝ) : ℂ) := by
-    simpa [inner_self_eq_norm_sq_to_K, e, eigenvectorFamily_norm_eq_one ρ a] using
-      HasSum.congr_fun hinner fun m =>
-        coe_diagonalExpectationValue_right (P.E m) (P.pos m).isSelfAdjoint e
-  have hreal :
-      HasSum (fun m => diagonalExpectationValue (P.E m) (P.pos m).isSelfAdjoint e) 1 :=
-    Complex.hasSum_ofReal.mp hcomplex
-  simpa [probabilityKernel, e] using hreal.mul_left a.1.1
+    simpa [coe_diagonalExpectationValue_right, inner_self_eq_norm_sq_to_K, hx] using
+      P.hasSum_inner_apply x
+  have hreal := Complex.hasSum_ofReal.mp hcomplex
+  rw [vectorMeasure, Measure.sum_apply _ MeasurableSet.univ]
+  simp only [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _),
+    mul_one]
+  rw [← ENNReal.ofReal_tsum_of_nonneg
+    (fun m => diagonalExpectationValue_nonneg (P.E m) (P.pos m) x) hreal.summable,
+    hreal.tsum_eq]
+  simp
 
-private theorem hasSum_probabilityKernel_eigenvector (P : POVM H M)
-    (ρ : DensityOperator H) (m : M) :
-    HasSum (fun a => probabilityKernel P ρ a m) (probNNReal P ρ m : ℝ) := by
-  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint
-    (P.E m) (P.pos m).isSelfAdjoint
-    (by simpa only [DensityOperator.expectation_apply] using
-      ρ.expectation_effect_eq_probNNReal P m)
+/-- The Born measure of a discrete POVM uses the same density mixture as general POVMs. -/
+def bornMeasure (P : POVM H M) (ρ : DensityOperator H) : Measure M :=
+  densityMeasure ρ P.vectorMeasure
 
-/-- The canonical nonnegative Born probabilities have sum one. -/
-theorem hasSum_probNNReal (P : POVM H M) (ρ : DensityOperator H) :
-    HasSum (probNNReal P ρ) 1 := by
-  let g : EigenvectorIndex ρ.op × M → ℝ :=
-    fun p => probabilityKernel P ρ p.1 p.2
-  have hg_nonneg : ∀ p, 0 ≤ g p := by
-    rintro ⟨a, m⟩
-    exact mul_nonneg
-      (eigenvalue_nonneg_of_isPositive ρ.pos.toLinearMap a)
-      (diagonalExpectationValue_nonneg (P.E m) (P.pos m)
-        (eigenvectorFamily ρ.spectralTraceClass.compact a))
-  have hrow : ∀ a, HasSum (fun m => g (a, m)) a.1.1 := fun a => by
-    simpa [g] using hasSum_probabilityKernel_outcome P ρ a
-  have hg_summable : Summable g :=
-    (summable_prod_of_nonneg hg_nonneg).mpr ⟨fun a => (hrow a).summable, by
-      simpa only [fun a => (hrow a).tsum_eq] using
-        ρ.hasSum_eigenvalues_eq_one.summable⟩
-  have hcol : ∀ m, HasSum (fun a => g (a, m)) (probNNReal P ρ m : ℝ) := fun m => by
-    simpa [g] using hasSum_probabilityKernel_eigenvector P ρ m
-  have hreal := ((Equiv.prodComm M (EigenvectorIndex ρ.op)).hasSum_iff.mpr
-    hg_summable.hasSum).prod_fiberwise hcol
-  rw [← (hg_summable.hasSum.prod_fiberwise hrow).tsum_eq,
-    ρ.tsum_eigenvalues_eq_one] at hreal
-  exact (NNReal.hasSum_coe).mp hreal
+instance bornMeasure_isProbabilityMeasure (P : POVM H M) (ρ : DensityOperator H) :
+    IsProbabilityMeasure (P.bornMeasure ρ) :=
+  densityMeasure_isProbabilityMeasure ρ P.vectorMeasure P.vectorMeasure_univ
 
-/-- The normalized countable Born distribution associated with a POVM and density state. -/
+/-- Singleton masses recover the typed Born probabilities. -/
+theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H)
+    [MeasurableSingletonClass M] (m : M) :
+    P.bornMeasure ρ {m} = (probNNReal P ρ m : ENNReal) := by
+  let A : Observable H := ⟨P.E m, (P.pos m).isSelfAdjoint⟩
+  have h : ρ.observableExpectation A = (probNNReal P ρ m : ℝ) := by
+    apply Complex.ofReal_injective
+    exact (ρ.expectation_observable A).symm.trans (ρ.expectation_effect_eq_probNNReal P m)
+  change densityMeasure ρ P.vectorMeasure {m} = _
+  rw [densityMeasure_apply ρ P.vectorMeasure _ (measurableSet_singleton m) (P.E m) (P.pos m)
+    (fun x => Measure.sum_smul_dirac_singleton)]
+  change ENNReal.ofReal (ρ.observableExpectation A) = _
+  rw [h]
+  simp
+
+end POVM
+
+/-- The normalized countable Born distribution is the PMF of the discrete Born measure. -/
 noncomputable def bornPMF (P : POVM H M) (ρ : DensityOperator H) : PMF M :=
-  ⟨fun m => (probNNReal P ρ m : ENNReal),
-    (ENNReal.hasSum_coe).mpr (hasSum_probNNReal P ρ)⟩
+  letI : MeasurableSpace M := ⊤
+  letI : MeasurableSingletonClass M := ⟨fun _ => trivial⟩
+  (P.bornMeasure ρ).toPMF
 
 /-- Evaluation of the Born probability mass function recovers the canonical nonnegative
 probability, embedded in `ENNReal`. -/
 @[simp]
 theorem bornPMF_apply (P : POVM H M) (ρ : DensityOperator H) (m : M) :
-    bornPMF P ρ m = (probNNReal P ρ m : ENNReal) :=
-  rfl
+    bornPMF P ρ m = (probNNReal P ρ m : ENNReal) := by
+  letI : MeasurableSpace M := ⊤
+  letI : MeasurableSingletonClass M := ⟨fun _ => trivial⟩
+  exact P.bornMeasure_singleton ρ m
+
+/-- The canonical nonnegative Born probabilities have sum one. -/
+theorem hasSum_probNNReal (P : POVM H M) (ρ : DensityOperator H) :
+    HasSum (probNNReal P ρ) 1 := by
+  apply ENNReal.hasSum_coe.mp
+  simpa only [bornPMF_apply, ENNReal.coe_one] using (bornPMF P ρ).hasSum_coe_one
 
 /-- Every canonical discrete Born probability is at most one. -/
 theorem probNNReal_le_one (P : POVM H M) (ρ : DensityOperator H) (m : M) :
