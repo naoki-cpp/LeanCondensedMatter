@@ -38,7 +38,7 @@ theorem phaseState_val (c : ℂ) (hc : ‖c‖ = 1) (ψ : StateVector H) :
 on the state space. Self-adjointness guarantees real diagonal matrix elements; it is
 not an independent postulate but the defining property that makes an operator eligible to
 represent a measurable physical quantity. -/
-def Observable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :=
+noncomputable def Observable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :=
   selfAdjoint (H →L[ℂ] H)
 
 variable [CompleteSpace H]

@@ -41,9 +41,9 @@ private def spectralFunctional (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
         rw [map_smul]
         simp [Complex.real_smul] }
     (fun f hf => by
-      apply ContinuousLinearMap.IsPositive.re_inner_nonneg_right
-      apply ContinuousLinearMap.nonneg_iff_isPositive.mp
-      exact (cfcHom_nonneg_iff A.2).mpr (fun t => hf t))
+      change 0 ≤ (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).re
+      exact (ContinuousLinearMap.nonneg_iff_isPositive.mp
+        ((cfcHom_nonneg_iff A.2).mpr (fun t => hf t))).re_inner_nonneg_right x)
 
 /-- Scalar spectral measure of an arbitrary, not necessarily normalized, vector. -/
 def vectorSpectralMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H) : Measure (spectrum ℝ A.1) :=
