@@ -1,6 +1,6 @@
 export function head(node) { return node?.kind === "app" ? node.fn?.name : node?.name; }
 export function argumentsOf(node) { return node?.kind === "app" && Array.isArray(node.args) ? node.args : []; }
-export function isVar(node, id) { return node?.kind === "var" && node.id === id; }
+function isVar(node, id) { return node?.kind === "var" && node.id === id; }
 export function constantHead(node) {
   const fn = node?.kind === "app" ? node.fn : node;
   return fn?.kind === "const" ? fn.name : undefined;
@@ -8,7 +8,7 @@ export function constantHead(node) {
 
 // A semilinear self-map is not necessarily a complex-linear operator.
 // Require the actual RingHom.id Complex and the same Hilbert-space variable.
-export function variableRoles(bindings, hilbertSpaces) {
+function variableRoles(bindings, hilbertSpaces) {
   const roles = new Map();
   for (const binder of bindings) {
     if (binder.role !== "variable") continue;
@@ -35,7 +35,7 @@ export function variableRoles(bindings, hilbertSpaces) {
 export const MAP_APPLICATIONS = new Set(["DFunLike.coe", "FunLike.coe", "LinearMap.toFun", "ContinuousLinearMap.toFun"]);
 const OPERATOR_BINARY = new Set(["HAdd.hAdd", "HSub.hSub", "HMul.hMul", "LinearMap.comp", "ContinuousLinearMap.comp"]);
 
-export function sameOperator(left, right) {
+function sameOperator(left, right) {
   return left?.kind === "operator" && right?.kind === "operator" &&
     left.space === right.space && left.map === right.map;
 }
