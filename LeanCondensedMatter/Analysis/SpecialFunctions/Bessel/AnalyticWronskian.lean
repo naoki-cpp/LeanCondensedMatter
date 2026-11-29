@@ -50,20 +50,27 @@ noncomputable def besselFormalH0 : ℂ⟦X⟧ :=
   PowerSeries.mk fun n : ℕ =>
     (harmonic n : ℂ) / ((n.factorial : ℂ) ^ 2)
 
+/-- The formal J₀ factorial coefficient agrees with the *actual*
+regularized hypergeometric coefficient for bottom parameter 1. -/
+theorem besselFormalJ0_coeff_eq_regularizedHGFun (n : ℕ) :
+    PowerSeries.coeff n besselFormalJ0 =
+      Complex.regularizedHGFunCoeff 0 {(1 : ℂ)} n := by
+  have h := BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one 0 n
+  simpa [besselFormalJ0, pow_two] using h.symm
+
 /-- The J₀ Frobenius coefficients satisfy the Bessel recurrence
 without any convergence assumptions. -/
 theorem besselFormalJ0_coeff_succ (n : ℕ) :
     ((n + 1 : ℕ) : ℂ) ^ 2 *
       PowerSeries.coeff (n + 1) besselFormalJ0 =
         PowerSeries.coeff n besselFormalJ0 := by
-  simp only [besselFormalJ0, PowerSeries.coeff_mk]
-  have hn : ((n + 1 : ℕ) : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.succ_ne_zero n
-  have hf : (n.factorial : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
-  rw [Nat.factorial_succ]
-  push_cast
-  field_simp [hn, hf]
+  rw [besselFormalJ0_coeff_eq_regularizedHGFun,
+    besselFormalJ0_coeff_eq_regularizedHGFun, pow_two, mul_assoc]
+  have h : ((n + 1 : ℕ) : ℂ) * Complex.regularizedHGFunCoeff 0 {(1 : ℂ)} (n + 1) =
+      Complex.regularizedHGFunCoeff 0 {(2 : ℂ)} n := by
+    simpa using BesselHypergeometric.regularizedHGFunCoeff_index_shift 0 n
+  rw [h]
+  simpa using BesselHypergeometric.regularizedHGFunCoeff_parameter_shift 0 n
 
 private theorem harmonic_succ_complex (n : ℕ) :
     (harmonic (n + 1) : ℂ) =
@@ -272,14 +279,6 @@ open BesselHypergeometric
 open BesselFormal
 
 noncomputable section
-
-/-- The formal J₀ factorial coefficient agrees with the *actual*
-regularized hypergeometric coefficient for bottom parameter 1. -/
-theorem besselFormalJ0_coeff_eq_regularizedHGFun (n : ℕ) :
-    PowerSeries.coeff n besselFormalJ0 =
-      Complex.regularizedHGFunCoeff 0 {(1 : ℂ)} n := by
-  have h := regularizedHGFunCoeff_zero_singleton_nat_add_one 0 n
-  simpa [besselFormalJ0, pow_two] using h.symm
 
 /-- The formal derivative of J₀ has exactly the bottom-parameter-2
 hypergeometric coefficients. This is a coefficient-level statement,

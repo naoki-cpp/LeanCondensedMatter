@@ -31,33 +31,32 @@ theorem regularizedHGFunCoeff_zero_singleton_nat_add_one (k n : ℕ) :
     exact Complex.Gamma_nat_eq_factorial (n + k)
   simp [Complex.regularizedHGFunCoeff, Nat.cast_add, hgamma]
 
+private theorem mul_factorial_succ_reciprocal (n m : ℕ) :
+    ((n + 1 : ℕ) : ℂ) * (1 / ((m.factorial : ℂ) * ((n + 1).factorial : ℂ))) =
+      1 / ((m.factorial : ℂ) * (n.factorial : ℂ)) := by
+  rw [Nat.factorial_succ n]
+  push_cast
+  have hn : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+  have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+  have hg : (m.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero m
+  field_simp [hn, hf, hg]
+
 /-- Differentiating a regularized hypergeometric coefficient shifts its lower parameter. -/
 theorem regularizedHGFunCoeff_index_shift (k n : ℕ) :
     ((n + 1 : ℕ) : ℂ) * Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} (n + 1) =
       Complex.regularizedHGFunCoeff 0 {((k + 2 : ℕ) : ℂ)} n := by
   rw [regularizedHGFunCoeff_zero_singleton_nat_add_one k (n + 1),
     regularizedHGFunCoeff_zero_singleton_nat_add_one (k + 1) n,
-    show n + 1 + k = n + (k + 1) by ac_rfl, Nat.factorial_succ n]
-  push_cast
-  have hn : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-  have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hg : ((n + (k + 1)).factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-  field_simp [hn, hf, hg]
+    show n + 1 + k = n + (k + 1) by ac_rfl]
+  simpa only [mul_comm] using mul_factorial_succ_reciprocal n (n + (k + 1))
 
 /-- Shifting the lower parameter multiplies the coefficient by the corresponding factorial step. -/
-private theorem regularizedHGFunCoeff_parameter_shift (k n : ℕ) :
+theorem regularizedHGFunCoeff_parameter_shift (k n : ℕ) :
     ((n + k + 1 : ℕ) : ℂ) * Complex.regularizedHGFunCoeff 0 {((k + 2 : ℕ) : ℂ)} n =
       Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} n := by
   rw [regularizedHGFunCoeff_zero_singleton_nat_add_one (k + 1) n,
     regularizedHGFunCoeff_zero_singleton_nat_add_one k n]
-  change ((n + k + 1 : ℕ) : ℂ) *
-    (1 / ((n.factorial : ℂ) * ((n + k + 1).factorial : ℂ))) = _
-  rw [Nat.factorial_succ (n + k)]
-  push_cast
-  have hn : (n : ℂ) + (k : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (n + k)
-  have hf : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hg : ((n + k).factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-  field_simp
+  exact mul_factorial_succ_reciprocal (n + k) n
 
 /-- The regularized hypergeometric function with empty upper parameters is its scalar series. -/
 theorem regularizedHGFun_zero_eq_tsum (b : Multiset ℂ) (w : ℂ) :
