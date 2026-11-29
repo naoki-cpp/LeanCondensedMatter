@@ -74,6 +74,20 @@ theorem vectorMeasure_real_apply (P : POVM H Ω) (x : H) (s : Set Ω)
   rw [measureReal_def, P.vectorMeasure_apply x s hs,
     ENNReal.toReal_ofReal (diagonalExpectationValue_nonneg _ (P.pos s hs) x)]
 
+/-- All effects are determined by the scalar vector measures. -/
+theorem effect_eq_of_vectorMeasure_eq (P Q : POVM H Ω)
+    (h : ∀ x, P.vectorMeasure x = Q.vectorMeasure x) (s : Set Ω) :
+    P.effect s = Q.effect s := by
+  classical
+  by_cases hs : MeasurableSet s
+  · apply ContinuousLinearMap.coe_injective
+    apply (ext_inner_map _ _).mp
+    intro x
+    rw [← coe_diagonalExpectationValue _ (P.pos s hs).isSelfAdjoint,
+      ← coe_diagonalExpectationValue _ (Q.pos s hs).isSelfAdjoint,
+      ← P.vectorMeasure_real_apply x s hs, ← Q.vectorMeasure_real_apply x s hs, h x]
+  · rw [P.effect_nonmeasurable s hs, Q.effect_nonmeasurable s hs]
+
 /-- Event probabilities are the represented moments of their indicator functions. -/
 theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :

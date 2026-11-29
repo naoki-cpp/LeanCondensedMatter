@@ -122,6 +122,24 @@ theorem spectralPVM_represents_integral (A : Observable H) (f : spectrum ℝ A.1
     A.spectralPVM.toPOVM.RepresentsFirstMoment f (A.spectralOperatorIntegral f hf) :=
   fun x => ⟨MemLp.integrable (by norm_num) (hf x), (A.spectralOperatorIntegral_diagonal f hf x).symm⟩
 
+/-- Bounded measurable spectral functions are square integrable in every vector measure. -/
+theorem spectralMemLp_of_bounded (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) (x : H) :
+    MemLp f 2 (A.vectorSpectralMeasure x) :=
+  MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)
+
+/-- Bounded measurable spectral functions have the Born-integral trace representation. -/
+theorem measurementExpectation_spectralOperatorIntegral (A : Observable H)
+    (ρ : DensityOperator H) (f : spectrum ℝ A.1 → ℝ)
+    (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) :
+    A.spectralPVM.toPOVM.measurementExpectation ρ f =
+      ρ.observableExpectation (A.spectralOperatorIntegral f
+        (A.spectralMemLp_of_bounded f hf C hC)) :=
+  A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ f _
+    (MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
+      (MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)))
+    (A.spectralPVM_represents_integral f _)
+
 /-- Continuous functional calculus represents the corresponding spectral integral. -/
 theorem spectralPVM_represents_continuous (A : Observable H)
     (f : C_c(spectrum ℝ A.1, ℝ)) :
@@ -180,6 +198,19 @@ theorem spectralPVM_represents (A : Observable H) :
     exact cfcHom_id A.2
   rw [he] at h
   exact h
+
+/-- Continuous test-function representations uniquely determine all spectral event effects. -/
+theorem spectralPVM_effect_unique (A : Observable H) (P : PVM H (spectrum ℝ A.1))
+    (hP : ∀ f : C_c(spectrum ℝ A.1, ℝ),
+      P.toPOVM.RepresentsFirstMoment (fun x => f x)
+        ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩)
+    (s : Set (spectrum ℝ A.1)) :
+    P.effect s = A.spectralPVM.effect s := by
+  apply POVM.effect_eq_of_vectorMeasure_eq
+  intro x
+  apply Measure.ext_of_integral_eq_on_compactlySupported
+  intro f
+  exact ((hP f x).2).trans (A.spectralPVM_represents_continuous f x).2.symm
 
 /-- The real-line and spectrum-subtype measurements have the same mean. -/
 theorem spectralPVMReal_expectation (A : Observable H) (ρ : DensityOperator H) :

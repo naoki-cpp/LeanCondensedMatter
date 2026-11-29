@@ -30,8 +30,7 @@ private def spectralEval (A : Observable H) (x : H) :
   toFun f := cfcHom A.2 f x
   map_add' f g := by
     change cfcHom A.2 (f + g) x = _
-    rw [map_add]
-    rfl
+    simp only [map_add, ContinuousLinearMap.add_apply]
   map_smul' r f := by
     change cfcHom A.2 (r • f) x = _
     rw [map_smul]
@@ -177,7 +176,7 @@ private theorem spectralL2_one (A : Observable H) (x : H) :
       (1 : ℝ)).toLp (fun _ => 1) =
       (1 : C(spectrum ℝ A.1, ℝ)).toLp 2 (A.vectorSpectralMeasure x) ℝ := by
     apply Lp.ext
-    exact MemLp.coeFn_toLp _ |>.trans (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) _ 1).symm
+    exact (MemLp.coeFn_toLp _).trans (ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℝ) _ 1).symm
   rw [h, spectralL2_toLp, map_one]
   rfl
 
@@ -189,7 +188,7 @@ theorem spectralFunctionVector_inner (A : Observable H) (f : spectrum ℝ A.1 �
   calc
     _ = inner ℂ (A.spectralL2 x ((hf x).toLp f))
         (A.spectralL2 x ((memLp_const (p := (2 : ℝ≥0∞)) (μ := A.vectorSpectralMeasure x)
-          (1 : ℝ)).toLp (fun _ => 1))) := by rw [A.spectralL2_one]; rfl
+          (1 : ℝ)).toLp (fun _ => 1))) := by simp only [spectralL2_one, spectralFunctionVector]
     _ = _ := by
       rw [spectralL2_inner, L2.inner_def]
       apply congrArg Complex.ofReal
