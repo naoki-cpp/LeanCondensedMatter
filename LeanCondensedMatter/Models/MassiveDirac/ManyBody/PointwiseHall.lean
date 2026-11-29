@@ -101,8 +101,7 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
           cleanBandFockHallDensity band e v m px py)) := by
   classical
   have hgap : bandEnergy (modeBand 0) v m px py - bandEnergy (modeBand 1) v m px py ≠ 0 := by
-    simpa [modeBand, interbandEnergyGap, bandEnergy] using
-      interbandEnergyGap_ne_zero_of_energy_ne_zero TwoBand.lower v m px py hE
+    exact sub_ne_zero.mpr ((bandEnergy_injective v m px py hE).ne (by simp [modeBand]))
   have h := tendsto_twoModeFockHallKuboResponse_re
     (fun i => bandEnergy (modeBand i) v m px py)
     probability
