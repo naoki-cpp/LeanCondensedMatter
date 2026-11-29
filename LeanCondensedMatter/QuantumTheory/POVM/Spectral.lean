@@ -29,7 +29,9 @@ noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M :=
     (fun x => by
       simpa only [InnerProductSpace.rankOne_apply, HilbertBasis.repr_apply_apply,
         OrthonormalBasis.coe_toHilbertBasis] using b.toHilbertBasis.hasSum_repr x)
-    (fun m => InnerProductSpace.isIdempotentElem_rankOne_self (𝕜 := ℂ) (b.orthonormal.1 m))
+    (fun m => by
+      rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
+        b.inner_eq_one, one_smul])
     (fun m n h => by
       rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
         b.inner_eq_zero h, zero_smul])
@@ -46,8 +48,11 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
   intro m
   change ((ofOrthonormalBasis b).toPOVM.firstMoment f).1 (b m) = A.1 (b m)
   rw [hA m]
-  simp only [POVM.firstMoment, ofOrthonormalBasis, PVM.ofEffects_E,
-    ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply, InnerProductSpace.rankOne_apply]
+  have hE (n : M) : (ofOrthonormalBasis b).toPOVM.E n =
+      InnerProductSpace.rankOne ℂ (b n) (b n) :=
+    PVM.ofEffects_E _ _ _ _ _ n
+  simp only [POVM.firstMoment, ContinuousLinearMap.sum_apply,
+    ContinuousLinearMap.smul_apply, hE, InnerProductSpace.rankOne_apply]
   rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
   · rw [b.inner_eq_one, one_smul]
   · intro n _ hn
