@@ -164,9 +164,8 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax i j =
         (entryHarmonics i j p).eval θ := by
-    have h := congrArg (fun M : Matrix2 => M i j) (hfield p θ)
     simpa only [entryHarmonics, AngularHarmonicCoefficients.eval_map,
-      Matrix.entryLinearMap_apply] using h
+      Matrix.entryLinearMap_apply] using congrArg (fun M : Matrix2 => M i j) (hfield p θ)
   change
     finiteCutoffPhysicalMomentumPolarFourier hbar pMax
         (fun p θ =>
@@ -240,8 +239,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
     ext i j
     fin_cases i <;> fin_cases j <;> simp [inPlaneSpinRotation]
   have hU0inv : inPlaneSpinRotationInverse 0 = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [inPlaneSpinRotationInverse]
+    simpa only [hU0, one_mul] using inPlaneSpinRotation_mul_inverse 0
   have hpoint0 (p : ℝ) : angular 0 p = base p := by
     simpa only [hU0, hU0inv, one_mul, mul_one] using hpoint 0 p
   ext i j
