@@ -1,13 +1,11 @@
 import { leanPrettyToTex } from "./lean-math.js";
-import { constantHead, roleOf, MAP_APPLICATIONS } from "./statement-types.js";
+import { head, constantHead, roleOf, MAP_APPLICATIONS } from "./statement-types.js";
 
 export const SYMBOLS = new Map([["Real", "\\mathbb{R}"], ["Complex", "\\mathbb{C}"],
   ["Nat", "\\mathbb{N}"], ["Int", "\\mathbb{Z}"], ["Rat", "\\mathbb{Q}"]]);
 export const INFIX = new Map([["Eq", "="], ["Iff", "\\iff"], ["And", "\\land"],
   ["Or", "\\lor"], ["HAdd.hAdd", "+"], ["HSub.hSub", "-"],
   ["HMul.hMul", "\\cdot"], ["HDiv.hDiv", "/"], ["LE.le", "\\le"], ["LT.lt", "<"]]);
-// A generic Coe instance with these types need not be the canonical inclusion.
-export const COERCIONS = new Set(["Complex.ofReal"]);
 
 export function identifier(name) {
   if (typeof name !== "string" || !name) return null;
@@ -16,6 +14,30 @@ export function identifier(name) {
 }
 
 export function parenthesized(tex) { return "\\left(" + tex + "\\right)"; }
+
+// Synthetic names distinguish nested binders from Lean identifiers.
+export function displayIndex(depth, prefix = "i") {
+  return "\\mathsf{" + prefix + "}_{" + depth + "}";
+}
+
+// Both lambda sums and sums of supplied functions use the same domain,
+// operator, and index rules. The caller owns lexical scope and recursion.
+export function summationNotation(node, depth, render, renderLambda) {
+  const name = constantHead(node);
+  const finite = name === "Finset.sum" || name === "Finset.prod";
+  if ((!finite && name !== "tsum") || node.args.length !== (finite ? 2 : 1)) return null;
+  const fn = node.args.at(-1);
+  const domain = finite ? render(node.args[0]) : null;
+  if (finite && domain === null) return null;
+  const parts = renderLambda(fn);
+  const index = parts?.index ?? displayIndex(depth);
+  const range = finite ? domain : parts?.type;
+  const fnTex = parts ? null : render(fn);
+  if (!parts && fnTex === null) return null;
+  const body = parts?.body ?? parenthesized(fnTex) + parenthesized(index);
+  const symbol = name === "Finset.prod" ? "\\prod" : "\\sum";
+  return symbol + "_{" + index + (range == null ? "" : "\\in " + range) + "}" + parenthesized(body);
+}
 
 function operatorFactor(node, tex) {
   // Juxtaposition is associative, but sums, scalar actions and other compound
@@ -50,9 +72,7 @@ export function styledVariable(node, roles) {
 }
 
 // Render only known fully qualified constants with the expected explicit arity.
-// The synthetic index is a display-only bound variable, distinct from Lean identifiers
-// (which use \mathrm). Depth distinguishes nested summation indices.
-export function operatorNotation(node, args, depth, roles, renderOperand) {
+function operatorNotation(node, args, roles, renderOperand) {
   if (node.fn?.kind !== "const") return null;
   const name = node.fn.name;
   if (args.length === 1) {
@@ -68,10 +88,6 @@ export function operatorNotation(node, args, depth, roles, renderOperand) {
       case "NormedSpace.exp":
       case "Real.exp":
       case "Complex.exp": return "\\exp" + parenthesized(x);
-      case "tsum": {
-        const index = "\\mathsf{i}_{" + depth + "}";
-        return "\\sum_{" + index + "}" + parenthesized(parenthesized(x) + parenthesized(index));
-      }
       default: return null;
     }
   }
@@ -101,12 +117,6 @@ export function operatorNotation(node, args, depth, roles, renderOperand) {
       case "Function.comp":
       case "LinearMap.comp":
       case "ContinuousLinearMap.comp": return parenthesized(x) + "\\circ " + parenthesized(y);
-      case "Finset.sum":
-      case "Finset.prod": {
-        const index = "\\mathsf{i}_{" + depth + "}";
-        const symbol = name === "Finset.sum" ? "\\sum" : "\\prod";
-        return symbol + "_{" + index + "\\in " + x + "}" + parenthesized(parenthesized(y) + parenthesized(index));
-      }
       default: return null;
     }
   }
@@ -137,3 +147,18 @@ export function operatorNotation(node, args, depth, roles, renderOperand) {
   return null;
 }
 
+export function applicationNotation(node, args, roles, renderOperand) {
+  const special = operatorNotation(node, args, roles, renderOperand);
+  if (special !== null) return special;
+  const name = head(node);
+  if (INFIX.has(name) && args.length === 2) {
+    return parenthesized(args[0]) + " " + INFIX.get(name) + " " + parenthesized(args[1]);
+  }
+  if (name === "Not" && args.length === 1) return "\\lnot" + parenthesized(args[0]);
+  if (name === "HPow.hPow" && args.length === 2) return parenthesized(args[0]) + "^{" + args[1] + "}";
+  // A generic Coe instance need not be the canonical real-to-complex inclusion.
+  if (name === "Complex.ofReal" && args.length === 1 && node.argumentType === "Real" && node.resultType === "Complex") {
+    return "\\iota_{\\mathbb{R}\\hookrightarrow\\mathbb{C}}" + parenthesized(args[0]);
+  }
+  return null;
+}

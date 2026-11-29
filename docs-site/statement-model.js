@@ -1,6 +1,7 @@
 import { leanPrettyToTex } from "./lean-math.js";
-import { head, argumentsOf, statementContext } from "./statement-types.js";
-import { SYMBOLS, INFIX, COERCIONS, identifier, styledVariable, operatorNotation, parenthesized } from "./statement-notation.js";
+import { argumentsOf, statementContext } from "./statement-types.js";
+import { SYMBOLS, INFIX, identifier, styledVariable, applicationNotation, parenthesized,
+  displayIndex, summationNotation } from "./statement-notation.js";
 
 // Full identifiers remain available in the symbol key. Colliding short names stay qualified.
 function constantLabels(presentation) {
@@ -30,31 +31,15 @@ function constantLabels(presentation) {
 
 // A lambda binder is identified by its elaborated free-variable ID, not its name.
 // Synthetic names cannot capture Lean identifiers or enclosing synthetic binders.
-function lambdaParts(node, labels, depth, bound, roles, prefix = "v") {
+function lambdaParts(node, depth, bound, render, prefix = "v") {
   if (node?.kind !== "lambda" || typeof node.binder?.id !== "string" ||
       !node.binder.type || !node.body || bound.has(node.binder.id) || depth > 32) return null;
-  const index = "\\mathsf{" + prefix + "}_{" + depth + "}";
-  const type = expressionToTex(node.binder.type, labels, depth + 1, bound, roles);
+  const index = displayIndex(depth, prefix);
+  const type = render(node.binder.type);
   const scoped = new Map(bound);
   scoped.set(node.binder.id, index);
-  const body = expressionToTex(node.body, labels, depth + 1, scoped, roles);
+  const body = render(node.body, scoped);
   return type === null || body === null ? null : { index, type, body };
-}
-
-function binderNotation(node, labels, depth, bound, roles) {
-  if (node.fn?.kind !== "const") return null;
-  const name = node.fn.name;
-  const finite = name === "Finset.sum" || name === "Finset.prod";
-  if (!finite && name !== "tsum") return null;
-  if (node.args.length !== (finite ? 2 : 1)) return null;
-  const lambda = node.args[finite ? 1 : 0];
-  const parts = lambdaParts(lambda, labels, depth, bound, roles, "i");
-  if (!parts) return null;
-  const domain = finite ? expressionToTex(node.args[0], labels, depth + 1, bound, roles) : parts.type;
-  if (domain === null) return null;
-  const op = name === "Finset.prod" ? "\\prod" : "\\sum";
-  return op + "_{" + parts.index + "\\in " + domain +
-    "}\\left(" + parts.body + "\\right)";
 }
 
 export function expressionToTex(node, labels = new Map(), depth = 0, bound = new Map(), roles = new Map()) {
@@ -66,31 +51,23 @@ export function expressionToTex(node, labels = new Map(), depth = 0, bound = new
   // Under a renamed binder, do not silently display such text as a free variable.
   if (node.kind === "text") return bound.size && !/^\d+(?:\.\d+)?$/u.test(node.text)
     ? null : leanPrettyToTex(node.text);
+  const render = (child, scope = bound) => expressionToTex(child, labels, depth + 1, scope, roles);
+  const renderLambda = (lambda, prefix) => lambdaParts(lambda, depth, bound, render, prefix);
   if (node.kind === "lambda") {
-    const parts = lambdaParts(node, labels, depth, bound, roles);
+    const parts = renderLambda(node);
     return parts ? "\\lambda " + parts.index + "\\mathrel{:}" + parts.type + ".\\," + parts.body : null;
   }
   if (node.kind !== "app" || !Array.isArray(node.args)) return null;
-  const binderTex = binderNotation(node, labels, depth, bound, roles);
-  if (binderTex !== null) return binderTex;
-  const args = node.args.map((arg) => expressionToTex(arg, labels, depth + 1, bound, roles));
+  const sum = summationNotation(node, depth, render, (lambda) => renderLambda(lambda, "i"));
+  if (sum !== null) return sum;
+  const args = node.args.map((arg) => render(arg));
   if (args.some((arg) => arg === null)) return null;
-  const notation = operatorNotation(node, args, depth, roles,
-    (operand) => expressionToTex(operand, labels, depth + 1, bound, roles));
+  const notation = applicationNotation(node, args, roles, render);
   if (notation !== null) return notation;
-  const name = head(node);
-  if (INFIX.has(name) && args.length === 2) {
-    return parenthesized(args[0]) + " " + INFIX.get(name) + " " + parenthesized(args[1]);
-  }
-  if (name === "Not" && args.length === 1) return "\\lnot\\left(" + args[0] + "\\right)";
-  if (name === "HPow.hPow" && args.length === 2) return "\\left(" + args[0] + "\\right)^{" + args[1] + "}";
-  if (COERCIONS.has(name) && args.length === 1 && node.argumentType === "Real" && node.resultType === "Complex") {
-    return "\\iota_{\\mathbb{R}\\hookrightarrow\\mathbb{C}}\\left(" + args[0] + "\\right)";
-  }
-  const fn = expressionToTex(node.fn, labels, depth + 1, bound, roles);
+  const fn = render(node.fn);
   if (fn === null) return null;
   const appliedFn = node.fn.kind === "lambda" ? parenthesized(fn) : fn;
-  return args.length ? appliedFn + "\\left(" + args.join(",\\,") + "\\right)" : fn;
+  return args.length ? appliedFn + parenthesized(args.join(",\\,")) : fn;
 }
 
 export function buildStatementModel(presentation) {
