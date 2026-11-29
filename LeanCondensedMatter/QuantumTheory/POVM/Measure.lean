@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.POVM.Basic
+import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal

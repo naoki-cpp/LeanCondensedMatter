@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.POVM.DiscreteMeasure
+import LeanCondensedMatter.QuantumTheory.POVM.PVM
 import LeanCondensedMatter.QuantumTheory.POVM.Born
 
 /-!
@@ -55,5 +55,20 @@ theorem firstMoment_represents (P : POVM H M) (f : M → ℝ) :
     coe_diagonalExpectationValue_right, mul_comm]
 
 end POVM
+
+namespace PVM
+
+/-- Each finite PVM projection lies in the corresponding eigenspace of the first moment. -/
+theorem firstMoment_mul_effect (P : PVM H M) (f : M → ℝ) (m : M) :
+    (P.toPOVM.firstMoment f).1 * P.toPOVM.E m = (f m : ℂ) • P.toPOVM.E m := by
+  classical
+  rw [POVM.firstMoment, Finset.sum_mul]
+  simp only [smul_mul_assoc]
+  rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
+  · rw [P.idempotent m]
+  · intro n _ hn
+    rw [P.orthogonal n m hn, smul_zero]
+
+end PVM
 
 end QuantumTheory

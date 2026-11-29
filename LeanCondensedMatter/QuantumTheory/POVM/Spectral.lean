@@ -1,4 +1,5 @@
-import LeanCondensedMatter.QuantumTheory.POVM.PVM
+import LeanCondensedMatter.QuantumTheory.POVM.DiscreteMeasure
+import LeanCondensedMatter.QuantumTheory.POVM.Expectation
 import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
@@ -57,6 +58,15 @@ theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
 end PVM
 
 namespace Observable
+
+/-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
+theorem spectralOperatorIntegral_eq_firstMoment_map (A : Observable H)
+    {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
+    (g : spectrum ℝ A.1 → M) (hg : Measurable g) (f : M → ℝ)
+    (hf : ∀ x, MemLp (f ∘ g) 2 (selfAdjoint.vectorSpectralMeasure A x)) :
+    selfAdjoint.spectralOperatorIntegral A (f ∘ g) hf = (A.spectralPVM.toPOVM.map g hg).firstMoment f :=
+  (A.spectralPVM_represents_integral (f ∘ g) hf).unique
+    ((A.spectralPVM.toPOVM.map g hg).firstMoment_represents f).comp_map
 
 variable [FiniteDimensional ℂ H]
 

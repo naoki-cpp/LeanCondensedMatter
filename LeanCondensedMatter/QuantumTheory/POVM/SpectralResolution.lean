@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.Spectral.CyclicSpectral
 import LeanCondensedMatter.QuantumTheory.POVM.PVM
+import LeanCondensedMatter.QuantumTheory.POVM.Measure
 
 /-!
 # Spectral resolution of bounded observables
@@ -84,15 +85,6 @@ theorem spectralPVM_represents_continuous (A : Observable H)
   apply Complex.ofReal_injective
   rw [coe_diagonalExpectationValue_right]
   exact selfAdjoint.integral_vectorSpectralMeasure A x f
-
-/-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
-theorem spectralOperatorIntegral_eq_firstMoment_map (A : Observable H)
-    {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
-    (g : spectrum ℝ A.1 → M) (hg : Measurable g) (f : M → ℝ)
-    (hf : ∀ x, MemLp (f ∘ g) 2 (selfAdjoint.vectorSpectralMeasure A x)) :
-    selfAdjoint.spectralOperatorIntegral A (f ∘ g) hf = (A.spectralPVM.toPOVM.map g hg).firstMoment f :=
-  (A.spectralPVM_represents_integral (f ∘ g) hf).unique
-    ((A.spectralPVM.toPOVM.map g hg).firstMoment_represents f).comp_map
 
 /-- Continuous functions recover the original continuous functional calculus. -/
 theorem spectralOperatorIntegral_continuous (A : Observable H) (f : C(spectrum ℝ A.1, ℝ))

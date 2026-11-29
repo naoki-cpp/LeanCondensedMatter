@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.POVM.Expectation
+import LeanCondensedMatter.QuantumTheory.POVM.Basic
 
 /-!
 # Projection-valued measures
@@ -27,54 +27,6 @@ namespace PVM
 /-- The event effect of a sharp measurement. -/
 abbrev effect (P : PVM H M) (s : Set M) : H →L[ℂ] H := P.toPOVM.effect s
 
-/-- A strongly normalized family of orthogonal projections induces a general PVM. -/
-def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
-    (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
-    (hidem : ∀ m, F m * F m = F m)
-    (horth : ∀ m n, m ≠ n → F m * F n = 0) : PVM H M := by
-  classical
-  let P := POVM.ofEffects F hF hnorm
-  refine { toPOVM := P, effect_inter := ?_ }
-  intro s t hs ht
-  have hterm (m : M) (x : H) :
-      F m (P.effect t x) = t.indicator (fun n => F n x) m := by
-    have hsum := (F m).hasSum ((hnorm x).summable.subtype (· ∈ t)).hasSum
-    rw [show P.effect t x = ∑' n : t, F n x from POVM.ofEffects_effect_apply F hF hnorm t ht x,
-      ← hsum.tsum_eq, tsum_subtype t (fun n : M => F m (F n x))]
-    rw [tsum_eq_single m]
-    · by_cases hm : m ∈ t
-      · simpa [Set.indicator_apply, hm] using
-          congrArg (fun T : H →L[ℂ] H => T x) (hidem m)
-      · simp [Set.indicator_apply, hm]
-    · intro n hn
-      have hz : F m (F n x) = 0 := by
-        change (F m * F n) x = 0
-        simp [horth m n hn.symm]
-      simp [Set.indicator_apply, hz]
-  ext x
-  change P.effect s (P.effect t x) = P.effect (s ∩ t) x
-  calc
-    _ = ∑' m : s, F m (P.effect t x) := POVM.ofEffects_effect_apply F hF hnorm s hs _
-    _ = ∑' m : s, t.indicator (fun n => F n x) m :=
-      tsum_congr (fun m => hterm m x)
-    _ = P.effect (s ∩ t) x := by
-      rw [show P.effect (s ∩ t) x = ∑' m : s ∩ t, F m x from
-        POVM.ofEffects_effect_apply F hF hnorm _ (hs.inter ht) x]
-      rw [tsum_subtype s (fun m : M => t.indicator (fun n => F n x) m),
-        tsum_subtype (s ∩ t) (fun m : M => F m x)]
-      apply tsum_congr
-      intro m
-      by_cases hs : m ∈ s <;> by_cases ht : m ∈ t <;>
-        simp [Set.indicator_apply, Set.mem_inter_iff, hs, ht]
-
-@[simp]
-theorem ofEffects_E [MeasurableSingletonClass M] (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
-    (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
-    (hidem : ∀ m, F m * F m = F m)
-    (horth : ∀ m n, m ≠ n → F m * F n = 0) (m : M) :
-    (ofEffects F hF hnorm hidem horth).toPOVM.E m = F m :=
-  POVM.ofEffects_E F hF hnorm m
-
 /-- Relabeling a sharp measurement preserves the intersection identity. -/
 def map {N : Type*} [MeasurableSpace N] (P : PVM H M)
     (g : M → N) (hg : Measurable g) : PVM H N where
@@ -100,19 +52,6 @@ theorem orthogonal (P : PVM H M) (m n : M) (hmn : m ≠ n) :
   simpa [POVM.E, Set.singleton_inter_eq_empty.mpr
     (show m ∉ ({n} : Set M) from hmn)] using P.effect_inter {m} {n}
     (measurableSet_singleton m) (measurableSet_singleton n)
-
-variable [Fintype M]
-
-/-- Each finite PVM projection lies in the corresponding eigenspace of the first moment. -/
-theorem firstMoment_mul_effect (P : PVM H M) (f : M → ℝ) (m : M) :
-    (P.toPOVM.firstMoment f).1 * P.toPOVM.E m = (f m : ℂ) • P.toPOVM.E m := by
-  classical
-  rw [POVM.firstMoment, Finset.sum_mul]
-  simp only [smul_mul_assoc]
-  rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
-  · rw [P.idempotent m]
-  · intro n _ hn
-    rw [P.orthogonal n m hn, smul_zero]
 
 end PVM
 

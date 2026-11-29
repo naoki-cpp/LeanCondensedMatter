@@ -1,13 +1,19 @@
-import LeanCondensedMatter.QuantumTheory.POVM.Measure
+import LeanCondensedMatter.QuantumTheory.POVM.PVM
+import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Module
+import Mathlib.MeasureTheory.Measure.Sum
+import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Group
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 /-!
-# Strongly normalized effect families
+# Strongly normalized effect and projection families
 
 A family of positive operators that sums strongly to the identity induces the same
 general POVM on any measurable outcome space. Subseries define the event operators;
 Hellinger–Toeplitz gives continuity of the positive everywhere-defined linear maps.
+Orthogonal projection families give projection-valued measures.
 -/
 
 noncomputable section
@@ -100,5 +106,59 @@ theorem ofEffects_E [MeasurableSingletonClass M] (m : M) : (ofEffects F hF hnorm
   exact tsum_singleton m (fun n : M => F n x)
 
 end POVM
+
+namespace PVM
+
+variable [MeasurableSpace M]
+
+/-- A strongly normalized family of orthogonal projections induces a general PVM. -/
+def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
+    (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
+    (hidem : ∀ m, F m * F m = F m)
+    (horth : ∀ m n, m ≠ n → F m * F n = 0) : PVM H M := by
+  classical
+  let P := POVM.ofEffects F hF hnorm
+  refine { toPOVM := P, effect_inter := ?_ }
+  intro s t hs ht
+  have hterm (m : M) (x : H) :
+      F m (P.effect t x) = t.indicator (fun n => F n x) m := by
+    have hsum := (F m).hasSum ((hnorm x).summable.subtype (· ∈ t)).hasSum
+    rw [show P.effect t x = ∑' n : t, F n x from POVM.ofEffects_effect_apply F hF hnorm t ht x,
+      ← hsum.tsum_eq, tsum_subtype t (fun n : M => F m (F n x))]
+    rw [tsum_eq_single m]
+    · by_cases hm : m ∈ t
+      · simpa [Set.indicator_apply, hm] using
+          congrArg (fun T : H →L[ℂ] H => T x) (hidem m)
+      · simp [Set.indicator_apply, hm]
+    · intro n hn
+      have hz : F m (F n x) = 0 := by
+        change (F m * F n) x = 0
+        simp [horth m n hn.symm]
+      simp [Set.indicator_apply, hz]
+  ext x
+  change P.effect s (P.effect t x) = P.effect (s ∩ t) x
+  calc
+    _ = ∑' m : s, F m (P.effect t x) := POVM.ofEffects_effect_apply F hF hnorm s hs _
+    _ = ∑' m : s, t.indicator (fun n => F n x) m :=
+      tsum_congr (fun m => hterm m x)
+    _ = P.effect (s ∩ t) x := by
+      rw [show P.effect (s ∩ t) x = ∑' m : s ∩ t, F m x from
+        POVM.ofEffects_effect_apply F hF hnorm _ (hs.inter ht) x]
+      rw [tsum_subtype s (fun m : M => t.indicator (fun n => F n x) m),
+        tsum_subtype (s ∩ t) (fun m : M => F m x)]
+      apply tsum_congr
+      intro m
+      by_cases hs : m ∈ s <;> by_cases ht : m ∈ t <;>
+        simp [Set.indicator_apply, Set.mem_inter_iff, hs, ht]
+
+@[simp]
+theorem ofEffects_E [MeasurableSingletonClass M] (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
+    (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
+    (hidem : ∀ m, F m * F m = F m)
+    (horth : ∀ m n, m ≠ n → F m * F n = 0) (m : M) :
+    (ofEffects F hF hnorm hidem horth).toPOVM.E m = F m :=
+  POVM.ofEffects_E F hF hnorm m
+
+end PVM
 
 end QuantumTheory
