@@ -26,8 +26,10 @@ variable {M : Type*} [MeasurableSpace M]
 Positivity and boundedness are consequences of the nonnegative diagonal pairings. -/
 structure POVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (M : Type*) [MeasurableSpace M] where
+  /-- The finite scalar measure induced by each Hilbert-space vector. -/
   vectorMeasure : H → Measure M
   vectorMeasure_univ : ∀ x, vectorMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2)
+  /-- The complex-linear operator representing each measurable event. -/
   eventLinear : ∀ s : Set M, MeasurableSet s → H →ₗ[ℂ] H
   eventLinear_diagonal : ∀ s hs x,
     inner ℂ (eventLinear s hs x) x = Complex.ofReal ((vectorMeasure x).real s)

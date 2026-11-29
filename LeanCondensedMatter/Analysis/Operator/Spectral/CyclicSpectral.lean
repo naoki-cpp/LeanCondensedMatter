@@ -110,7 +110,7 @@ private theorem restrictL2_toLp {X : Type*} [MeasurableSpace X] {μ ν : Measure
   restrictL2_eq h ((h.absolutelyContinuous.ae_eq hν.coeFn_toLp).trans hμ.coeFn_toLp.symm)
 
 private theorem restrictL2_continuous {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
-    [BorelSpace X] [CompactSpace X] [SecondCountableTopology X] {μ ν : Measure X}
+    [BorelSpace X] [CompactSpace X] {μ ν : Measure X}
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)) :
     restrictL2 h (f.toLp 2 ν ℝ) = f.toLp 2 μ ℝ := by
   let hν : MemLp f 2 ν := f.continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
