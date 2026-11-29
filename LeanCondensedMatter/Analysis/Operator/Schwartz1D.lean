@@ -42,7 +42,7 @@ theorem multiplicationOperator_apply (f ψ : Space) (x : ℝ) :
   rfl
 
 /-- The multiplication operator depends complex-linearly on its Schwartz multiplier. -/
-noncomputable def multiplicationLinear : Space →ₗ[ℂ] (Space →ₗ[ℂ] Space) :=
+@[expose] noncomputable def multiplicationLinear : Space →ₗ[ℂ] (Space →ₗ[ℂ] Space) :=
   (ContinuousLinearMap.coeLM ℂ).comp
     (SchwartzMap.pairing (ContinuousLinearMap.mul ℂ ℂ))
 
