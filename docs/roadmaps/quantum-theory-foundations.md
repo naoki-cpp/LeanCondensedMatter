@@ -142,16 +142,15 @@ additivity. The Born measure is constructed as a spectral mixture, normalized an
 the density trace on measurable events. Measurement expectations are Bochner integrals; their
 trace representation follows under integrability and a supplied observable first-moment
 representation. Discrete and general Born measures share the density spectral-mixture construction; the discrete
-PMF is recovered from singleton masses. Finite event effects construct a general measurable
-POVM with the definitionally same Born measure.
+PMF is recovered from singleton masses. Strongly normalized effect families construct the general measurable POVM directly;
+there is no parallel discrete structure or Born measure.
 Finite measurement means are defined as integrals and the finite sum is a representation theorem.
 For arbitrary bounded self-adjoint operators, continuous functional calculus and the
 Riesz–Markov–Kakutani theorem construct the regular scalar spectral probability measure
 and its continuous-test-function trace representation without finite-dimensional assumptions.
 The same positive-functional construction gives scalar spectral measures of arbitrary vectors,
 with squared-norm total mass, bounded event masses and agreement with normalized pure states.
-The operator-valued lift and its projection identities, coalescing degenerate outcomes, countably infinite
-event-effect construction, instruments and state-update theory remain open.
+The operator-valued lift and its projection identities, coalescing degenerate outcomes, instruments and state-update theory remain open.
 
 ## Von Neumann entropy
 

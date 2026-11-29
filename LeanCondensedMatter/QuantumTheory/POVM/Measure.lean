@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
+import LeanCondensedMatter.QuantumTheory.POVM.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -21,27 +21,6 @@ open scoped ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {Ω : Type*} [MeasurableSpace Ω]
-
-/-- A normalized POVM on an arbitrary measurable space, presented by its positive effects
-and diagonal scalar measures. Only measurable sets constrain the effect function.
-The scalar measures encode weak countable additivity and are uniquely determined by
-the diagonal effects on measurable sets. -/
-structure MeasurePOVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] (Ω : Type*) [MeasurableSpace Ω] where
-  effect : Set Ω → H →L[ℂ] H
-  pos : ∀ s, MeasurableSet s → (effect s).IsPositive
-  effect_univ : effect Set.univ = ContinuousLinearMap.id ℂ H
-  vectorMeasure : H → Measure Ω
-  vectorMeasure_apply : ∀ x s (hs : MeasurableSet s),
-    vectorMeasure x s =
-      ENNReal.ofReal (diagonalExpectationValue (effect s) (pos s hs).isSelfAdjoint x)
-
-/-- A projection-valued measure is a POVM whose measurable-set effects multiply by
-intersection. Positivity already supplies self-adjointness. -/
-structure MeasurePVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] (Ω : Type*) [MeasurableSpace Ω] extends MeasurePOVM H Ω where
-  effect_inter : ∀ s t, MeasurableSet s → MeasurableSet t →
-    effect s * effect t = effect (s ∩ t)
 
 /-- The scalar measure obtained by mixing vector measures with the spectral weights of a density
 operator. This construction is shared by discrete and general measurable outcomes. -/
@@ -85,55 +64,43 @@ theorem densityMeasure_isProbabilityMeasure (ρ : DensityOperator H) (ν : H →
       ρ.hasSum_eigenvalues_eq_one.summable, ρ.tsum_eigenvalues_eq_one]
     simp
 
-namespace MeasurePOVM
+namespace POVM
 
 /-- A density state's Born measure is the positive mixture of its vector measures. -/
-def bornMeasure (P : MeasurePOVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
+def bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
   densityMeasure ρ P.vectorMeasure
 
 /-- On measurable events the derived Born measure recovers the trace pairing. -/
-theorem bornMeasure_apply (P : MeasurePOVM H Ω) (ρ : DensityOperator H)
+theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
     P.bornMeasure ρ s =
       ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) :=
   densityMeasure_apply ρ P.vectorMeasure s hs (P.effect s) (P.pos s hs)
     (fun x => P.vectorMeasure_apply x s hs)
 
-/-- The scalar measure of a unit vector has unit total mass. -/
-theorem vectorMeasure_univ (P : MeasurePOVM H Ω) (x : H) (hx : ‖x‖ = 1) :
-    P.vectorMeasure x Set.univ = 1 := by
-  rw [P.vectorMeasure_apply x Set.univ MeasurableSet.univ]
-  have h : diagonalExpectationValue (P.effect Set.univ)
-      (P.pos Set.univ MeasurableSet.univ).isSelfAdjoint x = 1 := by
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue_right, P.effect_univ]
-    change inner ℂ x x = ((1 : ℝ) : ℂ)
-    simp [inner_self_eq_norm_sq_to_K, hx]
-  rw [h]
-  simp
-
 /-- The Born measure is normalized. -/
-instance bornMeasure_isProbabilityMeasure (P : MeasurePOVM H Ω) (ρ : DensityOperator H) :
+instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
     IsProbabilityMeasure (P.bornMeasure ρ) :=
-  densityMeasure_isProbabilityMeasure ρ P.vectorMeasure P.vectorMeasure_univ
+  densityMeasure_isProbabilityMeasure ρ P.vectorMeasure (fun x hx => by
+    rw [P.vectorMeasure_univ, hx]; simp)
 
 /-- The real mean of a measured random variable. As for Mathlib's Bochner integral,
 physical use of this value requires integrability, expressed separately. -/
-def measurementExpectation (P : MeasurePOVM H Ω) (ρ : DensityOperator H)
+def measurementExpectation (P : POVM H Ω) (ρ : DensityOperator H)
     (f : Ω → ℝ) : ℝ :=
   ∫ x, f x ∂P.bornMeasure ρ
 
 /-- A bounded observable represents the first moment when its diagonal matrix elements
 agree with the scalar spectral integrals for all vectors. This is an explicit representation
 condition, not an assumed existence theorem. -/
-def RepresentsFirstMoment (P : MeasurePOVM H Ω) (f : Ω → ℝ) (A : Observable H) : Prop :=
+def RepresentsFirstMoment (P : POVM H Ω) (f : Ω → ℝ) (A : Observable H) : Prop :=
   ∀ x : H, Integrable f (P.vectorMeasure x) ∧
     (∫ y, f y ∂P.vectorMeasure x) = diagonalExpectationValue A.1 A.2 x
 
 /-- If an observable represents the scalar first moments, the integrable measurement mean
 is exactly its real trace pairing in every density state. -/
 theorem measurementExpectation_eq_observableExpectation
-    (P : MeasurePOVM H Ω) (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
+    (P : POVM H Ω) (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
     (hf : Integrable f (P.bornMeasure ρ)) (hA : P.RepresentsFirstMoment f A) :
     P.measurementExpectation ρ f = ρ.observableExpectation A := by
   have hsum := ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
@@ -145,6 +112,6 @@ theorem measurementExpectation_eq_observableExpectation
   rw [integral_smul_measure, ENNReal.toReal_ofReal (ρ.eigenvalue_nonneg a), smul_eq_mul,
     (hA (eigenvectorFamily ρ.spectralTraceClass.compact a)).2]
 
-end MeasurePOVM
+end POVM
 
 end QuantumTheory

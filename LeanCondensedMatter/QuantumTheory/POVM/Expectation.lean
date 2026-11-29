@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.POVM.DiscreteMeasure
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
+import LeanCondensedMatter.QuantumTheory.POVM.Born
 
 /-!
 # Expectations of finite measurements
@@ -17,23 +17,15 @@ open MeasureTheory
 open scoped BigOperators ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable {M : Type*} [Fintype M]
+variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
 
 namespace POVM
-
-/-- The probabilistic mean of a real-valued measurement result. -/
-noncomputable def measurementExpectation (P : POVM H M) (ρ : DensityOperator H)
-    (f : M → ℝ) : ℝ :=
-  letI : MeasurableSpace M := ⊤
-  P.toMeasurePOVM.measurementExpectation ρ f
 
 /-- The integral over the finite Born measure is its familiar weighted sum. -/
 theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
     (f : M → ℝ) :
     P.measurementExpectation ρ f = ∑ m, f m * (probNNReal P ρ m : ℝ) := by
   classical
-  letI : MeasurableSpace M := ⊤
-  letI : MeasurableSingletonClass M := ⟨fun _ => trivial⟩
   change (∫ m, f m ∂P.bornMeasure ρ) = _
   rw [integral_fintype Integrable.of_finite]
   simp [measureReal_def, P.bornMeasure_singleton, smul_eq_mul, mul_comm]
@@ -48,7 +40,7 @@ theorem firstMoment_isSelfAdjoint (P : POVM H M) (f : M → ℝ) :
   rw [isSelfAdjoint_iff, firstMoment, star_sum]
   apply Finset.sum_congr rfl
   intro m _
-  rw [star_smul, (P.pos m).isSelfAdjoint.star_eq]
+  rw [star_smul, (P.E_pos m).isSelfAdjoint.star_eq]
   simp
 
 /-- The first moment considered as a bounded observable. -/
@@ -66,7 +58,7 @@ theorem expectation_firstMoment (P : POVM H M) (ρ : DensityOperator H) (f : M �
   rfl
 
 /-- The measurement mean agrees with the real observable expectation of the first moment. -/
-theorem measurementExpectation_eq_observableExpectation
+theorem finiteMeasurementExpectation_eq_observableExpectation
     (P : POVM H M) (ρ : DensityOperator H) (f : M → ℝ) :
     P.measurementExpectation ρ f = ρ.observableExpectation (P.firstMomentObservable f) := by
   apply Complex.ofReal_injective

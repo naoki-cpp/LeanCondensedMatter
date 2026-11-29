@@ -1,10 +1,13 @@
-import LeanCondensedMatter.QuantumTheory.POVM.Born
-import Mathlib.Basic.ENNReal.BigOperators
+import LeanCondensedMatter.QuantumTheory.POVM.Measure
+import Mathlib.Topology.Algebra.InfiniteSum.Group
+import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 /-!
-# Discrete measurements as measures
+# Strongly normalized effect families
 
-Finite event effects are sums of the discrete effects; the scalar Born measure is unchanged.
+A family of positive operators that sums strongly to the identity induces the same
+general POVM on any measurable outcome space. Subseries define the event operators;
+Hellinger–Toeplitz gives continuity of the positive everywhere-defined linear maps.
 -/
 
 noncomputable section
@@ -15,71 +18,99 @@ open MeasureTheory ContinuousLinearMap
 open scoped ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable {M : Type*}
+variable {M : Type*} [MeasurableSpace M]
 
 namespace POVM
 
-section Finite
+variable (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
+    (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
 
-variable [Fintype M]
+private def eventLinear (s : Set M) : H →ₗ[ℂ] H where
+  toFun x := ∑' m : s, F m x
+  map_add' x y := by
+    simp only [map_add]
+    exact ((hnorm x).summable.subtype (· ∈ s)).tsum_add
+      ((hnorm y).summable.subtype (· ∈ s))
+  map_smul' r x := by
+    simp only [map_smul, RingHom.id_apply]
+    exact ((hnorm x).summable.subtype (· ∈ s)).tsum_const_smul r
 
-/-- The effect of a set of finite measurement outcomes. -/
-def eventEffect (P : POVM H M) (s : Set M) : H →L[ℂ] H := by
-  classical
-  exact ∑ m ∈ Finset.univ.filter (fun m => m ∈ s), P.E m
+private theorem eventDiagonal_hasSum (s : Set M) (x : H) :
+    HasSum (fun m : s => (diagonalExpectationValue (F m) (hF m).isSelfAdjoint x : ℂ))
+      (inner ℂ x (eventLinear F hnorm s x)) :=
+  HasSum.congr_fun
+    ((innerSL ℂ x).hasSum ((hnorm x).summable.subtype (· ∈ s)).hasSum)
+    (fun m => coe_diagonalExpectationValue_right (F m) (hF m).isSelfAdjoint x)
 
-theorem eventEffect_isPositive (P : POVM H M) (s : Set M) :
-    (P.eventEffect s).IsPositive := by
-  classical
-  unfold eventEffect
-  exact ContinuousLinearMap.isPositive_sum _ (fun m _ => P.pos m)
+private theorem eventDiagonal (s : Set M) (x : H) :
+    inner ℂ x (eventLinear F hnorm s x) =
+      Complex.ofReal (∑' m : s, diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) :=
+  (eventDiagonal_hasSum F hF hnorm s x).tsum_eq.symm.trans (Complex.ofReal_tsum _).symm
 
-variable [MeasurableSpace M]
+private theorem eventLinear_positive (s : Set M) :
+    (eventLinear F hnorm s).IsPositive := by
+  rw [LinearMap.isPositive_iff_complex]
+  intro x
+  have h : inner ℂ (eventLinear F hnorm s x) x =
+      Complex.ofReal (∑' m : s, diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) := by
+    rw [← inner_conj_symm (eventLinear F hnorm s x) x, eventDiagonal F hF hnorm]
+    simp
+  rw [h]
+  constructor
+  · simp
+  · simpa using tsum_nonneg (fun m : s => diagonalExpectationValue_nonneg (F m) (hF m) x)
 
-/-- A finite discrete POVM induces a POVM on measurable sets. -/
-def toMeasurePOVM (P : POVM H M) : MeasurePOVM H M where
-  effect := P.eventEffect
-  pos s _ := P.eventEffect_isPositive s
+private def eventOperator (s : Set M) : H →L[ℂ] H :=
+  ⟨eventLinear F hnorm s, (eventLinear_positive F hF hnorm s).isSymmetric.continuous⟩
+
+private theorem eventOperator_positive (s : Set M) :
+    (eventOperator F hF hnorm s).IsPositive :=
+  eventLinear_positive F hF hnorm s
+
+/-- Build a general POVM from a strongly normalized family of positive effects. -/
+def ofEffects : POVM H M where
+  effect := eventOperator F hF hnorm
+  pos s _ := eventOperator_positive F hF hnorm s
   effect_univ := by
-    classical
     ext x
-    have h := (P.hasSum_apply x).tsum_eq
-    rw [tsum_fintype] at h
-    simpa [eventEffect] using h
-  vectorMeasure := P.vectorMeasure
+    change (∑' m : (Set.univ : Set M), F m x) = x
+    rw [tsum_univ, (hnorm x).tsum_eq]
+  vectorMeasure x := Measure.sum fun m =>
+    ENNReal.ofReal (diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) • Measure.dirac m
   vectorMeasure_apply x s hs := by
     classical
-    let d : M → ℝ := fun m =>
-      diagonalExpectationValue (P.E m) (P.pos m).isSelfAdjoint x
-    have hd : ∀ m, 0 ≤ d m := fun m => diagonalExpectationValue_nonneg _ (P.pos m) x
-    have hdiag : diagonalExpectationValue (P.eventEffect s)
-        (P.eventEffect_isPositive s).isSelfAdjoint x =
-        ∑ m ∈ Finset.univ.filter (fun m => m ∈ s), d m := by
+    let d : M → ℝ := fun m => diagonalExpectationValue (F m) (hF m).isSelfAdjoint x
+    have hd : ∀ m, 0 ≤ d m := fun m => diagonalExpectationValue_nonneg (F m) (hF m) x
+    have hsum : Summable (fun m : s => d m) :=
+      Complex.summable_ofReal.mp (eventDiagonal_hasSum F hF hnorm s x).summable
+    have hdiag : diagonalExpectationValue (eventOperator F hF hnorm s)
+        (eventOperator_positive F hF hnorm s).isSelfAdjoint x =
+        ∑' m : s, d m := by
       apply Complex.ofReal_injective
-      simp [eventEffect, d, inner_sum]
-    change (Measure.sum fun m => ENNReal.ofReal (d m) • Measure.dirac m) s =
-      ENNReal.ofReal (diagonalExpectationValue (P.eventEffect s)
-        (P.eventEffect_isPositive s).isSelfAdjoint x)
-    rw [Measure.sum_apply _ hs, tsum_fintype, hdiag,
-      ENNReal.ofReal_sum_of_nonneg (fun m _ => hd m), Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro m _
+      rw [coe_diagonalExpectationValue_right]
+      exact eventDiagonal F hF hnorm s x
+    change (Measure.sum fun m => ENNReal.ofReal (d m) • Measure.dirac m) s = _
+    rw [hdiag, ENNReal.ofReal_tsum_of_nonneg (fun m : s => hd m) hsum,
+      Measure.sum_apply _ hs, tsum_subtype]
+    apply tsum_congr
+    intro m
     rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hs]
     by_cases hm : m ∈ s <;> simp [hm]
 
-omit [MeasurableSpace M] in
-/-- The effect of a single outcome is the original discrete effect. -/
-theorem eventEffect_singleton (P : POVM H M) (m : M) :
-    P.eventEffect {m} = P.E m := by
-  classical
-  simp [eventEffect, Finset.sum_filter]
-
-/-- Both routes to the Born measure use the identical scalar-measure mixture. -/
-theorem toMeasurePOVM_bornMeasure (P : POVM H M) (ρ : DensityOperator H) :
-    P.toMeasurePOVM.bornMeasure ρ = P.bornMeasure ρ :=
+/-- The event operator acts by the convergent subseries of the original effects. -/
+theorem ofEffects_effect_apply (s : Set M) (x : H) :
+    (ofEffects F hF hnorm).effect s x = ∑' m : s, F m x :=
   rfl
 
-end Finite
+/-- Singleton effects recover the supplied family. -/
+@[simp]
+theorem ofEffects_E (m : M) : (ofEffects F hF hnorm).E m = F m := by
+  ext x
+  rw [E, ofEffects_effect_apply, tsum_subtype]
+  classical
+  simpa [Set.indicator_apply] using (tsum_eq_single m
+    (f := fun n => ({m} : Set M).indicator (fun k => F k x) n)
+    (fun n hn => by simp [Set.indicator_apply, hn]))
 
 end POVM
 
