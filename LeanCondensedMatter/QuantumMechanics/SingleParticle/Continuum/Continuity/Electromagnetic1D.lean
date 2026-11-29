@@ -97,7 +97,7 @@ theorem electromagnetic_probability_continuity_balance_of_schrodinger
   simp only [Complex.star_def, Complex.mul_re, Complex.mul_im, Complex.add_re,
     Complex.add_im, Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im,
     Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-    zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add, sub_zero, zero_sub,
+    zero_mul, mul_zero, one_mul, add_zero, zero_add, sub_zero, zero_sub,
     neg_zero] at him
   simp only [electromagneticProbabilityCurrentDivergenceValue1D,
     probabilityDensityTimeDerivativeValue, probabilityDensityValue, Complex.normSq_apply]
