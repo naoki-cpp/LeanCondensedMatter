@@ -1,5 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.POVM.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
@@ -26,29 +27,6 @@ operator. This construction applies to arbitrary measurable outcomes. -/
 def densityMeasure (ρ : DensityOperator H) (ν : H → Measure Ω) : Measure Ω :=
   Measure.sum fun a : EigenvectorIndex ρ.op =>
     ENNReal.ofReal a.1.1 • ν (eigenvectorFamily ρ.spectralTraceClass.compact a)
-
-/-- An event represented by a positive effect has its trace-pairing probability. -/
-theorem densityMeasure_apply (ρ : DensityOperator H) (ν : H → Measure Ω)
-    (s : Set Ω) (hs : MeasurableSet s) (T : H →L[ℂ] H) (hT : T.IsPositive)
-    (hν : ∀ x, ν x s = ENNReal.ofReal (diagonalExpectationValue T hT.isSelfAdjoint x)) :
-    densityMeasure ρ ν s =
-      ENNReal.ofReal (ρ.observableExpectation ⟨T, hT.isSelfAdjoint⟩) := by
-  let A : Observable H := ⟨T, hT.isSelfAdjoint⟩
-  let g : EigenvectorIndex ρ.op → ℝ := fun a =>
-    a.1.1 * diagonalExpectationValue A.1 A.2
-      (eigenvectorFamily ρ.spectralTraceClass.compact a)
-  have hg : ∀ a, 0 ≤ g a := fun a => mul_nonneg (ρ.eigenvalue_nonneg a)
-    (diagonalExpectationValue_nonneg T hT _)
-  have hsum : HasSum g (ρ.observableExpectation A) :=
-    ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
-      (by simpa only [DensityOperator.expectation_apply] using ρ.expectation_observable A)
-  change densityMeasure ρ ν s = ENNReal.ofReal (ρ.observableExpectation A)
-  rw [densityMeasure, Measure.sum_apply _ hs, ← hsum.tsum_eq,
-    ENNReal.ofReal_tsum_of_nonneg hg hsum.summable]
-  apply tsum_congr
-  intro a
-  rw [Measure.smul_apply, smul_eq_mul, hν]
-  exact (ENNReal.ofReal_mul (ρ.eigenvalue_nonneg a)).symm
 
 /-- Mixing normalized unit-vector measures gives a probability measure. -/
 theorem densityMeasure_isProbabilityMeasure (ρ : DensityOperator H) (ν : H → Measure Ω)
@@ -83,13 +61,26 @@ namespace POVM
 def bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
   densityMeasure ρ P.vectorMeasure
 
-/-- On measurable events the derived Born measure recovers the trace pairing. -/
+/-- The Born measure is normalized. -/
+instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
+    IsProbabilityMeasure (P.bornMeasure ρ) :=
+  densityMeasure_isProbabilityMeasure ρ P.vectorMeasure (fun x hx => by
+    rw [P.vectorMeasure_univ, hx]; simp)
+
+/-- Event probabilities are the represented moments of their indicator functions. -/
 theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
     P.bornMeasure ρ s =
-      ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) :=
-  densityMeasure_apply ρ P.vectorMeasure s hs (P.effect s) (P.pos s hs)
-    (fun x => P.vectorMeasure_apply x s hs)
+      ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) := by
+  have hf : Integrable (s.indicator (1 : Ω → ℝ)) (P.bornMeasure ρ) :=
+    (integrable_const (1 : ℝ)).integrable_indicator hs
+  have h := integral_densityMeasure_eq_observableExpectation ρ P.vectorMeasure
+    (s.indicator (1 : Ω → ℝ)) ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩ hf (fun x => by
+      rw [integral_indicator_one hs, measureReal_def, P.vectorMeasure_apply x s hs,
+        ENNReal.toReal_ofReal (diagonalExpectationValue_nonneg _ (P.pos s hs) x)])
+  change (∫ y, s.indicator (1 : Ω → ℝ) y ∂P.bornMeasure ρ) = _ at h
+  rw [integral_indicator_one hs] at h
+  rw [← h, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
 /-- Relabeling outcomes pushes the Born measure forward. -/
 theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
@@ -103,12 +94,6 @@ theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
       ⟨P.effect (g ⁻¹' s), (P.pos _ (hg hs)).isSelfAdjoint⟩ :=
     Subtype.ext (P.map_effect g hg s hs)
   rw [he]
-
-/-- The Born measure is normalized. -/
-instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
-    IsProbabilityMeasure (P.bornMeasure ρ) :=
-  densityMeasure_isProbabilityMeasure ρ P.vectorMeasure (fun x hx => by
-    rw [P.vectorMeasure_univ, hx]; simp)
 
 /-- The real mean of a measured random variable. As for Mathlib's Bochner integral,
 physical use of this value requires integrability, expressed separately. -/
