@@ -47,21 +47,21 @@ private def spectralFunctional (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
 
 /-- Scalar spectral measure of an arbitrary, not necessarily normalized, vector. -/
 def vectorSpectralMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H) : Measure (spectrum ℝ A.1) :=
-  RealRMK.rieszMeasure (A.spectralFunctional x)
+  RealRMK.rieszMeasure (spectralFunctional A x)
 
 instance vectorSpectralMeasure_isFiniteMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
-    IsFiniteMeasure (A.vectorSpectralMeasure x) := by
+    IsFiniteMeasure (vectorSpectralMeasure A x) := by
   unfold vectorSpectralMeasure
   infer_instance
 
 /-- The scalar vector measure represents every continuous real spectral test function. -/
 theorem integral_vectorSpectralMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H)
     (f : C_c(spectrum ℝ A.1, ℝ)) :
-    Complex.ofReal (∫ t, f t ∂A.vectorSpectralMeasure x) =
+    Complex.ofReal (∫ t, f t ∂vectorSpectralMeasure A x) =
       inner ℂ x (cfcHom A.2 f.toContinuousMap x) := by
-  have hr : (∫ t, f t ∂A.vectorSpectralMeasure x) =
+  have hr : (∫ t, f t ∂vectorSpectralMeasure A x) =
       (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).re :=
-    RealRMK.integral_rieszMeasure (A.spectralFunctional x) f
+    RealRMK.integral_rieszMeasure (spectralFunctional A x) f
   have him : (inner ℂ x (cfcHom A.2 f.toContinuousMap x)).im = 0 :=
     (cfcHom_predicate A.2 f.toContinuousMap).isSymmetric.im_inner_self_apply x
   apply Complex.ext
@@ -70,14 +70,14 @@ theorem integral_vectorSpectralMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H)
 
 /-- The vector spectral measure has total mass equal to the squared vector norm. -/
 theorem vectorSpectralMeasure_univ (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
-    A.vectorSpectralMeasure x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
+    vectorSpectralMeasure A x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
   let f : C_c(spectrum ℝ A.1, ℝ) := ⟨1, HasCompactSupport.of_compactSpace 1⟩
-  have h := A.integral_vectorSpectralMeasure x f
-  change Complex.ofReal (∫ _ : spectrum ℝ A.1, (1 : ℝ) ∂A.vectorSpectralMeasure x) =
+  have h := integral_vectorSpectralMeasure A x f
+  change Complex.ofReal (∫ _ : spectrum ℝ A.1, (1 : ℝ) ∂vectorSpectralMeasure A x) =
     inner ℂ x (cfcHom A.2 (1 : C(spectrum ℝ A.1, ℝ)) x) at h
   rw [map_one] at h
   change _ = inner ℂ x x at h
-  have hr' : (A.vectorSpectralMeasure x).real Set.univ = (inner ℂ x x).re := by
+  have hr' : (vectorSpectralMeasure A x).real Set.univ = (inner ℂ x x).re := by
     simpa only [integral_const, smul_eq_mul, mul_one, Complex.ofReal_re] using congrArg Complex.re h
   have hr := hr'.trans (inner_self_eq_norm_sq (𝕜 := ℂ) x)
   rw [← hr, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]

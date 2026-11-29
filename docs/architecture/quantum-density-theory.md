@@ -43,6 +43,8 @@ Canonical ownership is feature-based:
   and vector-state expectations;
 - `QuantumTheory/DensityOperator/` owns density states, the physical `PureState` subtype, rank-one
   embedding, expectation, purity, diagonal formulas, and finite-dimensional specializations;
+- `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
+  projection identities for bounded self-adjoint operators, independently of quantum states;
 - `QuantumTheory/POVM/` owns general measurable measurements and Born probabilities;
 - `QuantumTheory/Entropy/` owns von Neumann entropy and its diagonal/finite specializations;
 - `QuantumTheory/Gibbs/` owns bounded Gibbs states, energy and free-energy results, entropy,
