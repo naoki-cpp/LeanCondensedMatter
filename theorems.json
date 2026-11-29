@@ -23494,7 +23494,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -23506,7 +23506,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.span_complexEigenvectorFamily_eq_span_eigenvectorFamily"
+      "ContinuousLinearMap.span_complexEigenvectorFamily_eq_span_eigenvectorFamily",
+      "ContinuousLinearMap.span_eigenvectorFamily_le_kernel_orthogonal"
     ],
     "dependencies": [
       "ContinuousLinearMap.finiteDimensional_eigenspace_ne_zero",
@@ -23515,9 +23516,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.span_complexEigenvectorFamily_eq_span_eigenvectorFamily"
+      "ContinuousLinearMap.span_complexEigenvectorFamily_eq_span_eigenvectorFamily",
+      "ContinuousLinearMap.span_eigenvectorFamily_le_kernel_orthogonal"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23553,7 +23555,9 @@
     "dependents": [
       "ContinuousLinearMap.orthogonal_closure_span_eigenvectorFamily"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "ContinuousLinearMap.span_eigenvectorFamily"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -32036,7 +32040,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotationInverse_mul",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "The inverse spinor can also be placed on the left. ",
     "directWrapperTargetModule": null,
@@ -32046,8 +32050,8 @@
     ],
     "dependencies": [
       "InternalSpace.inPlaneSpinRotation_mul_inverse",
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotationInverse_neg",
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotation_neg"
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotationInverse_neg",
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_neg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -32082,7 +32086,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotationInverse_pauliBasis",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "Inverse rotation on the semantic Pauli axes, including the invariant z axis. ",
     "directWrapperTargetModule": null,
@@ -32092,8 +32096,8 @@
       "InternalSpace.inPlaneSpinRotation_pauliX",
       "InternalSpace.inPlaneSpinRotation_pauliY",
       "InternalSpace.inPlaneSpinRotation_pauliZ",
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotationInverse_neg",
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotation_neg"
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotationInverse_neg",
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_neg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -32126,7 +32130,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotation_conjugate_apply",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "Entrywise conjugation by the diagonal in-plane spinor multiplies each\nmatrix entry by the corresponding left and right spinor phases.\nThis avoids expanding a full matrix product in Fourier-kernel proofs. ",
     "directWrapperTargetModule": null,
@@ -32174,7 +32178,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotation_conjugate_diagonal",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "Conjugation by the diagonal spinor fixes every diagonal entry. ",
     "directWrapperTargetModule": null,
@@ -32184,7 +32188,7 @@
     ],
     "dependencies": [
       "InternalSpace.inPlaneSpinRotation_conjugate_apply",
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotation_phases_mul"
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_phases_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -32219,7 +32223,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotation_mul_inverse",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "The spinor rotations are mutual inverses. ",
     "directWrapperTargetModule": null,
@@ -32230,7 +32234,7 @@
       "InternalSpace.polarPauliMatrix_eq_spinRotation"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotation_phases_mul"
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_phases_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -32267,7 +32271,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotation_pauliX",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "Rotating the Pauli-x axis produces the polar in-plane Pauli direction. ",
     "directWrapperTargetModule": null,
@@ -32311,7 +32315,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotation_pauliY",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "Rotating the Pauli-y axis gives its oriented orthogonal partner. ",
     "directWrapperTargetModule": null,
@@ -32353,7 +32357,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.inPlaneSpinRotation_pauliZ",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "The third Pauli axis is invariant under in-plane spinor rotation. ",
     "directWrapperTargetModule": null,
@@ -33171,7 +33175,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.polarPauliMatrix_eq_spinRotation",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "Polar Pauli matrices are conjugate to their radial-axis specialization\nunder the in-plane spinor rotation. ",
     "directWrapperTargetModule": null,
@@ -33221,7 +33225,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "InternalSpace.polarPauliMatrix_sandwich_spinRotation",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
     "externalAxioms": [],
     "docString": "A matrix sandwiched between two polar Pauli matrices transports to the radial axis\nby inverse spinor conjugation of the middle matrix. ",
     "directWrapperTargetModule": null,
@@ -53726,8 +53730,7 @@
       "QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D_eq_expanded",
       "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D_eq_coordinates",
       "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_coordinates",
-      "QuantumMechanics.SingleParticle.Continuum.probability_continuity_balance_of_schrodinger",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrentPairing1D_apply"
+      "QuantumMechanics.SingleParticle.Continuum.probability_continuity_balance_of_schrodinger"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -53736,10 +53739,9 @@
       "QuantumMechanics.SingleParticle.Continuum.electromagneticProbabilityCurrentValue1D_eq_expanded",
       "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D_eq_coordinates",
       "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_coordinates",
-      "QuantumMechanics.SingleParticle.Continuum.probability_continuity_balance_of_schrodinger",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrentPairing1D_apply"
+      "QuantumMechanics.SingleParticle.Continuum.probability_continuity_balance_of_schrodinger"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54284,7 +54286,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (test : SchwartzMap ℝ ℝ) (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ (x : ℝ),\n          Complex.I * ↑ℏ * ψt x =\n            -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x +\n              ↑(potential x) * ψ x) →\n        ∫ (x : ℝ),\n            test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n          (QuantumMechanics.SingleParticle.Continuum.schwartzWeakTransportFunctional1D\n              (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ))\n            test",
+    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (test : SchwartzMap ℝ ℝ) (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ (x : ℝ),\n          Complex.I * ↑ℏ * ψt x =\n            -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x +\n              ↑(potential x) * ψ x) →\n        ∫ (x : ℝ),\n            test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n          ∫ (x : ℝ), deriv (⇑test) x * (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ) x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54305,8 +54307,7 @@
     "dependents": [],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
-      "QuantumMechanics.SingleParticle.Continuum.probability_continuity_balance_of_schrodinger",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzWeakTransportFunctional1D_apply"
+      "QuantumMechanics.SingleParticle.Continuum.probability_continuity_balance_of_schrodinger"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -54345,9 +54346,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -54388,82 +54387,6 @@
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
     ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (test : SchwartzMap ℝ ℝ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzDifferential1D test) x = deriv (⇑test) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzDifferential1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (ψ : SchwartzMap ℝ ℂ) (x : ℝ), (QuantumMechanics.SingleParticle.Continuum.schwartzImaginaryPart1D ψ) x = (ψ x).im",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzImaginaryPart1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -54540,20 +54463,16 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D_apply",
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
     ],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrentPairing1D_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D_apply",
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54613,7 +54532,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (ψ χ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrentPairing1D ψ χ) x =\n    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentPairingValue (ψ x) (χ x)",
     "standardAxioms": [
       "Classical.choice",
@@ -54621,7 +54540,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -54632,18 +54551,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
-    ],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentPairingValue_eq_coordinates"
-    ],
+    "dependents": [],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54686,44 +54599,6 @@
       "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D_apply"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (ψ : SchwartzMap ℝ ℂ) (x : ℝ), (QuantumMechanics.SingleParticle.Continuum.schwartzRealPart1D ψ) x = (ψ x).re",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzRealPart1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54842,48 +54717,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (current test : SchwartzMap ℝ ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzWeakTransportFunctional1D current) test =\n    ∫ (x : ℝ), deriv (⇑test) x * current x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzWeakTransportFunctional1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_wholeSpace_of_schwartz"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_wholeSpace_of_schwartz"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -70220,7 +70053,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re"
     ],
     "dependencies": [
@@ -70231,10 +70063,9 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
       "QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90807,50 +90638,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (e v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    Filter.Tendsto\n      (fun broadening =>\n        QuantumTheory.Models.MassiveDirac.interbandSpectatorCurrentFactor μ ν band e v m px py\n          (QuantumTheory.Models.MassiveDirac.bandEnergy band v m px py) broadening)\n      (nhds 0)\n      (nhds\n        ((↑(QuantumTheory.Models.MassiveDirac.interbandEnergyGap band v m px py))⁻¹ ^ 2 *\n          QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference μ ν band e v m px py))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleFactor",
-    "externalAxioms": [],
-    "docString": "At the target-band pole, the regular direction-indexed spectator/current factor converges to the\ninverse squared interband gap multiplying the canonical antisymmetric current block. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.bandEnergy_injective",
-      "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator",
-      "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator",
-      "QuantumTheory.Transport.tendsto_scalarResolventCoefficient_spectralParameter_zero",
-      "QuantumTheory.TwoBand.ne_oppositeBand"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ (e hbar m εF : ℝ),\n  |m| ≤ εF →\n    Filter.Tendsto (QuantumTheory.Models.MassiveDirac.intrinsicHallConductivityCutoff e hbar m εF) Filter.atTop\n      (nhds (QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar m εF))",
     "standardAxioms": [
@@ -106618,10 +106405,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq"
     ],
-    "dependencies": [
-      "QuantumTheory.Transport.polarPoint2D_eq_radialPoint",
-      "QuantumTheory.Transport.radialPoint_neg_radius"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -106809,90 +106593,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (radius angle : ℝ),\n  QuantumTheory.Transport.polarPoint2D radius angle =\n    QuantumTheory.Transport.radialPoint radius ![Real.cos angle, Real.sin angle]",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.polarPoint2D_eq_radialPoint",
-    "module": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
-    "externalAxioms": [],
-    "docString": "The two-dimensional polar point is the generic finite-dimensional radial scaling specialized to\nits usual unit direction `(cos φ, sin φ)`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.neg_polarPoint2D"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.neg_polarPoint2D"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {n : ℕ} (radius : ℝ) (direction : Fin n → ℝ),\n  QuantumTheory.Transport.radialPoint (-radius) direction = -QuantumTheory.Transport.radialPoint radius direction",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.radialPoint_neg_radius",
-    "module": "LeanCondensedMatter.Transport.Analysis.FourierGeometry",
-    "externalAxioms": [],
-    "docString": "Negating a radial coordinate negates the corresponding Cartesian point. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.neg_polarPoint2D"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.neg_polarPoint2D"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -108265,7 +107965,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_bastinBandPairContribution_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
@@ -108281,7 +107980,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_bastinBandPairContribution_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
@@ -108290,7 +107988,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108409,7 +108107,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_bastinBandPairContribution_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.lehmannDenominator_eq_retardedSpectralShift",
@@ -108427,7 +108124,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_bastinBandPairContribution_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.lehmannDenominator_eq_retardedSpectralShift",
@@ -108438,7 +108134,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109224,7 +108920,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_bastinBandPairContribution_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Transport.tendsto_scalarSpectralDifferenceCoefficient_zero"
     ],
     "dependencies": [],
@@ -109232,10 +108927,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_bastinBandPairContribution_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole",
       "QuantumTheory.Transport.tendsto_scalarSpectralDifferenceCoefficient_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109481,7 +109175,7 @@
     "statement": "∀ (band : QuantumTheory.TwoBand), band ≠ band.oppositeBand",
     "standardAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -109493,17 +109187,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole"
+      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature",
-      "QuantumTheory.Models.MassiveDirac.tendsto_interbandSpectatorCurrentFactor_at_bandPole"
+      "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
@@ -116193,7 +115885,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzComponents1D.multiplicationOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.SchwartzComponents1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -116231,7 +115923,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.derivative_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -116269,7 +115961,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.derivative_multiplication_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
     "externalAxioms": [],
     "docString": "Differentiation obeys the product rule on Schwartz multiplication. ",
     "directWrapperTargetModule": null,
@@ -116313,7 +116005,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.multiplicationOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -116351,7 +116043,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.secondDerivative_multiplication_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
     "externalAxioms": [],
     "docString": "The second derivative of a product, bundled entirely in Schwartz space. ",
     "directWrapperTargetModule": null,
@@ -181160,6 +180852,142 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (angle : ℝ), InternalSpace.inPlaneSpinRotationInverse (-angle) = InternalSpace.inPlaneSpinRotation angle",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotationInverse_neg",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "InternalSpace.inPlaneSpinRotationInverse_mul",
+      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_neg"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "InternalSpace.inPlaneSpinRotationInverse_mul",
+      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (angle : ℝ), InternalSpace.inPlaneSpinRotation (-angle) = InternalSpace.inPlaneSpinRotationInverse angle",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_neg",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
+    "externalAxioms": [],
+    "docString": "Reversing the rotation angle exchanges the diagonal spinor and its inverse. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "InternalSpace.inPlaneSpinRotationInverse_mul",
+      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis",
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotationInverse_neg"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "InternalSpace.inPlaneSpinRotationInverse_mul",
+      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis",
+      "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotationInverse_neg"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (angle : ℝ),\n  (↑(Real.cos angle) + Complex.I * ↑(Real.sin angle)) * (↑(Real.cos angle) - Complex.I * ↑(Real.sin angle)) = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_phases_mul",
+    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "InternalSpace.inPlaneSpinRotation_conjugate_diagonal",
+      "InternalSpace.inPlaneSpinRotation_mul_inverse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "InternalSpace.inPlaneSpinRotation_conjugate_diagonal",
+      "InternalSpace.inPlaneSpinRotation_mul_inverse"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (a b : InternalSpace.PauliAxis),\n  InternalSpace.pauliBasis a * InternalSpace.pauliBasis b =\n    (Pi.single a 1 ⬝ᵥ Pi.single b 1) • 1 +\n      Complex.I •\n        (InternalSpace.pauliCross (Pi.single a 1) (Pi.single b 1) InternalSpace.PauliAxis.x •\n              InternalSpace.pauliBasis InternalSpace.PauliAxis.x +\n            InternalSpace.pauliCross (Pi.single a 1) (Pi.single b 1) InternalSpace.PauliAxis.y •\n              InternalSpace.pauliBasis InternalSpace.PauliAxis.y +\n          InternalSpace.pauliCross (Pi.single a 1) (Pi.single b 1) InternalSpace.PauliAxis.z •\n            InternalSpace.pauliBasis InternalSpace.PauliAxis.z)",
     "standardAxioms": [
       "Classical.choice",
@@ -181234,142 +181062,6 @@
       "InternalSpace.pauliCombination_mul_pauliCombination"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (angle : ℝ), InternalSpace.inPlaneSpinRotationInverse (-angle) = InternalSpace.inPlaneSpinRotation angle",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotationInverse_neg",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "InternalSpace.inPlaneSpinRotationInverse_mul",
-      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotation_neg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "InternalSpace.inPlaneSpinRotationInverse_mul",
-      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (angle : ℝ), InternalSpace.inPlaneSpinRotation (-angle) = InternalSpace.inPlaneSpinRotationInverse angle",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotation_neg",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
-    "externalAxioms": [],
-    "docString": "Reversing the rotation angle exchanges the diagonal spinor and its inverse. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "InternalSpace.inPlaneSpinRotationInverse_mul",
-      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis",
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotationInverse_neg"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "InternalSpace.inPlaneSpinRotationInverse_mul",
-      "InternalSpace.inPlaneSpinRotationInverse_pauliBasis",
-      "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotationInverse_neg"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (angle : ℝ),\n  (↑(Real.cos angle) + Complex.I * ↑(Real.sin angle)) * (↑(Real.cos angle) - Complex.I * ↑(Real.sin angle)) = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Matrix.PauliRotation.0.InternalSpace.inPlaneSpinRotation_phases_mul",
-    "module": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "InternalSpace.inPlaneSpinRotation_conjugate_diagonal",
-      "InternalSpace.inPlaneSpinRotation_mul_inverse"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "InternalSpace.inPlaneSpinRotation_conjugate_diagonal",
-      "InternalSpace.inPlaneSpinRotation_mul_inverse"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183916,6 +183608,48 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {X : Type u_2} {E : Type u_3} [Finite ι] [inst : TopologicalSpace X] [inst_1 : SeminormedAddGroup E]\n  (K : Set X),\n  IsCompact K →\n    ∀ (f : X → E) (g : ι → X → E), (∀ (i : ι), Continuous (g i)) → (∀ x ∈ K, ∃ i, f x = g i x) → ∃ C, ∀ x ∈ K, ‖f x‖ ≤ C",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.OrderedSimplex.Integral.0.intervalIntegral.exists_norm_bound_on_compact_of_finite_continuous_selection",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {X : Type u_1} [inst : MeasurableSpace X] (bound : X → ℝ) (F : X → ℝ → ℂ),\n  Measurable bound → Measurable (Function.uncurry F) → Measurable fun x => ∫ (t : ℝ) in 0..bound x, F x t",
     "standardAxioms": [
@@ -183941,6 +183675,48 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ) (β : ℝ) (f : (Fin n → ℝ) → ℂ) (C : ℝ),\n  0 ≤ C →\n    (∀ x ∈ intervalIntegral.orderedSimplexTimeCube n |β|, ‖f x‖ ≤ C) →\n      ‖intervalIntegral.orderedSimplexIntegral n β f‖ ≤ C * |β| ^ n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.OrderedSimplex.Integral.0.intervalIntegral.norm_orderedSimplexIntegral_le_of_cube_bound",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
+    "externalAxioms": [],
+    "docString": "A uniform norm bound on the centered cube gives a rough `|β|^n` bound for the recursively\noriented ordered-simplex integral. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183981,90 +183757,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} {X : Type u_2} {E : Type u_3} [Finite ι] [inst : TopologicalSpace X] [inst_1 : SeminormedAddGroup E]\n  (K : Set X),\n  IsCompact K →\n    ∀ (f : X → E) (g : ι → X → E), (∀ (i : ι), Continuous (g i)) → (∀ x ∈ K, ∃ i, f x = g i x) → ∃ C, ∀ x ∈ K, ‖f x‖ ≤ C",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity.0.intervalIntegral.exists_norm_bound_on_compact_of_finite_continuous_selection",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (n : ℕ) (β : ℝ) (f : (Fin n → ℝ) → ℂ) (C : ℝ),\n  0 ≤ C →\n    (∀ x ∈ intervalIntegral.orderedSimplexTimeCube n |β|, ‖f x‖ ≤ C) →\n      ‖intervalIntegral.orderedSimplexIntegral n β f‖ ≤ C * |β| ^ n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity.0.intervalIntegral.norm_orderedSimplexIntegral_le_of_cube_bound",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
-    "externalAxioms": [],
-    "docString": "A uniform norm bound on the centered cube gives a rough `|β|^n` bound for the recursively\noriented ordered-simplex integral. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -209863,7 +209555,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.Continuous.measurableLocallyBounded",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Every continuous finite-dimensional ordered-simplex integrand is measurably locally bounded. ",
     "directWrapperTargetModule": null,
@@ -209911,7 +209603,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.add",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Measurable local boundedness is preserved by addition. ",
     "directWrapperTargetModule": null,
@@ -209953,7 +209645,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.comp_finCoordinateSelection",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Pulling back along a selection of finite coordinates preserves measurable local boundedness.\nThe coordinate selection need not be injective. ",
     "directWrapperTargetModule": null,
@@ -210001,7 +209693,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_boundary",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "A measurable locally bounded integrand gives a uniform bound for its recursively exposed\nordered-simplex boundary on every finite oriented interval. ",
     "directWrapperTargetModule": null,
@@ -210011,7 +209703,7 @@
       "intervalIntegral.orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity.0.intervalIntegral.norm_orderedSimplexIntegral_le_of_cube_bound",
+      "_private.LeanCondensedMatter.Analysis.OrderedSimplex.Integral.0.intervalIntegral.norm_orderedSimplexIntegral_le_of_cube_bound",
       "intervalIntegral.finCons_mem_orderedSimplexTimeCube"
     ],
     "crossModuleDirectWrapper": false,
@@ -210048,7 +209740,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.finCons",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Fixing the outermost finite coordinate preserves measurable local boundedness. ",
     "directWrapperTargetModule": null,
@@ -210092,7 +209784,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.finsetProd",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "A finite product of measurably locally bounded integrands is measurably locally bounded. ",
     "directWrapperTargetModule": null,
@@ -210137,7 +209829,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.finsetSum",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Finite sums preserve measurable local boundedness. ",
     "directWrapperTargetModule": null,
@@ -210182,7 +209874,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "The recursively exposed outer boundary of a measurable locally bounded ordered-simplex\nintegrand is interval integrable on every finite oriented interval. ",
     "directWrapperTargetModule": null,
@@ -210233,7 +209925,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.MeasurableLocallyBounded.mul",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Measurable local boundedness is preserved by pointwise multiplication: the product of two\nuniform cube bounds bounds the product. ",
     "directWrapperTargetModule": null,
@@ -210331,7 +210023,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.finCons_mem_orderedSimplexTimeCube",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Prepending one coordinate sends a smaller centered cube into a larger one whenever the\nnew coordinate also lies within the larger radius. ",
     "directWrapperTargetModule": null,
@@ -210375,7 +210067,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.finiteSignatureBase_signature_eq",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Every assignment shares its signature with the representative of its own fiber. ",
     "directWrapperTargetModule": null,
@@ -210457,7 +210149,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.measurableLocallyBounded_const",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "Constants are measurably locally bounded. ",
     "directWrapperTargetModule": null,
@@ -210509,7 +210201,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.measurableLocallyBounded_of_finite_continuous_selection",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "A globally measurable finite selection from continuous branches is measurably locally bounded. ",
     "directWrapperTargetModule": null,
@@ -210519,7 +210211,7 @@
       "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity.0.intervalIntegral.exists_norm_bound_on_compact_of_finite_continuous_selection"
+      "_private.LeanCondensedMatter.Analysis.OrderedSimplex.Integral.0.intervalIntegral.exists_norm_bound_on_compact_of_finite_continuous_selection"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -210555,7 +210247,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "A measurable finite signature whose branches are continuous and agree with the\nintegrand on each signature fiber gives measurable local boundedness. ",
     "directWrapperTargetModule": null,
@@ -210600,7 +210292,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.measurable_of_finite_continuous_signature",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "A finite measurable signature selects one of finitely many continuous branches\nmeasurably, without assuming continuity across signature boundaries. ",
     "directWrapperTargetModule": null,
@@ -210944,7 +210636,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
-    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+    "module": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
     "externalAxioms": [],
     "docString": "**A finite sum commutes with `orderedSimplexIntegral` under measurable local boundedness.**\n\nThe continuity hypothesis of `orderedSimplexIntegral_finsetSum` is unavailable for integrands that\nare only chamberwise continuous, which is the situation every mixed-order expansion produces.  Only\ninterval integrability of each recursively exposed boundary is actually needed, and that is exactly\nwhat `MeasurableLocallyBounded` supplies. ",
     "directWrapperTargetModule": null,

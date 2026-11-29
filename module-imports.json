@@ -352,15 +352,7 @@
       "name": "LeanCondensedMatter.Analysis.Matrix.Pauli",
       "sourceFile": "LeanCondensedMatter/Analysis/Matrix/Pauli.lean",
       "imports": [],
-      "externalImportCount": 11
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
-      "sourceFile": "LeanCondensedMatter/Analysis/Matrix/PauliRotation.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Matrix.Pauli"
-      ],
-      "externalImportCount": 2
+      "externalImportCount": 12
     },
     {
       "name": "LeanCondensedMatter.Analysis.Matrix.PlanarGram",
@@ -377,7 +369,6 @@
         "LeanCondensedMatter.Analysis.Matrix.CartesianProjectors",
         "LeanCondensedMatter.Analysis.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Analysis.Matrix.Pauli",
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
         "LeanCondensedMatter.Analysis.Matrix.PlanarGram"
       ],
       "externalImportCount": 0
@@ -480,18 +471,11 @@
       "externalImportCount": 6
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Operator.SchwartzComponents1D",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/SchwartzComponents1D.lean",
+      "name": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
+      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Schwartz1D.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.FiniteComponents",
-        "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D"
+        "LeanCondensedMatter.Analysis.Algebra.FiniteComponents"
       ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/SchwartzKinetic1D.lean",
-      "imports": [],
       "externalImportCount": 2
     },
     {
@@ -636,8 +620,7 @@
         "LeanCondensedMatter.Analysis.Operator.HilbertSchmidt",
         "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
         "LeanCondensedMatter.Analysis.Operator.Polar",
-        "LeanCondensedMatter.Analysis.Operator.SchwartzComponents1D",
-        "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D",
+        "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
         "LeanCondensedMatter.Analysis.Operator.Spectral",
         "LeanCondensedMatter.Analysis.Operator.TraceClass",
         "LeanCondensedMatter.Analysis.Operator.Unbounded"
@@ -648,7 +631,7 @@
       "name": "LeanCondensedMatter.Analysis.OrderedSimplex.BinarySlotShuffle",
       "sourceFile": "LeanCondensedMatter/Analysis/OrderedSimplex/BinarySlotShuffle.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+        "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Combinatorics.Shuffle.BinaryShuffleSlots"
       ],
       "externalImportCount": 3
@@ -658,7 +641,7 @@
       "sourceFile": "LeanCondensedMatter/Analysis/OrderedSimplex/FamilyShuffle.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.OrderedSimplex.BinarySlotShuffle",
-        "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+        "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Combinatorics.Shuffle.FamilyOrderShuffle",
         "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
@@ -670,15 +653,7 @@
       "name": "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
       "sourceFile": "LeanCondensedMatter/Analysis/OrderedSimplex/Integral.lean",
       "imports": [],
-      "externalImportCount": 5
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
-      "sourceFile": "LeanCondensedMatter/Analysis/OrderedSimplex/MeasurableRegularity.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.OrderedSimplex.Integral"
-      ],
-      "externalImportCount": 2
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Analysis.OrderedSimplex",
@@ -1620,19 +1595,10 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleFactor",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/PoleFactor.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleHall",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/PoleHall.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleFactor",
+        "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
       ],
@@ -1708,7 +1674,6 @@
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.Limit",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.PairBerry",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleFactor",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleHall",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge",
@@ -1999,7 +1964,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.Basic",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/Green/Basic.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.Core"
       ],
       "externalImportCount": 2
@@ -2065,7 +2030,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Propagator/BornDyson/RealSpace/Green.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics",
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen"
       ],
       "externalImportCount": 0
@@ -2436,7 +2401,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Operator.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Analysis.Operator.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic"
       ],
@@ -2702,7 +2667,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/Radial.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -2829,7 +2794,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/RealSpace.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics",
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.Trace",
@@ -2842,7 +2807,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/RealSpaceIntegral.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics",
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace"
       ],
       "externalImportCount": 1
@@ -2894,7 +2859,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Vertex/PauliRung.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics",
-        "LeanCondensedMatter.Analysis.Matrix.PauliRotation",
+        "LeanCondensedMatter.Analysis.Matrix.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
@@ -3376,6 +3341,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/SchwartzCurrent1D.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
         "LeanCondensedMatter.QuantumTheory.ConservationLaw"
       ],
@@ -3387,6 +3353,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Algebra.FiniteComponents",
         "LeanCondensedMatter.Analysis.Matrix.Pauli",
+        "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzTwoLevelSchrodinger1D",
         "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.SpinHalf"
@@ -3606,7 +3573,7 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/SchwartzSchrodinger1D.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.SchwartzKinetic1D"
+        "LeanCondensedMatter.Analysis.Operator.Schwartz1D"
       ],
       "externalImportCount": 4
     },
@@ -3616,7 +3583,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Algebra.FiniteComponents",
         "LeanCondensedMatter.Analysis.Matrix.Pauli",
-        "LeanCondensedMatter.Analysis.Operator.SchwartzComponents1D",
+        "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D"
       ],
       "externalImportCount": 1
@@ -6757,7 +6724,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/DiagramRegularity.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+        "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude"
       ],
@@ -6907,7 +6874,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.MixedAtomicDysonIntegral",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/MixedAtomicDysonIntegral.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+        "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FreeGibbsWickExpansion"
       ],
@@ -7058,7 +7025,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Integration.DiagramSumIntegral",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPointDiagramExpansion/Integration/DiagramSumIntegral.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.OrderedSimplex.MeasurableRegularity",
+        "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Integration.DiagramIntegral",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Semantics.Amplitude"
