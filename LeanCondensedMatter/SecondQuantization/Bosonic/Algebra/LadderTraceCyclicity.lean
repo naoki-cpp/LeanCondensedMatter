@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 set_option linter.style.header false
