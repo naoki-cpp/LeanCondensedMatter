@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
@@ -23,10 +24,10 @@ attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-namespace selfAdjoint
+namespace ContinuousLinearMap
 
 /-- The positive functional associated with the vector quadratic form. -/
-private def spectralFunctional (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
+private def spectralFunctional (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H) :
     C_c(spectrum ℝ A.1, ℝ) →ₚ[ℝ] ℝ :=
   let L := (innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x)
   PositiveLinearMap.mk₀
@@ -46,16 +47,16 @@ private def spectralFunctional (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
         ((cfcHom_nonneg_iff A.2).mpr (fun t => hf t))).re_inner_nonneg_right x)
 
 /-- Scalar spectral measure of an arbitrary, not necessarily normalized, vector. -/
-def vectorSpectralMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H) : Measure (spectrum ℝ A.1) :=
+def vectorSpectralMeasure (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H) : Measure (spectrum ℝ A.1) :=
   RealRMK.rieszMeasure (spectralFunctional A x)
 
-instance vectorSpectralMeasure_isFiniteMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
+instance vectorSpectralMeasure_isFiniteMeasure (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H) :
     IsFiniteMeasure (vectorSpectralMeasure A x) := by
   unfold vectorSpectralMeasure
   infer_instance
 
 /-- The scalar vector measure represents every continuous real spectral test function. -/
-theorem integral_vectorSpectralMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H)
+theorem integral_vectorSpectralMeasure (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H)
     (f : C_c(spectrum ℝ A.1, ℝ)) :
     Complex.ofReal (∫ t, f t ∂vectorSpectralMeasure A x) =
       inner ℂ x (cfcHom A.2 f.toContinuousMap x) := by
@@ -69,7 +70,7 @@ theorem integral_vectorSpectralMeasure (A : selfAdjoint (H →L[ℂ] H)) (x : H)
   · simpa only [Complex.ofReal_im] using him.symm
 
 /-- The vector spectral measure has total mass equal to the squared vector norm. -/
-theorem vectorSpectralMeasure_univ (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
+theorem vectorSpectralMeasure_univ (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H) :
     vectorSpectralMeasure A x Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := by
   let f : C_c(spectrum ℝ A.1, ℝ) := ⟨1, HasCompactSupport.of_compactSpace 1⟩
   have h := integral_vectorSpectralMeasure A x f
@@ -82,4 +83,4 @@ theorem vectorSpectralMeasure_univ (A : selfAdjoint (H →L[ℂ] H)) (x : H) :
   have hr := hr'.trans (inner_self_eq_norm_sq (𝕜 := ℂ) x)
   rw [← hr, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
-end selfAdjoint
+end ContinuousLinearMap

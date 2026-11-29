@@ -63,8 +63,8 @@ namespace Observable
 theorem spectralOperatorIntegral_eq_firstMoment_map (A : Observable H)
     {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
     (g : spectrum ℝ A.1 → M) (hg : Measurable g) (f : M → ℝ)
-    (hf : ∀ x, MemLp (f ∘ g) 2 (selfAdjoint.vectorSpectralMeasure A x)) :
-    selfAdjoint.spectralOperatorIntegral A (f ∘ g) hf = (A.spectralPVM.toPOVM.map g hg).firstMoment f :=
+    (hf : ∀ x, MemLp (f ∘ g) 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) :
+    ContinuousLinearMap.spectralOperatorIntegral A (f ∘ g) hf = (A.spectralPVM.toPOVM.map g hg).firstMoment f :=
   (A.spectralPVM_represents_integral (f ∘ g) hf).unique
     ((A.spectralPVM.toPOVM.map g hg).firstMoment_represents f).comp_map
 

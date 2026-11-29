@@ -25,16 +25,16 @@ namespace Observable
 
 /-- The normalized spectral POVM constructed without any eigenbasis assumption. -/
 private def spectralPOVM (A : Observable H) : POVM H (spectrum ℝ A.1) where
-  vectorMeasure := selfAdjoint.vectorSpectralMeasure A
-  vectorMeasure_univ := selfAdjoint.vectorSpectralMeasure_univ A
-  eventLinear s hs := (selfAdjoint.spectralEvent A s hs).1.toLinearMap
+  vectorMeasure := ContinuousLinearMap.vectorSpectralMeasure A
+  vectorMeasure_univ := ContinuousLinearMap.vectorSpectralMeasure_univ A
+  eventLinear s hs := (ContinuousLinearMap.spectralEvent A s hs).1.toLinearMap
   eventLinear_diagonal s hs x := by
-    change inner ℂ ((selfAdjoint.spectralEvent A s hs).1 x) x = _
-    rw [← coe_diagonalExpectationValue _ (selfAdjoint.spectralEvent A s hs).2,
-      selfAdjoint.spectralEvent_diagonal A s hs x]
+    change inner ℂ ((ContinuousLinearMap.spectralEvent A s hs).1 x) x = _
+    rw [← coe_diagonalExpectationValue _ (ContinuousLinearMap.spectralEvent A s hs).2,
+      ContinuousLinearMap.spectralEvent_diagonal A s hs x]
 
 private theorem spectralPOVM_effect (A : Observable H) (s : Set (spectrum ℝ A.1))
-    (hs : MeasurableSet s) : A.spectralPOVM.effect s = (selfAdjoint.spectralEvent A s hs).1 := by
+    (hs : MeasurableSet s) : A.spectralPOVM.effect s = (ContinuousLinearMap.spectralEvent A s hs).1 := by
   ext x
   rw [A.spectralPOVM.effect_apply s hs]
   rfl
@@ -46,7 +46,7 @@ def spectralPVM (A : Observable H) : PVM H (spectrum ℝ A.1) where
     change A.spectralPOVM.effect s * A.spectralPOVM.effect t = A.spectralPOVM.effect (s ∩ t)
     rw [A.spectralPOVM_effect s hs, A.spectralPOVM_effect t ht,
       A.spectralPOVM_effect (s ∩ t) (hs.inter ht)]
-    exact selfAdjoint.spectralEvent_mul A s t hs ht
+    exact ContinuousLinearMap.spectralEvent_mul A s t hs ht
 
 /-- The spectral measurement on the real line, rather than its spectrum subtype. -/
 def spectralPVMReal (A : Observable H) : PVM H ℝ :=
@@ -59,16 +59,16 @@ abbrev spectralMeasure (A : Observable H) (ρ : DensityOperator H) : Measure (sp
 /-- All everywhere square-integrable spectral functions have their operator-integral
 representation in the canonical sharp measurement. -/
 theorem spectralPVM_represents_integral (A : Observable H) (f : spectrum ℝ A.1 → ℝ)
-    (hf : ∀ x, MemLp f 2 (selfAdjoint.vectorSpectralMeasure A x)) :
-    A.spectralPVM.toPOVM.RepresentsFirstMoment f (selfAdjoint.spectralOperatorIntegral A f hf) :=
-  fun x => ⟨MemLp.integrable (by norm_num) (hf x), (selfAdjoint.spectralOperatorIntegral_diagonal A f hf x).symm⟩
+    (hf : ∀ x, MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) :
+    A.spectralPVM.toPOVM.RepresentsFirstMoment f (ContinuousLinearMap.spectralOperatorIntegral A f hf) :=
+  fun x => ⟨MemLp.integrable (by norm_num) (hf x), (ContinuousLinearMap.spectralOperatorIntegral_diagonal A f hf x).symm⟩
 
 /-- Bounded measurable spectral functions have the Born-integral trace representation. -/
 theorem measurementExpectation_spectralOperatorIntegral (A : Observable H)
     (ρ : DensityOperator H) (f : spectrum ℝ A.1 → ℝ)
     (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) :
     A.spectralPVM.toPOVM.measurementExpectation ρ f =
-      ρ.observableExpectation (selfAdjoint.spectralOperatorIntegral A f
+      ρ.observableExpectation (ContinuousLinearMap.spectralOperatorIntegral A f
         (fun _ => MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))) :=
   A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ f _
     (MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
@@ -84,12 +84,12 @@ theorem spectralPVM_represents_continuous (A : Observable H)
   refine ⟨f.1.2.integrable_of_hasCompactSupport f.2, ?_⟩
   apply Complex.ofReal_injective
   rw [coe_diagonalExpectationValue_right]
-  exact selfAdjoint.integral_vectorSpectralMeasure A x f
+  exact ContinuousLinearMap.integral_vectorSpectralMeasure A x f
 
 /-- Continuous functions recover the original continuous functional calculus. -/
 theorem spectralOperatorIntegral_continuous (A : Observable H) (f : C(spectrum ℝ A.1, ℝ))
-    (hf : ∀ x, MemLp f 2 (selfAdjoint.vectorSpectralMeasure A x)) :
-    (selfAdjoint.spectralOperatorIntegral A f hf).1 = cfcHom A.2 f :=
+    (hf : ∀ x, MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) :
+    (ContinuousLinearMap.spectralOperatorIntegral A f hf).1 = cfcHom A.2 f :=
   congrArg Subtype.val ((A.spectralPVM_represents_integral f hf).unique
     (A.spectralPVM_represents_continuous ⟨f, HasCompactSupport.of_compactSpace f⟩))
 

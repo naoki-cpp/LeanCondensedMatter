@@ -122,9 +122,10 @@ def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
   intro s t hs ht
   have hterm (m : M) (x : H) :
       F m (P.effect t x) = t.indicator (fun n => F n x) m := by
-    have hsum := (F m).hasSum ((hnorm x).summable.subtype (· ∈ t)).hasSum
-    rw [show P.effect t x = ∑' n : t, F n x from POVM.ofEffects_effect_apply F hF hnorm t ht x,
-      ← hsum.tsum_eq, tsum_subtype t (fun n : M => F m (F n x))]
+    have hsum : HasSum (fun n : t => F m (F n x)) (F m (∑' n : t, F n x)) :=
+      (F m).hasSum ((hnorm x).summable.subtype (· ∈ t)).hasSum
+    rw [show P.effect t x = ∑' n : t, F n x from POVM.ofEffects_effect_apply F hF hnorm t ht x]
+    rw [← hsum.tsum_eq, tsum_subtype t (fun n : M => F m (F n x))]
     rw [tsum_eq_single m]
     · by_cases hm : m ∈ t
       · simpa [Set.indicator_apply, hm] using
@@ -142,7 +143,7 @@ def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
     _ = ∑' m : s, t.indicator (fun n => F n x) m :=
       tsum_congr (fun m => hterm m x)
     _ = P.effect (s ∩ t) x := by
-      rw [show P.effect (s ∩ t) x = ∑' m : s ∩ t, F m x from
+      rw [show P.effect (s ∩ t) x = ∑' m : (s ∩ t : Set M), F m x from
         POVM.ofEffects_effect_apply F hF hnorm _ (hs.inter ht) x]
       rw [tsum_subtype s (fun m : M => t.indicator (fun n => F n x) m),
         tsum_subtype (s ∩ t) (fun m : M => F m x)]
