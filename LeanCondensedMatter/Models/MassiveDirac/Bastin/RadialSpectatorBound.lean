@@ -55,7 +55,7 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
         ((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) -
           (broadening : ℂ) * Complex.I)⁻¹) ^ 2) *
         radialInterbandCurrentAmplitude band e v m p := by
-  rw [targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
+  rw [targetCenteredInterbandSpectatorCurrentFactor]
   unfold interbandPoleRegularFactor
   dsimp
   rw [targetCenteredSourceCoefficient_eq
