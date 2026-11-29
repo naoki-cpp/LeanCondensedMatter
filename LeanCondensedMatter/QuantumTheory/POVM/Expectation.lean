@@ -25,7 +25,7 @@ namespace POVM
 noncomputable def measurementExpectation (P : POVM H M) (ρ : DensityOperator H)
     (f : M → ℝ) : ℝ :=
   letI : MeasurableSpace M := ⊤
-  ∫ m, f m ∂P.bornMeasure ρ
+  P.toMeasurePOVM.measurementExpectation ρ f
 
 /-- The integral over the finite Born measure is its familiar weighted sum. -/
 theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
@@ -34,7 +34,8 @@ theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
   classical
   letI : MeasurableSpace M := ⊤
   letI : MeasurableSingletonClass M := ⟨fun _ => trivial⟩
-  change (∫ m, f m ∂P.bornMeasure ρ) = _
+  change (∫ m, f m ∂P.toMeasurePOVM.bornMeasure ρ) = _
+  rw [P.toMeasurePOVM_bornMeasure ρ]
   rw [← Measure.sum_smul_dirac (P.bornMeasure ρ),
     integral_sum_dirac (fun m => by rw [P.bornMeasure_singleton ρ m]; simp), tsum_fintype]
   simp [P.bornMeasure_singleton, smul_eq_mul, mul_comm]
