@@ -59,8 +59,10 @@ private theorem constantCoeff_bilinearCurrentDysonSeries
     bilinearCurrentDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
     Fintype.sum_unique]
   simp only [pow_zero, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
-  rw [← Common.orderedTwoPointTimedEvents_eq_externalInsertion τ τ' Fin.elim0,
-    orderedTwoPointTimedEvents_zero]
+  have ht : (fun e : Fin 2 => if e = 0 then τ else τ') =
+      Common.twoPointExternalTimes τ τ' := rfl
+  rw [ht, ← Common.orderedTwoPointTimedEvents_eq_externalInsertion τ τ'
+    (Fin.elim0 : Fin 0 → ℝ), orderedTwoPointTimedEvents_zero]
   by_cases h : τ < τ' <;> simp [h, bilinearCurrentTimedEventOperator]
 
 private theorem constantCoeff_externalInsertionVertexDysonSeries_currentPair
