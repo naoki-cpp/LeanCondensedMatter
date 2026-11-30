@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Symmetry
+import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.QuantumTheory.Occupation.BandFilling
 import LeanCondensedMatter.Analysis.Calculus.CompactSupportInterval
