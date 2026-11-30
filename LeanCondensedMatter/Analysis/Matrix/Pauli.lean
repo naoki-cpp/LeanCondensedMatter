@@ -438,53 +438,6 @@ theorem trace_four_antisymmetric_eq_xz_plane_transverse_minors
   rw [htrans]
   ring
 
-/-- The xz-plane parity-antisymmetric trace in canonical Pauli coefficients.
-Only two scalar bilinears survive, with no Hermiticity assumption. -/
-theorem trace_parity_antisymmetric_xz_pauliCoefficients
-    (A C : PauliMatrix) (b gx gz : ℂ) :
-    let B : PauliMatrix := !![b + gz, gx; gx, b - gz]
-    Matrix.trace
-        (A * (pauliZ * B * pauliZ) * B * (-(pauliZ * C * pauliZ))) -
-      Matrix.trace
-        (C * (pauliZ * B * pauliZ) * B * (-(pauliZ * A * pauliZ))) =
-      8 * Complex.I * gz *
-        (gx * (pauliScalarCoefficient A * pauliVectorCoefficient C .y -
-          pauliScalarCoefficient C * pauliVectorCoefficient A .y) +
-        b * (pauliVectorCoefficient A .y * pauliVectorCoefficient C .x -
-          pauliVectorCoefficient A .x * pauliVectorCoefficient C .y)) := by
-  let B : PauliMatrix := !![b + gz, gx; gx, b - gz]
-  let M := pauliZ * B * pauliZ * B * pauliZ
-  have hM : M = !![(b + gz) ^ 2 - gx ^ 2, -2 * gx * gz;
-      -2 * gx * gz, gx ^ 2 - (b - gz) ^ 2] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [M, B, pauliZ, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-  have hy : pauliVectorCoefficient M .y = 0 := by
-    simp [hM, pauliVectorCoefficient]
-  have hz : pauliVectorCoefficient pauliZ .y = 0 := by
-    simp [pauliZ, pauliVectorCoefficient]
-  have h := trace_four_antisymmetric_eq_xz_plane_minors A M C pauliZ hy hz
-  dsimp only at h
-  have hmScalar : pauliScalarCoefficient M = 2 * b * gz := by
-    simp [hM, pauliScalarCoefficient] <;> ring
-  have hmX : pauliVectorCoefficient M .x = -2 * gx * gz := by
-    simp [hM, pauliVectorCoefficient] <;> ring
-  have hzScalar : pauliScalarCoefficient pauliZ = 0 := by
-    norm_num [pauliZ, pauliScalarCoefficient]
-  have hzX : pauliVectorCoefficient pauliZ .x = 0 := by
-    simp [pauliZ, pauliVectorCoefficient]
-  have hzZ : pauliVectorCoefficient pauliZ .z = 1 := by
-    norm_num [pauliZ, pauliVectorCoefficient]
-  change Matrix.trace (A * (pauliZ * B * pauliZ) * B * (-(pauliZ * C * pauliZ))) -
-    Matrix.trace (C * (pauliZ * B * pauliZ) * B * (-(pauliZ * A * pauliZ))) = _
-  calc
-    _ = -(Matrix.trace (A * M * C * pauliZ) - Matrix.trace (C * M * A * pauliZ)) := by
-      simp only [M, mul_neg, Matrix.trace_neg, mul_assoc]
-      ring
-    _ = _ := by
-      rw [h, hmScalar, hmX, hzScalar, hzX, hzZ]
-      ring
-
 /-- Parity-antisymmetric trace for a symmetric middle matrix and the transverse
 relation between the two current coefficients. All coefficients are extracted
 from the supplied matrices; no Hermiticity or model-specific hypotheses enter. -/
@@ -505,18 +458,18 @@ theorem trace_parity_antisymmetric_xz_eq_transverse_minors
       8 * Complex.I * gz *
         (gx * (a * w .y - c * u .y) -
           b * ((u .y) ^ 2 + u .x * w .y)) := by
-  let b := pauliScalarCoefficient B
-  let gx := pauliVectorCoefficient B .x
-  let gz := pauliVectorCoefficient B .z
-  have hB : B = (!![b + gz, gx; gx, b - gz] : PauliMatrix) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [b, gx, gz, pauliScalarCoefficient, pauliVectorCoefficient, hsym] <;> ring
-  have h := trace_parity_antisymmetric_xz_pauliCoefficients A C b gx gz
-  dsimp only at h ⊢
-  rw [← hB, htrans] at h
-  rw [h]
-  ring
+  dsimp only
+  let M := pauliZ * B * pauliZ * B * pauliZ
+  calc
+    _ = -(Matrix.trace (A * M * C * pauliZ) - Matrix.trace (C * M * A * pauliZ)) := by
+      simp only [M, mul_neg, Matrix.trace_neg, mul_assoc]
+      ring
+    _ = _ := by
+      rw [trace_four_antisymmetric_eq_pauliCoefficients]
+      simp only [dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent]
+      rw [htrans]
+      simp [M, pauliZ, pauliScalarCoefficient, pauliVectorCoefficient,
+        Matrix.mul_apply, Fin.sum_univ_two, hsym] <;> ring
 
 /-- Trace of four arbitrary complex two-level matrices expressed only through their canonical
 Pauli scalar/vector coefficients. -/
