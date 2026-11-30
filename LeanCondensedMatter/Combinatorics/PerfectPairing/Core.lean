@@ -280,4 +280,16 @@ theorem Pairing.firstPair_mem_pairs {n : ℕ} (pairing : Pairing (n + 1)) :
   apply (pairing.mem_pairs_iff 0 (pairing.partner 0)).2
   exact ⟨lt_of_le_of_ne (Fin.zero_le _) (Ne.symm (pairing.partner_ne 0)), rfl⟩
 
+/-- Pairing transport along an equality cast is only a change in the
+dependent pair-count index; it does not change any Wick partners. -/
+theorem Pairing.heq_of_finCongr_transport
+    {a b : ℕ} (h : a = b) (P : Pairing a)
+    (Q : Pairing b)
+    (hpair : P.transport
+      (finCongr (congrArg (fun k : ℕ => 2 * k) h)).symm = Q) :
+    HEq P Q := by
+  rw [← Pairing.cast_eq_transport h P] at hpair
+  cases h
+  exact heq_of_eq hpair
+
 end Combinatorics
