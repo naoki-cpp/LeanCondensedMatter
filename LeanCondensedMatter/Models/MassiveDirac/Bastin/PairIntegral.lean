@@ -58,7 +58,7 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
   dsimp only
   unfold bastinBandPairContribution
   rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening,
-    targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
+    targetCenteredInterbandSpectatorCurrentFactor]
   simp only [interbandEnergyGap]
   ring
 
@@ -78,7 +78,7 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     band e v m px py radius broadening hbroadening]
   simp only [interbandBastinPoleIntegral, targetCenteredInterbandSpectatorCurrentPoleIntegral,
     interbandPoleRegularFactorIntegral,
-    targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor]
+    targetCenteredInterbandSpectatorCurrentFactor]
 
 end
 
