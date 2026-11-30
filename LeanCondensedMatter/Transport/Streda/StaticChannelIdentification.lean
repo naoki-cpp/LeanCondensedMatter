@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Streda.GeneralizedStatic
-import LeanCondensedMatter.Transport.Streda.SpectralEnergyIntegral
+import LeanCondensedMatter.Transport.Streda.TraceSpectral
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 
 set_option linter.style.header false

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.KuboBastinSpectral
-import LeanCondensedMatter.Transport.Streda.SpectralEnergyIntegral
+import LeanCondensedMatter.Transport.Streda.TraceSpectral
 
 set_option linter.style.header false
 

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import LeanCondensedMatter.Transport.Spectral.Eigenbasis
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 
@@ -11,7 +12,7 @@ currents and retarded/advanced resolvents. This module expands that trace in a s
 eigenbasis Hamiltonian basis.
 
 The expansion keeps the real integration energy and positive broadening explicit. It is a property
-of the canonical traced integrand only: no occupation integration, Peierls contact cancellation,
+of the canonical traced integrand and its occupation-weighted energy integral: no Peierls contact cancellation,
 electric-field normalization, zero-broadening limit, or equality with the static conductivity
 response is claimed here.
 -/
@@ -209,6 +210,49 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
         stredaSpectralFactor system data .advanced energy broadening n)
       hadvancedMiddle hterminal m]
   ring
+
+
+end
+
+/-! ## Occupation-weighted spectral energy integral -/
+
+noncomputable section
+
+variable {H ι : Type*}
+variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable [Fintype ι] [FiniteDimensional ℂ H]
+
+/-- Occupation-weighted finite eigenbasis spectral energy integral associated with the canonical
+ordinary-trace Bastin kernel. -/
+noncomputable def regularizedBastinSpectralEnergyIntegral
+    (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι)
+    (current₁ current₂ : H →L[ℂ] H)
+    (broadening lowerEnergy upperEnergy : ℝ)
+    (occupation : ℝ → ℂ) : ℂ :=
+  ∫ energy in lowerEnergy..upperEnergy,
+    occupation energy *
+      regularizedBastinSpectralTraceSum
+        system data current₁ current₂ energy broadening
+
+/-- At positive broadening, the canonical traced Bastin energy integral is exactly its finite
+eigenbasis spectral energy integral. -/
+theorem regularizedTracedBastinEnergyIntegral_eq_spectral
+    (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι)
+    (current₁ current₂ : H →L[ℂ] H)
+    (broadening lowerEnergy upperEnergy : ℝ)
+    (occupation : ℝ → ℂ) (hbroadening : 0 < broadening) :
+    regularizedTracedBastinEnergyIntegral
+        system.hamiltonian.1 current₁ current₂ broadening
+          lowerEnergy upperEnergy occupation =
+      regularizedBastinSpectralEnergyIntegral
+        system data current₁ current₂ broadening
+          lowerEnergy upperEnergy occupation := by
+  unfold regularizedTracedBastinEnergyIntegral
+    regularizedBastinSpectralEnergyIntegral
+  simp_rw [regularizedBastinTraceIntegrand_eq_spectral_sum
+    system data current₁ current₂ _ broadening hbroadening]
 
 end
 end Transport

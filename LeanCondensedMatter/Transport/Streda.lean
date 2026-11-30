@@ -7,7 +7,6 @@ import LeanCondensedMatter.Transport.Streda.GeneralizedStatic
 import LeanCondensedMatter.Transport.Streda.TraceSpectral
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import LeanCondensedMatter.Transport.Streda.ResponseMatrixRepresentation
-import LeanCondensedMatter.Transport.Streda.SpectralEnergyIntegral
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
