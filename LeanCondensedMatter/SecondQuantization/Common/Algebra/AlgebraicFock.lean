@@ -81,7 +81,7 @@ theorem matrixCoeff_eq_ite_of_basisState_smul {Config : Type*}
   by_cases h : m = k
   · subst m
     simp [basisState]
-  · simp [basisState, h, Ne.symm h]
+  · simp [basisState, h]
 
 /-- **Two operators agreeing on every matrix coefficient are equal.** -/
 theorem matrixCoeff_ext {Config : Type*}
