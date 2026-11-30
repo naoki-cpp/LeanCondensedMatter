@@ -7,7 +7,7 @@ the current Lean APIs. Module ownership is described in the track roadmaps and a
 
 ### Pure states and observables
 
-- A normalized pure-state representative is `QuantumTheory.StateVector H` in a complex Hilbert space.
+- A normalized pure-state representative is `Metric.sphere (0 : H) 1` in a complex Hilbert space.
 - Physical states are `QuantumTheory.DensityOperator H`; `QuantumTheory.IsPureDensity ρ`
   asserts that the state equals `QuantumTheory.pure ψ` for some normalized representative `ψ`.
 - An observable is a bounded self-adjoint operator `QuantumTheory.Observable H`.
@@ -223,9 +223,9 @@ and later thermodynamic limits is documented in
 
 | Physical notion | Lean counterpart | Primary module |
 |---|---|---|
-| Normalized pure-state representative | `QuantumTheory.StateVector H` | `QuantumTheory/Postulates.lean` |
+| Normalized pure-state representative | `Metric.sphere (0 : H) 1` | Mathlib |
 | Pure density predicate | `QuantumTheory.IsPureDensity ρ` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Postulates.lean` |
+| Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Observable.lean` |
 | Rank-one expectation formula | `DensityOperator.expectation_pure` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |

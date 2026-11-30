@@ -73,12 +73,12 @@ theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
   exact hexpect.unique hpurity
 
 /-- A rank-one density operator has purity one. -/
-theorem purity_pure (ψ : StateVector H) : purity (pure ψ) = 1 := by
+theorem purity_pure (ψ : ↥(Metric.sphere (0 : H) 1)) : purity (pure ψ) = 1 := by
   apply Complex.ofReal_injective
   rw [← (pure ψ).expectation_op,
     DensityOperator.expectation_pure ψ (pure ψ).op]
   change inner ℂ ψ.1 ((InnerProductSpace.rankOne ℂ ψ.1 ψ.1) ψ.1) = 1
-  simp [InnerProductSpace.rankOne_apply, inner_self_eq_norm_sq_to_K, ψ.2]
+  simp [InnerProductSpace.rankOne_apply, inner_self_eq_norm_sq_to_K, (norm_eq_of_mem_sphere ψ)]
 
 /-- Purity one forces every nonzero spectral eigenvalue of a density operator to equal one. -/
 theorem DensityOperator.eigenvalue_eq_one_of_purity_eq_one
@@ -141,7 +141,7 @@ theorem isPureDensity_of_purity_eq_one (ρ : DensityOperator H)
   letI : Unique (EigenvectorIndex ρ.op) :=
     { default := a0
       uniq := fun a => eigenvectorIndex_subsingleton_of_purity_eq_one ρ hpurity a a0 }
-  let ψ : StateVector H :=
+  let ψ : ↥(Metric.sphere (0 : H) 1) :=
     ⟨eigenvectorFamily ρ.spectralTraceClass.compact (default : EigenvectorIndex ρ.op),
       eigenvectorFamily_norm_eq_one ρ (default : EigenvectorIndex ρ.op)⟩
   refine ⟨ψ, ?_⟩

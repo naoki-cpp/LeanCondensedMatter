@@ -16,10 +16,18 @@ function variableRoles(bindings, hilbertSpaces) {
     const args = argumentsOf(binder.type);
     if (args.length === 0 && (name === "Real" || name === "Complex")) {
       roles.set(binder.id, { kind: "scalar", field: name });
-    } else if (args.length === 1 && ["QuantumTheory.Observable", "QuantumTheory.DensityOperator", "QuantumTheory.StateVector"].includes(name)) {
-      roles.set(binder.id, { kind: name === "QuantumTheory.StateVector" ? "vector" : "operator",
+    } else if (args.length === 1 && ["QuantumTheory.Observable", "QuantumTheory.DensityOperator"].includes(name)) {
+      roles.set(binder.id, { kind: "operator",
         wrapper: name, space: args[0]?.kind === "var" ? args[0].id : undefined,
         hilbert: args[0]?.kind === "var" && hilbertSpaces.has(args[0].id) });
+    } else if ((name === "Set.Elem" || name === "Subtype") && args.length === 1 &&
+        constantHead(args[0]) === "Metric.sphere") {
+      const sphere = args[0];
+      const [center, radius] = argumentsOf(sphere);
+      if (sphere.ambientType?.kind === "var" && hilbertSpaces.has(sphere.ambientType.id) &&
+          center?.kind === "text" && center.text === "0" && radius?.kind === "text" && radius.text === "1") {
+        roles.set(binder.id, { kind: "vector", wrapper: "Metric.sphere", space: sphere.ambientType.id, hilbert: true });
+      }
     } else if (binder.type.kind === "var" && hilbertSpaces.has(binder.type.id)) {
       roles.set(binder.id, { kind: "vector", space: binder.type.id });
     } else if (["LinearMap", "ContinuousLinearMap"].includes(name) && args.length === 3 &&
@@ -63,10 +71,10 @@ export function roleOf(node, roles, depth = 0) {
   const [a, b] = node.args;
   if (node.args.length === 1) {
     const operand = roleOf(a, roles, depth + 1);
-    if (name === "QuantumTheory.pure" && operand?.wrapper === "QuantumTheory.StateVector" && operand.space !== undefined) {
+    if (name === "QuantumTheory.pure" && operand?.wrapper === "Metric.sphere" && operand.space !== undefined) {
       return { kind: "operator", wrapper: "QuantumTheory.DensityOperator", space: operand.space };
     }
-    if (name === "Subtype.val" && operand?.wrapper === "QuantumTheory.StateVector" && operand.hilbert) {
+    if (name === "Subtype.val" && operand?.wrapper === "Metric.sphere" && operand.hilbert) {
       return { kind: "vector", space: operand.space };
     }
     if (((name === "Subtype.val" && operand?.wrapper === "QuantumTheory.Observable") ||

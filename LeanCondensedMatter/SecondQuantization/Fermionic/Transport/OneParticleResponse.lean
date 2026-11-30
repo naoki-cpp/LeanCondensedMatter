@@ -27,18 +27,19 @@ noncomputable section
 variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 
 /-- The physical one-electron state in the actual finite lattice Fock space. -/
-def oneParticleFockState (ψ : StateVector (EuclideanSpace ℂ Site)) :
-    StateVector (FiniteLatticeHilbertFock Site) :=
+def oneParticleFockState (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) :
+    ↥(Metric.sphere (0 : FiniteLatticeHilbertFock Site) 1) :=
   ⟨AlgebraicFock.finiteHilbertOneParticleEmbedding
       (Common.finiteHilbertOrthonormalBasis (Config := Site)) ψ.1,
-    by simp only [LinearIsometry.norm_map, ψ.2]⟩
+    by simpa only [Metric.mem_sphere, dist_zero_right, LinearIsometry.norm_map] using
+       norm_eq_of_mem_sphere ψ⟩
 
 /-- A one-body energy eigenvector lifts to a stationary pure Fock state. -/
 theorem isStationary_oneParticleFockState
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
-    (ψ : StateVector (EuclideanSpace ℂ Site)) (energy : ℝ)
+    (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) (energy : ℝ)
     (hψ : one.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
     IsStationary (freePropagatorGroup many)
       (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation := by
@@ -83,7 +84,7 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
     (hhbar : many.hbar = one.hbar)
-    (ψ : StateVector (EuclideanSpace ℂ Site))
+    (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
     (ω η : ℝ) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
@@ -126,14 +127,14 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
     (hoccupied : data.probability occupied = 1)
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
     (ω η : ℝ) (hη : 0 < η) :
-    let ψ : StateVector (EuclideanSpace ℂ Site) :=
-      ⟨data.basis occupied, data.basis.orthonormal.1 occupied⟩
+    let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
+      ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data A B) := by
-  let ψ : StateVector (EuclideanSpace ℂ Site) :=
-    ⟨data.basis occupied, data.basis.orthonormal.1 occupied⟩
+  let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
+    ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
   change adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
     (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
     (finiteSecondQuantization A) (finiteSecondQuantization B) ω η = _

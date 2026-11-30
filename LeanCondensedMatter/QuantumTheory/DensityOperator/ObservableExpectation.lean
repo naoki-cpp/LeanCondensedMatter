@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
-import LeanCondensedMatter.QuantumTheory.Postulates
+import LeanCondensedMatter.QuantumTheory.Observable
 import Mathlib.LinearAlgebra.Complex.Module
 
 /-!
@@ -49,7 +49,7 @@ theorem DensityOperator.expectation_observable
 vector-state expectation. -/
 @[simp]
 theorem DensityOperator.observableExpectation_pure
-    (ψ : StateVector H) (A : Observable H) :
+    (ψ : ↥(Metric.sphere (0 : H) 1)) (A : Observable H) :
     (pure ψ).observableExpectation A = diagonalExpectationValue A.1 A.2 ψ.1 := by
   apply Complex.ofReal_injective
   rw [← (pure ψ).expectation_observable A, coe_diagonalExpectationValue_right]

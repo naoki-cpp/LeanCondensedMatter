@@ -22,7 +22,7 @@ function expectationStatement() {
     binder("inner", "instance", app("InnerProductSpace", constant("Complex"), H), ["norm"]),
     binder("complete", "instance", app("CompleteSpace", H), ["norm"]),
     binder("A", "variable", app("QuantumTheory.Observable", H)),
-    { ...binder("psi", "variable", app("QuantumTheory.StateVector", H)), name: "ψ" },
+    { ...binder("psi", "variable", app("Set.Elem", { ...app("Metric.sphere", { kind: "text", text: "0" }, { kind: "text", text: "1" }), ambientType: H })), name: "ψ" },
   ], conclusion: { ...app("Eq", inclusion, matrixElement),
     text: "↑((QuantumTheory.pure ψ).observableExpectation A) = inner ℂ ψ.1 (A.1 ψ.1)" } };
 }

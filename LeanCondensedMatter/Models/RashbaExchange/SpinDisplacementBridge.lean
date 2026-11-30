@@ -563,8 +563,8 @@ theorem realSpaceRashbaSpinDisplacement_oneElectron_conductivity_eq_finiteLehman
     let one := realSpaceRashbaOneParticleFreeSystem geometry bond onsite exchange hbar hhbar
     let many := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
     let data := EnergyEigenbasisLehmannData.ofSingleOccupied one occupied
-    let ψ : StateVector (EuclideanSpace ℂ (SpinfulSite Site)) :=
-      ⟨data.basis occupied, data.basis.orthonormal.1 occupied⟩
+    let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ (SpinfulSite Site)) 1) :=
+      ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
     let channel := realSpaceRashbaSpinDisplacementResponseChannel
       geometry bond onsite exchange measured source hbar q spinScale component 1
     let K := realSpaceRashbaHopping geometry bond onsite exchange
@@ -583,8 +583,8 @@ theorem realSpaceRashbaSpinDisplacement_oneElectron_conductivity_eq_finiteLehman
   let one := realSpaceRashbaOneParticleFreeSystem geometry bond onsite exchange hbar hhbar
   let many := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
   let data := EnergyEigenbasisLehmannData.ofSingleOccupied one occupied
-  let ψ : StateVector (EuclideanSpace ℂ (SpinfulSite Site)) :=
-    ⟨data.basis occupied, data.basis.orthonormal.1 occupied⟩
+  let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ (SpinfulSite Site)) 1) :=
+    ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
   let channel := realSpaceRashbaSpinDisplacementResponseChannel
     geometry bond onsite exchange measured source hbar q spinScale component 1
   let K := realSpaceRashbaHopping geometry bond onsite exchange

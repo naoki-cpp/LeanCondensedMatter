@@ -191,7 +191,6 @@ The following declaration families are deliberate API normalization boundaries:
 - `eigenbasisTransitionData_energyGap`
 - `eigenbasisTransitionData_weight_diag`
 - `norm_freePropagator_apply`
-- `QuantumTheory.phaseState_val` in `Postulates`
 - `DensityOperator.toNormalizedExpectation_apply`
 - `norm_eigenbasisTransitionPhase`
 - `timeDependentPerturbedNormalizedExpectation_apply`
