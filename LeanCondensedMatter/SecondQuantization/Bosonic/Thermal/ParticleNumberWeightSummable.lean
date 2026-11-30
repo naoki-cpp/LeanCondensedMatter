@@ -57,7 +57,8 @@ theorem hasSum_particleNumber_boltzmannWeight (ε : Mode → ℝ) (β : ℝ)
     split_ifs
     · exact mul_nonneg (Nat.cast_nonneg _) (Real.exp_nonneg _)
     · exact Real.exp_nonneg _
-  have H := Finsupp.hasSum_prod_nonneg g' b' hg' hnn'
+  have H := Finsupp.hasSum_prod g' b' hg' (fun i =>
+    (hg' i).summable.congr (fun n => (Real.norm_of_nonneg (hnn' i n)).symm))
   have hprod : ∀ i, i ∈ Finset.univ.erase j →
       b' i = (1 - Real.exp (-β * ε i))⁻¹ := fun i hi => by
     rw [hb'def]; simp [Finset.ne_of_mem_erase hi]
