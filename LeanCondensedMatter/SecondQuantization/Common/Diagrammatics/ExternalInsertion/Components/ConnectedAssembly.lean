@@ -255,7 +255,8 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlockFamily_surjective
     (d.externalBlockLayout_partner_block hVac anchor)
   refine ⟨⟨layout, ⟨F, d.restrictPhysicalBlocks_preconnected hVac anchor⟩⟩, ?_⟩
   apply Subtype.ext
-  exact d.assembleDiagram_restrictPhysicalBlocks hVac anchor
+  exact layout.assembleDiagram_restrictBlock Finset.univ d
+    (d.externalBlockLayout_partner_block hVac anchor)
 
 /-- A vacuum-free physical diagram has a unique independent-block
 description with preconnected local diagrams, including exact interaction
