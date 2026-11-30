@@ -123,46 +123,16 @@ private theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_partition
         if externalComponentPartition d.vertexGraph = π then weight d else 0)]
   exact Finset.sum_congr rfl (by intros; split_ifs <;> simp_all)
 
-/-- The finite set of interaction-size vectors realizable by an actual
-assignment of the `n` ambient interaction slots to the blocks of `π`.
-Each vector is counted once, independently of the number of shuffles
-realizing it. Zero-interaction blocks are retained. -/
+/-- Degree distributions over the external blocks with total interaction order `n`. -/
 noncomputable def ExternalInsertionBlockLayout.realizableInteractionSizeVectors
     {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K)))) :
     Finset (π.parts → ℕ) := by
   classical
-  exact (Finset.univ : Finset (Fin n → π.parts)).image
-    (fun owner =>
-      ((Combinatorics.ownerSizeShuffleEquiv (ι := π.parts) (total := n)) owner).1)
+  exact ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
+    (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding
 
-/-- A size vector occurs in the finite owner-assignment domain precisely
-when at least one order-preserving owner shuffle realizes it. -/
-theorem ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors
-    {K n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (size : π.parts → ℕ) :
-    size ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π ↔
-      Nonempty (Combinatorics.FamilySlotShuffleTo size n) := by
-  classical
-  let e := Combinatorics.ownerSizeShuffleEquiv (ι := π.parts) (total := n)
-  change size ∈ (Finset.univ : Finset (Fin n → π.parts)).image
-      (fun owner => (e owner).1) ↔ _
-  constructor
-  · intro hs
-    obtain ⟨owner, _, howner⟩ := Finset.mem_image.mp hs
-    change (e owner).1 = size at howner
-    cases howner
-    exact ⟨(e owner).2⟩
-  · rintro ⟨σ⟩
-    apply Finset.mem_image.mpr
-    refine ⟨e.symm ⟨size, σ⟩, Finset.mem_univ _, ?_⟩
-    exact congrArg Sigma.fst (e.apply_symm_apply ⟨size, σ⟩)
-
-/-- A realizable family of interaction orders is exactly a natural
-degree distribution whose sum is the total Dyson order. The converse
-uses the existing canonical family-order decomposition, including
-zero-size fibers; it does not choose an extra shuffle in the sum. -/
+/-- Realizable interaction orders sum to the total perturbation order. -/
 theorem ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum
     {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
@@ -170,25 +140,35 @@ theorem ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_su
     size ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π ↔
       ∑ B : π.parts, size B = n := by
   classical
-  rw [ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors]
+  let e : (π.parts →₀ ℕ) ≃ (π.parts → ℕ) := Finsupp.equivFunOnFinite
+  have hmem (l : π.parts →₀ ℕ) :
+      l ∈ (Finset.univ : Finset π.parts).finsuppAntidiag n ↔
+        ∑ B : π.parts, (e l) B = n := by
+    rw [Finset.mem_finsuppAntidiag]
+    simp only [e, Finsupp.equivFunOnFinite_apply, Finset.subset_univ, and_true]
+  change size ∈ ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
+    e.toEmbedding ↔ _
+  rw [Finset.mem_map]
   constructor
-  · rintro ⟨σ⟩
-    simpa [Fintype.card_sigma] using (Fintype.card_congr σ.slotEquiv)
-  · intro hsum
-    let α := Σ B : π.parts, Fin (size B)
-    have hcard : Fintype.card (Fin n) = Fintype.card α := by
-      simpa [α] using hsum.symm
-    let order : Fin n ≃ α := Fintype.equivOfCardEq hcard
-    let dec := Combinatorics.familyOrderDecompositionEquivOfSize
-      (F := fun B : π.parts => Fin (size B)) (α := α) (total := n)
-      size (fun B => by simp) (Equiv.refl α)
-    exact ⟨(dec order).2⟩
+  · rintro ⟨l, hl, hls⟩
+    change e l = size at hls
+    rw [← hls]
+    exact (hmem l).mp hl
+  · intro hs
+    refine ⟨e.symm size, (hmem _).mpr ?_, e.apply_symm_apply size⟩
+    simpa only [e.apply_symm_apply] using hs
 
-/-- The physically realizable interaction-size sum is exactly the
-coefficient of the formal product of independent block series.
-This is the finite Cauchy convolution of Mathlib's `PowerSeries.coeff_prod`,
-transported from finitely supported degree assignments to the owner's
-realizable size vectors. No factorials or per-shuffle weights occur. -/
+/-- A degree distribution is realizable precisely when it admits a family shuffle. -/
+theorem ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors
+    {K n : ℕ}
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
+    (size : π.parts → ℕ) :
+    size ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π ↔
+      Nonempty (Combinatorics.FamilySlotShuffleTo size n) := by
+  rw [ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum,
+    Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum]
+
+/-- The finite Cauchy convolution over realizable interaction orders. -/
 theorem ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod
     {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
@@ -197,36 +177,9 @@ theorem ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod
       ∏ B : π.parts, PowerSeries.coeff (size B) (f B)) =
         PowerSeries.coeff n (∏ B : π.parts, f B) := by
   classical
-  let e : (π.parts →₀ ℕ) ≃ (π.parts → ℕ) := Finsupp.equivFunOnFinite
-  have hmem (l : π.parts →₀ ℕ) :
-      e l ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π ↔
-        l ∈ (Finset.univ : Finset π.parts).finsuppAntidiag n := by
-    rw [ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum,
-      Finset.mem_finsuppAntidiag]
-    simp only [e, Finsupp.equivFunOnFinite_apply, Finset.subset_univ, and_true]
-  have himage :
-      ((Finset.univ : Finset π.parts).finsuppAntidiag n).image e =
-        ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π := by
-    ext size
-    constructor
-    · intro hs
-      obtain ⟨l, hl, hls⟩ := Finset.mem_image.mp hs
-      rw [← hls]
-      exact (hmem l).2 hl
-    · intro hs
-      apply Finset.mem_image.mpr
-      refine ⟨e.symm size, ?_, e.apply_symm_apply size⟩
-      apply (hmem _).1
-      simpa using hs
-  calc
-    _ = ∑ l ∈ (Finset.univ : Finset π.parts).finsuppAntidiag n,
-          ∏ B : π.parts, PowerSeries.coeff ((e l) B) (f B) := by
-      rw [← himage, Finset.sum_image]
-      intro a _ b _ hab
-      exact e.injective hab
-    _ = _ := by
-      simpa only [e, Finsupp.equivFunOnFinite_apply] using
-        (PowerSeries.coeff_prod f n Finset.univ).symm
+  rw [ExternalInsertionBlockLayout.realizableInteractionSizeVectors, Finset.sum_map]
+  simpa only [Equiv.toEmbedding_apply, Finsupp.equivFunOnFinite_apply] using
+    (PowerSeries.coeff_prod f n Finset.univ).symm
 
 open Classical in
 /-- The fixed-partition physical order-`n` Dyson fiber is the
