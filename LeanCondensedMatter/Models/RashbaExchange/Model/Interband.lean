@@ -98,7 +98,7 @@ theorem forceMatrixTraceNumerator_xy_eq
   change forceMatrixTraceNumerator params 0 1 band px py = _ at h
   rw [h, hnorm]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
-    cross_apply, InternalSpace.pauliAxisComponent, u, rashbaPauliCoefficients]
+    cross_apply, InternalSpace.pauliAxisComponent, rashbaPauliCoefficients]
   cases band <;> simp [bandSign] <;> field_simp [hEc]
 
 /-- The force-matrix expression for the x-y Berry curvature. -/
