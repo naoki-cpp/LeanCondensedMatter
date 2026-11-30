@@ -52,7 +52,8 @@ theorem PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
     (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
       (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) := by
   unfold PairingOn.normalizedPairSigmaEquiv
-  exact global.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt _ _
+  exact global.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
+    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv) _
     ⟨B, pr⟩ (hmono B ((componentPairing B).pairs_normalized pr.2))
 
 
