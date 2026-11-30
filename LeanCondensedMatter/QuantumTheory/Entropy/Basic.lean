@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
 import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
@@ -84,5 +85,37 @@ theorem vonNeumannEntropy_eq_ofReal_entropyOp_realTrace (ρ : DensityOperator H)
   exact ENNReal.ofReal_tsum_of_nonneg
     (fun a => Real.negMulLog_nonneg (ρ.eigenvalue_nonneg a) (ρ.eigenvalue_le_one a))
     (hasSum_negMulLog_eigenvalues ρ htrace).summable
+
+
+/-! ## Finite-dimensional specialization -/
+
+section FiniteDimensional
+
+variable [FiniteDimensional ℂ H]
+
+/-- In finite dimensions, the entropy operator is trace-class. -/
+theorem DensityOperator.entropyOp_isTraceClass (ρ : DensityOperator H) :
+    IsTraceClass (entropyOp ρ) := by
+  have hcompact : IsCompactOperator (entropyOp ρ) := entropyOp_isCompact ρ
+  have hselfAdjoint : IsSelfAdjoint (entropyOp ρ) := entropyOp_isSelfAdjoint ρ
+  apply (isTraceClass_iff_hasSummableRealEigenvalues hcompact hselfAdjoint).2
+  letI : Finite (EigenvectorIndex (entropyOp ρ)) :=
+    (orthonormal_eigenvectorFamily hcompact hselfAdjoint.isSymmetric).linearIndependent.finite
+  exact Summable.of_finite
+
+/-- The canonical von Neumann entropy is finite in finite dimensions. -/
+theorem DensityOperator.vonNeumannEntropy_ne_top (ρ : DensityOperator H) :
+    vonNeumannEntropy ρ ≠ ⊤ := by
+  exact (vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ
+    (hasSum_negMulLog_eigenvalues ρ ρ.entropyOp_isTraceClass).summable).1
+
+/-- In finite dimensions, the real value of the canonical entropy is the eigenvalue sum. -/
+theorem DensityOperator.vonNeumannEntropy_toReal_eq_tsum (ρ : DensityOperator H) :
+    (vonNeumannEntropy ρ).toReal =
+      ∑' a : EigenvectorIndex ρ.op, Real.negMulLog a.1.1 := by
+  exact (vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ
+    (hasSum_negMulLog_eigenvalues ρ ρ.entropyOp_isTraceClass).summable).2
+
+end FiniteDimensional
 
 end QuantumTheory
