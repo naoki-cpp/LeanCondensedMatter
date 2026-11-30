@@ -87,22 +87,12 @@ theorem norm_averagedGreen_sub_free_le
     ‖ensemble.averagedGreenOfRegulator energy regulator -
         ensemble.freeGreenOfRegulator energy regulator‖ ≤
       (|regulator|⁻¹) ^ 2 * potentialBound := by
-  let G₀ := ensemble.freeGreenOfRegulator energy regulator
-  let G : Ω → H →L[ℂ] H :=
-    fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
-  have hshift :
-      ensemble.averagedGreenOfRegulator energy regulator - G₀ =
-        ensemble.average (fun ω => G ω - G₀) := by
-    change ensemble.average G - G₀ = _
-    conv_lhs =>
-      rw [← ensemble.average_const G₀, ← map_sub]
-    rfl
-  rw [hshift]
-  apply LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum _ _
-  intro ω
-  exact ensemble.norm_configurationGreen_sub_free_le
-    energy regulator hregulator ω potentialBound (hpotential ω)
+  exact LinearMap.norm_finiteWeightedAverage_sub_le_of_forall ensemble.probability
+    ensemble.probability_nonneg ensemble.probability_sum
+    (ensemble.configurationGreenOfRegulator energy regulator)
+    (ensemble.freeGreenOfRegulator energy regulator) _
+    (fun ω => ensemble.norm_configurationGreen_sub_free_le
+      energy regulator hregulator ω potentialBound (hpotential ω))
 
 /-- The configuration-to-average Green fluctuation is first order in a uniform
 impurity bound, without any centering or Gaussian assumption. -/
@@ -113,26 +103,13 @@ theorem norm_configurationGreen_sub_averaged_le
     ‖ensemble.configurationGreenOfRegulator energy regulator ω -
         ensemble.averagedGreenOfRegulator energy regulator‖ ≤
       2 * (|regulator|⁻¹) ^ 2 * potentialBound := by
-  let G₀ := ensemble.freeGreenOfRegulator energy regulator
-  let Gω := ensemble.configurationGreenOfRegulator energy regulator ω
-  let Gbar := ensemble.averagedGreenOfRegulator energy regulator
-  let B : ℝ := |regulator|⁻¹
-  have hconfig :
-      ‖Gω - G₀‖ ≤ B ^ 2 * potentialBound :=
-    ensemble.norm_configurationGreen_sub_free_le
-      energy regulator hregulator ω potentialBound (hpotential ω)
-  have hmean :
-      ‖Gbar - G₀‖ ≤ B ^ 2 * potentialBound :=
-    ensemble.norm_averagedGreen_sub_free_le
-      energy regulator hregulator potentialBound hpotential
-  have hdiff : Gω - Gbar = (Gω - G₀) - (Gbar - G₀) := by abel
-  change ‖Gω - Gbar‖ ≤ 2 * B ^ 2 * potentialBound
-  rw [hdiff]
-  calc
-    _ ≤ ‖Gω - G₀‖ + ‖Gbar - G₀‖ := norm_sub_le _ _
-    _ ≤ B ^ 2 * potentialBound + B ^ 2 * potentialBound :=
-      add_le_add hconfig hmean
-    _ = 2 * B ^ 2 * potentialBound := by ring
+  simpa only [mul_assoc] using
+    (LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
+      ensemble.probability_nonneg ensemble.probability_sum
+      (ensemble.configurationGreenOfRegulator energy regulator)
+      (ensemble.freeGreenOfRegulator energy regulator) _
+      (fun ξ => ensemble.norm_configurationGreen_sub_free_le
+        energy regulator hregulator ξ potentialBound (hpotential ξ)) ω)
 
 /-- Exact connected two-Green disorder insertion is quadratically bounded at two
 independent nonzero regulators for a uniform operator-norm potential bound.

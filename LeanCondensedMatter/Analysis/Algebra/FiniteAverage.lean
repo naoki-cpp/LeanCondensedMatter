@@ -119,6 +119,38 @@ theorem norm_finiteWeightedAverage_le_of_forall {E : Type*}
       norm_finiteWeightedAverage_le_sum_of_forall w hw response (fun _ => bound) hpoint
     _ = bound := by rw [← Finset.sum_mul, hsum, one_mul]
 
+/-- A normalized average preserves a uniform distance bound from a fixed center. -/
+theorem norm_finiteWeightedAverage_sub_le_of_forall {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (hw : ∀ ω, 0 ≤ w ω) (hsum : ∑ ω, w ω = 1)
+    (response : Ω → E) (center : E) (bound : ℝ)
+    (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) :
+    ‖finiteWeightedAverage w response - center‖ ≤ bound := by
+  have hcomplex : (∑ ω, (w ω : ℂ)) = 1 := by
+    simpa using congrArg (fun x : ℝ => (x : ℂ)) hsum
+  have hconst : finiteWeightedAverage w (fun _ => center) = center :=
+    finiteWeightedSum_const (fun ω => (w ω : ℂ)) hcomplex center
+  have hshift : finiteWeightedAverage w response - center =
+      finiteWeightedAverage w (fun ω => response ω - center) := by
+    calc
+      _ = finiteWeightedAverage w response - finiteWeightedAverage w (fun _ => center) := by
+        rw [hconst]
+      _ = _ := (map_sub (finiteWeightedAverage w) response (fun _ => center)).symm
+  rw [hshift]
+  exact norm_finiteWeightedAverage_le_of_forall w hw hsum _ _ hpoint
+
+/-- Centering a family within a uniform ball increases its norm bound by at most a factor two. -/
+theorem norm_sub_finiteWeightedAverage_le_of_forall {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (hw : ∀ ω, 0 ≤ w ω) (hsum : ∑ ω, w ω = 1)
+    (response : Ω → E) (center : E) (bound : ℝ)
+    (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) (ω : Ω) :
+    ‖response ω - finiteWeightedAverage w response‖ ≤ 2 * bound := by
+  rw [show response ω - finiteWeightedAverage w response =
+    (response ω - center) - (finiteWeightedAverage w response - center) by abel, two_mul]
+  exact (norm_sub_le _ _).trans (add_le_add (hpoint ω)
+    (norm_finiteWeightedAverage_sub_le_of_forall w hw hsum response center bound hpoint))
+
 end
 
 end LinearMap
