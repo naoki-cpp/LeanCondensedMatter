@@ -93,7 +93,7 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   change forceMatrixTraceNumerator 0 1 band v m px py = _ at h
   rw [h]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
-    cross_apply, InternalSpace.pauliAxisComponent, u, diracPauliCoefficients]
+    cross_apply, InternalSpace.pauliAxisComponent, diracPauliCoefficients]
   cases band <;> simp [bandSign] <;> field_simp [hEc]
 
 end
