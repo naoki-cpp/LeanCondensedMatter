@@ -33,11 +33,6 @@ abbrev AlgebraicFock (Config : Type*) := Config →₀ ℂ
 noncomputable abbrev basisState {Config : Type*} (c : Config) : AlgebraicFock Config :=
   Finsupp.single c 1
 
-@[simp]
-theorem basisState_ne_zero {Config : Type*} (c : Config) :
-    (basisState c : AlgebraicFock Config) ≠ 0 :=
-  Finsupp.single_ne_zero.2 one_ne_zero
-
 /-- Two linear maps out of `AlgebraicFock Config` into any complex module that agree on every basis
 state are equal. -/
 theorem linearMap_ext_basisState {Config W : Type*} [AddCommGroup W] [Module ℂ W]
@@ -46,11 +41,6 @@ theorem linearMap_ext_basisState {Config W : Type*} [AddCommGroup W] [Module ℂ
   apply Finsupp.basisSingleOne.ext
   intro c
   simpa only [Finsupp.coe_basisSingleOne, basisState] using h c
-
-@[simp]
-theorem smul_basisState_apply_self {Config : Type*} (c : ℂ) (n : Config) :
-    (c • basisState n : AlgebraicFock Config) n = c := by
-  simp [basisState]
 
 /-- **The `m`-coefficient of `A (basisState n)`** — a coordinate evaluation, not an inner product.
 -/
