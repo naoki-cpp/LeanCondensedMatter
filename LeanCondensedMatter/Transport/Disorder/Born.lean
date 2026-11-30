@@ -35,6 +35,22 @@ noncomputable def bornSelfEnergyOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
   ensemble.exactSecondMoment (ensemble.freeGreenOfRegulator energy regulator)
 
+/-- The first-Born self-energy has the dissipative sign of the clean resolvent. -/
+theorem bornSelfEnergyOfRegulator_dissipative
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ψ : H) :
+    regulator * (inner ℂ ψ (ensemble.bornSelfEnergyOfRegulator energy regulator ψ)).im ≤ 0 := by
+  unfold bornSelfEnergyOfRegulator
+  apply ensemble.exactSecondMoment_dissipative
+  intro v
+  have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
+    ensemble.baseHamiltonian.1 0 (ensemble.freeGreenOfRegulator energy regulator)
+    ensemble.baseHamiltonian.2 (spectralParameterOfRegulator energy regulator) (by simp)
+    (by
+      rw [sub_zero]
+      exact spectralShift_mul_resolvent_spectralParameterOfRegulator
+        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator) v
+  simpa only [spectralParameterOfRegulator_im] using h
+
 /-- Adjointing the first-Born self-energy reverses the signed regulator. -/
 theorem star_bornSelfEnergyOfRegulator
     (energy regulator : ℝ) :
