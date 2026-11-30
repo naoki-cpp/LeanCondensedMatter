@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Lie.OfAssociative
@@ -254,46 +255,27 @@ def bondCoordinate (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) (x y : Site) : ℝ :=
   direction (geometry.bondDisplacement x y)
 
-variable [Fintype Site]
-
-/-- The finite real-space position component acts diagonally in the site basis.
+/-- The real-space position component acts diagonally in the site basis.
 The coordinate is supplied by the existing lattice geometry, not by a momentum label. -/
 noncomputable def directionalPosition (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  ∑ x : Site, (direction (geometry.position x) : ℂ) • siteProjector x
+  Finsupp.diagonalOperator (fun x => (direction (geometry.position x) : ℂ))
 
 /-- Position multiplies each site amplitude by its real spatial coordinate. -/
 @[simp]
 theorem directionalPosition_apply (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) (ψ : Site →₀ ℂ) (x : Site) :
     geometry.directionalPosition direction ψ x =
-      (direction (geometry.position x) : ℂ) * ψ x := by
-  classical
-  rw [directionalPosition, LinearMap.sum_apply, Finsupp.finsetSum_apply,
-    Finset.sum_eq_single x]
-  · rw [LinearMap.smul_apply, Finsupp.smul_apply, siteProjector_apply,
-      Finsupp.single_eq_same, smul_eq_mul]
-  · intro y _ hy
-    have hz : siteProjector y ψ x = 0 := by
-      rw [siteProjector_apply]
-      exact Finsupp.single_eq_of_ne (Ne.symm hy)
-    rw [LinearMap.smul_apply, Finsupp.smul_apply, hz, smul_zero]
-  · simp
+      (direction (geometry.position x) : ℂ) * ψ x :=
+  Finsupp.diagonalOperator_apply _ _ _
 
-/-- Every localized site ket is an eigenvector of the finite position operator. -/
+/-- Every localized site ket is an eigenvector of the position operator. -/
 theorem directionalPosition_latticeKet (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) (y : Site) :
     geometry.directionalPosition direction (latticeKet y) =
-      (direction (geometry.position y) : ℂ) • latticeKet y := by
-  ext x
-  rw [directionalPosition_apply]
-  simp only [Finsupp.smul_apply, smul_eq_mul]
-  by_cases h : x = y
-  · subst x
-    rfl
-  · have hz : latticeKet y x = 0 := Finsupp.single_eq_of_ne h
-    rw [hz, mul_zero, mul_zero]
+      (direction (geometry.position y) : ℂ) • latticeKet y :=
+  Finsupp.diagonalOperator_single _ _
 
 /-- The position commutator of the actual hopping operator has the oriented
 bond displacement as its matrix-element multiplier:
@@ -312,6 +294,26 @@ theorem lie_directionalPosition_latticeKet [DecidableEq Site]
   change (direction (geometry.position y) : ℂ) * K.amplitude x y -
       (direction (geometry.position x) : ℂ) * K.amplitude x y = _
   rw [bondCoordinate, bondDisplacement, map_sub, Complex.ofReal_sub, sub_mul]
+
+variable [Fintype Site]
+
+/-- On a finite lattice, the position operator is the weighted sum of site projectors. -/
+theorem directionalPosition_eq_sum (geometry : LatticeGeometry Site E)
+    (direction : E →ₗ[ℝ] ℝ) :
+    geometry.directionalPosition direction =
+      ∑ x : Site, (direction (geometry.position x) : ℂ) • siteProjector x := by
+  classical
+  ext ψ x
+  rw [directionalPosition_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+    Finset.sum_eq_single x]
+  · rw [LinearMap.smul_apply, Finsupp.smul_apply, siteProjector_apply,
+      Finsupp.single_eq_same, smul_eq_mul]
+  · intro y _ hy
+    have hz : siteProjector y ψ x = 0 := by
+      rw [siteProjector_apply]
+      exact Finsupp.single_eq_of_ne (Ne.symm hy)
+    rw [LinearMap.smul_apply, Finsupp.smul_apply, hz, smul_zero]
+  · simp
 
 /-- The position commutator equals the displacement-weighted sum of oriented
 bond operators. The half removes the double counting of opposite orientations. -/
@@ -333,6 +335,7 @@ theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
       K.amplitude_eq_zero_of_not_mem hy, K.amplitude_swap_eq_zero_of_not_mem hy]
     simp
   have hcomm : ⁅K.operator, geometry.directionalPosition direction⁆ = -A := by
+    rw [directionalPosition_eq_sum]
     change (LieAlgebra.ad ℂ (Module.End ℂ (Site →₀ ℂ)) K.operator)
       (∑ x : Site, r x • siteProjector x) = -A
     rw [map_sum]
