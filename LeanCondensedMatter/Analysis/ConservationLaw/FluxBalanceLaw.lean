@@ -179,28 +179,20 @@ abbrev DifferentialCurrentRepresentation
     (d : Test →ₗ[𝕜] OneForm) (Φ : Test →ₗ[𝕜] Obs) :=
   {J : OneForm →ₗ[𝕜] Obs // Φ = J.comp d}
 
-/-- A bilinear pairing of a current density with 1-form-like test data.
-
-Concrete models are responsible for showing that this supplied pairing has the intended local or
-zeroth-order meaning. -/
-abbrev LocalCurrentPairing :=
-  CurrentDensity →ₗ[𝕜] (OneForm →ₗ[𝕜] Obs)
-
 /-- A transport functional has a local current-density representation relative to a supplied
-pairing when one density `j` represents `Φ` through `d`. -/
+bilinear pairing when one density `j` represents `Φ` through `d`. The concrete model
+supplies the interpretation of this pairing as local or zeroth-order. -/
 abbrev LocalCurrentDensityRepresentation
     (d : Test →ₗ[𝕜] OneForm)
     (Φ : Test →ₗ[𝕜] Obs)
-    (pairing : LocalCurrentPairing (𝕜 := 𝕜) (OneForm := OneForm) (Obs := Obs)
-      (CurrentDensity := CurrentDensity)) :=
+    (pairing : CurrentDensity →ₗ[𝕜] OneForm →ₗ[𝕜] Obs) :=
   {j : CurrentDensity // Φ = (pairing j).comp d}
 
 /-- A local current density is unique if the paired exact-differential tests separate densities. -/
 theorem localCurrentDensity_unique_of_separates
     {d : Test →ₗ[𝕜] OneForm}
     {Φ : Test →ₗ[𝕜] Obs}
-    {pairing : LocalCurrentPairing (𝕜 := 𝕜) (OneForm := OneForm) (Obs := Obs)
-      (CurrentDensity := CurrentDensity)}
+    {pairing : CurrentDensity →ₗ[𝕜] OneForm →ₗ[𝕜] Obs}
     (hsep : Function.Injective (fun j : CurrentDensity => (pairing j).comp d))
     (R₁ R₂ : LocalCurrentDensityRepresentation d Φ pairing) :
     R₁.val = R₂.val :=

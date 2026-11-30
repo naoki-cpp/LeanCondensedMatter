@@ -24,8 +24,8 @@ namespace ConservationLaw
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {K Test OneForm : Type*} [Field K]
-variable [AddCommGroup Test] [Module K Test]
-variable [AddCommGroup OneForm] [Module K OneForm]
+variable [AddCommMonoid Test] [Module K Test]
+variable [AddCommMonoid OneForm] [Module K OneForm]
 variable {A : Type*} [Ring A] [Algebra K A]
 
 /-- Symmetric localization, bundled linearly in the transported quantity as well as the test.
