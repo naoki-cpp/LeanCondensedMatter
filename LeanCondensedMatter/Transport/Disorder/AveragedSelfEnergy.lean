@@ -184,36 +184,17 @@ private theorem averagedGreenOfRegulator_antilipschitz
       (le_div_iff₀ hdenomPos).2 (by simpa [mul_comm] using hcancel)
     _ = Kreal * ‖averaged v‖ := by dsimp [Kreal]; ring
 
-private theorem averagedGreenOfRegulator_denseRange
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
-    (ensemble.averagedGreenOfRegulator energy regulator).range.topologicalClosure = ⊤ := by
-  let averaged : H →L[ℂ] H := ensemble.averagedGreenOfRegulator energy regulator
-  have hstarInjective : Function.Injective
-      (star averaged : H →L[ℂ] H) := by
-    obtain ⟨_, hanti⟩ :=
-      ensemble.averagedGreenOfRegulator_antilipschitz
-        energy (-regulator) (neg_ne_zero.mpr hregulator)
-    simpa only [averaged, ensemble.star_averagedGreenOfRegulator] using
-      hanti.injective
-  change averaged.range.topologicalClosure = ⊤
-  calc
-    averaged.range.topologicalClosure = (star averaged).kerᗮ := by
-      simpa only [← ContinuousLinearMap.star_eq_adjoint, star_star] using
-        (ContinuousLinearMap.orthogonal_ker (star averaged)).symm
-    _ = ⊤ := by
-      rw [LinearMap.ker_eq_bot.mpr hstarInjective]
-      simp
-
 /-- At any nonzero signed regulator the exact averaged Green operator is a unit in arbitrary
 Hilbert-space dimension. -/
 theorem averagedGreenOfRegulator_isUnit
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     IsUnit (ensemble.averagedGreenOfRegulator energy regulator) := by
-  rw [ContinuousLinearMap.isUnit_iff_bijective]
-  apply (ContinuousLinearMap.bijective_iff_dense_range_and_antilipschitz
-    (ensemble.averagedGreenOfRegulator energy regulator)).2
-  exact ⟨ensemble.averagedGreenOfRegulator_denseRange energy regulator hregulator,
-    ensemble.averagedGreenOfRegulator_antilipschitz energy regulator hregulator⟩
+  obtain ⟨_, hanti⟩ := ensemble.averagedGreenOfRegulator_antilipschitz
+    energy regulator hregulator
+  obtain ⟨_, hopp⟩ := ensemble.averagedGreenOfRegulator_antilipschitz
+    energy (-regulator) (neg_ne_zero.mpr hregulator)
+  apply QuantumTheory.isUnit_of_antilipschitz_of_star_injective _ hanti
+  simpa only [ensemble.star_averagedGreenOfRegulator] using hopp.injective
 
 /-- Canonical exact finite-disorder self-energy at an arbitrary nonzero signed regulator. -/
 noncomputable def exactSelfEnergyOfRegulator

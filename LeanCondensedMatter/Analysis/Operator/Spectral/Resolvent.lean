@@ -6,7 +6,6 @@ public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Analysis.CStarAlgebra.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -19,7 +18,7 @@ set_option linter.style.header false
 
 This module owns representation-independent facts about the resolvent of a bounded complex operator.
 It contains no retarded/advanced convention, broadening parameter, transport observable, or concrete
-Hamiltonian model. It also establishes injectivity of a nonreal shift with a dissipative
+Hamiltonian model. It also establishes invertibility of a nonreal shift with a dissipative
 self-energy, under a sign condition on its imaginary quadratic form.
 -/
 
@@ -29,69 +28,92 @@ noncomputable section
 
 /-! ## Dissipative spectral shifts -/
 
-/-- A self-adjoint Hamiltonian and a self-energy with the opposite signed
-imaginary quadratic form cannot cancel a nonreal spectral shift. -/
-theorem dissipativeSpectralShift_injective
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (hamiltonian selfEnergy : H →L[ℂ] H)
-    (hself : IsSelfAdjoint hamiltonian)
-    (z : ℂ) (hz : z.im ≠ 0)
-    (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
-    Function.Injective
-      (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) := by
-  let shift := algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy
-  intro ψ φ hψφ
-  have hsub : shift (ψ - φ) = 0 := by
-    rw [map_sub, hψφ, sub_self]
-  have hzero : ψ - φ = 0 := by
-    by_contra hne
-    have hnorm : 0 < ‖ψ - φ‖ ^ 2 :=
-      sq_pos_of_pos (norm_pos_iff.mpr hne)
-    have hregSq : 0 < z.im ^ 2 := sq_pos_of_ne_zero hz
-    have hSigma := hdiss (ψ - φ)
-    have hshiftApply :
-        z • (ψ - φ) - hamiltonian (ψ - φ) - selfEnergy (ψ - φ) = 0 := by
-      simpa [shift, Algebra.algebraMap_eq_smul_one] using hsub
-    have hH : (inner ℂ (ψ - φ) (hamiltonian (ψ - φ))).im = 0 := by
-      exact (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply (ψ - φ)
-    have himSelf : (inner ℂ (ψ - φ) (ψ - φ)).im = 0 :=
-      inner_self_im (𝕜 := ℂ) (ψ - φ)
-    have hreSelf : (inner ℂ (ψ - φ) (ψ - φ)).re = ‖ψ - φ‖ ^ 2 :=
-      (norm_sq_eq_re_inner (𝕜 := ℂ) (ψ - φ)).symm
-    have him := congrArg (fun w : H => (inner ℂ (ψ - φ) w).im) hshiftApply
-    rw [inner_sub_right, inner_sub_right, inner_smul_right] at him
-    simp only [Complex.sub_im, Complex.mul_im,
-      himSelf, hreSelf, hH, mul_zero, zero_add, sub_zero] at him
-    have himZero :
-        z.im * ‖ψ - φ‖ ^ 2 -
-          (inner ℂ (ψ - φ) (selfEnergy (ψ - φ))).im = 0 := by
-      simpa using him
-    have hbalance :
-        z.im * ‖ψ - φ‖ ^ 2 =
-          (inner ℂ (ψ - φ) (selfEnergy (ψ - φ))).im :=
-      sub_eq_zero.mp himZero
-    rw [← hbalance] at hSigma
-    have hpositive : 0 < z.im ^ 2 * ‖ψ - φ‖ ^ 2 :=
-      mul_pos hregSq hnorm
-    have hrewrite : z.im * (z.im * ‖ψ - φ‖ ^ 2) =
-        z.im ^ 2 * ‖ψ - φ‖ ^ 2 := by ring
-    rw [hrewrite] at hSigma
-    linarith
-  exact sub_eq_zero.mp hzero
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- In finite dimension a dissipative nonreal spectral shift is a unit. -/
+/-- A bounded operator that is bounded below and whose adjoint is injective is a unit. -/
+theorem isUnit_of_antilipschitz_of_star_injective
+    (A : H →L[ℂ] H) {c : NNReal} (hA : AntilipschitzWith c A)
+    (hstar : Function.Injective (star A : H →L[ℂ] H)) : IsUnit A := by
+  rw [ContinuousLinearMap.isUnit_iff_bijective]
+  apply (ContinuousLinearMap.bijective_iff_dense_range_and_antilipschitz A).2
+  refine ⟨?_, c, hA⟩
+  calc
+    A.range.topologicalClosure = (star A).kerᗮ := by
+      simpa only [← ContinuousLinearMap.star_eq_adjoint, star_star] using
+        (ContinuousLinearMap.orthogonal_ker (star A)).symm
+    _ = ⊤ := by rw [LinearMap.ker_eq_bot.mpr hstar]; simp
+
+/-- A nonzero uniform lower bound on the absolute imaginary quadratic form
+gives an inverse Lipschitz bound. -/
+private theorem antilipschitz_of_abs_im_inner_lower
+    (A : H →L[ℂ] H) (c : ℝ) (hc : 0 < c)
+    (hA : ∀ ψ : H, c * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ (A ψ)).im|) :
+    AntilipschitzWith ⟨c⁻¹, inv_nonneg.mpr hc.le⟩ A := by
+  apply ContinuousLinearMap.antilipschitz_of_bound A
+  intro ψ
+  change ‖ψ‖ ≤ c⁻¹ * ‖A ψ‖
+  by_cases hψ : ψ = 0
+  · simp [hψ]
+  have h := (hA ψ).trans ((Complex.abs_im_le_norm _).trans (norm_inner_le_norm _ _))
+  have hbound : c * ‖ψ‖ ≤ ‖A ψ‖ := by
+    apply (mul_le_mul_iff_left₀ (norm_pos_iff.mpr hψ)).mp
+    calc
+      ‖ψ‖ * (c * ‖ψ‖) = c * ‖ψ‖ ^ 2 := by ring
+      _ ≤ ‖ψ‖ * ‖A ψ‖ := h
+  calc
+    ‖ψ‖ = c⁻¹ * (c * ‖ψ‖) := by rw [← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
+    _ ≤ c⁻¹ * ‖A ψ‖ := mul_le_mul_of_nonneg_left hbound (inv_nonneg.mpr hc.le)
+
+/-- A dissipative nonreal spectral shift is a unit on any complex Hilbert space.
+The absolute imaginary quadratic form bounds both the shift and its adjoint
+from below, so the shift has closed and dense range. -/
 theorem dissipativeSpectralShift_isUnit
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [FiniteDimensional ℂ H] (hamiltonian selfEnergy : H →L[ℂ] H)
+    (hamiltonian selfEnergy : H →L[ℂ] H)
     (hself : IsSelfAdjoint hamiltonian) (z : ℂ) (hz : z.im ≠ 0)
     (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
     IsUnit (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) := by
-  have hinj := dissipativeSpectralShift_injective hamiltonian selfEnergy hself z hz hdiss
-  exact ContinuousLinearMap.isUnit_iff_bijective.mpr
-    ⟨hinj, LinearMap.surjective_of_injective (f := (algebraMap ℂ (H →L[ℂ] H) z -
-      hamiltonian - selfEnergy).toLinearMap) hinj⟩
+  let S := algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy
+  have hcoercive (ψ : H) : |z.im| * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ (S ψ)).im| := by
+    have happly : S ψ = z • ψ - hamiltonian ψ - selfEnergy ψ := by
+      simp [S, Algebra.algebraMap_eq_smul_one]
+    have him : (inner ℂ ψ (S ψ)).im =
+        z.im * ‖ψ‖ ^ 2 - (inner ℂ ψ (selfEnergy ψ)).im := by
+      rw [happly, inner_sub_right, inner_sub_right, inner_smul_right]
+      have hH : (inner ℂ ψ (hamiltonian ψ)).im = 0 :=
+        (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply ψ
+      have hre : (inner ℂ ψ ψ).re = ‖ψ‖ ^ 2 :=
+        (norm_sq_eq_re_inner (𝕜 := ℂ) ψ).symm
+      have hzero : (inner ℂ ψ ψ).im = 0 := inner_self_im (𝕜 := ℂ) ψ
+      simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
+    apply (mul_le_mul_iff_left₀ (abs_pos.mpr hz)).mp
+    calc
+      |z.im| * (|z.im| * ‖ψ‖ ^ 2) = z.im ^ 2 * ‖ψ‖ ^ 2 := by
+        rw [← mul_assoc, abs_mul_abs_self, ← pow_two]
+      _ ≤ z.im * (inner ℂ ψ (S ψ)).im := by
+        rw [him]
+        nlinarith only [hdiss ψ]
+      _ ≤ |z.im| * |(inner ℂ ψ (S ψ)).im| := by
+        simpa only [abs_mul] using le_abs_self (z.im * (inner ℂ ψ (S ψ)).im)
+  have hstar (ψ : H) : |z.im| * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ ((star S) ψ)).im| := by
+    have hsymm : (inner ℂ (S ψ) ψ).im = -(inner ℂ ψ (S ψ)).im :=
+      inner_im_symm (𝕜 := ℂ) (S ψ) ψ
+    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
+      hsymm, abs_neg]
+    exact hcoercive ψ
+  exact isUnit_of_antilipschitz_of_star_injective S
+    (antilipschitz_of_abs_im_inner_lower S _ (abs_pos.mpr hz) hcoercive)
+    (antilipschitz_of_abs_im_inner_lower (star S) _ (abs_pos.mpr hz) hstar).injective
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+/-- A self-adjoint Hamiltonian and a self-energy with the opposite signed
+imaginary quadratic form cannot cancel a nonreal spectral shift. -/
+theorem dissipativeSpectralShift_injective
+    (hamiltonian selfEnergy : H →L[ℂ] H)
+    (hself : IsSelfAdjoint hamiltonian) (z : ℂ) (hz : z.im ≠ 0)
+    (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
+    Function.Injective
+      (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) :=
+  (ContinuousLinearMap.isUnit_iff_bijective.mp
+    (dissipativeSpectralShift_isUnit hamiltonian selfEnergy hself z hz hdiss)).1
 
 omit [CompleteSpace H] in
 /-- Signed imaginary quadratic-form nonpositivity is preserved by addition. -/
