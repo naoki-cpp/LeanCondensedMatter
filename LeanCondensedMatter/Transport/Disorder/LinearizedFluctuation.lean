@@ -95,9 +95,6 @@ theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
         change ensemble.average ((fun _ : Ω => G₀) + A + R) = _
         rw [map_add, map_add, ensemble.average_const, hAavg]
         simp
-  have hRavg : ‖ensemble.average R‖ ≤ B ^ 3 * potentialBound ^ 2 :=
-    LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-      ensemble.probability_nonneg ensemble.probability_sum R _ hR
   have hdiff :
       (G ω - ensemble.averagedGreenOfRegulator energy regulator) - A ω =
         R ω - ensemble.average R := by
@@ -106,12 +103,10 @@ theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
   change ‖(G ω - ensemble.averagedGreenOfRegulator energy regulator) - A ω‖ ≤
     2 * B ^ 3 * potentialBound ^ 2
   rw [hdiff]
-  calc
-    ‖R ω - ensemble.average R‖ ≤ ‖R ω‖ + ‖ensemble.average R‖ :=
-      norm_sub_le _ _
-    _ ≤ B ^ 3 * potentialBound ^ 2 + B ^ 3 * potentialBound ^ 2 :=
-      add_le_add (hR ω) hRavg
-    _ = 2 * B ^ 3 * potentialBound ^ 2 := by ring
+  rw [mul_assoc]
+  exact LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
+      ensemble.probability_nonneg ensemble.probability_sum R 0 _
+      (fun ξ => by simpa only [sub_zero] using hR ξ) ω
 
 end FiniteDisorderEnsemble
 
