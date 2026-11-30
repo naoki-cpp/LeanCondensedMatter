@@ -80,7 +80,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   rw [← hamiltonian.measurementExpectation_eq_real_expectation ρ] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace
-      (gibbsOp_isPositive hamiltonian β).toLinearMap hd_orth
+      (gibbsOp_isPositive hamiltonian β) hd_orth
     simpa [Z, hq_def] using hbound
   obtain ⟨hnML_summable, hfinal⟩ :=
     Real.summable_negMulLog_and_tsum_le_gibbs
