@@ -249,6 +249,12 @@
       "externalImportCount": 8
     },
     {
+      "name": "LeanCondensedMatter.Analysis.Geometry.AffineTranslation",
+      "sourceFile": "LeanCondensedMatter/Analysis/Geometry/AffineTranslation.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
       "sourceFile": "LeanCondensedMatter/Analysis/Geometry/DiscreteLattice.lean",
       "imports": [],
@@ -270,6 +276,7 @@
       "name": "LeanCondensedMatter.Analysis.Geometry",
       "sourceFile": "LeanCondensedMatter/Analysis/Geometry.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Geometry.AffineTranslation",
         "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
         "LeanCondensedMatter.Analysis.Geometry.SphericalMoments"
       ],
@@ -1508,6 +1515,7 @@
       "name": "LeanCondensedMatter.Crystal.PointGroup",
       "sourceFile": "LeanCondensedMatter/Crystal/PointGroup.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Geometry.AffineTranslation",
         "LeanCondensedMatter.Crystal.Translation"
       ],
       "externalImportCount": 2
@@ -2001,14 +2009,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.PolarProvenance",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Born/SelfEnergy/PolarProvenance.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.Core"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.UltravioletSelfEnergy",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Born/UltravioletSelfEnergy.lean",
       "imports": [
@@ -2390,7 +2390,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Calculus.CompactSupportInterval",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
-        "LeanCondensedMatter.QuantumTheory.Occupation.BandFilling",
+        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 1
@@ -2446,7 +2446,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Occupation.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
-        "LeanCondensedMatter.QuantumTheory.Occupation.BandFilling",
+        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 0
@@ -2948,8 +2948,10 @@
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean",
-      "imports": [],
-      "externalImportCount": 7
+      "imports": [
+        "LeanCondensedMatter.Analysis.Matrix.CartesianProjectors"
+      ],
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
@@ -2975,15 +2977,6 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/SphereMoments.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Geometry.SphericalMoments",
-        "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Models.OrbitalRelaxation.T2gProjectors",
-      "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/T2gProjectors.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Matrix.CartesianProjectors",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
       ],
       "externalImportCount": 2
@@ -3251,7 +3244,6 @@
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
         "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments",
-        "LeanCondensedMatter.Models.OrbitalRelaxation.T2gProjectors",
         "LeanCondensedMatter.Models.OrbitalTransport.Finite",
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
         "LeanCondensedMatter.Models.Parabolic2DEG",
@@ -4337,24 +4329,15 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.Occupation.BandFilling",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/Occupation/BandFilling.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Occupation/ZeroTemperature.lean",
       "imports": [],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Occupation",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Occupation.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.Occupation.BandFilling",
         "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature"
       ],
       "externalImportCount": 0
@@ -5408,16 +5391,8 @@
         "LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardizationSum",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/SlotSplit/SupportStandardizationSum.lean",
-      "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportFiber",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered"
       ],
       "externalImportCount": 1
     },
@@ -5444,8 +5419,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportFiber",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportSplit",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardizationSum"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization"
       ],
       "externalImportCount": 0
     },
@@ -6586,7 +6560,6 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFiberShuffleIntegral",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumShuffleIntegral",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FixedExternalFiberSum"
       ],
       "externalImportCount": 0
@@ -6704,8 +6677,8 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean",
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetCoefficient.lean",
       "imports": [
         "LeanCondensedMatter.Combinatorics.Cumulant.WeightedInversion",
         "LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle",
@@ -6715,12 +6688,24 @@
       "externalImportCount": 3
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean",
+      "imports": [
+        "LeanCondensedMatter.Combinatorics.Common.FiniteOrder",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFiberShuffleIntegral",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalVacuumFiberShuffleIntegral.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.OrderedSimplex.BinarySlotShuffle",
         "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
+        "LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportFiber",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumStandalone",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral"
       ],
@@ -6740,18 +6725,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumShuffleIntegral",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalVacuumShuffleIntegral.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.OrderedSimplex.BinarySlotShuffle",
-        "LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumStandalone",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalVacuumStandalone.lean",
       "imports": [
@@ -6765,7 +6738,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FixedExternalFiberSum",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/FixedExternalFiberSum.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardizationSum",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DysonSeries"
       ],
       "externalImportCount": 2
@@ -6780,8 +6752,8 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/Integral.lean",
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Amplitude",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/Integral/Amplitude.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle",
@@ -6789,6 +6761,23 @@
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Orbit",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/Integral/Orbit.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Amplitude"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/Integral.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Amplitude",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Orbit"
       ],
       "externalImportCount": 0
     },
@@ -6836,10 +6825,11 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DysonSeries",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalComponentReplicaPolynomial",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFiberShuffleIntegral",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumShuffleIntegral",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumStandalone",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FixedExternalFiberSum",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FreeGibbsWickExpansion",
@@ -7540,7 +7530,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/FiniteToys.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.KuboBastinSpectral",
-        "LeanCondensedMatter.Transport.Streda.SpectralEnergyIntegral"
+        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "externalImportCount": 0
     },
@@ -8165,21 +8155,12 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.Transport.Streda.SpectralEnergyIntegral",
-      "sourceFile": "LeanCondensedMatter/Transport/Streda/SpectralEnergyIntegral.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Streda.TraceRepresentation",
-        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/StaticChannelIdentification.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.GeneralizedStatic",
-        "LeanCondensedMatter.Transport.Streda.SpectralEnergyIntegral"
+        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "externalImportCount": 0
     },
@@ -8206,7 +8187,8 @@
       "sourceFile": "LeanCondensedMatter/Transport/Streda/TraceSpectral.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Spectral.Eigenbasis",
-        "LeanCondensedMatter.Transport.Streda.TraceKernel"
+        "LeanCondensedMatter.Transport.Streda.TraceKernel",
+        "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
       "externalImportCount": 0
     },
@@ -8222,7 +8204,6 @@
         "LeanCondensedMatter.Transport.Streda.OperatorKernel",
         "LeanCondensedMatter.Transport.Streda.ResponseMatrixRepresentation",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
-        "LeanCondensedMatter.Transport.Streda.SpectralEnergyIntegral",
         "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
         "LeanCondensedMatter.Transport.Streda.TraceKernel",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation",
