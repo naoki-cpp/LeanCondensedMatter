@@ -173,8 +173,8 @@ theorem trace_adjointConjugate {T : H →L[ℂ] H} (hT : IsTraceClass T) (U : H 
   simpa only [ContinuousLinearMap.adjointConjugate, ← mul_assoc, hleft, one_mul] using
     (hT.comp_left U).trace_comp_comm (star U)
 
-/-- The trace of the product of two positive operators is nonnegative when one is trace class. -/
 open scoped ComplexOrder in
+/-- The trace of the product of two positive operators is nonnegative when one is trace class. -/
 theorem trace_comp_right_nonneg {T A : H →L[ℂ] H} (hT : IsTraceClass T)
     (hTpos : T.IsPositive) (hA : A.IsPositive) : 0 ≤ (hT.comp_right A).trace := by
   let S : H →L[ℂ] H := CFC.sqrt A
@@ -197,7 +197,7 @@ theorem trace_comp_right_nonneg {T A : H →L[ℂ] H} (hT : IsTraceClass T)
         simp only [ContinuousLinearMap.adjointConjugate, mul_assoc]
   rw [htrace, ← (hT.adjointConjugate S).coe_realTrace hpos.isSelfAdjoint,
     ← (hT.adjointConjugate S).traceNorm_eq_realTrace hpos]
-  exact Complex.ofReal_nonneg (hT.adjointConjugate S).traceNorm_nonneg
+  exact Complex.nonneg_iff.mpr ⟨by simpa using (hT.adjointConjugate S).traceNorm_nonneg, by simp⟩
 
 end IsTraceClass
 
