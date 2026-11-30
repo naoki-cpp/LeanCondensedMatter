@@ -58,25 +58,18 @@ theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [Lin
   · have hca' := lt_asymm hac
     have hda' := lt_asymm (lt_trans hac hright)
     rcases lt_or_gt_of_ne h21 with hbc | hcb
-    · have hcb' := lt_asymm hbc
-      have hdb' := lt_asymm (lt_trans hbc hright)
-      simp [*]
+    · simp [*, lt_asymm hbc, lt_asymm (lt_trans hbc hright)]
     · rcases lt_or_gt_of_ne h22 with hbd | hdb
-      · have hdb' := lt_asymm hbd
-        simp [*]
-      · have hbd' := lt_asymm hdb
-        simp [*]
+      · simp [*, lt_asymm hbd]
+      · simp [*, lt_asymm hdb]
   · have hac' := lt_asymm hca
     have hcb := lt_trans hca hleft
     rcases lt_or_gt_of_ne h12 with had | hda
     · have hda' := lt_asymm had
       rcases lt_or_gt_of_ne h22 with hbd | hdb
-      · have hdb' := lt_asymm hbd
-        simp [*]
+      · simp [*, lt_asymm hbd]
       · simp [*]
-    · have had' := lt_asymm hda
-      have hdb := lt_trans hda hleft
-      simp [*]
+    · simp [*, lt_asymm hda, lt_trans hda hleft]
 
 /-- Distinct normalized pairs have inversion parity equal to their geometric crossing indicator. -/
 theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
