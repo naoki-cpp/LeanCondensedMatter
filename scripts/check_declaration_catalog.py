@@ -138,7 +138,12 @@ def validate_reviewed_definition_bodies(declarations):
     def visit(node, scope):
         assert isinstance(node, dict), ("invalid presentation node", node)
         kind = node["kind"]
-        if kind == "var":
+        if "valueType" in node:
+            visit(node["valueType"], scope)
+        if kind == "arrow":
+            visit(node["domain"], scope)
+            visit(node["codomain"], scope)
+        elif kind == "var":
             assert node["id"] in scope, ("unbound variable in definition body", node)
         elif kind == "lambda":
             binder = node["binder"]
