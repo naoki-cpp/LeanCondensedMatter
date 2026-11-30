@@ -189,8 +189,8 @@ for the mechanism, not consequences of the finite kinetic benchmark.
 
 ## Existing repository boundary
 
-`Analysis.Matrix.CartesianProjectors` owns finite-coordinate outer products
-and their unnormalized transverse complements over commutative rings, with scaled
+`Analysis.Matrix.CartesianProjectors` uses Mathlib's finite-coordinate outer products
+and owns their unnormalized transverse complements over commutative rings, with scaled
 idempotence and mutual annihilation even at zero momentum. The spherical `t₂g` realization
 under `Models.OrbitalRelaxation.T2gProjectors` supplies `transverse_eq_orbitalHamiltonian`
 and `t2gHamiltonian_spectral_decomposition` for the assumed Cartesian matrix model.
