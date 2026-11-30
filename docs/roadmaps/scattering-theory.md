@@ -34,7 +34,7 @@ Lehmann calculation consumes this same law instead of keeping a separate basis-o
 
 For a static bounded perturbation and ΔE = E_f - E_i, StaticTransition derives the first
 Dyson matrix element as -(i/ℏ) times the integral of exp(i ΔE s/ℏ) times V_fi.
-Analysis.OscillatoryIntegral owns the actual finite-time integral and its squared norm.
+Analysis.Fourier.OscillatoryIntegral owns the actual finite-time integral and its squared norm.
 Consequently the squared first variation is
 
     4 |V_fi|² sin²(ΔE t/(2ℏ)) / ΔE²     for ΔE ≠ 0,

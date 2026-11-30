@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.OscillatoryIntegral
+import LeanCondensedMatter.Analysis.Fourier.OscillatoryIntegral
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic

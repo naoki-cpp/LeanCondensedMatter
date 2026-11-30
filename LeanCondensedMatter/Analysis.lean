@@ -1,12 +1,11 @@
-import LeanCondensedMatter.Analysis.OscillatoryIntegral
 import LeanCondensedMatter.Analysis.Algebra
 import LeanCondensedMatter.Analysis.DiscreteLattice
 import LeanCondensedMatter.Analysis.Fourier
-import LeanCondensedMatter.Analysis.Geometry.SphericalMoments
+import LeanCondensedMatter.Analysis.Geometry
 import LeanCondensedMatter.Analysis.Matrix
 import LeanCondensedMatter.Analysis.PowerSeries
 import LeanCondensedMatter.Analysis.ODE
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel
+import LeanCondensedMatter.Analysis.SpecialFunctions
 import LeanCondensedMatter.Analysis.Dyson
 import LeanCondensedMatter.Analysis.OrderedSimplex
 import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
