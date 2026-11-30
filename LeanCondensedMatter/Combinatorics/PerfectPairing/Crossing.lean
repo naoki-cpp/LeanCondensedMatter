@@ -39,26 +39,6 @@ theorem crosses_map_iff {α β : Type*} [LinearOrder α] [Preorder β]
     Crosses (f a, f b) (f c, f e) ↔ Crosses (a, b) (c, e) := by
   simp only [Crosses, hf.lt_iff_lt]
 
-/-- A crossing-preserving equivalence of finite pair families preserves the double crossing count. -/
-theorem sum_sum_crosses_eq_of_equiv {α β A B : Type*}
-    [LT α] [DecidableLT α] [LT β] [DecidableLT β] [Fintype A] [Fintype B]
-    (pairA : A → α × α) (pairB : B → β × β)
-    (e : A ≃ B)
-    (hcross : ∀ p q, Crosses (pairA p) (pairA q) ↔
-      Crosses (pairB (e p)) (pairB (e q))) :
-    (∑ p : A, ∑ q : A, if Crosses (pairA p) (pairA q) then 1 else 0) =
-      ∑ p : B, ∑ q : B, if Crosses (pairB p) (pairB q) then 1 else 0 := by
-  classical
-  refine Fintype.sum_equiv e
-    (fun p : A => ∑ q : A, if Crosses (pairA p) (pairA q) then 1 else 0)
-    (fun p : B => ∑ q : B, if Crosses (pairB p) (pairB q) then 1 else 0) ?_
-  intro p
-  refine Fintype.sum_equiv e
-    (fun q : A => if Crosses (pairA p) (pairA q) then 1 else 0)
-    (fun q : B => if Crosses (pairB (e p)) (pairB q) then 1 else 0) ?_
-  intro q
-  exact if_congr (hcross p q) rfl rfl
-
 /-- The number of geometric crossings. -/
 def PairingOn.crossingCount {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) : ℕ :=
   ((pairing.pairs.product pairing.pairs).filter fun pairPair =>
@@ -111,11 +91,8 @@ theorem PairingOn.sum_sum_crosses_map_eq_crossingCount
     (himage : ∀ p, pairImage p = (f (e p).1.1, f (e p).1.2)) :
     (∑ p : A, ∑ q : A, if Crosses (pairImage p) (pairImage q) then 1 else 0) =
       pairing.crossingCount := by
-  rw [pairing.crossingCount_eq_sum_crosses, Fintype.sum_prod_type]
-  exact sum_sum_crosses_eq_of_equiv pairImage (fun p : pairing.NormalizedPair => p.1)
-    e (fun p q => by
-      rw [himage p, himage q]
-      exact crosses_map_iff f hmono (e p).1.1 (e p).1.2 (e q).1.1 (e q).1.2)
+  rw [pairing.crossingCount_eq_sum_sum_crosses_of_equiv e]
+  simp_rw [himage, crosses_map_iff f hmono]
 
 /-- Summing both crossing orientations over two finite families counts each geometric crossing
 once, without any disjointness or normalization assumption on the families. -/
@@ -173,18 +150,5 @@ def Pairing.crossingsWithFirstPair {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :
 theorem not_crosses_self {α : Type*} [Preorder α] (p : α × α) : ¬ Crosses p p := by
   rintro ⟨h, -, -⟩
   exact absurd h (lt_irrefl _)
-
-/-- A partner-intertwining order embedding preserves and reflects crossings between normalized
-pairs. -/
-theorem PairingOn.normalizedPairEmbedding_crosses_iff {α β : Type*}
-    [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
-    (small : PairingOn α) (big : PairingOn β) (e : α ↪o β)
-    (hpartner : ∀ i, big.partner (e i) = e (small.partner i))
-    (p q : small.NormalizedPair) :
-    Crosses (small.normalizedPairEmbedding big e hpartner p).1
-        (small.normalizedPairEmbedding big e hpartner q).1 ↔
-      Crosses p.1 q.1 := by
-  change Crosses (e p.1.1, e p.1.2) (e q.1.1, e q.1.2) ↔ Crosses p.1 q.1
-  exact crosses_map_iff e e.strictMono p.1.1 p.1.2 q.1.1 q.1.2
 
 end Combinatorics

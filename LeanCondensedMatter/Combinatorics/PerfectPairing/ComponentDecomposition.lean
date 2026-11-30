@@ -25,21 +25,6 @@ private noncomputable def PairingOn.componentPairEndpointEquiv
   ((Equiv.sigmaProdDistrib (fun B => (componentPairing B).NormalizedPair) (Fin 2)).trans
     (Equiv.sigmaCongrRight fun B => (componentPairing B).pairEndpointEquiv)).trans positionEquiv
 
-omit [Fintype α] [LinearOrder α] in
-private theorem PairingOn.componentPairEndpointEquiv_partner
-    (global : PairingOn α) (componentPairing : ∀ B, PairingOn (β B))
-    (positionEquiv : (Σ B, β B) ≃ α)
-    (hpartner : ∀ B p,
-      global.partner (positionEquiv ⟨B, p⟩) =
-        positionEquiv ⟨B, (componentPairing B).partner p⟩)
-    (x : Σ B, (componentPairing B).NormalizedPair) :
-    global.partner
-        (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv (x, 0)) =
-      PairingOn.componentPairEndpointEquiv componentPairing positionEquiv (x, 1) := by
-  rcases x with ⟨B, pr⟩
-  exact (componentPairing B).partner_map_normalizedPair global
-    (fun p => positionEquiv ⟨B, p⟩) (hpartner B) pr
-
 /-- Component-local normalized pairs are equivalent to the normalized pairs of a global pairing
 when the component position fibers partition the ambient positions and intertwine partner maps. -/
 noncomputable def PairingOn.normalizedPairSigmaEquiv
@@ -51,7 +36,8 @@ noncomputable def PairingOn.normalizedPairSigmaEquiv
     (Σ B, (componentPairing B).NormalizedPair) ≃ global.NormalizedPair :=
   global.normalizedPairEquivOfEndpointEquiv
     (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv)
-    (global.componentPairEndpointEquiv_partner componentPairing positionEquiv hpartner)
+    (fun ⟨B, pr⟩ => (componentPairing B).partner_map_normalizedPair global
+      (fun p => positionEquiv ⟨B, p⟩) (hpartner B) pr)
 
 /-- If each component position map is strictly monotone, the component-pair equivalence preserves
 normalized endpoint order exactly. -/
@@ -65,9 +51,9 @@ theorem PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
     (B : ι) (pr : (componentPairing B).NormalizedPair) :
     (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
       (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) := by
+  unfold PairingOn.normalizedPairSigmaEquiv
   exact global.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
-    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv)
-    (global.componentPairEndpointEquiv_partner componentPairing positionEquiv hpartner)
+    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv) _
     ⟨B, pr⟩ (hmono B ((componentPairing B).pairs_normalized pr.2))
 
 
