@@ -126,7 +126,7 @@ theorem operator_eq_sum_matrixUnit [Fintype Site] (K : LocallyFiniteHopping Site
   intro y
   simp only [Finsupp.coe_basisSingleOne]
   ext x
-  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, matrixUnit_apply, latticeKet,
+  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, matrixUnit_apply,
     Finsupp.single_apply]
 
 /-- Coefficient-level Hermiticity of a lattice hopping model. -/
