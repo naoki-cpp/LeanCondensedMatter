@@ -51,27 +51,13 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D
     HasDerivAt
       (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ))
       ((∫ x in a..b, test x * probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))) t := by
-  have hFMeas : ∀ᶠ τ in nhds t,
-      AEStronglyMeasurable
-        (fun x => test x * probabilityDensityValue (ψ τ x))
-        (volume.restrict (uIoc a b)) := by
-    filter_upwards [hs] with τ hτ
-    exact hDensityMeas τ hτ
-  have hBoundAE : ∀ᵐ x ∂volume, x ∈ uIoc a b → ∀ τ ∈ s,
-      ‖test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x :=
-    Filter.Eventually.of_forall fun x hx => hBound x hx
-  have hDiff : ∀ᵐ x ∂volume, x ∈ uIoc a b → ∀ τ ∈ s,
-      HasDerivAt
-        (fun u => test x * probabilityDensityValue (ψ u x))
-        (test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)) τ :=
-    Filter.Eventually.of_forall fun x hx τ hτ =>
-      (hasDerivAt_probabilityDensityValue
-        (htime x hx τ hτ)).const_mul (test x)
-  have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+  exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x => test x * probabilityDensityValue (ψ τ x))
     (F' := fun τ x => test x * probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x))
-    hs hFMeas hDensityIntegrable hDensityRateMeas hBoundAE hBoundIntegrable hDiff
-  simpa only [intervalSmearedProbabilityDensity1D] using h.2
+    hs (Filter.Eventually.mono hs hDensityMeas) hDensityIntegrable hDensityRateMeas
+    (Filter.Eventually.of_forall hBound) hBoundIntegrable
+    (Filter.Eventually.of_forall fun x hx τ hτ =>
+      (hasDerivAt_probabilityDensityValue (htime x hx τ hτ)).const_mul (test x))).2
 
 /-- The scalar-potential Schrödinger equation gives the time derivative of the spatially smeared
 probability density.
