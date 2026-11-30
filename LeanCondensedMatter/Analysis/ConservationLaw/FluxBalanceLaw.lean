@@ -94,18 +94,6 @@ theorem sourceFreeFlux_unique
     simpa only [hsource₂, add_zero] using B₂.balance
   exact h₁.symm.trans h₂
 
-/-- Scaling the evolution scales representation-independent transport and source. -/
-noncomputable def scaleEvolution
-    {δ : Obs →ₗ[𝕜] Obs}
-    {Q : Test →ₗ[𝕜] Obs}
-    {d : Test →ₗ[𝕜] OneForm}
-    (B : FluxBalanceLaw δ Q d) (c : 𝕜) :
-    FluxBalanceLaw (c • δ) Q d where
-  transport := c • B.transport
-  transport_depends := B.transport_depends.comp_left (fun y : Obs => c • y)
-  source := c • B.source
-  balance := by rw [LinearMap.smul_comp, B.balance, smul_add]
-
 section TransportSourceAmbiguity
 
 variable {R T F O : Type*} [CommSemiring R]
@@ -122,10 +110,8 @@ noncomputable def shiftTransportSource
     (B : FluxBalanceLaw δ Q d) (K : T →ₗ[R] O)
     (hK : Function.FactorsThrough K d) : FluxBalanceLaw δ Q d where
   transport := B.transport + K
-  transport_depends := by
-    intro f g hfg
-    simp only [LinearMap.add_apply]
-    rw [B.transport_depends hfg, hK hfg]
+  transport_depends := fun _ _ hfg =>
+    congrArg₂ (· + ·) (B.transport_depends hfg) (hK hfg)
   source := B.source - K
   balance := by
     rw [B.balance]
@@ -146,24 +132,6 @@ theorem shiftTransportSource_source
   rfl
 
 end TransportSourceAmbiguity
-
-/-- If the source itself depends only on differential data, it may be absorbed into transport.
-The resulting law is source-free without choosing any full current functional. This construction
-only requires additive monoids, unlike an arbitrary signed redistribution. -/
-noncomputable def absorbSource
-    {δ : Obs →ₗ[𝕜] Obs}
-    {Q : Test →ₗ[𝕜] Obs}
-    {d : Test →ₗ[𝕜] OneForm}
-    (B : FluxBalanceLaw δ Q d)
-    (hsource : Function.FactorsThrough B.source d) :
-    FluxBalanceLaw δ Q d where
-  transport := B.transport + B.source
-  transport_depends := by
-    intro f g hfg
-    simp only [LinearMap.add_apply]
-    rw [B.transport_depends hfg, hsource hfg]
-  source := 0
-  balance := by simpa only [add_zero] using B.balance
 
 end FluxBalanceLaw
 
