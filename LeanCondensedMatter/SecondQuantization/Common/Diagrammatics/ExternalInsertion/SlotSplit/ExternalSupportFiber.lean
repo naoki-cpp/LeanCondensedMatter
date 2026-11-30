@@ -1,3 +1,5 @@
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportConnectivity
 
 set_option linter.style.header false
@@ -10,7 +12,8 @@ with support exactly `T` are equivalent to a vacuum-free external-insertion diag
 together with an arbitrary quartic diagram on the complement `S \ T`.
 
 Unlike a fully connected cumulant, the external-bearing diagram may have multiple disconnected
-components meeting different external insertions.
+components meeting different external insertions. Finite sums are reindexed along the same
+support-fiber equivalence.
 -/
 
 namespace SecondQuantization
@@ -63,6 +66,40 @@ noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
     refine ⟨Subtype.ext ?_, ?_⟩
     · exact ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit h ext vac _
     · exact ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit h ext vac _
+
+
+/-! ## Finite sums over support fibers -/
+
+open Classical in
+/-- Reindex a finite sum over arbitrary external-insertion diagrams by their externally
+supported interaction slots and the corresponding vacuum-free / quartic diagram pair.
+
+The supported slot subsets are indexed by a subtype rather than a dependent `Sigma`
+equivalence, so each fiber can be reindexed independently. -/
+theorem ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber
+    [Fintype ExternalLabel] [Fintype InternalLabel]
+    (S : Finset (Fin N)) {M : Type*} [AddCommMonoid M]
+    (F : ExternalInsertionDiagram ExternalLabel InternalLabel E N S → M) :
+    (∑ d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S, F d) =
+      ∑ T : {T : Finset (Fin N) // T ⊆ S},
+        ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T.1 //
+            HasNoVacuumComponent ext.vertexGraph} ×
+              QuarticDiagram InternalLabel N (S \ T.1),
+          F ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm p).1 := by
+  classical
+  let g (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+      {T : Finset (Fin N) // T ⊆ S} :=
+    ⟨d.externallySupportedInteractionPart, d.externallySupportedInteractionPart_subset⟩
+  rw [← Fintype.sum_fiberwise g F]
+  refine Finset.sum_congr rfl fun T _ => ?_
+  let e : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
+        d.externallySupportedInteractionPart = T.1} ≃ {d // g d = T} :=
+    (Equiv.refl _).subtypeEquiv (fun d => by
+      change d.externallySupportedInteractionPart = T.1 ↔ g d = T
+      exact ⟨fun h => Subtype.ext h, fun h => congrArg (fun t => t.1) h⟩)
+  exact (Equiv.sum_comp
+    ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm.trans e)
+    (fun d => F d.1)).symm
 
 end Common
 end SecondQuantization
