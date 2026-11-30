@@ -55,7 +55,7 @@ theorem star_finiteHilbertOperator_eq_iff_matrixCoeff
   let b := (finiteHilbertOrthonormalBasis (Config := Config)).toBasis
   rw [ContinuousLinearMap.star_eq_adjoint, ← ContinuousLinearMap.coe_inj,
     ← (LinearMap.toMatrix b b).injective.eq_iff,
-    ← ContinuousLinearMap.adjoint_toLinearMap, LinearMap.toMatrix_adjoint, Matrix.ext_iff]
+    ← ContinuousLinearMap.adjoint_toLinearMap, LinearMap.toMatrix_adjoint, ← Matrix.ext_iff]
   change (∀ m n : Config, star (finiteHilbertOperatorMatrix A n m) =
     finiteHilbertOperatorMatrix B m n) ↔ _
   simp only [finiteHilbertOperatorMatrix_apply]
