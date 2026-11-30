@@ -35,24 +35,10 @@ theorem norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial
           band e v m p 0 (offset, broadening)‖ ≤
       radialInterbandSpectatorUniformBound e v m radius *
         Lorentzian.spectralKernel offset broadening := by
-  have hkernel := Lorentzian.spectralKernel_nonneg
-    offset broadening hbroadening
-  have hnorm :
-      ‖(Lorentzian.spectralKernel offset broadening : ℂ)‖ =
-        Lorentzian.spectralKernel offset broadening := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hkernel]
-  rw [norm_mul, hnorm]
-  calc
-    Lorentzian.spectralKernel offset broadening *
-        ‖targetCenteredInterbandSpectatorCurrentFactor
-          band e v m p 0 (offset, broadening)‖ ≤
-      Lorentzian.spectralKernel offset broadening *
-        radialInterbandSpectatorUniformBound e v m radius :=
-      mul_le_mul_of_nonneg_left
-        (norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-          band e v m p offset radius broadening hm hradius hoffset) hkernel
-    _ = radialInterbandSpectatorUniformBound e v m radius *
-        Lorentzian.spectralKernel offset broadening := by ring
+  exact Lorentzian.norm_spectralKernel_mul_le offset broadening
+    (radialInterbandSpectatorUniformBound e v m radius) _ hbroadening
+    (norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
+      band e v m p offset radius broadening hm hradius hoffset)
 
 /-- Integrating over the fixed target window preserves the Lorentzian mass exactly in the upper
 bound. -/
