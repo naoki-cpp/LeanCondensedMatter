@@ -1,7 +1,7 @@
 import { leanPrettyToTex } from "./lean-math.js";
 import { argumentsOf, statementContext } from "./statement-types.js";
 import { SYMBOLS, INFIX, identifier, styledVariable, applicationNotation, parenthesized,
-  displayIndex, summationNotation } from "./statement-notation.js";
+  displayIndex, summationNotation, typedAtomNotation } from "./statement-notation.js";
 
 // Full identifiers remain available in the symbol key. Colliding short names stay qualified.
 function constantLabels(presentation) {
@@ -14,6 +14,9 @@ function constantLabels(presentation) {
     visit(node.fn, depth + 1);
     visit(node.binder?.type, depth + 1);
     visit(node.body, depth + 1);
+    visit(node.domain, depth + 1);
+    visit(node.codomain, depth + 1);
+    visit(node.valueType, depth + 1);
     for (const argument of argumentsOf(node)) visit(argument, depth + 1);
   }
   for (const binder of presentation.binders) visit(binder.type);
@@ -50,9 +53,15 @@ export function expressionToTex(node, labels = new Map(), depth = 0, bound = new
   // A pretty-printed fallback may mention a binder whose name was replaced.
   // Under a renamed binder, do not silently display such text as a free variable.
   if (node.kind === "text") return bound.size && !/^\d+(?:\.\d+)?$/u.test(node.text)
-    ? null : leanPrettyToTex(node.text);
+    ? null : typedAtomNotation(node, roles) ?? leanPrettyToTex(node.text);
   const render = (child, scope = bound) => expressionToTex(child, labels, depth + 1, scope, roles);
   const renderLambda = (lambda, prefix) => lambdaParts(lambda, depth, bound, render, prefix);
+  if (node.kind === "arrow") {
+    const domain = render(node.domain);
+    const codomain = render(node.codomain);
+    if (domain === null || codomain === null) return null;
+    return (node.domain.kind === "arrow" ? parenthesized(domain) : domain) + "\\to " + codomain;
+  }
   if (node.kind === "lambda") {
     const parts = renderLambda(node);
     return parts ? "\\lambda " + parts.index + "\\mathrel{:}" + parts.type + ".\\," + parts.body : null;
