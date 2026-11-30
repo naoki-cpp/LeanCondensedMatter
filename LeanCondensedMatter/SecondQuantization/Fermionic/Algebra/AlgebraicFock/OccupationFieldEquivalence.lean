@@ -303,9 +303,18 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
       b.repr (A (b j)) i • (b.coord j).smulRight (b i) := by
     apply b.ext
     intro k
-    simpa [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.smulRight_apply,
-      Module.Basis.coord_apply, Module.Basis.repr_self_apply, ite_smul, smul_ite] using
-      (b.sum_repr (A (b k))).symm
+    calc
+      A (b k) = ∑ i : Mode, b.repr (A (b k)) i • b i := (b.sum_repr _).symm
+      _ = _ := by
+        simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.smulRight_apply]
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [Finset.sum_eq_single k]
+        · simp [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
+        · intro j _ hj
+          simp [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
+            hj, Ne.symm hj]
+        · simp
   conv_lhs => rw [hA]
   change occupationConjugate b (dGammaLinear 𝓗₁ _) = _
   simp only [map_sum, map_smul, dGammaLinear_apply, dGamma_dualRankOne,
@@ -315,11 +324,12 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
 
 /-- An eigenbasis of the one-particle Hamiltonian identifies its second
 quantization with the occupation-energy Hamiltonian. -/
-theorem occupationConjugate_dGamma_eq_freeHamiltonian [Fintype Mode]
+theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
     (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁)
     (ε : Mode → ℝ) (hε : ∀ i, A (b i) = (ε i : ℂ) • b i) :
     occupationConjugate b (dGamma 𝓗₁ A) = freeHamiltonian ε := by
   classical
+  letI : Fintype Mode := Fintype.ofFinite Mode
   rw [occupationConjugate_dGamma_eq_sum]
   have hcoord (i j : Mode) :
       b.repr (A (b j)) i = if j = i then (ε j : ℂ) else 0 := by
@@ -337,6 +347,9 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Fintype Mode]
     _ = freeHamiltonian ε := by
       apply Common.linearMap_ext_basisState
       intro n
+      change (∑ i : Mode, (ε i : ℂ) • numberOperator i)
+          (SecondQuantization.Fermionic.basisState n) =
+        freeHamiltonian ε (SecondQuantization.Fermionic.basisState n)
       rw [freeHamiltonian_basisState]
       simp only [LinearMap.sum_apply, LinearMap.smul_apply, numberOperator_basisState,
         smul_ite, smul_zero]
