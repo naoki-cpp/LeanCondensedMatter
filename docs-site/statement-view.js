@@ -23,7 +23,7 @@ export function renderStatement(container, entry) {
     return;
   }
   function section(title) {
-    container.append(element("h4", title));
+    container.append(element("h4", title, "statement-section-title"));
   }
   function row(item, { named = true, includeSource = false, conclusion = false } = {}) {
     const wrapper = element("div", "", conclusion ? "statement-row statement-conclusion" : "statement-row");
@@ -48,7 +48,8 @@ export function renderStatement(container, entry) {
     section("Assumptions");
     for (const assumption of model.assumptions) row(assumption, { named: assumption.role !== "instance" });
   }
-  section(entry.kind === "theorem" || entry.kind === "axiom" ? "Conclusion" : "Result type");
+  container.append(element("h4", entry.kind === "theorem" || entry.kind === "axiom" ? "Conclusion" : "Result type",
+    "statement-section-title statement-result-title"));
   row(model.conclusion, { named: false, conclusion: true });
   if (model.fields.length) {
     section("Structure fields");
