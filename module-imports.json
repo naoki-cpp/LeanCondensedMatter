@@ -13,12 +13,6 @@
       "externalImportCount": 4
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
-      "sourceFile": "LeanCondensedMatter/Analysis/Algebra/FinsuppCoordinates.lean",
-      "imports": [],
-      "externalImportCount": 4
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra/FinsuppDiagonal.lean",
       "imports": [],
@@ -27,16 +21,13 @@
     {
       "name": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra/FinsuppSupportShift.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates"
-      ],
-      "externalImportCount": 0
+      "imports": [],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra/FinsuppTrace.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
         "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
         "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift"
       ],
@@ -191,6 +182,14 @@
       "externalImportCount": 4
     },
     {
+      "name": "LeanCondensedMatter.Analysis.Fourier.CircleMean",
+      "sourceFile": "LeanCondensedMatter/Analysis/Fourier/CircleMean.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Analysis.Fourier.FiniteCyclic",
       "sourceFile": "LeanCondensedMatter/Analysis/Fourier/FiniteCyclic.lean",
       "imports": [],
@@ -245,6 +244,7 @@
       "sourceFile": "LeanCondensedMatter/Analysis/Fourier.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics",
+        "LeanCondensedMatter.Analysis.Fourier.CircleMean",
         "LeanCondensedMatter.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels"
       ],
@@ -328,11 +328,21 @@
       "externalImportCount": 6
     },
     {
+      "name": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+      "sourceFile": "LeanCondensedMatter/Analysis/Lorentzian/Threshold.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.Calculus.CompactSupportInterval",
+        "LeanCondensedMatter.Analysis.Lorentzian.Kernel"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Analysis.Lorentzian",
       "sourceFile": "LeanCondensedMatter/Analysis/Lorentzian.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Lorentzian.Kernel",
-        "LeanCondensedMatter.Analysis.Lorentzian.Pole"
+        "LeanCondensedMatter.Analysis.Lorentzian.Pole",
+        "LeanCondensedMatter.Analysis.Lorentzian.Threshold"
       ],
       "externalImportCount": 0
     },
@@ -1076,7 +1086,7 @@
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Crossing",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.PerfectPairing.Examples.Four",
@@ -2186,11 +2196,11 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Fourier.CircleMean",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate",
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap",
         "LeanCondensedMatter.QuantumTheory.ScatteringRate",
-        "LeanCondensedMatter.Transport.Analysis.RelaxationTime",
-        "LeanCondensedMatter.Transport.Scattering.IsotropicAngularWeights"
+        "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
       "externalImportCount": 4
     },
@@ -5145,8 +5155,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/AlgebraicFock.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal"
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift"
       ],
       "externalImportCount": 5
     },
@@ -6036,7 +6046,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonExpansion.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
+        "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
         "LeanCondensedMatter.Analysis.Calculus.FinsuppIntegral",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.InteractionPicture"
       ],
@@ -7825,11 +7835,10 @@
       "name": "LeanCondensedMatter.Transport.Analysis.ZeroTemperatureLorentzian",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/ZeroTemperatureLorentzian.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Calculus.CompactSupportInterval",
-        "LeanCondensedMatter.Analysis.Lorentzian.Kernel",
+        "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
         "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis",
@@ -8235,14 +8244,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Transport.Scattering.IsotropicAngularWeights",
-      "sourceFile": "LeanCondensedMatter/Transport/Scattering/IsotropicAngularWeights.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Spectral.Eigenbasis",
       "sourceFile": "LeanCondensedMatter/Transport/Spectral/Eigenbasis.lean",
       "imports": [
@@ -8413,7 +8414,6 @@
         "LeanCondensedMatter.Transport.Reciprocity.Data",
         "LeanCondensedMatter.Transport.Reciprocity.Kubo",
         "LeanCondensedMatter.Transport.Resolvent",
-        "LeanCondensedMatter.Transport.Scattering.IsotropicAngularWeights",
         "LeanCondensedMatter.Transport.Streda",
         "LeanCondensedMatter.Transport.Topology"
       ],

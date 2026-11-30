@@ -267,6 +267,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : AddCommMonoid E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommMonoid F]\n  [inst_3 : _root_.Module ℂ F] (coefficients : AngularHarmonics.AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) (θ : ℝ),\n  (coefficients.map f).eval θ = f (coefficients.eval θ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
+    "module": "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics",
+    "externalAxioms": [],
+    "docString": "Linear maps commute with evaluation of the angular decomposition. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E]\n  (coefficients : AngularHarmonics.AngularHarmonicCoefficients E),\n  ∫ (θ : ℝ) in 0..2 * Real.pi, coefficients.eval θ = (2 * Real.pi) • coefficients.constant",
     "standardAxioms": [
       "Classical.choice",
@@ -352,6 +396,140 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (a b : ℝ), (AngularHarmonics.circleMean fun θ => a + b * Real.cos θ) = a",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_affineCosine",
+    "module": "LeanCondensedMatter.Analysis.Fourier.CircleMean",
+    "externalAxioms": [],
+    "docString": "The first cosine harmonic has zero mean. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+    ],
+    "dependencies": [
+      "AngularHarmonics.circleMean_quadraticCosine"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (a b c d : ℝ), (AngularHarmonics.circleMean fun θ => (a + b * Real.cos θ) * (c + d * Real.cos θ)) = a * c + b * d / 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_mul_affineCosine",
+    "module": "LeanCondensedMatter.Analysis.Fourier.CircleMean",
+    "externalAxioms": [],
+    "docString": "The normalized mean of a product of two affine cosine harmonics. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
+    ],
+    "dependencies": [
+      "AngularHarmonics.circleMean_quadraticCosine"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (a b c : ℝ), (AngularHarmonics.circleMean fun θ => a + b * Real.cos θ + c * Real.cos θ ^ 2) = a + c / 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "AngularHarmonics.circleMean_quadraticCosine",
+    "module": "LeanCondensedMatter.Analysis.Fourier.CircleMean",
+    "externalAxioms": [],
+    "docString": "The normalized quadratic cosine moment. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "AngularHarmonics.circleMean_affineCosine",
+      "AngularHarmonics.circleMean_mul_affineCosine"
+    ],
+    "dependencies": [
+      "AngularHarmonics.integral_quadratic_cos_zero_two_pi"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "AngularHarmonics.circleMean_affineCosine",
+      "AngularHarmonics.circleMean_mul_affineCosine"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -678,7 +856,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -690,17 +868,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.isotropicSingleParticleAngularMean_affineCosine",
-      "QuantumTheory.Transport.isotropicTransportAngularMean_affineCosine"
+      "AngularHarmonics.circleMean_quadraticCosine"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.isotropicSingleParticleAngularMean_affineCosine",
-      "QuantumTheory.Transport.isotropicTransportAngularMean_affineCosine"
+      "AngularHarmonics.circleMean_quadraticCosine"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29930,7 +30106,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.exists_mem_support_of_apply_ne_zero",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
+    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
     "externalAxioms": [],
     "docString": "A nonzero output coordinate has a contributing nonzero input coordinate\nand a nonzero entry in the corresponding matrix column. ",
     "directWrapperTargetModule": null,
@@ -30154,7 +30330,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.linearMap_apply_eq_finsetSum_of_support_subset",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
+    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
     "externalAxioms": [],
     "docString": "A linear operator acts coordinatewise by its matrix coefficients on any finite set\ncontaining the input vector's support. ",
     "directWrapperTargetModule": null,
@@ -30286,7 +30462,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.reachableSupport_succ",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
+    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -30457,7 +30633,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.support_apply_subset_reachableSupport_succ",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppCoordinates",
+    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
     "externalAxioms": [],
     "docString": "If the matrix columns of `A` are supported in the corresponding columns of `B`,\napplying `A` advances the support bound for `B` by one step. ",
     "directWrapperTargetModule": null,
@@ -32624,7 +32800,8 @@
     "dependents": [
       "InternalSpace.inPlaneSpinRotationInverse_mul",
       "InternalSpace.inPlaneSpinRotation_pauliZ",
-      "InternalSpace.polarPauliMatrix_eq_spinRotation"
+      "InternalSpace.polarPauliMatrix_eq_spinRotation",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Analysis.Matrix.Pauli.0.InternalSpace.inPlaneSpinRotation_phases_mul"
@@ -32634,9 +32811,10 @@
     "compiledConsumers": [
       "InternalSpace.inPlaneSpinRotationInverse_mul",
       "InternalSpace.inPlaneSpinRotation_pauliZ",
-      "InternalSpace.polarPauliMatrix_eq_spinRotation"
+      "InternalSpace.polarPauliMatrix_eq_spinRotation",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43378,7 +43556,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -43390,15 +43568,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.integral_spectralKernel_symmetric"
+      "Lorentzian.integral_spectralKernel_symmetric",
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Lorentzian.integral_spectralKernel_symmetric"
+      "Lorentzian.integral_spectralKernel_symmetric",
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43433,6 +43613,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Lorentzian.integral_spectralKernel_symmetric_lt_pi",
+      "Lorentzian.integral_strictThreshold_spectralKernel_at_cutoff_eq_half_mass",
       "Lorentzian.spectralTailMass_eq_two_mul_arctan_sub",
       "Lorentzian.tendsto_integral_spectralKernel_symmetric"
     ],
@@ -43443,10 +43624,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Lorentzian.integral_spectralKernel_symmetric_lt_pi",
+      "Lorentzian.integral_strictThreshold_spectralKernel_at_cutoff_eq_half_mass",
       "Lorentzian.spectralTailMass_eq_two_mul_arctan_sub",
       "Lorentzian.tendsto_integral_spectralKernel_symmetric"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43539,6 +43721,146 @@
       "_private.LeanCondensedMatter.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (center cutoff radius broadening : ℝ),\n  center - radius ≤ cutoff →\n    cutoff ≤ center + radius →\n      ∫ (energy : ℝ) in center - radius..center + radius,\n          (if energy < cutoff then 1 else 0) * Lorentzian.spectralKernel (energy - center) broadening =\n        Real.arctan ((cutoff - center) / broadening) + Real.arctan (radius / broadening)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": "Exact arctangent form of the Threshold-truncated finite-window integral. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.integral_strictThreshold_spectralKernel_at_cutoff_eq_half_mass",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window"
+    ],
+    "dependencies": [
+      "Lorentzian.integral_spectralKernel",
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_of_cutoff_mem"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.integral_strictThreshold_spectralKernel_at_cutoff_eq_half_mass",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (center cutoff radius broadening : ℝ),\n  center - radius ≤ cutoff →\n    cutoff ≤ center + radius →\n      ∫ (energy : ℝ) in center - radius..center + radius,\n          (if energy < cutoff then 1 else 0) * Lorentzian.spectralKernel (energy - center) broadening =\n        ∫ (energy : ℝ) in center - radius..cutoff, Lorentzian.spectralKernel (energy - center) broadening",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.integral_strictThreshold_mul_spectralKernel_of_cutoff_mem",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": "If the threshold lies in a fixed symmetric window, the strict threshold truncates the\nLorentzian energy integral exactly at the threshold. The strict-vs-nonstrict endpoint difference\nis a singleton and hence invisible to Lebesgue integration. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem"
+    ],
+    "dependencies": [
+      "MeasureTheory.integral_strictThreshold_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [
+      "MeasureTheory.integral_strictThreshold_mul"
+    ],
+    "replacementCandidateCount": 1,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (cutoff radius broadening : ℝ),\n  0 ≤ radius →\n    ∫ (energy : ℝ) in cutoff - radius..cutoff + radius,\n        (if energy < cutoff then 1 else 0) * Lorentzian.spectralKernel (energy - cutoff) broadening =\n      1 / 2 * ∫ (offset : ℝ) in -radius..radius, Lorentzian.spectralKernel offset broadening",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.integral_strictThreshold_spectralKernel_at_cutoff_eq_half_mass",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": "On a symmetric window centered exactly at the threshold, the strict threshold keeps\nexactly one half of the Lorentzian spectral mass. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_at_cutoff_finite_window"
+    ],
+    "dependencies": [
+      "Lorentzian.integral_spectralKernel_symmetric",
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_at_cutoff_finite_window"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43775,7 +44097,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ distance < 0,\n  Filter.Tendsto (fun broadening => Real.arctan (distance / broadening)) (nhdsWithin 0 (Set.Ioi 0))\n    (nhds (-Real.pi / 2))",
+    "statement": "∀ (cutoff : ℝ), Lorentzian.strictThresholdPoleWeight cutoff cutoff = Real.pi / 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43783,6 +44105,120 @@
     ],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.strictThresholdPoleWeight_at_cutoff",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {cutoff center : ℝ}, cutoff < center → Lorentzian.strictThresholdPoleWeight cutoff center = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.strictThresholdPoleWeight_of_above",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {cutoff center : ℝ}, center < cutoff → Lorentzian.strictThresholdPoleWeight cutoff center = Real.pi",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.strictThresholdPoleWeight_of_below",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ distance < 0,\n  Filter.Tendsto (fun broadening => Real.arctan (distance / broadening)) (nhdsWithin 0 (Set.Ioi 0))\n    (nhds (-Real.pi / 2))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -43793,14 +44229,18 @@
     "docString": "Negative distances give the negative half-mass arctangent limit. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window"
+    ],
     "dependencies": [
       "Lorentzian.tendsto_arctan_pos_div_broadening"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43835,16 +44275,20 @@
     "directWrapperOf": null,
     "dependents": [
       "Lorentzian.tendsto_arctan_neg_div_broadening",
-      "Lorentzian.tendsto_integral_spectralKernel_symmetric"
+      "Lorentzian.tendsto_integral_spectralKernel_symmetric",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Lorentzian.tendsto_arctan_neg_div_broadening",
-      "Lorentzian.tendsto_integral_spectralKernel_symmetric"
+      "Lorentzian.tendsto_integral_spectralKernel_symmetric",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43926,6 +44370,7 @@
     "dependents": [
       "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on",
       "Lorentzian.tendsto_spectralTailMass_zero",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_at_cutoff_finite_window",
       "_private.LeanCondensedMatter.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
     ],
     "dependencies": [
@@ -43937,9 +44382,10 @@
     "compiledConsumers": [
       "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on",
       "Lorentzian.tendsto_spectralTailMass_zero",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_at_cutoff_finite_window",
       "_private.LeanCondensedMatter.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_integral_spectralKernel_mul_of_bounded"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43953,7 +44399,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (weight : ℝ → ℝ) (center value radius : ℝ),\n  0 < radius →\n    (∀ᵐ (energy : ℝ), energy ∈ Set.uIcc (center - radius) (center + radius) → weight energy = value) →\n      Filter.Tendsto\n        (fun broadening =>\n          ∫ (energy : ℝ) in center - radius..center + radius,\n            weight energy * Lorentzian.spectralKernel (energy - center) broadening)\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds (value * Real.pi))",
     "standardAxioms": [
       "Classical.choice",
@@ -43972,15 +44418,21 @@
     "docString": "Almost-everywhere constant weights inherit the `π` Lorentzian mass in the positive\nzero-broadening limit. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window"
+    ],
     "dependencies": [
       "Lorentzian.integral_weight_mul_spectralKernel_of_ae_eq_const_on",
       "Lorentzian.tendsto_integral_spectralKernel_symmetric"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -44025,6 +44477,186 @@
       "_private.LeanCondensedMatter.Analysis.Lorentzian.Pole.0.Lorentzian.tendsto_regularFactorErrorIntegral_zero"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (center cutoff radius : ℝ),\n  0 < radius →\n    cutoff < center →\n      Filter.Tendsto\n        (fun broadening =>\n          ∫ (energy : ℝ) in center - radius..center + radius,\n            (if energy < cutoff then 1 else 0) * Lorentzian.spectralKernel (energy - center) broadening)\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": "Every fixed positive symmetric energy window around a pole above the threshold has asymptotic\nstrict-threshold Lorentzian weight `0`, whether or not the window crosses the threshold. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window"
+    ],
+    "dependencies": [
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem",
+      "Lorentzian.tendsto_arctan_neg_div_broadening",
+      "Lorentzian.tendsto_arctan_pos_div_broadening",
+      "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (cutoff radius : ℝ),\n  0 < radius →\n    Filter.Tendsto\n      (fun broadening =>\n        ∫ (energy : ℝ) in cutoff - radius..cutoff + radius,\n          (if energy < cutoff then 1 else 0) * Lorentzian.spectralKernel (energy - cutoff) broadening)\n      (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi / 2))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.tendsto_strictThreshold_spectralKernel_at_cutoff_finite_window",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": "An exact threshold-centered pole contributes half of the full Lorentzian mass in every fixed positive\nsymmetric window. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window"
+    ],
+    "dependencies": [
+      "Lorentzian.integral_strictThreshold_spectralKernel_at_cutoff_eq_half_mass",
+      "Lorentzian.tendsto_integral_spectralKernel_symmetric"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (center cutoff radius : ℝ),\n  0 < radius →\n    center < cutoff →\n      Filter.Tendsto\n        (fun broadening =>\n          ∫ (energy : ℝ) in center - radius..center + radius,\n            (if energy < cutoff then 1 else 0) * Lorentzian.spectralKernel (energy - center) broadening)\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": "Every fixed positive symmetric energy window around a pole below the threshold captures asymptotic\nstrict-threshold Lorentzian weight `π`, whether or not the window crosses the threshold. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window"
+    ],
+    "dependencies": [
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem",
+      "Lorentzian.tendsto_arctan_pos_div_broadening",
+      "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (center cutoff radius : ℝ),\n  0 < radius →\n    Filter.Tendsto\n      (fun broadening =>\n        ∫ (energy : ℝ) in center - radius..center + radius,\n          (if energy < cutoff then 1 else 0) * Lorentzian.spectralKernel (energy - center) broadening)\n      (nhdsWithin 0 (Set.Ioi 0)) (nhds (Lorentzian.strictThresholdPoleWeight cutoff center))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window",
+    "module": "LeanCondensedMatter.Analysis.Lorentzian.Threshold",
+    "externalAxioms": [],
+    "docString": "Unified strict-threshold finite-window pole extraction. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_above_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_at_cutoff_finite_window",
+      "Lorentzian.tendsto_strictThreshold_spectralKernel_below_finite_window"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -45307,7 +45939,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -45319,15 +45951,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_of_cutoff_mem",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Lorentzian.integral_strictThreshold_mul_spectralKernel_of_cutoff_mem",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53079,8 +53713,7 @@
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_probabilityCurrentValue1D",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialDerivative1D",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
+      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -53088,46 +53721,6 @@
       "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_wholeSpace_of_schwartz"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound : ℝ → ℝ} (ψ : ℝ → SchwartzMap ℝ ℂ) {ψt : ℝ → ℝ → ℂ} {potential : ℝ → ℝ},\n      s ∈ nhds t →\n        (∀ τ ∈ s,\n            MeasureTheory.AEStronglyMeasurable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ τ) x))\n              MeasureTheory.volume) →\n          MeasureTheory.Integrable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ t) x))\n              MeasureTheory.volume →\n            MeasureTheory.AEStronglyMeasurable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ t) x) (ψt t x))\n                MeasureTheory.volume →\n              (∀ (x τ : ℝ),\n                  τ ∈ s →\n                    ‖QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ τ) x)\n                          (ψt τ x)‖ ≤\n                      bound x) →\n                MeasureTheory.Integrable bound MeasureTheory.volume →\n                  (∀ (x τ : ℝ), τ ∈ s → HasDerivAt (fun u => (ψ u) x) (ψt τ x) τ) →\n                    (∀ (x : ℝ),\n                        Complex.I * ↑ℏ * ψt t x =\n                          -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D (ψ t)) x +\n                            ↑(potential x) * (ψ t) x) →\n                      deriv (fun τ => QuantumMechanics.SingleParticle.Continuum.totalProbability1D ⇑(ψ τ)) t = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.deriv_totalProbability1D_of_schrodinger_schwartz_eq_zero",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.TotalProbability1D",
-    "externalAxioms": [],
-    "docString": "Pointwise derivative form of Schwartz total-probability conservation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_totalProbability1D_of_schrodinger_schwartz"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54222,7 +54815,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound : ℝ → ℝ} (ψ : ℝ → SchwartzMap ℝ ℂ) {ψt : ℝ → ℝ → ℂ} {potential : ℝ → ℝ},\n      s ∈ nhds t →\n        (∀ τ ∈ s,\n            MeasureTheory.AEStronglyMeasurable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ τ) x))\n              MeasureTheory.volume) →\n          MeasureTheory.Integrable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ t) x))\n              MeasureTheory.volume →\n            MeasureTheory.AEStronglyMeasurable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ t) x) (ψt t x))\n                MeasureTheory.volume →\n              (∀ (x τ : ℝ),\n                  τ ∈ s →\n                    ‖QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ τ) x)\n                          (ψt τ x)‖ ≤\n                      bound x) →\n                MeasureTheory.Integrable bound MeasureTheory.volume →\n                  (∀ (x τ : ℝ), τ ∈ s → HasDerivAt (fun u => (ψ u) x) (ψt τ x) τ) →\n                    (∀ (x : ℝ),\n                        Complex.I * ↑ℏ * ψt t x =\n                          -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D (ψ t)) x +\n                            ↑(potential x) * (ψ t) x) →\n                      HasDerivAt (fun τ => QuantumMechanics.SingleParticle.Continuum.totalProbability1D ⇑(ψ τ)) 0 t",
     "standardAxioms": [
       "Classical.choice",
@@ -54230,7 +54823,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -54241,19 +54834,15 @@
     "docString": "A Schwartz-valued scalar-potential Schrödinger trajectory conserves total probability at `t`\nunder the explicit dominated time-differentiation hypotheses. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_totalProbability1D_of_schrodinger_schwartz_eq_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_totalProbability1D",
       "QuantumMechanics.SingleParticle.Continuum.integral_probabilityDensityTimeDerivativeValue_of_schrodinger_schwartz_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_totalProbability1D_of_schrodinger_schwartz_eq_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56312,7 +56901,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -56324,17 +56913,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78703,6 +79290,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq"
     ],
     "dependencies": [
+      "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics",
@@ -81613,6 +82201,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq"
     ],
     "dependencies": [
+      "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
       "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
     ],
@@ -81660,6 +82249,7 @@
     ],
     "dependencies": [
       "InternalSpace.inPlaneSpinRotation_conjugate_apply",
+      "InternalSpace.inPlaneSpinRotation_mul_inverse",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonAngularGreenEntryKernel_eq_spinRotation",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq"
@@ -85133,7 +85723,7 @@
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.isotropicSingleParticleAngularMean_affineCosine",
+      "AngularHarmonics.circleMean_affineCosine",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate.0.QuantumTheory.Models.MassiveDirac.upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine"
     ],
     "crossModuleDirectWrapper": false,
@@ -85178,7 +85768,7 @@
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.isotropicTransportAngularMean_affineCosine",
+      "AngularHarmonics.circleMean_mul_affineCosine",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate.0.QuantumTheory.Models.MassiveDirac.upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine"
     ],
     "crossModuleDirectWrapper": false,
@@ -89563,8 +90153,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor"
+      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -89610,7 +90199,6 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
       "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
     ],
     "crossModuleDirectWrapper": false,
@@ -89621,60 +90209,6 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m px py : ℝ) (p : ℝ × ℝ),\n  QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor band e v m px py p =\n    QuantumTheory.Transport.interbandPoleRegularFactor\n      (QuantumTheory.Models.MassiveDirac.interbandEnergyGap band v m px py)\n      (QuantumTheory.Models.MassiveDirac.currentBandBlockTrace 0 1 band.oppositeBand band e v m px py)\n      (QuantumTheory.Models.MassiveDirac.currentBandBlockTrace 1 0 band.oppositeBand band e v m px py) p",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleHall",
-    "externalAxioms": [],
-    "docString": "The model-specific target-centered spectator is exactly the generic isolated interband-pole\nregular factor with the massive-Dirac gap and ordered Hall current blocks supplied. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredZeroTemperatureInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral",
-      "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.scalarResolventCoefficient_targetCentered"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredZeroTemperatureInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral",
-      "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature"
-    ],
-    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89714,7 +90248,6 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial",
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
       "QuantumTheory.Transport.SpectralSide.regulator_advanced",
       "QuantumTheory.Transport.SpectralSide.regulator_retarded",
       "QuantumTheory.Transport.targetCenteredSourceCoefficient_eq",
@@ -89765,7 +90298,6 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
       "QuantumTheory.Transport.interbandPoleRegularFactor_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -89810,7 +90342,6 @@
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredZeroTemperatureInterbandBastinPairIntegral_radial_le"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
       "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
     ],
     "crossModuleDirectWrapper": false,
@@ -92805,7 +93336,6 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Transport.tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos"
     ],
@@ -108514,94 +109044,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (a b : ℝ), (QuantumTheory.Transport.isotropicSingleParticleAngularMean fun θ => a + b * Real.cos θ) = a",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.isotropicSingleParticleAngularMean_affineCosine",
-    "module": "LeanCondensedMatter.Transport.Scattering.IsotropicAngularWeights",
-    "externalAxioms": [],
-    "docString": "The normalized mean of `a + b cos θ` is its constant harmonic. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
-    ],
-    "dependencies": [
-      "AngularHarmonics.integral_quadratic_cos_zero_two_pi"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (a b : ℝ), (QuantumTheory.Transport.isotropicTransportAngularMean fun θ => a + b * Real.cos θ) = a - b / 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.isotropicTransportAngularMean_affineCosine",
-    "module": "LeanCondensedMatter.Transport.Scattering.IsotropicAngularWeights",
-    "externalAxioms": [],
-    "docString": "A first cosine harmonic subtracts `b/2` from the transport mean. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
-    ],
-    "dependencies": [
-      "AngularHarmonics.integral_quadratic_cos_zero_two_pi"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (hbar eta : ℝ), 0 < hbar → 0 < eta → 0 < QuantumTheory.Transport.kuboBastinEnergyBroadening hbar eta",
     "standardAxioms": [
       "Classical.choice",
@@ -110067,7 +110509,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -110079,17 +110521,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
       "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_eq_interbandPoleRegularFactor",
       "QuantumTheory.Transport.scalarBastinBandPairContribution_targetCentered"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
