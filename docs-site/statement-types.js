@@ -53,12 +53,13 @@ function variableRoles(bindings, hilbertSpaces) {
 }
 
 export const MAP_APPLICATIONS = new Set(["DFunLike.coe", "FunLike.coe", "LinearMap.toFun", "ContinuousLinearMap.toFun"]);
-const OPERATOR_BINARY = new Set(["HAdd.hAdd", "HSub.hSub", "HMul.hMul", "LinearMap.comp", "ContinuousLinearMap.comp"]);
+const ADDITIVE_BINARY = new Set(["HAdd.hAdd", "HSub.hSub"]);
+const OPERATOR_BINARY = new Set([...ADDITIVE_BINARY, "HMul.hMul", "LinearMap.comp", "ContinuousLinearMap.comp"]);
 
 export function rawRole(role, kind) { return role?.kind === kind && !role.wrapper; }
 
-function sameOperator(left, right) {
-  return rawRole(left, "operator") && rawRole(right, "operator") &&
+function sameMapRole(left, right, kind) {
+  return rawRole(left, kind) && rawRole(right, kind) &&
     left.space === right.space && left.map === right.map;
 }
 
@@ -108,16 +109,21 @@ export function roleOf(node, roles, depth = 0) {
         operand.space !== undefined && node.resultType === "ContinuousLinearMap") {
       return { kind: "operator", space: operand.space, map: "ContinuousLinearMap" };
     }
-    if (rawRole(operand, "operator") && node.resultType === operand.map &&
-        (name === "Neg.neg" || name === operand.map + ".adjoint")) return operand;
+    if ((rawRole(operand, "operator") || rawRole(operand, "covector")) && node.resultType === operand.map &&
+        (name === "Neg.neg" || (operand.kind === "operator" && name === operand.map + ".adjoint"))) return operand;
   }
   if (node.args.length === 2) {
     const left = roleOf(a, roles, depth + 1);
     const right = roleOf(b, roles, depth + 1);
-    if (OPERATOR_BINARY.has(name) && sameOperator(left, right) && node.resultType === left.map &&
+    if (OPERATOR_BINARY.has(name) && sameMapRole(left, right, "operator") && node.resultType === left.map &&
         (!name.endsWith(".comp") || name === left.map + ".comp")) return left;
+    if (ADDITIVE_BINARY.has(name) && sameMapRole(left, right, "covector") && node.resultType === left.map) return left;
+    if (name === "ContinuousLinearMap.comp" && rawRole(left, "covector") &&
+        rawRole(right, "operator") && left.space === right.space &&
+        left.map === "ContinuousLinearMap" && right.map === left.map && node.resultType === left.map) return left;
     if ((name === "HSMul.hSMul" || name === "SMul.smul") && left?.kind === "scalar" &&
-        left.field === "Complex" && rawRole(right, "operator") && node.resultType === right.map) return right;
+        left.field === "Complex" && (rawRole(right, "operator") || rawRole(right, "covector")) &&
+        node.resultType === right.map) return right;
     if (name === "SMul.smul" && left?.kind === "scalar" && left.field === "Complex" && rawRole(right, "vector")) return right;
     if (MAP_APPLICATIONS.has(name) && rawRole(left, "operator") &&
         rawRole(right, "vector") && left.space === right.space &&
@@ -125,7 +131,7 @@ export function roleOf(node, roles, depth = 0) {
       return { kind: "vector", space: left.space };
     }
     if (["DFunLike.coe", "FunLike.coe"].includes(name) && rawRole(right, "vector") &&
-        isRieszMap(a, right.space)) return { kind: "covector", space: right.space };
+        isRieszMap(a, right.space)) return { kind: "covector", space: right.space, map: "ContinuousLinearMap" };
   }
   return undefined;
 }
