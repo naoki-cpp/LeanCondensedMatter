@@ -108,13 +108,9 @@ theorem DensityOperator.norm_expectation_le (ρ : DensityOperator H) (A : H →L
 theorem DensityOperator.expectation_id (ρ : DensityOperator H) :
     ρ.expectation (ContinuousLinearMap.id ℂ H) = 1 := by
   rw [ρ.expectation_apply]
-  calc
-    (ρ.isTraceClass.comp_right (ContinuousLinearMap.id ℂ H)).trace =
-        ρ.isTraceClass.trace := by
-      apply IsTraceClass.trace_congr
-      ext x
-      rw [mul_apply_eq_comp, ContinuousLinearMap.id_apply]
-    _ = 1 := ρ.trace_eq_one
+  rw [← ρ.trace_eq_one]
+  apply IsTraceClass.trace_congr
+  exact mul_one ρ.op
 
 /-- Density expectations respect adjoints. -/
 theorem DensityOperator.expectation_star (ρ : DensityOperator H) (A : H →L[ℂ] H) :
@@ -166,24 +162,16 @@ theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
     (ρ : DensityOperator H) (W : H ≃ₗᵢ[ℂ] H)
     (hρ : W.conjStarAlgEquiv ρ.op = ρ.op) (A : H →L[ℂ] H) :
     ρ.expectation (W.conjStarAlgEquiv A) = ρ.expectation A := by
-  let V := W.toContinuousLinearEquiv.toContinuousLinearMap
-  let V' := W.symm.toContinuousLinearEquiv.toContinuousLinearMap
-  have hconj (B : H →L[ℂ] H) : W.conjStarAlgEquiv B = V * B * V' := by
-    ext x
-    simp [V, V', LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, mul_apply_eq_comp]
-  have hv : V' * V = 1 := by
-    ext x
-    simp [V, V', mul_apply_eq_comp]
-  have hT : V * (ρ.op * A) * V' = ρ.op * W.conjStarAlgEquiv A := by
-    rw [← hconj, map_mul, hρ]
+  have hconj (B : H →L[ℂ] H) :
+      adjointConjugate (W : H →L[ℂ] H) B = W.conjStarAlgEquiv B := by
+    rw [adjointConjugate, star_eq_adjoint, W.adjoint_eq_symm]
+    rfl
   rw [ρ.expectation_apply, ρ.expectation_apply]
   calc
-    _ = (((ρ.isTraceClass.comp_right A).comp_left V).comp_right V').trace :=
-      IsTraceClass.trace_congr _ _ hT.symm
-    _ = (((ρ.isTraceClass.comp_right A).comp_left V).comp_left V').trace :=
-      ((ρ.isTraceClass.comp_right A).comp_left V).trace_comp_comm V'
-    _ = _ := by
+    _ = ((ρ.isTraceClass.comp_right A).adjointConjugate (W : H →L[ℂ] H)).trace := by
       apply IsTraceClass.trace_congr
-      rw [← mul_assoc, hv, one_mul]
+      rw [hconj, map_mul, hρ]
+    _ = _ := (ρ.isTraceClass.comp_right A).trace_adjointConjugate (W : H →L[ℂ] H)
+      (Unitary.mem_iff.mp (Unitary.linearIsometryEquiv.symm W).property).1
 
 end QuantumTheory

@@ -36,7 +36,7 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
     simp only [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_univ,
       eigenvectorFamily_norm_eq_one ρ, one_pow, ENNReal.ofReal_one, mul_one]
     rw [← ENNReal.ofReal_tsum_of_nonneg ρ.eigenvalue_nonneg
-      ρ.hasSum_eigenvalues_eq_one.summable, ρ.tsum_eigenvalues_eq_one]
+      ρ.hasSum_eigenvalues_eq_one.summable, ρ.hasSum_eigenvalues_eq_one.tsum_eq]
     simp
 
 /-- The real mean of a measured random variable. As for Mathlib's Bochner integral,
