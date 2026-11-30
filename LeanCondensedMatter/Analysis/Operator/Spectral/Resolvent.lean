@@ -56,7 +56,7 @@ private theorem antilipschitz_of_abs_im_inner_lower
   · simp [hψ]
   have h := (hA ψ).trans ((Complex.abs_im_le_norm _).trans (norm_inner_le_norm _ _))
   have hbound : c * ‖ψ‖ ≤ ‖A ψ‖ := by
-    apply (mul_le_mul_iff_left₀ (norm_pos_iff.mpr hψ)).mp
+    apply (mul_le_mul_iff_right₀ (norm_pos_iff.mpr hψ)).mp
     calc
       ‖ψ‖ * (c * ‖ψ‖) = c * ‖ψ‖ ^ 2 := by ring
       _ ≤ ‖ψ‖ * ‖A ψ‖ := h
@@ -85,7 +85,7 @@ theorem dissipativeSpectralShift_isUnit
         (norm_sq_eq_re_inner (𝕜 := ℂ) ψ).symm
       have hzero : (inner ℂ ψ ψ).im = 0 := inner_self_im (𝕜 := ℂ) ψ
       simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
-    apply (mul_le_mul_iff_left₀ (abs_pos.mpr hz)).mp
+    apply (mul_le_mul_iff_right₀ (abs_pos.mpr hz)).mp
     calc
       |z.im| * (|z.im| * ‖ψ‖ ^ 2) = z.im ^ 2 * ‖ψ‖ ^ 2 := by
         rw [← mul_assoc, abs_mul_abs_self, ← pow_two]
