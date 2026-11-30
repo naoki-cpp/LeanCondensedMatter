@@ -12,6 +12,8 @@ The target-centered regular-factor integral is shared by the pair factorization 
 estimates. The concrete ordered band pair is identified with the generic isolated interband Bastin
 pole, whose fixed-window zero-broadening limit is provided by `Transport.Streda.InterbandPole`.
 
+The real part of the extracted pole is identified with the clean Berry-curvature weight.
+
 The result remains pointwise in momentum. No momentum integration or momentum-limit interchange is
 performed here.
 -/
@@ -76,6 +78,37 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
   simp only [interbandBastinPoleIntegral, targetCenteredInterbandSpectatorCurrentPoleIntegral,
     interbandPoleRegularFactorIntegral,
     targetCenteredInterbandSpectatorCurrentFactor]
+
+
+/-! ## Berry-curvature form of the extracted pole -/
+
+/-- The real part of the extracted interband Bastin pair converges pointwise to
+`-2π e² Ω_n(p)`. The analytic real-part pole limit is generic; this specialization supplies only
+the massive-Dirac Berry-curvature identification. -/
+theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
+    (band : TwoBand) (e v m px py radius : ℝ)
+    (hE : energy v m px py ≠ 0)
+    (hradiusPos : 0 < radius)
+    (hradius : radius < |interbandEnergyGap band v m px py|) :
+    Tendsto
+      (fun broadening : ℝ =>
+        (targetCenteredInterbandBastinPairIntegral
+          band e v m px py radius broadening).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py))) := by
+  apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
+    (interbandEnergyGap band v m px py)
+    (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
+    (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+    radius (e ^ 2 * berryCurvature band v m px py)
+    (fun broadening => targetCenteredInterbandBastinPairIntegral
+      band e v m px py radius broadening) hradiusPos hradius
+  · intro broadening hbroadening
+    exact targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
+      band e v m px py radius broadening hbroadening.ne'
+  · rw [interbandPoleRegularFactor_zero_im]
+    exact bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
+      band e v m px py hE
 
 end
 
