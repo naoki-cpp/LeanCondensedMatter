@@ -94,6 +94,18 @@ function vectorLabel(node, roles, renderOperand) {
   return null;
 }
 
+// Only a direct Riesz application supplies a single vector label.
+function inducedBraLabel(node, roles, renderOperand) {
+  if (!["DFunLike.coe", "FunLike.coe"].includes(constantHead(node)) || node.args?.length !== 2 ||
+      !rawRole(roleOf(node, roles), "covector")) return null;
+  return vectorLabel(node.args[1], roles, renderOperand);
+}
+
+function covectorFactor(node, tex) {
+  const name = constantHead(node);
+  return ["DFunLike.coe", "FunLike.coe", "ContinuousLinearMap.comp"].includes(name) ? tex : parenthesized(tex);
+}
+
 function braNotation(node, roles, renderOperand) {
   const label = vectorLabel(node, roles, renderOperand);
   if (label !== null) return "\\left\\langle " + label + "\\right|";
@@ -178,8 +190,12 @@ function operatorNotation(node, args, roles, renderOperand) {
     const result = roleOf(node, roles);
     if (name === "HSMul.hSMul" || name === "SMul.smul") {
       if (rawRole(result, "operator")) return x + "\\," + operatorFactor(node.args[1], y);
+      if (rawRole(result, "covector")) return x + "\\," + covectorFactor(node.args[1], y);
       if (rawRole(result, "vector")) return x + "\\," +
         (vectorLabel(node.args[1], roles, renderOperand) !== null ? y : parenthesized(y));
+    }
+    if (name === "ContinuousLinearMap.comp" && rawRole(result, "covector")) {
+      return covectorFactor(node.args[0], x) + "\\," + operatorFactor(node.args[1], y);
     }
     if (MAP_APPLICATIONS.has(name)) {
       if (["DFunLike.coe", "FunLike.coe"].includes(name) &&
@@ -206,11 +222,11 @@ function operatorNotation(node, args, roles, renderOperand) {
       const right = roleOf(node.args[1], roles);
       if (rawRole(left, "covector") && rawRole(right, "vector") && left.space === right.space &&
           ["DFunLike.coe", "FunLike.coe"].includes(name)) {
-        const vector = node.args[0].args?.[1];
-        const bra = vector && vectorLabel(vector, roles, renderOperand);
+        const bra = inducedBraLabel(node.args[0], roles, renderOperand);
         const ket = vectorLabel(node.args[1], roles, renderOperand);
-        if (bra != null && ket !== null) return "\\left\\langle " + bra + "\\middle|" + ket + "\\right\\rangle";
-        return x + "\\," + y;
+        if (bra !== null && ket !== null) return "\\left\\langle " + bra + "\\middle|" + ket + "\\right\\rangle";
+        return covectorFactor(node.args[0], x) + "\\," +
+          (ket !== null ? y : parenthesized(y));
       }
     }
     switch (name) {
