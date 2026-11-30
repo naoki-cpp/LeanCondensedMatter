@@ -62,21 +62,6 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
       offset broadening (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
       (currentBandBlockTrace params 1 0 (oppositeBand band) band px py) hbroadening)
 
-/-- The regular target-pole coefficient gives precisely the Berry weight. -/
-theorem interbandPoleRegularFactor_zero_im_eq_neg_chargeSq_berryCurvature
-    (params : Parameters) (band : TwoBand) (px py : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0) :
-    (interbandPoleRegularFactor
-      (interbandEnergyGap params band px py)
-      (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
-      (currentBandBlockTrace params 1 0 (oppositeBand band) band px py)
-      (0, 0)).im =
-      -(params.signedCharge ^ 2 * berryCurvature params band px py) := by
-  rw [interbandPoleRegularFactor_zero]
-  rw [mul_comm, inv_pow, ← div_eq_mul_inv, ← Complex.ofReal_pow, Complex.div_ofReal_im]
-  exact interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
-    params band px py hE
-
 /-- Pointwise clean fixed-window limit of the *isolated* opposite-source
 Bastin pair. This is the unweighted ordered-pair coefficient `-2π q² Ω_band(p)`,
 not a conductivity: occupation, band summation, Hall normalization, response prefactors,
@@ -104,7 +89,8 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
   · intro broadening hbroadening
     exact targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
       params band px py radius broadening hbroadening.ne'
-  · exact interbandPoleRegularFactor_zero_im_eq_neg_chargeSq_berryCurvature
+  · rw [interbandPoleRegularFactor_zero_im]
+    exact interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
       params band px py hE
 
 end

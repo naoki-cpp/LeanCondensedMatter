@@ -171,6 +171,14 @@ theorem interbandPoleRegularFactor_zero
     scalarResolventCoefficient spectralParameter spectralParameterOfRegulator
   simp [SpectralSide.regulator, mul_sub]
 
+/-- The imaginary part at the pole is the antisymmetric current weight divided by the squared gap. -/
+theorem interbandPoleRegularFactor_zero_im
+    (gap : ℝ) (forward reverse : ℂ) :
+    (interbandPoleRegularFactor gap forward reverse (0, 0)).im =
+      (forward - reverse).im / gap ^ 2 := by
+  rw [interbandPoleRegularFactor_zero, mul_comm, inv_pow, ← div_eq_mul_inv,
+    ← Complex.ofReal_pow, Complex.div_ofReal_im]
+
 /-- The regular interband factor is jointly continuous wherever the shifted real source denominator
 does not vanish. -/
 theorem continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
