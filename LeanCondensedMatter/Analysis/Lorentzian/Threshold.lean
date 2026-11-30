@@ -72,7 +72,9 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
         have hlt : energy < center + radius := lt_of_le_of_ne henergy.2 hne
         have hcut : energy < c ↔ energy < cutoff := by
           simp [c, lt_max_iff, lt_min_iff, not_lt.mpr henergy.1.le, hlt]
-        rw [hcut]
+        by_cases h : energy < cutoff
+        · simp only [if_pos h, if_pos (hcut.mpr h)]
+        · simp only [if_neg h, if_neg (fun hc => h (hcut.mp hc))]
       _ = ∫ energy in center - radius..c,
           spectralKernel (energy - center) broadening :=
         MeasureTheory.integral_strictThreshold_mul
