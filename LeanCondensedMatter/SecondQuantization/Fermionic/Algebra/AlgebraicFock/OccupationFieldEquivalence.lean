@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Oc
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 
 set_option linter.style.header false
@@ -310,6 +311,41 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
   simp only [map_sum, map_smul, dGammaLinear_apply, dGamma_dualRankOne,
     ← Module.End.mul_eq_comp, map_mul, occupationConjugate_create,
     occupationConjugate_annihilateDual]
+
+
+/-- An eigenbasis of the one-particle Hamiltonian identifies its second
+quantization with the occupation-energy Hamiltonian. -/
+theorem occupationConjugate_dGamma_eq_freeHamiltonian [Fintype Mode]
+    (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁)
+    (ε : Mode → ℝ) (hε : ∀ i, A (b i) = (ε i : ℂ) • b i) :
+    occupationConjugate b (dGamma 𝓗₁ A) = freeHamiltonian ε := by
+  classical
+  rw [occupationConjugate_dGamma_eq_sum]
+  have hcoord (i j : Mode) :
+      b.repr (A (b j)) i = if j = i then (ε j : ℂ) else 0 := by
+    rw [hε, map_smul, Finsupp.smul_apply, b.repr_self_apply]
+    split <;> simp_all
+  calc
+    _ = ∑ i : Mode, (ε i : ℂ) • numberOperator i := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.sum_eq_single i]
+      · simp [hcoord, numberOperator]
+      · intro j _ hji
+        simp [hcoord, hji]
+      · simp
+    _ = freeHamiltonian ε := by
+      apply Common.linearMap_ext_basisState
+      intro n
+      rw [freeHamiltonian_basisState]
+      simp only [LinearMap.sum_apply, LinearMap.smul_apply, numberOperator_basisState,
+        smul_ite, smul_zero]
+      rw [← Finset.sum_filter]
+      have hs : (Finset.univ : Finset Mode).filter (fun i => i ∈ n) = n := by
+        ext i
+        simp
+      rw [hs, Finset.sum_smul, fermionEnergy_eq_sum]
+      push_cast
 
 end
 end AlgebraicFock
