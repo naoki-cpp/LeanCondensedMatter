@@ -168,17 +168,6 @@ theorem norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
   change ‖G v‖ ≤ |z.im|⁻¹ * ‖v‖ at h
   exact h
 
-/-- A self-adjoint Hamiltonian and a self-energy with the opposite signed
-imaginary quadratic form cannot cancel a nonreal spectral shift. -/
-theorem dissipativeSpectralShift_injective
-    (hamiltonian selfEnergy : H →L[ℂ] H)
-    (hself : IsSelfAdjoint hamiltonian) (z : ℂ) (hz : z.im ≠ 0)
-    (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
-    Function.Injective
-      (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) :=
-  (ContinuousLinearMap.isUnit_iff_bijective.mp
-    (dissipativeSpectralShift_isUnit hamiltonian selfEnergy hself z hz hdiss)).1
-
 omit [CompleteSpace H] in
 /-- Signed imaginary quadratic-form nonpositivity is preserved by addition. -/
 theorem signed_im_inner_add_nonpos

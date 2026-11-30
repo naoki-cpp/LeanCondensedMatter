@@ -76,34 +76,6 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
   apply QuantumTheory.signed_im_inner_smul_nonpos _ _ _ _ (by norm_num)
   exact QuantumTheory.signed_im_inner_add_nonpos _ _ _ _ (hpoint p) (hpoint (-p))
 
-private theorem finiteCutoffContinuumBornDysonShiftOperator_isUnit
-    (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) :
-    IsUnit
-      (finiteCutoffContinuumBornDysonShiftOperator
-        side v m px py probeEnergy broadening disorderStrength hbar pMax) := by
-  have hreg : (spectralParameter side probeEnergy broadening).im ≠ 0 := by
-    rw [spectralParameter_im]
-    exact side.regulator_ne_zero hbroadening
-  have hdiss : ∀ ψ : DiracHilbert,
-      (spectralParameter side probeEnergy broadening).im *
-        (inner ℂ ψ (finiteCutoffContinuumBornSelfEnergy
-          side v m probeEnergy broadening disorderStrength hbar pMax ψ)).im ≤ 0 := by
-    intro ψ
-    simpa [spectralParameter_im, finiteCutoffContinuumBornSelfEnergy] using
-      finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
-        v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
-        (side.regulator_ne_zero hbroadening) hdisorder hpMax ψ
-  simpa only [finiteCutoffContinuumBornDysonShiftOperator] using
-    QuantumTheory.dissipativeSpectralShift_isUnit
-      (hamiltonianOperator v m px py)
-      (finiteCutoffContinuumBornSelfEnergy
-        side v m probeEnergy broadening disorderStrength hbar pMax)
-      (hamiltonianOperator_isSelfAdjoint v m px py)
-      (spectralParameter side probeEnergy broadening) hreg hdiss
-
 /-- In the finite-broadening regime with nonnegative scalar disorder and radial cutoff, the
 finite-cutoff Born-Dyson quadratic denominator is nonzero at every momentum. -/
 theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
@@ -121,9 +93,16 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
     change IsUnit (matrixOperator M)
     rw [← finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-    exact finiteCutoffContinuumBornDysonShiftOperator_isUnit
-      side v m px py probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
+    unfold finiteCutoffContinuumBornDysonShiftOperator
+    apply QuantumTheory.dissipativeSpectralShift_isUnit
+      _ _ (hamiltonianOperator_isSelfAdjoint v m px py)
+    · rw [spectralParameter_im]
+      exact side.regulator_ne_zero hbroadening
+    · intro ψ
+      simpa [spectralParameter_im, finiteCutoffContinuumBornSelfEnergy] using
+        finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
+          v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
+          (side.regulator_ne_zero hbroadening) hdisorder hpMax ψ
   have hdet : M.det ≠ 0 :=
     isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det M).mp hmatrixUnit)
   simpa only [M, finiteCutoffContinuumBornDysonShiftMatrix_det] using hdet
