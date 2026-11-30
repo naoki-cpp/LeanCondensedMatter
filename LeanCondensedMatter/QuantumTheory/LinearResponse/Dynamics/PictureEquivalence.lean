@@ -2,7 +2,7 @@ import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 
 set_option linter.style.header false
 
@@ -63,7 +63,7 @@ state-vector representative. -/
 @[simp]
 theorem evolveDensityOperator_pure (ψ : StateVector H) (t : ℝ) :
     evolveDensityOperator system (pure ψ) t =
-      pure (evolveState system ψ t) := by
+      pure ⟨freePropagator system t ψ.1, by rw [norm_freePropagator_apply, ψ.2]⟩ := by
   apply DensityOperator.ext
   change adjointConjugate (freePropagator system t)
       (InnerProductSpace.rankOne ℂ ψ.1 ψ.1) =
@@ -76,7 +76,8 @@ theorem evolveDensityOperator_pure (ψ : StateVector H) (t : ℝ) :
 theorem isPureDensity_evolveDensityOperator (ρ : DensityOperator H) (hρ : IsPureDensity ρ)
     (t : ℝ) : IsPureDensity (evolveDensityOperator system ρ t) := by
   obtain ⟨ψ, rfl⟩ := hρ
-  exact ⟨evolveState system ψ t, evolveDensityOperator_pure system ψ t⟩
+  exact ⟨⟨freePropagator system t ψ.1, by rw [norm_freePropagator_apply, ψ.2]⟩,
+    evolveDensityOperator_pure system ψ t⟩
 
 /-- The complex density-state expectation is identical in the Schrödinger and Heisenberg
 pictures for every bounded operator. -/
