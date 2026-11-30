@@ -112,7 +112,7 @@ theorem adiabaticIntegrable_of_pos
   have hintegrand : IntegrableOn
       (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
       (Ici 0) volume := by
-    exact hphase.bdd_mul hkernelMeas hkernelBound
+    exact hphase.mul_bdd hkernelMeas hkernelBound
   have hfull := hintegrand.integrable_indicator measurableSet_Ici
   rwa [← adiabaticFrequencySusceptibilityIntegrand_eq_indicator U hbar expectation A B ω η]
     at hfull
