@@ -47,12 +47,13 @@ def DensityOperator.unitaryConjugate (ρ : DensityOperator H)
     (ρ.isTraceClass.trace_adjointConjugate (U : H →L[ℂ] H)
       (Unitary.mem_iff.mp U.property).1).trans ρ.trace_eq_one
 
+end QuantumTheory
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The Born distribution of a POVM `P` in state `ρ`. For a measurable event `B`, its mass is
 `Tr(ρ P(B))`, represented here by the spectral mixture of vector measures. -/
-def _root_.POVM.bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
+def POVM.bornMeasure (P : POVM H Ω) (ρ : QuantumTheory.DensityOperator H) : Measure Ω :=
   Measure.sum fun a : EigenvectorIndex ρ.op =>
     ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.isTraceClass.isCompact a)
-
-end QuantumTheory
