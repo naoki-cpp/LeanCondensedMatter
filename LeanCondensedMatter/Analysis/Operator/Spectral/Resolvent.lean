@@ -82,6 +82,30 @@ theorem im_inner_spectralShift_sub_apply
   have hzero : (inner ℂ ψ ψ).im = 0 := inner_self_im (𝕜 := ℂ) ψ
   simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
 
+/-- Imaginary quadratic form of a right inverse of a shifted self-adjoint operator. -/
+theorem im_inner_rightInverse_apply_self
+    (hamiltonian selfEnergy G : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (z : ℂ) (hG : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) * G = 1)
+    (ψ : H) :
+    (inner ℂ (G ψ) ψ).im =
+      z.im * ‖G ψ‖ ^ 2 - (inner ℂ (G ψ) (selfEnergy (G ψ))).im := by
+  have happly : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) (G ψ) = ψ := by
+    simpa using congrArg (fun A : H →L[ℂ] H => A ψ) hG
+  have him := im_inner_spectralShift_sub_apply hamiltonian selfEnergy hself z (G ψ)
+  rw [happly] at him
+  exact him
+
+/-- A right inverse of a dissipative nonreal shift has the opposite imaginary sign. -/
+theorem signed_im_inner_rightInverse_nonpos
+    (hamiltonian selfEnergy G : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (z : ℂ) (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
+    (hG : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) * G = 1)
+    (ψ : H) : z.im * (inner ℂ ψ (G ψ)).im ≤ 0 := by
+  have hsymm : (inner ℂ ψ (G ψ)).im = -(inner ℂ (G ψ) ψ).im :=
+    inner_im_symm (𝕜 := ℂ) ψ (G ψ)
+  rw [hsymm, im_inner_rightInverse_apply_self hamiltonian selfEnergy G hself z hG ψ]
+  nlinarith only [hdiss (G ψ), mul_nonneg (sq_nonneg z.im) (sq_nonneg ‖G ψ‖)]
+
 /-- A nonreal dissipative shift has a uniform lower bound on its imaginary quadratic form. -/
 private theorem dissipativeSpectralShift_abs_im_inner_lower
     (hamiltonian selfEnergy : H →L[ℂ] H)

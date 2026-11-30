@@ -16,9 +16,8 @@ set_option linter.style.header false
 
 For nonzero external broadening, nonnegative scalar-disorder strength, and a nonnegative radial
 cutoff, the finite-cutoff continuum Born self-energy is dissipative with the sign selected by the
-spectral regulator. Consequently the corresponding Born-Dyson shift has trivial kernel. Since the
-massive-Dirac Hilbert space is finite-dimensional, the shift is a unit, and its explicit Pauli
-quadratic denominator is nonzero at every momentum.
+spectral regulator. Consequently the corresponding Born-Dyson shift is a unit, and its explicit
+Pauli quadratic denominator is nonzero at every momentum.
 
 This closes the invertibility boundary of the finite-`η` Born-Dyson propagator. No equality with the
 exact disorder average, SCBA closure, Ward identity, or broadening/disorder limit is asserted here.
@@ -31,26 +30,6 @@ noncomputable section
 open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
-
-private theorem im_inner_self_pauliGreenOperatorOfRegulator_apply
-    (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0)
-    (ψ : DiracHilbert) :
-    (inner ℂ ψ
-      (pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ)).im =
-      -(regulator *
-        ‖pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ‖ ^ 2) := by
-  rw [← resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
-    v m px py probeEnergy regulator hregulator]
-  let w := resolvent (hamiltonianOperator v m px py)
-    (spectralParameterOfRegulator probeEnergy regulator) ψ
-  change (inner ℂ ψ w).im = -(regulator * ‖w‖ ^ 2)
-  have hsymm : (inner ℂ ψ w).im = -(inner ℂ w ψ).im :=
-    inner_im_symm (𝕜 := ℂ) ψ w
-  rw [hsymm]
-  exact congrArg Neg.neg
-    (im_inner_resolvent_spectralParameterOfRegulator_apply_self
-      (hamiltonianOperator v m px py) (hamiltonianOperator_isSelfAdjoint v m px py)
-      probeEnergy regulator hregulator ψ)
 
 /-- The arbitrary-regulator finite-cutoff continuum Born self-energy is dissipative: in the
 physicists' quadratic-form orientation `⟪ψ,Σψ⟫`, its imaginary part has sign opposite to the signed
@@ -66,9 +45,20 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
   have hpoint (p : ℝ) :
       regulator * (inner ℂ ψ (pauliGreenOperatorOfRegulator
         v m p 0 probeEnergy regulator ψ)).im ≤ 0 := by
-    rw [im_inner_self_pauliGreenOperatorOfRegulator_apply
-      v m p 0 probeEnergy regulator hregulator ψ, mul_neg, ← mul_assoc, ← pow_two]
-    exact neg_nonpos.mpr (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+    rw [← resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
+      v m p 0 probeEnergy regulator hregulator]
+    have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
+      (hamiltonianOperator v m p 0) 0
+      (resolvent (hamiltonianOperator v m p 0)
+        (spectralParameterOfRegulator probeEnergy regulator))
+      (hamiltonianOperator_isSelfAdjoint v m p 0)
+      (spectralParameterOfRegulator probeEnergy regulator) (by simp)
+      (by
+        rw [sub_zero]
+        exact spectralShift_mul_resolvent_spectralParameterOfRegulator
+          (hamiltonianOperator v m p 0) (hamiltonianOperator_isSelfAdjoint v m p 0)
+          probeEnergy regulator hregulator) ψ
+    simpa only [spectralParameterOfRegulator_im] using h
   unfold finiteCutoffContinuumBornSelfEnergyOfRegulator
   apply QuantumTheory.signed_im_inner_smul_nonpos
   · exact mul_nonneg hdisorder (by

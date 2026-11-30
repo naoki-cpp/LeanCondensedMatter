@@ -201,18 +201,14 @@ theorem im_inner_resolvent_spectralParameterOfRegulator_apply_self
       (resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v) v).im =
       regulator *
         ‖resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v‖ ^ 2 := by
-  let G := resolvent hamiltonian (spectralParameterOfRegulator energy regulator)
-  have h := congrArg (fun A : H →L[ℂ] H => A v)
-    (spectralShift_mul_resolvent_spectralParameterOfRegulator
-      hamiltonian hself energy regulator hregulator)
-  have hG : (algebraMap ℂ (H →L[ℂ] H)
-      (spectralParameterOfRegulator energy regulator) - hamiltonian) (G v) = v := by
-    simpa [G] using h
-  have him := QuantumTheory.im_inner_spectralShift_sub_apply hamiltonian 0 hself
-    (spectralParameterOfRegulator energy regulator) (G v)
-  rw [sub_zero, hG] at him
-  simpa [G] using him
-
+  have him := QuantumTheory.im_inner_rightInverse_apply_self hamiltonian 0
+    (resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) hself
+    (spectralParameterOfRegulator energy regulator)
+    (by
+      rw [sub_zero]
+      exact spectralShift_mul_resolvent_spectralParameterOfRegulator
+        hamiltonian hself energy regulator hregulator) v
+  simpa using him
 
 /-- Uniform resolvent norm bound for a bounded self-adjoint Hamiltonian at any nonzero
 signed regulator: no spectral gap or finite-dimensionality is needed. -/
