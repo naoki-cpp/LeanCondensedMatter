@@ -224,10 +224,8 @@ private theorem norm_regularFactorOuterErrorIntegral_le
         C * (∫ offset in innerRadius..outerRadius, spectralKernel offset broadening) :=
       add_le_add hleftBound hrightBound
     _ = C * spectralTailMass innerRadius outerRadius broadening := by
-      rw [← mul_add]
-      rw [← outer_spectralKernel_integrals_eq_tailMass
+      rw [← mul_add, ← outer_spectralKernel_integrals_eq_tailMass
         innerRadius outerRadius broadening hbroadening.ne']
-      ring
 
 private theorem regularFactorErrorIntegral_eq_outer_add_inner
     (factor : ℝ × ℝ → ℂ)
