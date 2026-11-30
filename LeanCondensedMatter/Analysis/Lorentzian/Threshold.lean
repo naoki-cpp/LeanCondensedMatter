@@ -68,10 +68,10 @@ theorem tendsto_strictThreshold_spectralKernel_finite_window
         apply intervalIntegral.integral_congr_ae
         filter_upwards [(volume : Measure ℝ).ae_ne (center + radius)] with energy hne
         intro henergy
-        rw [Set.uIcc_of_le hbounds] at henergy
+        rw [Set.uIoc_of_le hbounds] at henergy
         have hlt : energy < center + radius := lt_of_le_of_ne henergy.2 hne
         have hcut : energy < c ↔ energy < cutoff := by
-          simp [c, lt_max_iff, lt_min_iff, not_lt.mpr henergy.1, hlt]
+          simp [c, lt_max_iff, lt_min_iff, not_lt.mpr henergy.1.le, hlt]
         rw [hcut]
       _ = ∫ energy in center - radius..c,
           spectralKernel (energy - center) broadening :=
