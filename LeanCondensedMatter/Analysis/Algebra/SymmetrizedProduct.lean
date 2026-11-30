@@ -31,11 +31,6 @@ noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A]
     (a b : A) : A :=
   symmetrizedProductBilinear (K := K) A a b
 
-theorem symmetrizedProductBilinear_apply
-    {A : Type*} [Ring A] [Algebra K A] (a b : A) :
-    symmetrizedProductBilinear (K := K) A a b = symmetrizedProduct (K := K) a b :=
-  rfl
-
 theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
     symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) :=
   rfl
@@ -88,18 +83,6 @@ theorem lie_symmetrizedProduct (h a b : A) :
     add_mul, mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, smul_add,
     smul_sub, mul_assoc]
   module
-
-/-- A Lie homomorphism transports the commutator balance of a symmetric product.
-The symmetric products are formed in the source algebra: the target need not have
-an associative multiplication. In particular this applies to second quantization
-without requiring it to preserve products. -/
-theorem lie_map_symmetrizedProduct
-    {B : Type*} [LieRing B] [LieAlgebra K B]
-    (L : A →ₗ⁅K⁆ B) (h a b : A) :
-    ⁅L h, L (symmetrizedProduct (K := K) a b)⁆ =
-      L (symmetrizedProduct (K := K) ⁅h, a⁆ b) +
-        L (symmetrizedProduct (K := K) a ⁅h, b⁆) := by
-  rw [← LieHom.map_lie, lie_symmetrizedProduct, map_add]
 
 end Algebra
 
