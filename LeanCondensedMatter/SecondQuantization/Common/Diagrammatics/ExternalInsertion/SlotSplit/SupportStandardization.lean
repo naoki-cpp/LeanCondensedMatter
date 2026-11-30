@@ -1,3 +1,5 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportFiber
+import Mathlib.Data.Set.PowersetCard
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
@@ -147,6 +149,50 @@ theorem ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder
   rw [show e = standardSlotEquiv T from rfl,
     externalInsertionLegCongr_standardize (E := E) T]
   congr 1
+
+
+/-! ## Standardized sums over support fibers -/
+
+open Classical in
+/-- Reindex a fixed-cardinality external-support sum by shuffles and standardized,
+shuffle-independent diagram data. -/
+theorem ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
+    [Fintype ExternalLabel] [Fintype InternalLabel]
+    {E m k : ℕ} {R : Type*} [AddCommMonoid R]
+    (F : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
+      (Finset.univ : Finset (Fin (m + k))) → R) :
+    (∑ T : Set.powersetCard (Fin (m + k)) m,
+      ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
+          T.1 // HasNoVacuumComponent ext.vertexGraph} ×
+        QuarticDiagram InternalLabel (m + k)
+          ((Finset.univ : Finset (Fin (m + k))) \ T.1),
+        F ((ExternalInsertionDiagram.externalSupportFiberEquiv
+            (Finset.subset_univ T.1)).symm p).1) =
+      ∑ shuffle : SlotShuffle m k,
+        ∑ q : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E m
+              (Finset.univ : Finset (Fin m)) //
+              HasNoVacuumComponent ext.vertexGraph} ×
+            OrderedQuarticDiagramData InternalLabel k,
+          F ((ExternalInsertionDiagram.externalSupportFiberEquiv
+              (Finset.subset_univ shuffle.leftSlots)).symm
+              ((ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
+                (E := E) shuffle).symm q)).1 := by
+  classical
+  rw [sum_leftSlotSet]
+  change
+    (∑ shuffle : SlotShuffle m k,
+      ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
+          shuffle.leftSlots // HasNoVacuumComponent ext.vertexGraph} ×
+        QuarticDiagram InternalLabel (m + k)
+          ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots),
+        F ((ExternalInsertionDiagram.externalSupportFiberEquiv
+            (Finset.subset_univ shuffle.leftSlots)).symm p).1) = _
+  apply Finset.sum_congr rfl
+  intro shuffle _
+  exact (Equiv.sum_comp
+    (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv (E := E) shuffle).symm
+    (fun p => F ((ExternalInsertionDiagram.externalSupportFiberEquiv
+      (Finset.subset_univ shuffle.leftSlots)).symm p).1)).symm
 
 end Common
 end SecondQuantization
