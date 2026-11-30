@@ -19,22 +19,21 @@ noncomputable section
 open Set
 open scoped Interval
 
-/-- A strict threshold truncates the integral at an interior cut. The value at the
-cut itself does not matter for Lebesgue integration. -/
-theorem integral_strictThreshold_mul {a b c : ℝ} (f : ℝ → ℝ)
+/-- A strict cutoff truncates an interval integral for a measure vanishing on singletons,
+with no integrability assumption on the integrand. -/
+theorem integral_indicator_Iio {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {μ : Measure ℝ} [NullSingletonClass μ] {a b c : ℝ} (f : ℝ → E)
     (ha : a ≤ c) (hb : c ≤ b) :
-    (∫ x in a..b, (if x < c then 1 else 0) * f x) =
-      ∫ x in a..c, f x := by
+    (∫ x in a..b, (Iio c).indicator f x ∂μ) = ∫ x in a..c, f x ∂μ := by
   calc
-    (∫ x in a..b, (if x < c then 1 else 0) * f x) =
-        ∫ x in a..b, Set.indicator {x : ℝ | x ≤ c} f x := by
+    (∫ x in a..b, (Iio c).indicator f x ∂μ) =
+        ∫ x in a..b, (Iic c).indicator f x ∂μ := by
       apply intervalIntegral.integral_congr_ae
-      filter_upwards [(volume : Measure ℝ).ae_ne c] with x hne
-      intro _
-      have hle : x ≤ c ↔ x < c := ⟨fun h => lt_of_le_of_ne h hne, le_of_lt⟩
-      by_cases hlt : x < c <;> simp [Set.indicator, hle, hlt]
-    _ = ∫ x in a..c, f x := intervalIntegral.integral_indicator ⟨ha, hb⟩
-
+      have h : (Iio c).indicator f =ᵐ[μ] (Iic c).indicator f :=
+        indicator_ae_eq_of_ae_eq_set Iio_ae_eq_Iic
+      filter_upwards [h] with x hx
+      exact fun _ => hx
+    _ = ∫ x in a..c, f x ∂μ := intervalIntegral.integral_indicator ⟨ha, hb⟩
 
 /-- A pairing that vanishes when its first argument is zero has the same interval
 and full-line integrals if the first argument is supported inside the interval.

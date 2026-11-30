@@ -127,8 +127,9 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq
       energyShellBerryWeight .upper m |m| εF := by
   unfold zeroTemperatureOccupiedBandBerryWeightCutoff energyShellBerryWeight
   simpa only [zeroTemperatureOccupiedRadialBerryEnergyDensity,
-    bandSign, one_mul, zeroTemperatureOccupation] using
-    (MeasureTheory.integral_strictThreshold_mul
+    bandSign, one_mul, zeroTemperatureOccupation, ite_mul, zero_mul,
+    Set.indicator, Set.mem_Iio] using
+    (MeasureTheory.integral_indicator_Iio (μ := volume)
       (fun ε => radialBerryEnergyDensity .upper m ε) hmF hFΛ)
 
 /-- The canonical occupation-derived finite-cutoff response keeps the single-cone regulator term
