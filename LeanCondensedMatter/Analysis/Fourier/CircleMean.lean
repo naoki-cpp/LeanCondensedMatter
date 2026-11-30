@@ -22,7 +22,7 @@ theorem circleMean_quadraticCosine (a b c : ℝ) :
     circleMean (fun θ => a + b * Real.cos θ + c * Real.cos θ ^ 2) = a + c / 2 := by
   unfold circleMean
   rw [integral_quadratic_cos_zero_two_pi]
-  field_simp [ne_of_gt Real.pi_pos] <;> ring
+  field_simp [ne_of_gt Real.pi_pos]
 
 /-- The first cosine harmonic has zero mean. -/
 theorem circleMean_affineCosine (a b : ℝ) :
