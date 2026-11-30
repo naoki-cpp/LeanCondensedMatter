@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Finite
+import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Star.BigOperators
 import Mathlib.Analysis.Normed.Operator.Mul
 
@@ -73,8 +74,14 @@ theorem exactSecondMoment_eq_scalarSecondMomentStrength_smul
   rw [ensemble.exactSecondMoment_eq_average]
   unfold scalarSecondMomentStrength
   simp only [hscalar]
-  exact LinearMap.finiteWeightedAverage_sandwich_scalar ensemble.probability
-    (fun ω => (amplitude ω : ℂ)) kernel
+  rw [show (fun ω => ((amplitude ω : ℂ) • (1 : H →L[ℂ] H)) * kernel *
+      ((amplitude ω : ℂ) • (1 : H →L[ℂ] H))) =
+      (fun ω => (amplitude ω : ℂ) ^ 2 • kernel) by
+    funext ω
+    simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one, smul_smul, pow_two]]
+  exact (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
+    ((LinearMap.lsmul ℂ (H →L[ℂ] H)).flip kernel)
+    (fun ω => (amplitude ω : ℂ) ^ 2)).symm
 
 /-- The exact second-moment action preserves subtraction because its canonical realization is
 complex-linear. -/
@@ -105,8 +112,13 @@ theorem exactSecondMoment_mul_of_commutes
     ensemble.exactSecondMoment kernel * right =
       ensemble.exactSecondMoment (kernel * right) := by
   rw [ensemble.exactSecondMoment_eq_average, ensemble.exactSecondMoment_eq_average]
-  exact LinearMap.finiteWeightedAverage_sandwich_mul ensemble.probability
-    (fun ω => (ensemble.impurityPotential ω).1) kernel right hcommute
+  let v := fun ω => (ensemble.impurityPotential ω).1
+  calc
+    _ = ensemble.average (fun ω => (v ω * kernel * v ω) * right) :=
+      LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
+        ((LinearMap.mul ℂ (H →L[ℂ] H)).flip right) (fun ω => v ω * kernel * v ω)
+    _ = _ := congrArg ensemble.average (funext fun ω => by
+      simpa only [mul_assoc] using congrArg (fun a => v ω * kernel * a) (hcommute ω).eq)
 
 /-- Left equivariance of the exact second moment. If every impurity potential commutes with a
 bounded operator, that operator can be moved through the left side of the second-moment action. -/
@@ -116,8 +128,13 @@ theorem mul_exactSecondMoment_of_commutes
     left * ensemble.exactSecondMoment kernel =
       ensemble.exactSecondMoment (left * kernel) := by
   rw [ensemble.exactSecondMoment_eq_average, ensemble.exactSecondMoment_eq_average]
-  exact LinearMap.mul_finiteWeightedAverage_sandwich ensemble.probability
-    (fun ω => (ensemble.impurityPotential ω).1) kernel left hcommute
+  let v := fun ω => (ensemble.impurityPotential ω).1
+  calc
+    _ = ensemble.average (fun ω => left * (v ω * kernel * v ω)) :=
+      LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
+        (LinearMap.mul ℂ (H →L[ℂ] H) left) (fun ω => v ω * kernel * v ω)
+    _ = _ := congrArg ensemble.average (funext fun ω => by
+      simpa only [mul_assoc] using congrArg (fun a => a * kernel * v ω) (hcommute ω).eq.symm)
 
 /-- Exact centered-disorder property `E[Vω] = 0`. The second moment is computed canonically and is
 not stored as additional data. -/
