@@ -6,6 +6,7 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Positive
 
 import LeanCondensedMatter.Analysis.Operator.HilbertBasis
+import LeanCondensedMatter.Analysis.Operator.Ideals.Compact
 
 public section
 
@@ -106,18 +107,8 @@ theorem finite_large_eigenvalue_index (hT : IsCompactOperator T) (hT' : T.IsSymm
     simp only [RCLike.zero_re, mul_zero, sub_zero]
     exact (pow_le_pow_left₀ hε.le (hnorm a) 2).trans
       (le_add_of_nonneg_right (sq_nonneg _))
-  obtain ⟨K, hK, hKsub⟩ := hT.image_closedBall_subset_compact 1
-  letI : TopologicalSpace I := ⊥
-  letI : DiscreteTopology I := ⟨rfl⟩
-  have hclosed : Topology.IsClosedEmbedding g :=
-    Metric.isClosedEmbedding_of_pairwise_le_dist hε hsep
-  have hpre : g ⁻¹' K = Set.univ := by
-    apply Set.eq_univ_of_forall
-    intro a
-    exact hKsub ⟨e a, by simpa using (he.1 a).le, rfl⟩
-  have hc := hclosed.isCompact_preimage hK
-  rw [hpre] at hc
-  exact Set.finite_coe_iff.mp (Finite.of_finite_univ hc.finite_of_discrete)
+  exact Set.finite_coe_iff.mp
+    (hT.finite_index_of_pairwise_le_dist e (r := 1) (fun a => (he.1 a).le) hε hsep)
 
 /-- **The eigenvector index of a compact self-adjoint operator is countable.** `EigenvectorIndex
 T` is the union, over `n : ℕ`, of the (finite, by `finite_large_eigenvalue_index`) set of
