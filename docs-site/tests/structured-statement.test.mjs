@@ -364,3 +364,36 @@ test("elementary functions use exact names and keep conjugation distinct from ge
   assert.doesNotMatch(expressionToTex({ kind: "app", fn: variable("f", "HAdd.hAdd"), args: [x, y] }), / \+ /);
   assert.equal(tex("HPow.hPow", x, { kind: "text", text: "2" }), "\\left(\\mathrm{x}\\right)^{2}");
 });
+
+
+test("Dirac notation follows explicit representatives and induced duals", () => {
+  const data = expectationStatement();
+  const H = variable("H");
+  data.binders.push(binder("u", "variable", H), binder("v", "variable", H),
+    binder("z", "variable", constant("Complex")),
+    binder("rho", "variable", app("QuantumTheory.DensityOperator", H)),
+    binder("d", "variable", app("Module.Dual", constant("Complex"), H)));
+  const u = variable("u"), v = variable("v"), psi = variable("psi", "ψ");
+  const A = { ...app("Subtype.val", variable("A")), resultType: "ContinuousLinearMap" };
+  const p = app("Subtype.val", psi);
+  const apply = (f, x) => app("DFunLike.coe", f, x);
+  const inner = (x, y) => app("Inner.inner", constant("Complex"), x, y);
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  assert.match(render(p), /^\\left\|\\psi\\right\\rangle$/);
+  assert.equal(render(inner(p, apply(A, p))), "\\left\\langle \\psi\\middle|\\hat{\\mathrm{A}}\\middle|\\psi\\right\\rangle");
+  assert.match(render(apply(A, psi)), /coe/);
+  const bra = apply(app("innerSL", constant("Complex")), u);
+  assert.equal(render(bra), "\\left\\langle \\mathrm{u}\\right|");
+  assert.equal(render(apply(bra, v)), "\\left\\langle \\mathrm{u}\\middle|\\mathrm{v}\\right\\rangle");
+  assert.doesNotMatch(render(variable("d")), /\\langle/);
+  assert.match(render(apply(app("innerSLFlip", constant("Complex")), u)), /innerSLFlip/);
+  assert.match(render(apply(app("InnerProductSpace.toDualMap", constant("Complex"), variable("K")), u)), /toDualMap/);
+  assert.equal(render(app("SMul.smul", variable("z"), u)), "\\mathrm{z}\\,\\left|\\mathrm{u}\\right\\rangle");
+  const rho = variable("rho");
+  const pure = app("QuantumTheory.pure", psi);
+  const expectation = (state) => apply(app("QuantumTheory.DensityOperator.expectation", state), A);
+  assert.equal(render(pure), "\\left|\\psi\\right\\rangle\\left\\langle \\psi\\right|");
+  assert.equal(render(expectation(rho)), "\\left\\langle \\hat{\\mathrm{A}}\\right\\rangle_{\\mathrm{rho}}");
+  assert.equal(render(expectation(pure)), "\\left\\langle \\psi\\middle|\\hat{\\mathrm{A}}\\middle|\\psi\\right\\rangle");
+  assert.match(render(app("QuantumTheory.pure", u)), /pure/);
+});

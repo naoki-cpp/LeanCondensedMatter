@@ -1,5 +1,5 @@
 import { leanPrettyToTex } from "./lean-math.js";
-import { constantHead, roleOf, MAP_APPLICATIONS } from "./statement-types.js";
+import { constantHead, roleOf, rawRole, MAP_APPLICATIONS } from "./statement-types.js";
 
 export const SYMBOLS = new Map([["Real", "\\mathbb{R}"], ["Complex", "\\mathbb{C}"],
   ["Nat", "\\mathbb{N}"], ["Int", "\\mathbb{Z}"], ["Rat", "\\mathbb{Q}"]]);
@@ -60,29 +60,47 @@ function operatorFactor(node, tex) {
   return node.kind === "var" || constantHead(node) === "HMul.hMul" ? tex : parenthesized(tex);
 }
 
+// The same label is used for a normalized representative and its explicit
+// underlying vector. No coercion is inferred from an arbitrary wrapper.
+function vectorLabel(node, roles) {
+  if (node?.kind === "var" && roleOf(node, roles)?.kind === "vector") return identifier(node.name);
+  if (constantHead(node) === "Subtype.val" && node.args?.length === 1 &&
+      roleOf(node.args[0], roles)?.wrapper === "QuantumTheory.StateVector") return vectorLabel(node.args[0], roles);
+  return null;
+}
+
+function braNotation(node, roles, renderOperand) {
+  const label = vectorLabel(node, roles);
+  if (label !== null) return "\\left\\langle " + label + "\\right|";
+  const tex = renderOperand(node);
+  return tex === null ? null : parenthesized(tex) + "^{\\dagger}";
+}
+
 // Both elaborated inner-product forms share the same typed Dirac notation.
-// Matrix elements require an actual recognized operator application.
 function diracInner(left, right, roles, renderOperand) {
-  if (left?.kind !== "var") return null;
   const bra = roleOf(left, roles);
   const ket = roleOf(right, roles);
-  if (bra?.kind !== "hilbert-vector" || ket?.kind !== "hilbert-vector" || bra.space !== ket.space) return null;
-  const prefix = "\\left\\langle " + identifier(left.name) + "\\middle|";
-  if (right.kind === "var") return prefix + identifier(right.name) + "\\right\\rangle";
-  if (right.kind === "app" && MAP_APPLICATIONS.has(constantHead(right)) &&
-      right.args.length === 2 && right.args[1]?.kind === "var") {
+  if (!rawRole(bra, "vector") || !rawRole(ket, "vector") || bra.space !== ket.space) return null;
+  const u = vectorLabel(left, roles);
+  const v = vectorLabel(right, roles);
+  if (u !== null && v !== null) return "\\left\\langle " + u + "\\middle|" + v + "\\right\\rangle";
+  if (u !== null && right.kind === "app" && MAP_APPLICATIONS.has(constantHead(right)) &&
+      right.args.length === 2) {
+    const w = vectorLabel(right.args[1], roles);
     const op = renderOperand(right.args[0]);
-    if (op !== null) return prefix + op + "\\middle|" + identifier(right.args[1].name) + "\\right\\rangle";
+    if (w !== null && op !== null) return "\\left\\langle " + u + "\\middle|" + op + "\\middle|" + w + "\\right\\rangle";
   }
-  return null;
+  const leftTex = braNotation(left, roles, renderOperand);
+  const rightTex = renderOperand(right);
+  return leftTex === null || rightTex === null ? null : leftTex + "\\," + rightTex;
 }
 
 export function styledVariable(node, roles) {
   const tex = identifier(node.name);
   if (tex === null) return null;
   const kind = roleOf(node, roles)?.kind;
-  if (kind === "operator" || kind === "operator-wrapper") return "\\hat{" + tex + "}";
-  if (kind === "ket" || kind === "hilbert-vector") return "\\left|" + tex + "\\right\\rangle";
+  if (kind === "operator") return "\\hat{" + tex + "}";
+  if (kind === "vector") return "\\left|" + tex + "\\right\\rangle";
   return tex;
 }
 
@@ -92,6 +110,13 @@ function operatorNotation(node, args, roles, renderOperand) {
   const name = node.fn.name;
   if (args.length === 1) {
     const x = args[0];
+    const source = roleOf(node.args[0], roles);
+    if (source?.wrapper && roleOf(node, roles)?.kind === source.kind &&
+        (name === "Subtype.val" || name === "QuantumTheory.DensityOperator.op")) return x;
+    if (name === "QuantumTheory.pure" && source?.wrapper === "QuantumTheory.StateVector") {
+      const label = vectorLabel(node.args[0], roles);
+      if (label !== null) return x + "\\left\\langle " + label + "\\right|";
+    }
     if (REAL_FUNCTIONS.has(name)) return REAL_FUNCTIONS.get(name) + parenthesized(x);
     switch (name) {
       case "Neg.neg": return "-" + parenthesized(x);
@@ -109,6 +134,7 @@ function operatorNotation(node, args, roles, renderOperand) {
         return node.argumentType === "Complex" && node.resultType === "Complex"
           ? "\\overline{" + x + "}" : parenthesized(x) + "^{\\star}";
       case "ContinuousLinearMap.adjoint":
+      case "LinearMap.adjoint":
       case "Matrix.conjTranspose": return parenthesized(x) + "^{\\dagger}";
       case "Matrix.trace": return "\\operatorname{Tr}" + parenthesized(x);
       case "Matrix.transpose": return parenthesized(x) + "^{\\mathsf T}";
@@ -123,12 +149,43 @@ function operatorNotation(node, args, roles, renderOperand) {
     if (name === "HMul.hMul" && roleOf(node, roles)?.kind === "operator") {
       return operatorFactor(node.args[0], x) + "\\," + operatorFactor(node.args[1], y);
     }
-    if ((name === "HSMul.hSMul" || name === "SMul.smul") && roleOf(node, roles)?.kind === "operator") {
-      return x + "\\," + operatorFactor(node.args[1], y);
+    const result = roleOf(node, roles);
+    if (name === "HSMul.hSMul" || name === "SMul.smul") {
+      if (rawRole(result, "operator")) return x + "\\," + operatorFactor(node.args[1], y);
+      if (rawRole(result, "vector")) return x + "\\," +
+        (vectorLabel(node.args[1], roles) !== null ? y : parenthesized(y));
     }
-    if (MAP_APPLICATIONS.has(name) && roleOf(node, roles)?.kind === "hilbert-vector") {
-      return operatorFactor(node.args[0], x) + "\\," +
-        (node.args[1].kind === "var" ? y : parenthesized(y));
+    if (MAP_APPLICATIONS.has(name)) {
+      if (["DFunLike.coe", "FunLike.coe"].includes(name) &&
+          constantHead(node.args[0]) === "QuantumTheory.DensityOperator.expectation" &&
+          node.args[0].args?.length === 1) {
+        const density = node.args[0].args[0];
+        const rho = roleOf(density, roles);
+        const op = roleOf(node.args[1], roles);
+        if (rho?.wrapper === "QuantumTheory.DensityOperator" && rawRole(op, "operator") &&
+            op.map === "ContinuousLinearMap" && rho.space === op.space) {
+          if (constantHead(density) === "QuantumTheory.pure") {
+            const label = vectorLabel(density.args[0], roles);
+            if (label !== null) return "\\left\\langle " + label + "\\middle|" + y + "\\middle|" + label + "\\right\\rangle";
+          }
+          if (density.kind === "var") return "\\left\\langle " + y + "\\right\\rangle_{" + identifier(density.name) + "}";
+        }
+      }
+      if (rawRole(result, "covector")) return braNotation(node.args[1], roles, renderOperand);
+      if (rawRole(result, "vector")) {
+        return operatorFactor(node.args[0], x) + "\\," +
+          (vectorLabel(node.args[1], roles) !== null ? y : parenthesized(y));
+      }
+      const left = roleOf(node.args[0], roles);
+      const right = roleOf(node.args[1], roles);
+      if (rawRole(left, "covector") && rawRole(right, "vector") && left.space === right.space &&
+          ["DFunLike.coe", "FunLike.coe"].includes(name)) {
+        const vector = node.args[0].args?.[1];
+        const bra = vector && vectorLabel(vector, roles);
+        const ket = vectorLabel(node.args[1], roles);
+        if (bra != null && ket !== null) return "\\left\\langle " + bra + "\\middle|" + ket + "\\right\\rangle";
+        return x + "\\," + y;
+      }
     }
     switch (name) {
       case "Bracket.bracket": return "\\left[" + x + ", " + y + "\\right]";
@@ -158,10 +215,9 @@ function operatorNotation(node, args, roles, renderOperand) {
     return "\\left[" + args[1] + ", " + args[2] + "\\right]_{" + args[0] + "}";
   }
   if (name === "InnerProductSpace.rankOne" && args.length === 3 && constantHead(node.args[0]) === "Complex" &&
-      node.args[1]?.kind === "var" && node.args[2]?.kind === "var" &&
-      roleOf(node.args[1], roles)?.kind === "hilbert-vector" &&
-      roleOf(node.args[2], roles)?.kind === "hilbert-vector") {
-    return args[1] + "\\left\\langle " + identifier(node.args[2].name) + "\\right|";
+      rawRole(roleOf(node.args[1], roles), "vector") && rawRole(roleOf(node.args[2], roles), "vector")) {
+    const bra = braNotation(node.args[2], roles, renderOperand);
+    if (bra !== null) return args[1] + bra;
   }
   // Mathlib's explicit scalar inner-product notation may retain the scalar argument.
   if ((name === "Inner.inner" || name === "inner") && args.length === 3) {

@@ -17,10 +17,11 @@ function variableRoles(bindings, hilbertSpaces) {
     if (args.length === 0 && (name === "Real" || name === "Complex")) {
       roles.set(binder.id, { kind: "scalar", field: name });
     } else if (args.length === 1 && ["QuantumTheory.Observable", "QuantumTheory.DensityOperator", "QuantumTheory.StateVector"].includes(name)) {
-      roles.set(binder.id, { kind: name === "QuantumTheory.StateVector" ? "ket" : "operator-wrapper",
-        wrapper: name, space: args[0]?.kind === "var" ? args[0].id : undefined });
+      roles.set(binder.id, { kind: name === "QuantumTheory.StateVector" ? "vector" : "operator",
+        wrapper: name, space: args[0]?.kind === "var" ? args[0].id : undefined,
+        hilbert: args[0]?.kind === "var" && hilbertSpaces.has(args[0].id) });
     } else if (binder.type.kind === "var" && hilbertSpaces.has(binder.type.id)) {
-      roles.set(binder.id, { kind: "hilbert-vector", space: binder.type.id });
+      roles.set(binder.id, { kind: "vector", space: binder.type.id });
     } else if (["LinearMap", "ContinuousLinearMap"].includes(name) && args.length === 3 &&
         constantHead(args[0]) === "RingHom.id" && argumentsOf(args[0]).length === 1 &&
         constantHead(argumentsOf(args[0])[0]) === "Complex" &&
@@ -35,9 +36,21 @@ function variableRoles(bindings, hilbertSpaces) {
 export const MAP_APPLICATIONS = new Set(["DFunLike.coe", "FunLike.coe", "LinearMap.toFun", "ContinuousLinearMap.toFun"]);
 const OPERATOR_BINARY = new Set(["HAdd.hAdd", "HSub.hSub", "HMul.hMul", "LinearMap.comp", "ContinuousLinearMap.comp"]);
 
+export function rawRole(role, kind) { return role?.kind === kind && !role.wrapper; }
+
 function sameOperator(left, right) {
-  return left?.kind === "operator" && right?.kind === "operator" &&
+  return rawRole(left, "operator") && rawRole(right, "operator") &&
     left.space === right.space && left.map === right.map;
+}
+
+// A Bra denotes the conjugate-linear Riesz image, not an arbitrary dual map.
+function isRieszMap(node, space) {
+  const name = constantHead(node);
+  const args = argumentsOf(node);
+  if (constantHead(args[0]) !== "Complex") return false;
+  if (name === "innerSL") return args.length === 1;
+  return ["InnerProductSpace.toDual", "InnerProductSpace.toDualMap"].includes(name) &&
+    args.length === 2 && isVar(args[1], space);
 }
 
 // Infer only the small closed algebra of operations on already recognized
@@ -50,8 +63,19 @@ export function roleOf(node, roles, depth = 0) {
   const [a, b] = node.args;
   if (node.args.length === 1) {
     const operand = roleOf(a, roles, depth + 1);
-    if (operand?.kind === "operator" && node.resultType === operand.map &&
-        (name === "Neg.neg" || (name === "ContinuousLinearMap.adjoint" && operand.map === "ContinuousLinearMap"))) return operand;
+    if (name === "QuantumTheory.pure" && operand?.wrapper === "QuantumTheory.StateVector" && operand.space !== undefined) {
+      return { kind: "operator", wrapper: "QuantumTheory.DensityOperator", space: operand.space };
+    }
+    if (name === "Subtype.val" && operand?.wrapper === "QuantumTheory.StateVector" && operand.hilbert) {
+      return { kind: "vector", space: operand.space };
+    }
+    if (((name === "Subtype.val" && operand?.wrapper === "QuantumTheory.Observable") ||
+        (name === "QuantumTheory.DensityOperator.op" && operand?.wrapper === "QuantumTheory.DensityOperator")) &&
+        operand.space !== undefined && node.resultType === "ContinuousLinearMap") {
+      return { kind: "operator", space: operand.space, map: "ContinuousLinearMap" };
+    }
+    if (rawRole(operand, "operator") && node.resultType === operand.map &&
+        (name === "Neg.neg" || name === operand.map + ".adjoint")) return operand;
   }
   if (node.args.length === 2) {
     const left = roleOf(a, roles, depth + 1);
@@ -59,12 +83,15 @@ export function roleOf(node, roles, depth = 0) {
     if (OPERATOR_BINARY.has(name) && sameOperator(left, right) && node.resultType === left.map &&
         (!name.endsWith(".comp") || name === left.map + ".comp")) return left;
     if ((name === "HSMul.hSMul" || name === "SMul.smul") && left?.kind === "scalar" &&
-        left.field === "Complex" && right?.kind === "operator" && node.resultType === right.map) return right;
-    if (MAP_APPLICATIONS.has(name) && left?.kind === "operator" &&
-        right?.kind === "hilbert-vector" && left.space === right.space &&
+        left.field === "Complex" && rawRole(right, "operator") && node.resultType === right.map) return right;
+    if (name === "SMul.smul" && left?.kind === "scalar" && left.field === "Complex" && rawRole(right, "vector")) return right;
+    if (MAP_APPLICATIONS.has(name) && rawRole(left, "operator") &&
+        rawRole(right, "vector") && left.space === right.space &&
         (!name.endsWith(".toFun") || name === left.map + ".toFun")) {
-      return { kind: "hilbert-vector", space: left.space };
+      return { kind: "vector", space: left.space };
     }
+    if (["DFunLike.coe", "FunLike.coe"].includes(name) && rawRole(right, "vector") &&
+        isRieszMap(a, right.space)) return { kind: "covector", space: right.space };
   }
   return undefined;
 }
