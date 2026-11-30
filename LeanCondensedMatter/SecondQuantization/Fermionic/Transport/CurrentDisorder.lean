@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 
@@ -19,6 +20,7 @@ assumed.
 namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory.Transport
+open scoped BigOperators
 
 variable {H Ω Mode : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
