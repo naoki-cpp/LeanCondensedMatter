@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Analysis.Algebra
-import LeanCondensedMatter.Analysis.DiscreteLattice
 import LeanCondensedMatter.Analysis.Fourier
 import LeanCondensedMatter.Analysis.Geometry
 import LeanCondensedMatter.Analysis.Matrix
