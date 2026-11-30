@@ -659,6 +659,11 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
         return (Json.mkObj [("kind", .str "lambda"), ("binder", binder), ("body", bodyTree)], rest)
       set rest
       return node
+  | .forallE _ domain body binderInfo =>
+      if binderInfo != .default || body.hasLooseBVars then return ← liftM fallback
+      return .mkObj [("kind", .str "arrow"),
+        ("domain", ← presentationExpression domain includeLambdas),
+        ("codomain", ← presentationExpression body includeLambdas)]
   | .fvar id =>
       return .mkObj [("kind", .str "var"), ("id", .str id.name.toString),
         ("name", .str (← liftM <| presentationText value))]
@@ -670,7 +675,13 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
       let fn := value.getAppFn
       -- The numeral index of OfNat.ofNat is implicit. Keep Lean's literal text
       -- instead of serializing all numerals as the same zero-argument application.
-      if fn.constName? == some `OfNat.ofNat then return ← liftM fallback
+      if fn.constName? == some `OfNat.ofNat then
+        let literal ← liftM <| presentationText value
+        if literal == "0" then
+          let ty ← liftM <| inferType value
+          return .mkObj [("kind", .str "text"), ("text", .str literal),
+            ("valueType", ← presentationExpression ty includeLambdas)]
+        return ← liftM fallback
       -- The explicit argument to trace is a proof of IsTraceClass T.
       -- Recover T from the elaborated proposition, not from the proof syntax.
       let traceTarget ← if fn.constName? == some `ContinuousLinearMap.IsTraceClass.trace then do
@@ -695,6 +706,9 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
         fields := fields ++ [("ambientType", ← presentationExpression value.getAppArgs[0]! includeLambdas)]
       if traceTarget != Json.null then
         fields := fields ++ [("traceTarget", traceTarget)]
+      if fn.constName? == some `LinearMap.id then
+        let ty ← liftM <| inferType value
+        fields := fields ++ [("valueType", ← presentationExpression ty includeLambdas)]
       return .mkObj fields
   | _ => return ← liftM fallback
 

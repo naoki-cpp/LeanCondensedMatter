@@ -8,35 +8,46 @@ export function constantHead(node) {
 
 // A semilinear self-map is not necessarily a complex-linear operator.
 // Require the actual RingHom.id Complex and the same Hilbert-space variable.
+function typeRole(type, isHilbert, depth = 0) {
+  if (!type || depth > 32) return undefined;
+  if (type.kind === "arrow") {
+    const result = typeRole(type.codomain, isHilbert, depth + 1);
+    if (result?.kind !== "vector" && result?.kind !== "operator") return undefined;
+    return { kind: "family", result, indexed: ["Nat", "Int", "Fin"].includes(constantHead(type.domain)) };
+  }
+  const name = constantHead(type);
+  const args = argumentsOf(type);
+  if (args.length === 0 && (name === "Real" || name === "Complex")) return { kind: "scalar", field: name };
+  if (args.length === 1 && ["QuantumTheory.Observable", "QuantumTheory.DensityOperator"].includes(name)) {
+    return { kind: "operator",
+      wrapper: name, space: args[0]?.kind === "var" ? args[0].id : undefined,
+      hilbert: args[0]?.kind === "var" && isHilbert(args[0].id) };
+  }
+  if ((name === "Set.Elem" || name === "Subtype") && args.length === 1 &&
+        constantHead(args[0]) === "Metric.sphere") {
+      const sphere = args[0];
+      const [center, radius] = argumentsOf(sphere);
+      if (sphere.ambientType?.kind === "var" && isHilbert(sphere.ambientType.id) &&
+          center?.kind === "text" && center.text === "0" && radius?.kind === "text" && radius.text === "1") {
+        return { kind: "vector", wrapper: "Metric.sphere", space: sphere.ambientType.id, hilbert: true };
+      }
+  }
+  if (type.kind === "var" && isHilbert(type.id)) return { kind: "vector", space: type.id };
+  if (["LinearMap", "ContinuousLinearMap"].includes(name) && args.length === 3 &&
+      constantHead(args[0]) === "RingHom.id" && argumentsOf(args[0]).length === 1 &&
+      constantHead(argumentsOf(args[0])[0]) === "Complex" &&
+      args[1]?.kind === "var" && isVar(args[2], args[1].id) && isHilbert(args[1].id)) {
+    return { kind: "operator", space: args[1].id, map: name };
+  }
+  return undefined;
+}
+
 function variableRoles(bindings, hilbertSpaces) {
   const roles = new Map([...hilbertSpaces].map((id) => [id, { kind: "space" }]));
   for (const binder of bindings) {
     if (binder.role !== "variable") continue;
-    const name = constantHead(binder.type);
-    const args = argumentsOf(binder.type);
-    if (args.length === 0 && (name === "Real" || name === "Complex")) {
-      roles.set(binder.id, { kind: "scalar", field: name });
-    } else if (args.length === 1 && ["QuantumTheory.Observable", "QuantumTheory.DensityOperator"].includes(name)) {
-      roles.set(binder.id, { kind: "operator",
-        wrapper: name, space: args[0]?.kind === "var" ? args[0].id : undefined,
-        hilbert: args[0]?.kind === "var" && hilbertSpaces.has(args[0].id) });
-    } else if ((name === "Set.Elem" || name === "Subtype") && args.length === 1 &&
-        constantHead(args[0]) === "Metric.sphere") {
-      const sphere = args[0];
-      const [center, radius] = argumentsOf(sphere);
-      if (sphere.ambientType?.kind === "var" && hilbertSpaces.has(sphere.ambientType.id) &&
-          center?.kind === "text" && center.text === "0" && radius?.kind === "text" && radius.text === "1") {
-        roles.set(binder.id, { kind: "vector", wrapper: "Metric.sphere", space: sphere.ambientType.id, hilbert: true });
-      }
-    } else if (binder.type.kind === "var" && hilbertSpaces.has(binder.type.id)) {
-      roles.set(binder.id, { kind: "vector", space: binder.type.id });
-    } else if (["LinearMap", "ContinuousLinearMap"].includes(name) && args.length === 3 &&
-        constantHead(args[0]) === "RingHom.id" && argumentsOf(args[0]).length === 1 &&
-        constantHead(argumentsOf(args[0])[0]) === "Complex" &&
-        args[1]?.kind === "var" && isVar(args[2], args[1].id) &&
-        hilbertSpaces.has(args[1].id)) {
-      roles.set(binder.id, { kind: "operator", space: args[1].id, map: name });
-    }
+    const role = typeRole(binder.type, (id) => hilbertSpaces.has(id));
+    if (role) roles.set(binder.id, role);
   }
   return roles;
 }
@@ -66,7 +77,18 @@ function isRieszMap(node, space) {
 export function roleOf(node, roles, depth = 0) {
   if (!node || depth > 32) return undefined;
   if (node.kind === "var") return roles.get(node.id);
-  if (node.kind !== "app" || node.fn?.kind !== "const" || !Array.isArray(node.args)) return undefined;
+  if (node.valueType && ((node.kind === "text" && node.text === "0") ||
+      ["LinearMap.id", "ContinuousLinearMap.id"].includes(constantHead(node)))) {
+    const role = typeRole(node.valueType, (id) => roles.get(id)?.kind === "space");
+    if (node.kind === "text") return rawRole(role, "operator") || (node.text === "0" && rawRole(role, "vector")) ? role : undefined;
+    return rawRole(role, "operator") && constantHead(node) === role.map + ".id" ? role : undefined;
+  }
+  if (node.kind !== "app" || !Array.isArray(node.args)) return undefined;
+  if (node.fn?.kind === "var" && node.args.length === 1) {
+    const family = roles.get(node.fn.id);
+    return family?.kind === "family" ? family.result : undefined;
+  }
+  if (node.fn?.kind !== "const") return undefined;
   const name = node.fn.name;
   const [a, b] = node.args;
   if (name === "ContinuousLinearMap.id" && node.args.length === 2 &&

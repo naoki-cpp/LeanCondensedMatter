@@ -140,7 +140,12 @@ def validate_reviewed_definition_bodies(declarations):
         kind = node["kind"]
         if "traceTarget" in node:
             visit(node["traceTarget"], scope)
-        if kind == "var":
+        if "valueType" in node:
+            visit(node["valueType"], scope)
+        if kind == "arrow":
+            visit(node["domain"], scope)
+            visit(node["codomain"], scope)
+        elif kind == "var":
             assert node["id"] in scope, ("unbound variable in definition body", node)
         elif kind == "lambda":
             binder = node["binder"]
