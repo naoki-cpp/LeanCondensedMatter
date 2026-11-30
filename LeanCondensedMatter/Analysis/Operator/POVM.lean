@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Analysis.Operator.POVM.Basic
-import LeanCondensedMatter.Analysis.Operator.POVM.PVM
 import LeanCondensedMatter.Analysis.Operator.POVM.DiscreteMeasure
 import LeanCondensedMatter.Analysis.Operator.POVM.Moment
 
