@@ -67,7 +67,6 @@ theorem coeff_averagedConnectedBilinearCurrentDysonSeries_eq_partitionSum
 /-- Diagonalize the actual configuration Hamiltonian before lifting it to
 fermionic Fock space. Static one-body disorder is included in the mode
 energies, not in the quartic interaction. -/
-omit [LinearOrder Mode] [Fintype Mode] in
 theorem configurationHamiltonian_occupationConjugate_dGamma
     [FiniteDimensional ℂ H]
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (ω : Ω) :
@@ -84,7 +83,6 @@ theorem configurationHamiltonian_occupationConjugate_dGamma
 /-- The actual one-body observable, lifted in the configuration energy
 basis and evolved by the free occupation energy, is the existing bilinear
 current insertion with the observable's matrix elements in that basis. -/
-omit [LinearOrder Mode] [Fintype Mode] in
 theorem configurationImaginaryTimeCurrent_eq_bilinearCurrentInsertion
     [FiniteDimensional ℂ H]
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (ω : Ω)
