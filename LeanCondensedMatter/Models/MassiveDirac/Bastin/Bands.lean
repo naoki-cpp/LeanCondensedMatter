@@ -1,3 +1,4 @@
+import Mathlib.Topology.Algebra.GroupWithZero
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Berry
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
@@ -15,8 +16,8 @@ them to `(x,y)` only when assembling the diagonal and interband sectors. In part
 finite-broadening diagonal term is discarded. The two interband traces connect to `e²` times the
 clean Berry curvature downstream.
 
-This decomposition is pointwise in probe energy and broadening. Occupation integration and the
-zero-broadening limit remain downstream steps.
+The band sum tends pointwise to zero away from the band energies as broadening vanishes.
+This does not justify exchanging the energy integral with the limit.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -100,6 +101,42 @@ theorem regularizedBastinTraceIntegrand_eq_diagonal_add_interband
     e v m px py probeEnergy broadening hE (ne_of_gt hbroadening)]
   exact projectorBastinTraceIntegrand_eq_diagonal_add_interband
     e v m px py probeEnergy broadening hE
+
+
+/-! ## Pointwise zero-broadening limit away from the poles -/
+
+open Filter
+
+/-- Away from the Dirac degeneracy and away from both band energies, the full projector-expanded
+Bastin trace tends pointwise to zero as `η → 0`. -/
+theorem tendsto_projectorBastinTraceIntegrand_zero
+    (e v m px py probeEnergy : ℝ)
+    (hE : energy v m px py ≠ 0)
+    (hlower : probeEnergy ≠ bandEnergy .lower v m px py)
+    (hupper : probeEnergy ≠ bandEnergy .upper v m px py) :
+    Tendsto
+      (fun broadening : ℝ =>
+        projectorBastinTraceIntegrand e v m px py probeEnergy broadening)
+      (nhds 0) (nhds 0) := by
+  have havoid (band : TwoBand) : probeEnergy ≠ bandEnergy band v m px py := by
+    cases band <;> assumption
+  have hsum : Tendsto
+      (fun broadening : ℝ =>
+        ∑ source : TwoBand, ∑ target : TwoBand,
+          bastinBandPairContribution 0 1 source target e v m px py probeEnergy broadening)
+      (nhds 0) (nhds 0) := by
+    simpa only [bastinBandPairContribution, Finset.sum_const_zero] using
+      (tendsto_finsetSum Finset.univ (fun (source : TwoBand) _ =>
+        tendsto_finsetSum Finset.univ (fun (target : TwoBand) _ =>
+          tendsto_scalarBastinBandPairContribution_zero
+            (bandEnergy source v m px py) (bandEnergy target v m px py) probeEnergy
+            (currentBandBlockTrace 0 1 source target e v m px py)
+            (currentBandBlockTrace 1 0 source target e v m px py)
+            (havoid source) (havoid target))))
+  refine hsum.congr' ?_
+  filter_upwards with broadening
+  exact (projectorBastinTraceIntegrand_eq_band_sum
+    e v m px py probeEnergy broadening hE).symm
 
 end
 
