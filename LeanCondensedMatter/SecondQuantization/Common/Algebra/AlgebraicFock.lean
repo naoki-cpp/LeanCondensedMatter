@@ -30,7 +30,7 @@ own `AddCommGroup`/`Module ℂ` instances transfer automatically. -/
 abbrev AlgebraicFock (Config : Type*) := Config →₀ ℂ
 
 /-- **The basis vector** corresponding to occupation state `c`. -/
-noncomputable def basisState {Config : Type*} (c : Config) : AlgebraicFock Config :=
+noncomputable abbrev basisState {Config : Type*} (c : Config) : AlgebraicFock Config :=
   Finsupp.single c 1
 
 @[simp]
@@ -78,18 +78,10 @@ theorem matrixCoeff_eq_ite_of_basisState_smul {Config : Type*}
     (hA : A (basisState n) = c • basisState k) :
     matrixCoeff A m n = if m = k then c else 0 := by
   rw [matrixCoeff, hA]
-  split_ifs with h
+  by_cases h : m = k
   · subst m
-    exact smul_basisState_apply_self c k
-  · simp [basisState, Ne.symm h]
-
-open scoped Classical in
-/-- The identity operator has the Kronecker-delta matrix in the canonical basis. -/
-theorem matrixCoeff_id {Config : Type*} (m n : Config) :
-    matrixCoeff (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) m n =
-      if m = n then 1 else 0 := by
-  apply matrixCoeff_eq_ite_of_basisState_smul
-  rw [LinearMap.id_apply, one_smul]
+    simp [basisState]
+  · simp [basisState, h, Ne.symm h]
 
 /-- **Two operators agreeing on every matrix coefficient are equal.** -/
 theorem matrixCoeff_ext {Config : Type*}
@@ -109,15 +101,10 @@ theorem matrixCoeff_comp {Config : Type*} [Fintype Config]
   exact Finsupp.linearMap_apply_eq_finsetSum_of_support_subset A (B (basisState n))
     Finset.univ (Finset.subset_univ _) m
 
-@[simp]
-theorem diagonalOperator_basisState {Config : Type*} (a : Config → ℂ) (c : Config) :
-    Finsupp.diagonalOperator a (basisState c) = a c • basisState c :=
-  Finsupp.diagonalOperator_single a c
-
 open scoped Classical in
 theorem matrixCoeff_diagonalOperator {Config : Type*} (a : Config → ℂ) (m n : Config) :
     matrixCoeff (Finsupp.diagonalOperator a) m n = if m = n then a n else 0 :=
-  matrixCoeff_eq_ite_of_basisState_smul (m := m) (diagonalOperator_basisState a n)
+  matrixCoeff_eq_ite_of_basisState_smul (m := m) (Finsupp.diagonalOperator_single a n)
 
 end Common
 end SecondQuantization
