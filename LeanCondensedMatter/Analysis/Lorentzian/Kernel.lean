@@ -189,6 +189,20 @@ theorem integral_spectralKernel_symmetric_le_pi
       spectralKernel offset broadening) ≤ Real.pi :=
   le_of_lt (integral_spectralKernel_symmetric_lt_pi radius broadening)
 
+/-- A constant complex prefactor scales the uniform symmetric-window norm bound by its norm. -/
+theorem norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
+    (f : ℝ → ℂ) (c : ℂ) (radius broadening C : ℝ)
+    (hradius : 0 ≤ radius) (hbroadening : broadening ≠ 0) (hC : 0 ≤ C)
+    (hbound : ∀ offset ∈ Set.Ioc (-radius) radius,
+      ‖f offset‖ ≤ C * spectralKernel offset broadening) :
+    ‖c * (∫ offset in -radius..radius, f offset)‖ ≤ ‖c‖ * (C * Real.pi) := by
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left
+    ((norm_integral_le_mul_integral_spectralKernel f (-radius) radius broadening C
+      (by linarith) hbroadening hbound).trans
+      (mul_le_mul_of_nonneg_left (integral_spectralKernel_symmetric_le_pi radius broadening) hC))
+    (norm_nonneg c)
+
 /-- Every fixed positive symmetric neighborhood captures asymptotic Lorentzian mass `π` as the
 broadening tends to zero from the positive side. -/
 theorem tendsto_integral_spectralKernel_symmetric
