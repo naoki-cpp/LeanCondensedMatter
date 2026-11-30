@@ -4,13 +4,13 @@ status: accepted
 
 # Use one density-state model across dimensions
 
-Use `QuantumTheory.DensityOperator` as the canonical mixed-state type: a positive bounded operator with general trace-class membership and canonical complex trace one. Define physical pure states as the subtype of density operators represented by normalized vectors, while retaining `StateVector` for computations with representatives.
+Use `QuantumTheory.DensityOperator` as the canonical state type: a positive bounded operator with general trace-class membership and canonical complex trace one. Express purity as the predicate `IsPureDensity` on density operators, retaining `StateVector` for computations with representatives.
 
 Equality of physical pure states is then equality of density operators; unit-modulus global phase does not create a different state. This reuses the mixed-state expectation and dynamics infrastructure instead of introducing a separate ray quotient and parallel pure-state theory.
 
 Keep the state type dimension-independent and introduce finite-dimensional assumptions only at results that need them. The density-state model describes positive trace-class states and expectations of bounded operators. Unbounded-observable expectations require separate domain and integrability arguments. Finite matrix formulas specialize the same state type.
 
-Evidence: [density-state definition](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Basic.lean), [pure states and phase equivalence](../../LeanCondensedMatter/QuantumTheory/DensityOperator/PureState.lean), and [density architecture](../architecture/quantum-density-theory.md).
+Evidence: [density-state definition](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Basic.lean), [pure states and phase equivalence](../../LeanCondensedMatter/QuantumTheory/DensityOperator/Pure.lean), and [density architecture](../architecture/quantum-density-theory.md).
 
 ## Analytic and physical boundaries
 

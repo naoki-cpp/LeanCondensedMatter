@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
-import LeanCondensedMatter.QuantumTheory.DensityOperator.PureState
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 import LeanCondensedMatter.QuantumTheory.Postulates
 import Mathlib.LinearAlgebra.Complex.Module
 

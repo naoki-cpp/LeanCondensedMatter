@@ -21,9 +21,9 @@ and the action of the rank-one projection on its normalized vector.
 
 `QuantumTheory.DensityOperator H` is the canonical density-state type. It contains a bounded operator,
 positivity, general trace-class membership, and normalization of the canonical complex trace to `1`.
-Compactness, self-adjointness, spectral summability, and the real spectral-trace formula are derived. `QuantumTheory.PureState H` is the subtype of density operators represented by
-some normalized state vector through the rank-one constructor `pure`, so equality of physical pure
-states is ordinary equality of their density operators. For this density model, the existential
+Compactness, self-adjointness, spectral summability, and the real spectral-trace formula are derived. `QuantumTheory.IsPureDensity ρ` is the predicate that a density operator is represented by
+some normalized vector through the rank-one constructor `pure`. Physical pure states have the same
+state type and equality as all density operators. For this density model, the existential
 rank-one criterion is equivalent to maximal spectral purity:
 
 ```lean
@@ -40,8 +40,8 @@ that actually require an ordinary finite matrix trace or another genuinely finit
 Canonical ownership is feature-based:
 
 - `QuantumTheory/Postulates.lean` owns normalized vector representatives and bounded observables;
-- `QuantumTheory/DensityOperator/` owns density states, the physical `PureState` subtype, rank-one
-  embedding, expectation, purity, diagonal formulas, and finite-dimensional specializations;
+- `QuantumTheory/DensityOperator/` owns density states, rank-one embedding, expectation, purity predicates and formulas,
+  diagonal formulas, and finite-dimensional specializations;
 - `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
   projection identities for bounded self-adjoint operators, independently of quantum states;
 - `Analysis/Operator/POVM/` owns general positive and projection-valued measures, discrete constructors,
@@ -80,7 +80,7 @@ There is no separate vector-state or pure-state expectation API.
 
 The density layer proves that `pure ψ` is invariant under a unit-modulus global phase, and that
 two normalized representatives give the same density operator exactly when they differ by such a
-phase. The `PureState` subtype records purity of a density operator, not a second state representation.
+phase. Purity is expressed by `IsPureDensity`, not a separate state type.
 Unitary density evolution preserves purity and commutes with the rank-one embedding
 (`evolveDensityOperator_pure`).
 

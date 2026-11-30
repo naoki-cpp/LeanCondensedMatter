@@ -146,9 +146,7 @@ The remaining reviewed declarations are also Green:
 
 The following declaration families are deliberate API normalization boundaries:
 
-- `DensityOperator.isPureDensity_pure`
-- `PureState.val_ofStateVector`
-- `PureState.ofStateVector_smul_of_norm_eq_one`
+- `QuantumTheory.isPureDensity_pure`
 - all current simp rules in `LinearResponse/Dynamics/Free`
 - `heisenbergEvolution_zero`, `heisenbergEvolution_heisenbergEvolution`, and
   `norm_heisenbergEvolution` in `LinearResponse/Dynamics/Unitary`

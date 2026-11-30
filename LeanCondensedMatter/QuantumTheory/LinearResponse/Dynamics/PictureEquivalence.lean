@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
-import LeanCondensedMatter.QuantumTheory.DensityOperator.PureState
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState
 
@@ -9,11 +9,9 @@ set_option linter.style.header false
 /-!
 # Schrödinger and Heisenberg picture equivalence
 
-This module connects normalized Schrödinger-picture state-vector evolution with the existing bounded
-Heisenberg evolution. Physical pure states are the density-backed `PureState` subtype and are
-preserved by the same unitary conjugation used for arbitrary density operators. Mixed states are
-transported by `ρ(t) = U(t) ρ U(t)†`, with positivity and spectral normalization preserved by
-construction.
+All density states evolve by `ρ(t) = U(t) ρ U(t)†`, preserving positivity, trace normalization,
+and purity when the initial state is pure. Normalized vector evolution is a representation formula
+for rank-one density evolution.
 -/
 
 namespace QuantumTheory
@@ -74,33 +72,11 @@ theorem evolveDensityOperator_pure (ψ : StateVector H) (t : ℝ) :
   exact ContinuousLinearMap.adjointConjugate_rankOne
     (freePropagator system t) ψ.1 ψ.1
 
-/-- Bounded unitary density evolution preserves the physical pure-density predicate. -/
-theorem isPureDensity_evolveDensityOperator (ρ : PureState H) (t : ℝ) :
-    IsPureDensity (evolveDensityOperator system ρ.1 t) := by
-  obtain ⟨ψ, hψ⟩ := ρ.exists_stateVector
-  refine ⟨evolveState system ψ t, ?_⟩
-  rw [hψ]
-  exact evolveDensityOperator_pure system ψ t
-
-/-- Schrödinger-picture evolution restricted to physical pure states. The underlying density operator
-is evolved by the canonical density-state evolution. -/
-noncomputable def evolvePureState (ρ : PureState H) (t : ℝ) : PureState H :=
-  ⟨evolveDensityOperator system ρ.1 t,
-    isPureDensity_evolveDensityOperator system ρ t⟩
-
-@[simp]
-theorem evolvePureState_val (ρ : PureState H) (t : ℝ) :
-    (evolvePureState system ρ t).1 = evolveDensityOperator system ρ.1 t :=
-  rfl
-
-/-- Restricting density evolution to physical pure states agrees with evolving a chosen normalized
-representative first. -/
-@[simp]
-theorem evolvePureState_ofStateVector (ψ : StateVector H) (t : ℝ) :
-    evolvePureState system (PureState.ofStateVector ψ) t =
-      PureState.ofStateVector (evolveState system ψ t) := by
-  apply Subtype.ext
-  exact evolveDensityOperator_pure system ψ t
+/-- Bounded unitary density evolution preserves the pure-density predicate. -/
+theorem isPureDensity_evolveDensityOperator (ρ : DensityOperator H) (hρ : IsPureDensity ρ)
+    (t : ℝ) : IsPureDensity (evolveDensityOperator system ρ t) := by
+  obtain ⟨ψ, rfl⟩ := hρ
+  exact ⟨evolveState system ψ t, evolveDensityOperator_pure system ψ t⟩
 
 /-- The complex density-state expectation is identical in the Schrödinger and Heisenberg
 pictures for every bounded operator. -/
