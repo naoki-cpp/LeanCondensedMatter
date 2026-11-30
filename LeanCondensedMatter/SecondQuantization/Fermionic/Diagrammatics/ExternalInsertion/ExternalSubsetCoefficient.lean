@@ -396,12 +396,7 @@ theorem ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod
         l ∈ (Finset.univ : Finset π.parts).finsuppAntidiag n := by
     rw [ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum,
       Finset.mem_finsuppAntidiag]
-    constructor
-    · intro hs
-      refine ⟨?_, Finset.subset_univ _⟩
-      simpa only [e, Finsupp.equivFunOnFinite_apply] using hs
-    · rintro ⟨hs, _⟩
-      simpa only [e, Finsupp.equivFunOnFinite_apply] using hs
+    simp only [e, Finsupp.equivFunOnFinite_apply, Finset.subset_univ, and_true]
   have himage :
       ((Finset.univ : Finset π.parts).finsuppAntidiag n).image e =
         ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π := by
@@ -422,14 +417,9 @@ theorem ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod
       rw [← himage, Finset.sum_image]
       intro a _ b _ hab
       exact e.injective hab
-    _ = ∑ l ∈ (Finset.univ : Finset π.parts).finsuppAntidiag n,
-          ∏ B : π.parts, PowerSeries.coeff (l B) (f B) := by
-      apply Finset.sum_congr rfl
-      intro l _
-      apply Finset.prod_congr rfl
-      intro B _
-      simp [e]
-    _ = _ := (PowerSeries.coeff_prod f n Finset.univ).symm
+    _ = _ := by
+      simpa only [e, Finsupp.equivFunOnFinite_apply] using
+        (PowerSeries.coeff_prod f n Finset.univ).symm
 
 open Classical in
 /-- The fixed-partition physical order-`n` Dyson fiber is the
@@ -555,9 +545,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
     _ = ∑ size ∈ sizes, sign * ∏ B : π.parts, blockCoeff B (size B) :=
       sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
         anchor π heven ε β hβ g labels times
-    _ = sign * (∑ size ∈ sizes, ∏ B : π.parts, blockCoeff B (size B)) :=
-      by rw [Finset.mul_sum]
-    _ = _ := congrArg (fun z : ℂ => sign * z) hfactor
+    _ = _ := by rw [← Finset.mul_sum, hfactor]
 
 /-- The full fixed-order physical Dyson coefficient is reindexed by even
 external-component partitions and independently labelled connected blocks.

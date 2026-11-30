@@ -54,17 +54,8 @@ theorem sum_fixedPartitionDysonAmplitude_eq_reindexedOrderedDysonAmplitude
   let φ : fiber ≃ fiber :=
     ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv
       (E := E) (N := n) (M := n) e π
-  let weight : fiber → ℂ := fun d =>
-    if d.1.1.externalLabel = labels then
-      d.1.1.orderedDysonAmplitude ε β g externalTime
-        (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans e)
-    else 0
-  change (∑ d : fiber, if d.1.1.externalLabel = labels then
-    d.1.1.dysonAmplitude ε β g externalTime else 0) =
-      ∑ d : fiber, weight d
-  rw [← Equiv.sum_comp φ weight]
-  apply Finset.sum_congr rfl
-  intro d _
+  refine Fintype.sum_equiv φ _ _ ?_
+  intro d
   change (if d.1.1.externalLabel = labels then
       d.1.1.dysonAmplitude ε β g externalTime else 0) =
     (if (d.1.1.slotCongr e).externalLabel = labels then
@@ -149,16 +140,9 @@ theorem ExternalInsertionWickDiagram.slotCongr_dysonAmplitude_eq_orderedDysonAmp
     (ExternalInsertionDiagram.slotCongrEquiv
       (E := E) (ExternalLabel := ExternalFieldLabel Mode)
       (InternalLabel := QuarticVertexLabel Mode) e).left_inv d
-  calc
-    ExternalInsertionWickDiagram.dysonAmplitude (d.slotCongr e)
-        ε β g externalTime =
-      ExternalInsertionWickDiagram.orderedDysonAmplitude
-        ((d.slotCongr e).slotCongr e.symm)
-        ε β g externalTime
-          (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans e.symm) :=
-      ExternalInsertionWickDiagram.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
-        (d.slotCongr e) e.symm ε β hβ g externalTime
-    _ = _ := by rw [hback]
+  simpa only [hback] using
+    (ExternalInsertionWickDiagram.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
+      (d.slotCongr e) e.symm ε β hβ g externalTime)
 
 open Classical in
 /-- For a finite family of physical Wick diagrams obtained by *actual
@@ -228,80 +212,6 @@ theorem ExternalInsertionBlockLayout.sum_assembledOwnerShuffle_dysonAmplitude_eq
 
 
 open Classical in
-/-- Reindex a predicate-filtered connected-block Dyson sum through an owner
-slot relabeling. The signed integral follows its transported global order. -/
-private theorem sum_ownerSlotCongr_connectedDyson_eq_ordered_of_predicates
-    {E n : ℕ}
-    (layout : ExternalInsertionBlockLayout E n) (e : Fin n ≃ Fin n)
-    (P : layout.ConnectedBlockFamily
-      (ExternalLabel := ExternalFieldLabel Mode)
-      (InternalLabel := QuarticVertexLabel Mode) → Prop)
-    (Q : (layout.ownerSlotCongr e).ConnectedBlockFamily
-      (ExternalLabel := ExternalFieldLabel Mode)
-      (InternalLabel := QuarticVertexLabel Mode) → Prop)
-    [DecidablePred P] [DecidablePred Q]
-    (hPQ : ∀ F, Q (layout.ownerSlotCongrConnectedBlockFamilyEquiv e F) ↔ P F)
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) :
-    (∑ G : (layout.ownerSlotCongr e).ConnectedBlockFamily
-        (ExternalLabel := ExternalFieldLabel Mode)
-        (InternalLabel := QuarticVertexLabel Mode),
-      if Q G then
-        ExternalInsertionWickDiagram.dysonAmplitude
-          ((layout.ownerSlotCongr e).assembleDiagram
-            (Finset.univ : Finset (Fin n)) G.1)
-          ε β g externalTime
-      else 0) =
-      ∑ F : layout.ConnectedBlockFamily
-          (ExternalLabel := ExternalFieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode),
-        if P F then
-          ExternalInsertionWickDiagram.orderedDysonAmplitude
-            (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1)
-            ε β g externalTime
-            (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
-              (fullInteractionSlotEquiv e).symm)
-        else 0 := by
-  let weight : (layout.ownerSlotCongr e).ConnectedBlockFamily
-      (ExternalLabel := ExternalFieldLabel Mode)
-      (InternalLabel := QuarticVertexLabel Mode) → ℂ :=
-    fun G =>
-      if Q G then
-        ExternalInsertionWickDiagram.dysonAmplitude
-          ((layout.ownerSlotCongr e).assembleDiagram
-            (Finset.univ : Finset (Fin n)) G.1)
-          ε β g externalTime
-      else 0
-  change (∑ G, weight G) = _
-  rw [← Equiv.sum_comp (layout.ownerSlotCongrConnectedBlockFamilyEquiv e) weight]
-  apply Finset.sum_congr rfl
-  intro F _
-  dsimp [weight]
-  have hfamily :
-      (layout.ownerSlotCongrConnectedBlockFamilyEquiv e F).1 =
-        layout.ownerSlotCongrBlockFamily e F.1 := by
-    funext B
-    exact layout.ownerSlotCongrConnectedBlockFamilyEquiv_apply e F B
-  have hamplitude :
-      ExternalInsertionWickDiagram.dysonAmplitude
-          ((layout.ownerSlotCongr e).assembleDiagram
-            (Finset.univ : Finset (Fin n))
-            (layout.ownerSlotCongrConnectedBlockFamilyEquiv e F).1)
-          ε β g externalTime =
-        ExternalInsertionWickDiagram.orderedDysonAmplitude
-          (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1)
-          ε β g externalTime
-          (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
-            (fullInteractionSlotEquiv e).symm) := by
-    rw [hfamily, layout.assembleDiagram_ownerSlotCongr e F.1]
-    exact ExternalInsertionWickDiagram.slotCongr_dysonAmplitude_eq_orderedDysonAmplitude
-      (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1)
-      (fullInteractionSlotEquiv e) ε β hβ g externalTime
-  exact if_congr (hPQ F) hamplitude rfl
-
-
-open Classical in
 /-- Reindex **all physically connected Wick-block families** while
 preserving the external source labels of the assembled physical diagram,
 independently of a block-dependent source-label type. The canonical
@@ -335,20 +245,21 @@ theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordere
             (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
               (fullInteractionSlotEquiv e).symm)
         else 0 := by
-  apply sum_ownerSlotCongr_connectedDyson_eq_ordered_of_predicates layout e
-    (fun F => (layout.assembleDiagram
-      (Finset.univ : Finset (Fin n)) F.1).externalLabel = labels)
-    (fun G => ((layout.ownerSlotCongr e).assembleDiagram
-      (Finset.univ : Finset (Fin n)) G.1).externalLabel = labels)
-    ?_ ε β hβ g externalTime
+  symm
+  refine Fintype.sum_equiv (layout.ownerSlotCongrConnectedBlockFamilyEquiv e) _ _ ?_
   intro F
   have hfamily :
       (layout.ownerSlotCongrConnectedBlockFamilyEquiv e F).1 =
         layout.ownerSlotCongrBlockFamily e F.1 := by
     funext B
     exact layout.ownerSlotCongrConnectedBlockFamilyEquiv_apply e F B
-  rw [hfamily, layout.assembleDiagram_ownerSlotCongr e F.1]
-  rfl
+  rw [hfamily, layout.assembleDiagram_ownerSlotCongr e F.1,
+    ExternalInsertionDiagram.slotCongr_externalLabel]
+  exact if_congr Iff.rfl
+    (ExternalInsertionWickDiagram.slotCongr_dysonAmplitude_eq_orderedDysonAmplitude
+      (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1)
+      (fullInteractionSlotEquiv e) ε β hβ g externalTime).symm rfl
+
 
 open Classical in
 /-- At fixed physical external partition and interaction sizes, the
