@@ -83,8 +83,13 @@ theorem bornMeasure_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1)) :
   rw [P.bornMeasure_apply _ s hs, P.vectorMeasure_apply ψ.1 s hs]
   apply congrArg ENNReal.ofReal
   apply Complex.ofReal_injective
-  rw [Complex.coe_selfAdjointEquiv,
-    DensityOperator.expectation_pure, coe_diagonalExpectationValue_right]
+  calc
+    _ = (pure ψ).expectation (P.effect s) :=
+      Complex.coe_selfAdjointEquiv _
+    _ = inner ℂ ψ.1 (P.effect s ψ.1) :=
+      DensityOperator.expectation_pure ψ (P.effect s)
+    _ = _ := (coe_diagonalExpectationValue_right
+      (P.effect s) (P.pos s hs).isSelfAdjoint ψ.1).symm
 
 /-- Relabeling outcomes pushes the Born measure forward. -/
 theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
