@@ -68,7 +68,7 @@ function isRieszMap(node, space) {
 export function roleOf(node, roles, depth = 0) {
   if (!node || depth > 32) return undefined;
   if (node.kind === "var") return roles.get(node.id);
-  if (node.valueType && ((node.kind === "text" && ["0", "1"].includes(node.text)) ||
+  if (node.valueType && ((node.kind === "text" && node.text === "0") ||
       ["LinearMap.id", "ContinuousLinearMap.id"].includes(constantHead(node)))) {
     const role = typeRole(node.valueType, (id) => roles.get(id)?.kind === "space");
     if (node.kind === "text") return rawRole(role, "operator") || (node.text === "0" && rawRole(role, "vector")) ? role : undefined;
