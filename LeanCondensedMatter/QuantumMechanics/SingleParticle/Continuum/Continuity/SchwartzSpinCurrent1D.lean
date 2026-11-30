@@ -141,7 +141,7 @@ theorem symmetrizedSpinCurrent_eq_velocity_comp_spin
         (schwartzSpinOperatorLinear ℏ spinComponent) =
       (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ).comp
         (schwartzSpinOperatorLinear ℏ spinComponent) := by
-  apply _root_.LinearMap.symmetrizedProduct_eq_comp_of_commutes
+  apply _root_.LinearMap.symmetrizedProduct_eq_mul_of_commutes
   change
     ⁅(SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft (Fin 2),
       FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
