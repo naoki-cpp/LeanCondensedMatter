@@ -113,8 +113,7 @@ theorem localizationCorrectionCurrentFlux_eq_zero_of_commutes
     localizationCorrectionCurrentFlux velocity m N = 0 := by
   apply LinearMap.ext
   intro α
-  rw [localizationCorrectionCurrentFlux_apply velocity m N α, hcomm α]
-  simp
+  simp [hcomm α]
 
 /-- Scalar multiples of the algebra unit have no localization correction. -/
 @[simp]
@@ -130,20 +129,6 @@ theorem localizationCorrectionCurrentFlux_smul_one
 end CorrectedFlux
 
 section CorrectedCurrent
-
-/-- A velocity representation of localizer evolution lifts to the generic nested current flux for
-an arbitrary transported operator `m`; no locality/commutation assumption on `m` is needed. -/
-theorem nestedSymmetrizedCurrentFlux_eq_comp
-    (L : Test →ₗ[K] A)
-    (m velocity : A)
-    (d : Test →ₗ[K] OneForm)
-    (N : OneForm →ₗ[K] A)
-    (hvelocity : L =
-      (localizedQuantityFunctional N velocity).comp d) :
-    localizedQuantityFunctional L m =
-      (nestedSymmetrizedCurrentFlux velocity m N).comp d := by
-  subst L
-  rfl
 
 /-- Any representative of a transport already represented by the nested flux agrees with that
 flux on exact differentials, regardless of how the original transport was obtained. -/
@@ -201,10 +186,10 @@ noncomputable def symmetrizedVelocityCurrentRepresentation
       (localizedQuantityFunctional N) where
   val := LinearMap.symmetrizedProduct (K := K) velocity m
   property := by
-    change localizedQuantityFunctional L m =
+    rw [hvelocity]
+    change (nestedSymmetrizedCurrentFlux velocity m N).comp d =
       (symmetrizedCurrentFlux velocity m N).comp d
-    rw [nestedSymmetrizedCurrentFlux_eq_comp L m velocity d N hvelocity,
-      nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
+    rw [nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
       localizationCorrectionCurrentFlux_eq_zero_of_commutes
         velocity m N hcomm, add_zero]
 
