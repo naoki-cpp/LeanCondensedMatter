@@ -92,16 +92,9 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
     2 * (data.hamiltonianDerivativeMatrixElement 0 (oppositeBand band) band *
       data.hamiltonianDerivativeMatrixElement 1 band (oppositeBand band)).im /
         interbandEnergyGap band v m px py ^ 2
-  have hgapEq :
-      data.energy band - data.energy (oppositeBand band) =
-        interbandEnergyGap band v m px py := by
-    rfl
   rw [data.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements
-    0 1 band hself hnondegenerate]
-  rw [sum_band_eq_add_oppositeBand _ band]
-  rw [ite_eq_left (show band = band from rfl), ite_eq_right (ne_oppositeBand band).symm, zero_add]
-  rw [div_mul_div_comm, ← Complex.ofReal_mul, Complex.div_ofReal_im, ← pow_two, hgapEq]
-  ring
+    0 1 band hself hnondegenerate, sum_band_eq_add_oppositeBand _ band,
+    ite_eq_left (show band = band from rfl), ite_eq_right (ne_oppositeBand band).symm, zero_add]
 
 /-- The projector/force-matrix expression equals the closed massive-Dirac Berry curvature away
 from the band degeneracy. -/
