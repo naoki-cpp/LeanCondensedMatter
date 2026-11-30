@@ -365,20 +365,11 @@ theorem ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local
         (d.legInComponent C.1) (d.legInComponent_partner_iff C.1)
         (d.componentBlockLegEquiv C) T)
   rw [htransport]
-  apply PairingOn.ext
-  apply Equiv.ext
+  dsimp only [P]
+  apply PairingOn.restrictAlongEquiv_eq
   intro i
-  have hpair : (T.symm (P.partner i)).1 =
-      d.pairing.partner (T.symm i).1 :=
-    d.pairing.restrictAlongEquiv_partner_symm_val
-      (d.legInComponent C.1) (d.legInComponent_partner_iff C.1) T i
-  have hpair' :
-      (layout.legEquiv S).symm ⟨B, P.partner i⟩ =
-        d.pairing.partner ((layout.legEquiv S).symm ⟨B, i⟩) := by
-    simpa only [T, layout.physicalComponentLegEquiv_symm_val] using hpair
-  rw [layout.assembleDiagram_partner S F B i] at hpair'
-  have hsigma := (layout.legEquiv S).symm.injective hpair'
-  exact eq_of_heq (Sigma.mk.inj_iff.mp hsigma).2
+  simpa only [T, layout.physicalComponentLegEquiv_symm_val] using
+    (layout.assembleDiagram_partner S F B i)
 
 /-- The local external-pair parameter of an actual assembled graph component
 is the half-cardinality of its assigned source-partition block. This closes
