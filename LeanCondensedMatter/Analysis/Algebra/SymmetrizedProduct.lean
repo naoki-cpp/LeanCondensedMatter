@@ -79,13 +79,6 @@ theorem symmetrizedProduct_nested (a v m : A) :
     smul_sub, smul_smul, mul_assoc]
   module
 
-/-- If the outer factors commute, symmetric multiplication reassociates. -/
-theorem symmetrizedProduct_nested_eq_of_commutes (a v m : A) (ham : ⁅a, m⁆ = 0) :
-    symmetrizedProduct (K := K) (symmetrizedProduct (K := K) a v) m =
-      symmetrizedProduct (K := K) a (symmetrizedProduct (K := K) v m) := by
-  rw [symmetrizedProduct_nested, ham]
-  simp
-
 /-- The commutator is a derivation of the symmetric product. -/
 theorem lie_symmetrizedProduct (h a b : A) :
     ⁅h, symmetrizedProduct (K := K) a b⁆ =

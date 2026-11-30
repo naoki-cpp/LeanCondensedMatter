@@ -135,14 +135,14 @@ the factorial and harmonic coefficients. No Wronskian
 hypothesis and no imported special-function identity. -/
 theorem besselFormalJ0H0_wronskian :
     FrobeniusWronskian.invariant besselFormalJ0 besselFormalH0 = 1 := by
-  apply FrobeniusWronskian.invariant_eq_one
+  rw [FrobeniusWronskian.invariant_eq_C_square, besselFormalJ0_constantCoeff]
+  · simp
   · simpa only [Derivation.leibniz,
       PowerSeries.derivative_X, smul_eq_mul, mul_one, one_mul, add_comm] using
         besselFormalJ0_frobenius
   · simpa only [Derivation.leibniz,
       PowerSeries.derivative_X, smul_eq_mul, mul_one, one_mul, add_comm] using
         besselFormalH0_frobenius
-  · exact besselFormalJ0_constantCoeff
 
 end
 

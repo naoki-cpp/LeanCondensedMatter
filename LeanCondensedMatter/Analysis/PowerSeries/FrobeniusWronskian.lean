@@ -77,18 +77,6 @@ theorem invariant_eq_C_square [Algebra ℚ R]
   exact PowerSeries.derivative.ext
     (by simpa only [PowerSeries.derivative_C] using hderiv) hconst
 
-/-- Unit normalization of the generic formal Frobenius invariant. -/
-theorem invariant_eq_one [Algebra ℚ R]
-    (A B : R⟦X⟧)
-    (hA : PowerSeries.X * PowerSeries.derivative (PowerSeries.derivative A) +
-        PowerSeries.derivative A = A)
-    (hB : PowerSeries.X * PowerSeries.derivative (PowerSeries.derivative B) +
-        PowerSeries.derivative B = B + PowerSeries.derivative A)
-    (hA0 : PowerSeries.constantCoeff A = 1) :
-    invariant A B = 1 := by
-  rw [invariant_eq_C_square A B hA hB, hA0]
-  simp
-
 end
 
 end FrobeniusWronskian
