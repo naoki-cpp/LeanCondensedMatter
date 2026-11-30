@@ -301,7 +301,6 @@ a substantive proof step, a coordinate/representation expansion, or a nontrivial
 
 - `SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteAnalyticBasis` — occupation-basis coordinate expansion; the generic trace evaluation remains the global normal form.
 
-- `LinearMap.symmetrizedProductBilinear_apply` — explicit bridge from the bilinear owner to the pointwise wrapper; keeping it out of the global simp set avoids a rewrite cycle.
 - `InternalSpace.dotProduct_pauliAxis` — explicit x/y/z coordinate expansion.
 - `eigenbasisBoltzmannWeight_pos` — positivity fact, not normalization.
 - `eigenbasisBoltzmannWeight_nonneg` — positivity fact, not normalization.
