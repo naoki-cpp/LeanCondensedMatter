@@ -21,14 +21,16 @@ noncomputable section
 open MeasureTheory Set
 open scoped Interval
 
+variable {E F G : Type*}
+variable [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable [NormedAddCommGroup F] [NormedSpace ℝ F]
+variable [NormedAddCommGroup G] [NormedSpace ℝ G]
+
 /-- A pointwise conservation equation implies a weak balance for any continuous bilinear
 pairing of test data with currents and density rates. Only the paired derivative terms need
 to be interval integrable; no multiplication on the spaces is required. -/
 theorem weak_continuity_interval_of_pointwise
-    {E F G : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
+    [CompleteSpace G]
     (B : E →L[ℝ] F →L[ℝ] G) (a b : ℝ)
     {test testDerivative : ℝ → E}
     {current currentDerivative densityTimeDerivative : ℝ → F}
@@ -40,12 +42,8 @@ theorem weak_continuity_interval_of_pointwise
     (∫ x in a..b, B (test x) (densityTimeDerivative x)) =
       (∫ x in a..b, B (testDerivative x) (current x)) -
         (B (test b) (current b) - B (test a) (current a)) := by
-  have hdensity : densityTimeDerivative = fun x => -currentDerivative x := by
-    funext x
-    calc
-      densityTimeDerivative x = densityTimeDerivative x + currentDerivative x -
-          currentDerivative x := (add_sub_cancel_right _ _).symm
-      _ = -currentDerivative x := by rw [hcontinuity x, zero_sub]
+  have hdensity : densityTimeDerivative = fun x => -currentDerivative x :=
+    funext fun x => eq_neg_of_add_eq_zero_left (hcontinuity x)
   have hsum := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun x hx => B.hasDerivAt_of_bilinear (fun _ => htest x hx) (fun _ => hcurrent x hx))
     (hcurrentPair.add htestPair)
@@ -58,10 +56,6 @@ theorem weak_continuity_interval_of_pointwise
 /-- A strict support window removes the boundary term and identifies a weak interval
 balance for any continuous bilinear pairing with the corresponding full-line identity. -/
 theorem weak_continuity_wholeSpace_of_interval
-    {E F G : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [NormedAddCommGroup G] [NormedSpace ℝ G]
     (B : E →L[ℝ] F →L[ℝ] G) (a b : ℝ)
     {test : ℝ → E} {current densityTimeDerivative : ℝ → F}
     (htestSupport : tsupport test ⊆ Ioo a b)
@@ -83,10 +77,6 @@ theorem weak_continuity_wholeSpace_of_interval
 with weak boundary flux to the full-line derivative. The density need not arise
 from a wavefunction or a particular evolution equation. -/
 theorem hasDerivAt_weak_continuity_wholeSpace_of_interval
-    {E F G : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [NormedAddCommGroup G] [NormedSpace ℝ G]
     (B : E →L[ℝ] F →L[ℝ] G) (a b t : ℝ)
     {test : ℝ → E} {density : ℝ → ℝ → F} {current : ℝ → F}
     (htestSupport : tsupport test ⊆ Ioo a b)
@@ -97,13 +87,10 @@ theorem hasDerivAt_weak_continuity_wholeSpace_of_interval
     HasDerivAt (fun τ => ∫ x, B (test x) (density τ x))
       (∫ x, B (deriv test x) (current x)) t := by
   have hzero (y : F) : B 0 y = 0 := by simp
-  have hDensityWindow :
-      (fun τ => ∫ x in a..b, B (test x) (density τ x)) =
-        fun τ => ∫ x, B (test x) (density τ x) :=
-    funext fun τ => MeasureTheory.integral_pairing_eq_integral_of_tsupport_subset_Ioo
-      (fun x y => B x y) hzero htestSupport
-  rw [hDensityWindow, MeasureTheory.integral_pairing_eq_integral_of_tsupport_subset_Ioo
-    (fun x y => B x y) hzero (tsupport_deriv_subset.trans htestSupport)] at hInterval
+  simp_rw [MeasureTheory.integral_pairing_eq_integral_of_tsupport_subset_Ioo
+      (fun x y => B x y) hzero htestSupport,
+    MeasureTheory.integral_pairing_eq_integral_of_tsupport_subset_Ioo
+      (fun x y => B x y) hzero (tsupport_deriv_subset.trans htestSupport)] at hInterval
   rcases MeasureTheory.endpoint_values_eq_zero_of_tsupport_subset_Ioo htestSupport with ⟨ha, hb⟩
   simpa [ha, hb, hzero] using hInterval
 
