@@ -45,6 +45,16 @@ theorem spectralKernel_nonneg
   unfold spectralKernel
   positivity
 
+/-- Multiplication by the nonnegative Lorentzian kernel preserves a complex norm majorant. -/
+theorem norm_spectralKernel_mul_le
+    (offset broadening C : ℝ) (z : ℂ) (hbroadening : 0 ≤ broadening)
+    (hz : ‖z‖ ≤ C) :
+    ‖(spectralKernel offset broadening : ℂ) * z‖ ≤ C * spectralKernel offset broadening := by
+  have hkernel := spectralKernel_nonneg offset broadening hbroadening
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hkernel,
+    mul_comm (spectralKernel offset broadening) ‖z‖]
+  exact mul_le_mul_of_nonneg_right hz hkernel
+
 /-- For nonzero broadening the Lorentzian kernel is continuous as a function of energy offset. -/
 theorem continuous_spectralKernel_fixed_broadening
     (broadening : ℝ) (hbroadening : broadening ≠ 0) :
