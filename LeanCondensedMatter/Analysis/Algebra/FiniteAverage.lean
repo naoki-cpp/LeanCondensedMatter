@@ -126,7 +126,6 @@ theorem finiteWeightedAverage_sandwich_scalar {A : Type*} [Ring A] [Algebra ℂ 
     (u : Ω → ℂ) (x : A) :
     finiteWeightedAverage w (fun ω => (u ω • (1 : A)) * x * (u ω • (1 : A))) =
       finiteWeightedAverage w (fun ω => u ω ^ 2) • x := by
-
   rw [show (fun ω => (u ω • (1 : A)) * x * (u ω • (1 : A))) =
       (fun ω => u ω ^ 2 • x) by
     funext ω
@@ -139,7 +138,6 @@ theorem finiteWeightedAverage_sandwich_mul {A : Type*} [Ring A] [Algebra ℂ A]
     (v : Ω → A) (x y : A) (h : ∀ ω, Commute (v ω) y) :
     finiteWeightedAverage w (fun ω => v ω * x * v ω) * y =
       finiteWeightedAverage w (fun ω => v ω * (x * y) * v ω) := by
-
   calc
     _ = finiteWeightedAverage w (fun ω => (v ω * x * v ω) * y) :=
       map_finiteWeightedSum (fun ω => (w ω : ℂ))
@@ -152,7 +150,6 @@ theorem mul_finiteWeightedAverage_sandwich {A : Type*} [Ring A] [Algebra ℂ A]
     (v : Ω → A) (x y : A) (h : ∀ ω, Commute (v ω) y) :
     y * finiteWeightedAverage w (fun ω => v ω * x * v ω) =
       finiteWeightedAverage w (fun ω => v ω * (y * x) * v ω) := by
-
   calc
     _ = finiteWeightedAverage w (fun ω => y * (v ω * x * v ω)) :=
       map_finiteWeightedSum (fun ω => (w ω : ℂ))
