@@ -1,5 +1,4 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Normalize
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Purity
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
