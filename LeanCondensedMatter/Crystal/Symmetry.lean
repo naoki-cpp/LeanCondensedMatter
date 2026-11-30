@@ -114,27 +114,14 @@ theorem mem_site_orbit_iff (X : AtomicConfiguration E Species) (x y : X.Site) :
     y ∈ MulAction.orbit X.symmetryGroup x ↔
       ∃ g : X.symmetryGroup, (g : E ≃ᵢ E) x = (y : E) := by
   rw [MulAction.mem_orbit_iff]
-  constructor
-  · rintro ⟨g, h⟩
-    refine ⟨g, ?_⟩
-    exact congrArg (fun z : X.Site => (z : E)) h
-  · rintro ⟨g, h⟩
-    refine ⟨g, ?_⟩
-    apply Subtype.ext
-    exact h
+  exact exists_congr fun g => Subtype.coe_injective.eq_iff.symm
 
 /-- Fixing a site under the canonical action is exactly fixing its underlying ambient point. -/
 @[simp]
 theorem smul_site_eq_self_iff (X : AtomicConfiguration E Species) (g : X.symmetryGroup)
     (x : X.Site) :
     g • x = x ↔ (g : E ≃ᵢ E) x = x := by
-  constructor
-  · intro h
-    have hcoe := congrArg (fun y : X.Site => (y : E)) h
-    simpa using hcoe
-  · intro h
-    apply Subtype.ext
-    simpa using h
+  exact Subtype.coe_injective.eq_iff.symm
 
 /-- The canonical site action preserves the species label. -/
 @[simp]
@@ -201,12 +188,7 @@ theorem smul_bond_eq_self_iff (X : AtomicConfiguration E Species) (g : X.symmetr
     (b : X.Bond) :
     g • b = b ↔
       Sym2.map (fun x : X.Site => g • x) (b : Sym2 X.Site) = (b : Sym2 X.Site) := by
-  constructor
-  · intro h
-    simpa using congrArg (fun c : X.Bond => (c : Sym2 X.Site)) h
-  · intro h
-    apply Subtype.ext
-    exact h
+  exact Subtype.coe_injective.eq_iff.symm
 
 /-- Membership in a bond orbit is exactly reachability of the underlying unordered pair. -/
 @[simp]
@@ -215,14 +197,7 @@ theorem mem_bond_orbit_iff (X : AtomicConfiguration E Species) (b c : X.Bond) :
       ∃ g : X.symmetryGroup,
         Sym2.map (fun x : X.Site => g • x) (b : Sym2 X.Site) = (c : Sym2 X.Site) := by
   rw [MulAction.mem_orbit_iff]
-  constructor
-  · rintro ⟨g, h⟩
-    refine ⟨g, ?_⟩
-    simpa using congrArg (fun d : X.Bond => (d : Sym2 X.Site)) h
-  · rintro ⟨g, h⟩
-    refine ⟨g, ?_⟩
-    apply Subtype.ext
-    exact h
+  exact exists_congr fun g => Subtype.coe_injective.eq_iff.symm
 
 end Symmetry
 
