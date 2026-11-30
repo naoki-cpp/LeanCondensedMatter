@@ -15,7 +15,7 @@ For finite mode types, the sum over occupation states converges if every mode sa
 `0 < β ε i`, and the total weight equals the product of the one-mode geometric series.
 
 The one-mode series is geometric and is summable exactly when `0 < β ε`.
-The multi-mode summability proof specializes `Finsupp.hasSum_prod_nonneg` using the algebraic factorization
+The multi-mode summability proof specializes `Finsupp.hasSum_prod` using the algebraic factorization
 and the one-mode summability theorem.
 -/
 
@@ -81,10 +81,11 @@ theorem hasSum_boltzmannWeight {Mode : Type*} [Fintype Mode] (ε : Mode → ℝ)
     HasSum (boltzmannWeight ε β) (∏ i, (1 - Real.exp (-β * ε i))⁻¹) := by
   rw [show boltzmannWeight ε β =
     fun n => ∏ i, oneModeBoltzmannWeight β (ε i) (n i) from funext (boltzmannWeight_eq_prod ε β)]
-  exact Finsupp.hasSum_prod_nonneg (fun i k => oneModeBoltzmannWeight β (ε i) k)
+  exact Finsupp.hasSum_prod (fun i k => oneModeBoltzmannWeight β (ε i) k)
     (fun i => (1 - Real.exp (-β * ε i))⁻¹)
     (fun i => hasSum_oneModeBoltzmannWeight (hpos i))
-    (fun i k => Real.exp_nonneg _)
+    (fun i => (hasSum_oneModeBoltzmannWeight (hpos i)).summable.congr
+      (fun k => (Real.norm_of_nonneg (Real.exp_nonneg _)).symm))
 
 theorem tsum_boltzmannWeight {Mode : Type*} [Fintype Mode] (ε : Mode → ℝ)
     (β : ℝ) (hpos : ∀ i, 0 < β * ε i) :
