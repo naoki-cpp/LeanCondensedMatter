@@ -659,6 +659,11 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
         return (Json.mkObj [("kind", .str "lambda"), ("binder", binder), ("body", bodyTree)], rest)
       set rest
       return node
+  | .forallE _ domain body binderInfo =>
+      if binderInfo != .default || body.hasLooseBVars then return ← liftM fallback
+      return .mkObj [("kind", .str "arrow"),
+        ("domain", ← presentationExpression domain includeLambdas),
+        ("codomain", ← presentationExpression body includeLambdas)]
   | .fvar id =>
       return .mkObj [("kind", .str "var"), ("id", .str id.name.toString),
         ("name", .str (← liftM <| presentationText value))]
@@ -670,7 +675,13 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
       let fn := value.getAppFn
       -- The numeral index of OfNat.ofNat is implicit. Keep Lean's literal text
       -- instead of serializing all numerals as the same zero-argument application.
-      if fn.constName? == some `OfNat.ofNat then return ← liftM fallback
+      if fn.constName? == some `OfNat.ofNat then
+        let literal ← liftM <| presentationText value
+        if literal == "0" || literal == "1" then
+          let ty ← liftM <| inferType value
+          return .mkObj [("kind", .str "text"), ("text", .str literal),
+            ("valueType", ← presentationExpression ty includeLambdas)]
+        return ← liftM fallback
       let mut fnType ← liftM <| inferType fn
       let mut arguments := #[]
       for argument in value.getAppArgs do
@@ -679,10 +690,14 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
         if binderInfo == .default then
           arguments := arguments.push (← presentationExpression argument includeLambdas)
         fnType := body.instantiate1 argument
-      return .mkObj [("kind", .str "app"), ("fn", ← presentationExpression fn includeLambdas),
+      let node := Json.mkObj [("kind", .str "app"), ("fn", ← presentationExpression fn includeLambdas),
         ("args", .arr arguments),
         ("argumentType", .str (← liftM <| presentationTypeName (value.getAppArgs.back!))),
         ("resultType", .str (← liftM <| presentationTypeName value))]
+      if fn.constName? == some `LinearMap.id || fn.constName? == some `ContinuousLinearMap.id then
+        let ty ← liftM <| inferType value
+        return node.setObjVal! "valueType" (← presentationExpression ty includeLambdas)
+      return node
   | _ => return ← liftM fallback
 
 private def presentationTree (value : Expr) : MetaM Json :=
