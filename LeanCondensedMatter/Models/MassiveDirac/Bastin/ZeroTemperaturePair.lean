@@ -105,30 +105,14 @@ theorem norm_targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral_
       radialInterbandSpectatorUniformBound e v m radius *
         (∫ offset in -radius..radius,
           Lorentzian.spectralKernel offset broadening) := by
-  have hab : -radius ≤ radius := by linarith
-  have hkernelInt := Lorentzian.intervalIntegrable_spectralKernel
-    (-radius) radius broadening hbroadening.ne'
   unfold targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
-  have hineq :
-      ‖∫ offset in -radius..radius,
-          ((zeroTemperatureOccupation fermiEnergy
-              (bandEnergy band v m p 0 + offset) : ℝ) : ℂ) *
-            ((Lorentzian.spectralKernel offset broadening : ℂ) *
-              targetCenteredInterbandSpectatorCurrentFactor
-                band e v m p 0 (offset, broadening))‖ ≤
-        ∫ offset in -radius..radius,
-          radialInterbandSpectatorUniformBound e v m radius *
-            Lorentzian.spectralKernel offset broadening := by
-    apply intervalIntegral.norm_integral_le_of_norm_le hab
-    · filter_upwards with offset
-      intro hoffset
-      apply norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
-        band e v m p fermiEnergy offset radius broadening hm hradius
-      · exact abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩
-      · exact hbroadening.le
-    · exact hkernelInt.const_mul (radialInterbandSpectatorUniformBound e v m radius)
-  rw [intervalIntegral.integral_const_mul] at hineq
-  exact hineq
+  apply Lorentzian.norm_integral_le_mul_integral_spectralKernel
+    _ (-radius) radius broadening (radialInterbandSpectatorUniformBound e v m radius)
+    (by linarith) hbroadening.ne'
+  intro offset hoffset
+  exact norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
+    band e v m p fermiEnergy offset radius broadening hm hradius
+    (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩) hbroadening.le
 
 /-- The complete occupation-weighted target-centered pair is uniformly bounded in radial momentum
 and positive broadening by the same constant as the unweighted pair. -/

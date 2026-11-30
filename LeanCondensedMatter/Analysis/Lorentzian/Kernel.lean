@@ -64,6 +64,20 @@ theorem intervalIntegrable_spectralKernel
   exact (continuous_spectralKernel_fixed_broadening broadening hbroadening).intervalIntegrable
     (μ := MeasureTheory.volume) lower upper
 
+/-- A pointwise Lorentzian majorant bounds the integral norm by the exact interval kernel mass. -/
+theorem norm_integral_le_mul_integral_spectralKernel
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : ℝ → E) (lower upper broadening C : ℝ)
+    (hab : lower ≤ upper) (hbroadening : broadening ≠ 0)
+    (hbound : ∀ offset ∈ Set.Ioc lower upper, ‖f offset‖ ≤ C * spectralKernel offset broadening) :
+    ‖∫ offset in lower..upper, f offset‖ ≤
+      C * (∫ offset in lower..upper, spectralKernel offset broadening) := by
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.norm_integral_le_of_norm_le hab
+  · filter_upwards with offset
+    exact hbound offset
+  · exact (intervalIntegrable_spectralKernel lower upper broadening hbroadening).const_mul C
+
 private theorem complex_offset_add_I_ne_zero
     (offset broadening : ℝ) (hbroadening : broadening ≠ 0) :
     (offset : ℂ) + (broadening : ℂ) * Complex.I ≠ 0 := by

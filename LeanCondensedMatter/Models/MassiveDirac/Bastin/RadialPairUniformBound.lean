@@ -65,28 +65,14 @@ theorem norm_targetCenteredInterbandSpectatorCurrentPoleIntegral_radial_le
       radialInterbandSpectatorUniformBound e v m radius *
         (∫ offset in -radius..radius,
           Lorentzian.spectralKernel offset broadening) := by
-  have hab : -radius ≤ radius := by linarith
-  have hkernelInt := Lorentzian.intervalIntegrable_spectralKernel
-    (-radius) radius broadening hbroadening.ne'
   unfold targetCenteredInterbandSpectatorCurrentPoleIntegral
-  have hineq :
-      ‖∫ offset in -radius..radius,
-          (Lorentzian.spectralKernel offset broadening : ℂ) *
-            targetCenteredInterbandSpectatorCurrentFactor
-              band e v m p 0 (offset, broadening)‖ ≤
-        ∫ offset in -radius..radius,
-          radialInterbandSpectatorUniformBound e v m radius *
-            Lorentzian.spectralKernel offset broadening := by
-    apply intervalIntegral.norm_integral_le_of_norm_le hab
-    · filter_upwards with offset
-      intro hoffset
-      apply norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-        band e v m p offset radius broadening hm hradius
-      · exact abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩
-      · exact hbroadening.le
-    · exact hkernelInt.const_mul (radialInterbandSpectatorUniformBound e v m radius)
-  rw [intervalIntegral.integral_const_mul] at hineq
-  exact hineq
+  apply Lorentzian.norm_integral_le_mul_integral_spectralKernel
+    _ (-radius) radius broadening (radialInterbandSpectatorUniformBound e v m radius)
+    (by linarith) hbroadening.ne'
+  intro offset hoffset
+  exact norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
+    band e v m p offset radius broadening hm hradius
+    (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩) hbroadening.le
 
 /-- Uniform norm bound for the complete energy-integrated radial Bastin pair. -/
 def radialInterbandBastinPairUniformBound

@@ -140,24 +140,13 @@ private theorem norm_integral_spectralKernel_mul_regularFactorError_le
       tolerance *
         (∫ offset in -innerRadius..innerRadius,
           spectralKernel offset broadening) := by
-  have hab : -innerRadius ≤ innerRadius := by linarith
-  have hkernelInt := intervalIntegrable_spectralKernel
-    (-innerRadius) innerRadius broadening hbroadening.ne'
-  have hineq :
-      ‖∫ offset in -innerRadius..innerRadius,
-          regularFactorErrorIntegrand factor broadening offset‖ ≤
-        ∫ offset in -innerRadius..innerRadius,
-          tolerance * spectralKernel offset broadening := by
-    apply intervalIntegral.norm_integral_le_of_norm_le hab
-    · filter_upwards with offset
-      intro hoffset
-      apply norm_spectralKernel_mul_regularFactorError_le
-        factor offset broadening tolerance hbroadening.le
-      apply herror offset
-      exact abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩
-    · exact hkernelInt.const_mul tolerance
-  rw [intervalIntegral.integral_const_mul] at hineq
-  exact hineq
+  apply norm_integral_le_mul_integral_spectralKernel
+    (regularFactorErrorIntegrand factor broadening) (-innerRadius) innerRadius
+    broadening tolerance (by linarith) hbroadening.ne'
+  intro offset hoffset
+  apply norm_spectralKernel_mul_regularFactorError_le
+    factor offset broadening tolerance hbroadening.le
+  exact herror offset (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩)
 
 /-- The two outer Lorentzian windows together give the mass outside the inner window. -/
 private theorem outer_spectralKernel_integrals_eq_tailMass
@@ -191,44 +180,38 @@ private theorem norm_regularFactorOuterErrorIntegral_le
       C * spectralTailMass innerRadius outerRadius broadening := by
   have hleftOrder : -outerRadius ≤ -innerRadius := by linarith
   have hrightOrder : innerRadius ≤ outerRadius := hnested
-  have hleftKernel := intervalIntegrable_spectralKernel
-    (-outerRadius) (-innerRadius) broadening hbroadening.ne'
-  have hrightKernel := intervalIntegrable_spectralKernel
-    innerRadius outerRadius broadening hbroadening.ne'
   have hleftBound :
       ‖∫ offset in -outerRadius..-innerRadius,
           regularFactorErrorIntegrand factor broadening offset‖ ≤
-        ∫ offset in -outerRadius..-innerRadius,
-          C * spectralKernel offset broadening := by
-    apply intervalIntegral.norm_integral_le_of_norm_le hleftOrder
-    · filter_upwards with offset
-      intro hoffset
-      apply norm_spectralKernel_mul_regularFactorError_le
-        factor offset broadening C hbroadening.le
-      have hoffsetNonpos : offset ≤ 0 := by linarith [hoffset.2]
-      apply herror offset
-      · rw [abs_of_nonpos hoffsetNonpos]
-        linarith [hoffset.2]
-      · rw [abs_of_nonpos hoffsetNonpos]
-        linarith [hoffset.1]
-    · exact hleftKernel.const_mul C
+        C * (∫ offset in -outerRadius..-innerRadius, spectralKernel offset broadening) := by
+    apply norm_integral_le_mul_integral_spectralKernel
+      (regularFactorErrorIntegrand factor broadening) (-outerRadius) (-innerRadius)
+      broadening C hleftOrder hbroadening.ne'
+    intro offset hoffset
+    apply norm_spectralKernel_mul_regularFactorError_le
+      factor offset broadening C hbroadening.le
+    have hoffsetNonpos : offset ≤ 0 := by linarith [hoffset.2]
+    apply herror offset
+    · rw [abs_of_nonpos hoffsetNonpos]
+      linarith [hoffset.2]
+    · rw [abs_of_nonpos hoffsetNonpos]
+      linarith [hoffset.1]
   have hrightBound :
       ‖∫ offset in innerRadius..outerRadius,
           regularFactorErrorIntegrand factor broadening offset‖ ≤
-        ∫ offset in innerRadius..outerRadius,
-          C * spectralKernel offset broadening := by
-    apply intervalIntegral.norm_integral_le_of_norm_le hrightOrder
-    · filter_upwards with offset
-      intro hoffset
-      apply norm_spectralKernel_mul_regularFactorError_le
-        factor offset broadening C hbroadening.le
-      have hoffsetNonneg : 0 ≤ offset := by linarith [hoffset.1]
-      apply herror offset
-      · rw [abs_of_nonneg hoffsetNonneg]
-        linarith [hoffset.1]
-      · rw [abs_of_nonneg hoffsetNonneg]
-        exact hoffset.2
-    · exact hrightKernel.const_mul C
+        C * (∫ offset in innerRadius..outerRadius, spectralKernel offset broadening) := by
+    apply norm_integral_le_mul_integral_spectralKernel
+      (regularFactorErrorIntegrand factor broadening) innerRadius outerRadius
+      broadening C hrightOrder hbroadening.ne'
+    intro offset hoffset
+    apply norm_spectralKernel_mul_regularFactorError_le
+      factor offset broadening C hbroadening.le
+    have hoffsetNonneg : 0 ≤ offset := by linarith [hoffset.1]
+    apply herror offset
+    · rw [abs_of_nonneg hoffsetNonneg]
+      linarith [hoffset.1]
+    · rw [abs_of_nonneg hoffsetNonneg]
+      exact hoffset.2
   calc
     ‖regularFactorOuterErrorIntegral
         factor innerRadius outerRadius broadening‖ ≤
@@ -237,16 +220,12 @@ private theorem norm_regularFactorOuterErrorIntegral_le
           ‖∫ offset in innerRadius..outerRadius,
             regularFactorErrorIntegrand factor broadening offset‖ := by
       exact norm_add_le _ _
-    _ ≤ (∫ offset in -outerRadius..-innerRadius,
-          C * spectralKernel offset broadening) +
-        ∫ offset in innerRadius..outerRadius,
-          C * spectralKernel offset broadening :=
+    _ ≤ C * (∫ offset in -outerRadius..-innerRadius, spectralKernel offset broadening) +
+        C * (∫ offset in innerRadius..outerRadius, spectralKernel offset broadening) :=
       add_le_add hleftBound hrightBound
     _ = C * spectralTailMass innerRadius outerRadius broadening := by
-      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-      rw [← outer_spectralKernel_integrals_eq_tailMass
+      rw [← mul_add, ← outer_spectralKernel_integrals_eq_tailMass
         innerRadius outerRadius broadening hbroadening.ne']
-      ring
 
 private theorem regularFactorErrorIntegral_eq_outer_add_inner
     (factor : ℝ × ℝ → ℂ)
