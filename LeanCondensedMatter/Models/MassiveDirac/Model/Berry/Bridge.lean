@@ -63,16 +63,8 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
           InnerProductSpace.rankOne ℂ current current * velocityOperator ν v) =
       inner ℂ opposite (velocityOperator μ v current) *
         inner ℂ current (velocityOperator ν v opposite)
-  rw [show
-      InnerProductSpace.rankOne ℂ opposite opposite * velocityOperator μ v *
-            InnerProductSpace.rankOne ℂ current current * velocityOperator ν v =
-        (inner ℂ opposite (velocityOperator μ v current)) •
-          InnerProductSpace.rankOne ℂ opposite
-            ((velocityOperator ν v).adjoint current) by
-      simp [ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
-        InnerProductSpace.rankOne_comp, ContinuousLinearMap.adjoint_inner_left]]
-  simp [finiteDimensionalOperatorTrace_apply, InnerProductSpace.trace_rankOne,
-    ContinuousLinearMap.adjoint_inner_left]
+  exact finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul
+    opposite current (velocityOperator μ v) (velocityOperator ν v)
 
 /-- The real two-band force-matrix Berry-curvature expression obtained from the Hall component of
 the generic formula `2 Im(Fˣ_mn Fʸ_nm)/(E_n-E_m)²` after using that the energy denominator is real. -/
@@ -88,17 +80,11 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
       forceMatrixBerryCurvature band v m px py := by
   classical
   let data := pointwiseEigenbasisData v m px py hE
-  have hself : ∀ direction, IsSelfAdjoint (data.hamiltonianDerivative direction) := by
-    intro direction
-    change IsSelfAdjoint (velocityOperator direction v)
-    exact velocityOperator_isSelfAdjoint direction v
+  have hself : ∀ direction, IsSelfAdjoint (data.hamiltonianDerivative direction) :=
+    fun direction => velocityOperator_isSelfAdjoint direction v
   have hnondegenerate :
-      ∀ source, source ≠ band → data.energy source ≠ data.energy band := by
-    intro source hsource hsame
-    apply hsource
-    apply bandEnergy_injective v m px py hE
-    change bandEnergy source v m px py = bandEnergy band v m px py at hsame
-    exact hsame
+      ∀ source, source ≠ band → data.energy source ≠ data.energy band :=
+    fun _ hsource => (bandEnergy_injective v m px py hE).ne hsource
   unfold forceMatrixBerryCurvature
   rw [forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
     0 1 band v m px py hE]
