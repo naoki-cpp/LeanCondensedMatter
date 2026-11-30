@@ -162,7 +162,7 @@ Mathlib's transitive import graph.
 Implementation modules should still import the narrowest leaf modules they use; umbrellas are public
 package boundaries and navigation surfaces, not a reason to widen internal dependencies.
 For example, `Fermionic.Diagrammatics.LinkedCluster.Theorem` uses the normalized
-Dyson moment identity from `Fermionic.Diagrammatics.DysonDiagramExpansion.Moment`;
+Dyson moment identity from `Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing`;
 it imports this owner directly rather than the broader
 `Fermionic.Diagrammatics.DysonDiagramExpansion` package umbrella.
 The read-only `--report-umbrella-consumers` mode of
