@@ -82,7 +82,9 @@ private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k →
       HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, ‖f i (n i)‖)
         (∏ i : Fin k, ∑' n, ‖f i n‖) := by
   induction k with
-  | zero => exact ⟨hasSum_prod_fin_zero f a, hasSum_prod_fin_zero _ _⟩
+  | zero =>
+      exact ⟨hasSum_prod_fin_zero f a,
+        hasSum_prod_fin_zero (fun i n => ‖f i n‖) (fun i => ∑' n, ‖f i n‖)⟩
   | succ k ih =>
       obtain ⟨htail, hnormTail⟩ :=
         ih (fun i => f i.succ) (fun i => a i.succ)
@@ -92,14 +94,20 @@ private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k →
         Summable.of_nonneg_of_le (fun n => norm_nonneg _)
           (fun n => Finset.norm_prod_le Finset.univ (fun i => f i.succ (n i)))
           hnormTail.summable
-      refine ⟨hasSum_prod_equiv (finSuccEquiv k).symm f a
-        (hasSum_prod_finSucc_option f a (hf 0) htail (habs 0) habsTail), ?_⟩
-      apply hasSum_prod_equiv (finSuccEquiv k).symm
-      apply hasSum_prod_finSucc_option (fun i n => ‖f i n‖)
-        (fun i => ∑' n, ‖f i n‖) (habs 0).hasSum hnormTail
-      · simpa only [norm_norm] using habs 0
-      · exact hnormTail.summable.congr (fun n => (Real.norm_of_nonneg
-          (Finset.prod_nonneg fun i _ => norm_nonneg (f i.succ (n i)))).symm)
+      constructor
+      · exact hasSum_prod_equiv (finSuccEquiv k).symm f a
+          (hasSum_prod_finSucc_option f a (hf 0) htail (habs 0) habsTail)
+      · let g : Fin (k + 1) → M → ℝ := fun i n => ‖f i n‖
+        let b : Fin (k + 1) → ℝ := fun i => ∑' n, g i n
+        have hhead : HasSum (g 0) (b 0) := (habs 0).hasSum
+        have hnormHead : Summable (fun n : M => ‖g 0 n‖) :=
+          (habs 0).congr (fun n => (Real.norm_of_nonneg (norm_nonneg (f 0 n))).symm)
+        have hnormTail' : Summable
+            (fun n : Fin k →₀ M => ‖∏ i : Fin k, g i.succ (n i)‖) :=
+          hnormTail.summable.congr (fun n => (Real.norm_of_nonneg
+            (Finset.prod_nonneg fun i _ => norm_nonneg (f i.succ (n i)))).symm)
+        exact hasSum_prod_equiv (finSuccEquiv k).symm g b
+          (hasSum_prod_finSucc_option g b hhead hnormTail hnormHead hnormTail')
 
 /-- **A finite product of absolutely convergent series converges** as a `Finsupp`-indexed
 multi-series. -/
