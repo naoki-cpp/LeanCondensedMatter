@@ -206,8 +206,10 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_electromagnetic_schr
       hBound hBoundIntegrable htime
       (fun x _ => (htestDifferentiable x).hasDerivAt)
       hA hψ hψx hschrodinger htestDerivIntegrable hcurrentIntegrable
-  exact hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_interval
-    a b t htestSupport hInterval
+  exact ConservationLaw.hasDerivAt_weak_continuity_wholeSpace_of_interval
+    (ContinuousLinearMap.mul ℝ ℝ) a b t
+    (density := fun τ x => probabilityDensityValue (ψ τ x))
+    htestSupport hInterval
 
 end
 end Continuum
