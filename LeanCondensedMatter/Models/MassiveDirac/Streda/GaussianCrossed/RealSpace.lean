@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Analysis.Matrix.Pauli
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder

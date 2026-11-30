@@ -25,16 +25,6 @@ noncomputable section
 open MeasureTheory
 open scoped Interval ComplexConjugate
 
-/-- Two-dimensional polar point `(ρ cos φ, ρ sin φ)`. -/
-def polarPoint2D (radius angle : ℝ) : Fin 2 → ℝ :=
-  ![radius * Real.cos angle, radius * Real.sin angle]
-
-/-- Negating the radius negates a two-dimensional polar point at fixed angle. -/
-theorem neg_polarPoint2D (radius angle : ℝ) :
-    -(polarPoint2D radius angle) = polarPoint2D (-radius) angle := by
-  funext i
-  fin_cases i <;> simp [polarPoint2D]
-
 /-- Fourier phase `exp(i p·r / ℏ)` for polar momentum `(p cos θ, p sin θ)` in two dimensions. -/
 def physicalMomentumPolarFourierPhase
     (hbar p θ : ℝ) (r : Fin 2 → ℝ) : ℂ :=
@@ -47,8 +37,7 @@ theorem physicalMomentumPolarFourierPhase_polarPoint2D
     physicalMomentumPolarFourierPhase hbar p θ (polarPoint2D radius angle) =
       polarFourierRadialPhase (p * radius / hbar) (θ - angle) := by
   unfold physicalMomentumPolarFourierPhase physicalMomentumFourierPhase polarFourierRadialPhase
-  simp only [polarPoint2D, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Real.cos_sub]
+  rw [dotProduct_polarPoint2D]
   apply congrArg Complex.exp
   push_cast
   ring_nf
