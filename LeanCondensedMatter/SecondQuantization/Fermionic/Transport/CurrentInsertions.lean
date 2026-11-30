@@ -593,14 +593,15 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
   have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
   have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
   simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
-  let o := evenExternalSubsetOrderIso (E := 2) Finset.univ heven
+  let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
+    evenExternalSubsetOrderIso (E := 2) Finset.univ heven
   have hval (v : ↥(Finset.univ : Finset (Fin 4))) :
       (o.symm v).val = v.val.val := by
     change (((Finset.univ : Finset (Fin 4)).orderIsoOfFin _).symm v).val = v.val.val
     exact Combinatorics.univ_orderIsoOfFin_symm_val _ v
   have hidx (e : Fin 4) : (o e).1 = e := by
     apply Fin.ext
-    simpa only [OrderIso.symm_apply_apply] using (hval (o e)).symm
+    exact (hval (o e)).symm.trans (congrArg Fin.val (o.symm_apply_apply e))
   have hl : evenExternalSubsetLabels (E := 2) labels Finset.univ heven = labels := by
     funext e
     exact congrArg labels (hidx e)
