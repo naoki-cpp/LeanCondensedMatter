@@ -132,7 +132,7 @@ private theorem spinZ_comm_spinZ (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode) :
   have hd (k : Mode) : spinZ hbar twiceSpin k = Finsupp.diagonalOperator (w k) := by
     apply Common.linearMap_ext_basisState
     intro n
-    rw [Common.diagonalOperator_basisState]
+    rw [Finsupp.diagonalOperator_single]
     exact spinZ_basisState hbar twiceSpin k n
   rw [hd i, hd j]
   exact (Commute.all (w i) (w j)).map Finsupp.diagonalOperator

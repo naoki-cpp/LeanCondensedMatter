@@ -84,7 +84,7 @@ noncomputable def freeHamiltonian (ε : Mode → ℝ) :
 
 theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
     freeHamiltonian ε (basisState n) = (freeEigenvalue ε n : ℂ) • basisState n :=
-  Common.diagonalOperator_basisState _ n
+  Finsupp.diagonalOperator_single _ n
 
 /-- The diagonal algebraic realization of `e^{τH₀}`. -/
 noncomputable def imaginaryTimeEvolveFree (ε : Mode → ℝ) (τ : ℝ) :
@@ -158,8 +158,8 @@ theorem diagonalCoeff_evolve_annihilate_comp_create
     rw [ite_eq_left rfl]
     change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create i)) (basisState n) n = _
     rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
-      LinearMap.smul_apply, annihilate_create_basisState_same, smul_smul, basisState,
-      Common.smul_basisState_apply_self]
+      LinearMap.smul_apply, annihilate_create_basisState_same, smul_smul, basisState]
+    simp
   · rw [ite_eq_right hij]
     change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) (basisState n) n = 0
     rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,

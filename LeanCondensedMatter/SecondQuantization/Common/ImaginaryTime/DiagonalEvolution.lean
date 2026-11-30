@@ -44,7 +44,7 @@ noncomputable def diagonalEvolution (energy : Config → ℝ) (τ : ℝ) :
 theorem diagonalEvolution_basisState (energy : Config → ℝ) (τ : ℝ) (c : Config) :
     diagonalEvolution energy τ (basisState c) =
       Complex.exp ((τ * energy c : ℝ) : ℂ) • basisState c :=
-  diagonalOperator_basisState _ c
+  Finsupp.diagonalOperator_single _ c
 
 /-- **`e^{0·H₀} = id`.** -/
 @[simp]
