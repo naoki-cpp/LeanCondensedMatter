@@ -7,7 +7,6 @@ import LeanCondensedMatter.Models.MassiveDirac
 import LeanCondensedMatter.Models.Parabolic2DEG
 import LeanCondensedMatter.Models.RashbaExchange
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
-import LeanCondensedMatter.Models.OrbitalRelaxation.T2gProjectors
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
 import LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering
 import LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering
