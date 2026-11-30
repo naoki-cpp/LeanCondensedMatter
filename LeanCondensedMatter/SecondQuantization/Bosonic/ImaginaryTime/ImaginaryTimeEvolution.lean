@@ -158,9 +158,9 @@ theorem diagonalCoeff_evolve_annihilate_comp_create
   · subst j
     rw [ite_eq_left rfl]
     change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create i)) (basisState n) n = _
-    simp only [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
-      LinearMap.smul_apply, annihilate_create_basisState_same, smul_smul, basisState,
-      Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.single_eq_same]
+    rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
+      LinearMap.smul_apply, annihilate_create_basisState_same, smul_smul, basisState]
+    simp
   · rw [ite_eq_right hij]
     change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) (basisState n) n = 0
     rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
