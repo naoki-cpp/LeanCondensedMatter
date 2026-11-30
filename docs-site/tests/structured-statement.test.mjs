@@ -394,6 +394,36 @@ test("Dirac notation follows explicit representatives and induced duals", () => 
   const expectation = (state) => apply(app("QuantumTheory.DensityOperator.expectation", state), A);
   assert.equal(render(pure), "\\left|\\psi\\right\\rangle\\left\\langle \\psi\\right|");
   assert.equal(render(expectation(rho)), "\\left\\langle \\hat{\\mathrm{A}}\\right\\rangle_{\\mathrm{rho}}");
-  assert.equal(render(expectation(pure)), "\\left\\langle \\psi\\middle|\\hat{\\mathrm{A}}\\middle|\\psi\\right\\rangle");
+  assert.equal(render(expectation(pure)), "\\left\\langle \\hat{\\mathrm{A}}\\right\\rangle_{\\rho_{\\psi}}");
   assert.match(render(app("QuantumTheory.pure", u)), /pure/);
+});
+
+test("expectation and trace preserve the mathematical statement rather than unfold it", () => {
+  const data = expectationStatement();
+  const H = variable("H");
+  const rho = variable("ρ");
+  const psi = variable("psi", "ψ");
+  const A = variable("B");
+  data.binders.push(binder("ρ", "variable", app("QuantumTheory.DensityOperator", H)),
+    binder("B", "variable", app("ContinuousLinearMap", app("RingHom.id", constant("Complex")), H, H)));
+  const exp = (r, a) => app("DFunLike.coe", app("QuantumTheory.DensityOperator.expectation", r), a);
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  const p = app("Subtype.val", psi);
+  const element = app("Inner.inner", constant("Complex"), p, app("DFunLike.coe", A, p));
+  const lhs = exp(app("QuantumTheory.pure", psi), A);
+  assert.equal(render(lhs), "\\left\\langle \\hat{\\mathrm{B}}\\right\\rangle_{\\rho_{\\psi}}");
+  assert.equal(render(element), "\\left\\langle \\psi\\middle|\\hat{\\mathrm{B}}\\middle|\\psi\\right\\rangle");
+  assert.ok(render(lhs) !== render(element));
+  const densityOp = { ...app("QuantumTheory.DensityOperator.op", rho), resultType: "ContinuousLinearMap" };
+  const product = { ...app("HMul.hMul", densityOp, A), resultType: "ContinuousLinearMap" };
+  const proof = { kind: "text", text: "match h with | _ => h" };
+  const trace = { ...app("ContinuousLinearMap.IsTraceClass.trace", proof), traceTarget: product };
+  assert.equal(render(trace), "\\operatorname{Tr}\\left(\\left(\\hat{\\rho}\\right)\\,\\hat{\\mathrm{B}}\\right)");
+  assert.match(render(app("Eq", exp(rho, A), trace)), /\\operatorname\{Tr\}/);
+  assert.equal(render(app("ContinuousLinearMap.IsTraceClass.trace", proof)), null);
+  assert.equal(render({ ...app("Custom.trace", proof), traceTarget: product }), null);
+  assert.equal(render(exp(rho, app("ContinuousLinearMap.id", constant("Complex"), H))),
+    "\\left\\langle \\hat{I}\\right\\rangle_{\\rho}");
+  assert.match(render(exp(rho, app("ContinuousLinearMap.id", constant("Real"), H))), /expectation/);
+  assert.match(render(app("QuantumTheory.DensityOperator.observableExpectation", rho, variable("A"))), /observableExpectation/);
 });
