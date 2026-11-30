@@ -77,15 +77,7 @@ membership predicate. It is defined by Hilbert--Schmidt membership of
 `CFC.sqrt (CFC.abs T)` and is equivalent, in every Hilbert basis, to summability of the
 nonnegative diagonal of `|T|`.
 
-The compact self-adjoint spectral specialization remains
-
-```lean
-ContinuousLinearMap.SpectralTraceClass T
-```
-
-which bundles general trace-class membership and symmetry. Compactness is derived from
-`IsTraceClass.isCompact`, and summability of the nonzero real eigenvalues is derived from the
-compact self-adjoint characterization. Its associated `spectralTrace` is the real spectral sum.
+The spectral specialization uses `IsTraceClass T` with explicit self-adjointness. Compactness and absolute spectral summability are derived, and `spectralTrace` is the real eigenvalue sum.
 
 `Analysis/Operator/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
 the canonical trace norm, and its diagonal and polar-factor formulas.

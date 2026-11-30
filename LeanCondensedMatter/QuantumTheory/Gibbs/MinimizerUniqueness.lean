@@ -49,13 +49,14 @@ private theorem gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace
         (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
       spectralTrace (gibbsOp hamiltonian β)) :
     (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
-  let htrace := gibbsOp_spectralTraceClass hamiltonian β
+  let htrace := gibbsOp_isTraceClass hamiltonian β
   have heqNorm : ∑' i, diagonalExpectationValue
       (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
-      htrace.isTraceClass.traceNorm := by
-    rw [htrace.traceNorm_eq_spectralTrace (gibbsOp_isPositive hamiltonian β)]
+      htrace.traceNorm := by
+    rw [htrace.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β),
+      htrace.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint]
     exact heq
-  apply htrace.isTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
+  apply htrace.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
     (gibbsOp_isPositive hamiltonian β) hd ?_ heqNorm
   intro v hv
   have hpos := gibbsOp_inner_pos_of_norm_eq_one hamiltonian β v hv
@@ -75,7 +76,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
   constructor
   · intro hfree
     let σ := gibbsState hamiltonian β
-    set d := eigenvectorFamily ρ.spectralTraceClass.compact with hd_def
+    set d := eigenvectorFamily ρ.isTraceClass.isCompact with hd_def
     set h : EigenvectorIndex ρ.op → ℝ :=
       fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a) with hh_def
     set q : EigenvectorIndex ρ.op → ℝ := fun a =>
@@ -85,7 +86,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
     obtain ⟨hqsum, hpq, hpeierls⟩ :=
       helmholtzFreeEnergy_eq_components ρ hamiltonian β hβ hfree
     have hd_orth : Orthonormal ℂ d :=
-      orthonormal_eigenvectorFamily ρ.spectralTraceClass.compact ρ.isSymmetric
+      orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
     have hd_unit : ∀ a, ‖d a‖ = 1 := eigenvectorFamily_norm_eq_one ρ
     have hqsum' : ∑' a, q a = Z := by
       simpa [d, q, Z] using hqsum
@@ -113,7 +114,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
       simpa [h, gibbsOp] using heqComplex
     have honFamily : ∀ a, ρ.op (d a) = σ.op (d a) := by
       intro a
-      have hρ := apply_eigenvectorFamily ρ.spectralTraceClass.compact a
+      have hρ := apply_eigenvectorFamily ρ.isTraceClass.isCompact a
       have hσ := gibbsState_apply_eigenvector hamiltonian β (henergyEigen a)
       have hcoeffReal : a.1.1 = Z⁻¹ * Real.exp (-β * h a) := by
         rw [hpq' a, hpeierls' a]

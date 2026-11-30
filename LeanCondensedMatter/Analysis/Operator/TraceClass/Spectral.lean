@@ -15,8 +15,7 @@ The spectral summability predicate and spectral trace use the indexed nonzero re
 with multiplicity. Compactness and self-adjointness are explicit hypotheses for spectral expansion.
 For compact self-adjoint operators, absolute spectral summability is equivalent to general
 trace-class membership, and the eigenvalue sums recover the complex trace and trace norm.
-`SpectralTraceClass T` bundles general trace-class membership and symmetry; compactness and
-summability are derived. Diagonal expectations are transported losslessly to real scalars.
+Diagonal expectations are transported losslessly to real scalars.
 -/
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -104,11 +103,6 @@ attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 namespace ContinuousLinearMap
-
-/-- A symmetric trace-class operator, with compactness and spectral summability derived. -/
-structure SpectralTraceClass (T : H →L[ℂ] H) : Prop where
-  isTraceClass : IsTraceClass T
-  symmetric : T.IsSymmetric
 
 variable {T : H →L[ℂ] H}
 
@@ -262,80 +256,6 @@ theorem IsTraceClass.hasSum_real_trace_comp_right_eigenvector
   simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
     hT.hasSum_trace_comp_right_eigenvector hself A
 
-namespace SpectralTraceClass
-
-variable {T : H →L[ℂ] H}
-
-/-- A bundled spectral-trace-class operator is self-adjoint. -/
-theorem isSelfAdjoint (h : SpectralTraceClass T) : IsSelfAdjoint T :=
-  ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr h.symmetric
-
-/-- Every bundled spectral-trace-class operator is compact, by general trace-class compactness. -/
-theorem compact (h : SpectralTraceClass T) : IsCompactOperator T :=
-  h.isTraceClass.isCompact
-
-/-- Every bundled spectral-trace-class operator has absolutely summable nonzero real eigenvalues. -/
-theorem summable (h : SpectralTraceClass T) : HasSummableRealEigenvalues T :=
-  h.isTraceClass.hasSummableRealEigenvalues h.isSelfAdjoint
-
-/-- Build bundled spectral-trace data for a positive compact operator with summable real
-eigenvalues. Positivity supplies symmetry; spectral summability supplies general trace class. -/
-theorem ofPositive (hcompact : IsCompactOperator T) (hpos : T.IsPositive)
-    (hsummable : HasSummableRealEigenvalues T) : SpectralTraceClass T where
-  isTraceClass :=
-    (isTraceClass_iff_hasSummableRealEigenvalues hcompact hpos.isSelfAdjoint).2 hsummable
-  symmetric := hpos.isSelfAdjoint.isSymmetric
-
-/-- Build bundled spectral-trace data for a continuous functional calculus transform.
-Compactness follows from compactness of the original self-adjoint operator together with `f 0 = 0`;
-self-adjointness of the transform supplies symmetry. Summability of the transformed nonzero
-eigenvalues supplies general trace class. -/
-theorem ofCFC {f : ℝ → ℝ} (hself : IsSelfAdjoint T) (hcompact : IsCompactOperator T)
-    (hf : Continuous f) (hf0 : f 0 = 0)
-    (hsummable : HasSummableRealEigenvalues (cfc f T)) :
-    SpectralTraceClass (cfc f T) := by
-  let hcompact' : IsCompactOperator (cfc f T : H →L[ℂ] H) :=
-    isCompactOperator_cfc_of_zero hself hcompact hf hf0
-  let hself' : IsSelfAdjoint (cfc f T : H →L[ℂ] H) :=
-    IsSelfAdjoint.cfc (f := f) (a := T)
-  exact
-    { isTraceClass :=
-        (isTraceClass_iff_hasSummableRealEigenvalues hcompact' hself').2 hsummable
-      symmetric := hself'.isSymmetric }
-
-/-- For a positive bundled spectral trace-class operator, the general trace norm agrees with the
-real spectral trace. -/
-theorem traceNorm_eq_spectralTrace (h : SpectralTraceClass T) (hpos : T.IsPositive) :
-    h.isTraceClass.traceNorm = spectralTrace T := by
-  exact (h.isTraceClass.traceNorm_eq_realTrace hpos).trans
-    (h.isTraceClass.realTrace_eq_spectralTrace h.isSelfAdjoint)
-
-/-- A nonzero positive spectral-trace-class operator has strictly positive real spectral trace. -/
-theorem spectralTrace_pos (h : SpectralTraceClass T) (hpos : T.IsPositive) (hne : T ≠ 0) :
-    0 < spectralTrace T := by
-  rw [← h.traceNorm_eq_spectralTrace hpos, h.isTraceClass.traceNorm_eq_realTrace hpos]
-  exact h.isTraceClass.realTrace_pos hpos hne
-
-/-- Compute the real spectral trace against any Hilbert basis using lossless diagonal expectation
-values. -/
-theorem hasSum_diagonalExpectationValue (h : SpectralTraceClass T)
-    {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    HasSum (fun i => diagonalExpectationValue T h.isSelfAdjoint (d i)) (spectralTrace T) := by
-  rw [← h.isTraceClass.realTrace_eq_spectralTrace h.isSelfAdjoint]
-  exact h.isTraceClass.hasSum_realTrace h.isSelfAdjoint d
-
-/-- Bound the lossless diagonal-expectation sum over an orthonormal family by the real spectral
-trace. -/
-theorem sum_diagonalExpectationValue_le_spectralTrace (h : SpectralTraceClass T)
-    (hpos : T.IsPositive) {ι : Type*} {d : ι → H}
-    (hd : Orthonormal ℂ d) :
-    Summable (fun i => diagonalExpectationValue T h.isSelfAdjoint (d i)) ∧
-      ∑' i, diagonalExpectationValue T h.isSelfAdjoint (d i) ≤ spectralTrace T := by
-  have hbound := h.isTraceClass.sum_diagonalExpectationValue_le_traceNorm hpos hd
-  rw [h.traceNorm_eq_spectralTrace hpos] at hbound
-  simpa using hbound
-
-end SpectralTraceClass
 end ContinuousLinearMap
 
 /-! ## Spectral trace for positive diagonal operators -/
@@ -348,25 +268,20 @@ open ContinuousLinearMap
 
 variable {ι : Type*}
 
-/-- Bundle a diagonal operator with summable nonnegative real weights as spectral-trace-class. -/
-theorem diagonalOpSpectralTraceClass (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
-    (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i) :
-    SpectralTraceClass (diagonalOp b (fun i => (a i : ℂ))) where
-  isTraceClass := diagonalOp_isTraceClass b a ha ha_nonneg
-  symmetric := (diagonalOp_isPositive b a ha ha_nonneg).isSelfAdjoint.isSymmetric
-
 /-- The spectral trace of a diagonal operator with nonnegative weights is their sum. -/
 theorem spectralTrace_diagonalOp_eq_tsum (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i) :
     spectralTrace (diagonalOp b (fun i => (a i : ℂ))) = ∑' i, a i := by
   let T := diagonalOp b (fun i => (a i : ℂ))
-  let hstc := diagonalOpSpectralTraceClass b a ha ha_nonneg
-  have htrace := hstc.hasSum_diagonalExpectationValue b
+  let hpos := diagonalOp_isPositive b a ha ha_nonneg
+  let hstc := diagonalOp_isTraceClass b a ha ha_nonneg
+  have htrace := hstc.hasSum_realTrace hpos.isSelfAdjoint b
+  rw [hstc.realTrace_eq_spectralTrace hpos.isSelfAdjoint] at htrace
   have hpoint :
-      (fun i => diagonalExpectationValue T hstc.isSelfAdjoint (b i)) = a := by
+      (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i)) = a := by
     funext i
     simpa [T] using diagonalExpectationValue_diagonalOp b a ha ha_nonneg i
-  change HasSum (fun i => diagonalExpectationValue T hstc.isSelfAdjoint (b i))
+  change HasSum (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i))
     (spectralTrace T) at htrace
   rw [hpoint] at htrace
   exact htrace.tsum_eq.symm

@@ -6,8 +6,7 @@ applies.
 ## Quantum and operator analysis
 
 - **The real spectral trace is not the canonical trace API.**
-  `ContinuousLinearMap.SpectralTraceClass` is the self-adjoint specialization of general trace-class
-  membership; compactness and absolute spectral summability are derived. The canonical trace on
+  Self-adjoint trace-class operators use the general membership predicate with self-adjointness as a separate hypothesis; compactness and absolute spectral summability are derived. The canonical trace on
   general trace-class bounded operators is `IsTraceClass.trace : ℂ`. For self-adjoint trace-class
   operators, `IsTraceClass.realTrace : ℝ` is the lossless real form of that same trace.
   `spectralTrace` remains the eigenvalue sum with multiplicity and agrees, after coercion to `ℂ`,
@@ -15,7 +14,7 @@ applies.
 
 - **Hilbert-basis diagonal operators are not trace-class-specific.**
   `Analysis/Operator/Diagonal.lean` constructs the absolutely summable rank-one series and proves
-  its basis action and compactness. Positivity and spectral-trace packaging are separate adapters
+  its basis action and compactness. Positivity and trace-class membership are separate adapters
   under `Analysis/Operator/TraceClass/`.
 
 - **The general trace-class API is not yet complete as a normed operator ideal.**

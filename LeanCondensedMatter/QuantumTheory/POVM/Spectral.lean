@@ -66,15 +66,6 @@ end PVM
 
 namespace QuantumTheory.Observable
 
-/-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
-theorem spectralOperatorIntegral_eq_firstMoment_map (A : Observable H)
-    {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
-    (g : spectrum ℝ A.1 → M) (hg : Measurable g) (f : M → ℝ)
-    (hf : ∀ x, MemLp (f ∘ g) 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) :
-    ContinuousLinearMap.spectralOperatorIntegral A (f ∘ g) hf = (A.spectralPVM.toPOVM.map g hg).firstMoment f :=
-  (A.spectralPVM_represents_integral (f ∘ g) hf).unique
-    ((A.spectralPVM.toPOVM.map g hg).firstMoment_represents f).comp_map
-
 variable [FiniteDimensional ℂ H]
 
 /-- A finite sharp measurement refining the spectral measurement of a self-adjoint operator. -/
@@ -102,7 +93,7 @@ def spectralPoint (A : Observable H) (m : Fin (Module.finrank ℂ H)) : spectrum
 vector spectral measure, including when distinct eigenvectors share an eigenvalue. -/
 theorem eigenbasisPVM_vectorMeasure_map (A : Observable H) (x : H) :
     Measure.map A.spectralPoint (A.eigenbasisPVM.toPOVM.vectorMeasure x) =
-      A.spectralPVM.toPOVM.vectorMeasure x := by
+      (spectralPVM A).toPOVM.vectorMeasure x := by
   apply Measure.ext_of_integral_eq_on_compactlySupported
   intro f
   let B : Observable H := ⟨cfcHom A.2 f.toContinuousMap,
@@ -117,12 +108,12 @@ theorem eigenbasisPVM_vectorMeasure_map (A : Observable H) (x : H) :
     (show AEStronglyMeasurable (fun t => f t)
         (Measure.map A.spectralPoint (A.eigenbasisPVM.toPOVM.vectorMeasure x)) from
       f.1.2.aestronglyMeasurable)).trans
-    (((h x).2).trans (A.spectralPVM_represents_continuous f x).2.symm)
+    (((h x).2).trans (spectralPVM_represents_continuous A f x).2.symm)
 
 /-- The relabeled finite PVM has exactly the canonical spectral event operators. -/
 theorem eigenbasisPVM_map_effect (A : Observable H) (s : Set (spectrum ℝ A.1)) :
     (A.eigenbasisPVM.map A.spectralPoint Measurable.of_discrete).effect s =
-      A.spectralPVM.effect s :=
+      (spectralPVM A).effect s :=
   POVM.effect_eq_of_vectorMeasure_eq _ _ A.eigenbasisPVM_vectorMeasure_map s
 
 /-- The entire Born distribution agrees after merging equal eigenvalue labels. -/

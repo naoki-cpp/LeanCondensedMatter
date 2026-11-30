@@ -42,8 +42,7 @@ Membership is closed under adjoint and bounded multiplication, and the general o
 left/right trace-norm bounds and cyclicity of the canonical complex trace are available.
 Trace-class completeness/approximation required by Fredholm theory remains open.
 
-`ContinuousLinearMap.SpectralTraceClass` remains a distinct compact self-adjoint spectral
-construction and does not replace the general non-self-adjoint trace-class ideal.
+The compact self-adjoint spectral formulas use the general trace-class ideal and explicit self-adjointness.
 
 Reindexing invariance of `diagonalDet` does not imply independence from arbitrary unrelated
 diagonalizing Hilbert bases. Such a statement needs spectral uniqueness on the relevant operator

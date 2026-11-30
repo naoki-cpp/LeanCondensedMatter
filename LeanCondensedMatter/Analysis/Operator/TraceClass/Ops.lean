@@ -212,6 +212,21 @@ theorem trace_comp_right_nonneg {T A : H →L[ℂ] H} (hT : IsTraceClass T)
     ← (hT.adjointConjugate S).traceNorm_eq_realTrace hpos]
   exact Complex.nonneg_iff.mpr ⟨by simpa using (hT.adjointConjugate S).traceNorm_nonneg, by simp⟩
 
+/-- Trace pairing with a trace-class operator is a continuous linear functional on bounded operators. -/
+noncomputable def tracePairing {T : H →L[ℂ] H} (hT : IsTraceClass T) :
+    (H →L[ℂ] H) →L[ℂ] ℂ :=
+  IsBoundedLinearMap.toContinuousLinearMap
+    (fun A : H →L[ℂ] H => (hT.comp_right A).trace)
+    { map_add := fun A B => by
+        simpa only [mul_add] using (hT.comp_right A).trace_add (hT.comp_right B)
+      map_smul := fun c A => by
+        simpa only [smul_eq_mul, mul_smul_comm] using (hT.comp_right A).trace_smul c
+      bound := ⟨hT.traceNorm + 1, by linarith [hT.traceNorm_nonneg], fun A => by
+        calc
+          ‖(hT.comp_right A).trace‖ ≤ ‖A‖ * hT.traceNorm := hT.norm_trace_comp_right_le A
+          _ ≤ (hT.traceNorm + 1) * ‖A‖ := by
+            nlinarith [norm_nonneg A]⟩ }
+
 end IsTraceClass
 
 
