@@ -459,8 +459,8 @@ private theorem innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div
       simp [data.star_hamiltonianDerivativeMatrixElement μ hself]
 
 /-- An off-diagonal completeness term equals the conventional force-matrix Berry-curvature term.
-The two real level-spacing factors are intentionally kept separate here; a downstream consumer may
-normalize them to a squared denominator if desired. -/
+The two level-spacing factors are kept separate in this local Born–Fock calculation;
+the public curvature formula combines them into a squared real denominator. -/
 private theorem curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
     (μ ν : κ)
     (hselfμ : IsSelfAdjoint (data.hamiltonianDerivative μ))
@@ -505,10 +505,9 @@ theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq �
     (hnondegenerate : ∀ m, m ≠ n → data.energy m ≠ data.energy n) :
     data.berryCurvature μ ν n =
       ∑ m : ι, if m = n then 0 else
-        2 * ((data.hamiltonianDerivativeMatrixElement μ m n /
-          (((data.energy n - data.energy m : ℝ) : ℂ))) *
-          (data.hamiltonianDerivativeMatrixElement ν n m /
-            (((data.energy n - data.energy m : ℝ) : ℂ)))).im := by
+        2 * (data.hamiltonianDerivativeMatrixElement μ m n *
+          data.hamiltonianDerivativeMatrixElement ν n m).im /
+          (data.energy n - data.energy m) ^ 2 := by
   have hsum := data.eigenbasis.sum_inner_mul_inner
     (data.eigenvectorDerivative μ n) (data.eigenvectorDerivative ν n)
   unfold berryCurvature
@@ -521,8 +520,10 @@ theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq �
     rw [data.diagonal_innerProduct_im_eq_zero]
     ring
   · rw [ite_eq_right hmn]
-    exact data.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
-      μ ν (hself μ) (hself ν) hmn (hnondegenerate m hmn)
+    rw [data.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
+      μ ν (hself μ) (hself ν) hmn (hnondegenerate m hmn),
+      div_mul_div_comm, ← Complex.ofReal_mul, Complex.div_ofReal_im, ← pow_two,
+      ← mul_div_assoc]
 
 end PointwiseEigenbasisData
 
