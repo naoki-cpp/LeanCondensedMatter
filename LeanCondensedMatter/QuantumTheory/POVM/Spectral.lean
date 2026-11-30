@@ -113,9 +113,11 @@ theorem eigenbasisPVM_vectorMeasure_map (A : Observable H) (x : H) :
         (A.2.isSymmetric.apply_eigenvectorBasis rfl m) f.toContinuousMap)
   have h := A.eigenbasisPVM.toPOVM.firstMoment_represents (fun m => f (A.spectralPoint m))
   rw [hB] at h
-  rw [integral_map (Measurable.of_discrete (f := A.spectralPoint)).aemeasurable
-    f.1.2.aestronglyMeasurable]
-  exact ((h x).2).trans (A.spectralPVM_represents_continuous f x).2.symm
+  exact (integral_map (Measurable.of_discrete (f := A.spectralPoint)).aemeasurable
+    (show AEStronglyMeasurable (fun t => f t)
+        (Measure.map A.spectralPoint (A.eigenbasisPVM.toPOVM.vectorMeasure x)) from
+      f.1.2.aestronglyMeasurable)).trans
+    (((h x).2).trans (A.spectralPVM_represents_continuous f x).2.symm)
 
 /-- The relabeled finite PVM has exactly the canonical spectral event operators. -/
 theorem eigenbasisPVM_map_effect (A : Observable H) (s : Set (spectrum ℝ A.1)) :

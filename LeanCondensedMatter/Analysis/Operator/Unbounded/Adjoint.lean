@@ -87,20 +87,13 @@ theorem adjoint_denseDomain_of_isClosed
       intro u v huv
       have hmem : (u, v) ∈ A.adjoint.graph := by
         simpa only [A.adjoint_graph_eq_graph_adjoint hDense] using huv
-      obtain ⟨q, hq⟩ := (A.adjoint.mem_graph_iff').1 hmem
-      have hqu : (q : F) = u := congrArg Prod.fst hq
-      have horth : inner 𝕜 u y = 0 := by
-        rw [← hqu]
-        exact (A.adjoint.domain.mem_orthogonal y).1 hy q q.property
+      have horth : inner 𝕜 u y = 0 :=
+        (A.adjoint.domain.mem_orthogonal y).1 hy u (LinearPMap.mem_domain_of_mem_graph hmem)
       simpa using horth
     rw [hgraph] at hy0
-    obtain ⟨q, hq⟩ := A.mem_graph_iff'.1 hy0
-    have hq0 : (q : E) = 0 := congrArg Prod.fst hq
-    have hqy : A q = y := congrArg Prod.snd hq
+    obtain ⟨q, hq0, hqy⟩ := A.mem_graph_iff.mp hy0
     have hqzero : q = 0 := Subtype.ext hq0
-    rw [hqzero] at hqy
-    simp only [map_zero] at hqy
-    exact hqy.symm
+    simpa [hqzero] using hqy.symm
   rw [dense_iff_closure_eq, ← Submodule.topologicalClosure_coe]
   rw [(Submodule.topologicalClosure_eq_top_iff).2 hbot]
   rfl

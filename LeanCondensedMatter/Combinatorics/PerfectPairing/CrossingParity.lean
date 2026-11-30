@@ -2,7 +2,6 @@ import LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Crossing
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
-import Mathlib.Tactic.Order
 
 set_option linter.style.header false
 
@@ -54,18 +53,23 @@ theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [Lin
   rcases left with ⟨a, b⟩
   rcases right with ⟨c, d⟩
   simp only at hleft hright h11 h12 h21 h22 ⊢
-  have hac : a < c ↔ ¬ c < a := by
-    constructor <;> intro h <;> order
-  have had : a < d ↔ ¬ d < a := by
-    constructor <;> intro h <;> order
-  have hbd : b < d ↔ ¬ d < b := by
-    constructor <;> intro h <;> order
-  by_cases hca : c < a <;> by_cases hda : d < a <;>
-    by_cases hcb : c < b <;> by_cases hdb : d < b
-  all_goals
-    first
-    | exfalso; order
-    | simp [pairEndpointInversionCount, Crosses, hac, had, hbd, hca, hda, hcb, hdb]
+  simp only [pairEndpointInversionCount, Crosses]
+  rcases lt_or_gt_of_ne h11 with hac | hca
+  · have hca' := lt_asymm hac
+    have hda' := lt_asymm (lt_trans hac hright)
+    rcases lt_or_gt_of_ne h21 with hbc | hcb
+    · simp [*, lt_asymm hbc, lt_asymm (lt_trans hbc hright)]
+    · rcases lt_or_gt_of_ne h22 with hbd | hdb
+      · simp [*, lt_asymm hbd]
+      · simp [*, lt_asymm hdb]
+  · have hac' := lt_asymm hca
+    have hcb := lt_trans hca hleft
+    rcases lt_or_gt_of_ne h12 with had | hda
+    · have hda' := lt_asymm had
+      rcases lt_or_gt_of_ne h22 with hbd | hdb
+      · simp [*, lt_asymm hbd]
+      · simp [*]
+    · simp [*, lt_asymm hda, lt_trans hda hleft]
 
 /-- Distinct normalized pairs have inversion parity equal to their geometric crossing indicator. -/
 theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator

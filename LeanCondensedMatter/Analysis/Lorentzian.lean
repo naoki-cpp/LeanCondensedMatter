@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Analysis.Lorentzian.Pole
+import LeanCondensedMatter.Analysis.Lorentzian.Threshold
 
 set_option linter.style.header false
 

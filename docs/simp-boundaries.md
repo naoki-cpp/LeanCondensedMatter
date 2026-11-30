@@ -290,9 +290,9 @@ The following current simp boundaries are Green:
 - `AheScalingParameters.finiteBroadeningPair_sxx`
 - `AheScalingParameters.zeroBroadeningPairAtDisorder_sxx`
 - `AheScalingParameters.zeroBroadeningPair_sxx`
-- `zeroTemperatureLorentzianPoleWeight_of_occupied`
-- `zeroTemperatureLorentzianPoleWeight_of_unoccupied`
-- `zeroTemperatureLorentzianPoleWeight_at_fermi_surface`
+- `Lorentzian.strictThresholdPoleWeight_of_below`
+- `Lorentzian.strictThresholdPoleWeight_of_above`
+- `Lorentzian.strictThresholdPoleWeight_at_cutoff`
 - `currentOperator_eq_charge_smul_velocityOperator`
 - `pauliGreenDenominator_radial_re`
 - `pauliGreenDenominator_radial_im`

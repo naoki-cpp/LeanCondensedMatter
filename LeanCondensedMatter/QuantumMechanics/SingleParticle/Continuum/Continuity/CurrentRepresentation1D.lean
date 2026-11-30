@@ -78,18 +78,11 @@ noncomputable def schwartzLocalCurrentPairing1D :
       (𝕜 := ℝ)
       (OneForm := SchwartzMap ℝ ℝ)
       (Obs := ℝ)
-      (CurrentDensity := SchwartzMap ℝ ℝ) where
-  toFun := fun current =>
-    ((SchwartzMap.integralCLM ℝ volume).comp
-      (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ).flip current)).toLinearMap
-  map_add' := by
-    intro j₁ j₂
-    ext α
-    simp
-  map_smul' := by
-    intro c j
-    ext α
-    simp
+      (CurrentDensity := SchwartzMap ℝ ℝ) :=
+  (ContinuousLinearMap.coeLM ℝ).comp
+    (((ContinuousLinearMap.llcomp ℝ (SchwartzMap ℝ ℝ) (SchwartzMap ℝ ℝ) ℝ).flip
+      (SchwartzMap.integralCLM ℝ volume)).comp
+      (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ).flip))
 
 @[simp]
 theorem schwartzLocalCurrentPairing1D_apply
@@ -126,18 +119,9 @@ theorem deriv_schwartzProbabilityCurrent1D
     deriv (schwartzProbabilityCurrent1D ℏ κ ψ) x =
       probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
         (schwartzSpatialSecondDerivative1D ψ x) := by
-  have hcurrent := hasDerivAt_probabilityCurrentValue1D ℏ κ
+  exact (hasDerivAt_probabilityCurrentValue1D ℏ κ
     (hasDerivAt_schwartzSpatialDerivative1D ψ x)
-    (hasDerivAt_schwartzSpatialSecondDerivative1D ψ x)
-  calc
-    deriv (schwartzProbabilityCurrent1D ℏ κ ψ) x =
-        deriv (fun y => probabilityCurrentValue1D ℏ κ (ψ y)
-          (schwartzSpatialDerivative1D ψ y)) x := by
-      apply congrArg (fun f : ℝ → ℝ => deriv f x)
-      funext y
-      exact schwartzProbabilityCurrent1D_apply ℏ κ ψ y
-    _ = probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-        (schwartzSpatialSecondDerivative1D ψ x) := hcurrent.deriv
+    (hasDerivAt_schwartzSpatialSecondDerivative1D ψ x)).deriv
 
 /-- Whole-space weak Schrödinger continuity for an arbitrary real Schwartz test function.
 
