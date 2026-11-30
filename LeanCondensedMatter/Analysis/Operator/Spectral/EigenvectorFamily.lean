@@ -397,12 +397,14 @@ theorem hasSum_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric
     exact hi (by simp [g, hzero i hn])
   have h : HasSum (fun a => g (j a)) (T x) :=
     (hj.hasSum_range_iff).mp ((hasSum_subtype_iff_of_support_subset hsupp).mpr hg)
-  refine h.congr fun a => ?_
-  dsimp [g]
-  rw [hb a]
-  change (inner ℂ (eigenvectorFamily hT a) x : ℂ) •
-    (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = _
-  rw [apply_eigenvectorFamily hT a, smul_smul, smul_smul, mul_comm]
+  have heq (a : EigenvectorIndex T) : g (j a) =
+      (a.1.1 : ℂ) • (inner ℂ (eigenvectorFamily hT a) x : ℂ) • eigenvectorFamily hT a := by
+    dsimp [g]
+    rw [hb a]
+    change (inner ℂ (eigenvectorFamily hT a) x : ℂ) •
+      (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = _
+    rw [apply_eigenvectorFamily hT a, smul_smul, smul_smul, mul_comm]
+  simpa only [heq] using h
 
 
 end ContinuousLinearMap
