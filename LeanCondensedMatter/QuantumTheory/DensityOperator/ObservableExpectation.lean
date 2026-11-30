@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Complex.Module
 The canonical density-state expectation remains complex-linear on arbitrary bounded operators.
 When the operator is an observable, self-adjointness proves that scalar to be real, and this module
 transports it losslessly to `ℝ`. It also identifies the density-state expectation of a rank-one pure
-state with the vector-state expectation from `QuantumTheory.Postulates`.
+state with the diagonal matrix element of the normalized representative.
 -/
 
 noncomputable section
@@ -50,9 +50,9 @@ vector-state expectation. -/
 @[simp]
 theorem DensityOperator.observableExpectation_pure
     (ψ : StateVector H) (A : Observable H) :
-    (pure ψ).observableExpectation A = observableExpValue A ψ := by
+    (pure ψ).observableExpectation A = diagonalExpectationValue A.1 A.2 ψ.1 := by
   apply Complex.ofReal_injective
-  rw [← (pure ψ).expectation_observable A, coe_observableExpValue]
+  rw [← (pure ψ).expectation_observable A, coe_diagonalExpectationValue_right]
   exact DensityOperator.expectation_pure ψ A.1
 
 /-- The eigenvalue-weighted diagonal series gives the real expectation of any observable. -/
@@ -64,21 +64,5 @@ theorem DensityOperator.hasSum_observableExpectation (ρ : DensityOperator H) (A
   exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
     (by simpa only [DensityOperator.expectation_apply] using
       ρ.expectation_observable A)
-
-namespace PureState
-
-/-- Observable expectation of a physical pure state, evaluated by the canonical density-state API. -/
-noncomputable def observableExpectation (ρ : PureState H) (A : Observable H) : ℝ :=
-  ρ.1.observableExpectation A
-
-/-- The physical pure-state observable expectation agrees with the representative-level formula. -/
-@[simp]
-theorem observableExpectation_ofStateVector
-    (ψ : StateVector H) (A : Observable H) :
-    (ofStateVector ψ).observableExpectation A = observableExpValue A ψ := by
-  simpa [PureState.observableExpectation] using
-    DensityOperator.observableExpectation_pure ψ A
-
-end PureState
 
 end QuantumTheory

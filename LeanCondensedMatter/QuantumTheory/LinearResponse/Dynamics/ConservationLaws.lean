@@ -10,7 +10,7 @@ set_option linter.style.header false
 
 For the bounded free system `U₀(t) = exp (-(i t / ℏ) H₀)`, every bounded operator commuting with
 `H₀` is fixed by Heisenberg evolution. Schrödinger–Heisenberg picture equivalence then gives the
-corresponding pure- and density-state expectation conservation laws without integrating the
+corresponding density-state expectation conservation laws without integrating the
 equations of motion.
 
 A density operator commuting with the Hamiltonian is also stationary under Schrödinger evolution
@@ -59,23 +59,6 @@ theorem heisenbergObservable_eq_self_of_commute_hamiltonian
     heisenbergObservable system A t = A :=
   Subtype.ext (heisenbergEvolution_eq_self_of_commute_hamiltonian system A.1 hA t)
 
-/-- Complex pure-state expectations of observables commuting with the Hamiltonian are conserved. -/
-theorem expValue_evolveState_eq_of_commute_hamiltonian
-    (A : Observable H) (hA : Commute system.hamiltonian.1 A.1)
-    (ψ : StateVector H) (t : ℝ) :
-    inner ℂ (evolveState system ψ t).1 (A.1 (evolveState system ψ t).1) =
-      inner ℂ ψ.1 (A.1 ψ.1) := by
-  rw [expValue_evolveState_eq_heisenberg system,
-    heisenbergObservable_eq_self_of_commute_hamiltonian system A hA t]
-
-/-- Real pure-state expectations of observables commuting with the Hamiltonian are conserved. -/
-theorem observableExpValue_evolveState_eq_of_commute_hamiltonian
-    (A : Observable H) (hA : Commute system.hamiltonian.1 A.1)
-    (ψ : StateVector H) (t : ℝ) :
-    observableExpValue A (evolveState system ψ t) = observableExpValue A ψ := by
-  rw [observableExpValue_evolveState_eq_heisenberg system,
-    heisenbergObservable_eq_self_of_commute_hamiltonian system A hA t]
-
 /-- Complex density-state expectations of bounded operators commuting with the Hamiltonian are
 conserved. -/
 theorem expectation_evolveDensityOperator_eq_of_commute_hamiltonian
@@ -93,20 +76,6 @@ theorem observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian
       ρ.observableExpectation A := by
   rw [observableExpectation_evolveDensityOperator_eq_heisenberg system,
     heisenbergObservable_eq_self_of_commute_hamiltonian system A hA t]
-
-/-- The Hamiltonian expectation is conserved in every pure state. -/
-theorem expValue_hamiltonian_evolveState (ψ : StateVector H) (t : ℝ) :
-    inner ℂ (evolveState system ψ t).1 (system.hamiltonian.1 (evolveState system ψ t).1) =
-      inner ℂ ψ.1 (system.hamiltonian.1 ψ.1) :=
-  expValue_evolveState_eq_of_commute_hamiltonian system
-    system.hamiltonian (Commute.refl system.hamiltonian.1) ψ t
-
-/-- The lossless real Hamiltonian expectation is conserved in every pure state. -/
-theorem observableExpValue_hamiltonian_evolveState (ψ : StateVector H) (t : ℝ) :
-    observableExpValue system.hamiltonian (evolveState system ψ t) =
-      observableExpValue system.hamiltonian ψ :=
-  observableExpValue_evolveState_eq_of_commute_hamiltonian system
-    system.hamiltonian (Commute.refl system.hamiltonian.1) ψ t
 
 /-- The Hamiltonian expectation is conserved in every density state. -/
 theorem expectation_hamiltonian_evolveDensityOperator
