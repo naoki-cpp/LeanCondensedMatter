@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import LeanCondensedMatter.QuantumTheory.Occupation.BandFilling
+import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 
 set_option linter.style.header false
 

@@ -1,4 +1,3 @@
-import LeanCondensedMatter.QuantumTheory.Occupation.BandFilling
 import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 
 set_option linter.style.header false
