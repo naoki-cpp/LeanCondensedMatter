@@ -151,6 +151,94 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
   · intro hx
     exact ⟨(orders B).symm ⟨x, hx⟩, by simp⟩
 
+/-- The positions of a block in the increasing-order shuffle are the preimage of that block. -/
+theorem shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
+    (S : Finset α)
+    (σ : Finpartition S) (B : σ.parts) :
+    σ.shuffleOfIncreasingOrder.blockSlotSet B =
+      Finset.univ.filter (fun i : Fin S.card =>
+        ((S.orderIsoOfFin rfl) i).1 ∈ (B : Finset α)) := by
+  classical
+  let o : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
+  let orders := σ.partOrdersOfOrder o
+  have hslot (j : Fin (B : Finset α).card) :
+      σ.shuffleOfIncreasingOrder.slotEquiv ⟨B, j⟩ =
+        o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩) := by
+    rfl
+  ext i
+  simp only [Combinatorics.FamilySlotShuffleTo.blockSlotSet, Finset.mem_image,
+    Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨j, hj⟩
+    rw [← hj, hslot]
+    change (o (o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩))).1 ∈
+      (B : Finset α)
+    simpa [Finpartition.equivSigmaParts] using (orders B j).2
+  · intro hi
+    let t : ↥(B : Finset α) :=
+      ⟨((S.orderIsoOfFin rfl) i).1, hi⟩
+    let j := (orders B).symm t
+    refine ⟨j, ?_⟩
+    rw [hslot]
+    have ht : σ.equivSigmaParts.symm ⟨B, orders B j⟩ = o i := by
+      apply Subtype.ext
+      change (orders B j).1 = (o i).1
+      simp [j, t, o]
+    rw [ht]
+    exact o.symm_apply_apply i
+
+/-- In the canonical increasing shuffle, block inversions are precisely inversions of the ambient labels. -/
+theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
+    (S : Finset α)
+    (σ : Finpartition S) (C D : σ.parts) (hCD : C ≠ D) :
+    σ.shuffleOfIncreasingOrder.blockInversionCount C D =
+      ∑ x ∈ (C : Finset α),
+        ∑ y ∈ (D : Finset α),
+          if y < x then (1 : ℕ) else 0 := by
+  classical
+  let o := S.orderIsoOfFin rfl
+  let emb : Fin S.card ↪ α :=
+    ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
+  let idx (T : Finset α) : Finset (Fin S.card) :=
+    Finset.univ.filter (fun i => emb i ∈ T)
+  have hmem (T : σ.parts) :
+      (idx T.1).map emb = (T : Finset α) := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, hi, hix⟩ := Finset.mem_map.mp hx
+      exact hix ▸ (Finset.mem_filter.mp hi).2
+    · intro hx
+      let i := o.symm ⟨x, σ.le T.2 hx⟩
+      apply Finset.mem_map.mpr
+      refine ⟨i, ?_, ?_⟩
+      · have hiEq : emb i = x := by
+          change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
+          simp
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hiEq ▸ hx⟩
+      · change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
+        simp
+  have horder (i j : Fin S.card) :
+      (emb j < emb i) ↔ j < i := by
+    change (o j).1 < (o i).1 ↔ j < i
+    exact o.lt_iff_lt
+  rw [σ.shuffleOfIncreasingOrder.blockInversionCount_eq_sum_blockSlotSet hCD,
+    shuffleOfIncreasingOrder_blockSlotSet S σ C,
+    shuffleOfIncreasingOrder_blockSlotSet S σ D]
+  change (∑ x ∈ idx C.1, ∑ y ∈ idx D.1, if y < x then 1 else 0) = _
+  calc
+    _ = ∑ x ∈ idx C.1, ∑ y ∈ idx D.1,
+          if emb y < emb x then 1 else 0 := by
+      apply Finset.sum_congr rfl
+      intro x _
+      apply Finset.sum_congr rfl
+      intro y _
+      simp only [horder]
+    _ = ∑ x ∈ (idx C.1).map emb,
+          ∑ y ∈ (idx D.1).map emb, if y < x then 1 else 0 := by
+      simp only [Finset.sum_map]
+    _ = _ := by rw [hmem C, hmem D]
+
 /-- A global finite-set order is equivalent to part-local orders together with an order-preserving
 shuffle of their slots. -/
 noncomputable def orderDecompositionEquiv (π : Finpartition s) :
