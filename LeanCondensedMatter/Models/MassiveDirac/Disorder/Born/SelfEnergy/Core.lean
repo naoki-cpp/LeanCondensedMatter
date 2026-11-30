@@ -17,9 +17,8 @@ arbitrary signed regulator `γ`; physical spectral sides specialize through the 
 
 The radial integral keeps the `p dp` Jacobian explicit, and the continuum prefactor keeps the
 physical-momentum measure `d²p/(2πℏ)²`. The two surviving isotropic Pauli channels are represented
-by one indexed API. The independent explicit angular-integral provenance is developed in
-`SelfEnergy.PolarProvenance`; their common denominator factorization is developed in
-`SelfEnergy.DenominatorIntegral`.
+by one indexed API. Explicit full-angle reduction gives the radial integral with its factor
+`2π`; the common denominator factorization is developed in `SelfEnergy.DenominatorIntegral`.
 
 No ultraviolet limit, zero-broadening limit, exact disorder average, SCBA closure, scattering-rate
 identification, or current-vertex resummation is claimed here.
@@ -315,6 +314,27 @@ theorem star_finiteCutoffContinuumBornSelfEnergy
     star_finiteCutoffContinuumBornSelfEnergyOfRegulator
       v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
       (side.regulator_ne_zero hbroadening)
+
+
+/-- Explicit full-angle reduction produces exactly the factor `2π` in the finite radial
+Born Green integral, before applying the continuum measure and disorder prefactors. -/
+theorem finiteCutoffContinuumBornPolarGreenIntegralOfRegulator_eq
+    (v m probeEnergy regulator pMax : ℝ) :
+    (∫ p in (0 : ℝ)..pMax,
+      p • continuumAngularGreenIntegralOfRegulator v m p probeEnergy regulator) =
+      (2 * Real.pi) •
+        finiteCutoffContinuumBornGreenIntegralOfRegulator
+          v m probeEnergy regulator pMax := by
+  have hkernel (p : ℝ) :
+      p • continuumAngularGreenIntegralOfRegulator v m p probeEnergy regulator =
+        (2 * Real.pi) •
+          continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p := by
+    rw [continuumAngularGreenIntegralOfRegulator_eq]
+    unfold continuumBornRadialGreenKernelOfRegulator
+    module
+  unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
+  simp_rw [hkernel]
+  rw [intervalIntegral.integral_smul]
 
 end
 
