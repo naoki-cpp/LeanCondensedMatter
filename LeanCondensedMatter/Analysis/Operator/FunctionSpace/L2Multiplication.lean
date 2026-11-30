@@ -84,35 +84,19 @@ theorem inner_multiplicationOperator_eq_integral
   filter_upwards [multiplicationOperator_coeFn μ f ψ] with x hx
   rw [hx]
 
-/-- A real essentially bounded function, embedded into `ℂ`, as an `L∞` multiplier. -/
-noncomputable def realMultiplier
-    (μ : Measure α) (f : α → ℝ)
-    (hf : MemLp (fun x => (f x : ℂ)) ∞ μ) :
-    ComplexLInf μ :=
-  hf.toLp (fun x => (f x : ℂ))
-
-/-- The `L∞` representative chosen for a real bounded function agrees almost everywhere with its
-pointwise complex embedding. -/
-theorem realMultiplier_coeFn
-    (μ : Measure α) (f : α → ℝ)
-    (hf : MemLp (fun x => (f x : ℂ)) ∞ μ) :
-    (realMultiplier μ f hf : α → ℂ) =ᵐ[μ]
-      fun x => (f x : ℂ) := by
-  exact hf.coeFn_toLp
-
 /-- Multiplication by a bounded real function is symmetric on complex `L²`. -/
 theorem realMultiplicationOperator_symmetric
     (μ : Measure α) (f : α → ℝ)
     (hf : MemLp (fun x => (f x : ℂ)) ∞ μ)
     (ψ φ : ComplexL2 μ) :
-    inner ℂ (multiplicationOperator μ (realMultiplier μ f hf) ψ) φ =
-      inner ℂ ψ (multiplicationOperator μ (realMultiplier μ f hf) φ) := by
+    inner ℂ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) ψ) φ =
+      inner ℂ ψ (multiplicationOperator μ (hf.toLp (fun x => (f x : ℂ))) φ) := by
   rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
   apply integral_congr_ae
   filter_upwards
-      [multiplicationOperator_coeFn μ (realMultiplier μ f hf) ψ,
-       multiplicationOperator_coeFn μ (realMultiplier μ f hf) φ,
-       realMultiplier_coeFn μ f hf] with x hψ hφ hf'
+      [multiplicationOperator_coeFn μ (hf.toLp (fun x => (f x : ℂ))) ψ,
+       multiplicationOperator_coeFn μ (hf.toLp (fun x => (f x : ℂ))) φ,
+       hf.coeFn_toLp] with x hψ hφ hf'
   rw [hψ, hφ, hf']
   simp [RCLike.inner_apply, mul_assoc]; ring
 

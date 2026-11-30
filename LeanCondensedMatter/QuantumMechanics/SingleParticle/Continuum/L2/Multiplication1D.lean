@@ -51,7 +51,7 @@ noncomputable abbrev realLInfMultiplier1D
     (f : ℝ → ℝ)
     (hf : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ)) :
     ContinuumLInfMultiplier1D :=
-  L2Multiplication.realMultiplier (volume : Measure ℝ) f hf
+  hf.toLp (fun x => (f x : ℂ))
 
 /-- The `L∞` representative chosen for a real bounded function agrees almost everywhere with its
 pointwise complex embedding. -/
@@ -60,7 +60,7 @@ theorem realLInfMultiplier1D_coeFn
     (hf : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ)) :
     (realLInfMultiplier1D f hf : ℝ → ℂ) =ᵐ[volume]
       fun x => (f x : ℂ) := by
-  exact L2Multiplication.realMultiplier_coeFn (volume : Measure ℝ) f hf
+  exact hf.coeFn_toLp
 
 /-- Multiplication by a bounded real function is symmetric on one-dimensional continuum `L²`. -/
 theorem realL2MultiplicationOperator1D_symmetric
