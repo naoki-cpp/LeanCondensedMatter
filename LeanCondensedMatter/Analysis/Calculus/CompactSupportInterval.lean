@@ -7,9 +7,8 @@ set_option linter.style.header false
 /-!
 # Real interval-to-full-line integration
 
-Pure analytic lemmas relating compactly supported functions to interval integration and
-endpoint vanishing, together with a full-line encoding of an oriented interval integral using
-indicator functions. No conservation law, transport convention, or physical dynamics is assumed.
+Strict cutoff and supported-pairing identities for interval integration, together with a full-line
+encoding of an oriented interval integral using indicator functions. No conservation law, transport convention, or physical dynamics is assumed.
 -/
 
 namespace MeasureTheory
@@ -51,20 +50,6 @@ theorem integral_pairing_eq_integral_of_tsupport_subset_Ioo
     rw [hz, hzero]
   have h := hf (subset_closure hfx)
   exact ⟨h.1, h.2.le⟩
-
-/-- A function whose topological support is strictly inside an interval vanishes at both
-endpoints. -/
-theorem endpoint_values_eq_zero_of_tsupport_subset_Ioo
-    {E : Type*} [Zero E] {a b : ℝ} {f : ℝ → E}
-    (hf : tsupport f ⊆ Ioo a b) :
-    f a = 0 ∧ f b = 0 := by
-  constructor
-  · by_contra ha
-    have haTop : a ∈ tsupport f := subset_closure ha
-    exact (lt_irrefl a (hf haTop).1)
-  · by_contra hb
-    have hbTop : b ∈ tsupport f := subset_closure hb
-    exact (lt_irrefl b (hf hbTop).2)
 
 /-- A full-line function encoding the oriented interval integral from `a` to `b`
 as the difference of two restricted integrands. -/
