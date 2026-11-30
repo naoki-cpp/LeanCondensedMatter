@@ -310,10 +310,9 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
         apply Finset.sum_congr rfl
         intro i _
         rw [Finset.sum_eq_single k]
-        · simp [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
+        · simp [Module.Basis.coord_apply, Module.Basis.repr_self]
         · intro j _ hj
-          simp [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
-            hj, Ne.symm hj]
+          simp [Module.Basis.coord_apply, Module.Basis.repr_self, hj]
         · simp
   conv_lhs => rw [hA]
   change occupationConjugate b (dGammaLinear 𝓗₁ _) = _
@@ -357,7 +356,7 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
       have hs : (Finset.univ : Finset Mode).filter (fun i => i ∈ n) = n := by
         ext i
         simp
-      rw [hs, Finset.sum_smul, fermionEnergy_eq_sum]
+      rw [hs, ← Finset.sum_smul, fermionEnergy_eq_sum]
       push_cast
 
 end
