@@ -136,8 +136,14 @@ theorem translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom
     change ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).linearIsometryEquiv = 1 at hg
     have hlinear : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv.linear = 1 :=
       congrArg (fun f : V ≃ₗᵢ[ℝ] V => f.toLinearEquiv) hg
-    obtain ⟨v, hv⟩ := AffineEquiv.exists_eq_constVAdd_of_linear_eq_one
-      ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv hlinear
+    have hker : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv ∈
+        (AffineEquiv.linearHom : (E ≃ᵃ[ℝ] E) →* (V ≃ₗ[ℝ] V)).ker :=
+      MonoidHom.mem_ker.mpr hlinear
+    rw [← AffineEquiv.constVAddHom_range_eq_ker_linearHom] at hker
+    obtain ⟨w, hw⟩ := hker
+    let v : V := w.toAdd
+    have hv : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv =
+        AffineEquiv.constVAdd ℝ E v := hw.symm
     have hisometry : (g : E ≃ᵢ E) = IsometryEquiv.constVAdd v := by
       ext x
       have hx := congrArg (fun e : E ≃ᵃ[ℝ] E => e x) hv
