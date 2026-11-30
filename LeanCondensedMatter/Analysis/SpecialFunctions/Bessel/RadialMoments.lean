@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.ODE
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries
+import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
