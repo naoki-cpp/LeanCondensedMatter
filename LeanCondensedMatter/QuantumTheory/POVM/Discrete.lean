@@ -8,15 +8,9 @@ import Mathlib.Topology.Instances.NNReal.Lemmas
 set_option linter.style.header false
 
 /-!
-# Born probabilities for discrete POVMs
+# Discrete quantum measurements
 
-A Born probability is represented canonically as a nonnegative real number. The underlying complex
-expectation is first proved self-adjoint and transported losslessly to `ℝ`; its nonnegativity then
-bundles the value as `NNReal`. `bornPMF` packages all countable outcomes as a normalized probability
-mass function.
-
-The general POVM Born measure supplies normalization and trace evaluation; on a countable
-space with measurable singletons the PMF is recovered from singleton masses.
+Countable Born distributions and finite measurement means are specializations of the general Born measure.
 -/
 
 noncomputable section
@@ -24,10 +18,12 @@ noncomputable section
 namespace QuantumTheory
 
 open ContinuousLinearMap MeasureTheory
-open scoped ENNReal
+open scoped BigOperators ENNReal
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M]
+
+section
 
 variable [Countable M]
 
@@ -49,5 +45,22 @@ theorem hasSum_bornProbability_singleton (P : POVM H M) (ρ : DensityOperator H)
   change HasSum (fun m : M => (bornProbability P ρ {m} (measurableSet_singleton m) : ENNReal)) (1 : ENNReal)
   exact HasSum.congr_fun (bornPMF P ρ).hasSum_coe_one fun m =>
     (bornPMF_apply P ρ m).symm
+
+end
+
+section
+
+variable [Fintype M]
+
+/-- The integral over the finite Born measure is its familiar weighted sum. -/
+theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
+    (f : M → ℝ) :
+    measurementExpectation P ρ f = ∑ m, f m * (bornProbability P ρ {m} (measurableSet_singleton m) : ℝ) := by
+  classical
+  change (∫ m, f m ∂(bornMeasure P ρ)) = _
+  rw [integral_fintype Integrable.of_finite]
+  simp [measureReal_def, bornMeasure_apply P ρ _ (measurableSet_singleton _), smul_eq_mul, mul_comm]
+
+end
 
 end QuantumTheory

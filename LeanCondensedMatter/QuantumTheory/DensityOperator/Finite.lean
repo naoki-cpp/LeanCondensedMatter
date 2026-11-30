@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
 import LeanCondensedMatter.Analysis.Operator.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
-import LeanCondensedMatter.QuantumTheory.DensityOperator.DiagonalFormula
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Purity
 import Mathlib.Analysis.InnerProductSpace.Trace
 
@@ -70,20 +70,6 @@ theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
           rw [map_mul W.conjStarAlgEquiv, hρ]
     _ = finiteDimensionalOperatorTrace (ρ.op * A) :=
       finiteDimensionalOperatorTrace_conjStarAlgEquiv W (ρ.op * A)
-
-/-- The finite-dimensional density expectation respects operator adjoints. -/
-theorem DensityOperator.expectation_star (ρ : DensityOperator H) (A : H →L[ℂ] H) :
-    ρ.expectation (star A) = star (ρ.expectation A) := by
-  rw [ρ.expectation_eq_finiteDimensionalOperatorTrace,
-    ρ.expectation_eq_finiteDimensionalOperatorTrace]
-  calc
-    finiteDimensionalOperatorTrace (ρ.op * star A) =
-        finiteDimensionalOperatorTrace (star A * ρ.op) :=
-      finiteDimensionalOperatorTrace_mul_comm _ _
-    _ = finiteDimensionalOperatorTrace (star (ρ.op * A)) := by
-      simp only [star_mul, ContinuousLinearMap.star_eq_adjoint, ρ.isSelfAdjoint.adjoint_eq]
-    _ = star (finiteDimensionalOperatorTrace (ρ.op * A)) :=
-      finiteDimensionalOperatorTrace_star _
 
 /-- In finite dimensions, the ordinary trace of a density operator is one. -/
 theorem DensityOperator.linearMap_trace_eq_one (ρ : DensityOperator H) :

@@ -154,7 +154,7 @@ The following declaration families are deliberate API normalization boundaries:
 - `DensityOperator.normalizePositive_op`
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`
 - all current simp rules in `LinearResponse/FrequencyDomain`
-- all current simp rules in `POVM/Born`
+- all current simp rules in `POVM/Discrete`
 - `NormalizedExpectation.pullback_apply`
 - all current simp rules in `LinearResponse/Lehmann/FiniteTable`
 - all current simp rules in `LinearResponse/PictureEquivalence`

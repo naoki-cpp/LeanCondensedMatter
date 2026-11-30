@@ -8,4 +8,4 @@ Countable strongly normalized positive effect families now construct the general
 
 Born probabilities and PMFs are specializations of the general Born probability measure on a countable space with measurable singletons. General PVMs specialize by intersection of measurable events.
 
-Evidence: [POVM](../../LeanCondensedMatter/Analysis/Operator/POVM/Basic.lean), [effect family constructor](../../LeanCondensedMatter/Analysis/Operator/POVM/DiscreteMeasure.lean), [Born probabilities](../../LeanCondensedMatter/QuantumTheory/POVM/Born.lean).
+Evidence: [POVM](../../LeanCondensedMatter/Analysis/Operator/POVM/Basic.lean), [effect family constructor](../../LeanCondensedMatter/Analysis/Operator/POVM/DiscreteMeasure.lean), [Born probabilities](../../LeanCondensedMatter/QuantumTheory/POVM/Discrete.lean).

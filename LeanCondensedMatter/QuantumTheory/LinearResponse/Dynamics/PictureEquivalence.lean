@@ -30,20 +30,13 @@ state-vector representative. -/
 theorem evolveDensityOperator_pure (ψ : ↥(Metric.sphere (0 : H) 1)) (t : ℝ) :
     evolveDensityOperator system (pure ψ) t =
       pure ⟨freePropagator system t ψ.1, by simpa using norm_eq_of_mem_sphere ψ⟩ := by
-  apply DensityOperator.ext
-  change adjointConjugate (freePropagator system t)
-      (InnerProductSpace.rankOne ℂ ψ.1 ψ.1) =
-    InnerProductSpace.rankOne ℂ
-      (freePropagator system t ψ.1) (freePropagator system t ψ.1)
-  exact ContinuousLinearMap.adjointConjugate_rankOne
-    (freePropagator system t) ψ.1 ψ.1
+  simpa only [evolveDensityOperator, freePropagatorGroup_apply] using
+    unitaryConjugate_pure (freePropagatorGroup system (Multiplicative.ofAdd t)) ψ
 
 /-- Bounded unitary density evolution preserves the pure-density predicate. -/
 theorem isPureDensity_evolveDensityOperator (ρ : DensityOperator H) (hρ : IsPureDensity ρ)
-    (t : ℝ) : IsPureDensity (evolveDensityOperator system ρ t) := by
-  obtain ⟨ψ, rfl⟩ := hρ
-  exact ⟨⟨freePropagator system t ψ.1, by simpa using norm_eq_of_mem_sphere ψ⟩,
-    evolveDensityOperator_pure system ψ t⟩
+    (t : ℝ) : IsPureDensity (evolveDensityOperator system ρ t) :=
+  hρ.unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t))
 
 /-- The complex density-state expectation is identical in the Schrödinger and Heisenberg
 pictures for every bounded operator. -/
@@ -51,12 +44,8 @@ theorem expectation_evolveDensityOperator_eq_heisenberg
     (ρ : DensityOperator H) (A : H →L[ℂ] H) (t : ℝ) :
     (evolveDensityOperator system ρ t).expectation A =
       ρ.expectation (heisenbergEvolution (freePropagatorGroup system) t A) := by
-  rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
-  simpa only [evolveDensityOperator, DensityOperator.unitaryConjugate, freePropagatorGroup_apply,
-    ContinuousLinearMap.adjointConjugate,
-    heisenbergEvolution_freePropagatorGroup_apply, ← star_freePropagator system t, mul_assoc] using
-    (((ρ.isTraceClass.comp_right (star (freePropagator system t))).comp_right A).trace_comp_comm
-      (freePropagator system t)).symm
+  simpa only [evolveDensityOperator, heisenbergEvolution_apply] using
+    ρ.expectation_unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t)) A
 
 end
 end LinearResponse

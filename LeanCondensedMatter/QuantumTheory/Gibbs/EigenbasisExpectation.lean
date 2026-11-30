@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
-import LeanCondensedMatter.QuantumTheory.DensityOperator.DiagonalFormula
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
 
 /-!
 # Gibbs energy expectations in an energy eigenbasis

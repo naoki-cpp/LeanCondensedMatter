@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Analysis.Operator.POVM
-import LeanCondensedMatter.QuantumTheory.POVM.Born
-import LeanCondensedMatter.QuantumTheory.POVM.Expectation
+import LeanCondensedMatter.QuantumTheory.POVM.Discrete
 import LeanCondensedMatter.QuantumTheory.POVM.Spectral
 import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import LeanCondensedMatter.QuantumTheory.POVM.Measure

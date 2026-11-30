@@ -34,7 +34,7 @@ the current Lean APIs. Module ownership is described in the track roadmaps and a
 positive bounded operator with general trace-class membership and canonical complex trace `1`.
 Compactness, self-adjointness, spectral summability, and spectral trace `1` are derived. Pure and mixed states use the same `DensityOperator H`; purity is a predicate on that type.
 
-The model is dimension-independent. The canonical purity characterization is
+The model is dimension-independent. Purity is the lossless real trace `Tr(ρ²)`. Its characterization is
 `QuantumTheory.isPureDensity_iff_purity_eq_one`; in finite dimensions,
 `QuantumTheory.DensityOperator.linearMap_trace_sq_eq_purity` identifies the ordinary matrix-trace
 quantity `Tr(ρ²)` with the same dimension-independent purity API.

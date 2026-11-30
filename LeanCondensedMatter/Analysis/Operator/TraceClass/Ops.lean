@@ -134,6 +134,19 @@ theorem trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass
   apply ((hT.add hR).hasSum_trace d).unique
   simpa only [add_apply, inner_add_right] using (hT.hasSum_trace d).add (hR.hasSum_trace d)
 
+/-- The trace of the adjoint is the complex conjugate of the trace. -/
+theorem trace_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
+    hT.adjoint.trace = star hT.trace := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  rw [hT.adjoint.trace_eq_tsum_inner d, hT.trace_eq_tsum_inner d]
+  change (∑' i, inner ℂ (d i) (T.adjoint (d i))) =
+    starRingEnd ℂ (∑' i, inner ℂ (d i) (T (d i)))
+  rw [Complex.conj_tsum]
+  apply tsum_congr
+  intro i
+  rw [ContinuousLinearMap.adjoint_inner_right]
+  exact (inner_conj_symm _ _).symm
+
 /-- If `T` is trace class and `W` is bounded, then `Tr(TW) = Tr(WT)`. -/
 theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[ℂ] H) :
     (hT.comp_right W).trace = (hT.comp_left W).trace := by

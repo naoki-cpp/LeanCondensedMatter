@@ -18,7 +18,7 @@
       "id": "quantumTheoryDensityUmbrella",
       "path": "LeanCondensedMatter/QuantumTheory/DensityOperator.lean",
       "modules": [
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.DiagonalFormula"
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal"
       ]
     },
     {
@@ -148,7 +148,7 @@
       "path": "LeanCondensedMatter/QuantumTheory/POVM.lean",
       "modules": [
         "LeanCondensedMatter.Analysis.Operator.POVM",
-        "LeanCondensedMatter.QuantumTheory.POVM.Born"
+        "LeanCondensedMatter.QuantumTheory.POVM.Discrete"
       ]
     },
     {

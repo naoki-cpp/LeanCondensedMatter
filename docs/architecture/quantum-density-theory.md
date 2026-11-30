@@ -21,7 +21,7 @@ positivity, general trace-class membership, and normalization of the canonical c
 Compactness, self-adjointness, spectral summability, and the real spectral-trace formula are derived. `QuantumTheory.IsPureDensity ρ` is the predicate that a density operator is represented by
 some normalized vector through the rank-one constructor `pure`. Physical pure states have the same
 state type and equality as all density operators. For this density model, the existential
-rank-one criterion is equivalent to maximal spectral purity:
+rank-one criterion is equivalent to maximal purity, where purity is `Tr(ρ²)`:
 
 ```lean
 IsPureDensity ρ ↔ purity ρ = 1
@@ -51,13 +51,13 @@ Canonical ownership is feature-based:
 
 Public package entry points are `QuantumTheory.DensityOperator`,
 `QuantumTheory.POVM`, and `QuantumTheory.Entropy`. The focused
-`QuantumTheory.POVM` umbrella exposes the mathematical `Analysis.Operator.POVM` and `POVM.Born` without
+`QuantumTheory.POVM` umbrella exposes the mathematical `Analysis.Operator.POVM` and `POVM.Discrete` without
 requiring consumers to import all of `QuantumTheory.DensityOperator`.
 `QuantumTheory.DensityOperator` also re-exports POVM, but the declarations
 remain owned by the corresponding mathematical and quantum measurement leaves.
 
 For physical postulates, use `QuantumTheory.Postulates`; for derived implementation code, use `QuantumTheory.DensityOperator.Basic`,
-`Analysis.Operator.POVM.Basic`, `QuantumTheory.POVM.Born`, or another narrow
+`Analysis.Operator.POVM.Basic`, `QuantumTheory.POVM.Discrete`, or another narrow
 declaration-owning leaf. Importing a broader umbrella does not make its
 transitive declarations new canonical owners. Finite-dimensional specializations
 remain with the feature they specialize rather than forming a parallel
