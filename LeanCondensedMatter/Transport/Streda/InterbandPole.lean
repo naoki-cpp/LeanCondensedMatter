@@ -162,6 +162,24 @@ theorem scalarBastinBandPairContribution_targetCentered
   rw [show targetEnergy + offset - targetEnergy = offset by ring]
   ring
 
+/-- Arbitrary scalar weighting preserves the exact finite-window Bastin pole factorization. -/
+theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
+    (sourceEnergy targetEnergy radius broadening : ℝ) (forward reverse : ℂ)
+    (weight : ℝ → ℂ) (hbroadening : broadening ≠ 0) :
+    (∫ offset in -radius..radius, weight offset *
+      scalarBastinBandPairContribution sourceEnergy targetEnergy
+        (targetEnergy + offset) broadening forward reverse) =
+      (-2 * Complex.I) * (∫ offset in -radius..radius, weight offset *
+        ((Lorentzian.spectralKernel offset broadening : ℂ) *
+          interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse
+            (offset, broadening))) := by
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro offset _
+  dsimp only
+  rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening]
+  ring
+
 /-- At the target pole the regular factor is the inverse-gap-squared antisymmetric current block. -/
 theorem interbandPoleRegularFactor_zero
     (gap : ℝ) (forward reverse : ℂ) :

@@ -53,17 +53,12 @@ theorem targetCenteredZeroTemperatureInterbandBastinPairIntegral_eq_neg_two_i_mu
       (-2 * Complex.I) *
         targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
           band e v m px py fermiEnergy radius broadening := by
-  unfold targetCenteredZeroTemperatureInterbandBastinPairIntegral
-    targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
-  rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro offset _
-  dsimp only
-  unfold bastinBandPairContribution
-  rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening,
-    targetCenteredInterbandSpectatorCurrentFactor]
-  simp only [interbandEnergyGap]
-  ring
+  exact integral_weighted_scalarBastinBandPairContribution_targetCentered
+    (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
+    radius broadening (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
+    (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+    (fun offset => (zeroTemperatureOccupation fermiEnergy
+      (bandEnergy band v m px py + offset) : ℂ)) hbroadening
 
 /-- Inserting zero-temperature occupation does not enlarge the pointwise Lorentzian/spectator
 bound on the radial axis. -/

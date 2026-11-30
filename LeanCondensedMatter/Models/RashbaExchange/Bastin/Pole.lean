@@ -50,17 +50,14 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
         (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
         (currentBandBlockTrace params 1 0 (oppositeBand band) band px py)
         radius broadening := by
-  unfold targetCenteredInterbandBastinPairIntegral interbandBastinPoleIntegral
-    interbandPoleRegularFactorIntegral
-  rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro offset _
-  dsimp only
-  simpa only [bastinBandPairContribution, interbandEnergyGap, mul_assoc] using
-    (scalarBastinBandPairContribution_targetCentered
+  simpa only [targetCenteredInterbandBastinPairIntegral, interbandBastinPoleIntegral,
+    interbandPoleRegularFactorIntegral, bastinBandPairContribution, interbandEnergyGap,
+    one_mul] using
+    (integral_weighted_scalarBastinBandPairContribution_targetCentered
       (bandEnergy params (oppositeBand band) px py) (bandEnergy params band px py)
-      offset broadening (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
-      (currentBandBlockTrace params 1 0 (oppositeBand band) band px py) hbroadening)
+      radius broadening (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
+      (currentBandBlockTrace params 1 0 (oppositeBand band) band px py)
+      (fun _ => 1) hbroadening)
 
 /-- Pointwise clean fixed-window limit of the *isolated* opposite-source
 Bastin pair. This is the unweighted ordered-pair coefficient `-2π q² Ω_band(p)`,
