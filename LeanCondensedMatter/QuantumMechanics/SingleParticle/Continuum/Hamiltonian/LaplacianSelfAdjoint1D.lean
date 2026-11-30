@@ -63,31 +63,17 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
   let uAdj : continuumH2LaplacianPMap1D.adjoint.domain := ⟨u, hu⟩
   let w : ContinuumL2Wavefunction1D := continuumH2LaplacianPMap1D.adjoint uAdj
   refine ⟨w, ?_⟩
-  ext g
-  have hinner (f : SchwartzMap ℝ ℂ) :
-      inner ℂ (f.toLp 2 (volume : Measure ℝ)) w =
+  ext1 g
+  have hcore :
+      inner ℂ ((schwartzConj1D g).toLp 2 (volume : Measure ℝ)) w =
         inner ℂ
           (continuumH2Laplacian1D
-            ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumH2Domain1D f⟩)
-          u := by
-    let fH2 : continuumH2Domain1D :=
-      ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumH2Domain1D f⟩
-    have hadj :
-        inner ℂ w (f.toLp 2 (volume : Measure ℝ)) =
-          inner ℂ u (continuumH2Laplacian1D fH2) := by
-      simpa [w, uAdj, fH2, continuumH2LaplacianPMap1D] using
-        (LinearPMap.adjoint_isFormalAdjoint continuumH2Domain1D_dense uAdj fH2)
-    change inner ℂ (f.toLp 2 (volume : Measure ℝ)) w =
-      inner ℂ (continuumH2Laplacian1D fH2) u
-    calc
-      inner ℂ (f.toLp 2 (volume : Measure ℝ)) w =
-          (starRingEnd ℂ) (inner ℂ w (f.toLp 2 (volume : Measure ℝ))) :=
-        (inner_conj_symm _ w).symm
-      _ = (starRingEnd ℂ) (inner ℂ u (continuumH2Laplacian1D fH2)) :=
-        congrArg (starRingEnd ℂ) hadj
-      _ = inner ℂ (continuumH2Laplacian1D fH2) u :=
-        inner_conj_symm _ u
-  have hcore := hinner (schwartzConj1D g)
+            ⟨(schwartzConj1D g).toLp 2 (volume : Measure ℝ),
+              schwartz_toLp_mem_continuumH2Domain1D (schwartzConj1D g)⟩) u := by
+    exact ((LinearPMap.adjoint_isFormalAdjoint continuumH2Domain1D_dense).symm
+      (⟨(schwartzConj1D g).toLp 2 (volume : Measure ℝ),
+        schwartz_toLp_mem_continuumH2Domain1D (schwartzConj1D g)⟩ :
+          continuumH2Domain1D) uAdj).symm
   rw [continuumH2Laplacian1D_schwartz_toLp] at hcore
   simp only [l2ToTemperedDistribution1D,
     MeasureTheory.Lp.toTemperedDistributionCLM_apply,
@@ -109,7 +95,7 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
     _ = inner ℂ ((schwartzConj1D (Δ g)).toLp 2 (volume : Measure ℝ)) u := by
       rw [laplacian_schwartzConj1D]
     _ = ∫ x, (Δ g) x * u x := (hIntegral (Δ g) u).symm
-  all_goals rfl
+  rfl
 
 /-- The free distributional Laplacian on `H²(ℝ)` is self-adjoint on physical `L²(ℝ, ℂ)`. -/
 theorem continuumH2LaplacianPMap1D_isSelfAdjoint :
