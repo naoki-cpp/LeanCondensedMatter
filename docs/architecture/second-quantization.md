@@ -218,9 +218,8 @@ Finite-partition sums of ordered-simplex integrals are owned by
 measurable boundedness and equality of assembled integrands with shuffled local products.
 Fermionic and Bosonic quartic amplitude proofs supply their own integrands and consume that theorem;
 local-order-fixed external-insertion shuffle sums use `FamilyShuffle` directly.
-Bosonic `Quartic.Thermal.Amplitude` owns scalar thermal pairing values and amplitudes;
-`Thermal.DysonExpansion.DysonAmplitude` owns their fixed-order and total time-integrated
-Dyson amplitudes. Factorization consumes these primitive definitions directly.
+Bosonic `Quartic.Thermal.Amplitude` owns scalar thermal pairing values and amplitudes,
+including their fixed-order and total time-integrated Dyson amplitudes. Factorization consumes these primitive definitions directly.
 `DysonExpansion.Pairing` owns the concrete Gibbs expectation and Dyson-to-pairing expansion
 bridges. The Moment consumer imports that bridge explicitly for its physical Gibbs coefficient.
 Fermionic modules should call those results directly instead of exposing parameter-substitution or
@@ -478,7 +477,7 @@ they are finite-dimensional.
 
 For finite-mode bosonic thermodynamics, the one-particle Boltzmann kernel is represented directly
 using Mathlib's `Matrix.diagonal` on the exponential mode weights. The partition-function
-determinant identity is owned by `SecondQuantization.Bosonic.Thermal.FreePartitionDeterminant`.
+determinant identity is owned by `SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable`.
 The abstract exchange-weighted connected-cycle combinatorics stays in `Permutation.TraceLog`.
 
 Particle-number ensembles and Bose/Fermi partition functions belong to `SecondQuantization`.

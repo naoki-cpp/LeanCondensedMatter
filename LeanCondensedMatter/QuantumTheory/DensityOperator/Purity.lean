@@ -34,7 +34,8 @@ noncomputable def purity (ρ : DensityOperator H) : ℝ :=
 @[simp]
 theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
     ρ.expectation ρ.op = (purity ρ : ℂ) :=
-  (Complex.coe_selfAdjointEquiv _).symm
+  (Complex.coe_selfAdjointEquiv
+    ⟨ρ.expectation ρ.op, ρ.expectation_isSelfAdjoint_of_isSymmetric ρ.isSymmetric⟩).symm
 
 /-- The spectral representation of purity. -/
 theorem purity_eq_tsum (ρ : DensityOperator H) :
