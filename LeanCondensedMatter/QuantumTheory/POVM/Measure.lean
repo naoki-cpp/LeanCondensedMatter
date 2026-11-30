@@ -118,6 +118,8 @@ theorem bornMeasure_eq_of_effect_eq (P Q : POVM H Ω) (ρ : DensityOperator H)
   apply congrArg (fun p : NNReal => (p : ENNReal))
   apply Subtype.ext
   apply Complex.ofReal_injective
+  change ((bornProbability P ρ s hs : ℝ) : ℂ) =
+    ((bornProbability Q ρ s hs : ℝ) : ℂ)
   rw [coe_bornProbability, coe_bornProbability, h s hs]
 
 /-- Relabeling outcomes pushes the Born measure forward. -/
@@ -130,6 +132,8 @@ theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
   apply congrArg (fun p : NNReal => (p : ENNReal))
   apply Subtype.ext
   apply Complex.ofReal_injective
+  change ((bornProbability (P.map g hg) ρ s hs : ℝ) : ℂ) =
+    ((bornProbability P ρ (g ⁻¹' s) (hg hs) : ℝ) : ℂ)
   rw [coe_bornProbability, coe_bornProbability, POVM.map_effect P g hg s hs]
 
 /-- Relabeling outcomes commutes with the probabilistic mean. -/

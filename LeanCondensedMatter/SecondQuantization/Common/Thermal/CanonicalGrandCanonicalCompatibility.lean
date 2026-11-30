@@ -100,8 +100,15 @@ theorem grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical
       (Real.summable_norm_normalizedWeight
         (eigenbasisBoltzmannWeight (grandCanonicalEnergy (Config := Config) ε μ) β)
         hsum)
+  have hop : b.diagonalOp a = ρ.op := by
+    apply ContinuousLinearMap.ext_on
+      (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
+    rintro _ ⟨i, rfl⟩
+    rw [HilbertBasis.diagonalOp_apply_basis b a ha]
+    simpa only [ρ, a, b, completedHilbertBasis_apply] using
+      (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum i).symm
   have hfull : HasSum (fun c : Config => b.diagonalTerm a c) ρ.op :=
-    HilbertBasis.hasSum_diagonalTerm b a ha
+    hop ▸ HilbertBasis.hasSum_diagonalTerm b a ha
   calc
     ρ.op = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
         b.diagonalTerm a n.val :=

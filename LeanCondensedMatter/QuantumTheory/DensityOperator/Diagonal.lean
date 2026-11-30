@@ -192,7 +192,7 @@ theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι 
     (diagonalDensityOperator b a ha ha_nonneg hZ).op (b i) =
       (Real.normalizedWeight a i : ℂ) • b i := by
   unfold diagonalDensityOperator
-  rw [DensityOperator.normalizePositive_op, ContinuousLinearMap.smul_apply,
+  rw [DensityOperator.normalizePositive_op, smul_apply,
     HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha),
     IsTraceClass.realTrace_eq_spectralTrace,
     HilbertBasis.spectralTrace_diagonalOp_eq_tsum b a ha ha_nonneg,
