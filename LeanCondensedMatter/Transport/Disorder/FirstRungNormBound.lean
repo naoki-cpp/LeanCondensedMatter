@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation
 import LeanCondensedMatter.Transport.Disorder.Ladder
+import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
@@ -145,7 +146,7 @@ theorem norm_connectedTwoGreen_sub_firstBornRung_le_cubic
         energyLeft regulatorLeft hregLeft
     calc
       ‖AL ω‖ ≤ ‖freeLeft‖ * ‖V ω‖ * ‖freeLeft‖ :=
-        norm_mul_three_le freeLeft (V ω) freeLeft
+        norm_mul₃_le
       _ ≤ BL * potentialBound * BL := by
         gcongr
         exact hpotential ω
@@ -163,14 +164,14 @@ theorem norm_connectedTwoGreen_sub_firstBornRung_le_cubic
         ‖(L ω - AL ω) * vertex * R ω‖ ≤ EL * ‖vertex‖ * CR := by
       calc
         _ ≤ ‖L ω - AL ω‖ * ‖vertex‖ * ‖R ω‖ :=
-          norm_mul_three_le _ _ _
+          norm_mul₃_le
         _ ≤ EL * ‖vertex‖ * CR := by
           gcongr <;> first | exact hLerr ω | exact hRfluct ω
     have hsecond :
         ‖AL ω * vertex * (R ω - AR ω)‖ ≤ CL * ‖vertex‖ * ER := by
       calc
         _ ≤ ‖AL ω‖ * ‖vertex‖ * ‖R ω - AR ω‖ :=
-          norm_mul_three_le _ _ _
+          norm_mul₃_le
         _ ≤ CL * ‖vertex‖ * ER := by
           gcongr <;> first | exact hAL ω | exact hRerr ω
     exact (norm_add_le _ _).trans (add_le_add hfirst hsecond)

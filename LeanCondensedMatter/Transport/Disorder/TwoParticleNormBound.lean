@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.TwoParticle
 import LeanCondensedMatter.Transport.Disorder.BornNormBound
+import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
@@ -30,15 +31,6 @@ variable [Fintype Ω]
 namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-
-theorem norm_mul_three_le
-    (a b c : H →L[ℂ] H) :
-    ‖a * b * c‖ ≤ ‖a‖ * ‖b‖ * ‖c‖ := by
-  calc
-    _ ≤ ‖a * b‖ * ‖c‖ := norm_mul_le _ _
-    _ ≤ (‖a‖ * ‖b‖) * ‖c‖ :=
-      mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
-
 
 /-- A single exact resolvent differs from the clean resolvent by at most a first-order
 impurity contribution, uniformly at a fixed nonzero signed regulator. -/
@@ -71,7 +63,7 @@ theorem norm_configurationGreen_sub_free_le
   rw [hdyson]
   calc
     ‖G₀ * V * Gω‖ ≤ (‖G₀‖ * ‖V‖) * ‖Gω‖ :=
-      norm_mul_three_le _ _ _
+      norm_mul₃_le
     _ ≤ (B * potentialBound) * B := by
       gcongr
       exact mul_nonneg (inv_nonneg.mpr (abs_nonneg regulator))
@@ -149,7 +141,7 @@ theorem norm_connectedTwoGreenInsertion_le_uniformPotential_sq
         energyRight regulatorRight hregRight ω potentialBound hpotential
     calc
       ‖L ω * vertex * R ω‖ ≤ (‖L ω‖ * ‖vertex‖) * ‖R ω‖ :=
-        norm_mul_three_le _ _ _
+        norm_mul₃_le
       _ ≤ leftBound * ‖vertex‖ * rightBound := by
         gcongr
   change ‖ensemble.average (fun ω => L ω * vertex * R ω)‖ ≤
