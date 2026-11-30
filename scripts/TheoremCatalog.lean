@@ -668,6 +668,9 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
       return .mkObj [("kind", .str "sort"), ("isProp", .bool (level == .zero))]
   | .app .. =>
       let fn := value.getAppFn
+      -- The numeral index of OfNat.ofNat is implicit. Keep Lean's literal text
+      -- instead of serializing all numerals as the same zero-argument application.
+      if fn.constName? == some `OfNat.ofNat then return ← liftM fallback
       let mut fnType ← liftM <| inferType fn
       let mut arguments := #[]
       for argument in value.getAppArgs do

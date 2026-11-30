@@ -1,5 +1,5 @@
 import { leanPrettyToTex } from "./lean-math.js";
-import { head, constantHead, roleOf, MAP_APPLICATIONS } from "./statement-types.js";
+import { constantHead, roleOf, MAP_APPLICATIONS } from "./statement-types.js";
 
 export const SYMBOLS = new Map([["Real", "\\mathbb{R}"], ["Complex", "\\mathbb{C}"],
   ["Nat", "\\mathbb{N}"], ["Int", "\\mathbb{Z}"], ["Rat", "\\mathbb{Q}"]]);
@@ -14,6 +14,21 @@ export function identifier(name) {
 }
 
 export function parenthesized(tex) { return "\\left(" + tex + "\\right)"; }
+
+function innerNotation(left, right, x, y, field, roles, renderOperand, complex) {
+  if (complex) {
+    const dirac = diracInner(left, right, roles, renderOperand);
+    if (dirac !== null) return dirac;
+  }
+  return "\\left\\langle " + x + ", " + y + "\\right\\rangle" +
+    (field ? "_{" + field + "}" : "");
+}
+
+const REAL_FUNCTIONS = new Map([
+  ["Real.log", "\\log"], ["Real.sin", "\\sin"], ["Real.cos", "\\cos"],
+  ["Real.tan", "\\tan"], ["Real.sinh", "\\sinh"], ["Real.cosh", "\\cosh"],
+  ["Real.tanh", "\\tanh"],
+]);
 
 // Synthetic names distinguish nested binders from Lean identifiers.
 export function displayIndex(depth, prefix = "i") {
@@ -77,14 +92,26 @@ function operatorNotation(node, args, roles, renderOperand) {
   const name = node.fn.name;
   if (args.length === 1) {
     const x = args[0];
+    if (REAL_FUNCTIONS.has(name)) return REAL_FUNCTIONS.get(name) + parenthesized(x);
     switch (name) {
       case "Neg.neg": return "-" + parenthesized(x);
       case "Inv.inv": return parenthesized(x) + "^{-1}";
-      case "Norm.norm": return "\\left\\lVert " + x + "\\right\\rVert";
-      case "Star.star": return parenthesized(x) + "^{\\star}";
+      case "Norm.norm":
+      case "norm": return "\\left\\lVert " + x + "\\right\\rVert";
+      case "abs": return "\\left|" + x + "\\right|";
+      case "Real.sqrt": return "\\sqrt{" + x + "}";
+      case "Complex.re":
+      case "RCLike.re": return "\\operatorname{Re}" + parenthesized(x);
+      case "Complex.im":
+      case "RCLike.im": return "\\operatorname{Im}" + parenthesized(x);
+      case "Complex.normSq": return "\\left|" + x + "\\right|^{2}";
+      case "Star.star":
+        return node.argumentType === "Complex" && node.resultType === "Complex"
+          ? "\\overline{" + x + "}" : parenthesized(x) + "^{\\star}";
       case "ContinuousLinearMap.adjoint":
       case "Matrix.conjTranspose": return parenthesized(x) + "^{\\dagger}";
       case "Matrix.trace": return "\\operatorname{Tr}" + parenthesized(x);
+      case "Matrix.transpose": return parenthesized(x) + "^{\\mathsf T}";
       case "NormedSpace.exp":
       case "Real.exp":
       case "Complex.exp": return "\\exp" + parenthesized(x);
@@ -103,15 +130,15 @@ function operatorNotation(node, args, roles, renderOperand) {
       return operatorFactor(node.args[0], x) + "\\," +
         (node.args[1].kind === "var" ? y : parenthesized(y));
     }
-    if (name === "Inner.inner" && node.resultType === "Complex") {
-      const dirac = diracInner(node.args[0], node.args[1], roles, renderOperand);
-      if (dirac !== null) return dirac;
-    }
     switch (name) {
       case "Bracket.bracket": return "\\left[" + x + ", " + y + "\\right]";
       case "Inner.inner":
-        return "\\left\\langle " + x + ", " + y + "\\right\\rangle" +
-          (SYMBOLS.has(node.resultType) ? "_{" + SYMBOLS.get(node.resultType) + "}" : "");
+      case "inner":
+        return innerNotation(node.args[0], node.args[1], x, y, SYMBOLS.get(node.resultType),
+          roles, renderOperand, node.resultType === "Complex");
+      case "Dist.dist":
+      case "dist": return "d" + parenthesized(x + ", " + y);
+      case "dotProduct": return parenthesized(x) + "\\cdot " + parenthesized(y);
       case "HSMul.hSMul":
       case "SMul.smul": return parenthesized(x) + "\\,\\bullet\\," + parenthesized(y);
       case "Function.comp":
@@ -137,12 +164,9 @@ function operatorNotation(node, args, roles, renderOperand) {
     return args[1] + "\\left\\langle " + identifier(node.args[2].name) + "\\right|";
   }
   // Mathlib's explicit scalar inner-product notation may retain the scalar argument.
-  if (name === "inner" && args.length === 3) {
-    if (constantHead(node.args[0]) === "Complex") {
-      const dirac = diracInner(node.args[1], node.args[2], roles, renderOperand);
-      if (dirac !== null) return dirac;
-    }
-    return "\\left\\langle " + args[1] + ", " + args[2] + "\\right\\rangle_{" + args[0] + "}";
+  if ((name === "Inner.inner" || name === "inner") && args.length === 3) {
+    return innerNotation(node.args[1], node.args[2], args[1], args[2], args[0],
+      roles, renderOperand, constantHead(node.args[0]) === "Complex");
   }
   return null;
 }
@@ -150,7 +174,7 @@ function operatorNotation(node, args, roles, renderOperand) {
 export function applicationNotation(node, args, roles, renderOperand) {
   const special = operatorNotation(node, args, roles, renderOperand);
   if (special !== null) return special;
-  const name = head(node);
+  const name = constantHead(node);
   if (INFIX.has(name) && args.length === 2) {
     return parenthesized(args[0]) + " " + INFIX.get(name) + " " + parenthesized(args[1]);
   }
