@@ -107,14 +107,7 @@ theorem mem_translation_site_orbit_iff (X : AtomicConfiguration E Species) (x y 
     y ∈ AddAction.orbit (X.translationSubgroup (V := V)) x ↔
       ∃ v : X.translationSubgroup (V := V), (v : V) +ᵥ (x : E) = (y : E) := by
   rw [AddAction.mem_orbit_iff]
-  constructor
-  · rintro ⟨v, h⟩
-    refine ⟨v, ?_⟩
-    simpa using congrArg (fun z : X.Site => (z : E)) h
-  · rintro ⟨v, h⟩
-    refine ⟨v, ?_⟩
-    apply Subtype.ext
-    simpa using h
+  exact exists_congr fun v => Subtype.coe_injective.eq_iff.symm
 
 /-- Every translation orbit is contained in the corresponding full symmetry orbit. -/
 theorem translation_site_orbit_subset_site_orbit (X : AtomicConfiguration E Species) (x : X.Site) :
