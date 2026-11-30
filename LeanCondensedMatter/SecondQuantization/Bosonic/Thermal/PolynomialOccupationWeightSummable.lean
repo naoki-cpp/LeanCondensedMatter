@@ -11,7 +11,7 @@ bosonic occupation space.  The quadratic total-particle-number estimate at the e
 polynomial majorants; it adds no analytic input to their proof.
 
 On a finite mode type, each mode contributes a one-dimensional series `k^p r^k`, which is summable
-for `|r| < 1`; `Finsupp.hasSum_prod_nonneg` then reconstructs the infinite occupation-space sum.
+for `|r| < 1`; `Finsupp.hasSum_prod` then reconstructs the infinite occupation-space sum.
 Mode-dependent shifted powers use one analytic interface for monomials and tails of finite ladder
 products.
 -/
@@ -57,8 +57,9 @@ theorem summable_shiftedOccupationPowerProduct_boltzmannWeight
     intro i k
     rw [hgdef]
     exact mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (Real.exp_nonneg _)
-  have H := Finsupp.hasSum_prod_nonneg g (fun i => ∑' k, g i k)
-    (fun i => (hg i).hasSum) hnonneg
+  have H := Finsupp.hasSum_prod g (fun i => ∑' k, g i k)
+    (fun i => (hg i).hasSum)
+    (fun i => (hg i).congr (fun k => (Real.norm_of_nonneg (hnonneg i k)).symm))
   exact (HasSum.congr_fun H fun n => by
     symm
     rw [boltzmannWeight_eq_prod]
