@@ -20,7 +20,7 @@ and mention an identifier only when the implementation matters.
 | Energy-eigenbasis Gibbs state | Density operator constructed directly from a Hilbert basis, real energy levels, and Boltzmann summability; the finite specialization requires no separate state implementation. | `QuantumTheory/Gibbs/Eigenbasis.lean` |
 | Density-state expectation | The canonical normalized expectation of a bounded operator in a density state. | `QuantumTheory.DensityOperator.expectation` |
 | Finite Gibbs expectation | Density-state expectation of the generic finite pure-point Gibbs state after transporting an algebraic Fock operator to the finite Hilbert realization. | `SecondQuantization.Common.finiteGibbsExpectation` |
-| Finite weight sum | An unnormalized sum of arbitrary complex coordinate weights, not a physical state. | `SecondQuantization.Common.weightSum` in `SecondQuantization/Common/Algebra/FiniteTrace.lean` |
+| Finite weight sum | An unnormalized sum of arbitrary complex coordinate weights, not a physical state. | ordinary finite sum `∑ n, w n` |
 | Thermal contraction | The c-number expectation of an imaginary-time-ordered operator pair in a specified thermal state. It is not the operator identity used to exchange two factors. | finite Gibbs two-point and contraction modules |
 | Perfect pairing | A fixed-point-free involution of a type; diagrammatic positions are finite ordered specializations. It is combinatorial and contains no expectation value. | `PairingOn`, `Pairing` in `Combinatorics/PerfectPairing/Core.lean` |
 | Pair deletion and reindexing | The induction operation that removes one matched pair and transports the remaining pairing to a smaller index type. It is not a physical process. | `eraseZeroPair` |

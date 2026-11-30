@@ -38,9 +38,8 @@ private theorem eigenbasisBoltzmannWeight_cast_eq_boltzmannWeight
 
 /-- The trace of the free diagonal evolution is the complex Boltzmann weight sum. -/
 theorem traceFock_diagonalEvolution_eq_weightSum (energy : Config → ℝ) (β : ℝ) :
-    traceFock (diagonalEvolution energy (-β)) = weightSum (boltzmannWeight energy β) := by
+    LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) = ∑ n : Config, boltzmannWeight energy β n := by
   rw [traceFock_eq_sum_matrixCoeff]
-  simp only [weightSum]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [matrixCoeff_diagonalEvolution_eq_ite]
   simp [boltzmannWeight]
@@ -60,8 +59,8 @@ variable [Nonempty Config]
 
 /-- The finite Gibbs partition trace is nonzero. -/
 theorem traceFock_diagonalEvolution_ne_zero (energy : Config → ℝ) (β : ℝ) :
-    traceFock (diagonalEvolution energy (-β)) ≠ 0 := by
-  rw [traceFock_diagonalEvolution_eq_weightSum, weightSum,
+    LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) ≠ 0 := by
+  rw [traceFock_diagonalEvolution_eq_weightSum,
     ← coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight]
   exact_mod_cast (ne_of_gt
     (eigenbasisPartitionFunction_pos energy β (eigenbasisGibbsSummable_of_finite energy β)))
@@ -71,10 +70,10 @@ theorem traceFock_diagonalEvolution_ne_zero (energy : Config → ℝ) (β : ℝ)
 theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     finiteGibbsExpectation energy β A =
-      traceFock ((diagonalEvolution energy (-β)).comp A) /
-        traceFock (diagonalEvolution energy (-β)) := by
+      LinearMap.trace ℂ (AlgebraicFock Config) ((diagonalEvolution energy (-β)).comp A) /
+        LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) := by
   rw [finiteGibbsExpectation_eq_sum, traceFock_eq_sum_matrixCoeff,
-    traceFock_diagonalEvolution_eq_weightSum, weightSum]
+    traceFock_diagonalEvolution_eq_weightSum]
   simp_rw [matrixCoeff_diagonalEvolution_comp]
   change
     (∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n) =

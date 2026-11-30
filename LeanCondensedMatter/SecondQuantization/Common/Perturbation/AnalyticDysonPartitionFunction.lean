@@ -143,8 +143,7 @@ theorem analyticDysonPartitionFunction_zero
   rw [← continuousDiagonalEvolution_eq_exp energy (-β)]
   rw [continuousDiagonalEvolution, finiteDimensionalOperatorTrace_finiteContinuousOperator,
     traceFock_diagonalEvolution_eq_weightSum]
-  simpa only [weightSum] using
-    (coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β).symm
+  exact (coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β).symm
 
 end
 end Common
