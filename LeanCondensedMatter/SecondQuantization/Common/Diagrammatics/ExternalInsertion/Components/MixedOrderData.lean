@@ -244,6 +244,7 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
       Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
       ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply,
       Equiv.apply_symm_apply]
+    dsimp only [c, T, A₀, localExternalTime, localInteractionTime]
   have hglobal (q : Fin (2 * (2 * n + E))) :
       A ((d.pairingInMixedOrder externalTime σ).partner q) =
         d.pairing.partner (A q) := by
