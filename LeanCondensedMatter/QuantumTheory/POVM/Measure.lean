@@ -23,11 +23,6 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 namespace POVM
 
-/-- A density state's Born measure is the positive mixture of its vector measures. -/
-def bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
-  Measure.sum fun a : EigenvectorIndex ρ.op =>
-    ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.spectralTraceClass.compact a)
-
 /-- The Born measure is normalized. -/
 instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
     IsProbabilityMeasure (P.bornMeasure ρ) where

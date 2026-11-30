@@ -36,10 +36,9 @@ that actually require an ordinary finite matrix trace or another genuinely finit
 
 Canonical ownership is feature-based:
 
-- `QuantumTheory/Observable.lean` owns bounded observables;
-- `QuantumTheory/Postulates.lean` is a focused entry point for states, observables, the Born rule,
-  and bounded unitary dynamics; implementation leaves do not import this umbrella;
-- `QuantumTheory/DensityOperator/` owns density states, rank-one embedding, expectation, purity predicates and formulas,
+- `QuantumTheory/Postulates.lean` defines density states, bounded observables, the Born measure,
+  and unitary conjugation of states; it imports only mathematical foundations;
+- `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one embedding, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
 - `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
   projection identities for bounded self-adjoint operators, independently of quantum states;
@@ -57,7 +56,7 @@ requiring consumers to import all of `QuantumTheory.DensityOperator`.
 `QuantumTheory.DensityOperator` also re-exports POVM, but the declarations
 remain owned by the corresponding mathematical and quantum measurement leaves.
 
-For implementation code, use `QuantumTheory.DensityOperator.Basic`,
+For physical postulates, use `QuantumTheory.Postulates`; for derived implementation code, use `QuantumTheory.DensityOperator.Basic`,
 `Analysis.Operator.POVM.Basic`, `QuantumTheory.POVM.Born`, or another narrow
 declaration-owning leaf. Importing a broader umbrella does not make its
 transitive declarations new canonical owners. Finite-dimensional specializations

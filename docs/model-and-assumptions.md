@@ -225,9 +225,9 @@ and later thermodynamic limits is documented in
 |---|---|---|
 | Normalized pure-state representative | `Metric.sphere (0 : H) 1` | Mathlib |
 | Pure density predicate | `QuantumTheory.IsPureDensity ρ` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Observable.lean` |
+| Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Postulates.lean` |
 | Rank-one expectation formula | `DensityOperator.expectation_pure` | `QuantumTheory/DensityOperator/Expectation.lean` |
-| Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
+| Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/Postulates.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
 | Measurable POVM | `POVM H M` | `Analysis/Operator/POVM/Basic.lean` |

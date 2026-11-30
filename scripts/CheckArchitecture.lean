@@ -212,7 +212,13 @@ def checkSnapshotHealth (snapshot : Snapshot) : Array String := Id.run do
 
 private def densityOwnerRequirements : Array OwnerRequirement := #[
   { declaration := `QuantumTheory.DensityOperator,
-    moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Basic },
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `QuantumTheory.Observable,
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `QuantumTheory.DensityOperator.unitaryConjugate,
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `POVM.bornMeasure,
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
 ]
 
 private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[
@@ -237,12 +243,13 @@ private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #
 
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   let pictureModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
+  let freeModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
   let adjointConjugationModule := `LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
   let traceClassOpsModule :=
     `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
   #[
-    { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := pictureModule },
-    { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := pictureModule },
+    { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := freeModule },
+    { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := freeModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
     { declaration := `ContinuousLinearMap.unitaryOfAdjointInverse, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate, moduleName := adjointConjugationModule },

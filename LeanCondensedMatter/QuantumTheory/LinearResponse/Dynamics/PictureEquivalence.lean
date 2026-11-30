@@ -24,40 +24,6 @@ open ContinuousLinearMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (system : BoundedFreeSystem H)
 
-/-- Heisenberg evolution of an observable, bundled with the preserved self-adjointness proof. -/
-noncomputable def heisenbergObservable (A : Observable H) (t : ℝ) : Observable H :=
-  ⟨heisenbergEvolution (freePropagatorGroup system) t A.1, by
-    rw [isSelfAdjoint_iff, ← map_star, A.2.star_eq]⟩
-
-@[simp]
-theorem coe_heisenbergObservable (A : Observable H) (t : ℝ) :
-    (heisenbergObservable system A t).1 = heisenbergEvolution (freePropagatorGroup system) t A.1 :=
-  rfl
-
-/-- Schrödinger-picture evolution of a density operator by unitary conjugation. -/
-noncomputable def evolveDensityOperator (ρ : DensityOperator H) (t : ℝ) :
-    DensityOperator H where
-  op := adjointConjugate (freePropagator system t) ρ.op
-  pos := by
-    change ((freePropagator system t) ∘SL ρ.op ∘SL
-      ContinuousLinearMap.adjoint (freePropagator system t)).IsPositive
-    exact ρ.pos.conj_adjoint (freePropagator system t)
-  isTraceClass :=
-    ρ.isTraceClass.adjointConjugate (freePropagator system t)
-  trace_eq_one := by
-    calc
-      (ρ.isTraceClass.adjointConjugate (freePropagator system t)).trace =
-          ρ.isTraceClass.trace :=
-        ρ.isTraceClass.trace_adjointConjugate
-          (freePropagator system t) (star_mul_freePropagator system t)
-      _ = 1 := ρ.trace_eq_one
-
-@[simp]
-theorem evolveDensityOperator_op (ρ : DensityOperator H) (t : ℝ) :
-    (evolveDensityOperator system ρ t).op =
-      adjointConjugate (freePropagator system t) ρ.op :=
-  rfl
-
 /-- Density-operator evolution of a rank-one state agrees exactly with evolution of its normalized
 state-vector representative. -/
 @[simp]
@@ -86,7 +52,8 @@ theorem expectation_evolveDensityOperator_eq_heisenberg
     (evolveDensityOperator system ρ t).expectation A =
       ρ.expectation (heisenbergEvolution (freePropagatorGroup system) t A) := by
   rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
-  simpa only [evolveDensityOperator, ContinuousLinearMap.adjointConjugate,
+  simpa only [evolveDensityOperator, DensityOperator.unitaryConjugate, freePropagatorGroup_apply,
+    ContinuousLinearMap.adjointConjugate,
     heisenbergEvolution_freePropagatorGroup_apply, ← star_freePropagator system t, mul_assoc] using
     (((ρ.isTraceClass.comp_right (star (freePropagator system t))).comp_right A).trace_comp_comm
       (freePropagator system t)).symm
