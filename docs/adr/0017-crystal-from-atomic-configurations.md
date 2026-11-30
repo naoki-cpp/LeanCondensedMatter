@@ -6,7 +6,7 @@ status: accepted
 
 Represent an atomic configuration only by its occupied sites and the species label on each site. Keep discreteness and periodicity as separate predicates; derive translations, lattices, motifs, and crystallographic groups from the geometry instead of storing them as redundant primitive data.
 
-Define the full symmetry group using species-preserving ambient isometries, then derive the translation subgroup and its actions on sites. A periodic configuration has discrete translation vectors forming a full Mathlib `ℤ`-lattice and finitely many occupied-site orbits modulo translations. A finite motif and its site decomposition are existence results; the motif is not canonical stored data.
+Define the full symmetry group using species-preserving ambient isometries, then derive the translation subgroup and its actions on sites. A periodic configuration has discrete translation vectors forming a full Mathlib `ℤ`-lattice and finitely many occupied-site orbits modulo translations. A finite motif and its site decomposition follow from the generic `AddAction.exists_finite_orbit_representatives` and `AddAction.exists_finite_orbit_normal_form` results in `Combinatorics/Common/OrbitRepresentatives.lean`; the motif is not canonical stored data.
 
 Use the full species-preserving symmetry group as the space-symmetry group. The pure translations form a normal subgroup, and the quotient is canonically equivalent to the image of the linear-part homomorphism (the point group). Do not assume this group extension splits: the representation must allow nonsymmorphic symmetries.
 
@@ -21,4 +21,4 @@ of an atomic configuration or lattice point-group realization. [Classification](
 owns the configuration point group's integral representation and crystallographic restriction.
 Import the owner needed by a consumer; the `Crystal` umbrella groups these related APIs.
 
-Evidence: [atomic configuration](../../LeanCondensedMatter/Crystal/AtomicConfiguration.lean), [symmetries](../../LeanCondensedMatter/Crystal/Symmetry.lean), [translations](../../LeanCondensedMatter/Crystal/Translation.lean), [periodicity and finite motifs](../../LeanCondensedMatter/Crystal/Periodicity.lean), [physical reciprocal lattice](../../LeanCondensedMatter/Crystal/Lattice.lean), [Brillouin quotient](../../LeanCondensedMatter/Crystal/Brillouin.lean), and [point group](../../LeanCondensedMatter/Crystal/PointGroup.lean).
+Evidence: [atomic configuration](../../LeanCondensedMatter/Crystal/AtomicConfiguration.lean), [symmetries](../../LeanCondensedMatter/Crystal/Symmetry.lean), [translations](../../LeanCondensedMatter/Crystal/Translation.lean), [periodicity](../../LeanCondensedMatter/Crystal/Periodicity.lean), [physical reciprocal lattice](../../LeanCondensedMatter/Crystal/Lattice.lean), [Brillouin quotient](../../LeanCondensedMatter/Crystal/Brillouin.lean), and [point group](../../LeanCondensedMatter/Crystal/PointGroup.lean).
