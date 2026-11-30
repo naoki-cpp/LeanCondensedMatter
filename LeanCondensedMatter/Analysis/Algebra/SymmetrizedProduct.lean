@@ -107,34 +107,22 @@ section Half
 
 variable [NeZero (2 : K)]
 
+/-- Commuting algebra elements have symmetric product equal to their ordinary product. -/
+theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
+    (a b : A) (hab : Commute a b) :
+    symmetrizedProduct (K := K) a b = a * b := by
+  rw [symmetrizedProduct_eq, ← hab.eq, ← two_smul K (a * b), smul_smul]
+  rw [one_div, inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
+
 /-- Scalar multiples of the algebra unit behave as scalar quantities under symmetrization. -/
 @[simp]
 theorem symmetrizedProduct_smul_one {A : Type*} [Ring A] [Algebra K A]
     (a : A) (q : K) :
     symmetrizedProduct (K := K) a (q • 1) = q • a := by
-  simp only [symmetrizedProduct_eq, Algebra.mul_smul_comm, Algebra.smul_mul_assoc,
-    mul_one, one_mul]
-  have h2 : (1 / 2 : K) * 2 = 1 := by
-    simpa only [one_div] using (inv_mul_cancel₀ (NeZero.ne (2 : K)))
-  rw [← two_smul K (q • a), smul_smul, h2, one_smul]
-
-/-- If two operators commute, their symmetrized product reduces to ordinary composition. -/
-theorem symmetrizedProduct_eq_comp_of_commutes {W : Type*} [AddCommGroup W] [Module K W]
-    (A B : W →ₗ[K] W)
-    (hAB : ⁅A, B⁆ = 0) :
-    symmetrizedProduct (K := K) A B = A.comp B := by
-  ext v
-  have hzero : A (B v) - B (A v) = 0 := by
-    have h := congrArg (fun T : W →ₗ[K] W => T v) hAB
-    simpa [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp] using h
-  have hcomm : A (B v) = B (A v) := sub_eq_zero.mp hzero
-  rw [symmetrizedProduct_apply]
-  rw [← hcomm]
-  change (1 / 2 : K) • (A (B v) + A (B v)) = A (B v)
-  rw [← two_smul K (A (B v)), smul_smul]
-  have h2 : (1 / 2 : K) * 2 = 1 := by
-    simpa only [one_div] using (inv_mul_cancel₀ (NeZero.ne (2 : K)))
-  rw [h2, one_smul]
+  have hcomm : Commute a (q • (1 : A)) := by
+    rw [← Algebra.algebraMap_eq_smul_one]
+    exact (Algebra.commutes q a).symm
+  rw [symmetrizedProduct_eq_mul_of_commutes a _ hcomm, Algebra.mul_smul_comm, mul_one]
 
 end Half
 

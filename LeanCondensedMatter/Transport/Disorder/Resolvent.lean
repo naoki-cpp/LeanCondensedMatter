@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
@@ -59,7 +60,7 @@ theorem star_averagedGreenOfRegulator
     star (ensemble.averagedGreenOfRegulator energy regulator) =
       ensemble.averagedGreenOfRegulator energy (-regulator) := by
   unfold averagedGreenOfRegulator
-  rw [← ensemble.average_star]
+  simp only [average, ← LinearMap.finiteWeightedAverage_star]
   apply congrArg ensemble.average
   funext ω
   unfold configurationGreenOfRegulator

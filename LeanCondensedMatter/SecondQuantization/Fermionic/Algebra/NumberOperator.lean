@@ -62,17 +62,9 @@ theorem numberOperator_eq_diagonalOperator (i : Mode) :
       Finsupp.diagonalOperator (fun n : Occupation Mode => if i ∈ n then (1 : ℂ) else 0) := by
   apply Common.linearMap_ext_basisState
   intro n
-  rw [Common.diagonalOperator_basisState]
+  rw [Finsupp.diagonalOperator_single]
   by_cases hi : i ∈ n <;>
     simpa [basisState, hi] using (numberOperator_basisState i n)
-
-/-- **`c_i c_i† = id - N_i`**, an instance of `Common.annihilate_comp_create_self`. -/
-theorem annihilate_comp_create_self (i : Mode) :
-    (annihilate i).comp (create i) = LinearMap.id - numberOperator i := by
-  have h := Common.annihilate_comp_create_self (s := Common.Statistics.fermion)
-    (Config := Occupation Mode) i
-  rwa [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_smul,
-    ← sub_eq_add_neg] at h
 
 /-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
 theorem numberOperator_comp_self (i : Mode) :
@@ -83,20 +75,17 @@ theorem numberOperator_comp_self (i : Mode) :
   by_cases hi : i ∈ n <;> simp [hi]
 
 /-- **`cᵢ cᵢ†` is idempotent**: `(cᵢ cᵢ†)(cᵢ cᵢ†) = cᵢ cᵢ†`, from `cᵢ cᵢ† = id - Nᵢ`
-(`annihilate_comp_create_self`) and `Nᵢ`'s idempotency. -/
+and `Nᵢ`'s idempotency. -/
 theorem annihilate_comp_create_comp_self (i : Mode) :
     ((annihilate i).comp (create i)).comp ((annihilate i).comp (create i)) =
       (annihilate i).comp (create i) := by
-  simp only [annihilate_comp_create_self, LinearMap.sub_comp, LinearMap.comp_sub,
+  have horder : (annihilate i).comp (create i) = LinearMap.id - numberOperator i := by
+    have h := Common.annihilate_comp_create_self (s := Common.Statistics.fermion)
+      (Config := Occupation Mode) i
+    rwa [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_smul,
+      ← sub_eq_add_neg] at h
+  simp only [horder, LinearMap.sub_comp, LinearMap.comp_sub,
     LinearMap.id_comp, LinearMap.comp_id, numberOperator_comp_self]
-  abel
-
-/-- **`cᵢ cᵢ† + cᵢ† cᵢ = id`**, CAR's anticommutation relation rearranged: `cᵢ cᵢ† = id - Nᵢ`
-together with `Nᵢ = cᵢ† cᵢ` by definition. -/
-theorem annihilate_comp_create_add_create_comp_annihilate (i : Mode) :
-    (annihilate i).comp (create i) + (create i).comp (annihilate i) =
-      (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
-  rw [annihilate_comp_create_self, show (create i).comp (annihilate i) = numberOperator i from rfl]
   abel
 
 end Fermionic

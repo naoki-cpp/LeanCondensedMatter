@@ -96,25 +96,6 @@ private theorem QuarticDiagram.reassemble_vertexGraph_adj_same_part
   exact congrArg Subtype.val (PairingOn.sigmaCongrRight_transport_partner_fst
     (fun B => (F B).1.pairing) (QuarticDiagram.bigLegEquiv π) leg).symm
 
-private theorem QuarticDiagram.reassemble_componentBlock_subset_part
-    {S : Finset (Fin N)} (π : Finpartition S)
-    (F : ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)))
-    (v : ↥S) :
-    (QuarticDiagram.reassemble π F).vertexGraph.componentBlockOn v ⊆ π.part (v : Fin N) := by
-  intro x hx
-  change x ∈ (QuarticDiagram.reassemble π F).vertexGraph.componentBlockOn v at hx
-  obtain ⟨hxS, hreach⟩ :=
-    ((QuarticDiagram.reassemble π F).vertexGraph.mem_componentBlockOn v).1 hx
-  have hpart : π.part x = π.part (v : Fin N) := by
-    simpa only [Relation.reflTransGen_eq_self] using
-      (Relation.ReflTransGen.lift (p := Eq)
-        (fun u : ↥S => π.part (u : Fin N))
-        (fun _ _ hadj => QuarticDiagram.reassemble_vertexGraph_adj_same_part π F hadj))
-        (⟨x, hxS⟩ : ↥S) v
-        ((SimpleGraph.reachable_iff_reflTransGen _ _).mp hreach)
-  rw [← hpart]
-  exact π.mem_part hxS
-
 /-- The inclusion of a reassembled component preserves vertex adjacency. -/
 private noncomputable def QuarticDiagram.reassembleComponentHom {S : Finset (Fin N)}
     (π : Finpartition S)
@@ -146,48 +127,31 @@ private noncomputable def QuarticDiagram.reassembleComponentHom {S : Finset (Fin
     apply Subtype.ext
     exact congrArg (fun v : ↥S => (v : Fin N)) hEq
 
-private theorem QuarticDiagram.part_subset_reassemble_componentBlock
-    {S : Finset (Fin N)} (π : Finpartition S)
-    (F : ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)))
-    (v : ↥S) :
-    π.part (v : Fin N) ⊆ (QuarticDiagram.reassemble π F).vertexGraph.componentBlockOn v := by
-  intro x hx
-  set B := (π.equivSigmaParts v).1
-  have hxB : x ∈ (B : Finset (Fin N)) := hx
-  have hxS : x ∈ S := π.le B.2 hxB
-  have hreach0 : (F B).1.vertexGraph.Reachable (⟨x, hxB⟩ : ↥(B : Finset (Fin N)))
-      (π.equivSigmaParts v).2 :=
-    (F B).2.1 ⟨x, hxB⟩ (π.equivSigmaParts v).2
-  have hreach := hreach0.map (QuarticDiagram.reassembleComponentHom π F B)
-  change (QuarticDiagram.reassemble π F).vertexGraph.Reachable
-    (QuarticDiagram.reassembleVertex π B ⟨x, hxB⟩)
-    (QuarticDiagram.reassembleVertex π B (π.equivSigmaParts v).2) at hreach
-  have heq1 : QuarticDiagram.reassembleVertex π B ⟨x, hxB⟩ = (⟨x, hxS⟩ : ↥S) := rfl
-  have heq2 : QuarticDiagram.reassembleVertex π B (π.equivSigmaParts v).2 = v := by
-    change π.equivSigmaParts.symm ⟨B, (π.equivSigmaParts v).2⟩ = v
-    exact π.equivSigmaParts.symm_apply_apply v
-  rw [heq1, heq2] at hreach
-  change x ∈ (QuarticDiagram.reassemble π F).vertexGraph.componentBlockOn v
-  exact ((QuarticDiagram.reassemble π F).vertexGraph.mem_componentBlockOn v).2
-    ⟨hxS, hreach⟩
-
-private theorem QuarticDiagram.reassemble_componentBlock_eq_part
-    {S : Finset (Fin N)} (π : Finpartition S)
-    (F : ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)))
-    (v : ↥S) :
-    (QuarticDiagram.reassemble π F).vertexGraph.componentBlockOn v = π.part (v : Fin N) :=
-  Finset.Subset.antisymm (QuarticDiagram.reassemble_componentBlock_subset_part π F v)
-    (QuarticDiagram.part_subset_reassemble_componentBlock π F v)
-
 /-- The component partition of a reassembled family is the original partition. -/
 theorem QuarticDiagram.componentPartition_reassemble {S : Finset (Fin N)}
     (π : Finpartition S)
     (F : ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N))) :
     (QuarticDiagram.reassemble π F).vertexGraph.componentPartitionOn = π := by
+  let G := (QuarticDiagram.reassemble π F).vertexGraph
+  have hreach (u v : ↥S) :
+      G.Reachable u v ↔ (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 :=
+    G.reachable_iff_same_fiber π.equivSigmaParts
+      (fun _ _ h => Subtype.ext (QuarticDiagram.reassemble_vertexGraph_adj_same_part π F h))
+      (fun B u v => ((F B).2.1 u v).map (QuarticDiagram.reassembleComponentHom π F B))
+      u v
   apply Finpartition.eq_of_part_eq_on
   intro v hv
-  simpa only [SimpleGraph.componentBlockOn] using
-    (QuarticDiagram.reassemble_componentBlock_eq_part π F ⟨v, hv⟩)
+  change G.componentBlockOn ⟨v, hv⟩ = π.part v
+  ext x
+  rw [G.mem_componentBlockOn]
+  constructor
+  · rintro ⟨hx, h⟩
+    exact (π.mem_part_iff_part_eq_part hx hv).2
+      (congrArg Subtype.val ((hreach ⟨x, hx⟩ ⟨v, hv⟩).1 h))
+  · intro h
+    have hx := π.le (π.part_mem.2 hv) h
+    exact ⟨hx, (hreach ⟨x, hx⟩ ⟨v, hv⟩).2
+      (Subtype.ext ((π.mem_part_iff_part_eq_part hx hv).1 h))⟩
 
 private theorem QuarticDiagram.restrictComponent_reassemble_vertexLabel
     {S : Finset (Fin N)} (π : Finpartition S)
@@ -230,36 +194,6 @@ private theorem QuarticDiagram.blockLegEquiv_symm_val_bigLegEquiv
   apply Subtype.ext
   rfl
 
-private theorem QuarticDiagram.restrictComponent_reassemble_pairing
-    {S : Finset (Fin N)} (π : Finpartition S)
-    (F : ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)))
-    (B : π.parts)
-    (hB' : (B : Finset (Fin N)) ∈ (QuarticDiagram.reassemble π F).vertexGraph.componentPartitionOn.parts) :
-    ((QuarticDiagram.reassemble π F).restrictComponent hB').pairing = (F B).1.pairing := by
-  let d := QuarticDiagram.reassemble π F
-  change d.restrictedPairing hB' = (F B).1.pairing
-  apply Combinatorics.PairingOn.ext
-  apply Equiv.ext
-  intro leg
-  apply (d.blockLegEquiv hB').symm.injective
-  apply Subtype.ext
-  have hrestricted := d.pairing.restrictAlongEquiv_partner_symm_val
-    (d.legInBlock (B : Finset (Fin N)))
-    (fun i => d.legInBlock_partner_iff i) (d.blockLegEquiv hB') leg
-  change
-    ((d.blockLegEquiv hB').symm ((d.restrictedPairing hB').partner leg)).1 =
-      d.pairing.partner ((d.blockLegEquiv hB').symm leg) at hrestricted
-  calc
-    ((d.blockLegEquiv hB').symm ((d.restrictedPairing hB').partner leg)).1 =
-        d.pairing.partner ((d.blockLegEquiv hB').symm leg) := hrestricted
-    _ = d.pairing.partner ((QuarticDiagram.bigLegEquiv π).symm ⟨B, leg⟩) := by
-      rw [d.blockLegEquiv_symm_val_bigLegEquiv π B hB' leg]
-    _ = (QuarticDiagram.bigLegEquiv π).symm ⟨B, (F B).1.pairing.partner leg⟩ :=
-      QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk π F B leg
-    _ = ((d.blockLegEquiv hB').symm ((F B).1.pairing.partner leg)).1 :=
-      (d.blockLegEquiv_symm_val_bigLegEquiv π B hB'
-        ((F B).1.pairing.partner leg)).symm
-
 /-- Restricting a reassembled diagram to one partition block recovers that block's diagram. -/
 theorem QuarticDiagram.restrictComponent_reassemble {S : Finset (Fin N)}
     (π : Finpartition S)
@@ -270,7 +204,14 @@ theorem QuarticDiagram.restrictComponent_reassemble {S : Finset (Fin N)}
   refine QuarticDiagram.ext
     (funext fun v =>
       QuarticDiagram.restrictComponent_reassemble_vertexLabel π F B hB' v) ?_
-  exact QuarticDiagram.restrictComponent_reassemble_pairing π F B hB'
+  let d := QuarticDiagram.reassemble π F
+  change d.restrictedPairing hB' = (F B).1.pairing
+  unfold QuarticDiagram.restrictedPairing
+  apply PairingOn.restrictAlongEquiv_eq
+  intro leg
+  rw [d.blockLegEquiv_symm_val_bigLegEquiv π B hB' leg,
+    d.blockLegEquiv_symm_val_bigLegEquiv π B hB' ((F B).1.pairing.partner leg)]
+  exact QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk π F B leg
 
 private theorem QuarticDiagram.reassemble_componentPartition_vertexLabel
     {S : Finset (Fin N)} (d : QuarticDiagram Label N S) (v : ↥S) :
@@ -287,32 +228,6 @@ private theorem QuarticDiagram.reassemble_componentPartition_vertexLabel
     rfl
   rw [hη, Equiv.symm_apply_apply]
 
-private theorem QuarticDiagram.reassemble_componentPartition_partner
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (leg : Fin (2 * (2 * S.card))) :
-    (QuarticDiagram.reassemble d.vertexGraph.componentPartitionOn
-        fun B => d.restrictComponentConnected B.2).pairing.partner leg =
-      d.pairing.partner leg := by
-  let π := d.vertexGraph.componentPartitionOn
-  have h (q : Σ B : π.parts, Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-      (QuarticDiagram.reassemble π
-          fun B => d.restrictComponentConnected B.2).pairing.partner
-          ((QuarticDiagram.bigLegEquiv π).symm q) =
-        d.pairing.partner ((QuarticDiagram.bigLegEquiv π).symm q) := by
-    obtain ⟨B, p⟩ := q
-    rw [QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk]
-    change (QuarticDiagram.bigLegEquiv π).symm
-        ⟨B, (d.restrictedPairing B.2).partner p⟩ =
-      d.pairing.partner ((QuarticDiagram.bigLegEquiv π).symm ⟨B, p⟩)
-    rw [← d.blockLegEquiv_symm_val_bigLegEquiv π B B.2
-        ((d.restrictedPairing B.2).partner p),
-      ← d.blockLegEquiv_symm_val_bigLegEquiv π B B.2 p]
-    exact d.pairing.restrictAlongEquiv_partner_symm_val
-      (d.legInBlock (B : Finset (Fin N))) (fun j => d.legInBlock_partner_iff j)
-      (d.blockLegEquiv B.2) p
-  simpa only [Equiv.symm_apply_apply] using
-    h (QuarticDiagram.bigLegEquiv π leg)
-
 /-- Reassembling a diagram's connected component restrictions recovers the diagram. -/
 theorem QuarticDiagram.reassemble_componentPartition {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) :
@@ -322,7 +237,18 @@ theorem QuarticDiagram.reassemble_componentPartition {S : Finset (Fin N)}
   apply Combinatorics.PairingOn.ext
   apply Equiv.ext
   intro leg
-  exact d.reassemble_componentPartition_partner leg
+  let π := d.vertexGraph.componentPartitionOn
+  obtain ⟨⟨B, p⟩, rfl⟩ := (QuarticDiagram.bigLegEquiv π).symm.surjective leg
+  rw [QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk]
+  change (QuarticDiagram.bigLegEquiv π).symm
+      ⟨B, (d.restrictedPairing B.2).partner p⟩ =
+    d.pairing.partner ((QuarticDiagram.bigLegEquiv π).symm ⟨B, p⟩)
+  rw [← d.blockLegEquiv_symm_val_bigLegEquiv π B B.2
+      ((d.restrictedPairing B.2).partner p),
+    ← d.blockLegEquiv_symm_val_bigLegEquiv π B B.2 p]
+  exact d.pairing.restrictAlongEquiv_partner_symm_val
+    (d.legInBlock (B : Finset (Fin N))) (fun j => d.legInBlock_partner_iff j)
+    (d.blockLegEquiv B.2) p
 
 end Common
 end SecondQuantization

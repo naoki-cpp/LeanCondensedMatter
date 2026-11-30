@@ -88,7 +88,7 @@ theorem occupationConjugate_dGamma_diagonalOperator [Finite Site] (a : Site → 
     occupationConjugate_dGamma_matrixUnit]
   apply Common.linearMap_ext_basisState
   intro n
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, Common.diagonalOperator_basisState]
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.diagonalOperator_single]
   change (∑ i, a i • numberOperator i (Common.basisState n)) =
     (∑ i ∈ n, a i) • Common.basisState n
   have hnumber : (∑ i, a i • numberOperator i (Common.basisState n)) =

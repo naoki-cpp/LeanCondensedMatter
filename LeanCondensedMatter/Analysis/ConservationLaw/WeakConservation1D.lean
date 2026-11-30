@@ -65,7 +65,10 @@ theorem weak_continuity_wholeSpace_of_interval
           (B (test b) (current b) - B (test a) (current a))) :
     (∫ x, B (test x) (densityTimeDerivative x)) =
       ∫ x, B (deriv test x) (current x) := by
-  rcases MeasureTheory.endpoint_values_eq_zero_of_tsupport_subset_Ioo htestSupport with ⟨ha, hb⟩
+  have ha : test a = 0 :=
+    image_eq_zero_of_notMem_tsupport (fun h => lt_irrefl a (htestSupport h).1)
+  have hb : test b = 0 :=
+    image_eq_zero_of_notMem_tsupport (fun h => lt_irrefl b (htestSupport h).2)
   have hzero (y : F) : B 0 y = 0 := by simp
   rw [MeasureTheory.integral_pairing_eq_integral_of_tsupport_subset_Ioo
         (fun x y => B x y) hzero htestSupport,
@@ -91,7 +94,10 @@ theorem hasDerivAt_weak_continuity_wholeSpace_of_interval
       (fun x y => B x y) hzero htestSupport,
     MeasureTheory.integral_pairing_eq_integral_of_tsupport_subset_Ioo
       (fun x y => B x y) hzero (tsupport_deriv_subset.trans htestSupport)] at hInterval
-  rcases MeasureTheory.endpoint_values_eq_zero_of_tsupport_subset_Ioo htestSupport with ⟨ha, hb⟩
+  have ha : test a = 0 :=
+    image_eq_zero_of_notMem_tsupport (fun h => lt_irrefl a (htestSupport h).1)
+  have hb : test b = 0 :=
+    image_eq_zero_of_notMem_tsupport (fun h => lt_irrefl b (htestSupport h).2)
   simpa [ha, hb, hzero] using hInterval
 
 end

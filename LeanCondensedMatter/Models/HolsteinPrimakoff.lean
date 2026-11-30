@@ -53,7 +53,7 @@ def spinZ (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) : FockSpace Mode →ₗ[ℂ]
 theorem deviationFactor_basisState (twiceSpin : ℕ) (i : Mode) (n : Occupation Mode) :
     deviationFactor twiceSpin i (basisState n) =
       (Real.sqrt ((twiceSpin : ℝ) - n i) : ℂ) • basisState n := by
-  exact Common.diagonalOperator_basisState _ n
+  exact Finsupp.diagonalOperator_single _ n
 
 theorem spinPlus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : Occupation Mode) :
     spinPlus hbar twiceSpin i (basisState n) =

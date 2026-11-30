@@ -81,7 +81,7 @@ theorem completedBoundedDiagonalOperator_comp_algebraicToCompleted
   intro c
   change (completedBoundedDiagonalOperator w hC hw) (completedBasisState c) =
     algebraicToCompleted (Finsupp.diagonalOperator w (basisState c))
-  rw [diagonalOperator_basisState, map_smul, algebraicToCompleted_basisState]
+  rw [Finsupp.diagonalOperator_single, map_smul, algebraicToCompleted_basisState]
   exact completedBoundedDiagonalOperator_basisState w hC hw c
 
 /-- An algebraic diagonal operator extends continuously to the completed Fock space if and
@@ -102,7 +102,7 @@ theorem exists_bounded_diagonal_extension_iff (w : Config → ℂ) :
       change A (algebraicToCompleted (basisState c)) =
         algebraicToCompleted (Finsupp.diagonalOperator w (basisState c)) at hc
       simpa only [algebraicToCompleted_basisState,
-        diagonalOperator_basisState, map_smul] using hc
+        Finsupp.diagonalOperator_single, map_smul] using hc
     have hn : ‖completedBasisState c‖ = 1 := by
       rw [← completedHilbertBasis_apply (Config := Config) c]
       exact (completedHilbertBasis (Config := Config)).orthonormal.1 c
@@ -238,7 +238,7 @@ theorem completedDiagonalOperator_comp_algebraicCore (w : Config → ℂ) :
   have hright :
       algebraicToCompleted (Finsupp.diagonalOperator w (basisState c)) =
         w c • completedBasisState c := by
-    rw [diagonalOperator_basisState, map_smul, algebraicToCompleted_basisState]
+    rw [Finsupp.diagonalOperator_single, map_smul, algebraicToCompleted_basisState]
   exact hleft.trans hright.symm
 
 end

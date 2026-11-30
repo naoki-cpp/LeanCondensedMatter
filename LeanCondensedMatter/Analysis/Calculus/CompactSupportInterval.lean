@@ -7,9 +7,8 @@ set_option linter.style.header false
 /-!
 # Real interval-to-full-line integration
 
-Pure analytic lemmas relating compactly supported functions to interval integration and
-endpoint vanishing, together with a full-line encoding of an oriented interval integral using
-indicator functions. No conservation law, transport convention, or physical dynamics is assumed.
+Strict cutoff and supported-pairing identities for interval integration, together with a full-line
+encoding of an oriented interval integral using indicator functions. No conservation law, transport convention, or physical dynamics is assumed.
 -/
 
 namespace MeasureTheory
@@ -19,22 +18,19 @@ noncomputable section
 open Set
 open scoped Interval
 
-/-- A strict threshold truncates the integral at an interior cut. The value at the
-cut itself does not matter for Lebesgue integration. -/
-theorem integral_strictThreshold_mul {a b c : ℝ} (f : ℝ → ℝ)
+/-- A strict cutoff truncates an interval integral for a measure vanishing on singletons,
+with no integrability assumption on the integrand. -/
+theorem integral_indicator_Iio {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {μ : Measure ℝ} [NullSingletonClass μ] {a b c : ℝ} (f : ℝ → E)
     (ha : a ≤ c) (hb : c ≤ b) :
-    (∫ x in a..b, (if x < c then 1 else 0) * f x) =
-      ∫ x in a..c, f x := by
+    (∫ x in a..b, (Iio c).indicator f x ∂μ) = ∫ x in a..c, f x ∂μ := by
   calc
-    (∫ x in a..b, (if x < c then 1 else 0) * f x) =
-        ∫ x in a..b, Set.indicator {x : ℝ | x ≤ c} f x := by
-      apply intervalIntegral.integral_congr_ae
-      filter_upwards [(volume : Measure ℝ).ae_ne c] with x hne
-      intro _
-      have hle : x ≤ c ↔ x < c := ⟨fun h => lt_of_le_of_ne h hne, le_of_lt⟩
-      by_cases hlt : x < c <;> simp [Set.indicator, hle, hlt]
-    _ = ∫ x in a..c, f x := intervalIntegral.integral_indicator ⟨ha, hb⟩
-
+    (∫ x in a..b, (Iio c).indicator f x ∂μ) =
+        ∫ x in a..b, (Iic c).indicator f x ∂μ := by
+      have h : (Iio c).indicator f =ᵐ[μ] (Iic c).indicator f :=
+        indicator_ae_eq_of_ae_eq_set Iio_ae_eq_Iic
+      exact intervalIntegral.integral_congr_ae (h.mono fun _ hx _ => hx)
+    _ = ∫ x in a..c, f x ∂μ := intervalIntegral.integral_indicator ⟨ha, hb⟩
 
 /-- A pairing that vanishes when its first argument is zero has the same interval
 and full-line integrals if the first argument is supported inside the interval.
@@ -54,20 +50,6 @@ theorem integral_pairing_eq_integral_of_tsupport_subset_Ioo
     rw [hz, hzero]
   have h := hf (subset_closure hfx)
   exact ⟨h.1, h.2.le⟩
-
-/-- A function whose topological support is strictly inside an interval vanishes at both
-endpoints. -/
-theorem endpoint_values_eq_zero_of_tsupport_subset_Ioo
-    {E : Type*} [Zero E] {a b : ℝ} {f : ℝ → E}
-    (hf : tsupport f ⊆ Ioo a b) :
-    f a = 0 ∧ f b = 0 := by
-  constructor
-  · by_contra ha
-    have haTop : a ∈ tsupport f := subset_closure ha
-    exact (lt_irrefl a (hf haTop).1)
-  · by_contra hb
-    have hbTop : b ∈ tsupport f := subset_closure hb
-    exact (lt_irrefl b (hf hbTop).2)
 
 /-- A full-line function encoding the oriented interval integral from `a` to `b`
 as the difference of two restricted integrands. -/

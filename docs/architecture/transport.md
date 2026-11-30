@@ -116,7 +116,7 @@ any response or physical conductivity prefactor.
 Energy-based occupation laws are evaluated directly at band energies.
 `QuantumTheory.Occupation.ZeroTemperature` owns the strict scalar Fermi step and its pointwise
 properties. The scalar law does not require transport theory.
-`QuantumTheory.Occupation.BandFilling` owns zero-temperature occupied regions, Fermi surfaces,
+The same module owns zero-temperature occupied regions, Fermi surfaces,
 filled/empty/partially-filled band predicates, and their correspondence to the spectral occupation
 law. These are independent of response theory. `Analysis.Lorentzian.Threshold` owns strict-threshold finite-window integrals, arctangent formulas,
 broadening limits, and isolated-pole weights. The general strict-threshold limit applies directly

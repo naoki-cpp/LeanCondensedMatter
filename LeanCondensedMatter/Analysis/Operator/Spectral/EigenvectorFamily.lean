@@ -25,19 +25,6 @@ namespace ContinuousLinearMap
 
 variable {T : H →L[ℂ] H}
 
-/-- A family of spanning families in submodules spans their supremum when indexed
-by the dependent sum of the individual index types. -/
-private theorem span_sigma_submodule_family {R M J : Type*} [Semiring R]
-    [AddCommMonoid M] [Module R M] {ι : J → Type*}
-    (V : J → Submodule R M) (v : ∀ j, ι j → V j)
-    (hv : ∀ j, Submodule.span R (Set.range (v j)) = ⊤) :
-    Submodule.span R (Set.range fun a : Σ j, ι j => (v a.1 a.2 : M)) = ⨆ j, V j := by
-  rw [Set.range_sigma_eq_iUnion_range, Submodule.span_iUnion]
-  refine iSup_congr fun j => ?_
-  change Submodule.span R (Set.range (Subtype.val ∘ v j)) = V j
-  rw [Set.range_comp]
-  exact ((V j).span_val_image_eq_iff _).2 (hv j)
-
 /-- The index type gluing together an orthonormal basis of each nonzero eigenspace of `T`: a
 nonzero real eigenvalue `μ`, together with an index into a chosen orthonormal basis of the
 (finite-dimensional, for `μ ≠ 0`) eigenspace `eigenspace T μ`. -/
@@ -153,27 +140,30 @@ theorem countable_eigenvectorIndex (hT : IsCompactOperator T) (hT' : T.IsSymmetr
 theorem span_eigenvectorFamily (hT : IsCompactOperator T) :
     Submodule.span ℂ (Set.range (eigenvectorFamily hT)) =
       ⨆ μ : { μ : ℝ // μ ≠ 0 }, Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ) := by
-  exact span_sigma_submodule_family
-    (fun μ : { μ : ℝ // μ ≠ 0 } => Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ))
-    (fun μ =>
-      haveI := finiteDimensional_eigenspace_ne_zero hT μ
-      (stdOrthonormalBasis ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) : _ → _))
-    (fun μ =>
-      haveI := finiteDimensional_eigenspace_ne_zero hT μ
-      (stdOrthonormalBasis ℂ
-        (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ))).toBasis.span_eq)
+  change Submodule.span ℂ (Set.range (fun a :
+    (Σ μ : { μ : ℝ // μ ≠ 0 },
+      Fin (Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)))) =>
+      eigenvectorFamily hT a)) = _
+  rw [Set.range_sigma_eq_iUnion_range, Submodule.span_iUnion]
+  refine iSup_congr fun μ => ?_
+  let V := Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)
+  letI : FiniteDimensional ℂ V := finiteDimensional_eigenspace_ne_zero hT μ
+  let b := stdOrthonormalBasis ℂ V
+  change Submodule.span ℂ (Set.range (Subtype.val ∘ (b : _ → V))) = V
+  rw [Set.range_comp]
+  exact (V.span_val_image_eq_iff _).2 b.toBasis.span_eq
 
 omit [CompleteSpace H] in
 /-- For a symmetric operator, the supremum of the nonzero complex eigenspaces equals that
 of the nonzero real eigenspaces. -/
-theorem iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces
-    (hT' : T.IsSymmetric) :
-    (⨆ z : { z : ℂ // z ≠ 0 }, Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1) =
-      ⨆ μ : { μ : ℝ // μ ≠ 0 }, Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ) := by
+theorem _root_.LinearMap.IsSymmetric.iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces
+    {S : H →ₗ[ℂ] H} (hT' : S.IsSymmetric) :
+    (⨆ z : { z : ℂ // z ≠ 0 }, Module.End.eigenspace S z.1) =
+      ⨆ μ : { μ : ℝ // μ ≠ 0 }, Module.End.eigenspace S (μ.1 : ℂ) := by
   apply le_antisymm
   · apply iSup_le
     intro z
-    rcases eq_or_ne (Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1) ⊥ with hbot | hne
+    rcases eq_or_ne (Module.End.eigenspace S z.1) ⊥ with hbot | hne
     · rw [hbot]
       exact bot_le
     · have hreal : (starRingEnd ℂ) z.1 = z.1 := hT'.conj_eigenvalue_eq_self hne
@@ -188,11 +178,11 @@ theorem iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces
       rw [← hre]
       exact le_iSup
         (fun μ : { μ : ℝ // μ ≠ 0 } =>
-          Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) ⟨r, hr⟩
+          Module.End.eigenspace S (μ.1 : ℂ)) ⟨r, hr⟩
   · apply iSup_le
     intro μ
     exact le_iSup
-      (fun z : { z : ℂ // z ≠ 0 } => Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1)
+      (fun z : { z : ℂ // z ≠ 0 } => Module.End.eigenspace S z.1)
       ⟨(μ.1 : ℂ), by exact_mod_cast μ.2⟩
 
 /-- **`eigenvectorFamily`'s span lies inside the orthogonal complement of the kernel.** Each
@@ -224,7 +214,7 @@ theorem kernel_sup_span_eigenvectorFamily_dense (hT : IsCompactOperator T)
     ((Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ)) ⊔
       Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure = ⊤ := by
   rw [span_eigenvectorFamily hT,
-    ← iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces hT', iSup_subtype,
+    ← hT'.iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces, iSup_subtype,
     ← iSup_split_single (fun z : ℂ => Module.End.eigenspace (T : H →ₗ[ℂ] H) z) 0,
     ← Submodule.orthogonal_orthogonal_eq_closure,
     orthogonalComplement_iSup_eigenspaces_eq_bot hT hT', Submodule.bot_orthogonal_eq_top]

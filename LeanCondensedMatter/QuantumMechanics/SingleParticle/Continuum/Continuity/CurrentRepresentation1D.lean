@@ -74,11 +74,7 @@ theorem schwartzChargeCurrent1D_apply
 
 /-- Zeroth-order local pairing `j, α ↦ ∫ α(x) j(x) dx` for real Schwartz current densities. -/
 noncomputable def schwartzLocalCurrentPairing1D :
-    ConservationLaw.LocalCurrentPairing
-      (𝕜 := ℝ)
-      (OneForm := SchwartzMap ℝ ℝ)
-      (Obs := ℝ)
-      (CurrentDensity := SchwartzMap ℝ ℝ) :=
+    SchwartzMap ℝ ℝ →ₗ[ℝ] SchwartzMap ℝ ℝ →ₗ[ℝ] ℝ :=
   (ContinuousLinearMap.coeLM ℝ).comp
     (((ContinuousLinearMap.llcomp ℝ (SchwartzMap ℝ ℝ) (SchwartzMap ℝ ℝ) ℝ).flip
       (SchwartzMap.integralCLM ℝ volume)).comp

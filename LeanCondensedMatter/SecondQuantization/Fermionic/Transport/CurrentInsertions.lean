@@ -513,7 +513,7 @@ theorem partitionFunctionNormalizedBilinearCurrentDysonSeries_eq_vacuumFree
           vacuumFreeExternalInsertionDysonSeries (E := 2) (fun m => ε m - μ) β g
             (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') := by
   rw [partitionFunctionNormalizedBilinearCurrentDysonSeries]
-  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
   · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero
         (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g))]
@@ -741,7 +741,7 @@ theorem normalizedSingleCurrentDysonSeries_eq_normalizedVertexSeries
         (Common.dysonTraceSeries (fermionEnergy (fun m => ε m - μ)) β
           (quarticInteraction g)))⁻¹ =
       normalizedSingleCurrentDysonSeries ε β μ τ g j := by
-  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
   · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero
         (fermionEnergy (fun m => ε m - μ)) β (quarticInteraction g))]

@@ -48,8 +48,8 @@ theorem heisenbergEvolution_heisenbergEvolution (A : H →L[ℂ] H) (t s : ℝ) 
   have htime := U.map_mul (Multiplicative.ofAdd t) (Multiplicative.ofAdd s)
   change U (Multiplicative.ofAdd (t + s)) =
     U (Multiplicative.ofAdd t) * U (Multiplicative.ofAdd s) at htime
-  simp only [heisenbergEvolution_apply, htime, Submonoid.coe_mul, star_mul]
-  simp only [mul_assoc]
+  unfold heisenbergEvolution
+  rw [← Unitary.conjStarAlgAut_mul_apply, ← star_mul, ← htime]
 
 /-- A two-time commutator is the evolution of a relative-time commutator. -/
 theorem lie_heisenbergEvolution_eq_relativeTime (A B : H →L[ℂ] H) (t s : ℝ) :

@@ -33,7 +33,7 @@ noncomputable def totalNumberOperator : OccupationFock Mode →ₗ[ℂ] Occupati
 omit [LinearOrder Mode] in
 theorem totalNumberOperator_basisState (n : Occupation Mode) :
     totalNumberOperator (basisState n) = (particleNumber n : ℂ) • basisState n :=
-  Common.diagonalOperator_basisState _ n
+  Finsupp.diagonalOperator_single _ n
 
 omit [LinearOrder Mode] in
 /-- **The free Hamiltonian's real occupation energy**, `E(n) := Σᵢ∈n ε(i)`.
@@ -82,7 +82,7 @@ noncomputable def freeHamiltonian (ε : Mode → ℝ) :
 omit [LinearOrder Mode] in
 theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
     freeHamiltonian ε (basisState n) = (fermionEnergy ε n : ℂ) • basisState n :=
-  Common.diagonalOperator_basisState _ n
+  Finsupp.diagonalOperator_single _ n
 
 omit [LinearOrder Mode] in
 /-- **A density-density interaction Hamiltonian** for a coupling `V : Mode → Mode → ℝ`,
@@ -110,7 +110,7 @@ omit [LinearOrder Mode] in
 theorem interactionHamiltonian_basisState (V : Mode → Mode → ℝ) (n : Occupation Mode) :
     interactionHamiltonian V (basisState n) =
       (∑ i ∈ n, ∑ j ∈ n, (V i j : ℂ)) • basisState n :=
-  Common.diagonalOperator_basisState _ n
+  Finsupp.diagonalOperator_single _ n
 
 end Fermionic
 end SecondQuantization

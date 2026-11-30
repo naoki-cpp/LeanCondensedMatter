@@ -45,6 +45,16 @@ theorem spectralKernel_nonneg
   unfold spectralKernel
   positivity
 
+/-- Multiplication by the nonnegative Lorentzian kernel preserves a complex norm majorant. -/
+theorem norm_spectralKernel_mul_le
+    (offset broadening C : ℝ) (z : ℂ) (hbroadening : 0 ≤ broadening)
+    (hz : ‖z‖ ≤ C) :
+    ‖(spectralKernel offset broadening : ℂ) * z‖ ≤ C * spectralKernel offset broadening := by
+  have hkernel := spectralKernel_nonneg offset broadening hbroadening
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hkernel,
+    mul_comm (spectralKernel offset broadening) ‖z‖]
+  exact mul_le_mul_of_nonneg_right hz hkernel
+
 /-- For nonzero broadening the Lorentzian kernel is continuous as a function of energy offset. -/
 theorem continuous_spectralKernel_fixed_broadening
     (broadening : ℝ) (hbroadening : broadening ≠ 0) :
@@ -178,6 +188,20 @@ theorem integral_spectralKernel_symmetric_le_pi
     (∫ offset in -radius..radius,
       spectralKernel offset broadening) ≤ Real.pi :=
   le_of_lt (integral_spectralKernel_symmetric_lt_pi radius broadening)
+
+/-- A constant complex prefactor scales the uniform symmetric-window norm bound by its norm. -/
+theorem norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
+    (f : ℝ → ℂ) (c : ℂ) (radius broadening C : ℝ)
+    (hradius : 0 ≤ radius) (hbroadening : broadening ≠ 0) (hC : 0 ≤ C)
+    (hbound : ∀ offset ∈ Set.Ioc (-radius) radius,
+      ‖f offset‖ ≤ C * spectralKernel offset broadening) :
+    ‖c * (∫ offset in -radius..radius, f offset)‖ ≤ ‖c‖ * (C * Real.pi) := by
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_left
+    ((norm_integral_le_mul_integral_spectralKernel f (-radius) radius broadening C
+      (by linarith) hbroadening hbound).trans
+      (mul_le_mul_of_nonneg_left (integral_spectralKernel_symmetric_le_pi radius broadening) hC))
+    (norm_nonneg c)
 
 /-- Every fixed positive symmetric neighborhood captures asymptotic Lorentzian mass `π` as the
 broadening tends to zero from the positive side. -/

@@ -253,7 +253,7 @@ theorem partitionFunctionNormalizedExternalInsertionDysonSeries_eq_vacuumFreeExt
     partitionFunctionNormalizedExternalInsertionDysonSeries ε β g externalLabel externalTime =
       vacuumFreeExternalInsertionDysonSeries ε β g externalLabel externalTime := by
   rw [partitionFunctionNormalizedExternalInsertionDysonSeries]
-  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
   · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (quarticInteraction g))]
     exact one_ne_zero

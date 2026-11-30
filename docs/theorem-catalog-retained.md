@@ -284,12 +284,6 @@ using a zero-consumer signal as grounds for changing its retention.
   bounded resolvent-approximation evolution and part of its one-parameter evolution API.
 - `SecondQuantization.Fermionic.timedFieldOperator_eq_smul` — canonical normal form expressing a
   time-labelled external field as its scalar imaginary-time factor times the bare field operator.
-- `SecondQuantization.Fermionic.twoPointTimeOrderedProduct_of_gt` — canonical later-first branch of
-  the named fermionic two-point time-ordering operator, including the statistics convention.
-- `SecondQuantization.Fermionic.twoPointTimeOrderedProduct_of_lt` — canonical exchanged branch of
-  the named fermionic two-point time-ordering operator, exposing the fermionic minus sign.
-- `SecondQuantization.Fermionic.twoPointTimeOrderedProduct_self_time` — canonical equal-time branch of
-  the named fermionic two-point time-ordering operator, fixing the project's equal-time convention.
 - `POVM.hasSum_inner_apply` — canonical diagonal singleton normalization from the general POVM scalar measure on countable
   outcome spaces.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —

@@ -213,14 +213,14 @@ private theorem orderedTwoPointTimedEvents_zero_of_lt (σ : Fin 0 → ℝ)
 theorem mixedTimeOrderedVertexComp_zero_of_gt (ε : Mode → ℝ) (i j : Mode)
     (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ' < τ) :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ = twoPointTimeOrderedProduct ε i j τ τ' := by
-  rw [twoPointTimeOrderedProduct_of_gt ε i j h, mixedTimeOrderedVertexComp,
+  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_gt _ _ _ h, mixedTimeOrderedVertexComp,
     orderedTwoPointTimedEvents_zero_of_gt σ h]
   simp [twoPointExternalOrderSign, not_lt_of_ge h.le, Module.End.mul_eq_comp, Module.End.one_eq_id]
 
 theorem mixedTimeOrderedVertexComp_zero_of_lt (ε : Mode → ℝ) (i j : Mode)
     (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ < τ') :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ = twoPointTimeOrderedProduct ε i j τ τ' := by
-  rw [twoPointTimeOrderedProduct_of_lt ε i j h, mixedTimeOrderedVertexComp,
+  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_lt _ _ _ h, mixedTimeOrderedVertexComp,
     orderedTwoPointTimedEvents_zero_of_lt σ h]
   simp [twoPointExternalOrderSign, h, Module.End.mul_eq_comp, Module.End.one_eq_id]
 

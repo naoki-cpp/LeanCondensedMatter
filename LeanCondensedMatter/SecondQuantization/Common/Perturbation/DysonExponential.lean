@@ -35,7 +35,7 @@ private theorem continuousDiagonalHamiltonian_basis_apply (energy : Config → �
       rw [continuousDiagonalHamiltonian, ← finiteAnalyticFockEquiv_basisState,
         finiteContinuousOperator_equiv_apply]
     _ = (energy c : ℂ) • finiteAnalyticBasis c := by
-      rw [diagonalOperator_basisState, map_smul, finiteAnalyticFockEquiv_basisState]
+      rw [Finsupp.diagonalOperator_single, map_smul, finiteAnalyticFockEquiv_basisState]
 
 /-- The Banach-algebra exponential of the free Hamiltonian acts diagonally with the expected
 scalar exponential. -/

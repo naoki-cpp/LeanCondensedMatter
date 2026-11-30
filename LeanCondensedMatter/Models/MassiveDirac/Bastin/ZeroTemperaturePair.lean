@@ -74,45 +74,14 @@ theorem norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
       radialInterbandSpectatorUniformBound e v m radius *
         Lorentzian.spectralKernel offset broadening := by
   rw [norm_mul]
-  calc
-    ‖((zeroTemperatureOccupation fermiEnergy
-          (bandEnergy band v m p 0 + offset) : ℝ) : ℂ)‖ *
-        ‖(Lorentzian.spectralKernel offset broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m p 0 (offset, broadening)‖ ≤
-      1 * ‖(Lorentzian.spectralKernel offset broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m p 0 (offset, broadening)‖ := by
-        exact mul_le_mul_of_nonneg_right
-          (QuantumTheory.norm_zeroTemperatureOccupation_complex_le_one
-            fermiEnergy (bandEnergy band v m p 0 + offset)) (norm_nonneg _)
-    _ = ‖(Lorentzian.spectralKernel offset broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m p 0 (offset, broadening)‖ := by ring
-    _ ≤ radialInterbandSpectatorUniformBound e v m radius *
-        Lorentzian.spectralKernel offset broadening :=
-      norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-        band e v m p offset radius broadening hm hradius hoffset hbroadening
-
-/-- The occupation-weighted regular pole integral inherits exactly the same uniform Lorentzian-mass
-bound as the unweighted one. -/
-theorem norm_targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral_radial_le
-    (band : TwoBand) (e v m p fermiEnergy radius broadening : ℝ)
-    (hm : m ≠ 0) (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|)
-    (hbroadening : 0 < broadening) :
-    ‖targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
-        band e v m p 0 fermiEnergy radius broadening‖ ≤
-      radialInterbandSpectatorUniformBound e v m radius *
-        (∫ offset in -radius..radius,
-          Lorentzian.spectralKernel offset broadening) := by
-  unfold targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
-  apply Lorentzian.norm_integral_le_mul_integral_spectralKernel
-    _ (-radius) radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-    (by linarith) hbroadening.ne'
-  intro offset hoffset
-  exact norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
-    band e v m p fermiEnergy offset radius broadening hm hradius
-    (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩) hbroadening.le
+  refine le_trans ?_ (norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
+    band e v m p offset radius broadening hm hradius hoffset hbroadening)
+  simpa only [one_mul] using
+    (mul_le_mul_of_nonneg_right
+      (QuantumTheory.norm_zeroTemperatureOccupation_complex_le_one
+        fermiEnergy (bandEnergy band v m p 0 + offset))
+      (norm_nonneg ((Lorentzian.spectralKernel offset broadening : ℂ) *
+        targetCenteredInterbandSpectatorCurrentFactor band e v m p 0 (offset, broadening))))
 
 /-- The complete occupation-weighted target-centered pair is uniformly bounded in radial momentum
 and positive broadening by the same constant as the unweighted pair. -/
@@ -125,20 +94,16 @@ theorem norm_targetCenteredZeroTemperatureInterbandBastinPairIntegral_radial_le
       radialInterbandBastinPairUniformBound e v m radius := by
   rw [targetCenteredZeroTemperatureInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
     band e v m p 0 fermiEnergy radius broadening hbroadening.ne']
-  have hpole :=
-    norm_targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral_radial_le
-      band e v m p fermiEnergy radius broadening hm hradiusPos hradius hbroadening
-  have hmass := Lorentzian.integral_spectralKernel_symmetric_le_pi
-    radius broadening
-  have hC := radialInterbandSpectatorUniformBound_nonneg e v m radius
-  have hpolePi :
-      ‖targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral
-          band e v m p 0 fermiEnergy radius broadening‖ ≤
-        radialInterbandSpectatorUniformBound e v m radius * Real.pi :=
-    hpole.trans (mul_le_mul_of_nonneg_left hmass hC)
+  unfold targetCenteredZeroTemperatureInterbandSpectatorCurrentPoleIntegral radialInterbandBastinPairUniformBound
   have hfactor : ‖(-2 * Complex.I : ℂ)‖ = 2 := by norm_num
-  rw [norm_mul, hfactor]
-  exact mul_le_mul_of_nonneg_left hpolePi (by norm_num)
+  rw [← hfactor]
+  apply Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
+    _ _ radius broadening (radialInterbandSpectatorUniformBound e v m radius)
+    hradiusPos.le hbroadening.ne' (radialInterbandSpectatorUniformBound_nonneg e v m radius)
+  intro offset hoffset
+  exact norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
+    band e v m p fermiEnergy offset radius broadening hm hradius
+    (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩) hbroadening.le
 
 end
 

@@ -74,6 +74,26 @@ theorem tendsto_scalarSpectralDifferenceCoefficient_zero
     advancedSpectralParameter, spectralParameter_retarded_ofRegulator,
     spectralParameter_advanced_ofRegulator, sub_self] using hret.sub hadv
 
+/-- A scalar Bastin pair vanishes pointwise in the zero-broadening limit away from both poles. -/
+theorem tendsto_scalarBastinBandPairContribution_zero
+    (sourceEnergy targetEnergy probeEnergy : ℝ) (forward reverse : ℂ)
+    (hsource : probeEnergy ≠ sourceEnergy) (htarget : probeEnergy ≠ targetEnergy) :
+    Tendsto
+      (fun broadening : ℝ =>
+        scalarBastinBandPairContribution sourceEnergy targetEnergy probeEnergy broadening
+          forward reverse)
+      (nhds 0) (nhds 0) := by
+  have hside (side : SpectralSide) :=
+    tendsto_scalarResolventCoefficient_spectralParameter_zero side probeEnergy sourceEnergy hsource
+  have hdiff := tendsto_scalarSpectralDifferenceCoefficient_zero targetEnergy probeEnergy htarget
+  have hterm (side : SpectralSide) (z : ℂ) :=
+    (((hside side).pow 2).mul hdiff).mul
+      (tendsto_const_nhds : Tendsto (fun _ : ℝ => z) (nhds 0) (nhds z))
+  simpa only [scalarBastinBandPairContribution, retardedSpectralParameter,
+    advancedSpectralParameter, spectralParameter_retarded_ofRegulator,
+    spectralParameter_advanced_ofRegulator, mul_zero, zero_mul, sub_self] using
+    (hterm .retarded forward).sub (hterm .advanced reverse)
+
 /-- The scalar retarded-minus-advanced coefficient is exactly the Lorentzian spectral pole. -/
 theorem scalarSpectralDifferenceCoefficient_eq_lorentzian
     (targetEnergy probeEnergy broadening : ℝ)

@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.Set.Basic
 
 set_option linter.style.header false
 
@@ -8,7 +9,7 @@ set_option linter.style.header false
 This module owns the model-independent strict zero-temperature Fermi step and its pointwise basic
 properties. States below the Fermi energy are occupied and states at or above it are empty.
 
-Band-filling predicates are owned by `QuantumTheory.Occupation.BandFilling`.
+The occupied regions, Fermi surfaces, and band-filling predicates use the same strict convention.
 Strict-threshold Lorentzian finite-window and broadening limits are available independently in
 `Analysis.Lorentzian.Threshold`.
 -/
@@ -52,6 +53,53 @@ theorem norm_zeroTemperatureOccupation_complex_le_one
   by_cases h : energy < fermiEnergy <;>
     simp [zeroTemperatureOccupation, h]
 
+
+/-! ## Band filling -/
+
+variable {Band K : Type*}
+
+/-- Zero-temperature occupied region of a band under the repository's strict Fermi-step convention. -/
+def occupiedRegion
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band) : Set K :=
+  {k | energy band k < fermiEnergy}
+
+/-- Fermi-surface locus of one band. -/
+def fermiSurface
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band) : Set K :=
+  {k | energy band k = fermiEnergy}
+
+/-- A band is filled at zero temperature when every state lies strictly below the Fermi energy. -/
+def IsFilledBand
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band) : Prop :=
+  ∀ k, energy band k < fermiEnergy
+
+/-- A band is empty at zero temperature when every state lies at or above the Fermi energy. -/
+def IsEmptyBand
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band) : Prop :=
+  ∀ k, fermiEnergy ≤ energy band k
+
+/-- A band is partially filled when it contains both occupied and unoccupied zero-temperature states. -/
+def IsPartiallyFilledBand
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band) : Prop :=
+  (∃ k, energy band k < fermiEnergy) ∧
+    (∃ k, fermiEnergy ≤ energy band k)
+
+@[simp] theorem mem_occupiedRegion_iff
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band) (k : K) :
+    k ∈ occupiedRegion energy fermiEnergy band ↔ energy band k < fermiEnergy :=
+  Iff.rfl
+
+@[simp] theorem mem_fermiSurface_iff
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band) (k : K) :
+    k ∈ fermiSurface energy fermiEnergy band ↔ energy band k = fermiEnergy :=
+  Iff.rfl
+
+/-- Every state of a filled band has unit occupation under the strict zero-temperature Fermi step. -/
+theorem zeroTemperatureOccupation_eq_one_of_isFilledBand
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band)
+    (hfilled : IsFilledBand energy fermiEnergy band) (k : K) :
+    zeroTemperatureOccupation fermiEnergy (energy band k) = 1 :=
+  zeroTemperatureOccupation_eq_one (hfilled k)
 
 end
 end QuantumTheory

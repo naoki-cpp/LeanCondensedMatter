@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
+import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -17,6 +18,9 @@ defines the basis-diagonal evolution
 on `AlgebraicFock Config`. It proves the one-parameter composition law, mutual inversion of
 positive and negative imaginary times, and the algebraic Heisenberg evolution
 `A(τ) = e^{τH₀} A e^{-τH₀}`.
+
+An operator carrying a fixed real energy shift is an eigenoperator of this evolution and obeys
+the corresponding commutation law.
 
 This is a direct basis-diagonal construction, not an operator exponential on a completed normed
 space. Fermionic and bosonic imaginary-time evolutions specialize it using their respective free
@@ -40,7 +44,7 @@ noncomputable def diagonalEvolution (energy : Config → ℝ) (τ : ℝ) :
 theorem diagonalEvolution_basisState (energy : Config → ℝ) (τ : ℝ) (c : Config) :
     diagonalEvolution energy τ (basisState c) =
       Complex.exp ((τ * energy c : ℝ) : ℂ) • basisState c :=
-  diagonalOperator_basisState _ c
+  Finsupp.diagonalOperator_single _ c
 
 /-- **`e^{0·H₀} = id`.** -/
 @[simp]
@@ -216,6 +220,44 @@ theorem continuous_matrixCoeff_interactionPicture (energy : Config → ℝ)
     Continuous (fun τ : ℝ => matrixCoeff (interactionPicture energy V τ) m n) := by
   simp only [interactionPicture, matrixCoeff_heisenbergEvolve]
   fun_prop
+
+
+/-! ## Energy-shift eigenoperators -/
+
+/-- A fixed real support shift makes an operator an eigenoperator of diagonal Heisenberg evolution. -/
+theorem heisenbergEvolve_eq_smul_of_carriesShift
+    (energy : Config → ℝ) (q τ : ℝ)
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (hA : Finsupp.CarriesShift energy A q) :
+    heisenbergEvolve energy τ A = Complex.exp ((τ : ℂ) * (q : ℂ)) • A := by
+  apply matrixCoeff_ext
+  intro m n
+  rw [matrixCoeff_heisenbergEvolve]
+  change Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * matrixCoeff A m n =
+    matrixCoeffLinear m n (Complex.exp ((τ : ℂ) * (q : ℂ)) • A)
+  rw [map_smul, matrixCoeffLinear_apply]
+  by_cases hmn : matrixCoeff A m n = 0
+  · simp [hmn]
+  · have hshift := hA m n hmn
+    have hdiff : energy m - energy n = q := by linarith
+    rw [hdiff]
+    push_cast
+    simp [smul_eq_mul]
+
+/-- Real support-shift eigenoperators satisfy the corresponding KMS-type commutation relation with
+the diagonal evolution. -/
+theorem diagonalEvolution_comp_of_carriesShift
+    (energy : Config → ℝ) (q τ : ℝ)
+    (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (hA : Finsupp.CarriesShift energy A q) :
+    (diagonalEvolution energy τ).comp A =
+      Complex.exp ((τ : ℂ) * (q : ℂ)) • (A.comp (diagonalEvolution energy τ)) := by
+  have hevol :
+      heisenbergEvolve energy τ A = Complex.exp ((q * τ : ℝ) : ℂ) • A := by
+    have h := heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA
+    simpa [mul_comm] using h
+  have hcomp := diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy τ q A hevol
+  simpa [mul_comm] using hcomp
 
 end Common
 end SecondQuantization
