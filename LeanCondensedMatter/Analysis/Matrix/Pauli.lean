@@ -203,12 +203,6 @@ theorem pauliBasis_linearIndependent : LinearIndependent ℂ pauliBasis := by
   rw [hzero, mul_zero, Matrix.trace_zero] at htrace
   exact (mul_eq_zero.mp htrace.symm).resolve_left (by norm_num)
 
-/-- Tracing a synthesized Pauli vector against one basis matrix selects that coefficient. -/
-theorem trace_pauliCombination_mul_pauliBasis (u : PauliAxis → ℂ) (axis : PauliAxis) :
-    Matrix.trace (pauliCombination u * pauliBasis axis) = 2 * u axis := by
-  rw [Matrix.trace_mul_comm]
-  exact trace_pauliBasis_mul_pauliCombination axis u
-
 /-- Scalar coefficient of a complex two-level matrix in the Pauli-affine basis. -/
 noncomputable def pauliScalarCoefficient (M : PauliMatrix) : ℂ :=
   (M 0 0 + M 1 1) / 2
@@ -444,33 +438,6 @@ theorem trace_parity_antisymmetric_xz_eq_transverse_minors
       simp [M, pauliZ, pauliScalarCoefficient, pauliVectorCoefficient,
         Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two, hsym]
       ring_nf
-
-/-- Trace of four arbitrary complex two-level matrices expressed only through their canonical
-Pauli scalar/vector coefficients. -/
-theorem trace_four_eq_pauliCoefficients (A B C D : PauliMatrix) :
-    Matrix.trace (A * B * C * D) =
-      let a := pauliScalarCoefficient A
-      let b := pauliScalarCoefficient B
-      let c := pauliScalarCoefficient C
-      let d := pauliScalarCoefficient D
-      let u := pauliVectorCoefficient A
-      let v := pauliVectorCoefficient B
-      let w := pauliVectorCoefficient C
-      let x := pauliVectorCoefficient D
-      2 *
-        ((a * b + dotProduct u v) * (c * d + dotProduct w x) +
-          dotProduct
-            (a • v + b • u + Complex.I • pauliCross u v)
-            (c • x + d • w + Complex.I • pauliCross w x)) := by
-  simpa only [← eq_pauliAffine_coefficients A,
-    ← eq_pauliAffine_coefficients B, ← eq_pauliAffine_coefficients C,
-    ← eq_pauliAffine_coefficients D] using
-    (trace_four_pauliAffine
-      (pauliScalarCoefficient A) (pauliScalarCoefficient B)
-      (pauliScalarCoefficient C) (pauliScalarCoefficient D)
-      (pauliVectorCoefficient A) (pauliVectorCoefficient B)
-      (pauliVectorCoefficient C) (pauliVectorCoefficient D))
-
 
 /-- Trace between opposite signed Pauli half-sums and arbitrary affine insertions.
 The bilinear Bloch-vector norm need not equal one. In the normalized case the
