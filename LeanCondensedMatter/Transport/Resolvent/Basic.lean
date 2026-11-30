@@ -208,9 +208,10 @@ theorem im_inner_resolvent_spectralParameterOfRegulator_apply_self
   have hG : (algebraMap ℂ (H →L[ℂ] H)
       (spectralParameterOfRegulator energy regulator) - hamiltonian) (G v) = v := by
     simpa [G] using h
-  simpa [sub_zero, hG, G] using
-    (QuantumTheory.im_inner_spectralShift_sub_apply hamiltonian 0 hself
-      (spectralParameterOfRegulator energy regulator) (G v))
+  have him := QuantumTheory.im_inner_spectralShift_sub_apply hamiltonian 0 hself
+    (spectralParameterOfRegulator energy regulator) (G v)
+  rw [sub_zero, hG] at him
+  simpa [G] using him
 
 
 /-- Uniform resolvent norm bound for a bounded self-adjoint Hamiltonian at any nonzero
