@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic
 
 set_option linter.style.header false
@@ -533,6 +533,275 @@ theorem partitionFunctionNormalizedBilinearCurrentDysonSeries_eq_vacuumFree
       (Common.pairedExternalTimes τ τ')]
     simp only [externalFieldFamilyChemicalPotentialFactor_pairedCurrent μ τ τ' i j k l,
       map_one, one_mul, mul_assoc]
+
+
+/-- The disconnected partition of the two composite currents: each current
+has its own external component, without any component joining the currents. -/
+def currentPairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
+  parts := {{0, 1}, {2, 3}}
+  supIndep := (Finset.supIndep_pair (by decide :
+    ({0, 1} : Finset (Fin 4)) ≠ {2, 3})).2 (by decide)
+  sup_parts := by decide
+  bot_notMem := by decide
+
+/-- The separated current blocks have trivial Koszul sign. The two possible
+orientations of their cross-block inversion count are zero and four. -/
+private theorem externalPartitionSourceSign_currentPairPartition :
+    externalPartitionSourceSign (E := 2) currentPairPartition = 1 := by
+  classical
+  let π := currentPairPartition
+  let shuffle := externalPartitionShuffleFull (E := 2) π
+  have hslot (B : π.parts) : shuffle.blockSlotSet B = B.1 := by
+    exact π.shuffleOfIncreasingOrderFull_blockSlotSet B
+  have hInv (B C : π.parts) (hne : B ≠ C) :
+      Even (shuffle.blockInversionCount B C) := by
+    rw [shuffle.blockInversionCount_eq_sum_blockSlotSet hne, hslot, hslot]
+    have hB : B.1 = ({0, 1} : Finset (Fin 4)) ∨ B.1 = {2, 3} := by
+      simpa only [π, currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using B.2
+    have hC : C.1 = ({0, 1} : Finset (Fin 4)) ∨ C.1 = {2, 3} := by
+      simpa only [π, currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using C.2
+    rcases hB with hB | hB <;> rcases hC with hC | hC
+    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
+    · rw [hB, hC]
+      decide
+    · rw [hB, hC]
+      decide
+    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
+  have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
+    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.even_sum
+    intro BC hBC
+    by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
+    · rw [ite_eq_left h]
+      exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
+    · rw [ite_eq_right h]
+      decide
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  rw [← externalPartitionShuffleFull_orderedBlockInversionCount]
+  change (Common.Statistics.fermion.zetaInt : ℂ) ^
+    shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
+  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+    neg_one_pow_eq_ite, ite_eq_left hEven]
+
+/-- Vacuum normalization with four external slots, expressed in the ambient
+subset-moment API. -/
+private theorem currentFullSubsetMoment_eq_vacuumFree
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin 4 → ExternalFieldLabel Mode) (times : Fin 4 → ℝ) :
+    externalSubsetMomentSeries (E := 2) ε β g labels times Finset.univ =
+      vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g labels times := by
+  have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
+  have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
+  simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
+  let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
+    evenExternalSubsetOrderIso (E := 2) Finset.univ heven
+  have hval (v : ↥(Finset.univ : Finset (Fin 4))) :
+      (o.symm v).val = v.val.val := by
+    change (((Finset.univ : Finset (Fin 4)).orderIsoOfFin _).symm v).val = v.val.val
+    exact Combinatorics.univ_orderIsoOfFin_symm_val _ v
+  have hidx (e : Fin 4) : (o e).1 = e := by
+    apply Fin.ext
+    exact (hval (o e)).symm.trans (congrArg Fin.val (o.symm_apply_apply e))
+  have hl : evenExternalSubsetLabels (E := 2) labels Finset.univ heven = labels := by
+    funext e
+    exact congrArg labels (hidx e)
+  have ht : evenExternalSubsetTimes (E := 2) times Finset.univ heven = times := by
+    funext e
+    exact congrArg times (hidx e)
+  exact congrArg₂ (vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g) hl ht
+
+/-- Fixed-index normalized single-current moment, in the effective-dispersion
+two-external-leg diagram series. For two external legs, vacuum-free and
+fully externally connected diagrams coincide. -/
+noncomputable def singleCurrentDiagramSeries
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (τ : ℝ) (i j : Mode) : PowerSeries ℂ :=
+  connectedExternalInsertionDysonSeries (K := 1) ε β g
+    (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
+
+/-- An increasing enumeration of two distinct slots must send its two
+indices to the lower and upper slots respectively. -/
+private theorem currentPairOrderIso_endpoints {a b : Fin 4} (hab : a < b)
+    (e : Fin 2 ≃o ↥({a, b} : Finset (Fin 4))) :
+    (e 0).1 = a ∧ (e 1).1 = b := by
+  have hlt : (e 0).1 < (e 1).1 := e.strictMono (by decide : (0 : Fin 2) < 1)
+  have h0 : (e 0).1 = a ∨ (e 0).1 = b := by
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 0).2
+  have h1 : (e 1).1 = a ∨ (e 1).1 = b := by
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 1).2
+  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
+  · rw [h0, h1] at hlt
+    exact (lt_irrefl _ hlt).elim
+  · exact ⟨h0, h1⟩
+  · rw [h0, h1] at hlt
+    exact (not_lt_of_ge hab.le hlt).elim
+  · rw [h0, h1] at hlt
+    exact (lt_irrefl _ hlt).elim
+
+private theorem currentSubsetConnected_left
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (τ τ' : ℝ) (i j k l : Mode) :
+    externalSubsetConnectedDiagramSeries (E := 2) ε β g
+      (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') {0, 1} =
+      singleCurrentDiagramSeries ε β g τ i j := by
+  have hn : ({0, 1} : Finset (Fin 4)) ≠ ∅ := by decide
+  have he : Even ({0, 1} : Finset (Fin 4)).card := by decide
+  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
+    singleCurrentDiagramSeries]
+  have hidx := currentPairOrderIso_endpoints (by decide : (0 : Fin 4) < 1)
+    (evenExternalSubsetOrderIso (E := 2) {0, 1} he)
+  congr 1
+  · funext e
+    fin_cases e
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.1
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.2
+  · funext e
+    fin_cases e
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
+
+private theorem currentSubsetConnected_right
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (τ τ' : ℝ) (i j k l : Mode) :
+    externalSubsetConnectedDiagramSeries (E := 2) ε β g
+      (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') {2, 3} =
+      singleCurrentDiagramSeries ε β g τ' k l := by
+  have hn : ({2, 3} : Finset (Fin 4)) ≠ ∅ := by decide
+  have he : Even ({2, 3} : Finset (Fin 4)).card := by decide
+  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
+    singleCurrentDiagramSeries]
+  have hidx := currentPairOrderIso_endpoints (by decide : (2 : Fin 4) < 3)
+    (evenExternalSubsetOrderIso (E := 2) {2, 3} he)
+  congr 1
+  · funext e
+    fin_cases e
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.1
+    · exact congrArg (pairedCurrentExternalLabels i j k l) hidx.2
+  · funext e
+    fin_cases e
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
+    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
+
+open Classical in
+/-- For fixed current indices, subtracting the product of the two
+single-current moments deletes exactly the external partition separating
+the current blocks. Other partitions, including inter-current pairings
+with two fermion-connected components, are retained with their signs. -/
+theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
+    (τ τ' : ℝ) (i j k l : Mode) :
+    vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g
+        (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') -
+      singleCurrentDiagramSeries ε β g τ i j * singleCurrentDiagramSeries ε β g τ' k l =
+      ∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
+        currentPairPartition,
+        PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
+          Finpartition.partitionProduct
+            (externalSubsetConnectedDiagramSeries (E := 2) ε β g
+              (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π := by
+  classical
+  let κ := externalSubsetConnectedDiagramSeries (E := 2) ε β g
+    (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
+  let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
+    PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
+  rw [← currentFullSubsetMoment_eq_vacuumFree,
+    externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
+    externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
+  change (∑ π, F π) - _ = ∑ π ∈ Finset.univ.erase currentPairPartition, F π
+  have hsplit : F currentPairPartition =
+      singleCurrentDiagramSeries ε β g τ i j * singleCurrentDiagramSeries ε β g τ' k l := by
+    change PowerSeries.C (externalPartitionSourceSign (E := 2) currentPairPartition) *
+      Finpartition.partitionProduct κ currentPairPartition = _
+    rw [externalPartitionSourceSign_currentPairPartition, map_one, one_mul]
+    change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
+    rw [Finset.prod_insert (by decide :
+      ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
+    simp only [Finset.prod_singleton, κ]
+    rw [currentSubsetConnected_left ε β g τ τ' i j k l,
+      currentSubsetConnected_right ε β g τ τ' i j k l]
+  rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ currentPairPartition),
+    hsplit, add_sub_cancel_right]
+
+/-- Current-kernel-weighted single-current normalized diagram moment. -/
+noncomputable def normalizedSingleCurrentDysonSeries
+    (ε : Mode → ℝ) (β μ τ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (j : Mode → Mode → ℂ) : PowerSeries ℂ :=
+  ∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
+    singleCurrentDiagramSeries (fun m => ε m - μ) β g τ i k
+
+/-- The single-current diagram moment is also the normalized weighted
+physical vertex Dyson series for the creation-annihilation pair. -/
+theorem normalizedSingleCurrentDysonSeries_eq_normalizedVertexSeries
+    (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ) :
+    (∑ i : Mode, ∑ k : Mode, PowerSeries.C (j i k) *
+      externalInsertionVertexDysonSeries (E := 1) ε β μ g
+        (fun e => if e = 0 then .creation i else .annihilation k) (fun _ => τ)) *
+      (PowerSeries.normalizeByConstantCoeff
+        (Common.dysonTraceSeries (fermionEnergy (fun m => ε m - μ)) β
+          (quarticInteraction g)))⁻¹ =
+      normalizedSingleCurrentDysonSeries ε β μ τ g j := by
+  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
+      (Common.constantCoeff_dysonTraceSeries_ne_zero
+        (fermionEnergy (fun m => ε m - μ)) β (quarticInteraction g))]
+    exact one_ne_zero
+  · simp only [normalizedSingleCurrentDysonSeries, Finset.sum_mul, singleCurrentDiagramSeries]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro k _
+    rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+      (E := 1) ε β μ hβ]
+    have hfactor : externalFieldFamilyChemicalPotentialFactor μ
+        (fun e : Fin 2 => if e = 0 then ExternalFieldLabel.creation i else .annihilation k)
+        (fun _ => τ) = 1 := by
+      simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
+        externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+    rw [hfactor, map_one, one_mul, vacuumFreeExternalInsertionDysonSeries_eq_connected_two,
+      mul_assoc]
+
+/-- Connected composite-current response: subtract the product of the
+two normalized single-current moments, not the four-field cumulant. -/
+noncomputable def connectedBilinearCurrentDysonSeries
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (jx jy : Mode → Mode → ℂ) : PowerSeries ℂ :=
+  partitionFunctionNormalizedBilinearCurrentDysonSeries ε β μ τ τ' g jx jy -
+    normalizedSingleCurrentDysonSeries ε β μ τ g jx *
+      normalizedSingleCurrentDysonSeries ε β μ τ' g jy
+
+/-- The connected composite-current series is the weighted sum of the
+vacuum-free four-field series with the separated current partition removed. -/
+theorem connectedBilinearCurrentDysonSeries_eq_partitionSum
+    (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) :
+    connectedBilinearCurrentDysonSeries ε β μ τ τ' g jx jy =
+      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+        PowerSeries.C (jx i j * jy k l) *
+          (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
+            currentPairPartition,
+            PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
+              Finpartition.partitionProduct
+                (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε m - μ) β g
+                  (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π) := by
+  classical
+  simp_rw [← vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
+    (fun m => ε m - μ) β hβ g τ τ']
+  rw [connectedBilinearCurrentDysonSeries,
+    partitionFunctionNormalizedBilinearCurrentDysonSeries_eq_vacuumFree ε β μ τ τ' hβ]
+  simp only [normalizedSingleCurrentDysonSeries, mul_sub, Finset.sum_sub_distrib]
+  congr 1
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  apply Finset.sum_congr rfl
+  intro k _
+  apply Finset.sum_congr rfl
+  intro l _
+  rw [map_mul]
+  ring
 
 end
 end Transport

@@ -62,15 +62,40 @@ function operatorFactor(node, tex) {
 
 // The same label is used for a normalized representative and its explicit
 // underlying vector. No coercion is inferred from an arbitrary wrapper.
-function vectorLabel(node, roles) {
+function familyLabel(node, roles, renderOperand) {
+  if (node?.kind !== "app" || node.fn?.kind !== "var" || node.args.length !== 1) return null;
+  const family = roles.get(node.fn.id);
+  if (family?.kind !== "family") return null;
+  const label = renderOperand(node.fn);
+  const argument = renderOperand(node.args[0]);
+  if (label === null || argument === null) return null;
+  return family.indexed ? label + "_{" + argument + "}" : label + parenthesized(argument);
+}
+
+export function typedAtomNotation(node, roles) {
+  if (!node.valueType) return null;
+  const role = roleOf(node, roles);
+  if (node.kind === "text" && node.text === "0") {
+    if (rawRole(role, "vector")) return "\\mathbf{0}";
+    if (rawRole(role, "operator")) return "\\hat{0}";
+  }
+  if (rawRole(role, "operator") && constantHead(node) === role.map + ".id") return "\\hat{I}";
+  return null;
+}
+
+function vectorLabel(node, roles, renderOperand) {
+  if (roleOf(node, roles)?.kind === "vector") {
+    const family = familyLabel(node, roles, renderOperand);
+    if (family !== null) return family;
+  }
   if (node?.kind === "var" && roleOf(node, roles)?.kind === "vector") return identifier(node.name);
   if (constantHead(node) === "Subtype.val" && node.args?.length === 1 &&
-      roleOf(node.args[0], roles)?.wrapper === "Metric.sphere") return vectorLabel(node.args[0], roles);
+      roleOf(node.args[0], roles)?.wrapper === "Metric.sphere") return vectorLabel(node.args[0], roles, renderOperand);
   return null;
 }
 
 function braNotation(node, roles, renderOperand) {
-  const label = vectorLabel(node, roles);
+  const label = vectorLabel(node, roles, renderOperand);
   if (label !== null) return "\\left\\langle " + label + "\\right|";
   const tex = renderOperand(node);
   return tex === null ? null : parenthesized(tex) + "^{\\dagger}";
@@ -81,12 +106,12 @@ function diracInner(left, right, roles, renderOperand) {
   const bra = roleOf(left, roles);
   const ket = roleOf(right, roles);
   if (!rawRole(bra, "vector") || !rawRole(ket, "vector") || bra.space !== ket.space) return null;
-  const u = vectorLabel(left, roles);
-  const v = vectorLabel(right, roles);
+  const u = vectorLabel(left, roles, renderOperand);
+  const v = vectorLabel(right, roles, renderOperand);
   if (u !== null && v !== null) return "\\left\\langle " + u + "\\middle|" + v + "\\right\\rangle";
   if (u !== null && right.kind === "app" && MAP_APPLICATIONS.has(constantHead(right)) &&
       right.args.length === 2) {
-    const w = vectorLabel(right.args[1], roles);
+    const w = vectorLabel(right.args[1], roles, renderOperand);
     const op = renderOperand(right.args[0]);
     if (w !== null && op !== null) return "\\left\\langle " + u + "\\middle|" + op + "\\middle|" + w + "\\right\\rangle";
   }
@@ -114,7 +139,7 @@ function operatorNotation(node, args, roles, renderOperand) {
     if (source?.wrapper && roleOf(node, roles)?.kind === source.kind &&
         (name === "Subtype.val" || name === "QuantumTheory.DensityOperator.op")) return x;
     if (name === "QuantumTheory.pure" && source?.wrapper === "Metric.sphere") {
-      const label = vectorLabel(node.args[0], roles);
+      const label = vectorLabel(node.args[0], roles, renderOperand);
       if (label !== null) return x + "\\left\\langle " + label + "\\right|";
     }
     if (REAL_FUNCTIONS.has(name)) return REAL_FUNCTIONS.get(name) + parenthesized(x);
@@ -154,7 +179,7 @@ function operatorNotation(node, args, roles, renderOperand) {
     if (name === "HSMul.hSMul" || name === "SMul.smul") {
       if (rawRole(result, "operator")) return x + "\\," + operatorFactor(node.args[1], y);
       if (rawRole(result, "vector")) return x + "\\," +
-        (vectorLabel(node.args[1], roles) !== null ? y : parenthesized(y));
+        (vectorLabel(node.args[1], roles, renderOperand) !== null ? y : parenthesized(y));
     }
     if (MAP_APPLICATIONS.has(name)) {
       if (["DFunLike.coe", "FunLike.coe"].includes(name) &&
@@ -166,7 +191,7 @@ function operatorNotation(node, args, roles, renderOperand) {
         if (rho?.wrapper === "QuantumTheory.DensityOperator" && rawRole(op, "operator") &&
             op.map === "ContinuousLinearMap" && rho.space === op.space) {
           if (constantHead(density) === "QuantumTheory.pure") {
-            const label = vectorLabel(density.args[0], roles);
+            const label = vectorLabel(density.args[0], roles, renderOperand);
             if (label !== null) return "\\left\\langle " + y + "\\right\\rangle_{\\rho_{" + label + "}}";
           }
           if (density.kind === "var") return "\\left\\langle " + y + "\\right\\rangle_{" + identifier(density.name) + "}";
@@ -175,15 +200,15 @@ function operatorNotation(node, args, roles, renderOperand) {
       if (rawRole(result, "covector")) return braNotation(node.args[1], roles, renderOperand);
       if (rawRole(result, "vector")) {
         return operatorFactor(node.args[0], x) + "\\," +
-          (vectorLabel(node.args[1], roles) !== null ? y : parenthesized(y));
+          (vectorLabel(node.args[1], roles, renderOperand) !== null ? y : parenthesized(y));
       }
       const left = roleOf(node.args[0], roles);
       const right = roleOf(node.args[1], roles);
       if (rawRole(left, "covector") && rawRole(right, "vector") && left.space === right.space &&
           ["DFunLike.coe", "FunLike.coe"].includes(name)) {
         const vector = node.args[0].args?.[1];
-        const bra = vector && vectorLabel(vector, roles);
-        const ket = vectorLabel(node.args[1], roles);
+        const bra = vector && vectorLabel(vector, roles, renderOperand);
+        const ket = vectorLabel(node.args[1], roles, renderOperand);
         if (bra != null && ket !== null) return "\\left\\langle " + bra + "\\middle|" + ket + "\\right\\rangle";
         return x + "\\," + y;
       }
@@ -237,6 +262,18 @@ export function traceNotation(node, renderOperand) {
 }
 
 export function applicationNotation(node, args, roles, renderOperand) {
+  const atom = typedAtomNotation(node, roles);
+  if (atom !== null) return atom;
+  const family = familyLabel(node, roles, renderOperand);
+  if (family !== null) {
+    const kind = roleOf(node, roles)?.kind;
+    if (kind === "vector") return "\\left|" + family + "\\right\\rangle";
+    if (kind === "operator") {
+      const label = renderOperand(node.fn);
+      const argument = args[0];
+      return "\\hat{" + label + "}" + (roles.get(node.fn.id).indexed ? "_{" + argument + "}" : parenthesized(argument));
+    }
+  }
   const special = operatorNotation(node, args, roles, renderOperand);
   if (special !== null) return special;
   const name = constantHead(node);

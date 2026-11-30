@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
+import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
 
 /-!
 # Purity of density operators

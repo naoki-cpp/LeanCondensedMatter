@@ -34,9 +34,9 @@ proved-self-adjoint complex expectation, and positivity of the effect supplies t
 proof required by `NNReal`. -/
 noncomputable def probNNReal (P : POVM H M) (ρ : DensityOperator H) (m : M) : NNReal :=
   NNReal.mk
-    (ρ.observableExpectation ⟨P.E m, (P.E_pos m).isSelfAdjoint⟩)
+    (Complex.selfAdjointEquiv ⟨ρ.expectation (P.E m),
+        ρ.expectation_isSelfAdjoint_of_isSymmetric (P.E_pos m).isSelfAdjoint.isSymmetric⟩)
     (by
-      unfold DensityOperator.observableExpectation DensityOperator.observableExpectationSelfAdjoint Complex.selfAdjointEquiv
       exact ρ.expectation_re_nonneg_of_isPositive (P.E_pos m))
 
 /-- The complex density-state expectation of a POVM effect is exactly the complex embedding of the
@@ -45,13 +45,16 @@ canonical nonnegative Born probability. -/
 theorem DensityOperator.expectation_effect_eq_probNNReal
     (P : POVM H M) (ρ : DensityOperator H) (m : M) :
     ρ.expectation (P.E m) = ((probNNReal P ρ m : ℝ) : ℂ) :=
-  ρ.expectation_observable ⟨P.E m, (P.E_pos m).isSelfAdjoint⟩
+  (Complex.coe_selfAdjointEquiv
+    ⟨ρ.expectation (P.E m), ρ.expectation_isSelfAdjoint_of_isSymmetric
+      (P.E_pos m).isSelfAdjoint.isSymmetric⟩).symm
 
 /-- Singleton masses recover the typed Born probabilities. -/
 theorem _root_.POVM.bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H) (m : M) :
     P.bornMeasure ρ {m} = (probNNReal P ρ m : ENNReal) := by
   calc
-    _ = ENNReal.ofReal (ρ.observableExpectation ⟨P.E m, (P.E_pos m).isSelfAdjoint⟩) :=
+    _ = ENNReal.ofReal (Complex.selfAdjointEquiv ⟨ρ.expectation (P.E m),
+        ρ.expectation_isSelfAdjoint_of_isSymmetric (P.E_pos m).isSelfAdjoint.isSymmetric⟩) :=
       P.bornMeasure_apply ρ {m} (measurableSet_singleton m)
     _ = _ := by
       change ENNReal.ofReal (probNNReal P ρ m : ℝ) = _

@@ -8,10 +8,10 @@ const variable = (id, name = id) => ({ kind: "var", id, name });
 const app = (name, ...args) => ({ kind: "app", fn: constant(name), args });
 const binder = (id, role, type, instanceRoots = []) => ({ id, name: id, role, type, instanceRoots, typeText: id + "-type" });
 
-// A schema fixture for the rank-one density expectation bridge, rather than a regenerated Lean catalog.
+// A schema fixture for a proved-real scalar conversion, rather than a regenerated Lean catalog.
 function expectationStatement() {
   const H = variable("H");
-  const real = app("QuantumTheory.DensityOperator.observableExpectation", app("QuantumTheory.pure", variable("psi", "ψ")), variable("A"));
+  const real = app("Complex.selfAdjointEquiv", app("Subtype.mk", app("QuantumTheory.DensityOperator.expectation", app("QuantumTheory.pure", variable("psi", "ψ")), app("Subtype.val", variable("A"))), { kind: "text", text: "hreal" }));
   const inclusion = { ...app("Complex.ofReal", real), argumentType: "Real", resultType: "Complex" };
   const psi = app("Subtype.val", variable("psi", "ψ"));
   const Apsi = app("DFunLike.coe", app("Subtype.val", variable("A")), psi);
@@ -24,7 +24,7 @@ function expectationStatement() {
     binder("A", "variable", app("QuantumTheory.Observable", H)),
     { ...binder("psi", "variable", app("Set.Elem", { ...app("Metric.sphere", { kind: "text", text: "0" }, { kind: "text", text: "1" }), ambientType: H })), name: "ψ" },
   ], conclusion: { ...app("Eq", inclusion, matrixElement),
-    text: "↑((QuantumTheory.pure ψ).observableExpectation A) = inner ℂ ψ.1 (A.1 ψ.1)" } };
+    text: "↑(Complex.selfAdjointEquiv ⟨(QuantumTheory.pure ψ).expectation A.1, hreal⟩) = inner ℂ ψ.1 (A.1 ψ.1)" } };
 }
 
 test("typed expectation statement separates a compatible Hilbert setting and variables", () => {
@@ -34,9 +34,9 @@ test("typed expectation statement separates a compatible Hilbert setting and var
   assert.equal(model.assumptions.length, 0);
   assert.equal(model.settings[0].evidence.length, 3);
   assert.match(model.conclusion.tex, /\\iota_\{\\mathbb\{R\}\\hookrightarrow\\mathbb\{C\}\}/);
-  assert.match(model.conclusion.tex, /observableExpectation/);
-  assert.doesNotMatch(model.conclusion.tex, /QuantumTheory/);
-  assert.ok(model.symbols.some(([full]) => full === "QuantumTheory.DensityOperator.observableExpectation"));
+  assert.match(model.conclusion.tex, /selfAdjointEquiv/);
+  assert.doesNotMatch(model.conclusion.tex, /QuantumTheory\\.DensityOperator\\.expectation/);
+  assert.ok(model.symbols.some(([full]) => full === "Complex.selfAdjointEquiv"));
 });
 
 test("missing completeness, another scalar, or unrelated norms never produce a Hilbert summary", () => {
@@ -178,11 +178,11 @@ test("opaque text beneath renamed binders falls back rather than capturing varia
 
 test("definition body shares the statement symbol labels and retains its exact Lean text", async () => {
   const data = expectationStatement();
-  data.definitionBody = { ...app("Second.observableExpectation", variable("A")), text: "Second.observableExpectation A" };
+  data.definitionBody = { ...app("Second.selfAdjointEquiv", variable("A")), text: "Second.selfAdjointEquiv A" };
   const model = buildStatementModel(data);
-  assert.match(model.definitionBody.tex, /Second\.observableExpectation/);
-  assert.match(model.conclusion.tex, /QuantumTheory\.DensityOperator\.observableExpectation/);
-  assert.equal(model.definitionBody.text, "Second.observableExpectation A");
+  assert.match(model.definitionBody.tex, /Second\.selfAdjointEquiv/);
+  assert.match(model.conclusion.tex, /Complex\.selfAdjointEquiv/);
+  assert.equal(model.definitionBody.text, "Second.selfAdjointEquiv A");
   globalThis.document = { createElement: (tag) => new Element(tag) };
   const container = new Element("div");
   assert.equal(renderStructuredDefinition(container, { kind: "def", structuredStatement: data }), true);
@@ -270,7 +270,7 @@ test("operator application and Dirac notation require matching typed operands", 
   assert.equal(render(app("InnerProductSpace.rankOne", constant("Complex"), u, v)),
     "\\left|\\mathrm{u}\\right\\rangle\\left\\langle \\mathrm{v}\\right|");
   assert.match(render(app("InnerProductSpace.rankOne", constant("Real"), u, v)), /rankOne/);
-  assert.match(render(app("QuantumTheory.DensityOperator.observableExpectation", app("QuantumTheory.pure", variable("psi", "ψ")), variable("A"))), /observableExpectation/);
+  assert.match(render(app("Complex.selfAdjointEquiv", app("Subtype.mk", app("QuantumTheory.DensityOperator.expectation", app("QuantumTheory.pure", variable("psi", "ψ")), app("Subtype.val", variable("A"))), { kind: "text", text: "hreal" }))), /selfAdjointEquiv/);
 });
 
 test("exchange brackets preserve sign, order and distinction from general brackets", () => {
@@ -426,4 +426,44 @@ test("expectation and trace preserve the mathematical statement rather than unfo
     "\\left\\langle \\hat{I}\\right\\rangle_{\\rho}");
   assert.match(render(exp(rho, app("ContinuousLinearMap.id", constant("Real"), H))), /expectation/);
   assert.match(render(app("QuantumTheory.DensityOperator.observableExpectation", rho, variable("A"))), /observableExpectation/);
+});
+
+
+test("Dirac families use typed indices and arguments, not the variable's name", () => {
+  const data = expectationStatement();
+  const H = variable("H");
+  const arrow = (domain, codomain) => ({ kind: "arrow", domain, codomain });
+  const op = app("ContinuousLinearMap", app("RingHom.id", constant("Complex")), H, H);
+  data.binders.push(binder("e", "variable", arrow(app("Fin", variable("n")), H)),
+    binder("v", "variable", arrow(constant("Real"), H)),
+    binder("B", "variable", arrow(constant("Nat"), op)),
+    binder("A_t", "variable", arrow(constant("Real"), op)),
+    binder("f", "variable", arrow(constant("Nat"), constant("Real"))));
+  const at = (name, x) => ({ kind: "app", fn: variable(name), args: [variable(x)] });
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  assert.equal(render(at("e", "i")), "\\left|\\mathrm{e}_{\\mathrm{i}}\\right\\rangle");
+  assert.equal(render(at("v", "t")), "\\left|\\mathrm{v}\\left(\\mathrm{t}\\right)\\right\\rangle");
+  assert.equal(render(at("B", "j")), "\\hat{\\mathrm{B}}_{\\mathrm{j}}");
+  assert.match(render(at("A_t", "t")), /\\hat\{.*\}\\left\(/);
+  assert.equal(render(app("Inner.inner", constant("Complex"), at("e", "i"), at("e", "j"))),
+    "\\left\\langle \\mathrm{e}_{\\mathrm{i}}\\middle|\\mathrm{e}_{\\mathrm{j}}\\right\\rangle");
+  assert.doesNotMatch(render(at("f", "i")), /\\left\||\\hat/);
+  assert.doesNotMatch(render(variable("e")), /\\left\||\\hat/);
+  assert.match(render(arrow(arrow(constant("Nat"), H), H)), /\\left\(.*\\to .*\\right\)\\to/);
+});
+
+test("typed zeros and explicit identities never confuse scalar or vacuum notation", () => {
+  const data = expectationStatement();
+  const H = variable("H");
+  const op = app("ContinuousLinearMap", app("RingHom.id", constant("Complex")), H, H);
+  const zero = (valueType) => ({ kind: "text", text: "0", valueType });
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  assert.equal(render(zero(H)), "\\mathbf{0}");
+  assert.equal(render(zero(op)), "\\hat{0}");
+  assert.equal(render(zero(constant("Complex"))), "0");
+  assert.equal(render(zero(app("QuantumTheory.StateVector", H))), "0");
+  assert.equal(render({ ...app("ContinuousLinearMap.id", constant("Complex"), H), valueType: op }), "\\hat{I}");
+  assert.doesNotMatch(render({ ...app("Custom.id", H), valueType: op }), /\\hat\{I\}/);
+  assert.equal(render(app("ContinuousLinearMap.id", constant("Complex"), H)), "\\hat{I}");
+  assert.equal(render({ kind: "text", text: "1", valueType: op }), "1");
 });

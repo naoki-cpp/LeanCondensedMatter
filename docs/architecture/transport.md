@@ -119,8 +119,8 @@ properties. The scalar law does not require transport theory.
 `QuantumTheory.Occupation.BandFilling` owns zero-temperature occupied regions, Fermi surfaces,
 filled/empty/partially-filled band predicates, and their correspondence to the spectral occupation
 law. These are independent of response theory. `Analysis.Lorentzian.Threshold` owns strict-threshold finite-window integrals, arctangent formulas,
-broadening limits, and isolated-pole weights. `Transport.Analysis.ZeroTemperatureLorentzian`
-specializes the unified limit to the Fermi step.
+broadening limits, and isolated-pole weights. The general strict-threshold limit applies directly
+to the zero-temperature Fermi step.
 
 `Analysis.ContinuumMeasure` owns the opt-in two-dimensional physical-momentum convention
 `d²p/(2πℏ)²` and its exact full-angle radial prefactor `2π/(2πℏ)²`; these are continuum conventions,

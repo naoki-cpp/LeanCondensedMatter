@@ -10,7 +10,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Rea
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarTail
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.FrozenCutoffUV
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.FrozenCutoffBesselJ
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelScaling
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelReduction
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference

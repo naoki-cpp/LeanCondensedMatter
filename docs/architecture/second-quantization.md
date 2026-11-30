@@ -35,12 +35,12 @@ with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLatti
 fermionic bounded/Fock transports remain downstream.
 
 The algebraic one-particle space, matrix units, locally finite hopping model, bond operators,
-and local continuity identity are owned by `Analysis.DiscreteLattice`. The paired site/internal
+and local continuity identity are owned by `Analysis.Geometry.DiscreteLattice`. The paired site/internal
 index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 
-Particle-statistics-independent site geometry and bond coordinates are owned by `Analysis.DiscreteLattice`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
+Particle-statistics-independent site geometry and bond coordinates are owned by `Analysis.Geometry.DiscreteLattice`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
 
 Particle-statistics-independent one-body current semantics are not second-quantization declarations.
 They live upstream under `Analysis` and `QuantumTheory.ConservationLaw`; second-quantized layers only
@@ -162,7 +162,7 @@ Mathlib's transitive import graph.
 Implementation modules should still import the narrowest leaf modules they use; umbrellas are public
 package boundaries and navigation surfaces, not a reason to widen internal dependencies.
 For example, `Fermionic.Diagrammatics.LinkedCluster.Theorem` uses the normalized
-Dyson moment identity from `Fermionic.Diagrammatics.DysonDiagramExpansion.Moment`;
+Dyson moment identity from `Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing`;
 it imports this owner directly rather than the broader
 `Fermionic.Diagrammatics.DysonDiagramExpansion` package umbrella.
 The read-only `--report-umbrella-consumers` mode of

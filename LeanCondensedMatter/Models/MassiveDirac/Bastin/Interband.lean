@@ -1,9 +1,10 @@
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Limit
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Symmetry
+import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import LeanCondensedMatter.Transport.Streda.InterbandPole
 
 set_option linter.style.header false
 
@@ -71,6 +72,17 @@ theorem bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvat
     Complex.sub_im, sub_div]
   rw [mul_div_assoc] at hband hopp
   linarith only [hband, hopp]
+
+
+/-- The regular Hall interband spectator/current factor written in target-centered coordinates
+`(offset, broadening)`. -/
+noncomputable def targetCenteredInterbandSpectatorCurrentFactor
+    (band : TwoBand) (e v m px py : ℝ) (offsetBroadening : ℝ × ℝ) : ℂ :=
+  interbandPoleRegularFactor
+    (interbandEnergyGap band v m px py)
+    (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
+    (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+    offsetBroadening
 
 end
 

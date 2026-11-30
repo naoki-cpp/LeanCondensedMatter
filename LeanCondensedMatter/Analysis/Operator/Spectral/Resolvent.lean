@@ -5,6 +5,7 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Analysis.CStarAlgebra.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -91,6 +92,44 @@ theorem dissipativeSpectralShift_isUnit
       hamiltonian - selfEnergy).toLinearMap) hinj⟩
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+omit [CompleteSpace H] in
+/-- Signed imaginary quadratic-form nonpositivity is preserved by addition. -/
+theorem signed_im_inner_add_nonpos
+    (γ : ℝ) (A B : H →L[ℂ] H) (ψ : H)
+    (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0)
+    (hB : γ * (inner ℂ ψ (B ψ)).im ≤ 0) :
+    γ * (inner ℂ ψ ((A + B) ψ)).im ≤ 0 := by
+  simp only [add_apply, inner_add_right, Complex.add_im, mul_add]
+  exact add_nonpos hA hB
+
+omit [CompleteSpace H] in
+/-- Signed imaginary quadratic-form nonpositivity is preserved by nonnegative real scaling. -/
+theorem signed_im_inner_smul_nonpos
+    (γ c : ℝ) (A : H →L[ℂ] H) (ψ : H)
+    (hc : 0 ≤ c) (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0) :
+    γ * (inner ℂ ψ (((c : ℂ) • A) ψ)).im ≤ 0 := by
+  simp only [smul_apply, inner_smul_right, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+  simpa only [mul_assoc, mul_comm, mul_left_comm] using mul_nonpos_of_nonneg_of_nonpos hc hA
+
+/-- Signed imaginary quadratic-form nonpositivity is preserved by integration over
+a positively oriented interval. -/
+theorem signed_im_inner_intervalIntegral_nonpos
+    (γ a b : ℝ) (f : ℝ → H →L[ℂ] H) (ψ : H) (hab : a ≤ b)
+    (hint : IntervalIntegrable f MeasureTheory.volume a b)
+    (hf : ∀ p ∈ Set.Icc a b, γ * (inner ℂ ψ (f p ψ)).im ≤ 0) :
+    γ * (inner ℂ ψ ((∫ p in a..b, f p) ψ)).im ≤ 0 := by
+  let Q : (H →L[ℂ] H) →L[ℝ] ℝ :=
+    Complex.imCLM.comp
+      (((innerSL ℂ ψ).comp (ContinuousLinearMap.apply ℂ H ψ)).restrictScalars ℝ)
+  have hquad : (inner ℂ ψ ((∫ p in a..b, f p) ψ)).im =
+      ∫ p in a..b, (inner ℂ ψ (f p ψ)).im := by
+    simpa [Q] using (Q.intervalIntegral_comp_comm hint).symm
+  rw [hquad, ← intervalIntegral.integral_const_mul]
+  have h : 0 ≤ ∫ p in a..b, -(γ * (inner ℂ ψ (f p ψ)).im) :=
+    intervalIntegral.integral_nonneg hab fun p hp => neg_nonneg.mpr (hf p hp)
+  simpa only [intervalIntegral.integral_neg, neg_nonneg] using h
 
 /-- A nonreal scalar cannot belong to the spectrum of a self-adjoint bounded operator. -/
 theorem not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero

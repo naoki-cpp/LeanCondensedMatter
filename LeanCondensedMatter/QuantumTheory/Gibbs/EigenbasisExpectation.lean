@@ -33,14 +33,15 @@ theorem hasSum_eigenbasisGibbsEnergyExpectation
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- If `ρ` and `hamiltonian` are diagonal in the same Hilbert basis, then
-`ρ.observableExpectation hamiltonian = ∑' i, w i * E i`. The series is absolutely convergent through the generic
+the real trace expectation equals `∑' i, w i * E i`. The series is absolutely convergent through the generic
 Hilbert–Schmidt diagonal-expectation theorem. -/
-theorem observableExpectation_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (hamiltonian : Observable H)
+theorem real_expectation_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (hamiltonian : Observable H)
     (b : HilbertBasis ι ℂ H) (w E : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
-    ρ.observableExpectation hamiltonian = ∑' i, w i * E i := by
-  rw [ρ.observableExpectation_eq_tsum_diagonal hamiltonian b w hρ]
+    Complex.selfAdjointEquiv ⟨ρ.expectation hamiltonian.1,
+      ρ.expectation_isSelfAdjoint_of_isSymmetric hamiltonian.2.isSymmetric⟩ = ∑' i, w i * E i := by
+  rw [ρ.real_expectation_eq_tsum_diagonal hamiltonian b w hρ]
   apply tsum_congr
   intro i
   have hdiag : diagonalExpectationValue hamiltonian.1 hamiltonian.2 (b i) = E i := by
@@ -52,14 +53,17 @@ theorem observableExpectation_eq_tsum_common_eigenbasis (ρ : DensityOperator H)
 
 /-- If the same energy data are represented by a bounded observable, the spectral-series energy
 expectation agrees with the density-operator energy expectation. -/
-theorem eigenbasisGibbsEnergyExpectation_eq_observableExpectation [Nonempty ι]
+theorem eigenbasisGibbsEnergyExpectation_eq_real_expectation [Nonempty ι]
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β) (hamiltonian : Observable H)
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
     eigenbasisGibbsEnergyExpectation E β =
-      (eigenbasisGibbsDensityOperator b E β hsum).observableExpectation hamiltonian := by
+      Complex.selfAdjointEquiv
+        ⟨(eigenbasisGibbsDensityOperator b E β hsum).expectation hamiltonian.1,
+          (eigenbasisGibbsDensityOperator b E β hsum).expectation_isSelfAdjoint_of_isSymmetric
+            hamiltonian.2.isSymmetric⟩ := by
   simpa only [eigenbasisGibbsEnergyExpectation] using
-    (observableExpectation_eq_tsum_common_eigenbasis
+    (real_expectation_eq_tsum_common_eigenbasis
       (eigenbasisGibbsDensityOperator b E β hsum) hamiltonian b
       (eigenbasisGibbsProbability E β) E
       (eigenbasisGibbsDensityOperator_apply_basis b E β hsum) hE).symm

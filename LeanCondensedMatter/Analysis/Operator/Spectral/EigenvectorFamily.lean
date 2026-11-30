@@ -386,34 +386,27 @@ infinite-dimensional analogue of the finite-dimensional eigenbasis expansions us
 theorem hasSum_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric) (x : H) :
     HasSum (fun a : EigenvectorIndex T =>
       (a.1.1 : ℂ) • (inner ℂ (eigenvectorFamily hT a) x : ℂ) • eigenvectorFamily hT a) (T x) := by
-  set E' := Submodule.span ℂ (Set.range (eigenvectorFamily hT)) with hE'_def
-  set F := E'.topologicalClosure with hF_def
-  set G := Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ) with hG_def
-  set b := eigenvectorHilbertBasis hT hT'
-  have hb : ∀ a, (b a : H) = eigenvectorFamily hT a := fun a => by
-    have hsub : b a = eigenvectorFamilyInClosure hT a := by
-      simpa only [b, eigenvectorHilbertBasis] using congrFun (HilbertBasis.coe_mk
-        (orthonormal_eigenvectorFamilyInClosure hT hT')
-        (dense_eigenvectorFamilyInClosure hT)) a
-    exact congrArg Subtype.val hsub
-  have hstep1 : HasSum (fun a : EigenvectorIndex T => (inner ℂ (b a : H) x : ℂ) • (b a : H))
-      (F.subtypeₗᵢ (F.orthogonalProjectionOnto x)) :=
-    (b.hasSum_orthogonalProjectionOnto x).mapL F.subtypeₗᵢ.toContinuousLinearMap
-  change HasSum _ (F.starProjection x) at hstep1
-  have hTproj : T (F.starProjection x) = T x := by
-    have hmem : x - F.starProjection x ∈ Fᗮ := F.sub_starProjection_mem_orthogonal x
-    have hFG : Fᗮ = G := orthogonal_closure_span_eigenvectorFamily hT hT'
-    rw [hFG] at hmem
-    rw [Module.End.mem_eigenspace_iff, zero_smul, map_sub] at hmem
-    exact (sub_eq_zero.mp hmem).symm
-  have hstep2 := hstep1.mapL T
-  rw [hTproj] at hstep2
-  have heq : ∀ a, T ((inner ℂ (b a : H) x : ℂ) • (b a : H)) =
+  obtain ⟨u, b, j, hj, hb, hzero⟩ := exists_hilbertBasis_extension_eigenvectorFamily hT hT'
+  let g : u → H := fun i => (inner ℂ (b i) x : ℂ) • T (b i)
+  have hg : HasSum g (T x) := by
+    simpa only [g, b.repr_apply_apply, ContinuousLinearMap.map_smul] using
+      (b.hasSum_repr x).mapL T
+  have hsupp : Function.support g ⊆ Set.range j := by
+    intro i hi
+    by_contra hn
+    exact hi (by simp [g, hzero i hn])
+  have h : HasSum (fun a => g (j a)) (T x) :=
+    (hj.hasSum_range_iff).mp ((hasSum_subtype_iff_of_support_subset hsupp).mpr hg)
+  have heq (a : EigenvectorIndex T) : g (j a) =
       (a.1.1 : ℂ) • (inner ℂ (eigenvectorFamily hT a) x : ℂ) • eigenvectorFamily hT a := by
-    intro a
-    rw [ContinuousLinearMap.map_smul, hb a]
-    change (inner ℂ (eigenvectorFamily hT a) x : ℂ) • (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = _
-    rw [apply_eigenvectorFamily hT a, smul_smul, smul_smul, mul_comm]
-  simpa only [heq] using hstep2
+    dsimp [g]
+    rw [hb a]
+    change (inner ℂ (eigenvectorFamily hT a) x : ℂ) •
+      (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = _
+    rw [apply_eigenvectorFamily hT a]
+    exact smul_comm (inner ℂ (eigenvectorFamily hT a) x : ℂ)
+      (a.1.1 : ℂ) (eigenvectorFamily hT a)
+  simpa only [heq] using h
+
 
 end ContinuousLinearMap

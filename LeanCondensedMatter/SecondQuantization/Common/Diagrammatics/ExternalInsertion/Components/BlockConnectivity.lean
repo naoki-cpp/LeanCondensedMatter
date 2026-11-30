@@ -795,23 +795,15 @@ theorem ExternalInsertionDiagram.externalBlockLayout_interactionBlock
     let C : d.vertexGraph.componentPartition.parts :=
       ⟨d.vertexGraph.componentBlock (Sum.inr V),
         d.vertexGraph.componentBlock_mem_componentPartition (Sum.inr V)⟩
-    constructor
-    · intro h
-      rw [d.externalBlockLayout_interactionOwner hVac anchor V] at h
-      have heq : equiv C = P := h
-      have hC : C = equiv.symm P :=
-        equiv.injective (heq.trans (equiv.apply_symm_apply P).symm)
-      have hmem : (Sum.inr V : ExternalInsertionVertex E S) ∈ C.1 :=
-        d.vertexGraph.self_mem_componentBlock (Sum.inr V)
-      simpa only [hC] using hmem
-    · intro h
-      have hC : C = equiv.symm P := by
-        apply Subtype.ext
-        exact (d.vertexGraph.componentBlock_eq_iff_mem
-          (equiv.symm P).2 (Sum.inr V)).2 h
-      rw [d.externalBlockLayout_interactionOwner hVac anchor V]
-      change equiv C = P
-      rw [hC, Equiv.apply_symm_apply]
+    rw [d.externalBlockLayout_interactionOwner hVac anchor V]
+    change equiv C = P ↔ _
+    calc
+      equiv C = P ↔ C = equiv.symm P :=
+        ⟨fun h => equiv.injective (h.trans (equiv.apply_symm_apply P).symm),
+          fun h => (congrArg equiv h).trans (equiv.apply_symm_apply P)⟩
+      _ ↔ (Sum.inr V : ExternalInsertionVertex E S) ∈ (equiv.symm P).1 := by
+        rw [Subtype.ext_iff]
+        exact d.vertexGraph.componentBlock_eq_iff_mem (equiv.symm P).2 (Sum.inr V)
   ext v
   constructor
   · intro hv
@@ -902,20 +894,6 @@ theorem ExternalInsertionDiagram.externalBlockLayout_partner_block
         (d.pairing.vertexGraph_reachable_partner (externalInsertionVertexOfLeg (E := E)) leg)
     _ = _ := congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S leg)
 
-/-- The actual graph-component partition of a vacuum-free diagram gives a
-physical block layout whose restricted local diagrams reassemble to the
-*same labelled diagram and pairing*, not just an equal partition. -/
-theorem ExternalInsertionDiagram.assembleDiagram_restrictPhysicalBlocks
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E)) :
-    (d.externalBlockLayout hVac anchor).assembleDiagram S
-      ((d.externalBlockLayout hVac anchor).restrictBlock S d
-        (d.externalBlockLayout_partner_block hVac anchor)) = d :=
-  (d.externalBlockLayout hVac anchor).assembleDiagram_restrictBlock S d
-    (d.externalBlockLayout_partner_block hVac anchor)
-
 /-- Every block extracted from a vacuum-free physical diagram is
 preconnected in its own vertex graph. The proof reflects actual physical
 paths through the assembly/restriction round trip; it does not postulate
@@ -932,7 +910,8 @@ theorem ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected
   let F := layout.restrictBlock S d
     (d.externalBlockLayout_partner_block hVac anchor)
   have hRound : layout.assembleDiagram S F = d :=
-    d.assembleDiagram_restrictPhysicalBlocks hVac anchor
+    layout.assembleDiagram_restrictBlock S d
+      (d.externalBlockLayout_partner_block hVac anchor)
   intro u v
   apply (layout.blockGraphHom_reachable_iff S F B u v).2
   rw [hRound]

@@ -9,8 +9,8 @@ This module owns the model-independent strict zero-temperature Fermi step and it
 properties. States below the Fermi energy are occupied and states at or above it are empty.
 
 Band-filling predicates are owned by `QuantumTheory.Occupation.BandFilling`.
-Lorentzian finite-window and broadening-limit analysis remains downstream in
-`Transport.Analysis.ZeroTemperatureLorentzian`. Neither is required to define the scalar law.
+Strict-threshold Lorentzian finite-window and broadening limits are available independently in
+`Analysis.Lorentzian.Threshold`.
 -/
 
 namespace QuantumTheory

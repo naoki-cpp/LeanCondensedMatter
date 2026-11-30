@@ -1,13 +1,12 @@
 import LeanCondensedMatter.Analysis.Operator.Conjugation
 import LeanCondensedMatter.Analysis.Operator.BerryGeometry
-import LeanCondensedMatter.Analysis.Operator.Compact
 import LeanCondensedMatter.Analysis.Operator.Diagonal
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import LeanCondensedMatter.Analysis.Operator.Exponential
 import LeanCondensedMatter.Analysis.Operator.FiniteTrace
 import LeanCondensedMatter.Analysis.Operator.Fredholm
 import LeanCondensedMatter.Analysis.Operator.HilbertBasis
-import LeanCondensedMatter.Analysis.Operator.HilbertSchmidt
+import LeanCondensedMatter.Analysis.Operator.Ideals
 import LeanCondensedMatter.Analysis.Operator.FunctionSpace
 import LeanCondensedMatter.Analysis.Operator.Polar
 import LeanCondensedMatter.Analysis.Operator.POVM

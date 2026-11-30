@@ -1,13 +1,16 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.AmplitudeFactorization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.Amplitude
 
 set_option linter.style.header false
 
 /-!
-# Dyson diagram expansion: diagram reindexing
+# Dyson diagram expansion: reindexing and normalized moments
 
 The reindexing layer consumes the canonical `flatVertexLegPairingEvaluation` API. Expanded
 crossing-weight times pair-product expressions are intentionally kept out of this boundary.
+The factorial-normalized partition-series moments are identified with the multiplicative
+quartic Wick-diagram object moments.
 -/
 
 namespace SecondQuantization
@@ -108,6 +111,33 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude 
                 (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) := by
       rw [Finset.sum_const, Finset.card_univ, Common.card_quarticVertexOrder]
       ring
+
+
+/-! ## Normalized partition-series moments -/
+
+open scoped BigOperators
+
+/-- The normalized fermionic Dyson partition-series moments are precisely the normalized
+object moments of the quartic Wick-diagram connected decomposition. -/
+theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ) {N : ℕ}
+    (hZ : PowerSeries.constantCoeff
+      (PowerSeries.normalizeByConstantCoeff
+        (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) = 1) :
+    Combinatorics.powerSeriesMomentSetFunction (α := Fin N)
+        (PowerSeries.normalizeByConstantCoeff
+          (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) hZ =
+      (quarticWickDiagramMultiplicativeWeight (N := N) ε β g).normalizedObjectMoment := by
+  rw [Combinatorics.powerSeriesMomentSetFunction_eq_iff]
+  intro S
+  change
+    (S.card.factorial : ℂ) *
+        PowerSeries.coeff S.card
+          (PowerSeries.normalizeByConstantCoeff
+            (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) =
+      ∑ d : QuarticWickDiagram Mode N S, quarticWickDiagramAmplitude ε β g d
+  rw [← dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude ε β g S]
+  rfl
 
 end Fermionic
 end SecondQuantization

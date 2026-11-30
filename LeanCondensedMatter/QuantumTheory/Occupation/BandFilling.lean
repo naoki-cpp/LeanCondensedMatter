@@ -10,8 +10,8 @@ This module owns model-independent zero-temperature occupied regions, Fermi surf
 empty, and partially filled band predicates under the repository's strict `energy < fermiEnergy`
 convention. It also connects those predicates to the scalar zero-temperature occupation law.
 
-These definitions belong to the spectral occupation layer; transport-specific Lorentzian Fermi-edge
-integrals and broadening limits remain downstream in `Transport.Analysis.ZeroTemperatureLorentzian`.
+These definitions belong to the spectral occupation layer. Strict-threshold Lorentzian integrals
+and broadening limits are available in `Analysis.Lorentzian.Threshold`.
 -/
 
 namespace QuantumTheory

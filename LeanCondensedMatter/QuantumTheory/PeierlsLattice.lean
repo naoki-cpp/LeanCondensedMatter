@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Calculus.AlgebraicDerivative
-import LeanCondensedMatter.Analysis.DiscreteLattice
+import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
 import LeanCondensedMatter.QuantumTheory.PeierlsPhase
 import Mathlib.Tactic.Module
 

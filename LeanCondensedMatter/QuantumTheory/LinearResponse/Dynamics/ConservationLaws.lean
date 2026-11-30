@@ -68,15 +68,6 @@ theorem expectation_evolveDensityOperator_eq_of_commute_hamiltonian
   rw [expectation_evolveDensityOperator_eq_heisenberg system,
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA t]
 
-/-- Real density-state expectations of observables commuting with the Hamiltonian are conserved. -/
-theorem observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian
-    (ρ : DensityOperator H) (A : Observable H)
-    (hA : Commute system.hamiltonian.1 A.1) (t : ℝ) :
-    (evolveDensityOperator system ρ t).observableExpectation A =
-      ρ.observableExpectation A := by
-  rw [observableExpectation_evolveDensityOperator_eq_heisenberg system,
-    heisenbergObservable_eq_self_of_commute_hamiltonian system A hA t]
-
 /-- The Hamiltonian expectation is conserved in every density state. -/
 theorem expectation_hamiltonian_evolveDensityOperator
     (ρ : DensityOperator H) (t : ℝ) :
@@ -84,14 +75,6 @@ theorem expectation_hamiltonian_evolveDensityOperator
       ρ.expectation system.hamiltonian.1 :=
   expectation_evolveDensityOperator_eq_of_commute_hamiltonian system ρ
     system.hamiltonian.1 (Commute.refl system.hamiltonian.1) t
-
-/-- The lossless real Hamiltonian expectation is conserved in every density state. -/
-theorem observableExpectation_hamiltonian_evolveDensityOperator
-    (ρ : DensityOperator H) (t : ℝ) :
-    (evolveDensityOperator system ρ t).observableExpectation system.hamiltonian =
-      ρ.observableExpectation system.hamiltonian :=
-  observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian system ρ
-    system.hamiltonian (Commute.refl system.hamiltonian.1) t
 
 /-- A bounded operator commuting with the Hamiltonian is unchanged by Schrödinger-picture unitary
 conjugation. -/

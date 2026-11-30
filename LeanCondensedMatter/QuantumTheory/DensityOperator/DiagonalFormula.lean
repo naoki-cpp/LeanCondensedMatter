@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
+import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 /-!
@@ -71,27 +71,30 @@ theorem DensityOperator.expectation_eq_tsum_fiberwise (ρ : DensityOperator H)
   ((ρ.hasSum_expectation_diagonal A b w hρ).tsum_fiberwise f).tsum_eq.symm
 
 /-- For an observable, the same diagonal formula is a lossless real-valued series. -/
-theorem DensityOperator.hasSum_observableExpectation_diagonal (ρ : DensityOperator H)
+theorem DensityOperator.hasSum_real_expectation_diagonal (ρ : DensityOperator H)
     (A : Observable H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) :
     HasSum (fun i => w i * diagonalExpectationValue A.1 A.2 (b i))
-      (ρ.observableExpectation A) := by
+      (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
+        ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
   have hcomplex :
       HasSum
         (fun i => ((w i * diagonalExpectationValue A.1 A.2 (b i) : ℝ) : ℂ))
         (ρ.expectation A.1) :=
     HasSum.congr_fun (ρ.hasSum_expectation_diagonal A.1 b w hρ) fun i => by
       rw [Complex.ofReal_mul, coe_diagonalExpectationValue_right]
-  rw [ρ.expectation_observable A] at hcomplex
-  exact Complex.hasSum_ofReal.mp hcomplex
+  apply Complex.hasSum_ofReal.mp
+  rw [Complex.coe_selfAdjointEquiv]
+  exact hcomplex
 
 /-- The real-valued observable expectation is the `tsum` of the weighted diagonal values. -/
-theorem DensityOperator.observableExpectation_eq_tsum_diagonal (ρ : DensityOperator H)
+theorem DensityOperator.real_expectation_eq_tsum_diagonal (ρ : DensityOperator H)
     (A : Observable H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) :
-    ρ.observableExpectation A =
+    Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
+        ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩ =
       ∑' i, w i * diagonalExpectationValue A.1 A.2 (b i) :=
-  (ρ.hasSum_observableExpectation_diagonal A b w hρ).tsum_eq.symm
+  (ρ.hasSum_real_expectation_diagonal A b w hρ).tsum_eq.symm
 
 /-- If a density operator is diagonal in a Hilbert basis, its weights sum to one. -/
 theorem DensityOperator.hasSum_diagonal_weights (ρ : DensityOperator H)

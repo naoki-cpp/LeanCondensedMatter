@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.PoleHall
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 import Mathlib.Tactic.Ring
@@ -50,17 +50,14 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
       (-2 * Complex.I) *
         targetCenteredInterbandSpectatorCurrentPoleIntegral
           band e v m px py radius broadening := by
-  unfold targetCenteredInterbandBastinPairIntegral
-    targetCenteredInterbandSpectatorCurrentPoleIntegral
-  rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro offset _
-  dsimp only
-  unfold bastinBandPairContribution
-  rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening,
-    targetCenteredInterbandSpectatorCurrentFactor]
-  simp only [interbandEnergyGap]
-  ring
+  simpa only [targetCenteredInterbandBastinPairIntegral,
+    targetCenteredInterbandSpectatorCurrentPoleIntegral, bastinBandPairContribution,
+    targetCenteredInterbandSpectatorCurrentFactor, interbandEnergyGap, one_mul] using
+    (integral_weighted_scalarBastinBandPairContribution_targetCentered
+      (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
+      radius broadening (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
+      (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+      (fun _ => 1) hbroadening)
 
 /-- At nonzero broadening, the concrete massive-Dirac pair integral is the generic isolated
 interband Bastin pole integral. -/

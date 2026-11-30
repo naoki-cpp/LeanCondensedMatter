@@ -31,10 +31,8 @@ theorem integral_strictThreshold_mul {a b c : ℝ} (f : ℝ → ℝ)
       apply intervalIntegral.integral_congr_ae
       filter_upwards [(volume : Measure ℝ).ae_ne c] with x hne
       intro _
-      by_cases hlt : x < c
-      · simp [hlt, hlt.le]
-      · have hgt : c < x := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm hne)
-        simp [hlt, not_le.mpr hgt]
+      have hle : x ≤ c ↔ x < c := ⟨fun h => lt_of_le_of_ne h hne, le_of_lt⟩
+      by_cases hlt : x < c <;> simp [Set.indicator, hle, hlt]
     _ = ∫ x in a..c, f x := intervalIntegral.integral_indicator ⟨ha, hb⟩
 
 
@@ -43,10 +41,10 @@ and full-line integrals if the first argument is supported inside the interval.
 No continuity or integrability assertion is needed for this equality of total integrals. -/
 theorem integral_pairing_eq_integral_of_tsupport_subset_Ioo
     {E F G : Type*} [Zero E] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    {a b : ℝ} {f : ℝ → E} {g : ℝ → F}
+    {μ : Measure ℝ} {a b : ℝ} {f : ℝ → E} {g : ℝ → F}
     (B : E → F → G) (hzero : ∀ y, B 0 y = 0)
     (hf : tsupport f ⊆ Ioo a b) :
-    (∫ x in a..b, B (f x) (g x)) = ∫ x, B (f x) (g x) := by
+    (∫ x in a..b, B (f x) (g x) ∂μ) = ∫ x, B (f x) (g x) ∂μ := by
   apply intervalIntegral.integral_eq_integral_of_support_subset
   intro x hx
   have hfx : x ∈ Function.support f := by
@@ -71,41 +69,23 @@ theorem endpoint_values_eq_zero_of_tsupport_subset_Ioo
     have hbTop : b ∈ tsupport f := subset_closure hb
     exact (lt_irrefl b (hf hbTop).2)
 
-end
-end MeasureTheory
-
-/-!
-# Full-line localization of oriented interval integrals
-
-Mathlib's `intervalIntegral` already carries the orientation of an integral from `a` to `b`. This
-module supplies the complementary full-line realization used by downstream energy-kernel
-constructions: the integrand on `(a, b]` minus the integrand on `(b, a]`.
-
-The construction is representation-independent and contains no transport assumptions.
--/
-
-namespace MeasureTheory
-
-open Set
-
-noncomputable section
-
-/-- A full-line function encoding the oriented interval integral from `a` to `b`. -/
+/-- A full-line function encoding the oriented interval integral from `a` to `b`
+as the difference of two restricted integrands. -/
 noncomputable def orientedIntervalIntegrand {E : Type*} [AddGroup E]
     (f : ℝ → E) (a b energy : ℝ) : E :=
   (Ioc a b).indicator f energy - (Ioc b a).indicator f energy
 
 theorem integrable_orientedIntervalIntegrand {E : Type*} [NormedAddCommGroup E]
-    (f : ℝ → E) (a b : ℝ) (hf : IntervalIntegrable f volume a b) :
-    Integrable (orientedIntervalIntegrand f a b) := by
+    {μ : Measure ℝ} (f : ℝ → E) (a b : ℝ) (hf : IntervalIntegrable f μ a b) :
+    Integrable (orientedIntervalIntegrand f a b) μ := by
   unfold orientedIntervalIntegrand
   exact (hf.1.integrable_indicator measurableSet_Ioc).sub
     (hf.2.integrable_indicator measurableSet_Ioc)
 
 theorem integral_orientedIntervalIntegrand {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : ℝ → E) (a b : ℝ) (hf : IntervalIntegrable f volume a b) :
-    (∫ energy : ℝ, orientedIntervalIntegrand f a b energy) =
-      ∫ energy in a..b, f energy := by
+    {μ : Measure ℝ} (f : ℝ → E) (a b : ℝ) (hf : IntervalIntegrable f μ a b) :
+    (∫ energy : ℝ, orientedIntervalIntegrand f a b energy ∂μ) =
+      ∫ energy in a..b, f energy ∂μ := by
   unfold orientedIntervalIntegrand
   rw [MeasureTheory.integral_sub
     (hf.1.integrable_indicator measurableSet_Ioc)

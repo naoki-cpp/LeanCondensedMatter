@@ -2,7 +2,7 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.MeanInequalities
 import LeanCondensedMatter.Analysis.Operator.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import LeanCondensedMatter.Analysis.Operator.Compact
+import LeanCondensedMatter.Analysis.Operator.Ideals.Compact
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 set_option linter.style.header false

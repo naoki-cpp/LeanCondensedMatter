@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent
-import LeanCondensedMatter.Analysis.DiscreteLattice
+import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
 
 set_option linter.style.header false
 

@@ -162,6 +162,24 @@ theorem scalarBastinBandPairContribution_targetCentered
   rw [show targetEnergy + offset - targetEnergy = offset by ring]
   ring
 
+/-- Arbitrary scalar weighting preserves the exact finite-window Bastin pole factorization. -/
+theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
+    (sourceEnergy targetEnergy radius broadening : ℝ) (forward reverse : ℂ)
+    (weight : ℝ → ℂ) (hbroadening : broadening ≠ 0) :
+    (∫ offset in -radius..radius, weight offset *
+      scalarBastinBandPairContribution sourceEnergy targetEnergy
+        (targetEnergy + offset) broadening forward reverse) =
+      (-2 * Complex.I) * (∫ offset in -radius..radius, weight offset *
+        ((Lorentzian.spectralKernel offset broadening : ℂ) *
+          interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse
+            (offset, broadening))) := by
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro offset _
+  dsimp only
+  rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening]
+  ring
+
 /-- At the target pole the regular factor is the inverse-gap-squared antisymmetric current block. -/
 theorem interbandPoleRegularFactor_zero
     (gap : ℝ) (forward reverse : ℂ) :
@@ -170,6 +188,14 @@ theorem interbandPoleRegularFactor_zero
   unfold interbandPoleRegularFactor targetCenteredSourceCoefficient
     scalarResolventCoefficient spectralParameter spectralParameterOfRegulator
   simp [SpectralSide.regulator, mul_sub]
+
+/-- The imaginary part at the pole is the antisymmetric current weight divided by the squared gap. -/
+theorem interbandPoleRegularFactor_zero_im
+    (gap : ℝ) (forward reverse : ℂ) :
+    (interbandPoleRegularFactor gap forward reverse (0, 0)).im =
+      (forward - reverse).im / gap ^ 2 := by
+  rw [interbandPoleRegularFactor_zero, mul_comm, inv_pow, ← div_eq_mul_inv,
+    ← Complex.ofReal_pow, Complex.div_ofReal_im]
 
 /-- The regular interband factor is jointly continuous wherever the shifted real source denominator
 does not vanish. -/

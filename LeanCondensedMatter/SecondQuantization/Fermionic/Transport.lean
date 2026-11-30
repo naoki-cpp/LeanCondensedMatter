@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentDisorder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.SpinCurrentResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
@@ -13,7 +14,8 @@ set_option linter.style.header false
 /-!
 # Fermionic transport
 
-Charge and spin current response, current insertions, conductivity normalization,
+Charge and spin current response, current insertions and quenched current Dyson averaging,
+conductivity normalization,
 finite-table Kubo–Greenwood evaluation, and spectral Kubo–Bastin and Středa adapters
 for fermionic lattice operators.
 -/
