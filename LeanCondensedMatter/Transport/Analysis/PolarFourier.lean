@@ -25,18 +25,13 @@ noncomputable section
 open MeasureTheory
 open scoped Interval ComplexConjugate
 
-/-- Fourier phase `exp(i p·r / ℏ)` for polar momentum `(p cos θ, p sin θ)` in two dimensions. -/
-def physicalMomentumPolarFourierPhase
-    (hbar p θ : ℝ) (r : Fin 2 → ℝ) : ℂ :=
-  physicalMomentumFourierPhase hbar (polarPoint2D p θ) r
-
 /-- The physical polar Fourier phase at a polar real-space point depends only on the angular
 difference `θ - φ`. -/
-theorem physicalMomentumPolarFourierPhase_polarPoint2D
+theorem physicalMomentumFourierPhase_polarPoint2D
     (hbar p θ radius angle : ℝ) :
-    physicalMomentumPolarFourierPhase hbar p θ (polarPoint2D radius angle) =
+    physicalMomentumFourierPhase hbar (polarPoint2D p θ) (polarPoint2D radius angle) =
       polarFourierRadialPhase (p * radius / hbar) (θ - angle) := by
-  unfold physicalMomentumPolarFourierPhase physicalMomentumFourierPhase polarFourierRadialPhase
+  unfold physicalMomentumFourierPhase polarFourierRadialPhase
   rw [dotProduct_polarPoint2D]
   apply congrArg Complex.exp
   push_cast
@@ -49,7 +44,7 @@ noncomputable def finiteCutoffPhysicalMomentumPolarFourier
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ((p : ℂ) * physicalMomentumPolarFourierPhase hbar p θ r) * field p θ
+        ((p : ℂ) * physicalMomentumFourierPhase hbar (polarPoint2D p θ) r) * field p θ
 
 /-- Finite-cutoff polar Fourier reduction of canonical harmonic coefficients at an arbitrary polar
 real-space point. -/
@@ -73,7 +68,7 @@ theorem finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
   apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
   apply intervalIntegral.integral_congr
   intro p _
-  simp_rw [physicalMomentumPolarFourierPhase_polarPoint2D]
+  simp_rw [physicalMomentumFourierPhase_polarPoint2D]
   exact integral_polarFourierRadialPhase_harmonicCoefficients_shifted (coefficients p)
     (p * radius / hbar) p angle
 
