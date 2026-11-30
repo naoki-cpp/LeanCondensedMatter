@@ -160,12 +160,24 @@ def validate_reviewed_definition_bodies(declarations):
         visit(body, {binder["id"] for binder in presentation["binders"]})
     print(f"Validated {len(bodies)} reviewed definition bodies")
 
+
+def validate_numeral_presentation(declarations):
+    """A compiled statement must distinguish its numeral from a bare OfNat application."""
+    name = "QuantumTheory.Transport.SpectralSide.sign_retarded"
+    row = next(row for row in declarations if row["name"] == name)
+    conclusion = row["structuredStatement"]["conclusion"]
+    assert conclusion["kind"] == "app" and conclusion["fn"]["name"] == "Eq", name
+    rhs = conclusion["args"][1]
+    assert rhs["kind"] == "text" and rhs["text"] == "1", (name, rhs)
+
+
 def main():
     directory = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/generated")
     declarations = json.loads((directory / "declarations.json").read_text(encoding="utf-8"))
     theorems = json.loads((directory / "theorems.json").read_text(encoding="utf-8"))
     validate(declarations, theorems)
     validate_reviewed_definition_bodies(declarations)
+    validate_numeral_presentation(declarations)
     completed = Path("docs/completed.md").read_text(encoding="utf-8")
     validate_completed_catalog(completed, declarations)
     retained = Path("docs/theorem-catalog-retained.md").read_text(encoding="utf-8")
