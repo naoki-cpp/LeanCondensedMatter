@@ -29,15 +29,9 @@ open scoped ENNReal
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M]
 
-/-- The canonical nonnegative Born probability. The real value is obtained losslessly from the
-proved-self-adjoint complex expectation, and positivity of the effect supplies the nonnegativity
-proof required by `NNReal`. -/
-noncomputable def probNNReal (P : POVM H M) (ρ : DensityOperator H) (m : M) : NNReal :=
-  NNReal.mk
-    (Complex.selfAdjointEquiv ⟨ρ.expectation (P.E m),
-        ρ.expectation_isSelfAdjoint_of_isSymmetric (P.E_pos m).isSelfAdjoint.isSymmetric⟩)
-    (by
-      exact ρ.expectation_re_nonneg_of_isPositive (P.E_pos m))
+/-- The probability of a singleton outcome. -/
+abbrev probNNReal (P : POVM H M) (ρ : DensityOperator H) (m : M) : NNReal :=
+  bornProbability P ρ {m} (measurableSet_singleton m)
 
 /-- The complex density-state expectation of a POVM effect is exactly the complex embedding of the
 canonical nonnegative Born probability. -/
@@ -45,33 +39,25 @@ canonical nonnegative Born probability. -/
 theorem DensityOperator.expectation_effect_eq_probNNReal
     (P : POVM H M) (ρ : DensityOperator H) (m : M) :
     ρ.expectation (P.E m) = ((probNNReal P ρ m : ℝ) : ℂ) :=
-  (Complex.coe_selfAdjointEquiv
-    ⟨ρ.expectation (P.E m), ρ.expectation_isSelfAdjoint_of_isSymmetric
-      (P.E_pos m).isSelfAdjoint.isSymmetric⟩).symm
+  (coe_bornProbability P ρ {m} (measurableSet_singleton m)).symm
 
 /-- Singleton masses recover the typed Born probabilities. -/
-theorem _root_.POVM.bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H) (m : M) :
-    P.bornMeasure ρ {m} = (probNNReal P ρ m : ENNReal) := by
-  calc
-    _ = ENNReal.ofReal (Complex.selfAdjointEquiv ⟨ρ.expectation (P.E m),
-        ρ.expectation_isSelfAdjoint_of_isSymmetric (P.E_pos m).isSelfAdjoint.isSymmetric⟩) :=
-      P.bornMeasure_apply ρ {m} (measurableSet_singleton m)
-    _ = _ := by
-      change ENNReal.ofReal (probNNReal P ρ m : ℝ) = _
-      exact ENNReal.ofReal_coe_nnreal
+theorem bornMeasure_singleton (P : POVM H M) (ρ : DensityOperator H) (m : M) :
+    bornMeasure P ρ {m} = (probNNReal P ρ m : ENNReal) :=
+  bornMeasure_apply P ρ {m} (measurableSet_singleton m)
 
 variable [Countable M]
 
 /-- The normalized countable Born distribution is the PMF of the discrete Born measure. -/
 noncomputable def bornPMF (P : POVM H M) (ρ : DensityOperator H) : PMF M :=
-  (P.bornMeasure ρ).toPMF
+  (bornMeasure P ρ).toPMF
 
 /-- Evaluation of the Born probability mass function recovers the canonical nonnegative
 probability, embedded in `ENNReal`. -/
 @[simp]
 theorem bornPMF_apply (P : POVM H M) (ρ : DensityOperator H) (m : M) :
     bornPMF P ρ m = (probNNReal P ρ m : ENNReal) :=
-  P.bornMeasure_singleton ρ m
+  bornMeasure_singleton P ρ m
 
 /-- The canonical nonnegative Born probabilities have sum one. -/
 theorem hasSum_probNNReal (P : POVM H M) (ρ : DensityOperator H) :

@@ -217,8 +217,10 @@ private def densityOwnerRequirements : Array OwnerRequirement := #[
     moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
   { declaration := `QuantumTheory.DensityOperator.unitaryConjugate,
     moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
-  { declaration := `POVM.bornMeasure,
+  { declaration := `QuantumTheory.bornProbability,
     moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `QuantumTheory.bornMeasure,
+    moduleName := `LeanCondensedMatter.QuantumTheory.POVM.Measure },
 ]
 
 private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[

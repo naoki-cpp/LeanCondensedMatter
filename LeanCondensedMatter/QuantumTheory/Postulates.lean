@@ -1,8 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
 import LeanCondensedMatter.Analysis.Operator.POVM.Basic
-import LeanCondensedMatter.Analysis.Operator.Spectral.EigenvectorFamily
-import Mathlib.MeasureTheory.Measure.Sum
 import Mathlib.Analysis.InnerProductSpace.Positive
 
 set_option linter.style.header false
@@ -17,8 +15,8 @@ the scope of this file.
 
 noncomputable section
 
-open ContinuousLinearMap MeasureTheory
-open scoped ENNReal
+open ContinuousLinearMap
+open scoped ComplexOrder
 
 namespace QuantumTheory
 
@@ -47,13 +45,18 @@ def DensityOperator.unitaryConjugate (ρ : DensityOperator H)
     (ρ.isTraceClass.trace_adjointConjugate (U : H →L[ℂ] H)
       (Unitary.mem_iff.mp U.property).1).trans ρ.trace_eq_one
 
-end QuantumTheory
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- The Born distribution of a POVM `P` in state `ρ`. For a measurable event `B`, its mass is
-`Tr(ρ P(B))`, represented here by the spectral mixture of vector measures. -/
-def POVM.bornMeasure (P : POVM H Ω) (ρ : QuantumTheory.DensityOperator H) : Measure Ω :=
-  Measure.sum fun a : EigenvectorIndex ρ.op =>
-    ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.isTraceClass.isCompact a)
+/-- Born's rule: the probability of a measurable event `B` is `Tr(ρ P(B))`. -/
+def bornProbability (P : POVM H Ω) (ρ : DensityOperator H)
+    (B : Set Ω) (hB : MeasurableSet B) : NNReal :=
+  ⟨Complex.selfAdjointEquiv
+      ⟨(ρ.isTraceClass.comp_right (P.effect B)).trace,
+        (Complex.im_eq_zero_iff_isSelfAdjoint _).mp
+          (Complex.nonneg_iff.mp
+            (ρ.isTraceClass.trace_comp_right_nonneg ρ.pos (P.pos B hB))).2.symm⟩,
+    (Complex.nonneg_iff.mp
+      (ρ.isTraceClass.trace_comp_right_nonneg ρ.pos (P.pos B hB))).1⟩
+
+end QuantumTheory

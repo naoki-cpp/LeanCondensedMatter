@@ -36,7 +36,7 @@ that actually require an ordinary finite matrix trace or another genuinely finit
 
 Canonical ownership is feature-based:
 
-- `QuantumTheory/Postulates.lean` defines density states, bounded observables, the Born measure,
+- `QuantumTheory/Postulates.lean` defines density states, bounded observables, the Born trace probability,
   and unitary conjugation of states; it imports only mathematical foundations;
 - `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one embedding, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
@@ -126,7 +126,7 @@ into semantic types:
 - `bornPMF P ρ : PMF M` as the normalized countable family.
 
 Architecture CI enforces unique ownership of `probNNReal` and `bornPMF`. It also retains one semantic
-semantic requirement for the Born measure: physical real values flow through
+requirement for the Born measure: physical real values flow through
 `diagonalExpectationValue` and must not be defined by directly discarding an imaginary component with
 `.re`.
 

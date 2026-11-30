@@ -228,6 +228,7 @@ and later thermodynamic limits is documented in
 | Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Postulates.lean` |
 | Rank-one expectation formula | `DensityOperator.expectation_pure` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/Postulates.lean` |
+| Born event probability | `QuantumTheory.bornProbability` | `QuantumTheory/Postulates.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
 | Measurable POVM | `POVM H M` | `Analysis/Operator/POVM/Basic.lean` |
