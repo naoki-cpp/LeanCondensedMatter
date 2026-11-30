@@ -70,7 +70,8 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
           (continuumH2Laplacian1D
             ⟨(schwartzConj1D g).toLp 2 (volume : Measure ℝ),
               schwartz_toLp_mem_continuumH2Domain1D (schwartzConj1D g)⟩) u := by
-    exact ((LinearPMap.adjoint_isFormalAdjoint continuumH2Domain1D_dense).symm
+    exact ((LinearPMap.adjoint_isFormalAdjoint
+      (T := continuumH2LaplacianPMap1D) continuumH2Domain1D_dense).symm
       (⟨(schwartzConj1D g).toLp 2 (volume : Measure ℝ),
         schwartz_toLp_mem_continuumH2Domain1D (schwartzConj1D g)⟩ :
           continuumH2Domain1D) uAdj).symm
