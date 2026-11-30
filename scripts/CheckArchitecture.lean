@@ -215,19 +215,12 @@ private def densityOwnerRequirements : Array OwnerRequirement := #[
     moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Basic },
 ]
 
-private def pureStateDynamicsOwnerRequirements : Array OwnerRequirement :=
-  let moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState
-  #[
-    { declaration := `QuantumTheory.LinearResponse.norm_freePropagator_apply, moduleName },
-    { declaration := `QuantumTheory.phaseState,
-      moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
-    { declaration := `QuantumTheory.LinearResponse.evolveState, moduleName },
-    { declaration := `QuantumTheory.LinearResponse.evolveState_zero, moduleName },
-    { declaration := `QuantumTheory.LinearResponse.evolveState_add, moduleName },
-    { declaration := `QuantumTheory.LinearResponse.evolveState_neg_after, moduleName },
-    { declaration := `QuantumTheory.LinearResponse.evolveState_after_neg, moduleName },
-    { declaration := `QuantumTheory.LinearResponse.evolveState_phaseState, moduleName },
-  ]
+private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[
+  { declaration := `QuantumTheory.LinearResponse.norm_freePropagator_apply,
+    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free },
+  { declaration := `QuantumTheory.phaseState,
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+]
 
 private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #[
   { declaration := `QuantumTheory.LinearResponse.NormalizedExpectation,
@@ -410,7 +403,7 @@ def finishAudit (snapshot : Snapshot) (errors : Array String) : CommandElabM Uni
 private def checks : Array NamedCheck := #[
   { name := "snapshot health", run := checkSnapshotHealth },
   { name := "density canonical owners", run := fun s => checkOwnerRequirements s densityOwnerRequirements },
-  { name := "pure-state dynamics owners", run := fun s => checkOwnerRequirements s pureStateDynamicsOwnerRequirements },
+  { name := "free dynamics owners", run := fun s => checkOwnerRequirements s freeDynamicsOwnerRequirements },
   { name := "normalized-expectation owners", run := fun s => checkOwnerRequirements s normalizedExpectationOwnerRequirements },
   { name := "picture-equivalence owners", run := fun s => checkOwnerRequirements s pictureEquivalenceOwnerRequirements },
   { name := "equations-of-motion owners", run := fun s => checkOwnerRequirements s equationsOfMotionOwnerRequirements },

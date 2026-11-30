@@ -12,8 +12,8 @@ Representatives are useful for wavefunction calculations and are not identified 
 global phase.
 
 `QuantumTheory.Postulates` owns `phaseState`, which multiplies a representative by a unit
-complex phase and supplies its normalization proof. Density-state and time-evolution results
-use this same construction; phase invariance does not identify representatives by vector equality.
+complex phase and supplies its normalization proof. The rank-one density construction identifies phase-related representatives. Vector evolution is direct
+application of the free propagator, rather than a second state evolution API.
 
 The rank-one constructor `pure` uses positivity, general trace-class membership, and the rank-one
 trace formula for normalization. `purity_pure` follows from the density-state expectation formula

@@ -43,13 +43,13 @@ theorem hasDerivAt_freePropagator (t : ℝ) :
 
 /-- Explicit bounded Schrödinger equation
 `dψ/dt = -(i/ℏ) H₀ ψ`. -/
-theorem schrodingerEquation (ψ : StateVector H) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => (evolveState system ψ s).1)
+theorem schrodingerEquation (ψ : H) (t : ℝ) :
+    HasDerivAt (fun s : ℝ => freePropagator system s ψ)
       ((-(Complex.I / (system.hbar : ℂ))) •
-        system.hamiltonian.1 ((evolveState system ψ t).1)) t := by
-  let evaluation := (ContinuousLinearMap.apply ℂ H ψ.1).restrictScalars ℝ
+        system.hamiltonian.1 (freePropagator system t ψ)) t := by
+  let evaluation := (ContinuousLinearMap.apply ℂ H ψ).restrictScalars ℝ
   have h := evaluation.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_freePropagator system t)
-  simpa [evaluation, Function.comp_def, evolveState, schrodingerGenerator, mul_apply_eq_comp,
+  simpa [evaluation, Function.comp_def, schrodingerGenerator, mul_apply_eq_comp,
     smul_apply] using h
 
 /-- Explicit bounded Heisenberg equation

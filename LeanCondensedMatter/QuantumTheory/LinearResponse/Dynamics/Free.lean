@@ -119,6 +119,14 @@ theorem freePropagatorGroup_apply (t : ℝ) :
     (freePropagatorGroup system (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       freePropagator system t := rfl
 
+/-- A bounded free propagator preserves vector norms. -/
+@[simp]
+theorem norm_freePropagator_apply (t : ℝ) (x : H) :
+    ‖freePropagator system t x‖ = ‖x‖ := by
+  simpa only [freePropagatorGroup_apply] using
+    ContinuousLinearMap.norm_map_of_mem_unitary
+      (freePropagatorGroup system (Multiplicative.ofAdd t)).property x
+
 /-- A star-algebra symmetry fixing the bounded Hamiltonian also fixes the
 Schrödinger propagator. Continuity follows from the isometry of a complex
 C-star algebra equivalence, so no continuity assumption on the symmetry

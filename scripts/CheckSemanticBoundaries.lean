@@ -58,7 +58,7 @@ def Snapshot.declarationType? (snapshot : Snapshot) (declName : Name) : Option E
   (snapshot.env.find? declName).map fun info => info.type
 
 private def boundedDimensionIndependentModules : Array Name := #[
-  `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState,
+  `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence,
   `LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation,
   `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops,
