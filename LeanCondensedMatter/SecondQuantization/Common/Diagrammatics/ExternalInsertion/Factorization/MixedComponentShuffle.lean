@@ -68,16 +68,14 @@ theorem ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mu
     rintro ⟨B, p⟩
     let T := interactionSector
       (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
-    let e := externalInsertionLegEquiv (d.externalPairCount B)
-      (Finset.univ : Finset (Fin T.card))
-    let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv
-      (d.componentExternalTime externalTime B)
-      (d.componentInteractionTime σ B) p
     apply Fin.ext
     change ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
       (d.componentLegShuffle.slotEquiv ⟨B,
         (externalInsertionLegCongr (E := d.externalPairCount B)
-          (standardSlotEquiv T)).symm (e.symm leg)⟩)).val = _
+          (standardSlotEquiv T)).symm
+          (externalInsertionMixedTimeAmbientPositionEquiv
+            (d.componentExternalTime externalTime B)
+            (d.componentInteractionTime σ B) p)⟩)).val = _
     rw [externalInsertionLegCongr_standardize]
     rfl
   change Equiv.Perm.sign
