@@ -93,21 +93,23 @@ theorem dissipativeSpectralShift_isUnit
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+omit [CompleteSpace H] in
 /-- Signed imaginary quadratic-form nonpositivity is preserved by addition. -/
 theorem signed_im_inner_add_nonpos
     (γ : ℝ) (A B : H →L[ℂ] H) (ψ : H)
     (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0)
     (hB : γ * (inner ℂ ψ (B ψ)).im ≤ 0) :
     γ * (inner ℂ ψ ((A + B) ψ)).im ≤ 0 := by
-  simp only [ContinuousLinearMap.add_apply, inner_add_right, Complex.add_im, mul_add]
+  simp only [add_apply, inner_add_right, Complex.add_im, mul_add]
   exact add_nonpos hA hB
 
+omit [CompleteSpace H] in
 /-- Signed imaginary quadratic-form nonpositivity is preserved by nonnegative real scaling. -/
 theorem signed_im_inner_smul_nonpos
     (γ c : ℝ) (A : H →L[ℂ] H) (ψ : H)
     (hc : 0 ≤ c) (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0) :
     γ * (inner ℂ ψ (((c : ℂ) • A) ψ)).im ≤ 0 := by
-  simp only [ContinuousLinearMap.smul_apply, inner_smul_right, Complex.mul_im,
+  simp only [smul_apply, inner_smul_right, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
   simpa only [mul_assoc, mul_comm, mul_left_comm] using mul_nonpos_of_nonneg_of_nonpos hc hA
 
