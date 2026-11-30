@@ -19,21 +19,6 @@ noncomputable section
 
 open Filter MeasureTheory
 
-/-- If the threshold lies in a fixed symmetric window, the strict threshold truncates the
-Lorentzian energy integral exactly at the threshold. The strict-vs-nonstrict endpoint difference
-is a singleton and hence invisible to Lebesgue integration. -/
-theorem integral_strictThreshold_mul_spectralKernel_of_cutoff_mem
-    (center cutoff radius broadening : ℝ)
-    (hleft : center - radius ≤ cutoff)
-    (hright : cutoff ≤ center + radius) :
-    (∫ energy in center - radius..center + radius,
-        (if energy < cutoff then (1 : ℝ) else 0) *
-          spectralKernel (energy - center) broadening) =
-      ∫ energy in center - radius..cutoff,
-        spectralKernel (energy - center) broadening := by
-  exact MeasureTheory.integral_strictThreshold_mul
-    (fun energy => spectralKernel (energy - center) broadening) hleft hright
-
 /-- Exact arctangent form of the Threshold-truncated finite-window integral. -/
 theorem integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem
     (center cutoff radius broadening : ℝ)
@@ -44,8 +29,8 @@ theorem integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem
           spectralKernel (energy - center) broadening) =
       Real.arctan ((cutoff - center) / broadening) +
         Real.arctan (radius / broadening) := by
-  rw [integral_strictThreshold_mul_spectralKernel_of_cutoff_mem
-    center cutoff radius broadening hleft hright]
+  rw [MeasureTheory.integral_strictThreshold_mul
+    (fun energy => spectralKernel (energy - center) broadening) hleft hright]
   rw [intervalIntegral.integral_comp_sub_right
     (fun offset => spectralKernel offset broadening) center,
     integral_spectralKernel, show center - radius - center = -radius by ring,
