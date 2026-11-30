@@ -111,6 +111,21 @@ theorem PairingOn.restrictAlongInjection_eq {α β : Type*} (P : PairingOn β)
   refine PairingOn.ext (Equiv.ext fun i => hf ?_)
   exact (P.restrictAlongInjection_partner f hf h i).symm.trans (hpartner i)
 
+/-- A pairing in local coordinates is the restriction precisely when its partner
+intertwines the ambient partner under the coordinate embedding. -/
+theorem PairingOn.restrictAlongEquiv_eq
+    {α β : Type*} (P : PairingOn α)
+    (p : α → Prop) (hp : ∀ i, p i ↔ p (P.partner i))
+    (e : {i : α // p i} ≃ β) (Q : PairingOn β)
+    (h : ∀ i, P.partner (e.symm i).1 = (e.symm (Q.partner i)).1) :
+    P.restrictAlongEquiv p hp e = Q := by
+  apply PairingOn.ext
+  apply Equiv.ext
+  intro i
+  apply e.symm.injective
+  apply Subtype.ext
+  exact (P.restrictAlongEquiv_partner_symm_val p hp e i).trans (h i)
+
 /-- Restricting a perfect pairing to an invariant subtype is
 independent of which local coordinate equivalence is chosen: the two
 restricted pairings are related by transport along the induced change
