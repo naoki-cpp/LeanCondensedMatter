@@ -22,36 +22,35 @@ noncomputable section
 open MeasureTheory
 open scoped Interval
 
+/-- A unit-bounded angular integrand has full-period integral norm at most `2π`. -/
+private theorem norm_fullAngleIntegral_le (f : ℝ → ℂ)
+    (hf : ∀ θ, ‖f θ‖ ≤ 1) :
+    ‖∫ θ in (0 : ℝ)..(2 * Real.pi), f θ‖ ≤ 2 * Real.pi := by
+  simpa only [one_mul, sub_zero,
+    abs_of_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) Real.pi_pos.le)] using
+    intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := (0 : ℝ)) (b := 2 * Real.pi) (C := (1 : ℝ))
+      (f := f) (fun θ _ => hf θ)
+
 /-- The zeroth full-angle Fourier harmonic has norm at most the
 length `2π` of the angular interval, uniformly in the real argument.
 This bound is used to control absolutely convergent spectral resolvent
 *differences*, without any real-argument Bessel asymptotics. -/
 theorem polarFourierZerothAngularKernel_norm_le (z : ℝ) :
     ‖polarFourierZerothAngularKernel z‖ ≤ 2 * Real.pi := by
-  have h := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := (0 : ℝ)) (b := 2 * Real.pi) (C := (1 : ℝ))
-    (f := fun θ : ℝ => polarFourierRadialPhase z θ) (by
-      intro θ _
-      exact le_of_eq (norm_polarFourierRadialPhase z θ))
-  simpa only [polarFourierZerothAngularKernel, one_mul, sub_zero,
-    abs_of_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) Real.pi_pos.le)]
-    using h
+  exact norm_fullAngleIntegral_le (polarFourierRadialPhase z)
+    (fun θ => le_of_eq (norm_polarFourierRadialPhase z θ))
 
 /-- The first angular Fourier harmonic is uniformly bounded by the
 length of the full angular interval, independently of its argument. -/
 theorem polarFourierFirstCosineAngularKernel_norm_le (z : ℝ) :
     ‖polarFourierFirstCosineAngularKernel z‖ ≤ 2 * Real.pi := by
-  have h := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := (0 : ℝ)) (b := 2 * Real.pi) (C := (1 : ℝ))
-    (f := fun θ : ℝ =>
-      polarFourierRadialPhase z θ * ((Real.cos θ : ℝ) : ℂ)) (by
-      intro θ _
-      simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs,
-        norm_polarFourierRadialPhase, one_mul]
-      exact Real.abs_cos_le_one θ)
-  simpa only [polarFourierFirstCosineAngularKernel, one_mul, sub_zero,
-    abs_of_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) Real.pi_pos.le)]
-    using h
+  unfold polarFourierFirstCosineAngularKernel
+  apply norm_fullAngleIntegral_le
+  intro θ
+  simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    norm_polarFourierRadialPhase, one_mul]
+  exact Real.abs_cos_le_one θ
 
 /-- Differentiation of a continuously weighted, scaled kernel on a finite interval,
 when its derivative is continuous and uniformly bounded. -/
@@ -140,26 +139,20 @@ axis. This also controls a second derivative of a finite radial Fourier
 transform, without a Bessel asymptotic expansion. -/
 theorem polarFourierSecondCosineAngularKernel_norm_le (z : ℝ) :
     ‖polarFourierSecondCosineAngularKernel z‖ ≤ 2 * Real.pi := by
-  have h := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := (0 : ℝ)) (b := 2 * Real.pi) (C := (1 : ℝ))
-    (f := fun θ : ℝ =>
-      polarFourierRadialPhase z θ *
-        ((((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2))) (by
-      intro θ _
-      have hreal : |Real.cos θ ^ 2 - Real.sin θ ^ 2| ≤ 1 := by
-        apply abs_le.mpr
-        constructor <;>
-          nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.cos θ),
-            sq_nonneg (Real.sin θ)]
-      have hcast :
-          (((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2) =
-            ((Real.cos θ ^ 2 - Real.sin θ ^ 2 : ℝ) : ℂ) := by push_cast; ring
-      rw [norm_mul, norm_polarFourierRadialPhase, one_mul, hcast,
-        Complex.norm_real, Real.norm_eq_abs]
-      exact hreal)
-  simpa only [polarFourierSecondCosineAngularKernel, one_mul, sub_zero,
-    abs_of_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) Real.pi_pos.le)]
-    using h
+  unfold polarFourierSecondCosineAngularKernel
+  apply norm_fullAngleIntegral_le
+  intro θ
+  have hreal : |Real.cos θ ^ 2 - Real.sin θ ^ 2| ≤ 1 := by
+    apply abs_le.mpr
+    constructor <;>
+      nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.cos θ),
+        sq_nonneg (Real.sin θ)]
+  have hcast :
+      (((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2) =
+        ((Real.cos θ ^ 2 - Real.sin θ ^ 2 : ℝ) : ℂ) := by push_cast; ring
+  rw [norm_mul, norm_polarFourierRadialPhase, one_mul, hcast,
+    Complex.norm_real, Real.norm_eq_abs]
+  exact hreal
 
 /-- A second finite-cutoff radial Fourier derivative. Unlike the first
 derivative, the derivative of K1 contains *both* the isotropic K0 and
