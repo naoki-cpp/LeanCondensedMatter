@@ -10,21 +10,9 @@ set_option linter.style.header false
 /-!
 # Quantum theory postulates
 
-The implemented physical postulates of the density-operator formulation:
-
-* A system is described on a complex Hilbert space; states are positive trace-class operators
-  of trace one.
-* Bounded observables are self-adjoint operators.
-* The probability distribution of a measurement is the Born measure of its POVM.
-* Closed-system state evolution is conjugation by a unitary propagator.
-
-Only the defining physical laws and their well-definedness proofs are here. Normalization of
-the Born distribution, its trace formula, purity, Hamiltonian-generated dynamics, equations
-of motion and picture equivalence are consequences developed downstream.
-Measurement instruments, conditional state updates and general system composition are not
-yet included. The observable postulate is restricted here to bounded operators.
-
-No extra Lean axioms are assumed.
+States, bounded observables, Born probabilities for POVMs, and closed-system unitary evolution
+on a complex Hilbert space. Measurement-induced state updates and composite systems are outside
+the scope of this file.
 -/
 
 noncomputable section
@@ -37,7 +25,7 @@ namespace QuantumTheory
 /-- A density operator is a positive trace-class operator with trace one. -/
 structure DensityOperator (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] where
-  /-- The bounded operator representing the mixed state. -/
+  /-- The operator representing the quantum state. -/
   op : H →L[ℂ] H
   pos : op.IsPositive
   isTraceClass : IsTraceClass op
@@ -49,7 +37,7 @@ def Observable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Com
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Closed-system dynamics acts on a density state by unitary conjugation. -/
+/-- Closed-system state evolution is `ρ ↦ U ρ U†` for a unitary operator `U`. -/
 def DensityOperator.unitaryConjugate (ρ : DensityOperator H)
     (U : unitary (H →L[ℂ] H)) : DensityOperator H where
   op := adjointConjugate (U : H →L[ℂ] H) ρ.op
@@ -59,18 +47,12 @@ def DensityOperator.unitaryConjugate (ρ : DensityOperator H)
     (ρ.isTraceClass.trace_adjointConjugate (U : H →L[ℂ] H)
       (Unitary.mem_iff.mp U.property).1).trans ρ.trace_eq_one
 
-end QuantumTheory
-
-open QuantumTheory
-
-namespace POVM
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- A density state's Born measure is the positive mixture of its vector measures. -/
-def bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
+/-- The Born distribution of a POVM `P` in state `ρ`. For a measurable event `B`, its mass is
+`Tr(ρ P(B))`, represented here by the spectral mixture of vector measures. -/
+def _root_.POVM.bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
   Measure.sum fun a : EigenvectorIndex ρ.op =>
     ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.isTraceClass.isCompact a)
 
-end POVM
+end QuantumTheory
