@@ -71,12 +71,25 @@ theorem PairingOn.restrictAlongEquiv_partner_symm_val {α β : Type*} (pairing :
     ((e.symm ((pairing.restrictAlongEquiv p hpartner e).partner i) :
         {i : α // p i}) : α) =
       pairing.partner (e.symm i) := by
-  let j := e.symm i
-  have h := pairing.restrictAlongEquiv_partner p hpartner e j
-  have h' := congrArg (fun q => ((e.symm q : {i : α // p i}) : α)) h
-  simpa [j] using h'
+  simp only [PairingOn.restrictAlongEquiv, PairingOn.transport_partner,
+    Equiv.symm_symm, Equiv.symm_apply_apply, PairingOn.restrict_partner_val]
 
 
+
+/-- A pairing in local coordinates is the restriction precisely when its partner
+intertwines the ambient partner under the coordinate embedding. -/
+theorem PairingOn.restrictAlongEquiv_eq
+    {α β : Type*} (P : PairingOn α)
+    (p : α → Prop) (hp : ∀ i, p i ↔ p (P.partner i))
+    (e : {i : α // p i} ≃ β) (Q : PairingOn β)
+    (h : ∀ i, P.partner (e.symm i).1 = (e.symm (Q.partner i)).1) :
+    P.restrictAlongEquiv p hp e = Q := by
+  apply PairingOn.ext
+  apply Equiv.ext
+  intro i
+  apply e.symm.injective
+  apply Subtype.ext
+  exact (P.restrictAlongEquiv_partner_symm_val p hp e i).trans (h i)
 
 private theorem range_partner_invariant {α γ : Type*} (P : PairingOn γ) (f : α → γ)
     (h : ∀ i, ∃ j, P.partner (f i) = f j) (i : γ) :
@@ -108,23 +121,8 @@ theorem PairingOn.restrictAlongInjection_eq {α β : Type*} (P : PairingOn β)
     (h : ∀ i, ∃ j, P.partner (f i) = f j) (Q : PairingOn α)
     (hpartner : ∀ i, P.partner (f i) = f (Q.partner i)) :
     P.restrictAlongInjection f hf h = Q := by
-  refine PairingOn.ext (Equiv.ext fun i => hf ?_)
-  exact (P.restrictAlongInjection_partner f hf h i).symm.trans (hpartner i)
-
-/-- A pairing in local coordinates is the restriction precisely when its partner
-intertwines the ambient partner under the coordinate embedding. -/
-theorem PairingOn.restrictAlongEquiv_eq
-    {α β : Type*} (P : PairingOn α)
-    (p : α → Prop) (hp : ∀ i, p i ↔ p (P.partner i))
-    (e : {i : α // p i} ≃ β) (Q : PairingOn β)
-    (h : ∀ i, P.partner (e.symm i).1 = (e.symm (Q.partner i)).1) :
-    P.restrictAlongEquiv p hp e = Q := by
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro i
-  apply e.symm.injective
-  apply Subtype.ext
-  exact (P.restrictAlongEquiv_partner_symm_val p hp e i).trans (h i)
+  unfold PairingOn.restrictAlongInjection
+  exact P.restrictAlongEquiv_eq _ _ (Equiv.ofInjective f hf).symm Q hpartner
 
 /-- Restricting a perfect pairing to an invariant subtype is
 independent of which local coordinate equivalence is chosen: the two
