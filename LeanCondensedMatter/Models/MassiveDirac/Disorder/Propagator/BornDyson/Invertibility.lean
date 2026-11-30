@@ -39,22 +39,12 @@ private theorem im_inner_self_pauliGreenOperatorOfRegulator_apply
       (pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ)).im =
       -(regulator *
         ‖pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ‖ ^ 2) := by
-  have hcanonical :=
+  rw [← resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
+    v m px py probeEnergy regulator hregulator]
+  rw [inner_im_symm (𝕜 := ℂ) ψ _,
     im_inner_resolvent_spectralParameterOfRegulator_apply_self
-      (hamiltonianOperator v m px py)
-      (hamiltonianOperator_isSelfAdjoint v m px py)
-      probeEnergy regulator hregulator ψ
-  rw [resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
-    v m px py probeEnergy regulator hregulator] at hcanonical
-  have hsymm := inner_im_symm (𝕜 := ℂ)
-    (pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ) ψ
-  change
-    (inner ℂ
-      (pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ) ψ).im =
-      -(inner ℂ ψ
-        (pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ)).im at hsymm
-  rw [hcanonical] at hsymm
-  linarith
+      (hamiltonianOperator v m px py) (hamiltonianOperator_isSelfAdjoint v m px py)
+      probeEnergy regulator hregulator ψ]
 
 private noncomputable def continuumBornRadialDissipationDensity
     (v m probeEnergy regulator : ℝ) (ψ : DiracHilbert) (p : ℝ) : ℝ :=
@@ -116,13 +106,10 @@ private theorem im_inner_self_finiteCutoffContinuumBornGreenIntegralOfRegulator_
     Complex.imCLM.comp
       (((innerSL ℂ ψ).comp
         (ContinuousLinearMap.apply ℂ DiracHilbert ψ)).restrictScalars ℝ)
-  have hkernel : Continuous
-      (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator) :=
-    continuous_continuumBornRadialGreenKernelOfRegulator
-      v m probeEnergy regulator hregulator
   have hint : IntervalIntegrable
       (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator)
-      volume 0 pMax := hkernel.intervalIntegrable 0 pMax
+      volume 0 pMax := (continuous_continuumBornRadialGreenKernelOfRegulator
+        v m probeEnergy regulator hregulator).intervalIntegrable 0 pMax
   have hmap := Q.intervalIntegral_comp_comm hint
   have hquad :
       (inner ℂ ψ
@@ -188,12 +175,12 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
   simpa only [mul_assoc, mul_comm, mul_left_comm] using
     (mul_nonpos_of_nonneg_of_nonpos hscale hgreen)
 
-private theorem finiteCutoffContinuumBornDysonShiftOperator_injective
+private theorem finiteCutoffContinuumBornDysonShiftOperator_isUnit
     (side : SpectralSide)
     (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
-    Function.Injective
+    IsUnit
       (finiteCutoffContinuumBornDysonShiftOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax) := by
   have hreg : (spectralParameter side probeEnergy broadening).im ≠ 0 := by
@@ -209,7 +196,7 @@ private theorem finiteCutoffContinuumBornDysonShiftOperator_injective
         v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
         (side.regulator_ne_zero hbroadening) hdisorder hpMax ψ
   simpa only [finiteCutoffContinuumBornDysonShiftOperator] using
-    QuantumTheory.dissipativeSpectralShift_injective
+    QuantumTheory.dissipativeSpectralShift_isUnit
       (hamiltonianOperator v m px py)
       (finiteCutoffContinuumBornSelfEnergy
         side v m probeEnergy broadening disorderStrength hbar pMax)
@@ -227,20 +214,15 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
       side v m px py probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
   let M := finiteCutoffContinuumBornDysonShiftMatrix
     side v m px py probeEnergy broadening disorderStrength hbar pMax
-  let shift := finiteCutoffContinuumBornDysonShiftOperator
-    side v m px py probeEnergy broadening disorderStrength hbar pMax
-  have hinj : Function.Injective shift :=
-    finiteCutoffContinuumBornDysonShiftOperator_injective
-      side v m px py probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
   let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := Matrix.toEuclideanCLM
   have hmatrixUnit : IsUnit M := by
     apply (isUnit_map_iff φ M).mp
     change IsUnit (matrixOperator M)
     rw [← finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-    exact ContinuousLinearMap.isUnit_iff_bijective.mpr
-      ⟨hinj, LinearMap.surjective_of_injective (f := shift.toLinearMap) hinj⟩
+    exact finiteCutoffContinuumBornDysonShiftOperator_isUnit
+      side v m px py probeEnergy broadening disorderStrength hbar pMax
+      hbroadening hdisorder hpMax
   have hdet : M.det ≠ 0 :=
     isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det M).mp hmatrixUnit)
   simpa only [M, finiteCutoffContinuumBornDysonShiftMatrix_det] using hdet
