@@ -533,4 +533,22 @@ theorem sum_familyShuffles_eq_sum_fixedSizeOwners
     exact (familyShuffleOwnerEquiv (ι := ι) (size := size)
       (total := total)).injective h
 
+/-- A family shuffle exists exactly when its local sizes sum to the ambient size. -/
+theorem FamilySlotShuffleTo.nonempty_iff_sum
+    {ι : Type*} [Fintype ι] {size : ι → ℕ} {n : ℕ} :
+    Nonempty (FamilySlotShuffleTo size n) ↔ ∑ i : ι, size i = n := by
+  classical
+  constructor
+  · rintro ⟨σ⟩
+    simpa [Fintype.card_sigma] using (Fintype.card_congr σ.slotEquiv)
+  · intro hsum
+    let α := Σ i : ι, Fin (size i)
+    have hcard : Fintype.card (Fin n) = Fintype.card α := by
+      simpa [α] using hsum.symm
+    let order : Fin n ≃ α := Fintype.equivOfCardEq hcard
+    let dec := familyOrderDecompositionEquivOfSize
+      (F := fun i : ι => Fin (size i)) (α := α) (total := n)
+      size (fun i => by simp) (Equiv.refl α)
+    exact ⟨(dec order).2⟩
+
 end Combinatorics
