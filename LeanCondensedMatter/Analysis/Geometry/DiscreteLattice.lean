@@ -2,6 +2,8 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.LinearAlgebra.Finsupp.LSum
+import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
@@ -64,18 +66,6 @@ structure LocallyFiniteHopping (Site : Type*) [DecidableEq Site] where
 
 namespace LocallyFiniteHopping
 
-/-- Finitely supported maps are determined by their values on all site kets. -/
-private theorem linearMap_ext_latticeKet
-    {Site W : Type*} [AddCommGroup W] [Module ℂ W]
-    {f g : (Site →₀ ℂ) →ₗ[ℂ] W}
-    (h : ∀ x, f (latticeKet x) = g (latticeKet x)) : f = g := by
-  apply Finsupp.lhom_ext
-  intro x c
-  have hc : (Finsupp.single x c : (Site →₀ ℂ)) = c • latticeKet x :=
-    (Finsupp.smul_single_one x c).symm
-  rw [hc, map_smul, map_smul, h]
-
-
 /-- The algebraic one-particle hopping operator determined by its finitely supported columns. -/
 noncomputable def operator (K : LocallyFiniteHopping Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
@@ -132,8 +122,9 @@ matrix coefficients. -/
 theorem operator_eq_sum_matrixUnit [Fintype Site] (K : LocallyFiniteHopping Site) :
     K.operator = ∑ x : Site, ∑ y : Site, K.amplitude x y • matrixUnit x y := by
   classical
-  apply linearMap_ext_latticeKet
+  apply Finsupp.basisSingleOne.ext
   intro y
+  simp only [Finsupp.coe_basisSingleOne]
   ext x
   simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, matrixUnit_apply, latticeKet,
     Finsupp.single_apply]
@@ -176,29 +167,20 @@ theorem lie_siteProjector (K : LocallyFiniteHopping Site) (x : Site) :
       K.column source =
         ∑ target ∈ K.incident source,
           Finsupp.single target (K.amplitude target source) := by
-    ext z
-    rw [Finsupp.finsetSum_apply]
-    by_cases hz : z ∈ K.incident source
-    · rw [Finset.sum_eq_single z]
-      · simp [amplitude]
-      · intro y _ hyz
-        simp [hyz]
-      · intro hnot
-        exact (hnot hz).elim
-    · have hzero : K.column source z = 0 := (K.outside_incident hz).2
-      rw [Finset.sum_eq_zero]
-      · exact hzero
-      · intro y hy
-        have hyz : y ≠ z := by
-          intro h
-          subst y
-          exact hz hy
-        simp [hyz]
+    have hs : (K.column source).support ⊆ K.incident source := by
+      intro z hz
+      by_contra hn
+      exact (Finsupp.mem_support_iff.mp hz) (K.outside_incident hn).2
+    calc
+      K.column source = (K.column source).sum Finsupp.single :=
+        (Finsupp.sum_single _).symm
+      _ = _ := Finsupp.sum_of_support_subset _ hs _ (fun z _ => Finsupp.single_zero z)
   have hopP :
       K.operator.comp (siteProjector x) =
         ∑ y ∈ K.incident x, K.amplitude y x • matrixUnit y x := by
-    apply linearMap_ext_latticeKet
+    apply Finsupp.basisSingleOne.ext
     intro z
+    simp only [Finsupp.coe_basisSingleOne]
     change K.operator.comp (siteProjector x) (Finsupp.single z 1) =
       (∑ y ∈ K.incident x, K.amplitude y x • matrixUnit y x) (Finsupp.single z 1)
     by_cases hzx : z = x
@@ -218,8 +200,9 @@ theorem lie_siteProjector (K : LocallyFiniteHopping Site) (x : Site) :
   have hPop :
       (siteProjector x).comp K.operator =
         ∑ y ∈ K.incident x, K.amplitude x y • matrixUnit x y := by
-    apply linearMap_ext_latticeKet
+    apply Finsupp.basisSingleOne.ext
     intro z
+    simp only [Finsupp.coe_basisSingleOne]
     change (siteProjector x).comp K.operator (Finsupp.single z 1) =
       (∑ y ∈ K.incident x, K.amplitude x y • matrixUnit x y) (Finsupp.single z 1)
     simp only [LinearMap.comp_apply, operator_single, siteProjector_apply, Finsupp.smul_apply]
