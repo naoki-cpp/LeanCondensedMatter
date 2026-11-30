@@ -153,15 +153,15 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
 
 /-- The positions of a block in the increasing-order shuffle are the preimage of that block. -/
 theorem shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
-    (S : Finset (α))
+    (S : Finset α)
     (σ : Finpartition S) (B : σ.parts) :
     σ.shuffleOfIncreasingOrder.blockSlotSet B =
       Finset.univ.filter (fun i : Fin S.card =>
-        ((S.orderIsoOfFin rfl) i).1 ∈ (B : Finset (α))) := by
+        ((S.orderIsoOfFin rfl) i).1 ∈ (B : Finset α)) := by
   classical
   let o : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
   let orders := σ.partOrdersOfOrder o
-  have hslot (j : Fin (B : Finset (α)).card) :
+  have hslot (j : Fin (B : Finset α).card) :
       σ.shuffleOfIncreasingOrder.slotEquiv ⟨B, j⟩ =
         o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩) := by
     rfl
@@ -172,10 +172,10 @@ theorem shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
   · rintro ⟨j, hj⟩
     rw [← hj, hslot]
     change (o (o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩))).1 ∈
-      (B : Finset (α))
+      (B : Finset α)
     simpa [Finpartition.equivSigmaParts] using (orders B j).2
   · intro hi
-    let t : ↥(B : Finset (α)) :=
+    let t : ↥(B : Finset α) :=
       ⟨((S.orderIsoOfFin rfl) i).1, hi⟩
     let j := (orders B).symm t
     refine ⟨j, ?_⟩
@@ -189,20 +189,20 @@ theorem shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
 
 /-- In the canonical increasing shuffle, block inversions are precisely inversions of the ambient labels. -/
 theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
-    (S : Finset (α))
+    (S : Finset α)
     (σ : Finpartition S) (C D : σ.parts) (hCD : C ≠ D) :
     σ.shuffleOfIncreasingOrder.blockInversionCount C D =
-      ∑ x ∈ (C : Finset (α)),
-        ∑ y ∈ (D : Finset (α)),
+      ∑ x ∈ (C : Finset α),
+        ∑ y ∈ (D : Finset α),
           if y < x then (1 : ℕ) else 0 := by
   classical
   let o := S.orderIsoOfFin rfl
   let emb : Fin S.card ↪ α :=
     ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
-  let idx (T : Finset (α)) : Finset (Fin S.card) :=
+  let idx (T : Finset α) : Finset (Fin S.card) :=
     Finset.univ.filter (fun i => emb i ∈ T)
   have hmem (T : σ.parts) :
-      (idx T.1).map emb = (T : Finset (α)) := by
+      (idx T.1).map emb = (T : Finset α) := by
     ext x
     constructor
     · intro hx
