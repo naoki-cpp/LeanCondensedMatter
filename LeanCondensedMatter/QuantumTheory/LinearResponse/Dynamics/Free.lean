@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.Exponential
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
-import LeanCondensedMatter.QuantumTheory.Observable
+import LeanCondensedMatter.QuantumTheory.Postulates
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.Hom
@@ -164,6 +164,27 @@ theorem continuous_heisenbergEvolution (A : H →L[ℂ] H) :
     (continuous_freePropagator system).comp continuous_neg
   simp_rw [heisenbergEvolution_freePropagatorGroup_apply]
   exact (hneg.mul continuous_const).mul (continuous_freePropagator system)
+
+/-- Heisenberg evolution of an observable, bundled with the preserved self-adjointness proof. -/
+noncomputable def heisenbergObservable (A : Observable H) (t : ℝ) : Observable H :=
+  ⟨heisenbergEvolution (freePropagatorGroup system) t A.1, by
+    rw [isSelfAdjoint_iff, ← map_star, A.2.star_eq]⟩
+
+@[simp]
+theorem coe_heisenbergObservable (A : Observable H) (t : ℝ) :
+    (heisenbergObservable system A t).1 = heisenbergEvolution (freePropagatorGroup system) t A.1 :=
+  rfl
+
+/-- Schrödinger-picture evolution of a density operator by unitary conjugation. -/
+noncomputable def evolveDensityOperator (ρ : DensityOperator H) (t : ℝ) :
+    DensityOperator H :=
+  ρ.unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t))
+
+@[simp]
+theorem evolveDensityOperator_op (ρ : DensityOperator H) (t : ℝ) :
+    (evolveDensityOperator system ρ t).op =
+      ContinuousLinearMap.adjointConjugate (freePropagator system t) ρ.op :=
+  rfl
 
 end
 end LinearResponse

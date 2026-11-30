@@ -127,10 +127,10 @@ theorem eigenbasisPVM_map_effect (A : Observable H) (s : Set (spectrum ℝ A.1))
 
 /-- The entire Born distribution agrees after merging equal eigenvalue labels. -/
 theorem eigenbasisPVM_bornMeasure_map (A : Observable H) (ρ : DensityOperator H) :
-    Measure.map A.spectralPoint (A.eigenbasisPVM.toPOVM.bornMeasure ρ) =
+    Measure.map A.spectralPoint (bornMeasure A.eigenbasisPVM.toPOVM ρ) =
       A.spectralMeasure ρ := by
-  rw [← POVM.bornMeasure_map _ ρ _ Measurable.of_discrete]
-  unfold POVM.bornMeasure
+  rw [← bornMeasure_map _ ρ _ Measurable.of_discrete]
+  unfold bornMeasure
   apply congrArg Measure.sum
   funext a
   exact congrArg (fun μ : Measure (spectrum ℝ A.1) => ENNReal.ofReal a.1.1 • μ)
@@ -139,7 +139,7 @@ theorem eigenbasisPVM_bornMeasure_map (A : Observable H) (ρ : DensityOperator H
 /-- The finite eigenbasis measurement gives the same mean as the general scalar spectral measure. -/
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
     A.measurementExpectation ρ =
-      A.eigenbasisPVM.toPOVM.measurementExpectation ρ A.spectralValue := by
+      QuantumTheory.measurementExpectation A.eigenbasisPVM.toPOVM ρ A.spectralValue := by
   change (∫ t, (t : ℝ) ∂A.spectralMeasure ρ) = _
   rw [← A.eigenbasisPVM_bornMeasure_map ρ,
     integral_map (Measurable.of_discrete (f := A.spectralPoint)).aemeasurable

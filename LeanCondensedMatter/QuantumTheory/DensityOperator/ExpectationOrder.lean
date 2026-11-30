@@ -54,21 +54,14 @@ theorem DensityOperator.expectation_isSelfAdjoint_of_isSymmetric
 /-- The real part of the expectation of a positive observable is nonnegative. -/
 theorem DensityOperator.expectation_re_nonneg_of_isPositive
     (ρ : DensityOperator H) {A : H →L[ℂ] H} (hA : A.IsPositive) :
-    0 ≤ (ρ.expectation A).re := by
-  rw [ρ.expectation_eq_spectral_tsum, Complex.re_tsum (ρ.hasSum_expectation_term A).summable]
-  apply tsum_nonneg
-  intro a
-  simpa [Complex.mul_re] using
-    mul_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos.toLinearMap a)
-      (hA.re_inner_nonneg_right (eigenvectorFamily ρ.spectralTraceClass.compact a))
+    0 ≤ (ρ.expectation A).re :=
+  (Complex.nonneg_iff.mp (ρ.isTraceClass.trace_comp_right_nonneg ρ.pos hA)).1
 
 /-- The expectation functional sends positive bounded observables to nonnegative complex scalars. -/
 theorem DensityOperator.expectation_nonneg_of_isPositive
     (ρ : DensityOperator H) {A : H →L[ℂ] H} (hA : A.IsPositive) :
-    0 ≤ ρ.expectation A := by
-  exact (Complex.re_nonneg_iff_nonneg
-    (ρ.expectation_isSelfAdjoint_of_isSymmetric hA.isSelfAdjoint.isSymmetric)).mp
-      (ρ.expectation_re_nonneg_of_isPositive hA)
+    0 ≤ ρ.expectation A :=
+  ρ.isTraceClass.trace_comp_right_nonneg ρ.pos hA
 
 /-- The spectral diagonal series has the real value of the proved-real trace expectation. -/
 theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Observable H) :

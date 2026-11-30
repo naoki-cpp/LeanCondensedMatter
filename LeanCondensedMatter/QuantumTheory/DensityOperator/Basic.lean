@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
-import LeanCondensedMatter.QuantumTheory.Observable
+import LeanCondensedMatter.QuantumTheory.Postulates
 import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
@@ -19,15 +19,6 @@ namespace QuantumTheory
 open ContinuousLinearMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- A density operator is a positive trace-class operator with trace one. -/
-structure DensityOperator (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] where
-  /-- The bounded operator representing the mixed state. -/
-  op : H →L[ℂ] H
-  pos : op.IsPositive
-  isTraceClass : IsTraceClass op
-  trace_eq_one : isTraceClass.trace = 1
 
 attribute [simp] DensityOperator.trace_eq_one
 

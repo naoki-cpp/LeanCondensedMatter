@@ -1,3 +1,7 @@
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Basic.Complex.BigOperators
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppProduct
 import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -16,7 +20,8 @@ For finite mode types, the sum over occupation states converges if every mode sa
 
 The one-mode series is geometric and is summable exactly when `0 < β ε`.
 The multi-mode summability proof specializes `Finsupp.hasSum_prod` using the algebraic factorization
-and the one-mode summability theorem.
+and the one-mode summability theorem. The finite-mode partition sum also has an inverse
+determinant representation.
 -/
 
 namespace SecondQuantization
@@ -100,6 +105,44 @@ theorem tsum_boltzmannWeight_pos {Mode : Type*} [Fintype Mode] (ε : Mode → �
   have hnorm : Real.exp (-β * ε i) < 1 := by
     rw [Real.exp_lt_one_iff]; linarith [hpos i]
   linarith
+
+
+/-! ## Partition sum as an inverse determinant -/
+
+noncomputable section
+
+variable {Mode : Type*}
+
+/-- File-local classical decidable equality used only by diagonal matrix and determinant plumbing. -/
+local instance instDecidableEqFreePartitionDeterminant : DecidableEq Mode := Classical.decEq Mode
+
+/-- The convergent finite-mode free-boson partition sum is the inverse determinant of
+`1 - K`, with `K` the diagonal matrix of one-particle Boltzmann weights. -/
+theorem tsum_boltzmannWeight_eq_inv_det_one_sub_diagonal_exp
+    [Fintype Mode] (ε : Mode → ℝ) (β : ℝ)
+    (hpos : ∀ i, 0 < β * ε i) :
+    ((∑' n, boltzmannWeight ε β n : ℝ) : ℂ) =
+      (Matrix.det (1 - Matrix.diagonal
+        (fun i : Mode => Complex.exp (-(β : ℂ) * (ε i : ℂ)))))⁻¹ := by
+  rw [tsum_boltzmannWeight ε β hpos]
+  have hdiag :
+      (1 - Matrix.diagonal (fun i : Mode => Complex.exp (-(β : ℂ) * (ε i : ℂ)))
+        : Matrix Mode Mode ℂ) =
+        Matrix.diagonal (fun i => 1 - Complex.exp (-(β : ℂ) * (ε i : ℂ))) := by
+    rw [← Matrix.diagonal_one, Matrix.diagonal_sub]
+  rw [hdiag, Matrix.det_diagonal]
+  rw [Complex.ofReal_prod]
+  simp only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_one,
+    Complex.ofReal_exp]
+  rw [Finset.prod_inv_distrib]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro i _
+  congr 2
+  push_cast
+  ring
+
+end
 
 end Bosonic
 end SecondQuantization

@@ -39,7 +39,7 @@ needed again. Equality of real scalars can often be proved by coercing them to `
 `Complex.ofReal_injective` rather than by projecting both sides with `.re`.
 
 Nonnegativity should likewise be represented in the codomain when available, as in
-`diagonalExpectationNNReal` and `probNNReal : NNReal`. A compatibility `ℝ` API may be a direct
+`diagonalExpectationNNReal` and `bornProbability : NNReal`. A compatibility `ℝ` API may be a direct
 coercion from the stronger type.
 
 ### 3. Proof-level transport and genuine components
@@ -60,8 +60,8 @@ implementation. It can check canonical ownership and semantic relationships for 
 
 - `ContinuousLinearMap.coe_diagonalExpectationValue_right`;
 - `DensityOperator.expectation_isSelfAdjoint_of_isSymmetric`;
-- `DensityOperator.expectation_effect_eq_probNNReal`, and
-  `QuantumTheory.hasSum_probNNReal`;
+- `QuantumTheory.coe_bornProbability` and
+  `QuantumTheory.hasSum_bornProbability_singleton`;
 - `QuantumTheory.bornPMF_apply` as the typed probability bridge.
 
 For selected bridge theorems, the compiled declaration type can be checked to mention the canonical

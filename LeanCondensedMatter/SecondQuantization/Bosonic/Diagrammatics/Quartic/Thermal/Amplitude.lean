@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.QuarticDysonExpansion
 import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.ThermalField
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
@@ -14,8 +15,9 @@ ordered quartic-diagram structure.  A vertex order turns the diagram labels into
 list, and `pairingInOrder` selects one perfect pairing of the resulting local thermal fields.  The
 scalar diagram value is evaluated through `Combinatorics.PairingOn.evaluation`.
 
-The amplitude here is coefficientwise/algebraic.  It includes the quartic coupling product and Dyson
-sign, but no ordered-simplex time integration and no completed-space boundedness claim.
+The coefficientwise amplitude includes the quartic coupling product and Dyson sign. The physical
+Dyson amplitude attaches the ordered-simplex coefficient and sums over vertex orders without
+factorial averaging. No completed-space boundedness claim is made.
 -/
 
 namespace SecondQuantization
@@ -24,6 +26,8 @@ namespace Bosonic
 open Common Combinatorics
 
 noncomputable section
+
+section Coefficientwise
 
 variable {Mode : Type*} {N : ℕ}
 
@@ -58,6 +62,34 @@ noncomputable def QuarticDiagram.orderedThermalAmplitude
   (-1 : ℂ) ^ S.card * d.vertexWeight g *
     QuarticDiagram.orderedThermalPairingValue ε β μ d order
 
+
+end Coefficientwise
+
+/-! ## Time-integrated Dyson amplitudes -/
+
+variable {Mode : Type*}
+
+/-- Fixed-order physical quartic Dyson diagram amplitude. The scalar Dyson sequence coefficient
+contains the ordered-simplex time integration and coupling product, while the diagram contributes
+one concrete bosonic thermal pairing value in the same vertex order. -/
+noncomputable def QuarticDiagram.orderedDysonThermalAmplitude
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    {N : ℕ} {S : Finset (Fin N)}
+    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S)
+    (order : Common.QuarticVertexOrder S) (t : ℝ) : ℂ :=
+  Common.quarticDysonSequenceCoeff ε g (fun i => d.vertexLabel (order i)) t *
+    QuarticDiagram.orderedThermalPairingValue ε β μ d order
+
+/-- Physical bosonic quartic Dyson diagram amplitude, summed over all global vertex orders.
+The ordered-simplex regions associated with these orders are the pieces that shuffle-factorize over
+connected components, so this physical amplitude is a sum over orders, with no factorial
+averaging. -/
+noncomputable def QuarticDiagram.dysonThermalAmplitude
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    {N : ℕ} {S : Finset (Fin N)}
+    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) (t : ℝ) : ℂ :=
+  ∑ order : Common.QuarticVertexOrder S,
+    QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t
 
 end
 end Bosonic

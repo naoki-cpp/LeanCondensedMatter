@@ -212,7 +212,15 @@ def checkSnapshotHealth (snapshot : Snapshot) : Array String := Id.run do
 
 private def densityOwnerRequirements : Array OwnerRequirement := #[
   { declaration := `QuantumTheory.DensityOperator,
-    moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Basic },
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `QuantumTheory.Observable,
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `QuantumTheory.DensityOperator.unitaryConjugate,
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `QuantumTheory.bornProbability,
+    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
+  { declaration := `QuantumTheory.bornMeasure,
+    moduleName := `LeanCondensedMatter.QuantumTheory.POVM.Measure },
 ]
 
 private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[
@@ -237,12 +245,13 @@ private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #
 
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   let pictureModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
+  let freeModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
   let adjointConjugationModule := `LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
   let traceClassOpsModule :=
     `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
   #[
-    { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := pictureModule },
-    { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := pictureModule },
+    { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := freeModule },
+    { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := freeModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
     { declaration := `ContinuousLinearMap.unitaryOfAdjointInverse, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate, moduleName := adjointConjugationModule },
@@ -309,7 +318,6 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
       moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
     { declaration := `QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric,
       moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder },
-    { declaration := `QuantumTheory.probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
     { declaration := `QuantumTheory.real_expectation_eq_tsum_common_eigenbasis,
       moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
@@ -323,8 +331,9 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
   let freeEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
   let recursionModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
   #[
-    { declaration := `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal, moduleName := bornModule },
-    { declaration := `QuantumTheory.hasSum_probNNReal, moduleName := bornModule },
+    { declaration := `QuantumTheory.coe_bornProbability,
+      moduleName := `LeanCondensedMatter.QuantumTheory.POVM.Measure },
+    { declaration := `QuantumTheory.hasSum_bornProbability_singleton, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF_apply, moduleName := bornModule },
     { declaration := `QuantumTheory.LinearResponse.eigenbasisDensityOperator, moduleName := eigenbasisDynamicsModule },
     { declaration := `QuantumTheory.LinearResponse.eigenbasisDensityOperator_apply_basis, moduleName := eigenbasisDynamicsModule },
@@ -364,10 +373,10 @@ private def namespaceRequirements : Array NamespaceRequirement := #[
 private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := Id.run do
   let mut errors : Array String := #[]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
-    `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal #[
-      `QuantumTheory.DensityOperator.expectation, `QuantumTheory.probNNReal]
+    `QuantumTheory.coe_bornProbability #[
+      `QuantumTheory.DensityOperator.expectation, `QuantumTheory.bornProbability]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.bornPMF_apply #[
-    `QuantumTheory.bornPMF, `QuantumTheory.probNNReal]
+    `QuantumTheory.bornPMF, `QuantumTheory.bornProbability]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
     `QuantumTheory.LinearResponse.BoundedFreeSystem.hamiltonian #[`QuantumTheory.Observable]
   errors := appendErrors errors <| checkModuleDeclarationTypesDoNotUseConstants snapshot
