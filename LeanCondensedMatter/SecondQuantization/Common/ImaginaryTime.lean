@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.EnergyShift
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Quartic
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
