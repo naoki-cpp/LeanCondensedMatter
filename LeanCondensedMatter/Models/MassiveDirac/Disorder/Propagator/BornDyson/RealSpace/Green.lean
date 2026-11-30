@@ -252,30 +252,14 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
       ((((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax, angular 0 p i j) *
       inPlaneSpinRotationInverse angle j j
-  have hint :
-      (∫ p in (0 : ℝ)..pMax, angular angle p i j) =
-        inPlaneSpinRotation angle i i *
-          (∫ p in (0 : ℝ)..pMax, angular 0 p i j) *
-          inPlaneSpinRotationInverse angle j j := by
-    calc
-      _ = ∫ p in (0 : ℝ)..pMax,
-          inPlaneSpinRotation angle i i * angular 0 p i j *
-            inPlaneSpinRotationInverse angle j j := by
-        apply intervalIntegral.integral_congr
-        intro p _
-        calc
-          angular angle p i j =
-              (inPlaneSpinRotation angle * base p * inPlaneSpinRotationInverse angle) i j :=
-            congrArg (fun M : Matrix2 => M i j) (hpoint angle p)
-          _ = inPlaneSpinRotation angle i i * base p i j *
-                inPlaneSpinRotationInverse angle j j :=
-            inPlaneSpinRotation_conjugate_apply angle (base p) i j
-          _ = _ := congrArg
-            (fun M : Matrix2 => inPlaneSpinRotation angle i i * M i j *
-              inPlaneSpinRotationInverse angle j j) (hpoint0 p).symm
-      _ = _ := by
-        rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
-  rw [hint]
+  have hentry (p : ℝ) :
+      angular angle p i j = inPlaneSpinRotation angle i i * angular 0 p i j *
+        inPlaneSpinRotationInverse angle j j := by
+    have h := congrArg (fun M : Matrix2 => M i j) (hpoint angle p)
+    rw [inPlaneSpinRotation_conjugate_apply, ← hpoint0 p] at h
+    exact h
+  simp_rw [hentry]
+  rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
   ring
 
 end
