@@ -47,6 +47,19 @@ def eval {E : Type*} [AddCommMonoid E] [Module ℂ E]
       coefficients.secondCosine +
     (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ)) • coefficients.secondMixed
 
+/-- Apply a linear map to all angular harmonic coefficients. -/
+def map {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
+    (coefficients : AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) :
+    AngularHarmonicCoefficients F :=
+  ⟨f coefficients.constant, f coefficients.firstCosine, f coefficients.firstSine,
+    f coefficients.secondCosine, f coefficients.secondMixed⟩
+
+/-- Linear maps commute with evaluation of the angular decomposition. -/
+theorem eval_map {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F] [Module ℂ F]
+    (coefficients : AngularHarmonicCoefficients E) (f : E →ₗ[ℂ] F) (θ : ℝ) :
+    (coefficients.map f).eval θ = f (coefficients.eval θ) := by
+  simp [map, eval]
+
 end AngularHarmonicCoefficients
 
 /-- Full-angle integral of the complexified first cosine harmonic. -/

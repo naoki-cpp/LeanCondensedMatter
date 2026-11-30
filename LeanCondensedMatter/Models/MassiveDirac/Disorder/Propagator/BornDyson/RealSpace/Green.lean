@@ -148,37 +148,24 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
       firstSine := (data p).x • sigmaY
       secondCosine := 0
       secondMixed := 0 }
-  let entryHarmonics : Fin 2 → Fin 2 → ℝ → AngularHarmonicCoefficients ℂ :=
-    fun i j p =>
-      { constant := (harmonics p).constant i j
-        firstCosine := (harmonics p).firstCosine i j
-        firstSine := (harmonics p).firstSine i j
-        secondCosine := (harmonics p).secondCosine i j
-        secondMixed := (harmonics p).secondMixed i j }
-  have hpolar (p θ : ℝ) :
-      finiteCutoffContinuumBornDysonGreenMatrix
-          side v m (p * Real.cos θ) (p * Real.sin θ)
-          probeEnergy broadening disorderStrength hbar pMax =
-        polarPauliMatrix (data p).scalar (data p).x (data p).z θ := by
-    simpa [data, finiteCutoffContinuumBornDysonRadialPauliData] using
-      (finiteCutoffContinuumBornDysonGreenMatrix_polar_eq
-        side v m p θ probeEnergy broadening disorderStrength hbar pMax)
+  let entryHarmonics (i j : Fin 2) (p : ℝ) :=
+    (harmonics p).map (Matrix.entryLinearMap ℂ ℂ i j)
   have hfield (p θ : ℝ) :
       finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax =
         (harmonics p).eval θ := by
-    rw [hpolar]
-    simp [harmonics, AngularHarmonicCoefficients.eval, polarPauliMatrix]
+    rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
+    simp [harmonics, data, finiteCutoffContinuumBornDysonRadialPauliData,
+      AngularHarmonicCoefficients.eval, polarPauliMatrix]
     module
   have hentry (i j : Fin 2) (p θ : ℝ) :
       finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
           probeEnergy broadening disorderStrength hbar pMax i j =
         (entryHarmonics i j p).eval θ := by
-    have h := congrArg (fun M : Matrix2 => M i j) (hfield p θ)
-    simpa [entryHarmonics, AngularHarmonicCoefficients.eval, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul] using h
+    simpa only [entryHarmonics, AngularHarmonicCoefficients.eval_map,
+      Matrix.entryLinearMap_apply] using congrArg (fun M : Matrix2 => M i j) (hfield p θ)
   change
     finiteCutoffPhysicalMomentumPolarFourier hbar pMax
         (fun p θ =>
@@ -188,7 +175,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
         (polarPoint2D radius angle) = _
   simp_rw [hentry i j]
   simpa [finiteCutoffContinuumBornDysonAngularGreenEntryKernel,
-    entryHarmonics, harmonics, data,
+    entryHarmonics, AngularHarmonicCoefficients.map, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
     (finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
@@ -252,8 +239,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
     ext i j
     fin_cases i <;> fin_cases j <;> simp [inPlaneSpinRotation]
   have hU0inv : inPlaneSpinRotationInverse 0 = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [inPlaneSpinRotationInverse]
+    simpa only [hU0, one_mul] using inPlaneSpinRotation_mul_inverse 0
   have hpoint0 (p : ℝ) : angular 0 p = base p := by
     simpa only [hU0, hU0inv, one_mul, mul_one] using hpoint 0 p
   ext i j
