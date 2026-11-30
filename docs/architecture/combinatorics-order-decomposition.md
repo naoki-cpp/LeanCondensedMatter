@@ -107,7 +107,8 @@ geometry. `PerfectPairing.SplitCrossing` uses that equivalence to decompose cros
 identify the between-sector crossing parity with position-inversion parity. Strict monotonicity
 is required only when identifying within-sector counts with local pairing counts.
 
-The within-sector crossing sums use `sum_sum_crosses_eq_of_equiv` from `PerfectPairing.Crossing`.
+The within-sector crossing sums use `PairingOn.sum_sum_crosses_map_eq_crossingCount`, obtained by
+reindexing the normalized-pair crossing count and applying `crosses_map_iff`.
 The binary parity laws allow endpoint reversals; the compatible-endpoint hypotheses of family
 component crossings do not replace those laws directly.
 
