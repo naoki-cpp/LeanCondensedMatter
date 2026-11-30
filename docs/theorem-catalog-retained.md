@@ -38,7 +38,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — physical commuting-localizer limit of the corrected-current response.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — scalar transported quantity has no localization-correction contribution to the retarded response.
 
-- `LinearMap.lie_map_symmetrizedProduct` — general Lie-homomorphism transport/source decomposition; specializing to `AlgebraicFock.dGammaLieHom` and the localizer evaluation `M f` recovers the former fermionic many-body balance theorem without any multiplicativity assumption.
 
 - `Combinatorics.BinaryShuffle.leftSlot_consRight` — canonical `@[simp]` recursion for left-slot coordinates when a right slot is prepended; it completes the public constructor computation rules of `BinaryShuffle`.
 - `Combinatorics.BinaryShuffle.rightSlot_consRight_zero` — canonical `@[simp]` evaluation of the new right-slot head at ambient position zero in `consRight`.
@@ -495,7 +494,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.continuous_resolvent_spectralParameterOfRegulator_energy` — Continuity of the self-adjoint resolvent along the real-energy axis at fixed nonzero signed regulator, a reusable spectral regularity result.
 - `SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
 - `SecondQuantization.Common.ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
-- `LinearMap.symmetrizedProductBilinear_apply` — Deliberate explicit bridge from the canonical bilinear symmetrized-product owner to its evaluated two-operator form. Keep it out of global `[simp]` to avoid competing normal forms.
 - `PowerSeries.coeff_one_logOf` — The first coefficient of the formal logarithm of a normalized complex power series equals its first original coefficient; retain as a general power-series identity.
 - `Combinatorics.BinaryShuffle.card_eq_choose` — canonical binomial-cardinality formula for recursively constructed binary shuffles. It is used source-level to prove the bijectivity of `BinaryShuffle.slotShuffleEquiv`, even though this proof-only dependency is absent from the compiled-consumer count.
 - `Combinatorics.NormalizedSetFunction.cumulant_apply` — canonical `[simp]` evaluation rule for the normalized cumulant transform; it complements the retained `moment_apply` rule and exposes the underlying finite-set cumulant without unfolding the bundled function.
