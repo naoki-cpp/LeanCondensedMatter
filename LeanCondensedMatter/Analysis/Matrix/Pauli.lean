@@ -469,7 +469,10 @@ theorem trace_parity_antisymmetric_xz_eq_transverse_minors
       simp only [dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent]
       rw [htrans]
       simp [M, pauliZ, pauliScalarCoefficient, pauliVectorCoefficient,
-        Matrix.mul_apply, Fin.sum_univ_two, hsym] <;> ring
+        Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two, hsym]
+      ring_nf
+      simp only [Complex.I_sq]
+      ring
 
 /-- Trace of four arbitrary complex two-level matrices expressed only through their canonical
 Pauli scalar/vector coefficients. -/
