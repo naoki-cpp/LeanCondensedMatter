@@ -290,9 +290,6 @@ using a zero-consumer signal as grounds for changing its retention.
   the named fermionic two-point time-ordering operator, exposing the fermionic minus sign.
 - `SecondQuantization.Fermionic.twoPointTimeOrderedProduct_self_time` — canonical equal-time branch of
   the named fermionic two-point time-ordering operator, fixing the project's equal-time convention.
-- `QuantumTheory.DensityOperator.hasSum_abs_eigenvalues_eq_one` — spectral normalization law for a
-  density operator: the absolute eigenvalue weights sum to one as an independent statement about
-  the density state's spectral probability weights.
 - `POVM.hasSum_inner_apply` — canonical diagonal singleton normalization from the general POVM scalar measure on countable
   outcome spaces.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —

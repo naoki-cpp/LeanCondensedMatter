@@ -130,11 +130,7 @@ theorem eigenbasisPVM_bornMeasure_map (A : Observable H) (ρ : DensityOperator H
     Measure.map A.spectralPoint (bornMeasure A.eigenbasisPVM.toPOVM ρ) =
       A.spectralMeasure ρ := by
   rw [← bornMeasure_map _ ρ _ Measurable.of_discrete]
-  unfold bornMeasure
-  apply congrArg Measure.sum
-  funext a
-  exact congrArg (fun μ : Measure (spectrum ℝ A.1) => ENNReal.ofReal a.1.1 • μ)
-    (A.eigenbasisPVM_vectorMeasure_map (eigenvectorFamily ρ.spectralTraceClass.compact a))
+  exact bornMeasure_eq_of_effect_eq _ _ ρ (fun s _ => A.eigenbasisPVM_map_effect s)
 
 /-- The finite eigenbasis measurement gives the same mean as the general scalar spectral measure. -/
 theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :

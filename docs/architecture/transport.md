@@ -246,7 +246,7 @@ normalized real weights. The general map and bilinear centering laws apply to ar
 modules; trace and fixed-operator multiplication use the same linear-map law. Real ensemble weights also
 make operator adjunction commute with averaging. Averaging does not factor products of two
 configuration-dependent observables. The ensemble-independent connected two-point subtraction belongs to
-`QuantumTheory.LinearResponse.connectedCorrelation`. Its definition requires only a
+`connectedCorrelation`. Its definition requires only a
 functional and ordered multiplication of observables, not Gibbs, KMS, or Gaussianity.
 For a normalized expectation it is the physical second cumulant; normalization makes
 identity insertions vanish.

@@ -8,7 +8,7 @@ set_option linter.style.header false
 
 Each configuration supplies its own normalized expectation before disorder averaging.
 Its two-point connected correlation is the generic
-`LinearResponse.connectedCorrelation`; this module only owns
+`connectedCorrelation`; this module only owns
 finite disorder averaging and its relationship to annealed covariance.
 The minimal expectation interface assumes normalization and linearity, not positivity;
 physical density-state constructions can supply stronger hypotheses.

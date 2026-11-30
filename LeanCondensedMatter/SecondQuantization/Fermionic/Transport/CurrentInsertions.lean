@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic
+import LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation
 
 set_option linter.style.header false
 
@@ -22,7 +22,7 @@ half-symmetrized convention of `Common.timeOrderedProduct`.
 The expectation is a complex-linear functional on algebraic Fock endomorphisms.
 For the physical second cumulant it should be normalized on the identity, but the finite-sum
 expansions only require linearity. The connected subtraction is the generic
-`QuantumTheory.LinearResponse.connectedCorrelation`; it is not a four-fermion cumulant.
+`connectedCorrelation`; it is not a four-fermion cumulant.
 Concrete thermal states can supply their own functional.
 -/ 
 
@@ -168,7 +168,7 @@ theorem connectedCorrelation_bilinearCurrentInsertion_eq_four_fields
     (ε : Mode → ℝ) (τ τ' : ℝ)
     (expectation : (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) →ₗ[ℂ] ℂ)
     (jx jy : Mode → Mode → ℂ) :
-    QuantumTheory.LinearResponse.connectedCorrelation expectation
+    connectedCorrelation expectation
         (bilinearCurrentInsertion ε τ jx)
         (bilinearCurrentInsertion ε τ' jy) =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
@@ -184,7 +184,7 @@ theorem connectedCorrelation_bilinearCurrentInsertion_eq_four_fields
               expectation
                 ((externalFieldOperator ε τ' (.creation k)).comp
                   (externalFieldOperator ε τ' (.annihilation l)))) := by
-  simp only [QuantumTheory.LinearResponse.connectedCorrelation, Module.End.mul_eq_comp]
+  simp only [connectedCorrelation, Module.End.mul_eq_comp]
   rw [bilinearCurrentCurrent_expectation_eq_four_fields,
     bilinearCurrent_expectation_eq_two_fields,
     bilinearCurrent_expectation_eq_two_fields]

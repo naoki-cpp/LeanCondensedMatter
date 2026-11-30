@@ -22,30 +22,18 @@ variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
 def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i)
     (hZ : 0 < ∑' i, a i) : DensityOperator H := by
-  let p : ι → ℝ := Real.normalizedWeight a
-  have hp_nonneg : ∀ i, 0 ≤ p i :=
-    Real.normalizedWeight_nonneg a ha_nonneg
-  have hp_norm : Summable fun i => ‖p i‖ :=
-    Real.summable_norm_normalizedWeight a ha
-  let hpos :=
-    HilbertBasis.diagonalOp_isPositive b p hp_norm hp_nonneg
-  let htrace :=
-    HilbertBasis.diagonalOp_isTraceClass b p hp_norm hp_nonneg
-  refine
-    { op := HilbertBasis.diagonalOp b (fun i => (p i : ℂ))
-      pos := hpos
-      isTraceClass := htrace
-      trace_eq_one := ?_ }
-  have htraceSum :
-      HasSum (fun i => (p i : ℂ)) htrace.trace := by
-    exact HasSum.congr_fun (htrace.hasSum_trace b) fun i => by
-      rw [HilbertBasis.diagonalOp_apply_basis b (fun i => (p i : ℂ))
-        (by simpa using hp_norm) i]
-      rw [inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
-      simp
-  have hp_hasSum : HasSum p 1 :=
-    Real.hasSum_normalizedWeight a (Summable.of_norm ha) hZ.ne'
-  exact htraceSum.unique (Complex.hasSum_ofReal.mpr hp_hasSum)
+  let T := HilbertBasis.diagonalOp b (fun i => (a i : ℂ))
+  let hpos := HilbertBasis.diagonalOp_isPositive b a ha ha_nonneg
+  let htrace := HilbertBasis.diagonalOp_isTraceClass b a ha ha_nonneg
+  have hsum : htrace.realTrace hpos.isSelfAdjoint = ∑' i, a i :=
+    (htrace.realTrace_eq_spectralTrace hpos.isSelfAdjoint).trans
+      (HilbertBasis.spectralTrace_diagonalOp_eq_tsum b a ha ha_nonneg)
+  have hne : T ≠ 0 := by
+    intro hz
+    have h := htrace.trace_congr (isTraceClass_zero (H := H)) hz
+    rw [IsTraceClass.trace_zero, ← htrace.coe_realTrace hpos.isSelfAdjoint, hsum] at h
+    exact hZ.ne' (by exact_mod_cast h)
+  exact DensityOperator.normalizePositive T hpos htrace hne
 
 /-- Every density operator is diagonal in a Hilbert basis. The basis extends the canonical
 orthonormal family of nonzero spectral eigenvectors; all additional basis vectors lie in the
@@ -203,10 +191,12 @@ theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι 
     (hZ : 0 < ∑' i, a i) (i : ι) :
     (diagonalDensityOperator b a ha ha_nonneg hZ).op (b i) =
       (Real.normalizedWeight a i : ℂ) • b i := by
-  change HilbertBasis.diagonalOp b
-      (fun i => (Real.normalizedWeight a i : ℂ)) (b i) = _
-  simpa using HilbertBasis.diagonalOp_apply_basis b
-    (fun i => (Real.normalizedWeight a i : ℂ))
-    (by simpa using Real.summable_norm_normalizedWeight a ha) i
+  unfold diagonalDensityOperator
+  rw [DensityOperator.normalizePositive_op, ContinuousLinearMap.smul_apply,
+    HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha),
+    IsTraceClass.realTrace_eq_spectralTrace,
+    HilbertBasis.spectralTrace_diagonalOp_eq_tsum b a ha ha_nonneg,
+    RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul]
+  simp [Real.normalizedWeight]
 
 end QuantumTheory

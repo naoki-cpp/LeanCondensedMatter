@@ -61,10 +61,8 @@ theorem DensityOperator.spectralTraceClass (ρ : DensityOperator H) :
 /-- The real spectral representation of a density operator's trace is one. -/
 @[simp]
 theorem DensityOperator.spectralTrace_op_eq_one (ρ : DensityOperator H) :
-    spectralTrace ρ.op = 1 := by
-  have h := ρ.trace_eq_one
-  rw [ρ.isTraceClass.trace_eq_spectralTrace ρ.isSelfAdjoint] at h
-  exact_mod_cast h
+    spectralTrace ρ.op = 1 :=
+  (ρ.isTraceClass.realTrace_eq_spectralTrace ρ.isSelfAdjoint).symm.trans ρ.realTrace_op_eq_one
 
 /-- The general trace norm of a density operator is one. -/
 @[simp]
@@ -89,12 +87,6 @@ theorem DensityOperator.hasSum_eigenvalues_eq_one (ρ : DensityOperator H) :
       (fun a => abs_of_nonneg (ρ.eigenvalue_nonneg a))
   rw [← ρ.spectralTrace_op_eq_one]
   simpa [spectralTrace] using hsummable.hasSum
-
-/-- The absolute nonzero spectral eigenvalue weights of a density operator sum to one. -/
-theorem DensityOperator.hasSum_abs_eigenvalues_eq_one (ρ : DensityOperator H) :
-    HasSum (fun a : EigenvectorIndex ρ.op => |a.1.1|) 1 :=
-  HasSum.congr_fun ρ.hasSum_eigenvalues_eq_one fun a =>
-    abs_of_nonneg (ρ.eigenvalue_nonneg a)
 
 /-- The nonzero spectral eigenvalues of a density operator have total sum one. -/
 theorem DensityOperator.tsum_eigenvalues_eq_one (ρ : DensityOperator H) :
