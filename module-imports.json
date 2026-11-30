@@ -1,6 +1,12 @@
 {
   "modules": [
     {
+      "name": "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation",
+      "sourceFile": "LeanCondensedMatter/Analysis/Algebra/ConnectedCorrelation.lean",
+      "imports": [],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra/FiniteAverage.lean",
       "imports": [],
@@ -61,6 +67,7 @@
       "name": "LeanCondensedMatter.Analysis.Algebra",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra.lean",
       "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
         "LeanCondensedMatter.Analysis.Algebra.FiniteComponents",
         "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
@@ -258,7 +265,7 @@
       "name": "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
       "sourceFile": "LeanCondensedMatter/Analysis/Geometry/DiscreteLattice.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
@@ -3996,7 +4003,9 @@
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Expectation/Basic.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation"
+      ],
       "externalImportCount": 1
     },
     {
@@ -7431,7 +7440,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/CurrentInsertions.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
+        "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField"
