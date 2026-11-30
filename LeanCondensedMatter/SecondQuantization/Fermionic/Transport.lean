@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentDisorder
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentThermal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.SpinCurrentResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
