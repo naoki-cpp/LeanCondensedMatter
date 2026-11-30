@@ -135,46 +135,80 @@ theorem ExternalInsertionDiagram.componentMixedPosition_strictMono {E n : ℕ}
     (fun _ _ hab => (T.orderIsoOfFin rfl).strictMono hab)
     externalTime σ
 
-/-- Flattening a component-local canonical leg and then embedding it into the ambient diagram
-agrees with embedding the canonical leg directly. -/
-private theorem ExternalInsertionDiagram.componentOrderedLeg_fixedPosition {E n : ℕ}
+/-- The dependent sum of all component-local mixed positions is equivalent to the ambient
+mixed-position enumeration. This is obtained only by transporting the existing fixed component
+shuffle through the local and ambient mixed/fixed position equivalences. -/
+noncomputable def ExternalInsertionDiagram.componentMixedPositionEquiv
+    {E n : ℕ}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
       (Finset.univ : Finset (Fin n)))
-    (B : d.vertexGraph.componentPartition.parts)
-    (leg : OrderedExternalInsertionLeg (d.externalPairCount B)
-      (interactionSector
-        (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).card) :
-    (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).symm
-        (d.componentOrderedLeg B leg) =
-      d.componentDiagramLeg B
-        ((externalInsertionLegCongr (E := d.externalPairCount B)
-          (Combinatorics.standardSlotEquiv
-            (interactionSector
-              (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))))).symm
-          ((externalInsertionLegEquiv (d.externalPairCount B)
-            (Finset.univ : Finset (Fin
-              (interactionSector
-                (B : Finset (ExternalInsertionVertex E
-                  (Finset.univ : Finset (Fin n))))).card))).symm leg)) := by
-  let T :=
-    interactionSector
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    (Σ B : d.vertexGraph.componentPartition.parts,
+      Fin (2 * (2 * (interactionSector
+        (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).card +
+          d.externalPairCount B))) ≃
+      Fin (2 * (2 * n + E)) :=
+  (Equiv.sigmaCongrRight fun B : d.vertexGraph.componentPartition.parts =>
+    let T := interactionSector
       (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
-  rw [← externalInsertionLegCongr_symm]
-  cases leg with
-  | inl e =>
-      change _ = d.componentDiagramLeg B
-        (externalInsertionLegCongr (Combinatorics.standardSlotEquiv T).symm
-          (externalInsertionExternalLeg (d.externalPairCount B) _ e))
-      rw [externalInsertionLegCongr_externalLeg, d.componentDiagramLeg_external B]
-      rfl
-  | inr vl =>
-      rcases vl with ⟨v, l⟩
-      change _ = d.componentDiagramLeg B
-        (externalInsertionLegCongr (E := d.externalPairCount B)
-          (Combinatorics.standardSlotEquiv T).symm
-          (externalInsertionInteractionLeg v l))
-      rw [externalInsertionLegCongr_interactionLeg, d.componentDiagramLeg_interaction B]
-      rfl
+    (externalInsertionMixedTimeAmbientPositionEquiv
+      (d.componentExternalTime externalTime B)
+      (d.componentInteractionTime σ B)).trans
+      (externalInsertionLegCongr (E := d.externalPairCount B)
+        (Combinatorics.standardSlotEquiv T)).symm).trans
+    (d.componentLegShuffle.slotEquiv.trans
+      (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
+
+/-- The transported all-component position equivalence restricts on one component to the canonical
+`componentMixedPosition` embedding. -/
+@[simp]
+theorem ExternalInsertionDiagram.componentMixedPositionEquiv_apply
+    {E n : ℕ}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
+      (Finset.univ : Finset (Fin n)))
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (B : d.vertexGraph.componentPartition.parts)
+    (p : Fin (2 * (2 * (interactionSector
+      (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).card +
+        d.externalPairCount B))) :
+    d.componentMixedPositionEquiv externalTime σ ⟨B, p⟩ =
+      d.componentMixedPosition externalTime σ B p := by
+  let T := interactionSector
+    (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
+  have hfixed (leg : OrderedExternalInsertionLeg (d.externalPairCount B) T.card) :
+      (externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).symm
+          (d.componentOrderedLeg B leg) =
+        d.componentDiagramLeg B
+          ((externalInsertionLegCongr (E := d.externalPairCount B)
+            (Combinatorics.standardSlotEquiv T)).symm
+            ((externalInsertionLegEquiv (d.externalPairCount B)
+              (Finset.univ : Finset (Fin T.card))).symm leg)) := by
+    rw [← externalInsertionLegCongr_symm]
+    cases leg with
+    | inl e =>
+        change _ = d.componentDiagramLeg B
+          (externalInsertionLegCongr (Combinatorics.standardSlotEquiv T).symm
+            (externalInsertionExternalLeg (d.externalPairCount B) _ e))
+        rw [externalInsertionLegCongr_externalLeg, d.componentDiagramLeg_external B]
+        rfl
+    | inr vl =>
+        rcases vl with ⟨v, l⟩
+        change _ = d.componentDiagramLeg B
+          (externalInsertionLegCongr (E := d.externalPairCount B)
+            (Combinatorics.standardSlotEquiv T).symm
+            (externalInsertionInteractionLeg v l))
+        rw [externalInsertionLegCongr_interactionLeg, d.componentDiagramLeg_interaction B]
+        rfl
+  apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
+  simp only [ExternalInsertionDiagram.componentMixedPositionEquiv,
+    Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
+    ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply,
+    Equiv.apply_symm_apply]
+  unfold ExternalInsertionDiagram.componentMixedPosition
+  rw [externalInsertionMixedTimeAmbientPositionEquiv_legPosition, hfixed]
+  have h := externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv
+    (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) p
+  rw [← h, Equiv.symm_apply_apply]
 
 /-- The ambient mixed-order pairing partner of an embedded component position is the embedding of
 the component mixed-order pairing partner. -/
@@ -205,12 +239,11 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
   have hpos (q : Fin (2 * (2 * T.card + d.externalPairCount B))) :
       A (d.componentMixedPosition externalTime σ B q) =
         d.componentDiagramLeg B (c.symm (A₀ q)) := by
-    dsimp only [A, ExternalInsertionDiagram.componentMixedPosition]
-    rw [externalInsertionMixedTimeAmbientPositionEquiv_legPosition,
-      d.componentOrderedLeg_fixedPosition]
-    have h := externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv
-      localExternalTime localInteractionTime q
-    rw [← h, Equiv.symm_apply_apply]
+    rw [← d.componentMixedPositionEquiv_apply externalTime σ B q]
+    simp only [A, ExternalInsertionDiagram.componentMixedPositionEquiv,
+      Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
+      ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply,
+      Equiv.apply_symm_apply]
   have hglobal (q : Fin (2 * (2 * n + E))) :
       A ((d.pairingInMixedOrder externalTime σ).partner q) =
         d.pairing.partner (A q) := by
@@ -234,55 +267,6 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
   rw [hglobal, hpos, hpos]
   rw [hlocal, hrestrict]
   exact (d.componentDiagramLeg_restrictComponent_pairing_partner B _).symm
-
-/-- The dependent sum of all component-local mixed positions is equivalent to the ambient
-mixed-position enumeration. This is obtained only by transporting the existing fixed component
-shuffle through the local and ambient mixed/fixed position equivalences. -/
-noncomputable def ExternalInsertionDiagram.componentMixedPositionEquiv
-    {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    (Σ B : d.vertexGraph.componentPartition.parts,
-      Fin (2 * (2 * (interactionSector
-        (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).card +
-          d.externalPairCount B))) ≃
-      Fin (2 * (2 * n + E)) :=
-  (Equiv.sigmaCongrRight fun B : d.vertexGraph.componentPartition.parts =>
-    let T := interactionSector
-      (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
-    (externalInsertionMixedTimeOrderedAtomicLegEquiv
-      (d.componentExternalTime externalTime B)
-      (d.componentInteractionTime σ B)).trans
-      ((externalInsertionLegEquiv (d.externalPairCount B)
-        (Finset.univ : Finset (Fin T.card))).symm.trans
-        (externalInsertionLegCongr (E := d.externalPairCount B)
-          (Combinatorics.standardSlotEquiv T)).symm)).trans
-    (d.componentLegShuffle.slotEquiv.trans
-      (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
-
-/-- The transported all-component position equivalence restricts on one component to the canonical
-`componentMixedPosition` embedding. -/
-@[simp]
-theorem ExternalInsertionDiagram.componentMixedPositionEquiv_apply
-    {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (B : d.vertexGraph.componentPartition.parts)
-    (p : Fin (2 * (2 * (interactionSector
-      (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).card +
-        d.externalPairCount B))) :
-    d.componentMixedPositionEquiv externalTime σ ⟨B, p⟩ =
-      d.componentMixedPosition externalTime σ B p := by
-  apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
-  simp only [ExternalInsertionDiagram.componentMixedPositionEquiv,
-    Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
-    ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply,
-    Equiv.apply_symm_apply]
-  refine (d.componentOrderedLeg_fixedPosition B _).symm.trans ?_
-  exact (externalInsertionMixedTimeAmbientPositionEquiv_legPosition
-    externalTime σ _).symm
 
 /-- The canonical family shuffle from component-local mixed atomic positions to the ambient
 mixed-time atomic positions. -/
