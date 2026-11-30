@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
-import Mathlib.Algebra.Star.BigOperators
 
 set_option linter.style.header false
 
@@ -82,15 +81,6 @@ theorem uniformPotentialBound_nonneg (bound : ℝ)
     (LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
       ensemble.probability_nonneg ensemble.probability_sum _ _ hpotential)
 
-/-- Finite operator averaging commutes with adjunction because ensemble weights are real. -/
-theorem average_star (operator : Ω → H →L[ℂ] H) :
-    ensemble.average (fun ω => star (operator ω)) = star (ensemble.average operator) := by
-  change (∑ ω, (ensemble.probability ω : ℂ) • star (operator ω)) =
-    star (∑ ω, (ensemble.probability ω : ℂ) • operator ω)
-  rw [star_sum]
-  apply Finset.sum_congr rfl
-  intro ω _
-  simp
 
 end FiniteDisorderEnsemble
 

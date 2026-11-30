@@ -1,5 +1,7 @@
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.Algebra.Basic
+import Mathlib.Algebra.Star.BigOperators
+import Mathlib.Algebra.Star.Module
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Algebra.Module.Pi
@@ -89,6 +91,19 @@ variable {Ω : Type*} [Fintype Ω] (w : Ω → ℝ)
 noncomputable def finiteWeightedAverage {E : Type*} [AddCommMonoid E] [Module ℂ E] :
     (Ω → E) →ₗ[ℂ] E :=
   finiteWeightedSum (fun ω => (w ω : ℂ))
+
+/-- A finite real-weighted average commutes with a compatible star operation. -/
+theorem finiteWeightedAverage_star {E : Type*}
+    [AddCommMonoid E] [Module ℂ E] [StarAddMonoid E] [StarModule ℂ E]
+    (response : Ω → E) :
+    finiteWeightedAverage w (fun ω => star (response ω)) =
+      star (finiteWeightedAverage w response) := by
+  change (∑ ω, (w ω : ℂ) • star (response ω)) =
+    star (∑ ω, (w ω : ℂ) • response ω)
+  rw [star_sum]
+  apply Finset.sum_congr rfl
+  intro ω _
+  simp
 
 /-- A pointwise norm bound passes to a nonnegative weighted finite sum.
 Normalization of the weights is not needed. -/
