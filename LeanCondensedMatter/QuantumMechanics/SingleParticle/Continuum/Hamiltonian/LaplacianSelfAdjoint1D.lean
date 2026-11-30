@@ -70,10 +70,10 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
           (continuumH2Laplacian1D
             ⟨(schwartzConj1D g).toLp 2 (volume : Measure ℝ),
               schwartz_toLp_mem_continuumH2Domain1D (schwartzConj1D g)⟩) u := by
-    exact (LinearPMap.adjoint_isFormalAdjoint continuumH2Domain1D_dense).symm
+    exact ((LinearPMap.adjoint_isFormalAdjoint continuumH2Domain1D_dense).symm
       (⟨(schwartzConj1D g).toLp 2 (volume : Measure ℝ),
         schwartz_toLp_mem_continuumH2Domain1D (schwartzConj1D g)⟩ :
-          continuumH2Domain1D) uAdj
+          continuumH2Domain1D) uAdj).symm
   rw [continuumH2Laplacian1D_schwartz_toLp] at hcore
   simp only [l2ToTemperedDistribution1D,
     MeasureTheory.Lp.toTemperedDistributionCLM_apply,
@@ -95,6 +95,7 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
     _ = inner ℂ ((schwartzConj1D (Δ g)).toLp 2 (volume : Measure ℝ)) u := by
       rw [laplacian_schwartzConj1D]
     _ = ∫ x, (Δ g) x * u x := (hIntegral (Δ g) u).symm
+  rfl
 
 /-- The free distributional Laplacian on `H²(ℝ)` is self-adjoint on physical `L²(ℝ, ℂ)`. -/
 theorem continuumH2LaplacianPMap1D_isSelfAdjoint :
