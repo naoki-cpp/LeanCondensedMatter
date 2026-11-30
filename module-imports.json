@@ -196,6 +196,12 @@
       "externalImportCount": 5
     },
     {
+      "name": "LeanCondensedMatter.Analysis.Fourier.OscillatoryIntegral",
+      "sourceFile": "LeanCondensedMatter/Analysis/Fourier/OscillatoryIntegral.lean",
+      "imports": [],
+      "externalImportCount": 8
+    },
+    {
       "name": "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Bessel",
       "sourceFile": "LeanCondensedMatter/Analysis/Fourier/PolarRadialKernels/Bessel.lean",
       "imports": [
@@ -246,6 +252,7 @@
         "LeanCondensedMatter.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Analysis.Fourier.CircleMean",
         "LeanCondensedMatter.Analysis.Fourier.FiniteCyclic",
+        "LeanCondensedMatter.Analysis.Fourier.OscillatoryIntegral",
         "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels"
       ],
       "externalImportCount": 0
@@ -267,6 +274,14 @@
       "sourceFile": "LeanCondensedMatter/Analysis/Geometry/SphericalMoments.lean",
       "imports": [],
       "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.Analysis.Geometry",
+      "sourceFile": "LeanCondensedMatter/Analysis/Geometry.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.Geometry.SphericalMoments"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Analysis.Inequalities.Gibbs",
@@ -399,12 +414,6 @@
       "externalImportCount": 6
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Operator.Compact",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Compact.lean",
-      "imports": [],
-      "externalImportCount": 3
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Conjugation/AdjointConjugation.lean",
       "imports": [],
@@ -431,8 +440,8 @@
       "name": "LeanCondensedMatter.Analysis.Operator.Diagonal",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Diagonal.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Compact",
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
+        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
+        "LeanCondensedMatter.Analysis.Operator.Ideals.Compact"
       ],
       "externalImportCount": 6
     },
@@ -492,13 +501,28 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Operator.HilbertSchmidt",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/HilbertSchmidt.lean",
+      "name": "LeanCondensedMatter.Analysis.Operator.Ideals.Compact",
+      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Ideals/Compact.lean",
+      "imports": [],
+      "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt",
+      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Ideals/HilbertSchmidt.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Compact",
-        "LeanCondensedMatter.Analysis.Operator.HilbertBasis"
+        "LeanCondensedMatter.Analysis.Operator.HilbertBasis",
+        "LeanCondensedMatter.Analysis.Operator.Ideals.Compact"
       ],
       "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.Analysis.Operator.Ideals",
+      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Ideals.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.Operator.Ideals.Compact",
+        "LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.POVM.Basic",
@@ -560,7 +584,7 @@
       "name": "LeanCondensedMatter.Analysis.Operator.Spectral.Resolvent",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Spectral/Resolvent.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.Spectral.ScalarSpectral",
@@ -587,7 +611,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
         "LeanCondensedMatter.Analysis.Operator.HilbertBasis",
-        "LeanCondensedMatter.Analysis.Operator.HilbertSchmidt"
+        "LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt"
       ],
       "externalImportCount": 2
     },
@@ -618,7 +642,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.Diagonal",
         "LeanCondensedMatter.Analysis.Operator.HilbertBasis",
-        "LeanCondensedMatter.Analysis.Operator.HilbertSchmidt",
+        "LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt",
         "LeanCondensedMatter.Analysis.Operator.Polar",
         "LeanCondensedMatter.Analysis.Operator.TraceClass.General"
       ],
@@ -688,7 +712,6 @@
       "sourceFile": "LeanCondensedMatter/Analysis/Operator.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.BerryGeometry",
-        "LeanCondensedMatter.Analysis.Operator.Compact",
         "LeanCondensedMatter.Analysis.Operator.Conjugation",
         "LeanCondensedMatter.Analysis.Operator.Diagonal",
         "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
@@ -697,7 +720,7 @@
         "LeanCondensedMatter.Analysis.Operator.Fredholm",
         "LeanCondensedMatter.Analysis.Operator.FunctionSpace",
         "LeanCondensedMatter.Analysis.Operator.HilbertBasis",
-        "LeanCondensedMatter.Analysis.Operator.HilbertSchmidt",
+        "LeanCondensedMatter.Analysis.Operator.Ideals",
         "LeanCondensedMatter.Analysis.Operator.POVM",
         "LeanCondensedMatter.Analysis.Operator.Polar",
         "LeanCondensedMatter.Analysis.Operator.Spectral",
@@ -743,12 +766,6 @@
         "LeanCondensedMatter.Analysis.OrderedSimplex.Integral"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.OscillatoryIntegral",
-      "sourceFile": "LeanCondensedMatter/Analysis/OscillatoryIntegral.lean",
-      "imports": [],
-      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Analysis.PowerSeries.AnalyticLog",
@@ -858,6 +875,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Analysis.SpecialFunctions",
+      "sourceFile": "LeanCondensedMatter/Analysis/SpecialFunctions.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Analysis",
       "sourceFile": "LeanCondensedMatter/Analysis.lean",
       "imports": [
@@ -868,7 +893,7 @@
         "LeanCondensedMatter.Analysis.Dyson",
         "LeanCondensedMatter.Analysis.Fourier",
         "LeanCondensedMatter.Analysis.FunctionalCalculus.CFC",
-        "LeanCondensedMatter.Analysis.Geometry.SphericalMoments",
+        "LeanCondensedMatter.Analysis.Geometry",
         "LeanCondensedMatter.Analysis.Inequalities",
         "LeanCondensedMatter.Analysis.InfiniteSum",
         "LeanCondensedMatter.Analysis.Lorentzian",
@@ -876,9 +901,8 @@
         "LeanCondensedMatter.Analysis.ODE",
         "LeanCondensedMatter.Analysis.Operator",
         "LeanCondensedMatter.Analysis.OrderedSimplex",
-        "LeanCondensedMatter.Analysis.OscillatoryIntegral",
         "LeanCondensedMatter.Analysis.PowerSeries",
-        "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel"
+        "LeanCondensedMatter.Analysis.SpecialFunctions"
       ],
       "externalImportCount": 0
     },
@@ -899,6 +923,12 @@
       "sourceFile": "LeanCondensedMatter/Combinatorics/Common/ListFlatMapOrder.lean",
       "imports": [],
       "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Combinatorics.Common.OrbitRepresentatives",
+      "sourceFile": "LeanCondensedMatter/Combinatorics/Common/OrbitRepresentatives.lean",
+      "imports": [],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.Common.StableOrder",
@@ -1420,6 +1450,7 @@
       "sourceFile": "LeanCondensedMatter/Combinatorics.lean",
       "imports": [
         "LeanCondensedMatter.Combinatorics.Common.FintypeProduct",
+        "LeanCondensedMatter.Combinatorics.Common.OrbitRepresentatives",
         "LeanCondensedMatter.Combinatorics.Cumulant",
         "LeanCondensedMatter.Combinatorics.FiniteIndex",
         "LeanCondensedMatter.Combinatorics.FiniteSumModEq",
@@ -3719,7 +3750,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral",
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Trace",
-        "LeanCondensedMatter.QuantumTheory.Postulates"
+        "LeanCondensedMatter.QuantumTheory.Observable"
       ],
       "externalImportCount": 1
     },
@@ -3739,7 +3770,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/DensityOperator/DiagonalFormula.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation"
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder"
       ],
       "externalImportCount": 1
     },
@@ -3759,7 +3790,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
@@ -3784,17 +3815,6 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/DensityOperator/ObservableExpectation.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
-        "LeanCondensedMatter.QuantumTheory.Postulates"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/DensityOperator/Pure.lean",
       "imports": [
@@ -3807,7 +3827,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.DensityOperator.Purity",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/DensityOperator/Purity.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure"
       ],
       "externalImportCount": 0
@@ -3822,7 +3842,6 @@
         "LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Normalize",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Purity",
         "LeanCondensedMatter.QuantumTheory.POVM"
@@ -4035,7 +4054,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.Exponential",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
-        "LeanCondensedMatter.QuantumTheory.Postulates"
+        "LeanCondensedMatter.QuantumTheory.Observable"
       ],
       "externalImportCount": 3
     },
@@ -4045,7 +4064,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free"
       ],
@@ -4245,7 +4264,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.StaticTransition",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/StaticTransition.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.OscillatoryIntegral",
+        "LeanCondensedMatter.Analysis.Fourier.OscillatoryIntegral",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability"
       ],
@@ -4402,6 +4421,14 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.Observable",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Observable.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.Occupation.BandFilling",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Occupation/BandFilling.lean",
       "imports": [
@@ -4446,7 +4473,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/POVM/Measure.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.POVM.Moment",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation"
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder"
       ],
       "externalImportCount": 3
     },
@@ -4510,9 +4537,12 @@
       "name": "LeanCondensedMatter.QuantumTheory.Postulates",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Postulates.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
+        "LeanCondensedMatter.QuantumTheory.Observable",
+        "LeanCondensedMatter.QuantumTheory.POVM"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.ScatteringRate",
@@ -7571,11 +7601,22 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentDisorder",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/CurrentDisorder.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions",
+        "LeanCondensedMatter.Transport.Disorder.Finite"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/CurrentInsertions.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField"
       ],
@@ -7657,6 +7698,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ChargeCurrentChannel",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentDisorder",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.KuboBastinCommonEnergy",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.KuboBastinOccupation",
@@ -7726,7 +7768,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimerOperatorBridge.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.Postulates",
+        "LeanCondensedMatter.QuantumTheory.Observable",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann"
       ],
       "externalImportCount": 0
