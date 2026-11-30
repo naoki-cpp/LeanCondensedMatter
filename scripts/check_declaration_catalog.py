@@ -138,6 +138,8 @@ def validate_reviewed_definition_bodies(declarations):
     def visit(node, scope):
         assert isinstance(node, dict), ("invalid presentation node", node)
         kind = node["kind"]
+        if "traceTarget" in node:
+            visit(node["traceTarget"], scope)
         if kind == "var":
             assert node["id"] in scope, ("unbound variable in definition body", node)
         elif kind == "lambda":
@@ -171,6 +173,16 @@ def validate_numeral_presentation(declarations):
     assert rhs["kind"] == "text" and rhs["text"] == "1", (name, rhs)
 
 
+def validate_trace_presentation(declarations):
+    """Verify the actual compiled expectation trace retains its operator index."""
+    name = "QuantumTheory.DensityOperator.expectation_apply"
+    row = next(row for row in declarations if row["name"] == name)
+    rhs = row["structuredStatement"]["conclusion"]["args"][1]
+    assert rhs["fn"]["name"] == "ContinuousLinearMap.IsTraceClass.trace", (name, rhs)
+    target = rhs["traceTarget"]
+    assert target["kind"] == "app" and target["fn"]["name"] == "HMul.hMul", (name, target)
+
+
 def main():
     directory = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/generated")
     declarations = json.loads((directory / "declarations.json").read_text(encoding="utf-8"))
@@ -178,6 +190,7 @@ def main():
     validate(declarations, theorems)
     validate_reviewed_definition_bodies(declarations)
     validate_numeral_presentation(declarations)
+    validate_trace_presentation(declarations)
     completed = Path("docs/completed.md").read_text(encoding="utf-8")
     validate_completed_catalog(completed, declarations)
     retained = Path("docs/theorem-catalog-retained.md").read_text(encoding="utf-8")
