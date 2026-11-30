@@ -133,7 +133,9 @@ theorem norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
     have h := congrArg (fun A : H →L[ℂ] H => A v) hG
     simpa [S] using h
   have h := hanti.le_mul_dist (G v) 0
-  simpa only [dist_zero_right, map_zero, happly, NNReal.coe_mk] using h
+  simp only [dist_zero_right, map_zero, happly] at h
+  change ‖G v‖ ≤ |z.im|⁻¹ * ‖v‖ at h
+  exact h
 
 /-- A self-adjoint Hamiltonian and a self-energy with the opposite signed
 imaginary quadratic form cannot cancel a nonreal spectral shift. -/
