@@ -8,7 +8,7 @@ A physical quantity that is mathematically real should expose the proof of reali
 
 Taking an arbitrary complex expression's real part would silently discard information and could hide a missing self-adjointness hypothesis. The stronger boundary costs additional proof work but lets downstream users rely on reality or positivity and recover the original complex value exactly. Real-part projection remains appropriate when the real component itself is the intended quantity.
 
-The canonical APIs include real observable expectations, `probNNReal` and `bornPMF` for discrete measurements, and `vonNeumannEntropy : ENNReal`. Their codomains express different guarantees; finite entropy requires a separate finiteness result.
+The canonical APIs include the complex expectation with proved-real conversion, `bornProbability` for measurable events, `bornPMF` for countable measurements, and `vonNeumannEntropy : ENNReal`. Their codomains express different guarantees; finite entropy requires a separate finiteness result.
 
 Evidence: [physical scalar policy](../architecture/physical-real-scalar-boundary.md), [observable definitions](../../LeanCondensedMatter/QuantumTheory/Postulates.lean), [entropy definition](../../LeanCondensedMatter/QuantumTheory/Entropy/Basic.lean), and [measurement architecture](../architecture/quantum-density-theory.md).
 

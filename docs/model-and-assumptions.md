@@ -46,7 +46,7 @@ quantity `Tr(ρ²)` with the same dimension-independent purity API.
 
 `POVM H M` represents a measurement on an arbitrary measurable outcome space.
 Strongly normalized positive effect families construct this same type, and countable singleton
-probabilities are given by `QuantumTheory.probNNReal`.
+probabilities are the singleton cases of `QuantumTheory.bornProbability`.
 
 The measurement model permits continuous outcomes. The bounded self-adjoint spectral PVM is constructed by extending continuous functional calculus to cyclic L²; instruments and unbounded spectral resolutions remain outside this model.
 
@@ -225,13 +225,13 @@ and later thermodynamic limits is documented in
 |---|---|---|
 | Normalized pure-state representative | `Metric.sphere (0 : H) 1` | Mathlib |
 | Pure density predicate | `QuantumTheory.IsPureDensity ρ` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Observable.lean` |
+| Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Postulates.lean` |
 | Rank-one expectation formula | `DensityOperator.expectation_pure` | `QuantumTheory/DensityOperator/Expectation.lean` |
-| Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
+| Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/Postulates.lean` |
+| Born event probability | `QuantumTheory.bornProbability` | `QuantumTheory/Postulates.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
 | Measurable POVM | `POVM H M` | `Analysis/Operator/POVM/Basic.lean` |
-| Born probability | `QuantumTheory.probNNReal` | `QuantumTheory/POVM/Born.lean` |
 | Von Neumann entropy | `QuantumTheory.vonNeumannEntropy` | `QuantumTheory/Entropy.lean` |
 | Gibbs operator | `QuantumTheory.gibbsOp` | `QuantumTheory/Gibbs/State.lean` |
 | Gibbs state | `QuantumTheory.gibbsState` | `QuantumTheory/Gibbs/State.lean` |

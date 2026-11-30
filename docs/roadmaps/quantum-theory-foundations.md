@@ -7,9 +7,11 @@ See [the project roadmap](../roadmap.md) for cross-track status and
 
 Status: `proved`.
 
-`QuantumTheory/Postulates.lean` exposes the bounded density-operator state model, bounded
-self-adjoint observables, Born probabilities for measurable POVMs, and unitary density evolution.
-The implementation is owned by the corresponding feature modules. Normalized vectors are points
+`QuantumTheory/Postulates.lean` defines the density-operator state model, bounded self-adjoint
+observables, Born event probabilities by the trace rule, and state conjugation by an arbitrary
+unitary. Construction and normalization of the Born measure, bounded Hamiltonian propagation,
+and picture equivalence live in downstream feature modules.
+Normalized vectors are points
 of Mathlib's unit sphere, used only as computational representatives of rank-one density states.
 
 ## Bounded one-particle dynamics
@@ -134,8 +136,8 @@ operator; the Born-weighted mean agrees with the analytic trace. Measurable outc
 as a representation theorem.
 
 General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode weak countable
-additivity. The Born measure is constructed as a spectral mixture, normalized and identified with
-the density trace on measurable events. Measurement expectations are Bochner integrals; their
+additivity. The Born measure is constructed as a spectral mixture and proved to realize the defining
+Born trace probabilities on measurable events. Measurement expectations are Bochner integrals; their
 trace representation follows under integrability and a supplied observable first-moment
 representation. Discrete and general Born measures share the density spectral-mixture construction; the discrete
 PMF is recovered from singleton masses. Strongly normalized effect families construct the general measurable POVM directly;
