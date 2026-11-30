@@ -656,7 +656,7 @@ conjugation together with the sign of the in-plane current insertion. -/
   have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
   ext i j
   fin_cases source <;> fin_cases i <;> fin_cases j <;>
-    simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum,
+    simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.neg_apply,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel, harg] <;>
