@@ -8,9 +8,8 @@ See [the project roadmap](../roadmap.md) for cross-track status and
 Status: `proved`.
 
 `QuantumTheory/Postulates.lean` defines normalized state-vector representatives as
-`QuantumTheory.StateVector`, together with bounded self-adjoint observables. The public expectation API
-provides the canonical complex vector-state expectation, a lossless real observable expectation,
-reality, and global-phase invariance.
+`QuantumTheory.StateVector`, together with bounded self-adjoint observables. Physical states and expectations use density operators; normalized vectors are computational
+representatives of rank-one density states.
 
 ## Bounded one-particle dynamics
 
@@ -23,7 +22,7 @@ U₀(t) = exp (-(i t / ℏ) H₀),
 ```
 
 with unitarity, norm preservation, Schrödinger-picture state evolution, Heisenberg observable
-evolution, density-operator evolution, exact pure/density expectation equivalence between pictures,
+evolution, density-operator evolution, density-state expectation equivalence between pictures,
 and restriction of density evolution to physical `PureState` values.
 
 `LinearResponse/Dynamics/Unitary` owns Heisenberg evolution and its algebraic laws for a
@@ -101,8 +100,7 @@ operators represented by some normalized state vector through `QuantumTheory.pur
 - equivalence between equality of normalized rank-one density operators and unit-modulus global-phase
   equivalence of their representatives, together with the corresponding `PureState.ofStateVector`
   equality theorem;
-- physical-pure-state observable expectations defined through the canonical density expectation and
-  agreement with representative-level `observableExpValue`;
+- density-state expectations with exact diagonal formulas for rank-one states;
 - bounded unitary evolution of `PureState`, preservation of the pure-density predicate, and exact
   agreement with representative evolution;
 - normalized complex and lossless real observable expectations;

@@ -8,10 +8,10 @@ const variable = (id, name = id) => ({ kind: "var", id, name });
 const app = (name, ...args) => ({ kind: "app", fn: constant(name), args });
 const binder = (id, role, type, instanceRoots = []) => ({ id, name: id, role, type, instanceRoots, typeText: id + "-type" });
 
-// A schema fixture for coe_observableExpValue, rather than a regenerated Lean catalog.
+// A schema fixture for the rank-one density expectation bridge, rather than a regenerated Lean catalog.
 function expectationStatement() {
   const H = variable("H");
-  const real = app("QuantumTheory.observableExpValue", variable("A"), variable("psi", "ψ"));
+  const real = app("QuantumTheory.DensityOperator.observableExpectation", app("QuantumTheory.pure", variable("psi", "ψ")), variable("A"));
   const inclusion = { ...app("Complex.ofReal", real), argumentType: "Real", resultType: "Complex" };
   const psi = app("Subtype.val", variable("psi", "ψ"));
   const Apsi = app("DFunLike.coe", app("Subtype.val", variable("A")), psi);
@@ -24,7 +24,7 @@ function expectationStatement() {
     binder("A", "variable", app("QuantumTheory.Observable", H)),
     { ...binder("psi", "variable", app("QuantumTheory.StateVector", H)), name: "ψ" },
   ], conclusion: { ...app("Eq", inclusion, matrixElement),
-    text: "↑(QuantumTheory.observableExpValue A ψ) = inner ℂ ψ.1 (A.1 ψ.1)" } };
+    text: "↑((QuantumTheory.pure ψ).observableExpectation A) = inner ℂ ψ.1 (A.1 ψ.1)" } };
 }
 
 test("typed expectation statement separates a compatible Hilbert setting and variables", () => {
@@ -34,9 +34,9 @@ test("typed expectation statement separates a compatible Hilbert setting and var
   assert.equal(model.assumptions.length, 0);
   assert.equal(model.settings[0].evidence.length, 3);
   assert.match(model.conclusion.tex, /\\iota_\{\\mathbb\{R\}\\hookrightarrow\\mathbb\{C\}\}/);
-  assert.match(model.conclusion.tex, /observableExpValue/);
+  assert.match(model.conclusion.tex, /observableExpectation/);
   assert.doesNotMatch(model.conclusion.tex, /QuantumTheory/);
-  assert.ok(model.symbols.some(([full]) => full === "QuantumTheory.observableExpValue"));
+  assert.ok(model.symbols.some(([full]) => full === "QuantumTheory.DensityOperator.observableExpectation"));
 });
 
 test("missing completeness, another scalar, or unrelated norms never produce a Hilbert summary", () => {
@@ -178,11 +178,11 @@ test("opaque text beneath renamed binders falls back rather than capturing varia
 
 test("definition body shares the statement symbol labels and retains its exact Lean text", async () => {
   const data = expectationStatement();
-  data.definitionBody = { ...app("Second.observableExpValue", variable("A")), text: "Second.observableExpValue A" };
+  data.definitionBody = { ...app("Second.observableExpectation", variable("A")), text: "Second.observableExpectation A" };
   const model = buildStatementModel(data);
-  assert.match(model.definitionBody.tex, /Second\.observableExpValue/);
-  assert.match(model.conclusion.tex, /QuantumTheory\.observableExpValue/);
-  assert.equal(model.definitionBody.text, "Second.observableExpValue A");
+  assert.match(model.definitionBody.tex, /Second\.observableExpectation/);
+  assert.match(model.conclusion.tex, /QuantumTheory\.DensityOperator\.observableExpectation/);
+  assert.equal(model.definitionBody.text, "Second.observableExpectation A");
   globalThis.document = { createElement: (tag) => new Element(tag) };
   const container = new Element("div");
   assert.equal(renderStructuredDefinition(container, { kind: "def", structuredStatement: data }), true);
@@ -270,7 +270,7 @@ test("operator application and Dirac notation require matching typed operands", 
   assert.equal(render(app("InnerProductSpace.rankOne", constant("Complex"), u, v)),
     "\\left|\\mathrm{u}\\right\\rangle\\left\\langle \\mathrm{v}\\right|");
   assert.match(render(app("InnerProductSpace.rankOne", constant("Real"), u, v)), /rankOne/);
-  assert.match(render(app("QuantumTheory.observableExpValue", variable("A"), variable("psi", "ψ"))), /observableExpValue/);
+  assert.match(render(app("QuantumTheory.DensityOperator.observableExpectation", app("QuantumTheory.pure", variable("psi", "ψ")), variable("A"))), /observableExpectation/);
 });
 
 test("exchange brackets preserve sign, order and distinction from general brackets", () => {

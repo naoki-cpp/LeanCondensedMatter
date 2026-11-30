@@ -39,8 +39,7 @@ that actually require an ordinary finite matrix trace or another genuinely finit
 
 Canonical ownership is feature-based:
 
-- `QuantumTheory/Postulates.lean` owns normalized state-vector representatives, bounded observables,
-  and vector-state expectations;
+- `QuantumTheory/Postulates.lean` owns normalized vector representatives and bounded observables;
 - `QuantumTheory/DensityOperator/` owns density states, the physical `PureState` subtype, rank-one
   embedding, expectation, purity, diagonal formulas, and finite-dimensional specializations;
 - `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
@@ -72,35 +71,20 @@ no Hilbert basis. Diagonal density construction and pure-point Gibbs probabiliti
 them directly; operator positivity, trace-class membership, and basis action remain with
 the density-state modules.
 
-## Pure-state expectations and dynamics
+## Pure-state representatives and dynamics
 
-The complex vector-representative expectation is expressed directly using the inner product
+The density operator is the physical state. A normalized vector is a computational representative:
+`pure ψ` constructs its rank-one density operator, and `DensityOperator.expectation_pure` and
+`DensityOperator.observableExpectation_pure` recover the complex and real diagonal formulas.
+There is no separate vector-state or pure-state expectation API.
 
-```lean
-inner ℂ ψ.1 (A.1 ψ.1)
-```
+The density layer proves that `pure ψ` is invariant under a unit-modulus global phase, and that
+two normalized representatives give the same density operator exactly when they differ by such a
+phase. The `PureState` subtype records purity of a density operator, not a second state representation.
+Unitary density evolution preserves purity and commutes with the rank-one embedding
+(`evolveDensityOperator_pure`).
 
-For a self-adjoint observable, mathlib's symmetry identity also gives the reversed orientation.
-The real observable value reuses the general lossless `ContinuousLinearMap.diagonalExpectationValue`:
-
-```lean
-observableExpValue A ψ : ℝ
-```
-
-The API proves exact complex recovery and global-phase invariance. The density layer additionally
-proves that `pure ψ` is unchanged by multiplication of `ψ` by a unit-modulus scalar and proves the
-converse: two normalized representatives define the same rank-one density operator exactly when
-they differ by a unit-modulus global phase. The same equivalence is exposed for
-`PureState.ofStateVector`. A projective/ray presentation remains optional because the density-backed
-`PureState` already has the desired physical equality semantics.
-
-`PureState.observableExpectation` delegates to the canonical density-state observable expectation and
-agrees with `observableExpValue` on `PureState.ofStateVector`. Bounded unitary density evolution
-preserves `IsPureDensity`; its restriction to `PureState` agrees with evolving a normalized vector
-representative first. Schrödinger/Heisenberg expectation equivalence therefore remains a single
-density-backed theory rather than a second pure-state implementation.
-
-## Mixed-state expectations
+## Density-state expectations
 
 `DensityOperator.expectation` is the canonical complex-linear expectation functional on bounded
 operators, defined by the general trace-class formula
@@ -117,14 +101,13 @@ definition of expectation. For `Observable H`,
 DensityOperator.observableExpectation : ℝ
 ```
 
-is the canonical real-valued mixed-state API, with an exact embedding theorem back into the complex
+is the canonical real-valued state API, with an exact embedding theorem back into the complex
 expectation.
 
 For a rank-one density operator, the complex and real density-state expectations agree with the
 corresponding vector-state expectations.
 
-Architecture CI enforces unique ownership of the public pure-state and density-state real expectation
-APIs. It does not require a particular proof helper or literal implementation body.
+The compiled architecture audit checks ownership of the density-state expectation API and its pure-state representation formula.
 
 ## Countable diagonal foundation
 

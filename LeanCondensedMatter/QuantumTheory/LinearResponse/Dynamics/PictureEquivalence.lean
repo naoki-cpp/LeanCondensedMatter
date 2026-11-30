@@ -114,25 +114,6 @@ theorem expectation_evolveDensityOperator_eq_heisenberg
     (((ρ.isTraceClass.comp_right (star (freePropagator system t))).comp_right A).trace_comp_comm
       (freePropagator system t)).symm
 
-/-- The complex pure-state expectation is identical in the Schrödinger and Heisenberg pictures. -/
-theorem expValue_evolveState_eq_heisenberg
-    (A : Observable H) (ψ : StateVector H) (t : ℝ) :
-    inner ℂ (evolveState system ψ t).1 (A.1 (evolveState system ψ t).1) =
-      inner ℂ ψ.1 ((heisenbergObservable system A t).1 ψ.1) := by
-  rw [← DensityOperator.expectation_pure (evolveState system ψ t) A.1,
-    ← evolveDensityOperator_pure, expectation_evolveDensityOperator_eq_heisenberg]
-  exact DensityOperator.expectation_pure ψ (heisenbergObservable system A t).1
-
-/-- The lossless real observable expectation is identical in the Schrödinger and Heisenberg
-pictures. -/
-theorem observableExpValue_evolveState_eq_heisenberg
-    (A : Observable H) (ψ : StateVector H) (t : ℝ) :
-    observableExpValue A (evolveState system ψ t) =
-      observableExpValue (heisenbergObservable system A t) ψ := by
-  apply Complex.ofReal_injective
-  rw [coe_observableExpValue, coe_observableExpValue,
-    expValue_evolveState_eq_heisenberg system]
-
 /-- The lossless real density-state observable expectation is identical in the Schrödinger and
 Heisenberg pictures. -/
 theorem observableExpectation_evolveDensityOperator_eq_heisenberg
@@ -143,14 +124,6 @@ theorem observableExpectation_evolveDensityOperator_eq_heisenberg
   rw [← (evolveDensityOperator system ρ t).expectation_observable A,
     ← ρ.expectation_observable (heisenbergObservable system A t)]
   exact expectation_evolveDensityOperator_eq_heisenberg system ρ A.1 t
-
-/-- Physical pure-state observable expectations obey the same Schrödinger/Heisenberg equivalence as
-their underlying density operators. -/
-theorem observableExpectation_evolvePureState_eq_heisenberg
-    (ρ : PureState H) (A : Observable H) (t : ℝ) :
-    (evolvePureState system ρ t).observableExpectation A =
-      ρ.observableExpectation (heisenbergObservable system A t) := by
-  exact observableExpectation_evolveDensityOperator_eq_heisenberg system ρ.1 A t
 
 end
 end LinearResponse

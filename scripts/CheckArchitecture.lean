@@ -251,8 +251,6 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
     `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
   #[
     { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := pictureModule },
-    { declaration := `QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg, moduleName := pictureModule },
-    { declaration := `QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_heisenberg, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
@@ -287,12 +285,8 @@ private def conservationOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
-    { declaration := `QuantumTheory.LinearResponse.expValue_evolveState_eq_of_commute_hamiltonian, moduleName := conservationModule },
-    { declaration := `QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian, moduleName := conservationModule },
-    { declaration := `QuantumTheory.LinearResponse.expValue_hamiltonian_evolveState, moduleName := conservationModule },
-    { declaration := `QuantumTheory.LinearResponse.observableExpValue_hamiltonian_evolveState, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_hamiltonian_evolveDensityOperator, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.observableExpectation_hamiltonian_evolveDensityOperator, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
@@ -321,13 +315,11 @@ private def diagonalOwnerRequirements : Array OwnerRequirement :=
   ]
 
 private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
-  let postulatesModule := `LeanCondensedMatter.QuantumTheory.Postulates
   let observableExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
   #[
     { declaration := `POVM,
       moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
-    { declaration := `QuantumTheory.observableExpValue, moduleName := postulatesModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectation,
       moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.probNNReal, moduleName := bornModule },
@@ -337,7 +329,6 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
   ]
 
 private def semanticOwnerRequirements : Array OwnerRequirement :=
-  let postulatesModule := `LeanCondensedMatter.QuantumTheory.Postulates
   let observableExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
   let eigenbasisDynamicsModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
@@ -346,7 +337,6 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
   let freeEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
   let recursionModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
   #[
-    { declaration := `QuantumTheory.coe_observableExpValue, moduleName := postulatesModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectationSelfAdjoint, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_observable, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectation_pure, moduleName := observableExpectationModule },
@@ -390,8 +380,6 @@ private def namespaceRequirements : Array NamespaceRequirement := #[
 
 private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := Id.run do
   let mut errors : Array String := #[]
-  errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.coe_observableExpValue #[
-    `QuantumTheory.observableExpValue, `Inner.inner]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.DensityOperator.expectation_observable #[
     `QuantumTheory.DensityOperator.expectation, `QuantumTheory.DensityOperator.observableExpectation]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
