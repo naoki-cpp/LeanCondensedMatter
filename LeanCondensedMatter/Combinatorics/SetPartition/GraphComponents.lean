@@ -123,6 +123,30 @@ theorem reachable_finTwo_of_even_left_components
   simp at hParity
 
 omit [DecidableEq V] in
+/-- If edges preserve the index of a dependent fiber decomposition and each fiber is
+internally reachable, reachability is exactly equality of fiber indices. -/
+theorem reachable_iff_same_fiber
+    {ι : Type*} {W : ι → Type*} (G : SimpleGraph V)
+    (e : V ≃ (Σ i, W i))
+    (hAdj : ∀ a b, G.Adj a b → (e a).1 = (e b).1)
+    (hwithin : ∀ i (u v : W i), G.Reachable (e.symm ⟨i, u⟩) (e.symm ⟨i, v⟩))
+    (a b : V) :
+    G.Reachable a b ↔ (e a).1 = (e b).1 := by
+  constructor
+  · intro h
+    simpa only [Relation.reflTransGen_eq_self] using
+      (Relation.ReflTransGen.lift (p := Eq)
+        (fun x => (e x).1) hAdj a b
+        ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h))
+  · intro h
+    obtain ⟨⟨i, u⟩, ha⟩ := e.symm.surjective a
+    obtain ⟨⟨j, v⟩, hb⟩ := e.symm.surjective b
+    rw [← ha, ← hb] at h ⊢
+    simp only [Equiv.apply_symm_apply] at h
+    subst j
+    exact hwithin i u v
+
+omit [DecidableEq V] in
 /-- Reachability in the image of an injective, adjacency-reflecting map lifts to the
 domain graph when the image is closed under taking adjacent vertices. -/
 theorem reachable_of_closed_image

@@ -157,20 +157,10 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block
     (v w : ExternalInsertionVertex E S) :
     (layout.assembleDiagram S F).vertexGraph.Reachable v w ↔
       (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
-  constructor
-  · intro h
-    simpa only [Relation.reflTransGen_eq_self] using
-      (Relation.ReflTransGen.lift (p := Eq)
-        (fun x : ExternalInsertionVertex E S => (layout.vertexEquiv S x).1)
-        (fun _ _ hadj => layout.assembleDiagram_adj_same_block S F hadj))
-        v w ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h)
-  · intro hblock
-    obtain ⟨⟨B, u⟩, hv⟩ := (layout.vertexEquiv S).symm.surjective v
-    obtain ⟨⟨C, w'⟩, hw⟩ := (layout.vertexEquiv S).symm.surjective w
-    rw [← hv, ← hw] at hblock ⊢
-    simp only [Equiv.apply_symm_apply] at hblock
-    subst C
-    exact ((hconnected B) u w').map (layout.blockGraphEmbedding S F B).toHom
+  exact SimpleGraph.reachable_iff_same_fiber _ (layout.vertexEquiv S)
+    (fun _ _ h => layout.assembleDiagram_adj_same_block S F h)
+    (fun B u v => ((hconnected B) u v).map (layout.blockGraphEmbedding S F B).toHom)
+    v w
 
 /-- The block selected by the increasing source-slot equivalence is
 precisely the part of the prescribed partition containing that source. -/
