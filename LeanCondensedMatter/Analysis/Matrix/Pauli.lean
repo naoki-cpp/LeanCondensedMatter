@@ -452,12 +452,38 @@ theorem trace_parity_antisymmetric_xz_pauliCoefficients
           pauliScalarCoefficient C * pauliVectorCoefficient A .y) +
         b * (pauliVectorCoefficient A .y * pauliVectorCoefficient C .x -
           pauliVectorCoefficient A .x * pauliVectorCoefficient C .y)) := by
-  dsimp only
-  simp [Matrix.trace, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum,
-    Fin.sum_univ_two, pauliZ, pauliScalarCoefficient, pauliVectorCoefficient]
-  ring_nf
-  simp only [Complex.I_sq]
-  ring
+  let B : PauliMatrix := !![b + gz, gx; gx, b - gz]
+  let M := pauliZ * B * pauliZ * B * pauliZ
+  have hM : M = !![(b + gz) ^ 2 - gx ^ 2, -2 * gx * gz;
+      -2 * gx * gz, gx ^ 2 - (b - gz) ^ 2] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [M, B, pauliZ, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  have hy : pauliVectorCoefficient M .y = 0 := by
+    simp [hM, pauliVectorCoefficient]
+  have hz : pauliVectorCoefficient pauliZ .y = 0 := by
+    simp [pauliZ, pauliVectorCoefficient]
+  have h := trace_four_antisymmetric_eq_xz_plane_minors A M C pauliZ hy hz
+  dsimp only at h
+  have hmScalar : pauliScalarCoefficient M = 2 * b * gz := by
+    simp [hM, pauliScalarCoefficient] <;> ring
+  have hmX : pauliVectorCoefficient M .x = -2 * gx * gz := by
+    simp [hM, pauliVectorCoefficient] <;> ring
+  have hzScalar : pauliScalarCoefficient pauliZ = 0 := by
+    norm_num [pauliZ, pauliScalarCoefficient]
+  have hzX : pauliVectorCoefficient pauliZ .x = 0 := by
+    simp [pauliZ, pauliVectorCoefficient]
+  have hzZ : pauliVectorCoefficient pauliZ .z = 1 := by
+    norm_num [pauliZ, pauliVectorCoefficient]
+  change Matrix.trace (A * (pauliZ * B * pauliZ) * B * (-(pauliZ * C * pauliZ))) -
+    Matrix.trace (C * (pauliZ * B * pauliZ) * B * (-(pauliZ * A * pauliZ))) = _
+  calc
+    _ = -(Matrix.trace (A * M * C * pauliZ) - Matrix.trace (C * M * A * pauliZ)) := by
+      simp only [M, mul_neg, Matrix.trace_neg, mul_assoc]
+      ring
+    _ = _ := by
+      rw [h, hmScalar, hmX, hzScalar, hzX, hzZ]
+      ring
 
 /-- Parity-antisymmetric trace for a symmetric middle matrix and the transverse
 relation between the two current coefficients. All coefficients are extracted
