@@ -410,84 +410,6 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
       simp [polarFourierZerothAngularKernel, polarFourierFirstCosineAngularKernel,
         polarFourierSecondCosineAngularKernel]
 
-private theorem integral_polarFourierRadialPhase_shifted_second_harmonics
-    (z p angle : ℝ) (a b c d e : ℂ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ((p : ℂ) * polarFourierRadialPhase z (θ - angle)) *
-        (a + ((Real.cos θ : ℝ) : ℂ) * b + ((Real.sin θ : ℝ) : ℂ) * c +
-          ((((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2)) * d +
-          (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ)) * e)) =
-      (p : ℂ) *
-        (polarFourierZerothAngularKernel z * a +
-          polarFourierFirstCosineAngularKernel z *
-            (((Real.cos angle : ℝ) : ℂ) * b + ((Real.sin angle : ℝ) : ℂ) * c) +
-          polarFourierSecondCosineAngularKernel z *
-            (((((Real.cos angle : ℝ) : ℂ) ^ 2) -
-                (((Real.sin angle : ℝ) : ℂ) ^ 2)) * d +
-              (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) * e)) := by
-  let f : ℝ → ℂ := fun α =>
-    ((p : ℂ) * polarFourierRadialPhase z α) *
-      (a + ((Real.cos (α + angle) : ℝ) : ℂ) * b +
-        ((Real.sin (α + angle) : ℝ) : ℂ) * c +
-        ((((Real.cos (α + angle) : ℝ) : ℂ) ^ 2) -
-          (((Real.sin (α + angle) : ℝ) : ℂ) ^ 2)) * d +
-        (((Real.cos (α + angle) : ℝ) : ℂ) *
-          ((Real.sin (α + angle) : ℝ) : ℂ)) * e)
-  have hf : Function.Periodic f (2 * Real.pi) := by
-    intro α
-    simp only [f, polarFourierRadialPhase]
-    rw [Real.cos_add_two_pi]
-    have hangle : α + 2 * Real.pi + angle = (α + angle) + 2 * Real.pi := by
-      ring
-    rw [hangle, Real.cos_add_two_pi, Real.sin_add_two_pi]
-  calc
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-        ((p : ℂ) * polarFourierRadialPhase z (θ - angle)) *
-          (a + ((Real.cos θ : ℝ) : ℂ) * b + ((Real.sin θ : ℝ) : ℂ) * c +
-            ((((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2)) * d +
-            (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ)) * e)) =
-        ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (θ - angle) := by
-          apply intervalIntegral.integral_congr
-          intro θ _
-          simp [f]
-    _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ := by
-      rw [intervalIntegral.integral_comp_sub_right]
-      simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using
-        hf.intervalIntegral_add_eq (-angle) 0
-    _ = (p : ℂ) *
-        (polarFourierZerothAngularKernel z * a +
-          polarFourierFirstCosineAngularKernel z *
-            (((Real.cos angle : ℝ) : ℂ) * b + ((Real.sin angle : ℝ) : ℂ) * c) +
-          polarFourierSecondCosineAngularKernel z *
-            (((((Real.cos angle : ℝ) : ℂ) ^ 2) -
-                (((Real.sin angle : ℝ) : ℂ) ^ 2)) * d +
-              (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) * e)) := by
-      let coefficients : AngularHarmonicCoefficients ℂ :=
-        { constant := a
-          firstCosine :=
-            ((Real.cos angle : ℝ) : ℂ) * b + ((Real.sin angle : ℝ) : ℂ) * c
-          firstSine :=
-            -((Real.sin angle : ℝ) : ℂ) * b + ((Real.cos angle : ℝ) : ℂ) * c
-          secondCosine :=
-            (((Real.cos angle : ℝ) : ℂ) ^ 2 - ((Real.sin angle : ℝ) : ℂ) ^ 2) * d +
-              ((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ) * e
-          secondMixed :=
-            -4 * (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) * d +
-              (((Real.cos angle : ℝ) : ℂ) ^ 2 - ((Real.sin angle : ℝ) : ℂ) ^ 2) * e }
-      have hchange :
-          (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) =
-            ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-              ((p : ℂ) * polarFourierRadialPhase z θ) * coefficients.eval θ := by
-        apply intervalIntegral.integral_congr
-        intro θ _
-        simp only [f, coefficients, AngularHarmonicCoefficients.eval, smul_eq_mul]
-        rw [Real.cos_add, Real.sin_add]
-        push_cast
-        ring
-      rw [hchange]
-      simpa [coefficients, AngularHarmonicCoefficients.eval, smul_eq_mul] using
-        integral_polarFourierRadialPhase_harmonicCoefficients coefficients z p
-
 /-- Phase-weighted full-angle reduction of canonical harmonic coefficients at an arbitrary
 real-space polar angle. -/
 theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
@@ -504,10 +426,52 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients_shifted
                 (((Real.sin angle : ℝ) : ℂ) ^ 2)) * coefficients.secondCosine +
               (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
                 coefficients.secondMixed)) := by
-  simpa [AngularHarmonicCoefficients.eval, smul_eq_mul] using
-    (integral_polarFourierRadialPhase_shifted_second_harmonics
-      z p angle coefficients.constant coefficients.firstCosine coefficients.firstSine
-      coefficients.secondCosine coefficients.secondMixed)
+  let f : ℝ → ℂ := fun α =>
+    ((p : ℂ) * polarFourierRadialPhase z α) * coefficients.eval (α + angle)
+  have hf : Function.Periodic f (2 * Real.pi) := by
+    intro α
+    simp only [f, polarFourierRadialPhase, AngularHarmonicCoefficients.eval]
+    rw [Real.cos_add_two_pi]
+    have hangle : α + 2 * Real.pi + angle = (α + angle) + 2 * Real.pi := by
+      ring
+    rw [hangle, Real.cos_add_two_pi, Real.sin_add_two_pi]
+  let shifted : AngularHarmonicCoefficients ℂ :=
+    { constant := coefficients.constant
+      firstCosine :=
+        ((Real.cos angle : ℝ) : ℂ) * coefficients.firstCosine +
+          ((Real.sin angle : ℝ) : ℂ) * coefficients.firstSine
+      firstSine :=
+        -((Real.sin angle : ℝ) : ℂ) * coefficients.firstCosine +
+          ((Real.cos angle : ℝ) : ℂ) * coefficients.firstSine
+      secondCosine :=
+        (((Real.cos angle : ℝ) : ℂ) ^ 2 - ((Real.sin angle : ℝ) : ℂ) ^ 2) *
+          coefficients.secondCosine +
+          ((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ) * coefficients.secondMixed
+      secondMixed :=
+        -4 * (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
+          coefficients.secondCosine +
+          (((Real.cos angle : ℝ) : ℂ) ^ 2 - ((Real.sin angle : ℝ) : ℂ) ^ 2) *
+            coefficients.secondMixed }
+  calc
+    _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (θ - angle) := by
+      apply intervalIntegral.integral_congr
+      intro θ _
+      simp [f]
+    _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ := by
+      rw [intervalIntegral.integral_comp_sub_right]
+      simpa [sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using
+        hf.intervalIntegral_add_eq (-angle) 0
+    _ = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+          ((p : ℂ) * polarFourierRadialPhase z θ) * shifted.eval θ := by
+      apply intervalIntegral.integral_congr
+      intro θ _
+      simp only [f, shifted, AngularHarmonicCoefficients.eval, smul_eq_mul]
+      rw [Real.cos_add, Real.sin_add]
+      push_cast
+      ring
+    _ = _ := by
+      simpa only [shifted] using
+        integral_polarFourierRadialPhase_harmonicCoefficients shifted z p
 
 end
 end PolarRadialKernels
