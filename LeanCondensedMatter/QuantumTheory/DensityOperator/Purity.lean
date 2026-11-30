@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.DensityOperator.PureState
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
 
 /-!

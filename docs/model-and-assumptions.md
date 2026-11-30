@@ -8,15 +8,14 @@ the current Lean APIs. Module ownership is described in the track roadmaps and a
 ### Pure states and observables
 
 - A normalized pure-state representative is `QuantumTheory.StateVector H` in a complex Hilbert space.
-- A physical pure state is `QuantumTheory.PureState H`, a density operator known to equal
-  `QuantumTheory.pure ψ` for some normalized representative `ψ`.
+- Physical states are `QuantumTheory.DensityOperator H`; `QuantumTheory.IsPureDensity ρ`
+  asserts that the state equals `QuantumTheory.pure ψ` for some normalized representative `ψ`.
 - An observable is a bounded self-adjoint operator `QuantumTheory.Observable H`.
 - The vector-representative expectation is the inner product `inner ℂ ψ.1 (A.1 ψ.1)`.
 - Unit-modulus global phases leave `QuantumTheory.pure ψ` unchanged, and
   `QuantumTheory.pure_eq_iff_exists_phase` proves that two normalized representatives define the
-  same rank-one density operator exactly when they differ by such a phase. The corresponding result
-  for physical pure states is `PureState.ofStateVector_eq_iff_exists_phase`. A separate
-  projective/ray quotient presentation is not part of the current API.
+  same rank-one density operator exactly when they differ by such a phase. No separate pure-state
+  subtype or projective/ray quotient is needed.
 
 ### Spin-1/2 polarization
 
@@ -33,8 +32,7 @@ the current Lean APIs. Module ownership is described in the track roadmaps and a
 
 `QuantumTheory.DensityOperator H` is the canonical density-state representation. Its stored data are a
 positive bounded operator with general trace-class membership and canonical complex trace `1`.
-Compactness, self-adjointness, spectral summability, and spectral trace `1` are derived. Physical pure states form the subtype `QuantumTheory.PureState H`; arbitrary mixed states
-are represented directly by `DensityOperator H`.
+Compactness, self-adjointness, spectral summability, and spectral trace `1` are derived. Pure and mixed states use the same `DensityOperator H`; purity is a predicate on that type.
 
 The model is dimension-independent. The canonical purity characterization is
 `QuantumTheory.isPureDensity_iff_purity_eq_one`; in finite dimensions,
@@ -226,9 +224,9 @@ and later thermodynamic limits is documented in
 | Physical notion | Lean counterpart | Primary module |
 |---|---|---|
 | Normalized pure-state representative | `QuantumTheory.StateVector H` | `QuantumTheory/Postulates.lean` |
-| Physical pure state | `QuantumTheory.PureState H` | `QuantumTheory/DensityOperator/PureState.lean` |
+| Pure density predicate | `QuantumTheory.IsPureDensity ρ` | `QuantumTheory/DensityOperator/Pure.lean` |
 | Bounded observable | `QuantumTheory.Observable H` | `QuantumTheory/Postulates.lean` |
-| Vector-state expectation | `inner ℂ ψ.1 (A.1 ψ.1)` | `QuantumTheory/Postulates.lean` |
+| Rank-one expectation formula | `DensityOperator.expectation_pure` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |

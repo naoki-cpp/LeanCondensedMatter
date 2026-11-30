@@ -23,7 +23,7 @@ U₀(t) = exp (-(i t / ℏ) H₀),
 
 with unitarity, norm preservation, Schrödinger-picture state evolution, Heisenberg observable
 evolution, density-operator evolution, density-state expectation equivalence between pictures,
-and restriction of density evolution to physical `PureState` values.
+and preservation of the pure-density predicate.
 
 `LinearResponse/Dynamics/Unitary` owns Heisenberg evolution and its algebraic laws for a
 one-parameter unitary group `U : Multiplicative ℝ →* unitary (H →L[ℂ] H)`.
@@ -92,17 +92,15 @@ Status: `proved` for the current positive general trace-class density model and 
 physical pure states.
 
 `QuantumTheory.DensityOperator H` bundles a positive bounded operator with general trace-class
-membership and canonical complex trace `1`; compact self-adjoint spectral data are derived. `QuantumTheory.PureState H` is the subtype of density
-operators represented by some normalized state vector through `QuantumTheory.pure`. The API includes:
+membership and canonical complex trace `1`; compact self-adjoint spectral data are derived. `QuantumTheory.IsPureDensity ρ` expresses existence of a normalized representative through
+`QuantumTheory.pure`. The API includes:
 
-- the rank-one embedding `QuantumTheory.pure` and `PureState.ofStateVector`;
-- existence of a normalized vector representative for every `PureState`;
+- the rank-one embedding `QuantumTheory.pure`;
 - equivalence between equality of normalized rank-one density operators and unit-modulus global-phase
-  equivalence of their representatives, together with the corresponding `PureState.ofStateVector`
-  equality theorem;
+  equivalence of their representatives;
 - density-state expectations with exact diagonal formulas for rank-one states;
-- bounded unitary evolution of `PureState`, preservation of the pure-density predicate, and exact
-  agreement with representative evolution;
+- preservation of the pure-density predicate under density evolution and exact agreement with
+  representative evolution;
 - normalized complex and lossless real observable expectations;
 - positivity, reality, contractivity, and countable Hilbert-basis formulas;
 - finite-dimensional matrix-trace specializations;
