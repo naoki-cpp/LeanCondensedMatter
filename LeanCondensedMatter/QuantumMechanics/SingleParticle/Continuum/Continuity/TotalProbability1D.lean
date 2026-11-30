@@ -46,24 +46,13 @@ theorem hasDerivAt_totalProbability1D
     HasDerivAt
       (fun τ => totalProbability1D (ψ τ))
       (∫ x, probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x)) t := by
-  have hFMeas : ∀ᶠ τ in nhds t,
-      AEStronglyMeasurable (fun x => probabilityDensityValue (ψ τ x)) volume := by
-    filter_upwards [hs] with τ hτ
-    exact hDensityMeas τ hτ
-  have hBoundAE : ∀ᵐ x ∂volume, ∀ τ ∈ s,
-      ‖probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x :=
-    Filter.Eventually.of_forall fun x τ hτ => hBound x τ hτ
-  have hDiff : ∀ᵐ x ∂volume, ∀ τ ∈ s,
-      HasDerivAt
-        (fun u => probabilityDensityValue (ψ u x))
-        (probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)) τ :=
-    Filter.Eventually.of_forall fun x τ hτ =>
-      hasDerivAt_probabilityDensityValue (htime x τ hτ)
-  have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x => probabilityDensityValue (ψ τ x))
     (F' := fun τ x => probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x))
-    hs hFMeas hDensityIntegrable hDensityRateMeas hBoundAE hBoundIntegrable hDiff
-  simpa [totalProbability1D] using h.2
+    hs (Filter.Eventually.mono hs hDensityMeas) hDensityIntegrable hDensityRateMeas
+    (Filter.Eventually.of_forall hBound) hBoundIntegrable
+    (Filter.Eventually.of_forall fun x τ hτ =>
+      hasDerivAt_probabilityDensityValue (htime x τ hτ))).2
 
 /-- A Schwartz-valued scalar-potential Schrödinger trajectory conserves total probability at `t`
 under the explicit dominated time-differentiation hypotheses. -/
@@ -96,32 +85,6 @@ theorem hasDerivAt_totalProbability1D_of_schrodinger_schwartz
       ℏ κ hℏ (ψ t) (ψt := ψt t) hschrodinger
   rw [hzero] at hdensity
   exact hdensity
-
-/-- Pointwise derivative form of Schwartz total-probability conservation. -/
-theorem deriv_totalProbability1D_of_schrodinger_schwartz_eq_zero
-    (t ℏ κ : ℝ) (hℏ : ℏ ≠ 0)
-    {s : Set ℝ} {bound : ℝ → ℝ}
-    (ψ : ℝ → SchwartzMap ℝ ℂ) {ψt : ℝ → ℝ → ℂ} {potential : ℝ → ℝ}
-    (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable (fun x => probabilityDensityValue (ψ τ x)) volume)
-    (hDensityIntegrable : Integrable
-      (fun x => probabilityDensityValue (ψ t x)) volume)
-    (hDensityRateMeas : AEStronglyMeasurable
-      (fun x => probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x)) volume)
-    (hBound : ∀ x, ∀ τ ∈ s,
-      ‖probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤ bound x)
-    (hBoundIntegrable : Integrable bound volume)
-    (htime : ∀ x, ∀ τ ∈ s,
-      HasDerivAt (fun u => ψ u x) (ψt τ x) τ)
-    (hschrodinger : ∀ x,
-      Complex.I * (ℏ : ℂ) * ψt t x =
-        -(κ : ℂ) * schwartzSpatialSecondDerivative1D (ψ t) x +
-          (potential x : ℂ) * ψ t x) :
-    deriv (fun τ => totalProbability1D (ψ τ)) t = 0 :=
-  (hasDerivAt_totalProbability1D_of_schrodinger_schwartz
-    t ℏ κ hℏ ψ hs hDensityMeas hDensityIntegrable hDensityRateMeas hBound
-      hBoundIntegrable htime hschrodinger).deriv
 
 end
 end Continuum
