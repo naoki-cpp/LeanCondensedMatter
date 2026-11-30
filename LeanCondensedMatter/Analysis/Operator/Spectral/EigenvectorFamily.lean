@@ -403,7 +403,9 @@ theorem hasSum_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric
     rw [hb a]
     change (inner ℂ (eigenvectorFamily hT a) x : ℂ) •
       (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = _
-    rw [apply_eigenvectorFamily hT a, smul_smul, smul_smul, mul_comm]
+    rw [apply_eigenvectorFamily hT a]
+    exact smul_comm (inner ℂ (eigenvectorFamily hT a) x : ℂ)
+      (a.1.1 : ℂ) (eigenvectorFamily hT a)
   simpa only [heq] using h
 
 
