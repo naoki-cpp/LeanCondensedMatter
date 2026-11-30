@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.POVM.PVM
+import LeanCondensedMatter.Analysis.Operator.POVM.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 

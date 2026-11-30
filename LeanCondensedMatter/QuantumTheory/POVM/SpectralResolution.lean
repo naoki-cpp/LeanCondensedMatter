@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Operator.Spectral.CyclicSpectral
-import LeanCondensedMatter.Analysis.Operator.POVM.PVM
+import LeanCondensedMatter.Analysis.Operator.POVM.Basic
 import LeanCondensedMatter.QuantumTheory.POVM.Measure
 
 /-!
