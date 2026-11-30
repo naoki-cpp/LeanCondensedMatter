@@ -45,8 +45,7 @@ The following remain because their statements match recurring project boundaries
 
 `Analysis/InfiniteSum/` owns:
 
-- finite products of summable series indexed by `Finsupp`;
-- geometric product specializations (`FinsuppProduct.lean`);
+- finite products of absolutely summable series indexed by `Finsupp` (`FinsuppProduct.lean`);
 - normalization of summable real families (`Normalization.lean`), including
   `Real.normalizedWeight`, absolute summability, unit mass under a nonzero total,
   nonnegativity under nonnegative weights, and invariance under nonzero common scaling.
@@ -194,9 +193,7 @@ modules.
 
 Current general-purpose candidates include:
 
-- `Finsupp.hasSum_prod_nonneg`;
-- `Finsupp.hasSum_prod`;
-- `Finsupp.hasSum_prod_geometric`.
+- `Finsupp.hasSum_prod`.
 
 Each candidate must be rechecked against the then-current Mathlib API before submission.
 
@@ -212,7 +209,7 @@ canonical project API; the statements, hypotheses, and in-repository consumers m
 | `List.Interleaves` and its order lemmas | `Combinatorics/Common/ListFlatMapOrder` and shuffle/order modules | **Different interface**: interleaving two lists with a relation is not automatically the ordering of arbitrary blocks of a duplicate-free `List.flatMap`. A reusable bridge would be needed before dropping the existing theorems. |
 | `lp.hasSum_norm`, `HilbertBasis.repr_apply_apply` | Hilbert-basis Parseval | **Reuse the shared bridge**: `HilbertBasis.hasSum_norm_sq_inner` specializes Mathlib's `lp.hasSum_norm` at `p = 2` through the Hilbert basis isometry. Consumers normalize inner-product orientation with `norm_inner_symm` as needed. |
 | `HasSum.prod_fiberwise`, `Equiv.hasSum_iff` | Hilbert–Schmidt and Born probability sums | **Use directly**: reindex the product sum with `Equiv.prodComm` and identify each fiber via `HasSum.prod_fiberwise`; consumers keep the sum witness rather than reconstruct it from summability and a total equality. |
-| Existing product-of-series primitives | `Analysis/InfiniteSum/FinsuppProduct` | **Retain** `Finsupp.hasSum_prod_nonneg`, `Finsupp.hasSum_prod`, and the geometric specialization: no theorem with their finite-`Finsupp` multisum statement was found in the pinned Mathlib product/sum APIs surveyed. |
+| Existing product-of-series primitives | `Analysis/InfiniteSum/FinsuppProduct` | **Retain** `Finsupp.hasSum_prod`: no theorem with their finite-`Finsupp` multisum statement was found in the pinned Mathlib product/sum APIs surveyed. |
 
 For the newly introduced candidates, see
 [Mathlib finite-product extension](https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean)
@@ -243,7 +240,7 @@ manual review of abstraction boundaries, downstream use, and total code reductio
 
 ## Remaining technical debt
 
-`Analysis/InfiniteSum/FinsuppProduct.lean` contains finite-cardinality induction proofs.
+`Analysis/InfiniteSum/FinsuppProduct.lean` contains a finite-cardinality induction proof.
 The current implementation uses the default finite heartbeat budget, Mathlib's
 `finSuccEquiv` and `Finsupp.optionEquiv` for reindexing, and the general product theorem
 for the geometric specialization. Aggressively inlining the named summability witnesses
