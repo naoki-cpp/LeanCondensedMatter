@@ -31,13 +31,9 @@ theorem integral_strictThreshold_mul_spectralKernel_eq_arctan_of_cutoff_mem
         Real.arctan (radius / broadening) := by
   have hcut := MeasureTheory.integral_indicator_Iio (μ := volume)
     (fun energy => spectralKernel (energy - center) broadening) hleft hright
+  simp only [Set.indicator, Set.mem_Iio] at hcut
   simp only [ite_mul, one_mul, zero_mul]
-  rw [show (∫ energy in center - radius..center + radius,
-      if energy < cutoff then spectralKernel (energy - center) broadening else 0) =
-      ∫ energy in center - radius..cutoff,
-        spectralKernel (energy - center) broadening by
-    simpa [Set.indicator] using hcut]
-  rw [intervalIntegral.integral_comp_sub_right
+  rw [hcut, intervalIntegral.integral_comp_sub_right
     (fun offset => spectralKernel offset broadening) center,
     integral_spectralKernel, show center - radius - center = -radius by ring,
     show (-radius) / broadening = -(radius / broadening) by ring, Real.arctan_neg]

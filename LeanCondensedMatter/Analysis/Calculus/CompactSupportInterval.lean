@@ -28,11 +28,9 @@ theorem integral_indicator_Iio {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   calc
     (∫ x in a..b, (Iio c).indicator f x ∂μ) =
         ∫ x in a..b, (Iic c).indicator f x ∂μ := by
-      apply intervalIntegral.integral_congr_ae
       have h : (Iio c).indicator f =ᵐ[μ] (Iic c).indicator f :=
         indicator_ae_eq_of_ae_eq_set Iio_ae_eq_Iic
-      filter_upwards [h] with x hx
-      exact fun _ => hx
+      exact intervalIntegral.integral_congr_ae (h.mono fun _ hx _ => hx)
     _ = ∫ x in a..c, f x ∂μ := intervalIntegral.integral_indicator ⟨ha, hb⟩
 
 /-- A pairing that vanishes when its first argument is zero has the same interval
