@@ -314,11 +314,12 @@ channel is odd. -/
   have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
-      finiteCutoffContinuumBornDysonRadialGreenEntryKernel, harg] <;>
-    simp [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum,
-      Fin.sum_univ_two, polarFourierZerothAngularKernel_neg,
-      polarFourierFirstCosineAngularKernel_neg]
+    simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum,
+      Fin.sum_univ_two,
+      finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
+      finiteCutoffContinuumBornDysonRadialGreenEntryKernel, harg,
+      polarFourierZerothAngularKernel_neg, polarFourierFirstCosineAngularKernel_neg] <;>
+    simp
 
 end
 
