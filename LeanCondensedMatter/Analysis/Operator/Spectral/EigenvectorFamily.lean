@@ -14,7 +14,7 @@ set_option linter.style.header false
 /-!
 # Nonzero eigenvector families for compact operators
 
-For compact self-adjoint operators, the nonzero real eigenspaces admit a countable
+For compact self-adjoint operators, the nonzero real eigenspaces admit an
 orthonormal family that reconstructs the operator and supports spectral trace sums.
 The equality of complex and real spectral suprema follows from symmetry alone.
 -/
@@ -79,58 +79,6 @@ theorem apply_eigenvectorFamily (hT : IsCompactOperator T) (a : EigenvectorIndex
   apply Module.End.mem_eigenspace_iff.mp
   haveI := finiteDimensional_eigenspace_ne_zero hT a.1
   exact Submodule.coe_mem _
-
-/-- Only finitely many eigenvector indices of a compact symmetric operator can exceed
-a positive absolute-eigenvalue threshold: their images form a uniformly separated family
-in a compact set. -/
-theorem finite_large_eigenvalue_index (hT : IsCompactOperator T) (hT' : T.IsSymmetric)
-    {ε : ℝ} (hε : 0 < ε) :
-    {a : EigenvectorIndex T | ε ≤ |a.1.1|}.Finite := by
-  classical
-  let I := {a : EigenvectorIndex T // ε ≤ |a.1.1|}
-  let e : I → H := fun a => eigenvectorFamily hT a.1
-  let g : I → H := fun a => T (e a)
-  have he : Orthonormal ℂ e :=
-    (orthonormal_eigenvectorFamily hT hT').comp Subtype.val Subtype.val_injective
-  have hg (a : I) : g a = (a.1.1.1 : ℂ) • e a :=
-    apply_eigenvectorFamily hT a.1
-  have hnorm (a : I) : ε ≤ ‖g a‖ := by
-    rw [hg, norm_smul, he.1 a]
-    simpa using a.2
-  have hsep : Pairwise fun a b : I => ε ≤ dist (g a) (g b) := by
-    intro a b hab
-    have horth : inner ℂ (g a) (g b) = 0 := by
-      rw [hg a, hg b, inner_smul_left, inner_smul_right, he.2 hab]
-      simp
-    rw [dist_eq_norm, ← sq_le_sq₀ hε.le (norm_nonneg _), @norm_sub_sq ℂ, horth]
-    simp only [RCLike.zero_re, mul_zero, sub_zero]
-    exact (pow_le_pow_left₀ hε.le (hnorm a) 2).trans
-      (le_add_of_nonneg_right (sq_nonneg _))
-  obtain ⟨K, hK, hKsub⟩ := hT.image_closedBall_subset_compact 1
-  letI : TopologicalSpace I := ⊥
-  letI : DiscreteTopology I := ⟨rfl⟩
-  have hclosed : Topology.IsClosedEmbedding g :=
-    Metric.isClosedEmbedding_of_pairwise_le_dist hε hsep
-  have hpre : g ⁻¹' K = Set.univ :=
-    Set.eq_univ_of_forall fun a => hKsub ⟨e a, by simpa using (he.1 a).le, rfl⟩
-  exact Set.finite_coe_iff.mp (Finite.of_finite_univ
-    (hpre ▸ (hclosed.isCompact_preimage hK).finite_of_discrete))
-
-/-- **The eigenvector index of a compact self-adjoint operator is countable.** `EigenvectorIndex
-T` is the union, over `n : ℕ`, of the (finite, by `finite_large_eigenvalue_index`) set of
-indices with eigenvalue `≥ 1/(n+1)` in absolute value — every nonzero eigenvalue exceeds some
-such threshold, by the Archimedean property. -/
-theorem countable_eigenvectorIndex (hT : IsCompactOperator T) (hT' : T.IsSymmetric) :
-    Countable (EigenvectorIndex T) := by
-  have hcov : (Set.univ : Set (EigenvectorIndex T)) =
-      ⋃ n : ℕ, {a : EigenvectorIndex T | 1 / (n + 1 : ℝ) ≤ |a.1.1|} := by
-    ext a
-    simp only [Set.mem_univ, Set.mem_iUnion, Set.mem_ofPred_eq, true_iff]
-    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (abs_pos.mpr a.1.2)
-    exact ⟨n, hn.le⟩
-  rw [← Set.countable_univ_iff, hcov]
-  exact Set.countable_iUnion fun n =>
-    (finite_large_eigenvalue_index hT hT' (ε := 1 / (n + 1 : ℝ)) (by positivity)).countable
 
 /-- The span of `eigenvectorFamily` is the sum of all nonzero real eigenspaces. -/
 theorem span_eigenvectorFamily (hT : IsCompactOperator T) :
