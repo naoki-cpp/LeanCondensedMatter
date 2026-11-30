@@ -10,7 +10,6 @@ set_option linter.style.header false
 
 A single finite-cardinality induction tracks the sum together with its product-of-norms
 majorant, using Mathlib's `finSuccEquiv` and `Finsupp.optionEquiv` in the successor step.
-The nonnegative-real and geometric cases specialize the general result.
 -/
 
 namespace Finsupp
@@ -119,24 +118,6 @@ theorem hasSum_prod [Fintype ι] (f : ι → M → R) (a : ι → R) (hf : ∀ i
   exact (hasSum_prod_fin (Fintype.card ι)
     (fun i => f (e.symm i)) (fun i => a (e.symm i))
     (fun i => hf (e.symm i)) (fun i => habs (e.symm i))).1
-
-/-- **The nonnegative-real finite product of series converges** to the product of the individual
-sums, as a `Finsupp`-indexed multi-series. -/
-theorem hasSum_prod_nonneg [Fintype ι] (g : ι → M → ℝ) (b : ι → ℝ)
-    (hg : ∀ i, HasSum (g i) (b i)) (hnn : ∀ i n, 0 ≤ g i n) :
-    HasSum (fun n : ι →₀ M => ∏ i : ι, g i (n i)) (∏ i : ι, b i) :=
-  hasSum_prod g b hg (fun i =>
-    (hg i).summable.congr (fun n => (Real.norm_of_nonneg (hnn i n)).symm))
-
-/-- **The geometric-series specialization**. -/
-theorem hasSum_prod_geometric {R : Type*} [NormedField R] [CompleteSpace R] {ι : Type*}
-    [Fintype ι] (q : ι → R) (hq : ∀ i, ‖q i‖ < 1) :
-    HasSum (fun n : ι →₀ ℕ => ∏ i : ι, q i ^ n i) (∏ i : ι, (1 - q i)⁻¹) :=
-  hasSum_prod (fun i k => q i ^ k) (fun i => (1 - q i)⁻¹)
-    (fun i => hasSum_geometric_of_norm_lt_one (hq i))
-    (fun i => by
-      simp only [norm_pow]
-      exact summable_geometric_of_lt_one (norm_nonneg _) (hq i))
 
 end General
 
