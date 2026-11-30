@@ -162,9 +162,7 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
       finiteDimensionalOperatorTrace
           (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0) = 1 := by
     rw [bandProjectorOperator, matrixOperator, finiteDimensionalOperatorTrace_toEuclideanCLM,
-      bandProjector_eq_pauliCombination, Matrix.trace_smul, Matrix.trace_add,
-      InternalSpace.trace_pauliCombination]
-    norm_num [Matrix.trace]
+      trace_bandProjector]
   have htraceZ :
       finiteDimensionalOperatorTrace
           (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0 *
@@ -174,7 +172,8 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
     rw [← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM,
       bandProjector_eq_pauliCombination, smul_mul_assoc, add_mul, one_mul]
     rw [show sigmaZ = InternalSpace.pauliBasis .z by rfl]
-    simp [InternalSpace.trace_pauliCombination_mul_pauliBasis,
+    rw [Matrix.trace_smul, Matrix.trace_add, Matrix.trace_mul_comm]
+    simp [InternalSpace.trace_pauliBasis_mul_pauliCombination,
       diracPauliCoefficients]
     ring
   have henergy := energy_metallicFermiRadius v m fermiEnergy hvelocity hmF
