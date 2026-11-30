@@ -8,7 +8,7 @@ set_option linter.style.header false
 # Bosonic number operator
 
 The single-mode number operator is `N_i = a_i† a_i`. Its basis states have eigenvalue `n_i`, and
-the concrete exchange-algebra instance below gives the reordering identity `a_i a_i† = id + N_i`.
+the concrete exchange-algebra instance supplies the generic exchange relations.
 -/
 
 namespace SecondQuantization
@@ -54,12 +54,6 @@ theorem numberOperator_eq_diagonalOperator (i : Mode) :
   rw [Finsupp.diagonalOperator_single]
   exact numberOperator_basisState i n
 
-/-- The reordering identity `a_i a_i† = id + N_i`. -/
-theorem annihilate_comp_create_self (i : Mode) :
-    (annihilate i).comp (create i) =
-      (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) + numberOperator i := by
-  have h := Common.annihilate_comp_create_self (s := Common.Statistics.boson) (Config := Occupation Mode) i
-  rwa [Common.Statistics.zetaInt_boson, Int.cast_one, one_smul] at h
 
 end
 
