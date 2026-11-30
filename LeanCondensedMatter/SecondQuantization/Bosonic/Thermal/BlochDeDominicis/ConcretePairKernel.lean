@@ -41,12 +41,9 @@ private theorem grandCanonicalGibbsExpectation_eq_zero_of_charge
       (fun n : Occupation Mode => (particleNumber n : ℤ)) A q)
     (hq : q ≠ 0) :
     grandCanonicalGibbsExpectation ε β μ A = 0 := by
-  simpa only [grandCanonicalGibbsExpectation, grandCanonicalAlgebraicPartition,
-    imaginaryTimeEvolveFree, Common.diagonalEvolution] using
-    (Finsupp.diagonalTraceRatio_eq_zero_of_carriesShift hA hq
-      (fun n : Occupation Mode =>
-        Complex.exp (((-β) *
-          freeEigenvalue (fun k => ε k - μ) n : ℝ) : ℂ)))
+  simp only [grandCanonicalGibbsExpectation, imaginaryTimeEvolveFree,
+    Common.diagonalEvolution, Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift hA hq,
+    zero_div]
 
 /-- The grand-canonical free thermal pair kernel is exactly the normalized free-Gibbs expectation of the
 corresponding ordered two-field product. -/
