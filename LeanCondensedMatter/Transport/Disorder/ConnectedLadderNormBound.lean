@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.LadderNormBound
+import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Ring
@@ -131,7 +132,7 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
     calc
       ‖freeLeft * ladder (dressed - vertex) * freeRight‖ ≤
           ‖freeLeft‖ * ‖ladder (dressed - vertex)‖ * ‖freeRight‖ :=
-        norm_mul_three_le _ _ _
+        norm_mul₃_le
       _ ≤ leftBound * (q ^ 2 / (1 - q) * ‖vertex‖) * rightBound := by
         gcongr
       _ = (leftBound * rightBound) * (q ^ 2 / (1 - q) * ‖vertex‖) := by ring

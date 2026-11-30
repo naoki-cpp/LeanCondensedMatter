@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
+import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -109,7 +110,7 @@ theorem norm_exactSecondMoment_le_uniformPotential_sq
   calc
     ‖impurity * kernel * impurity‖ ≤
         ‖impurity‖ * ‖kernel‖ * ‖impurity‖ :=
-      norm_mul_three_le _ _ _
+      norm_mul₃_le
     _ ≤ potentialBound * ‖kernel‖ * potentialBound := by
       gcongr
     _ = potentialBound ^ 2 * ‖kernel‖ := by ring
@@ -134,7 +135,7 @@ theorem norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
         _ potentialBound hpotential
     _ ≤ potentialBound ^ 2 *
         (‖leftGreen‖ * ‖vertex‖ * ‖rightGreen‖) :=
-      mul_le_mul_of_nonneg_left (norm_mul_three_le _ _ _) (sq_nonneg _)
+      mul_le_mul_of_nonneg_left (norm_mul₃_le) (sq_nonneg _)
     _ = (potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖) *
         ‖vertex‖ := by ring
 

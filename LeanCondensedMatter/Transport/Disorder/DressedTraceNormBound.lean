@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.Analysis.Operator.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.TraceNormBound
+import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
@@ -79,12 +80,12 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
       ‖a‖ ≤ ‖meanL - suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ := by
     calc
       ‖a‖ ≤ ‖meanL - suppliedLeftGreen‖ * ‖bareSourceVertex‖ * ‖meanR‖ :=
-        norm_mul_three_le _ _ _
+        norm_mul₃_le
       _ ≤ _ := by gcongr
   have hb :
       ‖b‖ ≤ ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
         ‖meanR - suppliedRightGreen‖ :=
-    norm_mul_three_le _ _ _
+    norm_mul₃_le
   have hsum :
       ‖a + b + c‖ ≤
         ‖meanL - suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
