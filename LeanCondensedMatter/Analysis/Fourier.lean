@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
+import LeanCondensedMatter.Analysis.Fourier.CircleMean
 import LeanCondensedMatter.Analysis.Fourier.FiniteCyclic
 import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels
 
