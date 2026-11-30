@@ -58,12 +58,6 @@ theorem diagonalDet_fintype [Fintype ι] (coeff : ι → ℂ) :
     diagonalDet coeff = ∏ i, (1 + coeff i) := by
   simp [diagonalDet]
 
-/-- If no diagonal factor vanishes, the absolutely convergent determinant is nonzero. -/
-theorem diagonalDet_ne_zero (coeff : ι → ℂ)
-    (hcoeff : Summable fun i => ‖coeff i‖)
-    (hfactor : ∀ i, 1 + coeff i ≠ 0) : diagonalDet coeff ≠ 0 :=
-  tprod_one_add_ne_zero_of_summable hfactor hcoeff
-
 /-- For absolutely summable diagonal data, the determinant vanishes exactly when one coefficient is
 `-1`, equivalently when one factor `1 + coeff i` vanishes. -/
 theorem diagonalDet_eq_zero_iff_exists_coeff_eq_neg_one (coeff : ι → ℂ)
@@ -72,12 +66,8 @@ theorem diagonalDet_eq_zero_iff_exists_coeff_eq_neg_one (coeff : ι → ℂ)
   constructor
   · intro hdet
     by_contra hmissing
-    apply (diagonalDet_ne_zero coeff hcoeff ?_) hdet
-    intro i hzero
-    apply hmissing
-    have hzero' : coeff i + 1 = 0 := by
-      simpa [add_comm] using hzero
-    exact ⟨i, eq_neg_of_add_eq_zero_left hzero'⟩
+    exact (tprod_one_add_ne_zero_of_summable (f := coeff) (fun i hzero =>
+      hmissing ⟨i, eq_neg_of_add_eq_zero_left (by simpa [add_comm] using hzero)⟩) hcoeff) hdet
   · rintro ⟨i, hi⟩
     unfold diagonalDet
     apply tprod_of_exists_eq_zero
