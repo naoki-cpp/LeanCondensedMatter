@@ -192,25 +192,19 @@ position. -/
 def Pairing.IsBipartite (e : SideSplitting m) (P : Pairing m) : Prop :=
   ∀ i : Fin m, ∃ j : Fin m, P.partner (e (Sum.inl i)) = e (Sum.inr j)
 
-private noncomputable def matchingTo (e : SideSplitting m) {P : Pairing m}
-    (h : P.IsBipartite e) (i : Fin m) : Fin m :=
-  Classical.choose (h i)
-
-private theorem matchingTo_spec (e : SideSplitting m) {P : Pairing m} (h : P.IsBipartite e)
-    (i : Fin m) : P.partner (e (Sum.inl i)) = e (Sum.inr (matchingTo e h i)) :=
-  Classical.choose_spec (h i)
-
-private theorem matchingTo_injective (e : SideSplitting m) {P : Pairing m}
-    (h : P.IsBipartite e) : Function.Injective (matchingTo e h) := by
-  intro i j hij
-  have hspec := matchingTo_spec e h i
-  rw [hij, ← matchingTo_spec e h j] at hspec
-  exact Sum.inl.inj (e.injective (P.partner.injective hspec))
-
 /-- The permutation matching the two sides of a bipartite pairing. -/
 noncomputable def Pairing.sideMatching (e : SideSplitting m) {P : Pairing m}
-    (h : P.IsBipartite e) : Equiv.Perm (Fin m) :=
-  Equiv.ofBijective (matchingTo e h) (matchingTo_injective e h).bijective_of_finite
+    (h : P.IsBipartite e) : Equiv.Perm (Fin m) := by
+  let f : Fin m → Fin m := fun i => Classical.choose (h i)
+  have hf : Function.Injective f := by
+    intro i j hij
+    have hi : P.partner (e (Sum.inl i)) = e (Sum.inr (f i)) :=
+      Classical.choose_spec (h i)
+    have hj : P.partner (e (Sum.inl j)) = e (Sum.inr (f j)) :=
+      Classical.choose_spec (h j)
+    rw [hij, ← hj] at hi
+    exact Sum.inl.inj (e.injective (P.partner.injective hi))
+  exact Equiv.ofBijective f hf.bijective_of_finite
 
 /-- Applying the extracted side matching gives exactly the right-side position paired to a left-side
 position. -/
@@ -218,7 +212,7 @@ position. -/
 theorem Pairing.partner_sideMatching (e : SideSplitting m) {P : Pairing m}
     (h : P.IsBipartite e) (i : Fin m) :
     P.partner (e (Sum.inl i)) = e (Sum.inr (P.sideMatching e h i)) :=
-  matchingTo_spec e h i
+  Classical.choose_spec (h i)
 
 end Bipartite
 
