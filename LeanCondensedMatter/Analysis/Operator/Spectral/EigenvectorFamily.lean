@@ -111,13 +111,10 @@ theorem finite_large_eigenvalue_index (hT : IsCompactOperator T) (hT' : T.IsSymm
   letI : DiscreteTopology I := ⟨rfl⟩
   have hclosed : Topology.IsClosedEmbedding g :=
     Metric.isClosedEmbedding_of_pairwise_le_dist hε hsep
-  have hpre : g ⁻¹' K = Set.univ := by
-    apply Set.eq_univ_of_forall
-    intro a
-    exact hKsub ⟨e a, by simpa using (he.1 a).le, rfl⟩
-  have hc := hclosed.isCompact_preimage hK
-  rw [hpre] at hc
-  exact Set.finite_coe_iff.mp (Finite.of_finite_univ hc.finite_of_discrete)
+  have hpre : g ⁻¹' K = Set.univ :=
+    Set.eq_univ_of_forall fun a => hKsub ⟨e a, by simpa using (he.1 a).le, rfl⟩
+  exact Set.finite_coe_iff.mp (Finite.of_finite_univ
+    (hpre ▸ (hclosed.isCompact_preimage hK).finite_of_discrete))
 
 /-- **The eigenvector index of a compact self-adjoint operator is countable.** `EigenvectorIndex
 T` is the union, over `n : ℕ`, of the (finite, by `finite_large_eigenvalue_index`) set of
@@ -131,10 +128,9 @@ theorem countable_eigenvectorIndex (hT : IsCompactOperator T) (hT' : T.IsSymmetr
     simp only [Set.mem_univ, Set.mem_iUnion, Set.mem_ofPred_eq, true_iff]
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt (abs_pos.mpr a.1.2)
     exact ⟨n, hn.le⟩
-  have hfin : ∀ n : ℕ, {a : EigenvectorIndex T | 1 / (n + 1 : ℝ) ≤ |a.1.1|}.Finite :=
-    fun n => finite_large_eigenvalue_index hT hT' (by positivity)
   rw [← Set.countable_univ_iff, hcov]
-  exact Set.countable_iUnion fun n => (hfin n).countable
+  exact Set.countable_iUnion fun n =>
+    (finite_large_eigenvalue_index hT hT' (ε := 1 / (n + 1 : ℝ)) (by positivity)).countable
 
 /-- The span of `eigenvectorFamily` is the sum of all nonzero real eigenspaces. -/
 theorem span_eigenvectorFamily (hT : IsCompactOperator T) :
