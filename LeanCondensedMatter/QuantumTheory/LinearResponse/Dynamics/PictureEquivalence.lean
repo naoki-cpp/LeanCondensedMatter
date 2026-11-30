@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.AdjointConjugation
+import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.PureState
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation

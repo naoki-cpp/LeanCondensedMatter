@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
-import LeanCondensedMatter.Analysis.Operator.AdjointConjugation
+import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
 
 set_option linter.style.header false
 

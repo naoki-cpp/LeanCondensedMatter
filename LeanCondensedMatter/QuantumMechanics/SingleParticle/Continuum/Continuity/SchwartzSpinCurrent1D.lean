@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.Schwartz1D
+import LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D
 import LeanCondensedMatter.Analysis.Matrix.Pauli
 import LeanCondensedMatter.Analysis.Algebra.FiniteComponents
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzTwoLevelSchrodinger1D
@@ -10,7 +10,7 @@ set_option linter.style.header false
 /-!
 # Spin-current representation on one-dimensional Schwartz spinors
 
-The one-particle space is the finite-component Schwartz model from `Analysis.Operator.Schwartz1D`,
+The one-particle space is the finite-component Schwartz model from `Analysis.Operator.FunctionSpace.Schwartz1D`,
 specialized here to spin-1/2. Spatial
 localization and velocity act componentwise, while `S(n) = ℏ (n · σ) / 2` acts only on the internal
 `Fin 2` index.
