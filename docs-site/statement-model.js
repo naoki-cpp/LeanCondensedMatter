@@ -1,7 +1,7 @@
 import { leanPrettyToTex } from "./lean-math.js";
 import { argumentsOf, statementContext } from "./statement-types.js";
 import { SYMBOLS, INFIX, identifier, styledVariable, applicationNotation, parenthesized,
-  displayIndex, summationNotation } from "./statement-notation.js";
+  displayIndex, summationNotation, traceNotation } from "./statement-notation.js";
 
 // Full identifiers remain available in the symbol key. Colliding short names stay qualified.
 function constantLabels(presentation) {
@@ -14,6 +14,7 @@ function constantLabels(presentation) {
     visit(node.fn, depth + 1);
     visit(node.binder?.type, depth + 1);
     visit(node.body, depth + 1);
+    visit(node.traceTarget, depth + 1);
     for (const argument of argumentsOf(node)) visit(argument, depth + 1);
   }
   for (const binder of presentation.binders) visit(binder.type);
@@ -60,6 +61,8 @@ export function expressionToTex(node, labels = new Map(), depth = 0, bound = new
   if (node.kind !== "app" || !Array.isArray(node.args)) return null;
   const sum = summationNotation(node, depth, render, (lambda) => renderLambda(lambda, "i"));
   if (sum !== null) return sum;
+  const trace = traceNotation(node, render);
+  if (trace !== null) return trace;
   const args = node.args.map((arg) => render(arg));
   if (args.some((arg) => arg === null)) return null;
   const notation = applicationNotation(node, args, roles, render);

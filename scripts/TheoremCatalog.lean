@@ -671,6 +671,14 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
       -- The numeral index of OfNat.ofNat is implicit. Keep Lean's literal text
       -- instead of serializing all numerals as the same zero-argument application.
       if fn.constName? == some `OfNat.ofNat then return ← liftM fallback
+      -- The explicit argument to trace is a proof of IsTraceClass T.
+      -- Recover T from the elaborated proposition, not from the proof syntax.
+      let traceTarget ← if fn.constName? == some `ContinuousLinearMap.IsTraceClass.trace then do
+        let proofType ← liftM <| inferType value.getAppArgs.back!
+        if proofType.getAppFn.constName? == some `ContinuousLinearMap.IsTraceClass then
+          presentationExpression proofType.getAppArgs.back! includeLambdas
+        else pure Json.null
+      else pure Json.null
       let mut fnType ← liftM <| inferType fn
       let mut arguments := #[]
       for argument in value.getAppArgs do
@@ -685,6 +693,8 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
         ("resultType", .str (← liftM <| presentationTypeName value))]
       if fn.constName? == some `Metric.sphere then
         fields := fields ++ [("ambientType", ← presentationExpression value.getAppArgs[0]! includeLambdas)]
+      if traceTarget != Json.null then
+        fields := fields ++ [("traceTarget", traceTarget)]
       return .mkObj fields
   | _ => return ← liftM fallback
 

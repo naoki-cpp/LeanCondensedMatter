@@ -146,6 +146,7 @@ function operatorNotation(node, args, roles, renderOperand) {
   }
   if (args.length === 2) {
     const [x, y] = args;
+    if (name === "ContinuousLinearMap.id" && rawRole(roleOf(node, roles), "operator")) return "\\hat{I}";
     if (name === "HMul.hMul" && roleOf(node, roles)?.kind === "operator") {
       return operatorFactor(node.args[0], x) + "\\," + operatorFactor(node.args[1], y);
     }
@@ -166,7 +167,7 @@ function operatorNotation(node, args, roles, renderOperand) {
             op.map === "ContinuousLinearMap" && rho.space === op.space) {
           if (constantHead(density) === "QuantumTheory.pure") {
             const label = vectorLabel(density.args[0], roles);
-            if (label !== null) return "\\left\\langle " + label + "\\middle|" + y + "\\middle|" + label + "\\right\\rangle";
+            if (label !== null) return "\\left\\langle " + y + "\\right\\rangle_{\\rho_{" + label + "}}";
           }
           if (density.kind === "var") return "\\left\\langle " + y + "\\right\\rangle_{" + identifier(density.name) + "}";
         }
@@ -225,6 +226,14 @@ function operatorNotation(node, args, roles, renderOperand) {
       roles, renderOperand, constantHead(node.args[0]) === "Complex");
   }
   return null;
+}
+
+// The catalog records the actual operator index of the trace proof's type.
+export function traceNotation(node, renderOperand) {
+  if (constantHead(node) !== "ContinuousLinearMap.IsTraceClass.trace" ||
+      node.args?.length !== 1 || !node.traceTarget) return null;
+  const target = renderOperand(node.traceTarget);
+  return target === null ? null : "\\operatorname{Tr}" + parenthesized(target);
 }
 
 export function applicationNotation(node, args, roles, renderOperand) {

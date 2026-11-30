@@ -9,7 +9,7 @@ export function constantHead(node) {
 // A semilinear self-map is not necessarily a complex-linear operator.
 // Require the actual RingHom.id Complex and the same Hilbert-space variable.
 function variableRoles(bindings, hilbertSpaces) {
-  const roles = new Map();
+  const roles = new Map([...hilbertSpaces].map((id) => [id, { kind: "space" }]));
   for (const binder of bindings) {
     if (binder.role !== "variable") continue;
     const name = constantHead(binder.type);
@@ -69,6 +69,10 @@ export function roleOf(node, roles, depth = 0) {
   if (node.kind !== "app" || node.fn?.kind !== "const" || !Array.isArray(node.args)) return undefined;
   const name = node.fn.name;
   const [a, b] = node.args;
+  if (name === "ContinuousLinearMap.id" && node.args.length === 2 &&
+      constantHead(a) === "Complex" && b?.kind === "var" && roles.get(b.id)?.kind === "space") {
+    return { kind: "operator", space: b.id, map: "ContinuousLinearMap" };
+  }
   if (node.args.length === 1) {
     const operand = roleOf(a, roles, depth + 1);
     if (name === "QuantumTheory.pure" && operand?.wrapper === "Metric.sphere" && operand.space !== undefined) {

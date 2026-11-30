@@ -25,6 +25,8 @@ A best-effort display of an elaborated Lean expression (or its pretty-printed te
 **Dirac notation**:
 A presentation convention for complex Hilbert-space vectors, their induced covectors and operators, not a separate mathematical type system. The semantic roles are scalar, vector, covector and operator; general maps, matrices and unknown expressions retain ordinary mathematical notation unless stronger evidence is available. A state representative, observable or density operator retains its wrapper identity in the semantic role, even when the explicit underlying vector or operator uses the same display symbol.
 
+Expectation applications retain the expectation symbol even for pure densities; matrix elements are rendered only from inner-product expressions, so a representation theorem remains a visible equality. Trace-class trace may display the actual operator index supplied by the catalog as `traceTarget`, inferred from the proof's type rather than its syntax. The real observable expectation is unchanged.
+
 The conventions are:
 
 | Object or operation | Notation |
@@ -40,7 +42,7 @@ The conventions are:
 | Vector linear combination | `a|u⟩ + b|v⟩` |
 | Density operator / expectation | `ρ̂` / `⟨Â⟩_ρ = Tr(ρ̂Â)` |
 | Pure density | `|ψ⟩⟨ψ|`, for a normalized representative |
-| Pure-state expectation | `⟨ψ|Â|ψ⟩` |
+| Pure-state expectation | `⟨Â⟩_{ρ_ψ}` |
 
 Juxtaposition preserves operand order; sums and other non-atomic expressions require grouping when applied or multiplied. Adjoints of compound vectors use the adjoint of the entire expression, not a syntactic reversal of a ket label. Induced covectors are recognized from the canonical complex inner-product or Riesz map, not from arbitrary algebraic dual elements. A normalized representative must be explicitly projected before ordinary vector operations; an observable or density must similarly be projected before ordinary operator operations. The real observable expectation remains distinct from the complex expectation functional.
 
