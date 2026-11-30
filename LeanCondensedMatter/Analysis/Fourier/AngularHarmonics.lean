@@ -107,35 +107,11 @@ theorem AngularHarmonicCoefficients.integral_eval
     (coefficients : AngularHarmonicCoefficients E) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), coefficients.eval θ) =
       (2 * Real.pi : ℝ) • coefficients.constant := by
-  have hconst : IntervalIntegrable (fun _θ : ℝ => coefficients.constant) volume 0 (2 * Real.pi) :=
-    continuous_const.intervalIntegrable 0 (2 * Real.pi)
-  have hcos : IntervalIntegrable
-      (fun θ : ℝ => ((Real.cos θ : ℝ) : ℂ) • coefficients.firstCosine)
-      volume 0 (2 * Real.pi) := by
-    apply Continuous.intervalIntegrable
-    fun_prop
-  have hsin : IntervalIntegrable
-      (fun θ : ℝ => ((Real.sin θ : ℝ) : ℂ) • coefficients.firstSine)
-      volume 0 (2 * Real.pi) := by
-    apply Continuous.intervalIntegrable
-    fun_prop
-  have hsecond : IntervalIntegrable
-      (fun θ : ℝ =>
-        ((((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2)) •
-          coefficients.secondCosine) volume 0 (2 * Real.pi) := by
-    apply Continuous.intervalIntegrable
-    fun_prop
-  have hmixed : IntervalIntegrable
-      (fun θ : ℝ =>
-        (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ)) • coefficients.secondMixed)
-      volume 0 (2 * Real.pi) := by
-    apply Continuous.intervalIntegrable
-    fun_prop
   unfold AngularHarmonicCoefficients.eval
-  rw [intervalIntegral.integral_add (((hconst.add hcos).add hsin).add hsecond) hmixed,
-    intervalIntegral.integral_add ((hconst.add hcos).add hsin) hsecond,
-    intervalIntegral.integral_add (hconst.add hcos) hsin,
-    intervalIntegral.integral_add hconst hcos,
+  repeat' rw [intervalIntegral.integral_add
+    (by apply Continuous.intervalIntegrable; fun_prop)
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  rw [
     intervalIntegral.integral_smul_const,
     intervalIntegral.integral_smul_const,
     intervalIntegral.integral_smul_const,
