@@ -1,14 +1,19 @@
+import LeanCondensedMatter.Combinatorics.Common.FintypeProduct
+import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentGlobalCrossingParity
 
 set_option linter.style.header false
 
 /-!
-# Statistics-generic component factorization of quartic pairing evaluation
+# Statistics-generic component factorization of quartic weights and pairing evaluation
 
 `PairingOn.evaluation` is the unique scalar evaluator for a perfect pairing. For an assembled quartic
 diagram, Common already factors both pieces entering that evaluator: the Statistics-generic exchange
 weight and an arbitrary scalar pair kernel. This module combines those two structural results into
 one semantic endpoint through the generic combinatorial evaluation factorization.
+
+The vertex-local product with its Dyson sign also factors over components.
 
 Concrete Bosonic/Fermionic consumers only need to supply their local pair-kernel compatibility.
 -/
@@ -50,6 +55,29 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     (fun B pr => by
       rw [d.componentPairEquiv_apply orders shuffle B pr]
       exact hvalue B pr.1.1 pr.1.2)
+
+
+/-- The statistics-independent complex Dyson sign times vertex weight factors over connected
+components. -/
+theorem QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components
+    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) (w : Label → ℂ) :
+    (-1 : ℂ) ^ S.card * d.vertexWeight w =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        ((-1 : ℂ) ^ (B : Finset (Fin N)).card *
+          ((d.restrictComponentConnected B.2).1).vertexWeight w) := by
+  have hsign :
+      (-1 : ℂ) ^ S.card =
+        ∏ B : d.vertexGraph.componentPartitionOn.parts, (-1 : ℂ) ^ (B : Finset (Fin N)).card := by
+    simpa using (Finpartition.pow_card_eq_prod_parts d.vertexGraph.componentPartitionOn (-1 : ℂ))
+  have hweight :
+      d.vertexWeight w =
+        ∏ B : d.vertexGraph.componentPartitionOn.parts,
+          ((d.restrictComponentConnected B.2).1).vertexWeight w := by
+    simpa only [QuarticDiagram.vertexWeight, QuarticDiagram.restrictComponentConnected,
+      QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts] using
+      (Fintype.prod_equiv_sigma d.vertexGraph.componentPartitionOn.equivSigmaParts
+        (fun v => w (d.vertexLabel v)))
+  rw [hsign, hweight, Finset.prod_mul_distrib]
 
 end Common
 end SecondQuantization
