@@ -31,9 +31,10 @@ theorem traceFock_eq_sum_matrixCoeff [Fintype Config]
 
 /-- On a finite configuration space, the summable diagonal trace agrees with the
 canonical finite-dimensional trace. -/
-theorem tsumTrace_eq_traceFock [Fintype Config]
+theorem tsumTrace_eq_traceFock [Finite Config]
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     Finsupp.tsumTrace A = LinearMap.trace ℂ (AlgebraicFock Config) A := by
+  letI := Fintype.ofFinite Config
   change (∑' n, matrixCoeff A n n) = LinearMap.trace ℂ (AlgebraicFock Config) A
   rw [tsum_fintype, traceFock_eq_sum_matrixCoeff]
 

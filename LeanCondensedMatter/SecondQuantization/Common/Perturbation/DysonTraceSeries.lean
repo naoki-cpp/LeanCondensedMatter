@@ -50,10 +50,12 @@ theorem constantCoeff_dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
 
 variable [Nonempty Config]
 
+omit [Fintype Config] in
 /-- The finite Dyson trace series has nonzero constant coefficient. -/
-theorem constantCoeff_dysonTraceSeries_ne_zero (energy : Config → ℝ) (β : ℝ)
+theorem constantCoeff_dysonTraceSeries_ne_zero [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     PowerSeries.constantCoeff (dysonTraceSeries energy β V) ≠ 0 := by
+  letI := Fintype.ofFinite Config
   rw [constantCoeff_dysonTraceSeries, ← traceFock_diagonalEvolution_eq_weightSum]
   exact traceFock_diagonalEvolution_ne_zero energy β
 

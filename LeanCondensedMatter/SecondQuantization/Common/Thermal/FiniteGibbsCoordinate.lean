@@ -57,9 +57,11 @@ theorem coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight
 
 variable [Nonempty Config]
 
+omit [Fintype Config] in
 /-- The finite Gibbs partition trace is nonzero. -/
-theorem traceFock_diagonalEvolution_ne_zero (energy : Config → ℝ) (β : ℝ) :
+theorem traceFock_diagonalEvolution_ne_zero [Finite Config] (energy : Config → ℝ) (β : ℝ) :
     LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) ≠ 0 := by
+  letI := Fintype.ofFinite Config
   rw [traceFock_diagonalEvolution_eq_weightSum,
     ← coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight]
   exact_mod_cast (ne_of_gt

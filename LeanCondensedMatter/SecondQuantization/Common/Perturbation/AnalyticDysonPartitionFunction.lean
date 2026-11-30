@@ -96,16 +96,19 @@ noncomputable def dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
     FormalMultilinearSeries ℂ ℂ ℂ :=
   FormalMultilinearSeries.ofScalars ℂ (dysonTraceCoeff energy β V)
 
+omit [Fintype Config] in
 @[simp]
 theorem coeff_dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) :
     (dysonTraceFPowerSeries energy β V).coeff n = dysonTraceCoeff energy β V n := by
   simp [dysonTraceFPowerSeries]
 
-private theorem radius_dysonTraceFPowerSeries_eq_top
+omit [Fintype Config] in
+private theorem radius_dysonTraceFPowerSeries_eq_top [Finite Config]
     (energy : Config → ℝ) {β : ℝ} (hβ : 0 ≤ β)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     (dysonTraceFPowerSeries energy β V).radius = ⊤ := by
+  letI := Fintype.ofFinite Config
   apply FormalMultilinearSeries.radius_eq_top_of_summable_norm
   intro r
   have hs : Summable (fun n : ℕ =>
