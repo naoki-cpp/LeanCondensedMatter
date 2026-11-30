@@ -72,11 +72,12 @@ private theorem Pairing.mem_pairs_endpoints_mem_deletedPositions {n : ℕ} (pair
   have hne' : (⟨p, hp⟩ : pairing.NormalizedPair) ≠
       ⟨pairing.firstPair, pairing.firstPair_mem_pairs⟩ :=
     fun h => hne (congrArg Subtype.val h)
-  have h := pairing.normalizedPair_endpoints_ne_of_ne _ _ hne'
+  have h := pairing.pairEndpoint_ne_of_normalizedPair_ne _ _ hne'
+  have hEnds := And.intro (h 0 0) (And.intro (h 0 1) (And.intro (h 1 0) (h 1 1)))
+  simp only [pairEndpointAt_zero, pairEndpointAt_one] at hEnds
   change p.1 ≠ 0 ∧ p.1 ≠ pairing.partner 0 ∧
-    p.2 ≠ 0 ∧ p.2 ≠ pairing.partner 0 at h
-  obtain ⟨h10, h1j, h20, h2j⟩ := h
-  simp [deletedPositions, h10, h1j, h20, h2j]
+    p.2 ≠ 0 ∧ p.2 ≠ pairing.partner 0 at hEnds
+  simp [deletedPositions, hEnds.1, hEnds.2.1, hEnds.2.2.1, hEnds.2.2.2]
 
 /-- Map a pair of remaining positions to its original ambient positions. -/
 noncomputable def Pairing.eraseZeroPairEmbedding {n : ℕ} (pairing : Pairing (n + 1)) :
