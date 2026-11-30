@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries
+import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series
 import Mathlib.Analysis.SpecialFunctions.Bessel
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.DominatedConvergence

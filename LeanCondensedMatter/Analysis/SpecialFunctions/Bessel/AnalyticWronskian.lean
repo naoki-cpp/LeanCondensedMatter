@@ -3,8 +3,7 @@ import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import LeanCondensedMatter.Analysis.PowerSeries.CoefficientSum
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries
+import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.Ring

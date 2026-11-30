@@ -1,5 +1,4 @@
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries
+import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series
 import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.AnalyticWronskian
 import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.RadialMoments
 
