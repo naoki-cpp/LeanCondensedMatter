@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation
 import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
 import LeanCondensedMatter.Analysis.Algebra.FiniteComponents
 import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
@@ -10,7 +11,7 @@ set_option linter.style.header false
 /-!
 # Algebraic infrastructure
 
-Finite weighted averages, componentwise module endomorphisms, quadratic normalization, invariant-submodule restriction, scalar exchange,
+Connected products, finite weighted averages, componentwise module endomorphisms, quadratic normalization, invariant-submodule restriction, scalar exchange,
 and symmetric products in associative algebras. These algebraic constructions do not require
 Hilbert-space operator theory.
 -/

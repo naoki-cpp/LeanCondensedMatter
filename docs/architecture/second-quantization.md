@@ -418,7 +418,7 @@ response specializations.
 In `Fermionic.Transport.CurrentInsertions`, finite two- and four-leg current expansions and
 the disconnected two-current subtraction take any complex-linear functional on algebraic-Fock
 endomorphisms. Their proofs use linearity, not Gibbs, KMS, Wick factorization, or a fixed particle
-number. The disconnected subtraction uses `QuantumTheory.LinearResponse.connectedCorrelation`
+number. The disconnected subtraction uses `connectedCorrelation`
 directly rather than a one-use current-specific definition. To interpret it as a physical
 second cumulant, the functional must be normalized on the identity. Thermal or other
 concrete state realizations remain separate.

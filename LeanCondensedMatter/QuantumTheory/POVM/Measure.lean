@@ -36,7 +36,7 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
     simp only [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_univ,
       eigenvectorFamily_norm_eq_one ρ, one_pow, ENNReal.ofReal_one, mul_one]
     rw [← ENNReal.ofReal_tsum_of_nonneg ρ.eigenvalue_nonneg
-      ρ.hasSum_eigenvalues_eq_one.summable, ρ.tsum_eigenvalues_eq_one]
+      ρ.hasSum_eigenvalues_eq_one.summable, ρ.hasSum_eigenvalues_eq_one.tsum_eq]
     simp
 
 /-- The real mean of a measured random variable. As for Mathlib's Bochner integral,
@@ -101,24 +101,40 @@ theorem bornMeasure_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1)) :
   rw [bornMeasure_apply P _ s hs, ← ENNReal.ofReal_coe_nnreal, P.vectorMeasure_apply ψ.1 s hs]
   apply congrArg ENNReal.ofReal
   apply Complex.ofReal_injective
-  change (Complex.selfAdjointEquiv ⟨(pure ψ).expectation (P.effect s),
-    (pure ψ).expectation_isSelfAdjoint_of_isSymmetric (P.pos s hs).isSelfAdjoint.isSymmetric⟩ : ℂ) = _
   calc
     _ = (pure ψ).expectation (P.effect s) :=
-      Complex.coe_selfAdjointEquiv _
+      coe_bornProbability P (pure ψ) s hs
     _ = inner ℂ ψ.1 (P.effect s ψ.1) :=
       DensityOperator.expectation_pure ψ (P.effect s)
     _ = _ := (coe_diagonalExpectationValue_right
       (P.effect s) (P.pos s hs).isSelfAdjoint ψ.1).symm
+
+/-- POVMs with equal measurable event operators give the same Born distribution. -/
+theorem bornMeasure_eq_of_effect_eq (P Q : POVM H Ω) (ρ : DensityOperator H)
+    (h : ∀ s, MeasurableSet s → P.effect s = Q.effect s) :
+    bornMeasure P ρ = bornMeasure Q ρ := by
+  ext s hs
+  rw [bornMeasure_apply _ _ _ hs, bornMeasure_apply _ _ _ hs]
+  apply congrArg (fun p : NNReal => (p : ENNReal))
+  apply Subtype.ext
+  apply Complex.ofReal_injective
+  change ((bornProbability P ρ s hs : ℝ) : ℂ) =
+    ((bornProbability Q ρ s hs : ℝ) : ℂ)
+  rw [coe_bornProbability, coe_bornProbability, h s hs]
 
 /-- Relabeling outcomes pushes the Born measure forward. -/
 theorem bornMeasure_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)
     (ρ : DensityOperator H) (g : Ω → N) (hg : Measurable g) :
     bornMeasure (P.map g hg) ρ = Measure.map g (bornMeasure P ρ) := by
   ext s hs
-  rw [Measure.map_apply hg hs]
-  simp only [bornMeasure, Measure.sum_apply _ hs, Measure.sum_apply _ (hg hs),
-    Measure.smul_apply, POVM.map, Measure.map_apply hg hs]
+  rw [Measure.map_apply hg hs, bornMeasure_apply _ _ _ hs,
+    bornMeasure_apply _ _ _ (hg hs)]
+  apply congrArg (fun p : NNReal => (p : ENNReal))
+  apply Subtype.ext
+  apply Complex.ofReal_injective
+  change ((bornProbability (P.map g hg) ρ s hs : ℝ) : ℂ) =
+    ((bornProbability P ρ (g ⁻¹' s) (hg hs) : ℝ) : ℂ)
+  rw [coe_bornProbability, coe_bornProbability, POVM.map_effect P g hg s hs]
 
 /-- Relabeling outcomes commutes with the probabilistic mean. -/
 theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H Ω)

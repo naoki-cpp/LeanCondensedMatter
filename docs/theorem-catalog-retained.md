@@ -284,9 +284,6 @@ using a zero-consumer signal as grounds for changing its retention.
   bounded resolvent-approximation evolution and part of its one-parameter evolution API.
 - `SecondQuantization.Fermionic.timedFieldOperator_eq_smul` — canonical normal form expressing a
   time-labelled external field as its scalar imaginary-time factor times the bare field operator.
-- `QuantumTheory.DensityOperator.hasSum_abs_eigenvalues_eq_one` — spectral normalization law for a
-  density operator: the absolute eigenvalue weights sum to one as an independent statement about
-  the density state's spectral probability weights.
 - `POVM.hasSum_inner_apply` — canonical diagonal singleton normalization from the general POVM scalar measure on countable
   outcome spaces.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —

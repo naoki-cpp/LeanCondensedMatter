@@ -78,7 +78,7 @@ theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
         ∑' a : EigenvectorIndex ρ.op, a.1.1 :=
       ρ.summable_eigenvalue_sq.tsum_mono heigen
         (fun a => by nlinarith [ρ.eigenvalue_nonneg a, ρ.eigenvalue_le_one a])
-    _ = 1 := ρ.tsum_eigenvalues_eq_one
+    _ = 1 := ρ.hasSum_eigenvalues_eq_one.tsum_eq
 
 /-- A rank-one density operator has purity one. -/
 theorem purity_pure (ψ : ↥(Metric.sphere (0 : H) 1)) : purity (pure ψ) = 1 := by
@@ -101,7 +101,7 @@ theorem DensityOperator.eigenvalue_eq_one_of_purity_eq_one
     nlinarith [ρ.eigenvalue_nonneg b, ρ.eigenvalue_le_one b]
   have hgap_sum : (∑' b : EigenvectorIndex ρ.op, (b.1.1 - b.1.1 ^ 2)) = 0 := by
     rw [heigen.tsum_sub ρ.summable_eigenvalue_sq]
-    rw [ρ.tsum_eigenvalues_eq_one]
+    rw [ρ.hasSum_eigenvalues_eq_one.tsum_eq]
     rw [← purity_eq_tsum, hpurity]
     norm_num
   have hle := hgap.le_tsum a (fun b _ => hgap_nonneg b)

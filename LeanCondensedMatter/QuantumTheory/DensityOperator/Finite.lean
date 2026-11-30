@@ -56,21 +56,6 @@ theorem DensityOperator.expectation_eq_finiteDimensionalOperatorTrace
   rw [ρ.expectation_eq_linearMap_trace, finiteDimensionalOperatorTrace_apply]
   rfl
 
-/-- A finite density operator fixed by a unitary conjugation has an invariant
-expectation functional for every bounded observable. -/
-theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
-    (ρ : DensityOperator H) (W : H ≃ₗᵢ[ℂ] H)
-    (hρ : W.conjStarAlgEquiv ρ.op = ρ.op) (A : H →L[ℂ] H) :
-    ρ.expectation (W.conjStarAlgEquiv A) = ρ.expectation A := by
-  rw [ρ.expectation_eq_finiteDimensionalOperatorTrace,
-    ρ.expectation_eq_finiteDimensionalOperatorTrace]
-  calc
-    finiteDimensionalOperatorTrace (ρ.op * W.conjStarAlgEquiv A) =
-        finiteDimensionalOperatorTrace (W.conjStarAlgEquiv (ρ.op * A)) := by
-          rw [map_mul W.conjStarAlgEquiv, hρ]
-    _ = finiteDimensionalOperatorTrace (ρ.op * A) :=
-      finiteDimensionalOperatorTrace_conjStarAlgEquiv W (ρ.op * A)
-
 /-- In finite dimensions, the ordinary trace of a density operator is one. -/
 theorem DensityOperator.linearMap_trace_eq_one (ρ : DensityOperator H) :
     LinearMap.trace ℂ H (ρ.op : H →ₗ[ℂ] H) = 1 := by

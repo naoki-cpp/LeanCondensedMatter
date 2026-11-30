@@ -108,13 +108,9 @@ theorem DensityOperator.norm_expectation_le (ρ : DensityOperator H) (A : H →L
 theorem DensityOperator.expectation_id (ρ : DensityOperator H) :
     ρ.expectation (ContinuousLinearMap.id ℂ H) = 1 := by
   rw [ρ.expectation_apply]
-  calc
-    (ρ.isTraceClass.comp_right (ContinuousLinearMap.id ℂ H)).trace =
-        ρ.isTraceClass.trace := by
-      apply IsTraceClass.trace_congr
-      ext x
-      rw [mul_apply_eq_comp, ContinuousLinearMap.id_apply]
-    _ = 1 := ρ.trace_eq_one
+  rw [← ρ.trace_eq_one]
+  apply IsTraceClass.trace_congr
+  exact mul_one ρ.op
 
 /-- Density expectations respect adjoints. -/
 theorem DensityOperator.expectation_star (ρ : DensityOperator H) (A : H →L[ℂ] H) :
@@ -160,5 +156,22 @@ theorem DensityOperator.expectation_unitaryConjugate (ρ : DensityOperator H)
     mul_assoc] using
     (((ρ.isTraceClass.comp_right (star (U : H →L[ℂ] H))).comp_right A).trace_comp_comm
       (U : H →L[ℂ] H)).symm
+
+/-- A density operator fixed by a unitary conjugation has invariant expectations. -/
+theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
+    (ρ : DensityOperator H) (W : H ≃ₗᵢ[ℂ] H)
+    (hρ : W.conjStarAlgEquiv ρ.op = ρ.op) (A : H →L[ℂ] H) :
+    ρ.expectation (W.conjStarAlgEquiv A) = ρ.expectation A := by
+  have hconj (B : H →L[ℂ] H) :
+      adjointConjugate (W : H →L[ℂ] H) B = W.conjStarAlgEquiv B := by
+    rw [adjointConjugate, star_eq_adjoint, W.adjoint_eq_symm]
+    rfl
+  rw [ρ.expectation_apply, ρ.expectation_apply]
+  calc
+    _ = ((ρ.isTraceClass.comp_right A).adjointConjugate (W : H →L[ℂ] H)).trace := by
+      apply IsTraceClass.trace_congr
+      rw [hconj, map_mul, hρ]
+    _ = _ := (ρ.isTraceClass.comp_right A).trace_adjointConjugate (W : H →L[ℂ] H)
+      (Unitary.mem_iff.mp (Unitary.linearIsometryEquiv.symm W).property).1
 
 end QuantumTheory

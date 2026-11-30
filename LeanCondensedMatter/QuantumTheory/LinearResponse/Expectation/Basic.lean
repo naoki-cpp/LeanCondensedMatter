@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 set_option linter.style.header false
@@ -6,7 +7,7 @@ set_option linter.style.header false
 # Normalized expectation functionals
 
 This module owns the minimal normalized continuous expectation-functional interface used by bounded
-linear response, together with a state-independent two-point connected subtraction. It is
+linear response. It is
 independent of free dynamics, propagators, ensembles, and Dyson-series infrastructure.
 
 Positivity is intentionally not part of this interface: the algebraic linear-response arguments
@@ -54,14 +55,6 @@ theorem NormalizedExpectation.pullback_apply
     (hΦ : Φ 1 = 1) (A : H →L[ℂ] H) :
     expectation.pullback Φ hΦ A = expectation (Φ A) :=
   rfl
-
-/-- The ordered two-point connected subtraction for an arbitrary functional on a
-multiplicative space of observables. Normalization, linearity, positivity, and a particular
-statistical ensemble are not assumptions of this definition. For a normalized state, it is
-the second cumulant of the two observable insertions. -/
-def connectedCorrelation {Obs : Type*} [Mul Obs]
-    (expectation : Obs → ℂ) (A B : Obs) : ℂ :=
-  expectation (A * B) - expectation A * expectation B
 
 /-- The connected correlation with the identity in the first slot vanishes for a normalized
 expectation. -/
