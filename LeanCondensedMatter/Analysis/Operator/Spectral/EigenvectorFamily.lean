@@ -14,12 +14,9 @@ set_option linter.style.header false
 /-!
 # Nonzero eigenvector families for compact operators
 
-The nonzero complex eigenspaces of any compact operator are finite-dimensional, giving a
-family indexed by complex eigenvalues and a basis within each eigenspace.
-
-For compact self-adjoint operators, real eigenvalues admit a countable orthonormal family
-that reconstructs the operator and supports spectral trace sums. Both the general complex
-foundation and the real self-adjoint specialization are kept in this shared owner module.
+For compact self-adjoint operators, the nonzero real eigenspaces admit a countable
+orthonormal family that reconstructs the operator and supports spectral trace sums.
+The equality of complex and real spectral suprema follows from symmetry alone.
 -/
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -27,35 +24,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 namespace ContinuousLinearMap
 
 variable {T : H →L[ℂ] H}
-
-/-- The index type formed from every nonzero complex eigenvalue of `T` and a basis index in its
-finite-dimensional eigenspace. -/
-@[expose] def ComplexEigenvectorIndex (T : H →L[ℂ] H) : Type :=
-  Σ z : { z : ℂ // z ≠ 0 },
-    Fin (Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1))
-
-/-- Every nonzero complex eigenspace of a compact operator is finite-dimensional. -/
-theorem finiteDimensional_complexEigenspace_ne_zero (hT : IsCompactOperator T)
-    (z : { z : ℂ // z ≠ 0 }) :
-    FiniteDimensional ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1) :=
-  finite_dimensional_eigenspace hT z.1 z.2
-
-/-- A chosen basis vector from each nonzero complex eigenspace of a compact operator. -/
-noncomputable def complexEigenvectorFamily (hT : IsCompactOperator T) :
-    ComplexEigenvectorIndex T → H :=
-  fun a =>
-    haveI := finiteDimensional_complexEigenspace_ne_zero hT a.1
-    ((Module.finBasis ℂ
-      (Module.End.eigenspace (T : H →ₗ[ℂ] H) a.1.1)) a.2 : H)
-
-/-- Each vector in `complexEigenvectorFamily` is an eigenvector with the eigenvalue stored in its
-index. -/
-theorem apply_complexEigenvectorFamily (hT : IsCompactOperator T) (a : ComplexEigenvectorIndex T) :
-    (T : H →ₗ[ℂ] H) (complexEigenvectorFamily hT a) =
-      a.1.1 • complexEigenvectorFamily hT a := by
-  apply Module.End.mem_eigenspace_iff.mp
-  haveI := finiteDimensional_complexEigenspace_ne_zero hT a.1
-  exact Submodule.coe_mem _
 
 /-- A family of spanning families in submodules spans their supremum when indexed
 by the dependent sum of the individual index types. -/
@@ -69,28 +37,6 @@ private theorem span_sigma_submodule_family {R M J : Type*} [Semiring R]
   change Submodule.span R (Set.range (Subtype.val ∘ v j)) = V j
   rw [Set.range_comp]
   exact ((V j).span_val_image_eq_iff _).2 (hv j)
-
-/-- The span of `complexEigenvectorFamily` is the sum of all nonzero complex eigenspaces. -/
-theorem span_complexEigenvectorFamily (hT : IsCompactOperator T) :
-    Submodule.span ℂ (Set.range (complexEigenvectorFamily hT)) =
-      ⨆ z : { z : ℂ // z ≠ 0 },
-        Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1 := by
-  exact span_sigma_submodule_family
-    (fun z : { z : ℂ // z ≠ 0 } => Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1)
-    (fun z =>
-      haveI := finiteDimensional_complexEigenspace_ne_zero hT z
-      (Module.finBasis ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1) : _ → _))
-    (fun z =>
-      haveI := finiteDimensional_complexEigenspace_ne_zero hT z
-      (Module.finBasis ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1)).span_eq)
-
-end ContinuousLinearMap
-
-/-! ## Real eigenvector families of compact self-adjoint operators -/
-
-namespace ContinuousLinearMap
-
-variable {T : H →L[ℂ] H}
 
 /-- The index type gluing together an orthonormal basis of each nonzero eigenspace of `T`: a
 nonzero real eigenvalue `μ`, together with an index into a chosen orthonormal basis of the
@@ -115,8 +61,7 @@ theorem eigenvalue_nonneg_of_isPositive {T : H →L[ℂ] H} (hpos : (T : H →�
 theorem finiteDimensional_eigenspace_ne_zero (hT : IsCompactOperator T)
     (μ : { μ : ℝ // μ ≠ 0 }) :
     FiniteDimensional ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
-  finiteDimensional_complexEigenspace_ne_zero hT
-    ⟨(μ.1 : ℂ), by exact_mod_cast μ.2⟩
+  finite_dimensional_eigenspace hT (μ.1 : ℂ) (by exact_mod_cast μ.2)
 
 /-- The orthonormal family obtained by choosing an orthonormal basis in each nonzero real
 eigenspace. -/
@@ -218,13 +163,13 @@ theorem span_eigenvectorFamily (hT : IsCompactOperator T) :
       (stdOrthonormalBasis ℂ
         (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ))).toBasis.span_eq)
 
-/-- For a symmetric operator, the nonzero complex spectral span equals the nonzero real
-spectral span. -/
-theorem span_complexEigenvectorFamily_eq_span_eigenvectorFamily
-    (hT : IsCompactOperator T) (hT' : T.IsSymmetric) :
-    Submodule.span ℂ (Set.range (complexEigenvectorFamily hT)) =
-      Submodule.span ℂ (Set.range (eigenvectorFamily hT)) := by
-  rw [span_complexEigenvectorFamily hT, span_eigenvectorFamily hT]
+omit [CompleteSpace H] in
+/-- For a symmetric operator, the supremum of the nonzero complex eigenspaces equals that
+of the nonzero real eigenspaces. -/
+theorem iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces
+    (hT' : T.IsSymmetric) :
+    (⨆ z : { z : ℂ // z ≠ 0 }, Module.End.eigenspace (T : H →ₗ[ℂ] H) z.1) =
+      ⨆ μ : { μ : ℝ // μ ≠ 0 }, Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ) := by
   apply le_antisymm
   · apply iSup_le
     intro z
@@ -278,8 +223,8 @@ theorem kernel_sup_span_eigenvectorFamily_dense (hT : IsCompactOperator T)
     (hT' : T.IsSymmetric) :
     ((Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ)) ⊔
       Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure = ⊤ := by
-  rw [← span_complexEigenvectorFamily_eq_span_eigenvectorFamily hT hT',
-    span_complexEigenvectorFamily hT, iSup_subtype,
+  rw [span_eigenvectorFamily hT,
+    ← iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces hT', iSup_subtype,
     ← iSup_split_single (fun z : ℂ => Module.End.eigenspace (T : H →ₗ[ℂ] H) z) 0,
     ← Submodule.orthogonal_orthogonal_eq_closure,
     orthogonalComplement_iSup_eigenspaces_eq_bot hT hT', Submodule.bot_orthogonal_eq_top]
