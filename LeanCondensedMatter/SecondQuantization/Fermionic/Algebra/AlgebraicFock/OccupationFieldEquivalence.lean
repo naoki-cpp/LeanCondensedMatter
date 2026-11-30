@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 
@@ -286,6 +287,29 @@ theorem occupationConjugate_annihilateDual
     · subst j
       simp
     · simp [hij]
+
+
+/-- In a finite ordered one-particle basis, second quantization has the
+creation-annihilation expansion with the original operator's matrix entries. -/
+theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
+    (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
+    occupationConjugate b (dGamma 𝓗₁ A) =
+      ∑ i : Mode, ∑ j : Mode, b.repr (A (b j)) i •
+        (SecondQuantization.Fermionic.create i).comp
+          (SecondQuantization.Fermionic.annihilate j) := by
+  classical
+  have hA : A = ∑ i : Mode, ∑ j : Mode,
+      b.repr (A (b j)) i • (b.coord j).smulRight (b i) := by
+    apply b.ext
+    intro k
+    simpa [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.smulRight_apply,
+      Module.Basis.coord_apply, Module.Basis.repr_self_apply, ite_smul, smul_ite] using
+      (b.sum_repr (A (b k))).symm
+  conv_lhs => rw [hA]
+  change occupationConjugate b (dGammaLinear 𝓗₁ _) = _
+  simp only [map_sum, map_smul, dGammaLinear_apply, dGamma_dualRankOne,
+    ← Module.End.mul_eq_comp, map_mul, occupationConjugate_create,
+    occupationConjugate_annihilateDual]
 
 end
 end AlgebraicFock
