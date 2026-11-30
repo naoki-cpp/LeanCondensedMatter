@@ -95,6 +95,7 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
   rw [data.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements
     0 1 band hself hnondegenerate, sum_band_eq_add_oppositeBand _ band,
     ite_eq_left (show band = band from rfl), ite_eq_right (ne_oppositeBand band).symm, zero_add]
+  rfl
 
 /-- The projector/force-matrix expression equals the closed massive-Dirac Berry curvature away
 from the band degeneracy. -/
