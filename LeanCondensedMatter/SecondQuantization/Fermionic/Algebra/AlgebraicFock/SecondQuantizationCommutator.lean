@@ -134,7 +134,8 @@ theorem totalNumberOperator_commutes_dGamma (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
     apply LinearMap.ext
     intro f
     simp [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp]
-  rw [h, dGamma_zero]
+  rw [h]
+  exact (dGammaLinear 𝓗₁).map_zero
 
 end AlgebraicFock
 end Fermionic
