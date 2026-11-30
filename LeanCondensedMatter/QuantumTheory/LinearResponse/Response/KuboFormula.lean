@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.AdjointConjugation
+import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Hermitian
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
