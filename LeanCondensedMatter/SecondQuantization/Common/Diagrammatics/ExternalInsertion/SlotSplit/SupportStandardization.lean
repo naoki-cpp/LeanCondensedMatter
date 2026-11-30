@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
@@ -11,7 +12,8 @@ An external-support fiber whose left slot set has cardinality `m` is carried to
 a vacuum-free external diagram over `Fin m`. Its quartic complement is encoded by
 the existing ordered quartic diagram equivalence over `Fin k`. Both coordinates
 use the increasing slot enumerations; external insertion labels are unchanged.
-Multiple externally supported components remain allowed.
+Multiple externally supported components remain allowed. The mixed-order pairing is preserved
+under canonical support reindexing.
 -/
 
 namespace SecondQuantization
@@ -119,6 +121,32 @@ noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
     (ExternalInsertionDiagram.standardizeVacuumFree
       shuffle.leftSlots shuffle.card_leftSlots)
     (quarticDiagramEquivOrderedData shuffle.sdiffLeftSlotsOrderEquiv)
+
+
+/-- The canonical external-support reindexing carries exactly the standalone
+mixed-time pairing; the original gap positions of the support contribute no
+extra pairing transport. No vacuum-free condition is required. -/
+theorem ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder
+    {ExternalLabel InternalLabel : Type*} {E N : ℕ}
+    (T : Finset (Fin N))
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
+    let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
+      standardSlotEquiv T
+    let σT : Fin T.card → ℝ :=
+      σ ∘ fun i => (T.orderIsoOfFin rfl i).1
+    (d.slotCongr e).pairingInMixedOrder externalTime σT =
+      d.pairing.transport
+        (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σT).symm := by
+  intro e σT
+  change (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
+    (externalInsertionMixedTimeAmbientPositionEquiv externalTime σT) =
+      d.pairing.transport
+        (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σT).symm
+  rw [PairingOn.transport_trans]
+  rw [show e = standardSlotEquiv T from rfl,
+    externalInsertionLegCongr_standardize (E := E) T]
+  congr 1
 
 end Common
 end SecondQuantization
