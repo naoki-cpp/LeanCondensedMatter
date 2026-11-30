@@ -74,25 +74,14 @@ theorem norm_zeroTemperatureOccupation_mul_lorentzian_mul_spectator_radial_le
       radialInterbandSpectatorUniformBound e v m radius *
         Lorentzian.spectralKernel offset broadening := by
   rw [norm_mul]
-  calc
-    ‖((zeroTemperatureOccupation fermiEnergy
-          (bandEnergy band v m p 0 + offset) : ℝ) : ℂ)‖ *
-        ‖(Lorentzian.spectralKernel offset broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m p 0 (offset, broadening)‖ ≤
-      1 * ‖(Lorentzian.spectralKernel offset broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m p 0 (offset, broadening)‖ := by
-        exact mul_le_mul_of_nonneg_right
-          (QuantumTheory.norm_zeroTemperatureOccupation_complex_le_one
-            fermiEnergy (bandEnergy band v m p 0 + offset)) (norm_nonneg _)
-    _ = ‖(Lorentzian.spectralKernel offset broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m p 0 (offset, broadening)‖ := by ring
-    _ ≤ radialInterbandSpectatorUniformBound e v m radius *
-        Lorentzian.spectralKernel offset broadening :=
-      norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-        band e v m p offset radius broadening hm hradius hoffset hbroadening
+  refine le_trans ?_ (norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
+    band e v m p offset radius broadening hm hradius hoffset hbroadening)
+  simpa only [one_mul] using
+    (mul_le_mul_of_nonneg_right
+      (QuantumTheory.norm_zeroTemperatureOccupation_complex_le_one
+        fermiEnergy (bandEnergy band v m p 0 + offset))
+      (norm_nonneg ((Lorentzian.spectralKernel offset broadening : ℂ) *
+        targetCenteredInterbandSpectatorCurrentFactor band e v m p 0 (offset, broadening))))
 
 /-- The occupation-weighted regular pole integral inherits exactly the same uniform Lorentzian-mass
 bound as the unweighted one. -/
