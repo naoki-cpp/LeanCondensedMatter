@@ -320,3 +320,47 @@ test("compound endomorphisms preserve grouping, order and the common Hilbert spa
   assert.match(render({ ...app("Inner.inner", apply(B, u), apply(C, v)), resultType: "Complex" }), /\\right\\rangle/);
   assert.doesNotMatch(render({ ...app("Inner.inner", u, apply(F, v)), resultType: "Complex" }), /\\middle\|/);
 });
+
+
+test("inner products preserve scalar field and argument order in both elaborated forms", () => {
+  const x = variable("x");
+  const y = variable("y");
+  for (const name of ["Inner.inner", "inner"]) {
+    for (const [field, symbol] of [["Real", "\\mathbb{R}"], ["Complex", "\\mathbb{C}"]]) {
+      const expected = "\\left\\langle \\mathrm{x}, \\mathrm{y}\\right\\rangle_{" + symbol + "}";
+      assert.equal(expressionToTex(app(name, constant(field), x, y)), expected);
+      assert.equal(expressionToTex({ ...app(name, x, y), resultType: field }), expected);
+    }
+    assert.equal(expressionToTex(app(name, variable("K"), y, x)),
+      "\\left\\langle \\mathrm{y}, \\mathrm{x}\\right\\rangle_{\\mathrm{K}}");
+  }
+  assert.match(expressionToTex(app("Custom.inner", constant("Complex"), x, y)), /Custom\.inner/);
+  assert.doesNotMatch(expressionToTex(app("dotProduct", x, y)), /\\langle/);
+});
+
+test("elementary functions use exact names and keep conjugation distinct from generic star", () => {
+  const x = variable("x");
+  const y = variable("y");
+  const tex = (name, ...args) => expressionToTex(app(name, ...args));
+  const expected = new Map([
+    ["abs", "\\left|\\mathrm{x}\\right|"],
+    ["norm", "\\left\\lVert \\mathrm{x}\\right\\rVert"],
+    ["Real.sqrt", "\\sqrt{\\mathrm{x}}"],
+    ["Real.log", "\\log\\left(\\mathrm{x}\\right)"],
+    ["Real.sin", "\\sin\\left(\\mathrm{x}\\right)"],
+    ["Complex.re", "\\operatorname{Re}\\left(\\mathrm{x}\\right)"],
+    ["Complex.im", "\\operatorname{Im}\\left(\\mathrm{x}\\right)"],
+    ["Complex.normSq", "\\left|\\mathrm{x}\\right|^{2}"],
+    ["Matrix.transpose", "\\left(\\mathrm{x}\\right)^{\\mathsf T}"],
+  ]);
+  for (const [name, value] of expected) assert.equal(tex(name, x), value);
+  assert.equal(tex("Dist.dist", x, y), "d\\left(\\mathrm{x}, \\mathrm{y}\\right)");
+  assert.equal(tex("dotProduct", x, y), "\\left(\\mathrm{x}\\right)\\cdot \\left(\\mathrm{y}\\right)");
+  const star = app("Star.star", x);
+  assert.equal(expressionToTex({ ...star, argumentType: "Complex", resultType: "Complex" }), "\\overline{\\mathrm{x}}");
+  assert.match(expressionToTex({ ...star, argumentType: "Real", resultType: "Real" }), /\^\{\\star\}/);
+  assert.match(tex("Custom.sqrt", x), /Custom\.sqrt/);
+  assert.doesNotMatch(tex("Real.sqrt", x, y), /\\sqrt\{/);
+  assert.doesNotMatch(expressionToTex({ kind: "app", fn: variable("f", "HAdd.hAdd"), args: [x, y] }), / \+ /);
+  assert.equal(tex("HPow.hPow", x, { kind: "text", text: "2" }), "\\left(\\mathrm{x}\\right)^{2}");
+});
