@@ -65,6 +65,23 @@ private theorem antilipschitz_of_abs_im_inner_lower
     ‖ψ‖ = c⁻¹ * (c * ‖ψ‖) := by rw [← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
     _ ≤ c⁻¹ * ‖A ψ‖ := mul_le_mul_of_nonneg_left hbound (inv_nonneg.mpr hc.le)
 
+/-- Imaginary quadratic form of a shifted self-adjoint operator with an arbitrary correction. -/
+theorem im_inner_spectralShift_sub_apply
+    (hamiltonian selfEnergy : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (z : ℂ) (ψ : H) :
+    (inner ℂ ψ ((algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) ψ)).im =
+      z.im * ‖ψ‖ ^ 2 - (inner ℂ ψ (selfEnergy ψ)).im := by
+  have happly : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) ψ =
+      z • ψ - hamiltonian ψ - selfEnergy ψ := by
+    simp [Algebra.algebraMap_eq_smul_one]
+  rw [happly, inner_sub_right, inner_sub_right, inner_smul_right]
+  have hH : (inner ℂ ψ (hamiltonian ψ)).im = 0 :=
+    (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply ψ
+  have hre : (inner ℂ ψ ψ).re = ‖ψ‖ ^ 2 :=
+    (norm_sq_eq_re_inner (𝕜 := ℂ) ψ).symm
+  have hzero : (inner ℂ ψ ψ).im = 0 := inner_self_im (𝕜 := ℂ) ψ
+  simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
+
 /-- A nonreal dissipative shift has a uniform lower bound on its imaginary quadratic form. -/
 private theorem dissipativeSpectralShift_abs_im_inner_lower
     (hamiltonian selfEnergy : H →L[ℂ] H)
@@ -75,23 +92,13 @@ private theorem dissipativeSpectralShift_abs_im_inner_lower
       |(inner ℂ ψ ((algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) ψ)).im| := by
   let S := algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy
   change |z.im| * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ (S ψ)).im|
-  have happly : S ψ = z • ψ - hamiltonian ψ - selfEnergy ψ := by
-    simp [S, Algebra.algebraMap_eq_smul_one]
-  have him : (inner ℂ ψ (S ψ)).im =
-      z.im * ‖ψ‖ ^ 2 - (inner ℂ ψ (selfEnergy ψ)).im := by
-    rw [happly, inner_sub_right, inner_sub_right, inner_smul_right]
-    have hH : (inner ℂ ψ (hamiltonian ψ)).im = 0 :=
-      (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply ψ
-    have hre : (inner ℂ ψ ψ).re = ‖ψ‖ ^ 2 :=
-      (norm_sq_eq_re_inner (𝕜 := ℂ) ψ).symm
-    have hzero : (inner ℂ ψ ψ).im = 0 := inner_self_im (𝕜 := ℂ) ψ
-    simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
+  have him := im_inner_spectralShift_sub_apply hamiltonian selfEnergy hself z ψ
   apply (mul_le_mul_iff_right₀ (abs_pos.mpr hz)).mp
   calc
     |z.im| * (|z.im| * ‖ψ‖ ^ 2) = z.im ^ 2 * ‖ψ‖ ^ 2 := by
       rw [← mul_assoc, abs_mul_abs_self, ← pow_two]
     _ ≤ z.im * (inner ℂ ψ (S ψ)).im := by
-      rw [him]
+      rw [show (inner ℂ ψ (S ψ)).im = _ from him]
       nlinarith only [hdiss ψ]
     _ ≤ |z.im| * |(inner ℂ ψ (S ψ)).im| := by
       simpa only [abs_mul] using le_abs_self (z.im * (inner ℂ ψ (S ψ)).im)
@@ -220,14 +227,7 @@ theorem resolvent_eq_of_spectralShift_mul_eq_one_of_not_mem
     (hz : z ∉ spectrum ℂ operator)
     (hleft : (algebraMap ℂ (H →L[ℂ] H) z - operator) * candidate = 1) :
     resolvent operator z = candidate := by
-  have hright := resolvent_mul_spectralShift_of_not_mem operator z hz
-  calc
-    resolvent operator z = resolvent operator z * 1 := by simp
-    _ = resolvent operator z *
-        ((algebraMap ℂ (H →L[ℂ] H) z - operator) * candidate) := by rw [hleft]
-    _ = (resolvent operator z *
-        (algebraMap ℂ (H →L[ℂ] H) z - operator)) * candidate := by rw [mul_assoc]
-    _ = candidate := by rw [hright, one_mul]
+  exact left_inv_eq_right_inv (resolvent_mul_spectralShift_of_not_mem operator z hz) hleft
 
 /-- A finite family of diagonal action identities gives a right inverse when the
 corresponding projectors resolve the identity and all eigenvalues are nonzero. -/
