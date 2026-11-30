@@ -5,6 +5,7 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Analysis.CStarAlgebra.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -76,6 +77,18 @@ theorem dissipativeSpectralShift_injective
     rw [hrewrite] at hSigma
     linarith
   exact sub_eq_zero.mp hzero
+
+/-- In finite dimension a dissipative nonreal spectral shift is a unit. -/
+theorem dissipativeSpectralShift_isUnit
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [FiniteDimensional ℂ H] (hamiltonian selfEnergy : H →L[ℂ] H)
+    (hself : IsSelfAdjoint hamiltonian) (z : ℂ) (hz : z.im ≠ 0)
+    (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
+    IsUnit (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) := by
+  have hinj := dissipativeSpectralShift_injective hamiltonian selfEnergy hself z hz hdiss
+  exact ContinuousLinearMap.isUnit_iff_bijective.mpr
+    ⟨hinj, LinearMap.surjective_of_injective (f := (algebraMap ℂ (H →L[ℂ] H) z -
+      hamiltonian - selfEnergy).toLinearMap) hinj⟩
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
