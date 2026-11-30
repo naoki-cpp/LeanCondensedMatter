@@ -118,20 +118,13 @@ theorem symmetrizedProduct_smul_one {A : Type*} [Ring A] [Algebra K A]
     simpa only [one_div] using (inv_mul_cancel₀ (NeZero.ne (2 : K)))
   rw [← two_smul K (q • a), smul_smul, h2, one_smul]
 
-/-- If two operators commute, their symmetrized product reduces to ordinary composition. -/
-theorem symmetrizedProduct_eq_comp_of_commutes {W : Type*} [AddCommGroup W] [Module K W]
-    (A B : W →ₗ[K] W)
-    (hAB : ⁅A, B⁆ = 0) :
-    symmetrizedProduct (K := K) A B = A.comp B := by
-  ext v
-  have hzero : A (B v) - B (A v) = 0 := by
-    have h := congrArg (fun T : W →ₗ[K] W => T v) hAB
-    simpa [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp] using h
-  have hcomm : A (B v) = B (A v) := sub_eq_zero.mp hzero
-  rw [symmetrizedProduct_apply]
-  rw [← hcomm]
-  change (1 / 2 : K) • (A (B v) + A (B v)) = A (B v)
-  rw [← two_smul K (A (B v)), smul_smul]
+/-- Commuting algebra elements have symmetric product equal to their ordinary product. -/
+theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
+    (a b : A) (hab : ⁅a, b⁆ = 0) :
+    symmetrizedProduct (K := K) a b = a * b := by
+  have hcomm : a * b = b * a := sub_eq_zero.mp (by
+    simpa only [LieRing.of_associative_ring_bracket] using hab)
+  rw [symmetrizedProduct_eq, ← hcomm, ← two_smul K (a * b), smul_smul]
   have h2 : (1 / 2 : K) * 2 = 1 := by
     simpa only [one_div] using (inv_mul_cancel₀ (NeZero.ne (2 : K)))
   rw [h2, one_smul]
