@@ -41,14 +41,6 @@ noncomputable section
 def spinHamiltonian (params : HamiltonianParameters) (px py : ℝ) : InternalSpace.PauliMatrix :=
   InternalSpace.pauliCombination (rashbaPauliCoefficients params px py)
 
-/-- The model Hamiltonian is a scalar kinetic shift plus the traceless spin Hamiltonian. -/
-theorem hamiltonian_eq_kinetic_add_spinHamiltonian
-    (params : HamiltonianParameters) (px py : ℝ) :
-    hamiltonian params px py =
-      (((kineticEnergy params px py : ℝ) : ℂ)) • (1 : InternalSpace.PauliMatrix) +
-        spinHamiltonian params px py := by
-  rfl
-
 /-- The Pauli-vector quadratic invariant is exactly the squared spin-orbit energy. -/
 theorem rashbaPauliCoefficients_dot_self
     (params : HamiltonianParameters) (px py : ℝ) :
@@ -125,7 +117,7 @@ theorem hamiltonian_mul_bandProjector
     (by simpa only [← spinOrbitEnergy_sq, Complex.ofReal_pow] using
       spinHamiltonian_mul_self params px py)
     (by exact_mod_cast bandSign_sq band)
-  simpa [hamiltonian_eq_kinetic_add_spinHamiltonian, bandProjector, bandEnergy] using h
+  simpa [hamiltonian, spinHamiltonian, bandProjector, bandEnergy] using h
 
 /-- Away from the spin-orbit degeneracy, the matrix band projectors are
 a complete orthogonal family. Completeness alone remains valid at zero energy. -/
