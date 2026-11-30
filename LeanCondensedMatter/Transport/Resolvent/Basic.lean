@@ -227,8 +227,9 @@ theorem norm_resolvent_spectralParameterOfRegulator_le
       hself (spectralParameterOfRegulator energy regulator)
       (by simpa only [spectralParameterOfRegulator_im] using hregulator)
       (by simp)
-      (by simpa only [sub_zero] using
-        spectralShift_mul_resolvent_spectralParameterOfRegulator
+      (by
+        rw [sub_zero]
+        exact spectralShift_mul_resolvent_spectralParameterOfRegulator
           hamiltonian hself energy regulator hregulator))
 
 /-- For a self-adjoint Hamiltonian, taking the adjoint of a resolvent reverses the arbitrary signed
