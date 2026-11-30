@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Geometry.AffineTranslation
 import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
 import LeanCondensedMatter.Analysis.Geometry.SphericalMoments
 
