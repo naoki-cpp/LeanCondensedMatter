@@ -904,7 +904,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "AntiunitaryMap.conjugateOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Antiunitary",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -942,7 +942,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "AntiunitaryMap.conjugateOperator_exp",
-    "module": "LeanCondensedMatter.Analysis.Operator.Antiunitary",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
     "externalAxioms": [],
     "docString": "Antiunitary conjugation commutes with bounded-operator exponentiation\non any complete complex inner-product space. ",
     "directWrapperTargetModule": null,
@@ -986,7 +986,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "AntiunitaryMap.conjugateOperator_mul",
-    "module": "LeanCondensedMatter.Analysis.Operator.Antiunitary",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -1034,7 +1034,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "AntiunitaryMap.conjugateOperator_smul",
-    "module": "LeanCondensedMatter.Analysis.Operator.Antiunitary",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -1078,7 +1078,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "AntiunitaryMap.conjugateOperator_trace",
-    "module": "LeanCondensedMatter.Analysis.Operator.Antiunitary",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
     "externalAxioms": [],
     "docString": "The ordinary finite-dimensional trace is conjugated by the induced\noperator action of any antiunitary on the Hilbert space. ",
     "directWrapperTargetModule": null,
@@ -2313,7 +2313,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_nat_eq",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "At a natural-number order the complex Bessel function uses an ordinary\nnatural power, so its representation is valid also at the origin. ",
     "directWrapperTargetModule": null,
@@ -2361,7 +2361,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_nat_eq_tsum",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Scalar-series expansion of the complex Bessel function at natural-number orders. ",
     "directWrapperTargetModule": null,
@@ -2412,7 +2412,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_nat_hasDerivAt",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Derivative of the complex Bessel function at every nonnegative integer order.\nThe expression avoids division by the argument and is valid at zero. ",
     "directWrapperTargetModule": null,
@@ -2461,7 +2461,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_nat_ofReal_re",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Natural-order Bessel functions take real values on the real axis. ",
     "directWrapperTargetModule": null,
@@ -2506,7 +2506,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_nat_recurrence",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Three-term recurrence for every nonnegative integer Bessel order.\nNo division by the argument is needed, so the identity holds at zero. ",
     "directWrapperTargetModule": null,
@@ -2518,7 +2518,7 @@
     ],
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_eq",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -2555,7 +2555,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_one_hasDerivAt",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The derivative of the first Bessel function, without division by the argument. ",
     "directWrapperTargetModule": null,
@@ -2568,7 +2568,7 @@
     "dependencies": [
       "BesselHypergeometric.besselJ_nat_eq",
       "BesselHypergeometric.besselJ_nat_hasDerivAt",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -2605,7 +2605,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_one_sq_div_eq_half_product",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The Bessel recurrence eliminates the apparent singularity of J₁(z)²/z\nat the origin, with the convention that division by zero is zero. ",
     "directWrapperTargetModule": null,
@@ -2651,7 +2651,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.besselJ_zero_hasDerivAt",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The derivative of the zeroth Bessel function. ",
     "directWrapperTargetModule": null,
@@ -2701,7 +2701,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Differentiating a regularized hypergeometric coefficient shifts its lower parameter. ",
     "directWrapperTargetModule": null,
@@ -2710,11 +2710,11 @@
       "BesselFormal.besselFormalJ0_coeff_succ",
       "BesselFormal.besselFormalJ0_derivative_coeff_eq_regularizedHGFun",
       "BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "dependencies": [
       "BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.mul_factorial_succ_reciprocal"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.mul_factorial_succ_reciprocal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -2722,7 +2722,7 @@
       "BesselFormal.besselFormalJ0_coeff_succ",
       "BesselFormal.besselFormalJ0_derivative_coeff_eq_regularizedHGFun",
       "BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -2752,24 +2752,24 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Shifting the lower parameter multiplies the coefficient by the corresponding factorial step. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "BesselFormal.besselFormalJ0_coeff_succ",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "dependencies": [
       "BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.mul_factorial_succ_reciprocal"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.mul_factorial_succ_reciprocal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "BesselFormal.besselFormalJ0_coeff_succ",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -2799,7 +2799,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.regularizedHGFunCoeff_zero_singleton_nat_add_one",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The coefficient of the regularized hypergeometric series with lower parameter `k + 1`. ",
     "directWrapperTargetModule": null,
@@ -2849,7 +2849,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.regularizedHGFun_zero_eq_tsum",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The regularized hypergeometric function with empty upper parameters is its scalar series. ",
     "directWrapperTargetModule": null,
@@ -2857,7 +2857,7 @@
     "dependents": [
       "BesselHypergeometric.besselJ_nat_eq_tsum",
       "BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -2865,7 +2865,7 @@
     "compiledConsumers": [
       "BesselHypergeometric.besselJ_nat_eq_tsum",
       "BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -2895,7 +2895,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Differentiating the regularized hypergeometric function with positive integer\nlower parameter shifts that parameter by one. ",
     "directWrapperTargetModule": null,
@@ -2940,7 +2940,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselHypergeometric.summable_regularizedHGFun_zero",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The scalar series with empty upper parameters is summable at every complex argument. ",
     "directWrapperTargetModule": null,
@@ -2948,7 +2948,7 @@
     "dependents": [
       "BesselFormal.summable_besselFormalJ0_derivative_eval",
       "BesselFormal.summable_besselFormalJ0_eval",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -2956,7 +2956,7 @@
     "compiledConsumers": [
       "BesselFormal.summable_besselFormalJ0_derivative_eval",
       "BesselFormal.summable_besselFormalJ0_eval",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -3267,7 +3267,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselSecondKind.besselY0HarmonicCorrection_zero",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The power-series correction vanishes at zero; the nonanalytic\npart of the physical Y₀ comes solely from its logarithm. ",
     "directWrapperTargetModule": null,
@@ -3535,7 +3535,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselSecondKind.besselY1Harmonic_nonneg_le_factorial",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The combined real harmonic coefficient is bounded by twice the\nfactorial of the higher index; the corrected series is dominated\nby two copies of the ordinary exponential series. ",
     "directWrapperTargetModule": null,
@@ -3579,7 +3579,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselSecondKind.harmonic_real_nonneg_le",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The rational harmonic number is nonnegative and at most its index,\nviewed as a real number. Used to give the logarithmic Y₀ correction\na direct exponential majorant independent of any Bessel-Y axioms. ",
     "directWrapperTargetModule": null,
@@ -3623,7 +3623,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselSecondKind.norm_besselY0HarmonicTerm_le_expTerm",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The absolute value of each harmonic correction term is dominated\nby the factorial exponential term of argument `‖z/2‖²`. ",
     "directWrapperTargetModule": null,
@@ -3633,7 +3633,7 @@
     ],
     "dependencies": [
       "BesselSecondKind.harmonic_real_nonneg_le",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries.0.BesselSecondKind.norm_factorial_normalized_term_le"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselSecondKind.norm_factorial_normalized_term_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -3668,7 +3668,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselSecondKind.norm_besselY1HarmonicTerm_le_two_expTerm",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "Direct absolute convergence estimate for the order-one harmonic\nseries coefficient. ",
     "directWrapperTargetModule": null,
@@ -3678,7 +3678,7 @@
     ],
     "dependencies": [
       "BesselSecondKind.besselY1Harmonic_nonneg_le_factorial",
-      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries.0.BesselSecondKind.norm_factorial_normalized_term_le"
+      "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselSecondKind.norm_factorial_normalized_term_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -3847,7 +3847,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselSecondKind.summable_besselY0HarmonicTerm",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The DLMF harmonic-number correction is absolutely summable for\n**every** complex argument, including the origin. No informal\nrearrangement of conditionally convergent special-function series. ",
     "directWrapperTargetModule": null,
@@ -3891,7 +3891,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "BesselSecondKind.summable_besselY1HarmonicTerm",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "The order-one second-kind Bessel harmonic correction converges\nabsolutely everywhere in the complex plane. ",
     "directWrapperTargetModule": null,
@@ -20548,6 +20548,7 @@
       "QuantumTheory.DensityOperator.expectation_op",
       "QuantumTheory.DensityOperator.expectation_re_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
@@ -20567,13 +20568,14 @@
       "QuantumTheory.DensityOperator.expectation_op",
       "QuantumTheory.DensityOperator.expectation_re_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20966,7 +20968,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.adjointConjugate_rankOne",
-    "module": "LeanCondensedMatter.Analysis.Operator.AdjointConjugation",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
     "externalAxioms": [],
     "docString": "Adjoint conjugation transports a rank-one operator by applying the conjugating operator to both\nvectors. ",
     "directWrapperTargetModule": null,
@@ -21222,8 +21224,8 @@
       "POVM.measurementExpectation_pure",
       "QuantumTheory.DensityOperator.hasSum_diagonal_weights",
       "QuantumTheory.DensityOperator.hasSum_observableExpectation_diagonal",
+      "QuantumTheory.DensityOperator.observableExpectation_pure",
       "QuantumTheory.Observable.spectralPVM_represents_continuous",
-      "QuantumTheory.coe_observableExpValue",
       "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.observableExpectation_eq_tsum_common_eigenbasis",
@@ -21255,8 +21257,8 @@
       "POVM.measurementExpectation_pure",
       "QuantumTheory.DensityOperator.hasSum_diagonal_weights",
       "QuantumTheory.DensityOperator.hasSum_observableExpectation_diagonal",
+      "QuantumTheory.DensityOperator.observableExpectation_pure",
       "QuantumTheory.Observable.spectralPVM_represents_continuous",
-      "QuantumTheory.coe_observableExpValue",
       "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.observableExpectation_eq_tsum_common_eigenbasis",
@@ -21610,7 +21612,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.eigenspace_adjointConjugate",
-    "module": "LeanCondensedMatter.Analysis.Operator.AdjointConjugation",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
     "externalAxioms": [],
     "docString": "Unitary conjugation maps each eigenspace to the corresponding eigenspace with the same\neigenvalue. ",
     "directWrapperTargetModule": null,
@@ -22265,7 +22267,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.finrank_eigenspace_adjointConjugate",
-    "module": "LeanCondensedMatter.Analysis.Operator.AdjointConjugation",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
     "externalAxioms": [],
     "docString": "Corresponding eigenspaces have the same finite dimension under unitary conjugation. ",
     "directWrapperTargetModule": null,
@@ -22305,7 +22307,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.hasDerivAt_adjointConjugate",
-    "module": "LeanCondensedMatter.Analysis.Operator.AdjointConjugation",
+    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
     "externalAxioms": [],
     "docString": "For a differentiable path of bounded operators `U`, the adjoint conjugate of a fixed `T` has\nthe stated derivative. No unitarity assumption on `U` is needed. ",
     "directWrapperTargetModule": null,
@@ -32507,6 +32509,7 @@
       "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors",
       "InternalSpace.trace_four_pauliAffine_antisymmetric",
       "InternalSpace.trace_oppositePauliProjectors",
+      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
@@ -32526,6 +32529,7 @@
       "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors",
       "InternalSpace.trace_four_pauliAffine_antisymmetric",
       "InternalSpace.trace_oppositePauliProjectors",
+      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
@@ -32533,7 +32537,7 @@
       "QuantumTheory.Models.RashbaExchange.rashbaPauliCoefficients_dot_self",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap.0.QuantumTheory.Models.MassiveDirac.upperBandProjectorOverlap_eq"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33830,7 +33834,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -33842,7 +33846,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors"
+      "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors",
+      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors"
     ],
     "dependencies": [
       "InternalSpace.eq_pauliAffine_coefficients",
@@ -33851,9 +33856,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors"
+      "InternalSpace.trace_four_antisymmetric_eq_xz_plane_minors",
+      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34210,54 +34216,13 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors"
     ],
     "dependencies": [
-      "InternalSpace.trace_parity_antisymmetric_xz_pauliCoefficients"
+      "InternalSpace.dotProduct_pauliAxis",
+      "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (A C : InternalSpace.PauliMatrix) (b gx gz : ℂ),\n  have B := !![b + gz, gx; gx, b - gz];\n  (A * (InternalSpace.pauliZ * B * InternalSpace.pauliZ) * B *\n          -(InternalSpace.pauliZ * C * InternalSpace.pauliZ)).trace -\n      (C * (InternalSpace.pauliZ * B * InternalSpace.pauliZ) * B *\n          -(InternalSpace.pauliZ * A * InternalSpace.pauliZ)).trace =\n    8 * Complex.I * gz *\n      (gx *\n          (InternalSpace.pauliScalarCoefficient A * InternalSpace.pauliVectorCoefficient C InternalSpace.PauliAxis.y -\n            InternalSpace.pauliScalarCoefficient C * InternalSpace.pauliVectorCoefficient A InternalSpace.PauliAxis.y) +\n        b *\n          (InternalSpace.pauliVectorCoefficient A InternalSpace.PauliAxis.y *\n              InternalSpace.pauliVectorCoefficient C InternalSpace.PauliAxis.x -\n            InternalSpace.pauliVectorCoefficient A InternalSpace.PauliAxis.x *\n              InternalSpace.pauliVectorCoefficient C InternalSpace.PauliAxis.y))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "InternalSpace.trace_parity_antisymmetric_xz_pauliCoefficients",
-    "module": "LeanCondensedMatter.Analysis.Matrix.Pauli",
-    "externalAxioms": [],
-    "docString": "The xz-plane parity-antisymmetric trace in canonical Pauli coefficients.\nOnly two scalar bilinears survive, with no Hermiticity assumption. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -34565,7 +34530,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "L2Multiplication.inner_multiplicationOperator_eq_integral",
-    "module": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "externalAxioms": [],
     "docString": "The `L²` expectation of a bounded multiplication operator is the integral of the pointwise\ninner-product density. ",
     "directWrapperTargetModule": null,
@@ -34574,7 +34539,7 @@
       "QuantumMechanics.SingleParticle.Continuum.inner_l2MultiplicationOperator1D_eq_integral"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.Operator.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn"
+      "_private.LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -34609,7 +34574,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "L2Multiplication.multiplicationOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -34651,7 +34616,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "L2Multiplication.multiplicationOperator_norm_le",
-    "module": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "externalAxioms": [],
     "docString": "The multiplication operator has operator norm at most the `L∞` norm of its multiplier. ",
     "directWrapperTargetModule": null,
@@ -34689,7 +34654,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "L2Multiplication.realMultiplicationOperator_symmetric",
-    "module": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "externalAxioms": [],
     "docString": "Multiplication by a bounded real function is symmetric on complex `L²`. ",
     "directWrapperTargetModule": null,
@@ -34699,7 +34664,7 @@
     ],
     "dependencies": [
       "L2Multiplication.realMultiplier_coeFn",
-      "_private.LeanCondensedMatter.Analysis.Operator.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn"
+      "_private.LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -34734,7 +34699,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "L2Multiplication.realMultiplier_coeFn",
-    "module": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "externalAxioms": [],
     "docString": "The `L∞` representative chosen for a real bounded function agrees almost everywhere with its\npointwise complex embedding. ",
     "directWrapperTargetModule": null,
@@ -37914,90 +37879,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (w : Ω → ℝ) {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra ℂ A] (v : Ω → A)\n  (x y : A),\n  (∀ (ω : Ω), Commute (v ω) y) →\n    ((LinearMap.finiteWeightedAverage w) fun ω => v ω * x * v ω) * y =\n      (LinearMap.finiteWeightedAverage w) fun ω => v ω * (x * y) * v ω",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearMap.finiteWeightedAverage_sandwich_mul",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
-    "externalAxioms": [],
-    "docString": "Right multiplication by a commuting element passes through a weighted sandwich. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_mul_of_commutes"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_mul_of_commutes"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (w : Ω → ℝ) {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra ℂ A] (u : Ω → ℂ)\n  (x : A),\n  ((LinearMap.finiteWeightedAverage w) fun ω => u ω • 1 * x * u ω • 1) =\n    ((LinearMap.finiteWeightedAverage w) fun ω => u ω ^ 2) • x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearMap.finiteWeightedAverage_sandwich_scalar",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
-    "externalAxioms": [],
-    "docString": "A weighted sandwich by scalar multiples of the identity is scalar multiplication\nby the weighted square of those scalars. Neither normalized nor positive weights are needed. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_eq_scalarSecondMomentStrength_smul"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_eq_scalarSecondMomentStrength_smul"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {R : Type u_1} {Ω : Type u_2} [inst : CommRing R] [inst_1 : Fintype Ω] (w : Ω → R) {E : Type u_3}\n  [inst_2 : AddCommMonoid E] [inst_3 : _root_.Module R E] (response : Ω → E),\n  (LinearMap.finiteWeightedSum w) response = ∑ ω, w ω • response ω",
     "standardAxioms": [
@@ -38232,7 +38113,10 @@
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_eq_scalarSecondMomentStrength_smul",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_exactSecondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le"
     ],
     "dependencies": [],
@@ -38242,52 +38126,13 @@
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_eq_scalarSecondMomentStrength_smul",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_mul_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_exactSecondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le"
     ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (w : Ω → ℝ) {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra ℂ A] (v : Ω → A)\n  (x y : A),\n  (∀ (ω : Ω), Commute (v ω) y) →\n    (y * (LinearMap.finiteWeightedAverage w) fun ω => v ω * x * v ω) =\n      (LinearMap.finiteWeightedAverage w) fun ω => v ω * (y * x) * v ω",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearMap.mul_finiteWeightedAverage_sandwich",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
-    "externalAxioms": [],
-    "docString": "Left multiplication by a commuting element passes through a weighted sandwich. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_exactSecondMoment_of_commutes"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_exactSecondMoment_of_commutes"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48126,7 +47971,6 @@
       "POVM.bornMeasure_apply",
       "POVM.measurementExpectation_eq_sum",
       "QuantumTheory.Observable.integral_spectralMeasure",
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
       "QuantumTheory.Observable.measurementExpectation_eq_observableExpectation",
       "QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral"
     ],
@@ -48142,12 +47986,11 @@
       "POVM.bornMeasure_apply",
       "POVM.measurementExpectation_eq_sum",
       "QuantumTheory.Observable.integral_spectralMeasure",
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
       "QuantumTheory.Observable.measurementExpectation_eq_observableExpectation",
       "QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral",
       "QuantumTheory.bornPMF"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48169,7 +48012,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -48181,15 +48024,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "POVM.measurementExpectation_map"
+      "POVM.measurementExpectation_map",
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "POVM.measurementExpectation_map"
+      "POVM.measurementExpectation_map",
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48449,7 +48294,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -48461,6 +48306,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Observable.eigenbasisPVM_map_effect",
       "QuantumTheory.Observable.spectralPVM_effect_unique"
     ],
     "dependencies": [
@@ -48470,9 +48316,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Observable.eigenbasisPVM_map_effect",
       "QuantumTheory.Observable.spectralPVM_effect_unique"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -48588,7 +48435,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
       "QuantumTheory.Observable.spectralOperatorIntegral_eq_firstMoment_map"
     ],
     "dependencies": [
@@ -48600,7 +48447,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
       "QuantumTheory.Observable.spectralOperatorIntegral_eq_firstMoment_map"
     ],
     "compiledConsumerCount": 2,
@@ -48722,7 +48569,6 @@
     "dependents": [
       "POVM.bornMeasure_apply",
       "QuantumTheory.Observable.integral_spectralMeasure",
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
       "QuantumTheory.Observable.measurementExpectation_eq_observableExpectation",
       "QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral"
     ],
@@ -48737,11 +48583,10 @@
     "compiledConsumers": [
       "POVM.bornMeasure_apply",
       "QuantumTheory.Observable.integral_spectralMeasure",
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
       "QuantumTheory.Observable.measurementExpectation_eq_observableExpectation",
       "QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49091,6 +48936,7 @@
       "POVM.firstMoment_represents",
       "POVM.hasSum_inner_apply",
       "POVM.vectorMeasure_apply",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
       "QuantumTheory.Observable.spectralPVM_effect_unique",
       "QuantumTheory.Observable.spectralPVM_represents_continuous",
       "QuantumTheory.Observable.spectralPVM_represents_integral"
@@ -49103,11 +48949,12 @@
       "POVM.firstMoment_represents",
       "POVM.hasSum_inner_apply",
       "POVM.vectorMeasure_apply",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
       "QuantumTheory.Observable.spectralPVM_effect_unique",
       "QuantumTheory.Observable.spectralPVM_represents_continuous",
       "QuantumTheory.Observable.spectralPVM_represents_integral"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49222,7 +49069,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -49234,7 +49081,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Observable.eigenbasisPVM_firstMoment"
+      "QuantumTheory.Observable.eigenbasisPVM_firstMoment",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map"
     ],
     "dependencies": [
       "PVM.ofEffects_E"
@@ -49242,9 +49090,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Observable.eigenbasisPVM_firstMoment"
+      "QuantumTheory.Observable.eigenbasisPVM_firstMoment",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49272,7 +49121,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "PVM.idempotent",
-    "module": "LeanCondensedMatter.Analysis.Operator.POVM.PVM",
+    "module": "LeanCondensedMatter.Analysis.Operator.POVM.Basic",
     "externalAxioms": [],
     "docString": "Each singleton effect is a projection. ",
     "directWrapperTargetModule": null,
@@ -49358,7 +49207,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "PVM.orthogonal",
-    "module": "LeanCondensedMatter.Analysis.Operator.POVM.PVM",
+    "module": "LeanCondensedMatter.Analysis.Operator.POVM.Basic",
     "externalAxioms": [],
     "docString": "Distinct singleton effects are orthogonal. ",
     "directWrapperTargetModule": null,
@@ -49705,7 +49554,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -49718,7 +49567,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_shifted_second_harmonics"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
     ],
     "dependencies": [
       "PolarRadialKernels.integral_polarFourierRadialPhase_mul_cos_mul_sin_zero",
@@ -49727,7 +49576,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_shifted_second_harmonics"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -49766,7 +49615,7 @@
       "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_shifted_second_harmonics"
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -55045,7 +54894,7 @@
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D",
     "externalAxioms": [],
     "docString": "The `L²` expectation of a bounded multiplication operator is the Lebesgue integral of the\npointwise inner-product density. ",
-    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "directWrapperOf": "L2Multiplication.inner_multiplicationOperator_eq_integral",
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D"
@@ -55435,7 +55284,7 @@
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D",
     "externalAxioms": [],
     "docString": null,
-    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "directWrapperOf": "L2Multiplication.multiplicationOperator_apply",
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff"
@@ -56526,7 +56375,7 @@
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D",
     "externalAxioms": [],
     "docString": "Multiplication by a bounded real function is symmetric on one-dimensional continuum `L²`. ",
-    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "directWrapperOf": "L2Multiplication.realMultiplicationOperator_symmetric",
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le",
@@ -56572,7 +56421,7 @@
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D",
     "externalAxioms": [],
     "docString": "The `L∞` representative chosen for a real bounded function agrees almost everywhere with its\npointwise complex embedding. ",
-    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
+    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
     "directWrapperOf": "L2Multiplication.realMultiplier_coeFn",
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D"
@@ -59319,7 +59168,6 @@
       "POVM.bornMeasure_pure",
       "QuantumTheory.DensityOperator.observableExpectation_pure",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_eq_pure_of_single",
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.purity_pure",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
@@ -59336,12 +59184,11 @@
       "POVM.bornMeasure_pure",
       "QuantumTheory.DensityOperator.observableExpectation_pure",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_eq_pure_of_single",
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.purity_pure",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60273,15 +60120,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ψ : QuantumTheory.StateVector H) (A : QuantumTheory.Observable H),\n  (QuantumTheory.pure ψ).observableExpectation A = QuantumTheory.observableExpValue A ψ",
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ψ : QuantumTheory.StateVector H) (A : QuantumTheory.Observable H),\n  (QuantumTheory.pure ψ).observableExpectation A = (↑A).diagonalExpectationValue ⋯ ↑ψ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -60292,20 +60139,16 @@
     "docString": "The real observable expectation in a rank-one density operator agrees with the lossless real\nvector-state expectation. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.PureState.observableExpectation_ofStateVector"
-    ],
+    "dependents": [],
     "dependencies": [
+      "ContinuousLinearMap.coe_diagonalExpectationValue_right",
       "QuantumTheory.DensityOperator.expectation_observable",
-      "QuantumTheory.DensityOperator.expectation_pure",
-      "QuantumTheory.coe_observableExpValue"
+      "QuantumTheory.DensityOperator.expectation_pure"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.PureState.observableExpectation_ofStateVector"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60429,6 +60272,7 @@
       "QuantumTheory.DensityOperator.expectation_op",
       "QuantumTheory.DensityOperator.expectation_re_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
@@ -60448,13 +60292,14 @@
       "QuantumTheory.DensityOperator.expectation_op",
       "QuantumTheory.DensityOperator.expectation_re_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63888,14 +63733,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.LinearResponse.evolveDensityOperator system (QuantumTheory.pure ψ) t =\n    QuantumTheory.pure (QuantumTheory.LinearResponse.evolveState system ψ t)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.LinearResponse.evolveDensityOperator system (QuantumTheory.pure ψ) t =\n    QuantumTheory.pure ⟨(QuantumTheory.LinearResponse.freePropagator system t) ↑ψ, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -63907,483 +63752,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.evolvePureState_ofStateVector",
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
       "QuantumTheory.LinearResponse.isPureDensity_evolveDensityOperator"
     ],
     "dependencies": [
       "ContinuousLinearMap.adjointConjugate_rankOne",
-      "QuantumTheory.DensityOperator.ext"
+      "QuantumTheory.DensityOperator.ext",
+      "QuantumTheory.LinearResponse.norm_freePropagator_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.evolvePureState_ofStateVector",
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
       "QuantumTheory.LinearResponse.isPureDensity_evolveDensityOperator"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.LinearResponse.evolvePureState system (QuantumTheory.PureState.ofStateVector ψ) t =\n    QuantumTheory.PureState.ofStateVector (QuantumTheory.LinearResponse.evolveState system ψ t)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolvePureState_ofStateVector",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
-    "externalAxioms": [],
-    "docString": "Restricting density evolution to physical pure states agrees with evolving a chosen normalized\nrepresentative first. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.evolveDensityOperator_pure"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ρ : QuantumTheory.PureState H) (t : ℝ),\n  ↑(QuantumTheory.LinearResponse.evolvePureState system ρ t) =\n    QuantumTheory.LinearResponse.evolveDensityOperator system (↑ρ) t",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolvePureState_val",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t s : ℝ),\n  QuantumTheory.LinearResponse.evolveState system (QuantumTheory.LinearResponse.evolveState system ψ s) t =\n    QuantumTheory.LinearResponse.evolveState system ψ (t + s)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolveState_add",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState",
-    "externalAxioms": [],
-    "docString": "Pure-state evolution is an action of additive time. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.evolveState_after_neg",
-      "QuantumTheory.LinearResponse.evolveState_neg_after"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.freePropagator_add"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.evolveState_after_neg",
-      "QuantumTheory.LinearResponse.evolveState_neg_after"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.LinearResponse.evolveState system (QuantumTheory.LinearResponse.evolveState system ψ (-t)) t = ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolveState_after_neg",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState",
-    "externalAxioms": [],
-    "docString": "Positive-time evolution undoes negative-time evolution. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.evolveState_add",
-      "QuantumTheory.LinearResponse.evolveState_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.LinearResponse.evolveState system (QuantumTheory.LinearResponse.evolveState system ψ t) (-t) = ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolveState_neg_after",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState",
-    "externalAxioms": [],
-    "docString": "Negative-time evolution undoes positive-time evolution. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.evolveState_add",
-      "QuantumTheory.LinearResponse.evolveState_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (c : ℂ) (hc : ‖c‖ = 1)\n  (t : ℝ),\n  QuantumTheory.LinearResponse.evolveState system (QuantumTheory.phaseState c hc ψ) t =\n    QuantumTheory.phaseState c hc (QuantumTheory.LinearResponse.evolveState system ψ t)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolveState_phaseState",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState",
-    "externalAxioms": [],
-    "docString": "Schrödinger evolution commutes exactly with a change of global-phase representative. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  ↑(QuantumTheory.LinearResponse.evolveState system ψ t) = (QuantumTheory.LinearResponse.freePropagator system t) ↑ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolveState_val",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H),\n  QuantumTheory.LinearResponse.evolveState system ψ 0 = ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.evolveState_zero",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState",
-    "externalAxioms": [],
-    "docString": "Pure-state evolution is the identity at time zero. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.evolveState_after_neg",
-      "QuantumTheory.LinearResponse.evolveState_neg_after"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.freePropagator_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.evolveState_after_neg",
-      "QuantumTheory.LinearResponse.evolveState_neg_after"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H)\n  (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  inner ℂ (↑(QuantumTheory.LinearResponse.evolveState system ψ t))\n      (↑A ↑(QuantumTheory.LinearResponse.evolveState system ψ t)) =\n    inner ℂ (↑ψ) (↑(QuantumTheory.LinearResponse.heisenbergObservable system A t) ↑ψ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
-    "externalAxioms": [],
-    "docString": "The complex pure-state expectation is identical in the Schrödinger and Heisenberg pictures. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_heisenberg"
-    ],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_pure",
-      "QuantumTheory.LinearResponse.evolveDensityOperator_pure",
-      "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_heisenberg"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H),\n  Commute ↑system.hamiltonian ↑A →\n    ∀ (ψ : QuantumTheory.StateVector H) (t : ℝ),\n      inner ℂ (↑(QuantumTheory.LinearResponse.evolveState system ψ t))\n          (↑A ↑(QuantumTheory.LinearResponse.evolveState system ψ t)) =\n        inner ℂ (↑ψ) (↑A ↑ψ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.expValue_evolveState_eq_of_commute_hamiltonian",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-    "externalAxioms": [],
-    "docString": "Complex pure-state expectations of observables commuting with the Hamiltonian are conserved. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.expValue_hamiltonian_evolveState"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
-      "QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.expValue_hamiltonian_evolveState"
-    ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  inner ℂ (↑(QuantumTheory.LinearResponse.evolveState system ψ t))\n      (↑system.hamiltonian ↑(QuantumTheory.LinearResponse.evolveState system ψ t)) =\n    inner ℂ (↑ψ) (↑system.hamiltonian ↑ψ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.expValue_hamiltonian_evolveState",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-    "externalAxioms": [],
-    "docString": "The Hamiltonian expectation is conserved in every pure state. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_of_commute_hamiltonian"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64461,7 +63842,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
       "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.isStationary_toNormalizedExpectation_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_heisenberg"
@@ -64477,12 +63857,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
       "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.isStationary_toNormalizedExpectation_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_heisenberg"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65249,7 +64628,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.evolveState_add",
       "QuantumTheory.LinearResponse.freePropagator_mul_star",
       "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.star_mul_freePropagator"
@@ -65260,12 +64638,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.evolveState_add",
       "QuantumTheory.LinearResponse.freePropagator_mul_star",
       "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.star_mul_freePropagator"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65444,7 +64821,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.evolveState_zero",
       "QuantumTheory.LinearResponse.freePropagator_mul_star",
       "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.star_mul_freePropagator"
@@ -65455,12 +64831,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.evolveState_zero",
       "QuantumTheory.LinearResponse.freePropagator_mul_star",
       "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.star_mul_freePropagator"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66835,7 +66210,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -66847,8 +66222,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian"
     ],
     "dependencies": [
@@ -66857,11 +66230,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67238,14 +66609,14 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ρ : QuantumTheory.PureState H) (t : ℝ),\n  QuantumTheory.IsPureDensity (QuantumTheory.LinearResponse.evolveDensityOperator system (↑ρ) t)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ρ : QuantumTheory.DensityOperator H),\n  QuantumTheory.IsPureDensity ρ →\n    ∀ (t : ℝ), QuantumTheory.IsPureDensity (QuantumTheory.LinearResponse.evolveDensityOperator system ρ t)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -67253,20 +66624,18 @@
     "name": "QuantumTheory.LinearResponse.isPureDensity_evolveDensityOperator",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
     "externalAxioms": [],
-    "docString": "Bounded unitary density evolution preserves the physical pure-density predicate. ",
+    "docString": "Bounded unitary density evolution preserves the pure-density predicate. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
       "QuantumTheory.LinearResponse.evolveDensityOperator_pure",
-      "QuantumTheory.PureState.exists_stateVector"
+      "QuantumTheory.LinearResponse.norm_freePropagator_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.evolvePureState"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67872,7 +67241,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (t : ℝ) (x : H),\n  ‖(QuantumTheory.LinearResponse.freePropagator system t) x‖ = ‖x‖",
     "standardAxioms": [
       "Classical.choice",
@@ -67886,17 +67255,23 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.norm_freePropagator_apply",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PureState",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
     "externalAxioms": [],
     "docString": "A bounded free propagator preserves vector norms. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.LinearResponse.evolveDensityOperator_pure",
+      "QuantumTheory.LinearResponse.isPureDensity_evolveDensityOperator"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.evolveDensityOperator_pure",
+      "QuantumTheory.LinearResponse.isPureDensity_evolveDensityOperator"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -68387,136 +67762,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H)\n  (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.observableExpValue A (QuantumTheory.LinearResponse.evolveState system ψ t) =\n    QuantumTheory.observableExpValue (QuantumTheory.LinearResponse.heisenbergObservable system A t) ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_heisenberg",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
-    "externalAxioms": [],
-    "docString": "The lossless real observable expectation is identical in the Schrödinger and Heisenberg\npictures. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_of_commute_hamiltonian"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.expValue_evolveState_eq_heisenberg",
-      "QuantumTheory.coe_observableExpValue"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_of_commute_hamiltonian"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H),\n  Commute ↑system.hamiltonian ↑A →\n    ∀ (ψ : QuantumTheory.StateVector H) (t : ℝ),\n      QuantumTheory.observableExpValue A (QuantumTheory.LinearResponse.evolveState system ψ t) =\n        QuantumTheory.observableExpValue A ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_of_commute_hamiltonian",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-    "externalAxioms": [],
-    "docString": "Real pure-state expectations of observables commuting with the Hamiltonian are conserved. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.observableExpValue_hamiltonian_evolveState"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_heisenberg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.observableExpValue_hamiltonian_evolveState"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  QuantumTheory.observableExpValue system.hamiltonian (QuantumTheory.LinearResponse.evolveState system ψ t) =\n    QuantumTheory.observableExpValue system.hamiltonian ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.observableExpValue_hamiltonian_evolveState",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
-    "externalAxioms": [],
-    "docString": "The lossless real Hamiltonian expectation is conserved in every pure state. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_of_commute_hamiltonian"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ρ : QuantumTheory.DensityOperator H)\n  (A : QuantumTheory.Observable H) (t : ℝ),\n  (QuantumTheory.LinearResponse.evolveDensityOperator system ρ t).observableExpectation A =\n    ρ.observableExpectation (QuantumTheory.LinearResponse.heisenbergObservable system A t)",
     "standardAxioms": [
       "Classical.choice",
@@ -68524,7 +67769,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -68536,8 +67781,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.observableExpectation_evolvePureState_eq_heisenberg"
+      "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_observable",
@@ -68546,10 +67790,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.observableExpectation_evolvePureState_eq_heisenberg"
+      "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -68595,46 +67838,6 @@
       "QuantumTheory.LinearResponse.observableExpectation_hamiltonian_evolveDensityOperator"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ρ : QuantumTheory.PureState H)\n  (A : QuantumTheory.Observable H) (t : ℝ),\n  (QuantumTheory.LinearResponse.evolvePureState system ρ t).observableExpectation A =\n    ρ.observableExpectation (QuantumTheory.LinearResponse.heisenbergObservable system A t)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.observableExpectation_evolvePureState_eq_heisenberg",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
-    "externalAxioms": [],
-    "docString": "Physical pure-state observable expectations obey the same Schrödinger/Heisenberg equivalence as\ntheir underlying density operators. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_heisenberg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69345,7 +68548,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : QuantumTheory.StateVector H) (t : ℝ),\n  HasDerivAt (fun s => ↑(QuantumTheory.LinearResponse.evolveState system ψ s))\n    (-(Complex.I / ↑system.hbar) • ↑system.hamiltonian ↑(QuantumTheory.LinearResponse.evolveState system ψ t)) t",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ψ : H) (t : ℝ),\n  HasDerivAt (fun s => (QuantumTheory.LinearResponse.freePropagator system s) ψ)\n    (-(Complex.I / ↑system.hbar) • ↑system.hamiltonian ((QuantumTheory.LinearResponse.freePropagator system t) ψ)) t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100209,7 +99412,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (A : QuantumTheory.Observable H), A.eigenbasisPVM.firstMoment A.spectralValue = A",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (A : QuantumTheory.Observable H) (ρ : QuantumTheory.DensityOperator H),\n  MeasureTheory.Measure.map A.spectralPoint (A.eigenbasisPVM.bornMeasure ρ) = A.spectralMeasure ρ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100221,17 +99424,20 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Observable.eigenbasisPVM_firstMoment",
+    "name": "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
     "module": "LeanCondensedMatter.QuantumTheory.POVM.Spectral",
     "externalAxioms": [],
-    "docString": "The spectral measurement recovers the original self-adjoint operator. ",
+    "docString": "The entire Born distribution agrees after merging equal eigenvalue labels. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Observable.measurementExpectation_eq_discrete"
     ],
     "dependencies": [
-      "PVM.firstMoment_ofOrthonormalBasis_eq"
+      "ContinuousLinearMap.SpectralTraceClass.compact",
+      "POVM.bornMeasure_map",
+      "QuantumTheory.DensityOperator.spectralTraceClass",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -100239,6 +99445,137 @@
       "QuantumTheory.Observable.measurementExpectation_eq_discrete"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (A : QuantumTheory.Observable H), A.eigenbasisPVM.firstMoment A.spectralValue = A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Observable.eigenbasisPVM_firstMoment",
+    "module": "LeanCondensedMatter.QuantumTheory.POVM.Spectral",
+    "externalAxioms": [],
+    "docString": "The spectral measurement recovers the original self-adjoint operator. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "PVM.firstMoment_ofOrthonormalBasis_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (A : QuantumTheory.Observable H) (s : Set ↑(spectrum ℝ ↑A)),\n  (A.eigenbasisPVM.map A.spectralPoint ⋯).effect s = A.spectralPVM.effect s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Observable.eigenbasisPVM_map_effect",
+    "module": "LeanCondensedMatter.QuantumTheory.POVM.Spectral",
+    "externalAxioms": [],
+    "docString": "The relabeled finite PVM has exactly the canonical spectral event operators. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "POVM.effect_eq_of_vectorMeasure_eq",
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (A : QuantumTheory.Observable H) (x : H),\n  MeasureTheory.Measure.map A.spectralPoint (A.eigenbasisPVM.vectorMeasure x) = A.spectralPVM.vectorMeasure x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
+    "module": "LeanCondensedMatter.QuantumTheory.POVM.Spectral",
+    "externalAxioms": [],
+    "docString": "Relabeling an eigenbasis measurement by its spectral points recovers the canonical\nvector spectral measure, including when distinct eigenvectors share an eigenvalue. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
+      "QuantumTheory.Observable.eigenbasisPVM_map_effect"
+    ],
+    "dependencies": [
+      "POVM.firstMoment_represents",
+      "POVM.vectorMeasure_isFiniteMeasure",
+      "PVM.firstMoment_ofOrthonormalBasis_eq",
+      "QuantumTheory.Observable.spectralPVM_represents_continuous",
+      "cfcHom_apply_eigenvector"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map",
+      "QuantumTheory.Observable.eigenbasisPVM_map_effect"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100316,11 +99653,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "POVM.bornMeasure_isProbabilityMeasure",
-      "POVM.firstMoment_represents",
-      "POVM.measurementExpectation_eq_observableExpectation",
-      "QuantumTheory.Observable.eigenbasisPVM_firstMoment",
-      "QuantumTheory.Observable.measurementExpectation_eq_observableExpectation"
+      "QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -100359,7 +99692,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
@@ -100371,11 +99703,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Observable.measurementExpectation_eq_discrete",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100623,6 +99954,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
       "QuantumTheory.Observable.integral_spectralMeasure",
       "QuantumTheory.Observable.spectralOperatorIntegral_continuous",
       "QuantumTheory.Observable.spectralPVM_effect_unique",
@@ -100636,12 +99968,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
       "QuantumTheory.Observable.integral_spectralMeasure",
       "QuantumTheory.Observable.spectralOperatorIntegral_continuous",
       "QuantumTheory.Observable.spectralPVM_effect_unique",
       "QuantumTheory.Observable.spectralPVM_represents"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100867,206 +100200,6 @@
       "LocallyFiniteHopping.peierlsBondHamiltonian_zero"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.PureState H), ∃ ψ, ↑ρ = QuantumTheory.pure ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.PureState.exists_stateVector",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.PureState",
-    "externalAxioms": [],
-    "docString": "Every physical pure state has at least one normalized state-vector representative. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.isPureDensity_evolveDensityOperator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.isPureDensity_evolveDensityOperator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ψ : QuantumTheory.StateVector H) (A : QuantumTheory.Observable H),\n  (QuantumTheory.PureState.ofStateVector ψ).observableExpectation A = QuantumTheory.observableExpValue A ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.PureState.observableExpectation_ofStateVector",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation",
-    "externalAxioms": [],
-    "docString": "The physical pure-state observable expectation agrees with the representative-level formula. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.observableExpectation_pure"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ψ φ : QuantumTheory.StateVector H),\n  QuantumTheory.PureState.ofStateVector ψ = QuantumTheory.PureState.ofStateVector φ ↔ ∃ c, ‖c‖ = 1 ∧ ↑φ = c • ↑ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.PureState.ofStateVector_eq_iff_exists_phase",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.PureState",
-    "externalAxioms": [],
-    "docString": "Equality of physical pure states coming from normalized vectors is exactly global-phase\nequivalence of those representatives. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.pure_eq_iff_exists_phase"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ψ : QuantumTheory.StateVector H) {c : ℂ} (hc : ‖c‖ = 1),\n  QuantumTheory.PureState.ofStateVector (QuantumTheory.phaseState c hc ψ) = QuantumTheory.PureState.ofStateVector ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.PureState.ofStateVector_smul_of_norm_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.PureState",
-    "externalAxioms": [],
-    "docString": "The canonical map from normalized vector representatives to physical pure states identifies\nglobal-phase-related representatives. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.pure_smul_of_norm_eq_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ψ : QuantumTheory.StateVector H), ↑(QuantumTheory.PureState.ofStateVector ψ) = QuantumTheory.pure ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.PureState.val_ofStateVector",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.PureState",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103325,7 +102458,7 @@
       "QuantumTheory.Models.MassiveDirac.FiniteScalarDisorderModel.exactSecondMoment_eq_strength_smul"
     ],
     "dependencies": [
-      "LinearMap.finiteWeightedAverage_sandwich_scalar",
+      "LinearMap.map_finiteWeightedSum",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_eq_average"
     ],
     "crossModuleDirectWrapper": false,
@@ -103370,7 +102503,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute"
     ],
     "dependencies": [
-      "LinearMap.finiteWeightedAverage_sandwich_mul",
+      "LinearMap.map_finiteWeightedSum",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_eq_average"
     ],
     "crossModuleDirectWrapper": false,
@@ -103682,7 +102815,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.ChargeSymmetry.of_impurityPotential_commute"
     ],
     "dependencies": [
-      "LinearMap.mul_finiteWeightedAverage_sandwich",
+      "LinearMap.map_finiteWeightedSum",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.exactSecondMoment_eq_average"
     ],
     "crossModuleDirectWrapper": false,
@@ -112491,54 +111624,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H),\n  ↑(QuantumTheory.observableExpValue A ψ) = inner ℂ (↑ψ) (↑A ↑ψ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.coe_observableExpValue",
-    "module": "LeanCondensedMatter.QuantumTheory.Postulates",
-    "externalAxioms": [],
-    "docString": "Embedding the real expectation into `ℂ` recovers the vector matrix element exactly. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.observableExpectation_pure",
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_heisenberg",
-      "QuantumTheory.observableExpValue_smul_of_norm_eq_one"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.coe_diagonalExpectationValue_right"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.observableExpectation_pure",
-      "QuantumTheory.LinearResponse.observableExpValue_evolveState_eq_heisenberg",
-      "QuantumTheory.observableExpValue_smul_of_norm_eq_one"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ (hbar damping : ℝ), hbar ≠ 0 → damping = hbar / 2 * QuantumTheory.scatteringRateOfDamping hbar damping",
     "standardAxioms": [
@@ -113697,48 +112782,6 @@
       "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace"
     ],
     "compiledConsumerCount": 7,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H) {c : ℂ} (hc : ‖c‖ = 1),\n  inner ℂ (↑(QuantumTheory.phaseState c hc ψ)) (↑A ↑(QuantumTheory.phaseState c hc ψ)) = inner ℂ (↑ψ) (↑A ↑ψ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.expValue_smul_of_norm_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.Postulates",
-    "externalAxioms": [],
-    "docString": "**Phase indeterminacy.** Multiplying a representative by a unit-modulus complex number (a global\nphase) does not change the expectation value of any observable. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.observableExpValue_smul_of_norm_eq_one"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.observableExpValue_smul_of_norm_eq_one"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115241,13 +114284,13 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.isPureDensity_pure",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.PureState",
+    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
     "externalAxioms": [],
     "docString": "Every rank-one density operator constructed from a normalized vector is physically pure. ",
     "directWrapperTargetModule": null,
@@ -115256,10 +114299,8 @@
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.PureState.ofStateVector"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115610,47 +114651,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : QuantumTheory.Observable H) (ψ : QuantumTheory.StateVector H) {c : ℂ} (hc : ‖c‖ = 1),\n  QuantumTheory.observableExpValue A (QuantumTheory.phaseState c hc ψ) = QuantumTheory.observableExpValue A ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.observableExpValue_smul_of_norm_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.Postulates",
-    "externalAxioms": [],
-    "docString": "The lossless real vector-state observable expectation is also invariant under global phase. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.coe_observableExpValue",
-      "QuantumTheory.expValue_smul_of_norm_eq_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (ρ : QuantumTheory.DensityOperator H) (hamiltonian : QuantumTheory.Observable H)\n  (b : HilbertBasis ι ℂ H) (w E : ι → ℝ),\n  (∀ (i : ι), ρ.op (b i) = ↑(w i) • b i) →\n    (∀ (i : ι), ↑hamiltonian (b i) = ↑(E i) • b i) → ρ.observableExpectation hamiltonian = ∑' (i : ι), w i * E i",
     "standardAxioms": [
@@ -115774,7 +114774,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ψ φ : QuantumTheory.StateVector H), QuantumTheory.pure ψ = QuantumTheory.pure φ ↔ ∃ c, ‖c‖ = 1 ∧ ↑φ = c • ↑ψ",
     "standardAxioms": [
       "Classical.choice",
@@ -115782,30 +114782,26 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.pure_eq_iff_exists_phase",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.PureState",
+    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
     "externalAxioms": [],
     "docString": "Two normalized vector representatives define the same rank-one density operator exactly when\nthey differ by a unit-modulus global phase. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.PureState.ofStateVector_eq_iff_exists_phase"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumTheory.eigenspace_rankOne_one",
       "QuantumTheory.pure_smul_of_norm_eq_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.PureState.ofStateVector_eq_iff_exists_phase"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115827,19 +114823,18 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.pure_smul_of_norm_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.PureState",
+    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
     "externalAxioms": [],
     "docString": "The rank-one density operator is invariant under multiplication of its representative by a\nunit-modulus global phase. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.PureState.ofStateVector_smul_of_norm_eq_one",
       "QuantumTheory.pure_eq_iff_exists_phase"
     ],
     "dependencies": [
@@ -115848,10 +114843,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.PureState.ofStateVector_smul_of_norm_eq_one",
       "QuantumTheory.pure_eq_iff_exists_phase"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118668,7 +117662,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzComponents1D.multiplicationOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -118706,7 +117700,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.derivative_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -118744,7 +117738,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.derivative_multiplication_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D",
     "externalAxioms": [],
     "docString": "Differentiation obeys the product rule on Schwartz multiplication. ",
     "directWrapperTargetModule": null,
@@ -118788,7 +117782,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.multiplicationOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -118826,7 +117820,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SchwartzKinetic1D.secondDerivative_multiplication_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Schwartz1D",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D",
     "externalAxioms": [],
     "docString": "The second derivative of a product, bundled entirely in Schwartz space. ",
     "directWrapperTargetModule": null,
@@ -182305,50 +181299,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z p angle : ℝ) (a b c d e : ℂ),\n  ∫ (θ : ℝ) in 0..2 * Real.pi,\n      ↑p * PolarRadialKernels.polarFourierRadialPhase z (θ - angle) *\n        (a + ↑(Real.cos θ) * b + ↑(Real.sin θ) * c + (↑(Real.cos θ) ^ 2 - ↑(Real.sin θ) ^ 2) * d +\n          ↑(Real.cos θ) * ↑(Real.sin θ) * e) =\n    ↑p *\n      (PolarRadialKernels.polarFourierZerothAngularKernel z * a +\n          PolarRadialKernels.polarFourierFirstCosineAngularKernel z * (↑(Real.cos angle) * b + ↑(Real.sin angle) * c) +\n        PolarRadialKernels.polarFourierSecondCosineAngularKernel z *\n          ((↑(Real.cos angle) ^ 2 - ↑(Real.sin angle) ^ 2) * d + ↑(Real.cos angle) * ↑(Real.sin angle) * e))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core.0.PolarRadialKernels.integral_polarFourierRadialPhase_shifted_second_harmonics",
-    "module": "LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (weight : ℝ → ℂ),\n  Continuous weight →\n    (∀ (θ : ℝ), ‖weight θ‖ ≤ 1) →\n      ∀ (z : ℝ),\n        HasDerivAt (fun x => ∫ (θ : ℝ) in 0..2 * Real.pi, PolarRadialKernels.polarFourierRadialPhase x θ * weight θ)\n          (∫ (θ : ℝ) in 0..2 * Real.pi,\n            Complex.I * ↑(Real.cos θ) * PolarRadialKernels.polarFourierRadialPhase z θ * weight θ)\n          z",
     "standardAxioms": [
       "Classical.choice",
@@ -184075,6 +183025,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : L2Multiplication.ComplexLInf μ)\n  (ψ : L2Multiplication.ComplexL2 μ), ↑↑((L2Multiplication.multiplicationOperator μ f) ψ) =ᵐ[μ] fun x => ↑↑f x * ↑↑ψ x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn",
+    "module": "LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication",
+    "externalAxioms": [],
+    "docString": "The bounded multiplication operator agrees almost everywhere with pointwise multiplication of\nrepresentatives. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "L2Multiplication.inner_multiplicationOperator_eq_integral",
+      "L2Multiplication.realMultiplicationOperator_symmetric"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "L2Multiplication.inner_multiplicationOperator_eq_integral",
+      "L2Multiplication.realMultiplicationOperator_symmetric"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) (s : Finset ι),\n  IsCompactOperator ⇑(ContinuousLinearMap.IsHilbertSchmidt.finiteRangeApprox✝ d T s)",
     "standardAxioms": [
       "Classical.choice",
@@ -184328,50 +183322,6 @@
       "_private.LeanCondensedMatter.Analysis.Operator.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : MeasurableSpace α] (μ : MeasureTheory.Measure α) (f : L2Multiplication.ComplexLInf μ)\n  (ψ : L2Multiplication.ComplexL2 μ), ↑↑((L2Multiplication.multiplicationOperator μ f) ψ) =ᵐ[μ] fun x => ↑↑f x * ↑↑ψ x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Operator.L2Multiplication.0.L2Multiplication.multiplicationOperator_coeFn",
-    "module": "LeanCondensedMatter.Analysis.Operator.L2Multiplication",
-    "externalAxioms": [],
-    "docString": "The bounded multiplication operator agrees almost everywhere with pointwise multiplication of\nrepresentatives. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "L2Multiplication.inner_multiplicationOperator_eq_integral",
-      "L2Multiplication.realMultiplicationOperator_symmetric"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "L2Multiplication.inner_multiplicationOperator_eq_integral",
-      "L2Multiplication.realMultiplicationOperator_symmetric"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187612,99 +186562,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (n m : ℕ), ↑(n + 1) * (1 / (↑m.factorial * ↑(n + 1).factorial)) = 1 / (↑m.factorial * ↑n.factorial)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.mul_factorial_succ_reciprocal",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
-      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
-      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (k : ℕ) (w : ℂ),\n  Complex.regularizedHGFun 0 {↑(k + 1)} w - ↑(k + 1) * Complex.regularizedHGFun 0 {↑(k + 2)} w =\n    w * Complex.regularizedHGFun 0 {↑(k + 3)} w",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.HypergeometricSeries",
-    "externalAxioms": [],
-    "docString": "Adjacent positive integer lower parameters satisfy the contiguous relation\nbehind the natural-order Bessel recurrence. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "BesselHypergeometric.besselJ_nat_recurrence",
-      "BesselHypergeometric.besselJ_one_hasDerivAt"
-    ],
-    "dependencies": [
-      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
-      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
-      "BesselHypergeometric.regularizedHGFun_zero_eq_tsum",
-      "BesselHypergeometric.summable_regularizedHGFun_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "BesselHypergeometric.besselJ_nat_recurrence",
-      "BesselHypergeometric.besselJ_one_hasDerivAt"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (z : ℝ),\n  HasDerivAt (fun r => Complex.besselJ 0 ↑r ^ 2 + Complex.besselJ 1 ↑r ^ 2) (-2 * (Complex.besselJ 1 ↑z ^ 2 / ↑z)) z",
     "standardAxioms": [
       "Classical.choice",
@@ -187751,6 +186608,99 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (n m : ℕ), ↑(n + 1) * (1 / (↑m.factorial * ↑(n + 1).factorial)) = 1 / (↑m.factorial * ↑n.factorial)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.mul_factorial_succ_reciprocal",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (k : ℕ) (w : ℂ),\n  Complex.regularizedHGFun 0 {↑(k + 1)} w - ↑(k + 1) * Complex.regularizedHGFun 0 {↑(k + 2)} w =\n    w * Complex.regularizedHGFun 0 {↑(k + 3)} w",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselHypergeometric.regularizedHGFun_zero_singleton_nat_recurrence",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
+    "externalAxioms": [],
+    "docString": "Adjacent positive integer lower parameters satisfy the contiguous relation\nbehind the natural-order Bessel recurrence. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "BesselHypergeometric.besselJ_nat_recurrence",
+      "BesselHypergeometric.besselJ_one_hasDerivAt"
+    ],
+    "dependencies": [
+      "BesselHypergeometric.regularizedHGFunCoeff_index_shift",
+      "BesselHypergeometric.regularizedHGFunCoeff_parameter_shift",
+      "BesselHypergeometric.regularizedHGFun_zero_eq_tsum",
+      "BesselHypergeometric.summable_regularizedHGFun_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "BesselHypergeometric.besselJ_nat_recurrence",
+      "BesselHypergeometric.besselJ_one_hasDerivAt"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (h C : ℝ) (x : ℂ) (n m : ℕ),\n  0 ≤ h → h ≤ C * ↑m.factorial → ‖↑h * x ^ n / (↑n.factorial * ↑m.factorial)‖ ≤ C * (‖x‖ ^ n / ↑n.factorial)",
     "standardAxioms": [
       "Classical.choice",
@@ -187763,8 +186713,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries.0.BesselSecondKind.norm_factorial_normalized_term_le",
-    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.YSeries",
+    "name": "_private.LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series.0.BesselSecondKind.norm_factorial_normalized_term_le",
+    "module": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
     "externalAxioms": [],
     "docString": "A factorial bound on a nonnegative real coefficient gives an exponential-series\nmajorant for its normalized complex power term. ",
     "directWrapperTargetModule": null,
@@ -212484,6 +211434,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) {v : H} (z : ↑(spectrum ℝ T)),\n  ↑T v = ↑↑z • v → ∀ (g : C(↑(spectrum ℝ T), ℝ)), ((cfcHom hT) g) v = ↑(g z) • v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "cfcHom_apply_eigenvector",
+    "module": "LeanCondensedMatter.Analysis.FunctionalCalculus.CFC",
+    "externalAxioms": [],
+    "docString": "On an eigenvector, the continuous functional calculus on the spectrum evaluates\nthe function at the corresponding spectral point. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
+      "cfc_apply_eigenvector"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Observable.eigenbasisPVM_vectorMeasure_map",
+      "cfc_apply_eigenvector"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H},\n  IsSelfAdjoint T → ∀ {v : H} {c : ℝ}, ↑T v = ↑c • v → ∀ {f : ℝ → ℝ}, Continuous f → (cfc f T) v = ↑(f c) • v",
     "standardAxioms": [
       "Classical.choice",
@@ -212508,7 +211502,9 @@
       "_private.LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral.0.ContinuousLinearMap.cfcAbs_apply_eigenvector",
       "gibbs_peierls_bogoliubov_eq_iff_eigenvector"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "cfcHom_apply_eigenvector"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
