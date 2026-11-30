@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import LeanCondensedMatter.QuantumTheory.Occupation.BandFilling
+import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 import LeanCondensedMatter.Analysis.Calculus.CompactSupportInterval
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
