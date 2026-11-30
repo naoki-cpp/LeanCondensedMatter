@@ -103,13 +103,13 @@ theorem norm_configurationGreen_sub_averaged_le
     ‖ensemble.configurationGreenOfRegulator energy regulator ω -
         ensemble.averagedGreenOfRegulator energy regulator‖ ≤
       2 * (|regulator|⁻¹) ^ 2 * potentialBound := by
-  simpa only [mul_assoc] using
-    (LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
+  rw [mul_assoc]
+  exact LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
       ensemble.probability_nonneg ensemble.probability_sum
       (ensemble.configurationGreenOfRegulator energy regulator)
       (ensemble.freeGreenOfRegulator energy regulator) _
       (fun ξ => ensemble.norm_configurationGreen_sub_free_le
-        energy regulator hregulator ξ potentialBound (hpotential ξ)) ω)
+        energy regulator hregulator ξ potentialBound (hpotential ξ)) ω
 
 /-- Exact connected two-Green disorder insertion is quadratically bounded at two
 independent nonzero regulators for a uniform operator-norm potential bound.

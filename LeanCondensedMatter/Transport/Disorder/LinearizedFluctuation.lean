@@ -103,10 +103,10 @@ theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
   change ‖(G ω - ensemble.averagedGreenOfRegulator energy regulator) - A ω‖ ≤
     2 * B ^ 3 * potentialBound ^ 2
   rw [hdiff]
-  simpa only [sub_zero, mul_assoc] using
-    (LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
+  rw [mul_assoc]
+  exact LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
       ensemble.probability_nonneg ensemble.probability_sum R 0 _
-      (fun ξ => by simpa only [sub_zero] using hR ξ) ω)
+      (fun ξ => by simpa only [sub_zero] using hR ξ) ω
 
 end FiniteDisorderEnsemble
 
