@@ -46,7 +46,7 @@ theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_shiftedVacuumFree
           (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
   rw [partitionFunctionNormalizedTwoPointDysonSeries,
     twoPointDysonSeries_eq_externalInsertionVertexDysonSeries]
-  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
   · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero
         (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g))]
@@ -159,7 +159,7 @@ theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDyson
     partitionFunctionNormalizedTwoPointDysonSeries ε β μ g i j τ τ' =
       connectedTwoPointDysonSeries ε β μ g i j τ τ' := by
   rw [partitionFunctionNormalizedTwoPointDysonSeries]
-  apply PowerSeries.mul_inv_eq_of_eq_mul_of_constantCoeff_ne_zero
+  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
   · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g))]
     exact one_ne_zero
