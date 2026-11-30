@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Limit
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Symmetry
+import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

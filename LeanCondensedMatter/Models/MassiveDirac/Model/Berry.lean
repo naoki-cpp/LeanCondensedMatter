@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Bridge
-import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Symmetry
+import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Occupation
 
 set_option linter.style.header false
