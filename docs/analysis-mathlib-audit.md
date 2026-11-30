@@ -113,7 +113,7 @@ coercion of that spectral sum to `ℂ`.
 
 ## Hilbert–Schmidt API
 
-`Analysis/Operator/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
+`Analysis/Operator/Ideals/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
 basis-independence results, adjoint and bounded-composition closure, compactness, inner product, and
 trace reconciliation used by current proofs. No pinned-Mathlib replacement covers the same package.
 
