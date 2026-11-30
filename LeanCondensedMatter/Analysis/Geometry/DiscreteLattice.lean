@@ -303,17 +303,11 @@ theorem directionalPosition_eq_sum (geometry : LatticeGeometry Site E)
     geometry.directionalPosition direction =
       ∑ x : Site, (direction (geometry.position x) : ℂ) • siteProjector x := by
   classical
-  ext ψ x
-  rw [directionalPosition_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
-    Finset.sum_eq_single x]
-  · rw [LinearMap.smul_apply, Finsupp.smul_apply, siteProjector_apply,
-      Finsupp.single_eq_same, smul_eq_mul]
-  · intro y _ hy
-    have hz : siteProjector y ψ x = 0 := by
-      rw [siteProjector_apply]
-      exact Finsupp.single_eq_of_ne (Ne.symm hy)
-    rw [LinearMap.smul_apply, Finsupp.smul_apply, hz, smul_zero]
-  · simp
+  apply LinearMap.ext
+  intro ψ
+  apply Finsupp.ext
+  intro x
+  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, mul_ite]
 
 /-- The position commutator equals the displacement-weighted sum of oriented
 bond operators. The half removes the double counting of opposite orientations. -/
@@ -346,11 +340,8 @@ theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
     calc
       _ = ∑ x : Site, ∑ y : Site, r x • K.bondOperator y x := Finset.sum_comm
       _ = ∑ x : Site, ∑ y : Site, -(r x • K.bondOperator x y) := by
-        apply Finset.sum_congr rfl
-        intro x _
-        apply Finset.sum_congr rfl
-        intro y _
-        rw [K.bondOperator_swap x y, smul_neg]
+        exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by
+          rw [K.bondOperator_swap x y, smul_neg]
       _ = -A := by simp only [Finset.sum_neg_distrib, A]
   have hweight (x y : Site) :
       (geometry.bondCoordinate direction x y : ℂ) = r y - r x := by
