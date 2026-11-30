@@ -31,7 +31,7 @@ variable {Config : Type*} [Fintype Config]
 `Tr[diagonalEvolution energy (-β) ∘ Dₙ(β)]`. -/
 noncomputable def dysonTraceCoeff (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) : ℂ :=
-  traceFock ((diagonalEvolution energy (-β)).comp (dysonCoeff energy V n β))
+  LinearMap.trace ℂ (AlgebraicFock Config) ((diagonalEvolution energy (-β)).comp (dysonCoeff energy V n β))
 
 
 /-- The formal power series whose coefficients are the finite Dyson trace coefficients. -/
@@ -43,17 +43,19 @@ noncomputable def dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
 theorem constantCoeff_dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     PowerSeries.constantCoeff (dysonTraceSeries energy β V) =
-      weightSum (boltzmannWeight energy β) := by
+      ∑ n : Config, boltzmannWeight energy β n := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, dysonTraceSeries, PowerSeries.coeff_mk,
     dysonTraceCoeff, dysonCoeff_zero, LinearMap.comp_id,
     traceFock_diagonalEvolution_eq_weightSum]
 
 variable [Nonempty Config]
 
+omit [Fintype Config] in
 /-- The finite Dyson trace series has nonzero constant coefficient. -/
-theorem constantCoeff_dysonTraceSeries_ne_zero (energy : Config → ℝ) (β : ℝ)
+theorem constantCoeff_dysonTraceSeries_ne_zero [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     PowerSeries.constantCoeff (dysonTraceSeries energy β V) ≠ 0 := by
+  letI := Fintype.ofFinite Config
   rw [constantCoeff_dysonTraceSeries, ← traceFock_diagonalEvolution_eq_weightSum]
   exact traceFock_diagonalEvolution_ne_zero energy β
 
