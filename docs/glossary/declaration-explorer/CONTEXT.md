@@ -21,6 +21,31 @@ Structured records become available after the declaration catalog is regenerated
 **Math view**:
 A best-effort display of an elaborated Lean expression (or its pretty-printed text when structured data is unavailable). Recognized fully qualified constants with matching explicit arity render as mathematical notation: sums, products, adjoints, traces, norms, exponentials, inner products and scalar actions. Finite sum and product notation retains the domain and applies the supplied function to a fresh display index; `tsum` notation does not assert summability. Inner products retain the scalar field and argument order in both explicit-field and inferred-field forms. Ordinary dot products remain distinct from Hermitian inner products. Norms, absolute values, distances, elementary real functions, matrix transposes and complex components have shared notation rules. `Star.star` uses conjugation notation only for a recorded complex argument and result; generic star remains distinct from an operator adjoint. Numeral applications retain Lean's pretty-printed literal rather than dropping the implicit natural-number index. Unsupported syntax or an unavailable formula renderer is shown in Lean notation instead. The original Lean statement remains authoritative.
 
+
+**Dirac notation**:
+A presentation convention for complex Hilbert-space vectors, their induced covectors and operators, not a separate mathematical type system. The semantic roles are scalar, vector, covector and operator; general maps, matrices and unknown expressions retain ordinary mathematical notation unless stronger evidence is available. A state representative, observable or density operator retains its wrapper identity in the semantic role, even when the explicit underlying vector or operator uses the same display symbol.
+
+The conventions are:
+
+| Object or operation | Notation |
+| --- | --- |
+| Vector / induced covector | `|v⟩` / `⟨v|` |
+| Scalar / complex conjugate | `z` / `z̄` |
+| Operator / adjoint | `Â` / `Â†` |
+| Inner product | `⟨u|v⟩`, conjugate-linear in the first entry |
+| Operator applied to a vector | `Â|v⟩` |
+| Covector composed with an operator | `⟨u|Â` |
+| Rank-one map | `|u⟩⟨v|`, sending w to u times the inner product of v with w |
+| Matrix element | `⟨u|Â|v⟩` |
+| Vector linear combination | `a|u⟩ + b|v⟩` |
+| Density operator / expectation | `ρ̂` / `⟨Â⟩_ρ = Tr(ρ̂Â)` |
+| Pure density | `|ψ⟩⟨ψ|`, for a normalized representative |
+| Pure-state expectation | `⟨ψ|Â|ψ⟩` |
+
+Juxtaposition preserves operand order; sums and other non-atomic expressions require grouping when applied or multiplied. Adjoints of compound vectors use the adjoint of the entire expression, not a syntactic reversal of a ket label. Induced covectors are recognized from the canonical complex inner-product or Riesz map, not from arbitrary algebraic dual elements. A normalized representative must be explicitly projected before ordinary vector operations; an observable or density must similarly be projected before ordinary operator operations. The real observable expectation remains distinct from the complex expectation functional.
+
+The intended notation for a typed identity is `Î`, for a typed zero operator `0̂`, and for the zero vector a bold zero (never a vacuum ket). Indexed or time-dependent vector labels belong inside the ket; operator indices and arguments belong to the operator symbol. These conventions require further catalog evidence for arbitrary literals, projections, families and compound expressions. Unsupported cases retain the declared application or Lean fallback. The Dirac convention is the current typed display; an independently selectable general-mathematics convention is a separate concern.
+
 **Lean notation**:
 The Lean text kept with a formula. Statements use Lean's pretty-printed type. A structured definition body retains the pretty-printed elaborated expression in the statement telescope; a source-backed body retains the original source expression.
 
