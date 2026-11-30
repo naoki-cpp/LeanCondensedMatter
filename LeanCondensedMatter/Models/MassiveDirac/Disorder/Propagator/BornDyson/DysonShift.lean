@@ -44,14 +44,12 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_det
       side v m px py probeEnergy broadening disorderStrength hbar pMax).det =
       finiteCutoffContinuumBornDysonDenominator
         side v m px py probeEnergy broadening disorderStrength hbar pMax := by
-  have hI : Complex.I ^ 2 = (-1 : ℂ) := by
-    simpa [pow_two] using Complex.I_mul_I
   rw [Matrix.det_fin_two]
   simp [finiteCutoffContinuumBornDysonShiftMatrix,
     finiteCutoffContinuumBornDysonDenominator, sigmaX, sigmaY, sigmaZ,
     InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
   ring_nf
-  rw [hI]
+  rw [Complex.I_sq]
   ring
 
 /-- The explicit Pauli candidate is a right inverse of the finite-`η` Born-Dyson shift whenever its
@@ -160,21 +158,8 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     finiteCutoffContinuumBornSelfEnergy_eq
       side v m probeEnergy broadening disorderStrength hbar pMax hbroadening,
     hamiltonianOperator_eq_pauli]
-  have hmatrix :
-      matrixOperator
-          (finiteCutoffContinuumBornDysonShiftMatrix
-            side v m px py probeEnergy broadening disorderStrength hbar pMax) =
-        finiteCutoffContinuumBornEffectiveEnergy
-            side v m probeEnergy broadening disorderStrength hbar pMax •
-          (1 : DiracHilbert →L[ℂ] DiracHilbert) -
-        (((v * px : ℝ) : ℂ)) • matrixOperator sigmaX -
-        (((v * py : ℝ) : ℂ)) • matrixOperator sigmaY -
-        finiteCutoffContinuumBornEffectiveMass
-            side v m probeEnergy broadening disorderStrength hbar pMax •
-          matrixOperator sigmaZ := by
-    unfold finiteCutoffContinuumBornDysonShiftMatrix matrixOperator
-    simp only [map_sub, map_smul, map_one]
-  rw [hmatrix]
+  unfold finiteCutoffContinuumBornDysonShiftMatrix matrixOperator
+  simp only [map_sub, map_smul, map_one]
   unfold finiteCutoffContinuumBornEffectiveEnergy finiteCutoffContinuumBornEffectiveMass
   simp [Algebra.algebraMap_eq_smul_one]
   module
@@ -194,16 +179,7 @@ private theorem star_finiteCutoffContinuumBornDysonShiftMatrix
         side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening,
       finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
         side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening] at hstar
-  change star (φ.toFun (finiteCutoffContinuumBornDysonShiftMatrix
-      side v m px py probeEnergy broadening disorderStrength hbar pMax)) =
-    φ.toFun (finiteCutoffContinuumBornDysonShiftMatrix
-      side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax) at hstar
-  apply φ.injective
-  change φ.toFun (star (finiteCutoffContinuumBornDysonShiftMatrix
-      side v m px py probeEnergy broadening disorderStrength hbar pMax)) =
-    φ.toFun (finiteCutoffContinuumBornDysonShiftMatrix
-      side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax)
-  exact (φ.map_star' _).trans hstar
+  exact φ.injective ((φ.map_star' _).trans hstar)
 
 /-- Complex conjugation exchanges finite-broadening Dyson spectral denominators. -/
 theorem star_finiteCutoffContinuumBornDysonDenominator
@@ -214,22 +190,13 @@ theorem star_finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax) =
       finiteCutoffContinuumBornDysonDenominator
         side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax := by
-  calc
-    star (finiteCutoffContinuumBornDysonDenominator
-        side v m px py probeEnergy broadening disorderStrength hbar pMax) =
-        star ((finiteCutoffContinuumBornDysonShiftMatrix
-          side v m px py probeEnergy broadening disorderStrength hbar pMax).det) := by
-      rw [finiteCutoffContinuumBornDysonShiftMatrix_det]
-    _ = (star (finiteCutoffContinuumBornDysonShiftMatrix
-          side v m px py probeEnergy broadening disorderStrength hbar pMax)).det := by
-      rw [Matrix.star_eq_conjTranspose, Matrix.det_conjTranspose]
-    _ = (finiteCutoffContinuumBornDysonShiftMatrix
-          side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax).det := by
-      rw [star_finiteCutoffContinuumBornDysonShiftMatrix
-        side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-    _ = finiteCutoffContinuumBornDysonDenominator
-        side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax := by
-      rw [finiteCutoffContinuumBornDysonShiftMatrix_det]
+  rw [← finiteCutoffContinuumBornDysonShiftMatrix_det side
+      v m px py probeEnergy broadening disorderStrength hbar pMax,
+    ← finiteCutoffContinuumBornDysonShiftMatrix_det side.opposite
+      v m px py probeEnergy broadening disorderStrength hbar pMax,
+    ← star_finiteCutoffContinuumBornDysonShiftMatrix
+      side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening,
+    Matrix.star_eq_conjTranspose, Matrix.det_conjTranspose]
 
 /-- At nonzero external broadening and nonzero Born-Dyson denominator, the explicit propagator
 candidate is a right inverse of the full finite-`η` Born-Dyson shift. -/
@@ -245,12 +212,7 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax = 1 := by
   rw [finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-  unfold finiteCutoffContinuumBornDysonGreenOperator
-  let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := Matrix.toEuclideanCLM
-  change φ (finiteCutoffContinuumBornDysonShiftMatrix
-      side v m px py probeEnergy broadening disorderStrength hbar pMax) *
-    φ (finiteCutoffContinuumBornDysonGreenMatrix
-      side v m px py probeEnergy broadening disorderStrength hbar pMax) = 1
+  unfold finiteCutoffContinuumBornDysonGreenOperator matrixOperator
   rw [← map_mul,
     finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax hden,
@@ -278,22 +240,12 @@ theorem star_finiteCutoffContinuumBornDysonGreenOperator
   have hopposite := finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator
     side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdenOpposite
-  let G := finiteCutoffContinuumBornDysonGreenOperator
-    side v m px py probeEnergy broadening disorderStrength hbar pMax
-  let S := finiteCutoffContinuumBornDysonShiftOperator
-    side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax
-  let Gopp := finiteCutoffContinuumBornDysonGreenOperator
-    side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax
-  have hleft : star G * S = 1 := by
-    simpa only [G, S, star_mul, star_one,
-      star_finiteCutoffContinuumBornDysonShiftOperator
-        side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-      using congrArg star hside
-  change S * Gopp = 1 at hopposite
-  change star G = Gopp
-  calc
-    star G = star G * (S * Gopp) := by rw [hopposite, mul_one]
-    _ = Gopp := by rw [← mul_assoc, hleft, one_mul]
+  exact left_inv_eq_right_inv
+    (by
+      simpa only [star_mul, star_one,
+        star_finiteCutoffContinuumBornDysonShiftOperator
+          side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
+        using congrArg star hside) hopposite
 
 end
 
