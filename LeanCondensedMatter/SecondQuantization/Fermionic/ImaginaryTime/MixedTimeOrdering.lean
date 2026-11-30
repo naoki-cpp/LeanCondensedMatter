@@ -3,7 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImagi
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TwoPoint
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.InteractionPicture
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
 
 set_option linter.style.header false
