@@ -43,7 +43,7 @@ theorem grandCanonicalFreeGreenFunction_of_gt_self (ε : Mode → ℝ) (β μ : 
     (twoPointTimeOrderedProduct ε i i τ τ') = _
   have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hAC
-  rw [twoPointTimeOrderedProduct_of_gt ε i i h,
+  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_gt _ _ _ h,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, LinearMap.smul_comp,
     LinearMap.comp_smul, smul_smul,
     map_smul, smul_eq_mul,
@@ -66,7 +66,7 @@ theorem grandCanonicalFreeGreenFunction_of_lt_self (ε : Mode → ℝ) (β μ : 
   simp only [Common.finiteGibbsExpectation] at hAC
   have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hCA
-  rw [twoPointTimeOrderedProduct_of_lt ε i i h, Common.Statistics.zetaInt_fermion,
+  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_lt _ _ _ h, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one, neg_one_smul,
     map_neg, neg_neg,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, LinearMap.smul_comp,
@@ -89,7 +89,7 @@ theorem grandCanonicalFreeGreenFunction_self_time_self (ε : Mode → ℝ) (β �
   simp only [Common.finiteGibbsExpectation] at hAC
   have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hCA
-  rw [twoPointTimeOrderedProduct_self_time, Common.Statistics.zetaInt_fermion,
+  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_self_time, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
   simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, ← Complex.exp_add,
