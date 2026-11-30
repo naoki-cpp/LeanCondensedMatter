@@ -27,35 +27,5 @@ noncomputable def twoPointTimeOrderedProduct (ε : Mode → ℝ)
     (imaginaryTimeEvolve ε τ (annihilate i))
     (imaginaryTimeEvolve ε τ' (create j)) τ τ'
 
-/-- When the annihilation field is later, it remains on the left. -/
-theorem twoPointTimeOrderedProduct_of_gt (ε : Mode → ℝ) (i j : Mode)
-    {τ τ' : ℝ} (h : τ' < τ) :
-    twoPointTimeOrderedProduct ε i j τ τ' =
-      (imaginaryTimeEvolve ε τ (annihilate i)).comp
-        (imaginaryTimeEvolve ε τ' (create j)) := by
-  exact Common.timeOrderedProduct_of_gt Common.Statistics.fermion _ _ h
-
-/-- When the creation field is later, exchanging the two odd fields contributes the fermionic
-sign. -/
-theorem twoPointTimeOrderedProduct_of_lt (ε : Mode → ℝ) (i j : Mode)
-    {τ τ' : ℝ} (h : τ < τ') :
-    twoPointTimeOrderedProduct ε i j τ τ' =
-      (Common.Statistics.fermion.zetaInt : ℂ) •
-        ((imaginaryTimeEvolve ε τ' (create j)).comp
-          (imaginaryTimeEvolve ε τ (annihilate i))) := by
-  exact Common.timeOrderedProduct_of_lt Common.Statistics.fermion _ _ h
-
-/-- At equal imaginary times, the project convention uses the symmetric `θ(0) = 1/2` value. -/
-@[simp]
-theorem twoPointTimeOrderedProduct_self_time (ε : Mode → ℝ) (i j : Mode) (τ : ℝ) :
-    twoPointTimeOrderedProduct ε i j τ τ =
-      (2⁻¹ : ℂ) •
-        ((imaginaryTimeEvolve ε τ (annihilate i)).comp
-            (imaginaryTimeEvolve ε τ (create j)) +
-          (Common.Statistics.fermion.zetaInt : ℂ) •
-            ((imaginaryTimeEvolve ε τ (create j)).comp
-              (imaginaryTimeEvolve ε τ (annihilate i)))) := by
-  exact Common.timeOrderedProduct_self_time Common.Statistics.fermion _ _ τ
-
 end Fermionic
 end SecondQuantization
