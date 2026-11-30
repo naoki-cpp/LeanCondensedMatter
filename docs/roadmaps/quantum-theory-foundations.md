@@ -107,9 +107,9 @@ membership and canonical complex trace `1`; compact self-adjoint spectral data a
 - normalized complex and lossless real observable expectations;
 - positivity, reality, contractivity, and countable Hilbert-basis formulas;
 - finite-dimensional matrix-trace specializations;
-- spectral purity with `0 ≤ purity ρ ≤ 1`, `purity (pure ψ) = 1`, and the dimension-independent
+- trace purity `Tr(ρ²)` with spectral representation, `0 ≤ purity ρ ≤ 1`, `purity (pure ψ) = 1`, and the dimension-independent
   characterization `IsPureDensity ρ ↔ purity ρ = 1`;
-- the finite-dimensional `Tr(ρ²)` formula as a specialization of the same purity API.
+- the ordinary matrix trace as a finite-dimensional specialization.
 
 The maximal-purity converse uses the existing compact self-adjoint spectral reconstruction and does
 not require an additional finite-dimensional assumption. An explicit one-dimensional-range predicate

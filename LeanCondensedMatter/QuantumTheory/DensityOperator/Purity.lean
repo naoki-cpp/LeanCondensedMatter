@@ -1,11 +1,10 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 
 /-!
 # Purity of density operators
 
-Purity is the sum of the squared spectral eigenvalues of the canonical density operator. This
-definition is dimension-independent and uses the spectral probability distribution of the state.
+Purity is the real trace of the square of a density operator.
 -/
 
 noncomputable section
@@ -26,31 +25,21 @@ theorem DensityOperator.summable_eigenvalue_sq (ρ : DensityOperator H) :
     (fun a => by nlinarith [ρ.eigenvalue_nonneg a, ρ.eigenvalue_le_one a])
     heigen
 
-/-- The purity of a density operator, `∑ᵢ λᵢ²`. -/
+/-- The purity of a density operator, `Tr(ρ²)`. -/
 noncomputable def purity (ρ : DensityOperator H) : ℝ :=
-  ∑' a : EigenvectorIndex ρ.op, a.1.1 ^ 2
-
-/-- Purity is nonnegative. -/
-theorem purity_nonneg (ρ : DensityOperator H) : 0 ≤ purity ρ := by
-  rw [purity]
-  exact tsum_nonneg fun a => sq_nonneg a.1.1
-
-/-- Purity is at most one. -/
-theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
-  have heigen : Summable (fun a : EigenvectorIndex ρ.op => a.1.1) :=
-    ρ.hasSum_eigenvalues_eq_one.summable
-  rw [purity]
-  calc
-    (∑' a : EigenvectorIndex ρ.op, a.1.1 ^ 2) ≤
-        ∑' a : EigenvectorIndex ρ.op, a.1.1 :=
-      ρ.summable_eigenvalue_sq.tsum_mono heigen
-        (fun a => by nlinarith [ρ.eigenvalue_nonneg a, ρ.eigenvalue_le_one a])
-    _ = 1 := ρ.tsum_eigenvalues_eq_one
+  Complex.selfAdjointEquiv ⟨ρ.expectation ρ.op,
+    ρ.expectation_isSelfAdjoint_of_isSymmetric ρ.isSymmetric⟩
 
 /-- The expectation of the density operator itself is its purity. -/
 @[simp]
 theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
-    ρ.expectation ρ.op = (purity ρ : ℂ) := by
+    ρ.expectation ρ.op = (purity ρ : ℂ) :=
+  (Complex.coe_selfAdjointEquiv
+    ⟨ρ.expectation ρ.op, ρ.expectation_isSelfAdjoint_of_isSymmetric ρ.isSymmetric⟩).symm
+
+/-- The spectral representation of purity. -/
+theorem purity_eq_tsum (ρ : DensityOperator H) :
+    purity ρ = ∑' a : EigenvectorIndex ρ.op, a.1.1 ^ 2 := by
   have hexpect := ρ.hasSum_expectation_term ρ.op
   have hpoint :
       (fun a : EigenvectorIndex ρ.op =>
@@ -68,9 +57,28 @@ theorem DensityOperator.expectation_op (ρ : DensityOperator H) :
     ring
   rw [hpoint] at hexpect
   have hpurity : HasSum (fun a : EigenvectorIndex ρ.op => ((a.1.1 ^ 2 : ℝ) : ℂ))
-      (purity ρ : ℂ) := by
-    simpa [purity] using Complex.ofRealCLM.hasSum ρ.summable_eigenvalue_sq.hasSum
+      ((∑' a : EigenvectorIndex ρ.op, a.1.1 ^ 2 : ℝ) : ℂ) := by
+    exact Complex.hasSum_ofReal.mpr ρ.summable_eigenvalue_sq.hasSum
+  apply Complex.ofReal_injective
+  rw [← ρ.expectation_op]
   exact hexpect.unique hpurity
+
+/-- Purity is nonnegative. -/
+theorem purity_nonneg (ρ : DensityOperator H) : 0 ≤ purity ρ := by
+  rw [purity_eq_tsum]
+  exact tsum_nonneg fun a => sq_nonneg a.1.1
+
+/-- Purity is at most one. -/
+theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
+  have heigen : Summable (fun a : EigenvectorIndex ρ.op => a.1.1) :=
+    ρ.hasSum_eigenvalues_eq_one.summable
+  rw [purity_eq_tsum]
+  calc
+    (∑' a : EigenvectorIndex ρ.op, a.1.1 ^ 2) ≤
+        ∑' a : EigenvectorIndex ρ.op, a.1.1 :=
+      ρ.summable_eigenvalue_sq.tsum_mono heigen
+        (fun a => by nlinarith [ρ.eigenvalue_nonneg a, ρ.eigenvalue_le_one a])
+    _ = 1 := ρ.tsum_eigenvalues_eq_one
 
 /-- A rank-one density operator has purity one. -/
 theorem purity_pure (ψ : ↥(Metric.sphere (0 : H) 1)) : purity (pure ψ) = 1 := by
@@ -94,8 +102,7 @@ theorem DensityOperator.eigenvalue_eq_one_of_purity_eq_one
   have hgap_sum : (∑' b : EigenvectorIndex ρ.op, (b.1.1 - b.1.1 ^ 2)) = 0 := by
     rw [heigen.tsum_sub ρ.summable_eigenvalue_sq]
     rw [ρ.tsum_eigenvalues_eq_one]
-    change 1 - purity ρ = 0
-    rw [hpurity]
+    rw [← purity_eq_tsum, hpurity]
     norm_num
   have hle := hgap.le_tsum a (fun b _ => hgap_nonneg b)
   rw [hgap_sum] at hle
@@ -111,7 +118,7 @@ private theorem eigenvectorIndex_nonempty_of_purity_eq_one
   haveI : IsEmpty (EigenvectorIndex ρ.op) :=
     ⟨fun a => hnonempty ⟨a⟩⟩
   have hzero : purity ρ = 0 := by
-    simp [purity]
+    simp [purity_eq_tsum]
   linarith
 
 private theorem eigenvectorIndex_subsingleton_of_purity_eq_one
@@ -128,8 +135,7 @@ private theorem eigenvectorIndex_subsingleton_of_purity_eq_one
     simp [hab, ha, hb]
     norm_num
   rw [hsum] at hle
-  change 2 ≤ purity ρ at hle
-  rw [hpurity] at hle
+  rw [← purity_eq_tsum, hpurity] at hle
   norm_num at hle
 
 /-- A density operator with purity one is a physical pure state. -/

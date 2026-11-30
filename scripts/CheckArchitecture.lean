@@ -1,6 +1,6 @@
 import Lean
 import LeanCondensedMatter
-import LeanCondensedMatter.QuantumTheory.POVM.Born
+import LeanCondensedMatter.QuantumTheory.POVM.Discrete
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
@@ -296,7 +296,7 @@ private def conservationOwnerRequirements : Array OwnerRequirement :=
   ]
 
 private def diagonalOwnerRequirements : Array OwnerRequirement :=
-  let formulaModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.DiagonalFormula
+  let formulaModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
   #[
     { declaration := `QuantumTheory.DensityOperator.hasSum_expectation_diagonal, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal, moduleName := formulaModule },
@@ -312,19 +312,19 @@ private def diagonalOwnerRequirements : Array OwnerRequirement :=
   ]
 
 private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
-  let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
+  let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Discrete
   #[
     { declaration := `POVM,
       moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
     { declaration := `QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric,
-      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder },
+      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
     { declaration := `QuantumTheory.real_expectation_eq_tsum_common_eigenbasis,
       moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
   ]
 
 private def semanticOwnerRequirements : Array OwnerRequirement :=
-  let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
+  let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Discrete
   let eigenbasisDynamicsModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
   let gibbsEigenbasisModule := `LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
   let finiteGibbsModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge

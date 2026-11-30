@@ -15,6 +15,7 @@ noncomputable section
 namespace QuantumTheory
 
 open ContinuousLinearMap
+open scoped ComplexOrder
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -114,5 +115,50 @@ theorem DensityOperator.expectation_id (ρ : DensityOperator H) :
       ext x
       rw [mul_apply_eq_comp, ContinuousLinearMap.id_apply]
     _ = 1 := ρ.trace_eq_one
+
+/-- Density expectations respect adjoints. -/
+theorem DensityOperator.expectation_star (ρ : DensityOperator H) (A : H →L[ℂ] H) :
+    ρ.expectation (star A) = star (ρ.expectation A) := by
+  rw [ρ.expectation_apply, ρ.expectation_apply, ← (ρ.isTraceClass.comp_right A).trace_adjoint,
+    ρ.isTraceClass.trace_comp_comm (star A)]
+  apply IsTraceClass.trace_congr
+  simp only [← ContinuousLinearMap.star_eq_adjoint, star_mul, ρ.isSelfAdjoint.star_eq]
+
+/-- The expectation of a symmetric bounded observable is self-adjoint. -/
+theorem DensityOperator.expectation_isSelfAdjoint_of_isSymmetric
+    (ρ : DensityOperator H) {A : H →L[ℂ] H}
+    (hA : (A : H →ₗ[ℂ] H).IsSymmetric) :
+    IsSelfAdjoint (ρ.expectation A) := by
+  rw [isSelfAdjoint_iff, ← ρ.expectation_star,
+    (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr hA).star_eq]
+
+/-- The expectation functional sends positive bounded observables to nonnegative complex scalars. -/
+theorem DensityOperator.expectation_nonneg_of_isPositive
+    (ρ : DensityOperator H) {A : H →L[ℂ] H} (hA : A.IsPositive) :
+    0 ≤ ρ.expectation A :=
+  ρ.isTraceClass.trace_comp_right_nonneg ρ.pos hA
+
+/-- The spectral diagonal series has the real value of the proved-real trace expectation. -/
+theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Observable H) :
+    HasSum (fun a : EigenvectorIndex ρ.op =>
+      a.1.1 * diagonalExpectationValue A.1 A.2
+        (eigenvectorFamily ρ.spectralTraceClass.compact a))
+      (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
+        ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
+  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
+    (by simpa only [DensityOperator.expectation_apply] using
+      (Complex.coe_selfAdjointEquiv
+        ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
+
+/-- Schrödinger and Heisenberg trace pairings agree for every unitary. -/
+theorem DensityOperator.expectation_unitaryConjugate (ρ : DensityOperator H)
+    (U : unitary (H →L[ℂ] H)) (A : H →L[ℂ] H) :
+    (ρ.unitaryConjugate U).expectation A =
+      ρ.expectation (star (U : H →L[ℂ] H) * A * (U : H →L[ℂ] H)) := by
+  rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
+  simpa only [DensityOperator.unitaryConjugate, ContinuousLinearMap.adjointConjugate,
+    mul_assoc] using
+    (((ρ.isTraceClass.comp_right (star (U : H →L[ℂ] H))).comp_right A).trace_comp_comm
+      (U : H →L[ℂ] H)).symm
 
 end QuantumTheory

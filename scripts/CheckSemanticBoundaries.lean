@@ -69,7 +69,7 @@ private def boundedDimensionIndependentModules : Array Name := #[
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density,
   `LeanCondensedMatter.QuantumTheory.DensityOperator.Basic,
-  `LeanCondensedMatter.QuantumTheory.DensityOperator.DiagonalFormula,
+  `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal,
 ]
 
 private def modeFoundationModules : Array Name := #[
@@ -99,7 +99,7 @@ private def boundaryRules : Array BoundaryRule := #[
   },
   {
     id := "density diagonal formula layering"
-    modulePrefixes := #[`LeanCondensedMatter.QuantumTheory.DensityOperator.DiagonalFormula]
+    modulePrefixes := #[`LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal]
     forbiddenConstants := #[]
     forbiddenModulePrefixes := #[`LeanCondensedMatter.QuantumTheory.Entropy]
   },
