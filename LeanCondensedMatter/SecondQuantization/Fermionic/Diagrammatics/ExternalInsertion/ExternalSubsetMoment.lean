@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Common.FiniteOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
 
 set_option linter.style.header false
@@ -435,27 +436,6 @@ private theorem externalSubsetPartitionEquiv_sourceSign
         ((externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven)
         orderσ (Fintype.equivFin _)
 
-/-- An increasing source-slot enumeration restricted to an
-increasing subfamily agrees with the canonical enumeration of
-the corresponding ambient image. -/
-private theorem externalSubsetOrderEmb_image
-    {n m k : ℕ} (S : Finset (Fin n)) (hS : S.card = m)
-    (B : Finset (Fin m)) (hB : B.card = k) (i : Fin k) :
-    (S.orderEmbOfFin hS) (B.orderEmbOfFin hB i) =
-      ((B.map (S.orderEmbOfFin hS).toEmbedding).orderEmbOfFin
-        (by simp [hB])) i := by
-  classical
-  let e := S.orderEmbOfFin hS
-  let T := B.map e.toEmbedding
-  have hcard : T.card = k := by simp [T, hB]
-  have hmem (j : Fin k) : e (B.orderEmbOfFin hB j) ∈ T := by
-    exact Finset.mem_map.mpr
-      ⟨B.orderEmbOfFin hB j, Finset.orderEmbOfFin_mem B hB j, rfl⟩
-  have hmono : StrictMono (fun j : Fin k => e (B.orderEmbOfFin hB j)) :=
-    e.strictMono.comp (B.orderEmbOfFin hB).strictMono
-  have hu := Finset.orderEmbOfFin_unique hcard hmem hmono
-  exact congrFun hu i
-
 /-- Restricting the increasing source order to a connected
 subblock agrees with the increasing enumeration of that block in the
 original ambient source coordinates. This is the order-level
@@ -481,7 +461,7 @@ private theorem externalSubsetOrderIso_comp
     (Nat.two_mul_div_two_of_even hB).symm
   have hcardT : T.card = 2 * (B.card / 2) := by simpa [T] using hcardB
   have hsize : 2 * (B.card / 2) = 2 * (T.card / 2) := by simp [T]
-  have hg := externalSubsetOrderEmb_image S hcardS B hcardB i
+  have hg := Finset.orderEmbOfFin_comp_image S hcardS B hcardB i
   have hcanon : T.orderIsoOfFin hcardT =
       (Fin.castOrderIso hsize).trans (evenExternalSubsetOrderIso T hT) :=
     Subsingleton.elim _ _
