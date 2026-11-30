@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+import Mathlib.Analysis.InnerProductSpace.StarOrder
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.Postulates
@@ -8,7 +10,8 @@ import Mathlib.Analysis.InnerProductSpace.Positive
 
 The canonical mixed-state model is a positive trace-class operator of trace one. Compactness,
 self-adjointness, and spectral summability are derived from positivity and general trace-class
-membership. The definition is dimension-independent; finite-dimensional matrix-trace results are
+membership. Nonzero positive trace-class operators are normalized by their lossless real trace.
+The definition is dimension-independent; finite-dimensional matrix-trace results are
 specializations provided in `QuantumTheory/FiniteDimensional`.
 -/
 
@@ -125,5 +128,39 @@ theorem DensityOperator.sum_diagonalExpectationValue_le_one (ρ : DensityOperato
 theorem eigenvectorFamily_norm_eq_one (ρ : DensityOperator H) (a : EigenvectorIndex ρ.op) :
     ‖eigenvectorFamily ρ.isTraceClass.isCompact a‖ = 1 :=
   (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1 a
+
+
+/-! ## Normalization of positive trace-class operators -/
+
+namespace DensityOperator
+
+/-- Normalize a nonzero positive trace-class operator to a density operator. -/
+noncomputable def normalizePositive
+    (T : H →L[ℂ] H) (hpos : T.IsPositive)
+    (htrace : IsTraceClass T) (hne : T ≠ 0) : DensityOperator H := by
+  let r : ℝ := (htrace.realTrace hpos.isSelfAdjoint)⁻¹
+  have hZpos := htrace.realTrace_pos hpos hne
+  exact {
+    op := (r : ℂ) • T
+    pos := hpos.smul_of_nonneg (RCLike.ofReal_nonneg.mpr (inv_nonneg.mpr hZpos.le))
+    isTraceClass := htrace.smul (r : ℂ)
+    trace_eq_one := by
+      rw [htrace.trace_smul,
+        ← htrace.coe_realTrace hpos.isSelfAdjoint]
+      dsimp [r]
+      exact_mod_cast inv_mul_cancel₀ (ne_of_gt hZpos)
+  }
+
+@[simp]
+theorem normalizePositive_op
+    (T : H →L[ℂ] H) (hpos : T.IsPositive)
+    (htrace : IsTraceClass T) (hne : T ≠ 0) :
+    (normalizePositive T hpos htrace hne).op = (htrace.realTrace hpos.isSelfAdjoint)⁻¹ • T := by
+  change (((htrace.realTrace hpos.isSelfAdjoint)⁻¹ : ℝ) : ℂ) • T =
+    (htrace.realTrace hpos.isSelfAdjoint)⁻¹ • T
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
+  rfl
+
+end DensityOperator
 
 end QuantumTheory

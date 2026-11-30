@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Normalize
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
 import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.Hom
