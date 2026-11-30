@@ -677,7 +677,7 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
       -- instead of serializing all numerals as the same zero-argument application.
       if fn.constName? == some `OfNat.ofNat then
         let literal ← liftM <| presentationText value
-        if literal == "0" || literal == "1" then
+        if literal == "0" then
           let ty ← liftM <| inferType value
           return .mkObj [("kind", .str "text"), ("text", .str literal),
             ("valueType", ← presentationExpression ty includeLambdas)]
