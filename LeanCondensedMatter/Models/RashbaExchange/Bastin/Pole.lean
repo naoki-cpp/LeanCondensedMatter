@@ -78,7 +78,9 @@ theorem interbandPoleRegularFactor_zero_im_eq_neg_chargeSq_berryCurvature
     params band px py hE
 
 /-- Pointwise clean fixed-window limit of the *isolated* opposite-source
-Bastin pair. This is `-2π q² Ω_band(p)`; no full-response limit is asserted. -/
+Bastin pair. This is the unweighted ordered-pair coefficient `-2π q² Ω_band(p)`,
+not a conductivity: occupation, band summation, Hall normalization, response prefactors,
+and momentum integration are not included. -/
 theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
     (params : Parameters) (band : TwoBand) (px py radius : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0)
@@ -104,31 +106,6 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
       params band px py radius broadening hbroadening.ne'
   · exact interbandPoleRegularFactor_zero_im_eq_neg_chargeSq_berryCurvature
       params band px py hE
-
-/-- The clean local density extracted from one isolated opposite-source
-Bastin pole. This is a single unweighted ordered-pair coefficient, not a
-conductivity: it has no occupation factor, sum over bands, Hall factor `1/2`,
-response prefactor, or momentum integral. -/
-noncomputable def cleanLocalIsolatedBastinLimitDensity
-    (params : Parameters) (band : TwoBand) (px py : ℝ) : ℝ :=
-  -2 * Real.pi * (params.signedCharge ^ 2 * berryCurvature params band px py)
-
-/-- The named isolated-pole density is attained on a fixed window narrower
-than the interband energy separation as broadening approaches zero from above. -/
-theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_cleanLocalDensity
-    (params : Parameters) (band : TwoBand) (px py radius : ℝ)
-    (hE : spinOrbitEnergy params px py ≠ 0)
-    (hradiusPos : 0 < radius)
-    (hradius : radius < |interbandEnergyGap params band px py|) :
-    Tendsto
-      (fun broadening : ℝ =>
-        (targetCenteredInterbandBastinPairIntegral
-          params band px py radius broadening).re)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (cleanLocalIsolatedBastinLimitDensity params band px py)) := by
-  simpa only [cleanLocalIsolatedBastinLimitDensity] using
-    (tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
-      params band px py radius hE hradiusPos hradius)
 
 end
 
