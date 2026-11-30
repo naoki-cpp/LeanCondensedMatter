@@ -2,6 +2,7 @@ import LeanCondensedMatter.Combinatorics.Common.FiniteOrder
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Fintype.BigOperators
 
 set_option linter.style.header false
 
