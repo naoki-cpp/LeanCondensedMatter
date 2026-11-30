@@ -8,9 +8,9 @@ set_option linter.style.header false
 /-!
 # A finite product of absolutely convergent series converges as a `Finsupp`-indexed multi-series
 
-The finite-cardinality induction uses Mathlib's `finSuccEquiv` and `Finsupp.optionEquiv`
-directly in the successor step. Explicitly typed summability witnesses keep elaboration within
-the default heartbeat budget.
+A single finite-cardinality induction tracks the sum together with its product-of-norms
+majorant, using Mathlib's `finSuccEquiv` and `Finsupp.optionEquiv` in the successor step.
+The nonnegative-real and geometric cases specialize the general result.
 -/
 
 namespace Finsupp
@@ -71,75 +71,35 @@ private theorem hasSum_prod_finSucc_option
       finSuccEquiv_symm_none, finSuccEquiv_symm_some, Finsupp.some_apply, tail]
   · simp only [Fintype.prod_option, finSuccEquiv_symm_none, finSuccEquiv_symm_some]
 
-/-! ## The nonnegative-real case -/
-
-section Nonneg
-
-variable {ι : Type*}
-
-private theorem hasSum_prod_nonneg_fin (k : ℕ) (g : Fin k → M → ℝ) (b : Fin k → ℝ)
-    (hg : ∀ i, HasSum (g i) (b i)) (hnn : ∀ i n, 0 ≤ g i n) :
-    HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, g i (n i)) (∏ i : Fin k, b i) := by
-  induction k with
-  | zero => exact hasSum_prod_fin_zero g b
-  | succ k ih =>
-      have htail : HasSum
-          (fun n : Fin k →₀ M => ∏ i : Fin k, g i.succ (n i))
-          (∏ i : Fin k, b i.succ) :=
-        ih (fun i => g i.succ) (fun i => b i.succ)
-          (fun i => hg i.succ) (fun i n => hnn i.succ n)
-      apply hasSum_prod_equiv (finSuccEquiv k).symm g b
-      apply hasSum_prod_finSucc_option g b (hg 0) htail
-      · exact (hg 0).summable.congr (fun n => (Real.norm_of_nonneg (hnn 0 n)).symm)
-      · exact htail.summable.congr (fun n => (Real.norm_of_nonneg
-          (Finset.prod_nonneg fun i _ => hnn i.succ (n i))).symm)
-
-/-- **The nonnegative-real finite product of series converges** to the product of the individual
-sums, as a `Finsupp`-indexed multi-series. -/
-theorem hasSum_prod_nonneg [Fintype ι] (g : ι → M → ℝ) (b : ι → ℝ)
-    (hg : ∀ i, HasSum (g i) (b i)) (hnn : ∀ i n, 0 ≤ g i n) :
-    HasSum (fun n : ι →₀ M => ∏ i : ι, g i (n i)) (∏ i : ι, b i) := by
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  apply hasSum_prod_equiv e.symm g b
-  exact hasSum_prod_nonneg_fin (Fintype.card ι)
-    (fun i => g (e.symm i)) (fun i => b (e.symm i))
-    (fun i => hg (e.symm i)) (fun i n => hnn (e.symm i) n)
-
-end Nonneg
-
-/-! ## The general `NormedCommRing` case -/
-
 section General
 
 variable {ι : Type*} {R : Type*} [NormedCommRing R] [NormOneClass R] [CompleteSpace R]
 
-omit [CompleteSpace R] in
-private theorem summable_norm_prod [Fintype ι] (f : ι → M → R)
-    (habs : ∀ i, Summable (fun k => ‖f i k‖)) :
-    Summable (fun n : ι →₀ M => ‖∏ i : ι, f i (n i)‖) := by
-  have hbound : HasSum (fun n : ι →₀ M => ∏ i : ι, ‖f i (n i)‖)
-      (∏ i : ι, ∑' k, ‖f i k‖) :=
-    hasSum_prod_nonneg (fun i k => ‖f i k‖) (fun i => ∑' k, ‖f i k‖)
-      (fun i => (habs i).hasSum) (fun i n => norm_nonneg _)
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) hbound.summable
-  exact Finset.norm_prod_le Finset.univ (fun i => f i (n i))
-
+/-- Compute the sum and its product-of-norms majorant in a single cardinality induction. -/
 private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k → R)
     (hf : ∀ i, HasSum (f i) (a i)) (habs : ∀ i, Summable (fun n => ‖f i n‖)) :
-    HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, f i (n i)) (∏ i : Fin k, a i) := by
+    HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, f i (n i)) (∏ i : Fin k, a i) ∧
+      HasSum (fun n : Fin k →₀ M => ∏ i : Fin k, ‖f i (n i)‖)
+        (∏ i : Fin k, ∑' n, ‖f i n‖) := by
   induction k with
-  | zero => exact hasSum_prod_fin_zero f a
+  | zero => exact ⟨hasSum_prod_fin_zero f a, hasSum_prod_fin_zero _ _⟩
   | succ k ih =>
-      have htail : HasSum
-          (fun n : Fin k →₀ M => ∏ i : Fin k, f i.succ (n i))
-          (∏ i : Fin k, a i.succ) :=
+      obtain ⟨htail, hnormTail⟩ :=
         ih (fun i => f i.succ) (fun i => a i.succ)
           (fun i => hf i.succ) (fun i => habs i.succ)
       have habsTail : Summable
           (fun n : Fin k →₀ M => ‖∏ i : Fin k, f i.succ (n i)‖) :=
-        summable_norm_prod (fun i : Fin k => f i.succ) (fun i => habs i.succ)
-      exact hasSum_prod_equiv (finSuccEquiv k).symm f a
-        (hasSum_prod_finSucc_option f a (hf 0) htail (habs 0) habsTail)
+        Summable.of_nonneg_of_le (fun n => norm_nonneg _)
+          (fun n => Finset.norm_prod_le Finset.univ (fun i => f i.succ (n i)))
+          hnormTail.summable
+      refine ⟨hasSum_prod_equiv (finSuccEquiv k).symm f a
+        (hasSum_prod_finSucc_option f a (hf 0) htail (habs 0) habsTail), ?_⟩
+      apply hasSum_prod_equiv (finSuccEquiv k).symm
+      apply hasSum_prod_finSucc_option (fun i n => ‖f i n‖)
+        (fun i => ∑' n, ‖f i n‖) (habs 0).hasSum hnormTail
+      · simpa only [norm_norm] using habs 0
+      · exact hnormTail.summable.congr (fun n => (Real.norm_of_nonneg
+          (Finset.prod_nonneg fun i _ => norm_nonneg (f i.succ (n i)))).symm)
 
 /-- **A finite product of absolutely convergent series converges** as a `Finsupp`-indexed
 multi-series. -/
@@ -148,9 +108,17 @@ theorem hasSum_prod [Fintype ι] (f : ι → M → R) (a : ι → R) (hf : ∀ i
     HasSum (fun n : ι →₀ M => ∏ i : ι, f i (n i)) (∏ i : ι, a i) := by
   let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
   apply hasSum_prod_equiv e.symm f a
-  exact hasSum_prod_fin (Fintype.card ι)
+  exact (hasSum_prod_fin (Fintype.card ι)
     (fun i => f (e.symm i)) (fun i => a (e.symm i))
-    (fun i => hf (e.symm i)) (fun i => habs (e.symm i))
+    (fun i => hf (e.symm i)) (fun i => habs (e.symm i))).1
+
+/-- **The nonnegative-real finite product of series converges** to the product of the individual
+sums, as a `Finsupp`-indexed multi-series. -/
+theorem hasSum_prod_nonneg [Fintype ι] (g : ι → M → ℝ) (b : ι → ℝ)
+    (hg : ∀ i, HasSum (g i) (b i)) (hnn : ∀ i n, 0 ≤ g i n) :
+    HasSum (fun n : ι →₀ M => ∏ i : ι, g i (n i)) (∏ i : ι, b i) :=
+  hasSum_prod g b hg (fun i =>
+    (hg i).summable.congr (fun n => (Real.norm_of_nonneg (hnn i n)).symm))
 
 /-- **The geometric-series specialization**. -/
 theorem hasSum_prod_geometric {R : Type*} [NormedField R] [CompleteSpace R] {ι : Type*}
