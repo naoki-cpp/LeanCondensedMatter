@@ -52,36 +52,13 @@ theorem star_finiteHilbertOperator_eq_iff_matrixCoeff
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     star (finiteHilbertOperatorAlgEquiv A) = finiteHilbertOperatorAlgEquiv B ↔
       ∀ m n : Config, star (matrixCoeff A n m) = matrixCoeff B m n := by
-  rw [ContinuousLinearMap.star_eq_adjoint]
   let b := (finiteHilbertOrthonormalBasis (Config := Config)).toBasis
-  constructor
-  · intro h m n
-    have hlin :
-        LinearMap.adjoint (finiteHilbertOperatorAlgEquiv A).toLinearMap =
-          (finiteHilbertOperatorAlgEquiv B).toLinearMap := by
-      rw [ContinuousLinearMap.adjoint_toLinearMap]
-      exact congrArg ContinuousLinearMap.toLinearMap h
-    have hmat := congrArg (fun T => LinearMap.toMatrix b b T m n) hlin
-    rw [LinearMap.toMatrix_adjoint] at hmat
-    change star (finiteHilbertOperatorMatrix A n m) =
-      finiteHilbertOperatorMatrix B m n at hmat
-    simpa [finiteHilbertOperatorMatrix_apply] using hmat
-  · intro h
-    have hmat :
-        LinearMap.toMatrix b b
-            (LinearMap.adjoint (finiteHilbertOperatorAlgEquiv A).toLinearMap) =
-          LinearMap.toMatrix b b (finiteHilbertOperatorAlgEquiv B).toLinearMap := by
-      ext m n
-      rw [LinearMap.toMatrix_adjoint]
-      change star (finiteHilbertOperatorMatrix A n m) =
-        finiteHilbertOperatorMatrix B m n
-      simpa [finiteHilbertOperatorMatrix_apply] using h m n
-    have hlin :
-        LinearMap.adjoint (finiteHilbertOperatorAlgEquiv A).toLinearMap =
-          (finiteHilbertOperatorAlgEquiv B).toLinearMap :=
-      (LinearMap.toMatrix b b).injective hmat
-    rw [ContinuousLinearMap.adjoint_toLinearMap] at hlin
-    exact ContinuousLinearMap.ext fun x => LinearMap.congr_fun hlin x
+  rw [ContinuousLinearMap.star_eq_adjoint, ← ContinuousLinearMap.coe_inj,
+    ← (LinearMap.toMatrix b b).injective.eq_iff,
+    ← ContinuousLinearMap.adjoint_toLinearMap, LinearMap.toMatrix_adjoint, ← Matrix.ext_iff]
+  change (∀ m n : Config, star (finiteHilbertOperatorMatrix A n m) =
+    finiteHilbertOperatorMatrix B m n) ↔ _
+  simp only [finiteHilbertOperatorMatrix_apply]
 
 end
 end Common
