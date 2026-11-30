@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Translation
+import LeanCondensedMatter.Analysis.Geometry.AffineTranslation
 import Mathlib.Analysis.Normed.Affine.MazurUlam
 import Mathlib.GroupTheory.QuotientGroup.Basic
 
@@ -113,20 +114,6 @@ homomorphism. -/
 def pointGroup (X : AtomicConfiguration E Species) : Subgroup (V ≃ₗᵢ[ℝ] V) :=
   (X.symmetryLinearPartHom (V := V)).range
 
-private theorem affineIsometryEquiv_eq_constVAdd_of_linear_eq_one
-    (e : E ≃ᵃⁱ[ℝ] E) (h : e.linearIsometryEquiv = 1) :
-    ∃ v : V, e = AffineIsometryEquiv.constVAdd ℝ E v := by
-  let p : E := Classical.arbitrary E
-  refine ⟨e p -ᵥ p, ?_⟩
-  ext x
-  have hx := e.map_vadd p (x -ᵥ p)
-  have hx' : e x = (x -ᵥ p) +ᵥ e p := by
-    simpa [h] using hx
-  rw [hx']
-  apply vsub_left_cancel (p := p)
-  change ((x -ᵥ p) +ᵥ e p) -ᵥ p = ((e p -ᵥ p) +ᵥ x) -ᵥ p
-  rw [vadd_vsub_assoc, vadd_vsub_assoc, add_comm]
-
 /-- Pure translation symmetries are exactly the kernel of the symmetry linear-part homomorphism. -/
 theorem translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom
     (X : AtomicConfiguration E Species) :
@@ -147,12 +134,19 @@ theorem translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom
   · intro g hg
     rw [MonoidHom.mem_ker] at hg
     change ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).linearIsometryEquiv = 1 at hg
-    obtain ⟨v, hv⟩ :=
-      affineIsometryEquiv_eq_constVAdd_of_linear_eq_one
-        ((g : E ≃ᵢ E).toRealAffineIsometryEquiv) hg
+    have hlinear : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv.linear = 1 :=
+      congrArg (fun f : V ≃ₗᵢ[ℝ] V => f.toLinearEquiv) hg
+    have hker : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv ∈
+        (AffineEquiv.linearHom : (E ≃ᵃ[ℝ] E) →* (V ≃ₗ[ℝ] V)).ker :=
+      MonoidHom.mem_ker.mpr hlinear
+    rw [← AffineEquiv.constVAddHom_range_eq_ker_linearHom] at hker
+    obtain ⟨w, hw⟩ := hker
+    let v : V := w.toAdd
+    have hv : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv =
+        AffineEquiv.constVAdd ℝ E v := hw.symm
     have hisometry : (g : E ≃ᵢ E) = IsometryEquiv.constVAdd v := by
       ext x
-      have hx := congrArg (fun e : E ≃ᵃⁱ[ℝ] E => e x) hv
+      have hx := congrArg (fun e : E ≃ᵃ[ℝ] E => e x) hv
       simpa using hx
     have hv_mem : v ∈ X.translationSubgroup (V := V) := by
       rw [mem_translationSubgroup]
