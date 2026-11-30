@@ -79,56 +79,15 @@ theorem of_shift
     IsSelfEnergy freeGreen dressedGreen selfEnergy := by
   constructor
   · calc
-      dressedGreen = (freeGreen * freeShift) * dressedGreen := by
-        rw [hfreeGreenShift, one_mul]
-      _ = freeGreen * (dressedShift + selfEnergy) * dressedGreen := by
-        rw [hshift]
-      _ = freeGreen * (dressedShift * dressedGreen) +
-          freeGreen * selfEnergy * dressedGreen := by
-        noncomm_ring
+      dressedGreen = freeGreen * (freeShift * dressedGreen) := by
+        rw [← mul_assoc, hfreeGreenShift, one_mul]
       _ = freeGreen + freeGreen * selfEnergy * dressedGreen := by
-        rw [hdressedShiftGreen]
-        simp
+        rw [hshift, add_mul, hdressedShiftGreen, mul_add, mul_one, ← mul_assoc]
   · calc
-      dressedGreen = dressedGreen * (freeShift * freeGreen) := by
-        rw [hfreeShiftGreen, mul_one]
-      _ = dressedGreen * (dressedShift + selfEnergy) * freeGreen := by
-        rw [hshift]
-        noncomm_ring
-      _ = (dressedGreen * dressedShift) * freeGreen +
-          dressedGreen * selfEnergy * freeGreen := by
-        noncomm_ring
+      dressedGreen = (dressedGreen * freeShift) * freeGreen := by
+        rw [mul_assoc, hfreeShiftGreen, mul_one]
       _ = freeGreen + dressedGreen * selfEnergy * freeGreen := by
-        rw [hdressedGreenShift]
-        simp
-
-/-- With a left inverse of the free Green operator and a right inverse of the dressed Green
-operator, the Dyson relation implies the conventional inverse-difference formula
-`Σ = G₀⁻¹ - G⁻¹`. -/
-private theorem eq_inverse_sub_inverse
-    {freeGreen dressedGreen selfEnergy freeInverse dressedInverse : A}
-    (hself : IsSelfEnergy freeGreen dressedGreen selfEnergy)
-    (hfree : freeInverse * freeGreen = 1)
-    (hdressed : dressedGreen * dressedInverse = 1) :
-    selfEnergy = freeInverse - dressedInverse := by
-  have hinverse : freeInverse = dressedInverse + selfEnergy := by
-    calc
-      freeInverse = freeInverse * dressedGreen * dressedInverse := by
-        rw [mul_assoc, hdressed, mul_one]
-      _ = freeInverse *
-          (freeGreen + freeGreen * selfEnergy * dressedGreen) * dressedInverse := by
-        exact congrArg (fun x : A => freeInverse * x * dressedInverse) hself.leftDyson
-      _ = (freeInverse * freeGreen) * dressedInverse +
-          (freeInverse * freeGreen) * selfEnergy * (dressedGreen * dressedInverse) := by
-        noncomm_ring
-      _ = dressedInverse + selfEnergy := by
-        rw [hfree, hdressed]
-        simp
-  calc
-    selfEnergy = (dressedInverse + selfEnergy) - dressedInverse := by
-      noncomm_ring
-    _ = freeInverse - dressedInverse := by
-      rw [← hinverse]
+        rw [hshift, mul_add, hdressedGreenShift, add_mul, one_mul]
 
 /-- For two-sided inverses, the two-sided Dyson relation is equivalent to the inverse-difference
 definition of self-energy. -/
@@ -142,7 +101,11 @@ theorem iff_eq_inverse_sub_inverse
       selfEnergy = freeInverse - dressedInverse := by
   constructor
   · intro hself
-    exact eq_inverse_sub_inverse hself hfreeLeft hdressedRight
+    have h := congrArg (fun x : A => freeInverse * x * dressedInverse) hself.leftDyson
+    simp only [mul_add, add_mul, ← mul_assoc, hfreeLeft, one_mul] at h
+    simp only [mul_assoc, hdressedRight, mul_one] at h
+    rw [h]
+    noncomm_ring
   · intro hself
     apply of_shift hfreeRight hfreeLeft hdressedLeft hdressedRight
     rw [hself]
