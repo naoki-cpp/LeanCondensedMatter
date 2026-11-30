@@ -44,8 +44,7 @@ theorem normalizedAnalyticDysonPartitionFunction_zero
       PowerSeries.constantCoeff (dysonTraceSeries energy β V) := by
     rw [analyticDysonPartitionFunction_zero energy β V,
       constantCoeff_dysonTraceSeries]
-    simpa [weightSum] using
-      coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β
+    exact coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β
   rw [hconstant]
   exact inv_mul_cancel₀ (constantCoeff_dysonTraceSeries_ne_zero energy β V)
 
