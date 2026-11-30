@@ -397,3 +397,43 @@ test("Dirac notation follows explicit representatives and induced duals", () => 
   assert.equal(render(expectation(pure)), "\\left\\langle \\psi\\middle|\\hat{\\mathrm{A}}\\middle|\\psi\\right\\rangle");
   assert.match(render(app("QuantumTheory.pure", u)), /pure/);
 });
+
+
+test("Dirac families use typed indices and arguments, not the variable's name", () => {
+  const data = expectationStatement();
+  const H = variable("H");
+  const arrow = (domain, codomain) => ({ kind: "arrow", domain, codomain });
+  const op = app("ContinuousLinearMap", app("RingHom.id", constant("Complex")), H, H);
+  data.binders.push(binder("e", "variable", arrow(app("Fin", variable("n")), H)),
+    binder("v", "variable", arrow(constant("Real"), H)),
+    binder("B", "variable", arrow(constant("Nat"), op)),
+    binder("A_t", "variable", arrow(constant("Real"), op)),
+    binder("f", "variable", arrow(constant("Nat"), constant("Real"))));
+  const at = (name, x) => ({ kind: "app", fn: variable(name), args: [variable(x)] });
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  assert.equal(render(at("e", "i")), "\\left|\\mathrm{e}_{\\mathrm{i}}\\right\\rangle");
+  assert.equal(render(at("v", "t")), "\\left|\\mathrm{v}\\left(\\mathrm{t}\\right)\\right\\rangle");
+  assert.equal(render(at("B", "j")), "\\hat{\\mathrm{B}}_{\\mathrm{j}}");
+  assert.match(render(at("A_t", "t")), /\\hat\{.*\}\\left\(/);
+  assert.equal(render(app("Inner.inner", constant("Complex"), at("e", "i"), at("e", "j"))),
+    "\\left\\langle \\mathrm{e}_{\\mathrm{i}}\\middle|\\mathrm{e}_{\\mathrm{j}}\\right\\rangle");
+  assert.doesNotMatch(render(at("f", "i")), /\\left\||\\hat/);
+  assert.doesNotMatch(render(variable("e")), /\\left\||\\hat/);
+  assert.match(render(arrow(arrow(constant("Nat"), H), H)), /\\left\(.*\\to .*\\right\)\\to/);
+});
+
+test("typed zeros and explicit identities never confuse scalar or vacuum notation", () => {
+  const data = expectationStatement();
+  const H = variable("H");
+  const op = app("ContinuousLinearMap", app("RingHom.id", constant("Complex")), H, H);
+  const zero = (valueType) => ({ kind: "text", text: "0", valueType });
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  assert.equal(render(zero(H)), "\\mathbf{0}");
+  assert.equal(render(zero(op)), "\\hat{0}");
+  assert.equal(render(zero(constant("Complex"))), "0");
+  assert.equal(render(zero(app("QuantumTheory.StateVector", H))), "0");
+  assert.equal(render({ ...app("ContinuousLinearMap.id", constant("Complex"), H), valueType: op }), "\\hat{I}");
+  assert.doesNotMatch(render({ ...app("Custom.id", H), valueType: op }), /\\hat\{I\}/);
+  assert.doesNotMatch(render(app("ContinuousLinearMap.id", constant("Complex"), H)), /\\hat\{I\}/);
+  assert.equal(render({ kind: "text", text: "1", valueType: op }), "1");
+});
