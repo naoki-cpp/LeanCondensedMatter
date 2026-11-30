@@ -244,7 +244,6 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := pictureModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
-    { declaration := `QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
     { declaration := `ContinuousLinearMap.unitaryOfAdjointInverse, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate_rankOne, moduleName := adjointConjugationModule },
@@ -277,9 +276,7 @@ private def conservationOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian, moduleName := conservationModule },
-    { declaration := `QuantumTheory.LinearResponse.observableExpectation_evolveDensityOperator_eq_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_hamiltonian_evolveDensityOperator, moduleName := conservationModule },
-    { declaration := `QuantumTheory.LinearResponse.observableExpectation_hamiltonian_evolveDensityOperator, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.isStationary_toNormalizedExpectation_of_commute_hamiltonian, moduleName := conservationModule },
@@ -294,7 +291,7 @@ private def diagonalOwnerRequirements : Array OwnerRequirement :=
   #[
     { declaration := `QuantumTheory.DensityOperator.hasSum_expectation_diagonal, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal, moduleName := formulaModule },
-    { declaration := `QuantumTheory.DensityOperator.observableExpectation_eq_tsum_diagonal, moduleName := formulaModule },
+    { declaration := `QuantumTheory.DensityOperator.real_expectation_eq_tsum_diagonal, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.hasSum_diagonal_weights, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.diagonal_weight_le_one, moduleName := formulaModule },
     { declaration := `QuantumTheory.normalizedDiagonalWeight, moduleName := formulaModule },
@@ -306,21 +303,19 @@ private def diagonalOwnerRequirements : Array OwnerRequirement :=
   ]
 
 private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
-  let observableExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
   #[
     { declaration := `POVM,
       moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
-    { declaration := `QuantumTheory.DensityOperator.observableExpectation,
-      moduleName := observableExpectationModule },
+    { declaration := `QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric,
+      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder },
     { declaration := `QuantumTheory.probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
-    { declaration := `QuantumTheory.observableExpectation_eq_tsum_common_eigenbasis,
+    { declaration := `QuantumTheory.real_expectation_eq_tsum_common_eigenbasis,
       moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
   ]
 
 private def semanticOwnerRequirements : Array OwnerRequirement :=
-  let observableExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
   let eigenbasisDynamicsModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
   let gibbsEigenbasisModule := `LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
@@ -328,9 +323,6 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
   let freeEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
   let recursionModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
   #[
-    { declaration := `QuantumTheory.DensityOperator.observableExpectationSelfAdjoint, moduleName := observableExpectationModule },
-    { declaration := `QuantumTheory.DensityOperator.expectation_observable, moduleName := observableExpectationModule },
-    { declaration := `QuantumTheory.DensityOperator.observableExpectation_pure, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.hasSum_probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF_apply, moduleName := bornModule },
@@ -371,8 +363,6 @@ private def namespaceRequirements : Array NamespaceRequirement := #[
 
 private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := Id.run do
   let mut errors : Array String := #[]
-  errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.DensityOperator.expectation_observable #[
-    `QuantumTheory.DensityOperator.expectation, `QuantumTheory.DensityOperator.observableExpectation]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
     `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal #[
       `QuantumTheory.DensityOperator.expectation, `QuantumTheory.probNNReal]

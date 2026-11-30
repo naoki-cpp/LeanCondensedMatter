@@ -40,9 +40,9 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
     (by exact Summable.of_finite)
-  rw [eigenbasisGibbsEnergyExpectation_eq_observableExpectation
+  rw [eigenbasisGibbsEnergyExpectation_eq_real_expectation
     bE.toHilbertBasis E β hsum hamiltonian hEbE] at h
-  simpa only [Observable.measurementExpectation_eq_observableExpectation] using h
+  simpa only [Observable.measurementExpectation_eq_real_expectation] using h
 
 /-- For nonzero inverse temperature, the normalized Gibbs state satisfies the exact Helmholtz
 free-energy identity. -/

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Operator.POVM.Moment
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
+import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -47,11 +47,12 @@ def measurementExpectation (P : POVM H Ω) (ρ : DensityOperator H)
 
 /-- If an observable represents the scalar first moments, the integrable measurement mean
 is exactly its real trace pairing in every density state. -/
-theorem measurementExpectation_eq_observableExpectation
+theorem measurementExpectation_eq_real_expectation
     (P : POVM H Ω) (ρ : DensityOperator H) (f : Ω → ℝ) (A : Observable H)
     (hf : Integrable f (P.bornMeasure ρ)) (hA : P.RepresentsFirstMoment f A) :
-    P.measurementExpectation ρ f = ρ.observableExpectation A := by
-  have hsum := ρ.hasSum_observableExpectation A
+    P.measurementExpectation ρ f = Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
+      ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩ := by
+  have hsum := ρ.hasSum_real_expectation A
   unfold measurementExpectation
   unfold bornMeasure at *
   rw [integral_sum_measure hf, ← hsum.tsum_eq]
@@ -63,10 +64,11 @@ theorem measurementExpectation_eq_observableExpectation
 theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) :
     P.bornMeasure ρ s =
-      ENNReal.ofReal (ρ.observableExpectation ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩) := by
+      ENNReal.ofReal (Complex.selfAdjointEquiv ⟨ρ.expectation (P.effect s),
+        ρ.expectation_isSelfAdjoint_of_isSymmetric (P.pos s hs).isSelfAdjoint.isSymmetric⟩) := by
   have hf : Integrable (s.indicator (1 : Ω → ℝ)) (P.bornMeasure ρ) :=
     (integrable_const 1).indicator hs
-  have h := P.measurementExpectation_eq_observableExpectation ρ
+  have h := P.measurementExpectation_eq_real_expectation ρ
     (s.indicator (1 : Ω → ℝ)) ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩ hf (fun x => by
       refine ⟨(integrable_const 1).indicator hs, ?_⟩
       rw [integral_indicator_one hs, P.vectorMeasure_real_apply x s hs])
@@ -81,7 +83,7 @@ theorem bornMeasure_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1)) :
   rw [P.bornMeasure_apply _ s hs, P.vectorMeasure_apply ψ.1 s hs]
   apply congrArg ENNReal.ofReal
   apply Complex.ofReal_injective
-  rw [← (pure ψ).expectation_observable ⟨P.effect s, (P.pos s hs).isSelfAdjoint⟩,
+  rw [Complex.coe_selfAdjointEquiv,
     DensityOperator.expectation_pure, coe_diagonalExpectationValue_right]
 
 /-- Relabeling outcomes pushes the Born measure forward. -/

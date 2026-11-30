@@ -31,7 +31,6 @@ Complex.selfAdjointEquiv
 ContinuousLinearMap.IsTraceClass.realTrace
 ContinuousLinearMap.diagonalExpectationValue
 ContinuousLinearMap.diagonalExpectationNNReal
-DensityOperator.observableExpectation
 ```
 
 For a proved-real scalar `z`, package `z` as `selfAdjoint ℂ`, use `Complex.selfAdjointEquiv` to obtain
@@ -60,7 +59,7 @@ The optional local architecture audit inspects selected typed bridges rather tha
 implementation. It can check canonical ownership and semantic relationships for endpoints including:
 
 - `ContinuousLinearMap.coe_diagonalExpectationValue_right`;
-- `DensityOperator.observableExpectationSelfAdjoint` and `DensityOperator.expectation_observable`;
+- `DensityOperator.expectation_isSelfAdjoint_of_isSymmetric`;
 - `DensityOperator.expectation_effect_eq_probNNReal`, and
   `QuantumTheory.hasSum_probNNReal`;
 - `QuantumTheory.bornPMF_apply` as the typed probability bridge.

@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
-import LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 
 set_option linter.style.header false
@@ -90,17 +90,6 @@ theorem expectation_evolveDensityOperator_eq_heisenberg
     heisenbergEvolution_freePropagatorGroup_apply, ← star_freePropagator system t, mul_assoc] using
     (((ρ.isTraceClass.comp_right (star (freePropagator system t))).comp_right A).trace_comp_comm
       (freePropagator system t)).symm
-
-/-- The lossless real density-state observable expectation is identical in the Schrödinger and
-Heisenberg pictures. -/
-theorem observableExpectation_evolveDensityOperator_eq_heisenberg
-    (ρ : DensityOperator H) (A : Observable H) (t : ℝ) :
-    (evolveDensityOperator system ρ t).observableExpectation A =
-      ρ.observableExpectation (heisenbergObservable system A t) := by
-  apply Complex.ofReal_injective
-  rw [← (evolveDensityOperator system ρ t).expectation_observable A,
-    ← ρ.expectation_observable (heisenbergObservable system A t)]
-  exact expectation_evolveDensityOperator_eq_heisenberg system ρ A.1 t
 
 end
 end LinearResponse

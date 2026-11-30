@@ -73,8 +73,8 @@ the density-state modules.
 ## Pure-state representatives and dynamics
 
 The density operator is the physical state. A normalized vector is a computational representative:
-`pure ψ` constructs its rank-one density operator, and `DensityOperator.expectation_pure` and
-`DensityOperator.observableExpectation_pure` recover the complex and real diagonal formulas.
+`pure ψ` constructs its rank-one density operator, and `DensityOperator.expectation_pure` recovers
+the diagonal matrix element. Reality for self-adjoint operators follows from the general reality theorem.
 There is no separate vector-state or pure-state expectation API.
 
 The density layer proves that `pure ψ` is invariant under a unit-modulus global phase, and that
@@ -94,19 +94,14 @@ operators, defined by the general trace-class formula
 
 The spectral eigenvalue expansion is exposed separately by
 `DensityOperator.expectation_eq_spectral_tsum`; it is a representation theorem rather than the
-definition of expectation. For `Observable H`,
-
-```lean
-DensityOperator.observableExpectation : ℝ
-```
-
-is the canonical real-valued state API, with an exact embedding theorem back into the complex
-expectation.
+definition of expectation. For `Observable H`, `DensityOperator.expectation_isSelfAdjoint_of_isSymmetric` proves reality.
+Real-valued consumers transport the proved-real scalar with `Complex.selfAdjointEquiv`; the
+inverse coercion is `Complex.coe_selfAdjointEquiv`. There is no separate real expectation definition.
 
 For a rank-one density operator, the complex and real density-state expectations agree with the
 corresponding vector-state expectations.
 
-The compiled architecture audit checks ownership of the density-state expectation API and its pure-state representation formula.
+The compiled architecture audit checks ownership of the density-state expectation and reality theorems.
 
 ## Countable diagonal foundation
 
@@ -185,7 +180,7 @@ or explicit pure-point spectral data.
 
 The Hamiltonian energy mean is `hamiltonian.measurementExpectation ρ`, the spectral PVM Born integral
 of a bounded Hamiltonian in a density state, without a finite-dimensional restriction. The generic
-`measurementExpectation_eq_observableExpectation` theorem gives the analytic real trace expectation;
+`measurementExpectation_eq_real_expectation` theorem gives the analytic real trace expectation;
 countable pure-point energy series retain their existing scope. Architecture CI protects ownership and
 the countable diagonal foundation, not the exact source expression used to define or prove each
 specialization.

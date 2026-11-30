@@ -76,8 +76,8 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     Real.neg_log_le_of_exp_le (u := β * h a) (by rw [← neg_mul]; exact hstep1 a)
   have hp_hasSum : HasSum p 1 := by
     simpa [p] using ρ.hasSum_eigenvalues_eq_one
-  have hph_hasSum := ρ.hasSum_observableExpectation hamiltonian
-  rw [← hamiltonian.measurementExpectation_eq_observableExpectation ρ] at hph_hasSum
+  have hph_hasSum := ρ.hasSum_real_expectation hamiltonian
+  rw [← hamiltonian.measurementExpectation_eq_real_expectation ρ] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace
       (gibbsOp_isPositive hamiltonian β).toLinearMap hd_orth
