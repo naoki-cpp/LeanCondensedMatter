@@ -318,7 +318,6 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
       moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
     { declaration := `QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric,
       moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder },
-    { declaration := `QuantumTheory.probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
     { declaration := `QuantumTheory.real_expectation_eq_tsum_common_eigenbasis,
       moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
@@ -332,8 +331,9 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
   let freeEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
   let recursionModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
   #[
-    { declaration := `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal, moduleName := bornModule },
-    { declaration := `QuantumTheory.hasSum_probNNReal, moduleName := bornModule },
+    { declaration := `QuantumTheory.coe_bornProbability,
+      moduleName := `LeanCondensedMatter.QuantumTheory.POVM.Measure },
+    { declaration := `QuantumTheory.hasSum_bornProbability_singleton, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF_apply, moduleName := bornModule },
     { declaration := `QuantumTheory.LinearResponse.eigenbasisDensityOperator, moduleName := eigenbasisDynamicsModule },
     { declaration := `QuantumTheory.LinearResponse.eigenbasisDensityOperator_apply_basis, moduleName := eigenbasisDynamicsModule },
@@ -373,10 +373,10 @@ private def namespaceRequirements : Array NamespaceRequirement := #[
 private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := Id.run do
   let mut errors : Array String := #[]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
-    `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal #[
-      `QuantumTheory.DensityOperator.expectation, `QuantumTheory.probNNReal]
+    `QuantumTheory.coe_bornProbability #[
+      `QuantumTheory.DensityOperator.expectation, `QuantumTheory.bornProbability]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot `QuantumTheory.bornPMF_apply #[
-    `QuantumTheory.bornPMF, `QuantumTheory.probNNReal]
+    `QuantumTheory.bornPMF, `QuantumTheory.bornProbability]
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
     `QuantumTheory.LinearResponse.BoundedFreeSystem.hamiltonian #[`QuantumTheory.Observable]
   errors := appendErrors errors <| checkModuleDeclarationTypesDoNotUseConstants snapshot

@@ -122,10 +122,10 @@ exist, but it does not inspect the proof strategy used by a finite corollary.
 `POVM H M` supports arbitrary measurable outcome spaces; countable strongly normalized effect families construct this same type. The scalar boundary is intentionally split
 into semantic types:
 
-- `probNNReal P ρ m : NNReal` as the canonical nonnegative probability;
+- `bornProbability P ρ B hB : NNReal` as the probability of a measurable event, including singleton outcomes;
 - `bornPMF P ρ : PMF M` as the normalized countable family.
 
-Architecture CI enforces unique ownership of `probNNReal` and `bornPMF`. It also retains one semantic
+Architecture CI enforces unique ownership of `bornProbability` and `bornPMF`. It also retains one semantic
 requirement for the Born measure: physical real values flow through
 `diagonalExpectationValue` and must not be defined by directly discarding an imaginary component with
 `.re`.

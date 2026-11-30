@@ -86,6 +86,14 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
   rw [integral_indicator_one hs] at h
   rw [← h, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
+/-- Every measurable event has Born probability at most one. -/
+theorem bornProbability_le_one (P : POVM H Ω) (ρ : DensityOperator H)
+    (s : Set Ω) (hs : MeasurableSet s) : bornProbability P ρ s hs ≤ 1 := by
+  have h : (bornProbability P ρ s hs : ENNReal) ≤ 1 := by
+    rw [← bornMeasure_apply P ρ s hs, ← measure_univ (μ := bornMeasure P ρ)]
+    exact measure_mono (Set.subset_univ s)
+  exact_mod_cast h
+
 /-- For a normalized vector, the Born measure is its scalar diagonal measure. -/
 theorem bornMeasure_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1)) :
     bornMeasure P (pure ψ) = P.vectorMeasure ψ.1 := by
