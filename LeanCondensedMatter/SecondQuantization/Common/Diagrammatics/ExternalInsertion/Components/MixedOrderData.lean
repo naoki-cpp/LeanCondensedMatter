@@ -176,29 +176,6 @@ private theorem ExternalInsertionDiagram.componentOrderedLeg_fixedPosition {E n 
       rw [externalInsertionLegCongr_interactionLeg, d.componentDiagramLeg_interaction B]
       rfl
 
-/-- The diagram partner map on canonical legs commutes with the canonical component-leg embedding. -/
-private theorem ExternalInsertionDiagram.atomicLegPartner_componentOrderedLeg {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (B : d.vertexGraph.componentPartition.parts)
-    (leg : OrderedExternalInsertionLeg (d.externalPairCount B)
-      (interactionSector
-        (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).card) :
-    d.atomicLegPartner (d.componentOrderedLeg B leg) =
-      d.componentOrderedLeg B ((d.componentOrderedDiagram B).atomicLegPartner leg) := by
-  apply (externalInsertionLegEquiv E
-    (Finset.univ : Finset (Fin n))).symm.injective
-  rw [ExternalInsertionDiagram.atomicLegPartner, Equiv.symm_apply_apply]
-  rw [d.componentOrderedLeg_fixedPosition B leg,
-    d.componentOrderedLeg_fixedPosition B
-      ((d.componentOrderedDiagram B).atomicLegPartner leg)]
-  unfold ExternalInsertionDiagram.atomicLegPartner
-  simp only [Equiv.symm_apply_apply]
-  unfold ExternalInsertionDiagram.componentOrderedDiagram
-  simp only [ExternalInsertionDiagram.slotCongr, Combinatorics.PairingOn.transport_partner,
-    Equiv.symm_symm, Equiv.symm_apply_apply]
-  exact (d.componentDiagramLeg_restrictComponent_pairing_partner B _).symm
-
 /-- The ambient mixed-order pairing partner of an embedded component position is the embedding of
 the component mixed-order pairing partner. -/
 theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition
@@ -216,27 +193,47 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
         (((d.componentOrderedDiagram B).pairingInMixedOrder
           (d.componentExternalTime externalTime B)
           (d.componentInteractionTime σ B)).partner p) := by
+  let T := interactionSector
+    (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
   let localExternalTime := d.componentExternalTime externalTime B
   let localInteractionTime := d.componentInteractionTime σ B
-  let localLeg :=
-    externalInsertionMixedTimeOrderedAtomicLegEquiv
-      localExternalTime localInteractionTime p
-  have hLocal :
-      (d.componentOrderedDiagram B).atomicLegPartner localLeg =
-        externalInsertionMixedTimeOrderedAtomicLegEquiv
-          localExternalTime localInteractionTime
-          (((d.componentOrderedDiagram B).pairingInMixedOrder
-            localExternalTime localInteractionTime).partner p) := by
-    apply (externalInsertionMixedTimeOrderedAtomicLegEquiv
-      localExternalTime localInteractionTime).symm.injective
-    simpa only [externalInsertionMixedTimeOrderedAtomicLegPosition,
-      localLeg, Equiv.symm_apply_apply] using
-      ((d.componentOrderedDiagram B).pairingInMixedOrder_partner_legPosition
-        localExternalTime localInteractionTime localLeg).symm
-  unfold ExternalInsertionDiagram.componentMixedPosition
-  rw [d.pairingInMixedOrder_partner_legPosition,
-    d.atomicLegPartner_componentOrderedLeg B localLeg,
-    hLocal]
+  let A := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
+  let A₀ := externalInsertionMixedTimeAmbientPositionEquiv
+    localExternalTime localInteractionTime
+  let c := externalInsertionLegCongr (E := d.externalPairCount B)
+    (Combinatorics.standardSlotEquiv T)
+  have hpos (q : Fin (2 * (2 * T.card + d.externalPairCount B))) :
+      A (d.componentMixedPosition externalTime σ B q) =
+        d.componentDiagramLeg B (c.symm (A₀ q)) := by
+    dsimp only [A, ExternalInsertionDiagram.componentMixedPosition]
+    rw [externalInsertionMixedTimeAmbientPositionEquiv_legPosition,
+      d.componentOrderedLeg_fixedPosition]
+    have h := externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv
+      localExternalTime localInteractionTime q
+    rw [← h, Equiv.symm_apply_apply]
+  have hglobal (q : Fin (2 * (2 * n + E))) :
+      A ((d.pairingInMixedOrder externalTime σ).partner q) =
+        d.pairing.partner (A q) := by
+    change A ((d.pairing.transport A).partner q) = _
+    rw [Combinatorics.PairingOn.transport_partner, Equiv.apply_symm_apply]
+  have hlocal :
+      A₀ (((d.componentOrderedDiagram B).pairingInMixedOrder
+        localExternalTime localInteractionTime).partner p) =
+        (d.componentOrderedDiagram B).pairing.partner (A₀ p) := by
+    dsimp only [A₀]
+    unfold ExternalInsertionDiagram.pairingInMixedOrder
+    simp only [Combinatorics.PairingOn.transport_partner, Equiv.apply_symm_apply]
+  have hrestrict :
+      c.symm ((d.componentOrderedDiagram B).pairing.partner (A₀ p)) =
+        (d.restrictComponent B).pairing.partner (c.symm (A₀ p)) := by
+    dsimp only [c, T]
+    unfold ExternalInsertionDiagram.componentOrderedDiagram
+    simp only [ExternalInsertionDiagram.slotCongr, Combinatorics.PairingOn.transport_partner,
+      Equiv.symm_symm, Equiv.symm_apply_apply]
+  apply A.injective
+  rw [hglobal, hpos, hpos]
+  rw [hlocal, hrestrict]
+  exact (d.componentDiagramLeg_restrictComponent_pairing_partner B _).symm
 
 /-- The dependent sum of all component-local mixed positions is equivalent to the ambient
 mixed-position enumeration. This is obtained only by transporting the existing fixed component
