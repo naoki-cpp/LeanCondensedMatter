@@ -107,27 +107,22 @@ section Half
 
 variable [NeZero (2 : K)]
 
+/-- Commuting algebra elements have symmetric product equal to their ordinary product. -/
+theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
+    (a b : A) (hab : Commute a b) :
+    symmetrizedProduct (K := K) a b = a * b := by
+  rw [symmetrizedProduct_eq, ← hab.eq, ← two_smul K (a * b), smul_smul]
+  rw [one_div, inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
+
 /-- Scalar multiples of the algebra unit behave as scalar quantities under symmetrization. -/
 @[simp]
 theorem symmetrizedProduct_smul_one {A : Type*} [Ring A] [Algebra K A]
     (a : A) (q : K) :
     symmetrizedProduct (K := K) a (q • 1) = q • a := by
-  simp only [symmetrizedProduct_eq, Algebra.mul_smul_comm, Algebra.smul_mul_assoc,
-    mul_one, one_mul]
-  have h2 : (1 / 2 : K) * 2 = 1 := by
-    simpa only [one_div] using (inv_mul_cancel₀ (NeZero.ne (2 : K)))
-  rw [← two_smul K (q • a), smul_smul, h2, one_smul]
-
-/-- Commuting algebra elements have symmetric product equal to their ordinary product. -/
-theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
-    (a b : A) (hab : ⁅a, b⁆ = 0) :
-    symmetrizedProduct (K := K) a b = a * b := by
-  have hcomm : a * b = b * a := sub_eq_zero.mp (by
-    simpa only [LieRing.of_associative_ring_bracket] using hab)
-  rw [symmetrizedProduct_eq, ← hcomm, ← two_smul K (a * b), smul_smul]
-  have h2 : (1 / 2 : K) * 2 = 1 := by
-    simpa only [one_div] using (inv_mul_cancel₀ (NeZero.ne (2 : K)))
-  rw [h2, one_smul]
+  have hcomm : Commute a (q • (1 : A)) := by
+    rw [← Algebra.algebraMap_eq_smul_one]
+    exact (Algebra.commutes q a).symm
+  rw [symmetrizedProduct_eq_mul_of_commutes a _ hcomm, Algebra.mul_smul_comm, mul_one]
 
 end Half
 
