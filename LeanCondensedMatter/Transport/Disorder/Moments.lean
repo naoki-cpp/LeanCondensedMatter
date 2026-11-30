@@ -99,7 +99,7 @@ theorem exactSecondMoment_star
     ensemble.exactSecondMoment (star kernel) =
       star (ensemble.exactSecondMoment kernel) := by
   rw [exactSecondMoment_eq_average, exactSecondMoment_eq_average]
-  rw [← ensemble.average_star]
+  simp only [average, ← LinearMap.finiteWeightedAverage_star]
   apply congrArg ensemble.average
   funext ω
   simp [star_mul, (ensemble.impurityPotential ω).2.star_eq, mul_assoc]
