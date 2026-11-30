@@ -30,22 +30,6 @@ open QuantumTheory.Transport QuantumTheory.TwoBand
 
 open Filter
 
-/-- At the target pole, the imaginary part of the regular Bastin spectator/current factor is the
-negative physical-current Berry curvature weight. -/
-theorem targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_berryCurvature
-    (band : TwoBand) (e v m px py : ℝ) (hE : energy v m px py ≠ 0) :
-    (targetCenteredInterbandSpectatorCurrentFactor band e v m px py (0, 0)).im =
-      -(e ^ 2 * berryCurvature band v m px py) := by
-  rw [targetCenteredInterbandSpectatorCurrentFactor,
-    interbandPoleRegularFactor_zero]
-  change
-    (((((interbandEnergyGap band v m px py : ℝ) : ℂ))⁻¹) ^ 2 *
-      bastinInterbandBlockDifference 0 1 band e v m px py).im =
-        -(e ^ 2 * berryCurvature band v m px py)
-  rw [mul_comm, inv_pow, ← div_eq_mul_inv, ← Complex.ofReal_pow, Complex.div_ofReal_im]
-  exact bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
-    band e v m px py hE
-
 /-- The real part of the extracted interband Bastin pair converges pointwise to
 `-2π e² Ω_n(p)`. The analytic real-part pole limit is generic; this specialization supplies only
 the massive-Dirac Berry-curvature identification. -/
@@ -70,7 +54,8 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
   · intro broadening hbroadening
     exact targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
       band e v m px py radius broadening hbroadening.ne'
-  · exact targetCenteredInterbandSpectatorCurrentFactor_zero_im_eq_neg_chargeSq_berryCurvature
+  · rw [interbandPoleRegularFactor_zero_im]
+    exact bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
       band e v m px py hE
 
 end
