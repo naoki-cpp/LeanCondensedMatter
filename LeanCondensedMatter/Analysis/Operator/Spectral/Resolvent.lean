@@ -65,6 +65,37 @@ private theorem antilipschitz_of_abs_im_inner_lower
     ‖ψ‖ = c⁻¹ * (c * ‖ψ‖) := by rw [← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
     _ ≤ c⁻¹ * ‖A ψ‖ := mul_le_mul_of_nonneg_left hbound (inv_nonneg.mpr hc.le)
 
+/-- A nonreal dissipative shift has a uniform lower bound on its imaginary quadratic form. -/
+private theorem dissipativeSpectralShift_abs_im_inner_lower
+    (hamiltonian selfEnergy : H →L[ℂ] H)
+    (hself : IsSelfAdjoint hamiltonian) (z : ℂ) (hz : z.im ≠ 0)
+    (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
+    (ψ : H) :
+    |z.im| * ‖ψ‖ ^ 2 ≤
+      |(inner ℂ ψ ((algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) ψ)).im| := by
+  let S := algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy
+  change |z.im| * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ (S ψ)).im|
+  have happly : S ψ = z • ψ - hamiltonian ψ - selfEnergy ψ := by
+    simp [S, Algebra.algebraMap_eq_smul_one]
+  have him : (inner ℂ ψ (S ψ)).im =
+      z.im * ‖ψ‖ ^ 2 - (inner ℂ ψ (selfEnergy ψ)).im := by
+    rw [happly, inner_sub_right, inner_sub_right, inner_smul_right]
+    have hH : (inner ℂ ψ (hamiltonian ψ)).im = 0 :=
+      (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply ψ
+    have hre : (inner ℂ ψ ψ).re = ‖ψ‖ ^ 2 :=
+      (norm_sq_eq_re_inner (𝕜 := ℂ) ψ).symm
+    have hzero : (inner ℂ ψ ψ).im = 0 := inner_self_im (𝕜 := ℂ) ψ
+    simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
+  apply (mul_le_mul_iff_right₀ (abs_pos.mpr hz)).mp
+  calc
+    |z.im| * (|z.im| * ‖ψ‖ ^ 2) = z.im ^ 2 * ‖ψ‖ ^ 2 := by
+      rw [← mul_assoc, abs_mul_abs_self, ← pow_two]
+    _ ≤ z.im * (inner ℂ ψ (S ψ)).im := by
+      rw [him]
+      nlinarith only [hdiss ψ]
+    _ ≤ |z.im| * |(inner ℂ ψ (S ψ)).im| := by
+      simpa only [abs_mul] using le_abs_self (z.im * (inner ℂ ψ (S ψ)).im)
+
 /-- A dissipative nonreal spectral shift is a unit on any complex Hilbert space.
 The absolute imaginary quadratic form bounds both the shift and its adjoint
 from below, so the shift has closed and dense range. -/
@@ -74,27 +105,8 @@ theorem dissipativeSpectralShift_isUnit
     (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
     IsUnit (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) := by
   let S := algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy
-  have hcoercive (ψ : H) : |z.im| * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ (S ψ)).im| := by
-    have happly : S ψ = z • ψ - hamiltonian ψ - selfEnergy ψ := by
-      simp [S, Algebra.algebraMap_eq_smul_one]
-    have him : (inner ℂ ψ (S ψ)).im =
-        z.im * ‖ψ‖ ^ 2 - (inner ℂ ψ (selfEnergy ψ)).im := by
-      rw [happly, inner_sub_right, inner_sub_right, inner_smul_right]
-      have hH : (inner ℂ ψ (hamiltonian ψ)).im = 0 :=
-        (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply ψ
-      have hre : (inner ℂ ψ ψ).re = ‖ψ‖ ^ 2 :=
-        (norm_sq_eq_re_inner (𝕜 := ℂ) ψ).symm
-      have hzero : (inner ℂ ψ ψ).im = 0 := inner_self_im (𝕜 := ℂ) ψ
-      simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
-    apply (mul_le_mul_iff_right₀ (abs_pos.mpr hz)).mp
-    calc
-      |z.im| * (|z.im| * ‖ψ‖ ^ 2) = z.im ^ 2 * ‖ψ‖ ^ 2 := by
-        rw [← mul_assoc, abs_mul_abs_self, ← pow_two]
-      _ ≤ z.im * (inner ℂ ψ (S ψ)).im := by
-        rw [him]
-        nlinarith only [hdiss ψ]
-      _ ≤ |z.im| * |(inner ℂ ψ (S ψ)).im| := by
-        simpa only [abs_mul] using le_abs_self (z.im * (inner ℂ ψ (S ψ)).im)
+  have hcoercive := dissipativeSpectralShift_abs_im_inner_lower
+    hamiltonian selfEnergy hself z hz hdiss
   have hstar (ψ : H) : |z.im| * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ ((star S) ψ)).im| := by
     have hsymm : (inner ℂ (S ψ) ψ).im = -(inner ℂ ψ (S ψ)).im :=
       inner_im_symm (𝕜 := ℂ) (S ψ) ψ
@@ -104,6 +116,24 @@ theorem dissipativeSpectralShift_isUnit
   exact isUnit_of_antilipschitz_of_star_injective S
     (antilipschitz_of_abs_im_inner_lower S _ (abs_pos.mpr hz) hcoercive)
     (antilipschitz_of_abs_im_inner_lower (star S) _ (abs_pos.mpr hz) hstar).injective
+
+/-- Every right inverse of a dissipative nonreal shift satisfies the uniform resolvent norm bound. -/
+theorem norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
+    (hamiltonian selfEnergy G : H →L[ℂ] H)
+    (hself : IsSelfAdjoint hamiltonian) (z : ℂ) (hz : z.im ≠ 0)
+    (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
+    (hG : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) * G = 1) :
+    ‖G‖ ≤ |z.im|⁻¹ := by
+  let S := algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy
+  have hanti := antilipschitz_of_abs_im_inner_lower S _ (abs_pos.mpr hz)
+    (dissipativeSpectralShift_abs_im_inner_lower hamiltonian selfEnergy hself z hz hdiss)
+  apply ContinuousLinearMap.opNorm_le_bound G (inv_nonneg.mpr (abs_nonneg _))
+  intro v
+  have happly : S (G v) = v := by
+    have h := congrArg (fun A : H →L[ℂ] H => A v) hG
+    simpa [S] using h
+  have h := hanti.le_mul_dist (G v) 0
+  simpa only [dist_zero_right, map_zero, happly, NNReal.coe_mk] using h
 
 /-- A self-adjoint Hamiltonian and a self-energy with the opposite signed
 imaginary quadratic form cannot cancel a nonreal spectral shift. -/

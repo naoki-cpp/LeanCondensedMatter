@@ -242,32 +242,15 @@ theorem norm_resolvent_spectralParameterOfRegulator_le
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     ‖resolvent hamiltonian (spectralParameterOfRegulator energy regulator)‖ ≤
       |regulator|⁻¹ := by
-  let green := resolvent hamiltonian (spectralParameterOfRegulator energy regulator)
-  have hregPos : 0 < |regulator| := abs_pos.mpr hregulator
-  apply ContinuousLinearMap.opNorm_le_bound green (inv_nonneg.mpr hregPos.le)
-  intro v
-  have hIm := im_inner_resolvent_spectralParameterOfRegulator_apply_self
-    hamiltonian hself energy regulator hregulator v
-  have hquad : |regulator| * ‖green v‖ ^ 2 ≤ ‖green v‖ * ‖v‖ := by
-    calc
-      |regulator| * ‖green v‖ ^ 2 =
-          |(inner ℂ (green v) v).im| := by
-            rw [hIm, abs_mul]
-            rw [abs_of_nonneg (sq_nonneg (‖green v‖))]
-      _ ≤ ‖inner ℂ (green v) v‖ := Complex.abs_im_le_norm _
-      _ ≤ ‖green v‖ * ‖v‖ := norm_inner_le_norm _ _
-  by_cases hv : green v = 0
-  · simp only [hv, norm_zero]
-    exact mul_nonneg (inv_nonneg.mpr hregPos.le) (norm_nonneg v)
-  have hvPos : 0 < ‖green v‖ := norm_pos_iff.mpr hv
-  have hscaled : ‖green v‖ * (|regulator| * ‖green v‖) ≤
-      ‖green v‖ * ‖v‖ := by
-    nlinarith [hquad]
-  have hcancel : |regulator| * ‖green v‖ ≤ ‖v‖ :=
-    (mul_le_mul_iff_right₀ hvPos).mp hscaled
-  have hdiv : ‖green v‖ ≤ ‖v‖ / |regulator| :=
-    (le_div_iff₀ hregPos).mpr (by simpa only [mul_comm] using hcancel)
-  simpa [div_eq_mul_inv, mul_comm] using hdiv
+  simpa only [spectralParameterOfRegulator_im] using
+    (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
+      hamiltonian 0 (resolvent hamiltonian (spectralParameterOfRegulator energy regulator))
+      hself (spectralParameterOfRegulator energy regulator)
+      (by simpa only [spectralParameterOfRegulator_im] using hregulator)
+      (by simp)
+      (by simpa only [sub_zero] using
+        spectralShift_mul_resolvent_spectralParameterOfRegulator
+          hamiltonian hself energy regulator hregulator))
 
 /-- For a self-adjoint Hamiltonian, taking the adjoint of a resolvent reverses the arbitrary signed
 imaginary regulator. -/
