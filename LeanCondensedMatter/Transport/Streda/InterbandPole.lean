@@ -176,6 +176,7 @@ theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro offset _
+  dsimp only
   rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening]
   ring
 
