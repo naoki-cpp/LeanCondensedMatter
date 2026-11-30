@@ -143,7 +143,8 @@ theorem isPureDensity_of_purity_eq_one (ρ : DensityOperator H)
       uniq := fun a => eigenvectorIndex_subsingleton_of_purity_eq_one ρ hpurity a a0 }
   let ψ : ↥(Metric.sphere (0 : H) 1) :=
     ⟨eigenvectorFamily ρ.spectralTraceClass.compact (default : EigenvectorIndex ρ.op),
-      eigenvectorFamily_norm_eq_one ρ (default : EigenvectorIndex ρ.op)⟩
+      by simpa only [Metric.mem_sphere, dist_zero_right] using
+        eigenvectorFamily_norm_eq_one ρ (default : EigenvectorIndex ρ.op)⟩
   refine ⟨ψ, ?_⟩
   apply DensityOperator.ext
   change ρ.op = InnerProductSpace.rankOne ℂ ψ.1 ψ.1
