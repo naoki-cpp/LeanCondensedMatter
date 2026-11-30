@@ -357,7 +357,8 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
         ext i
         simp
       rw [hs, ← Finset.sum_smul, fermionEnergy_eq_sum]
-      push_cast <;> rfl
+      push_cast
+      rfl
 
 end
 end AlgebraicFock
