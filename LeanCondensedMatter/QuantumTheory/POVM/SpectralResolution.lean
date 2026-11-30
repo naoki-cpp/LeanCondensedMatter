@@ -66,13 +66,15 @@ theorem spectralPVM_represents_integral (A : Observable H) (f : spectrum ℝ A.1
 theorem measurementExpectation_spectralOperatorIntegral (A : Observable H)
     (ρ : DensityOperator H) (f : spectrum ℝ A.1 → ℝ)
     (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) :
+    let B := ContinuousLinearMap.spectralOperatorIntegral A f
+      (fun x => by
+        letI : IsFiniteMeasure (ContinuousLinearMap.vectorSpectralMeasure A x) :=
+          ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure A x
+        exact MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))
     A.spectralPVM.toPOVM.measurementExpectation ρ f =
-      ρ.observableExpectation (ContinuousLinearMap.spectralOperatorIntegral A f
-        (fun x => by
-          letI : IsFiniteMeasure (ContinuousLinearMap.vectorSpectralMeasure A x) :=
-            ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure A x
-          exact MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))) :=
-  A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ f _
+      Complex.selfAdjointEquiv ⟨ρ.expectation B.1,
+      ρ.expectation_isSelfAdjoint_of_isSymmetric B.2.isSymmetric⟩ :=
+  A.spectralPVM.toPOVM.measurementExpectation_eq_real_expectation ρ f _
     (MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
       (MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)))
     (A.spectralPVM_represents_integral f _)
@@ -101,9 +103,9 @@ theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
     Complex.ofReal (∫ x, f x ∂A.spectralMeasure ρ) =
       ρ.expectation (cfcHom A.2 f.toContinuousMap) := by
   let B : Observable H := ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩
-  exact (congrArg Complex.ofReal (A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation
+  exact (congrArg Complex.ofReal (A.spectralPVM.toPOVM.measurementExpectation_eq_real_expectation
     ρ (fun x => f x) B (f.1.2.integrable_of_hasCompactSupport f.2)
-    (A.spectralPVM_represents_continuous f))).trans (ρ.expectation_observable B).symm
+    (A.spectralPVM_represents_continuous f))).trans (Complex.coe_selfAdjointEquiv _)
 
 /-- The physical mean is the general measurement expectation of the spectral coordinate. -/
 def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
@@ -123,10 +125,11 @@ theorem spectralPVM_represents (A : Observable H) :
   exact h
 
 /-- The spectral measurement mean equals the bounded trace expectation. -/
-theorem measurementExpectation_eq_observableExpectation (A : Observable H)
+theorem measurementExpectation_eq_real_expectation (A : Observable H)
     (ρ : DensityOperator H) :
-    A.measurementExpectation ρ = ρ.observableExpectation A :=
-  A.spectralPVM.toPOVM.measurementExpectation_eq_observableExpectation ρ Subtype.val A
+    A.measurementExpectation ρ = Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
+      ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩ :=
+  A.spectralPVM.toPOVM.measurementExpectation_eq_real_expectation ρ Subtype.val A
     (continuous_subtype_val.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
     A.spectralPVM_represents
 

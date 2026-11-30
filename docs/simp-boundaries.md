@@ -158,7 +158,6 @@ The following declaration families are deliberate API normalization boundaries:
 - `NormalizedExpectation.pullback_apply`
 - all current simp rules in `LinearResponse/Lehmann/FiniteTable`
 - all current simp rules in `LinearResponse/PictureEquivalence`
-- all current simp rules in `DensityOperator/ObservableExpectation`
 - all current simp rules in `LinearResponse/RetardedSusceptibility`
 - `gibbsState_op`
 - `ConservationLaw.heisenbergEvolution_apply`

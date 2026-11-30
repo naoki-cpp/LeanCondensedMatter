@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.InnerProductSpace.Symmetric
+import Mathlib.LinearAlgebra.Complex.Module
 
 set_option linter.style.header false
 
@@ -68,5 +69,17 @@ theorem DensityOperator.expectation_nonneg_of_isPositive
   exact (Complex.re_nonneg_iff_nonneg
     (ρ.expectation_isSelfAdjoint_of_isSymmetric hA.isSelfAdjoint.isSymmetric)).mp
       (ρ.expectation_re_nonneg_of_isPositive hA)
+
+/-- The spectral diagonal series has the real value of the proved-real trace expectation. -/
+theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Observable H) :
+    HasSum (fun a : EigenvectorIndex ρ.op =>
+      a.1.1 * diagonalExpectationValue A.1 A.2
+        (eigenvectorFamily ρ.spectralTraceClass.compact a))
+      (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
+        ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
+  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
+    (by simpa only [DensityOperator.expectation_apply] using
+      (Complex.coe_selfAdjointEquiv
+        ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
 
 end QuantumTheory
