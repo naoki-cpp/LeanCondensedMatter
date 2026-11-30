@@ -467,3 +467,38 @@ test("typed zeros and explicit identities never confuse scalar or vacuum notatio
   assert.equal(render(app("ContinuousLinearMap.id", constant("Complex"), H)), "\\hat{I}");
   assert.equal(render({ kind: "text", text: "1", valueType: op }), "1");
 });
+
+
+test("induced covector algebra preserves order, grouping and scalar coefficients", () => {
+  const data = expectationStatement();
+  const H = variable("H"), K = variable("K");
+  const opType = (space) => app("ContinuousLinearMap", app("RingHom.id", constant("Complex")), space, space);
+  data.binders.push(binder("u", "variable", H), binder("v", "variable", H),
+    binder("B", "variable", opType(H)), binder("F", "variable", opType(K)),
+    binder("z", "variable", constant("Complex")), binder("d", "variable", app("Module.Dual", constant("Complex"), H)));
+  const [u, v, B, F, z, d] = ["u", "v", "B", "F", "z", "d"].map((id) => variable(id));
+  const apply = (f, x) => app("DFunLike.coe", f, x);
+  const bra = (x) => apply(app("innerSL", constant("Complex")), x);
+  const clm = (name, ...args) => ({ ...app(name, ...args), resultType: "ContinuousLinearMap" });
+  const comp = (x, y) => clm("ContinuousLinearMap.comp", x, y);
+  const add = (x, y) => clm("HAdd.hAdd", x, y);
+  const scale = (x, y) => clm("HSMul.hSMul", x, y);
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  const U = "\\left\\langle \\mathrm{u}\\right|";
+  const V = "\\left\\langle \\mathrm{v}\\right|";
+  const ket = "\\left|\\mathrm{v}\\right\\rangle";
+  const hat = "\\hat{\\mathrm{B}}";
+  assert.equal(render(comp(bra(u), B)), U + "\\," + hat);
+  assert.equal(render(apply(comp(bra(u), B), v)), U + "\\," + hat + "\\," + ket);
+  assert.equal(render(scale(z, bra(u))), "\\mathrm{z}\\," + U);
+  assert.equal(render(apply(scale(z, bra(u)), v)),
+    "\\left(\\mathrm{z}\\," + U + "\\right)\\," + ket);
+  assert.equal(render(apply(add(bra(u), bra(v)), v)),
+    "\\left(\\left(" + U + "\\right) + \\left(" + V + "\\right)\\right)\\," + ket);
+  assert.match(render(comp(bra(u), F)), /\\circ/);
+  assert.match(render(comp(d, B)), /\\circ/);
+  assert.match(render(apply(d, v)), /coe/);
+  assert.match(render(apply({ ...comp(bra(u), B), resultType: "Complex" }, v)), /coe/);
+  assert.match(render(apply(comp(B, bra(u)), v)), /coe/);
+  assert.doesNotMatch(render(scale(z, bra(u))), /overline/);
+});
