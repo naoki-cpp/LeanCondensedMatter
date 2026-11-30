@@ -104,8 +104,10 @@ noncomputable def ExternalInsertionBlockLayout.blockGraphEmbedding
         have hSigma := (layout.vertexEquiv S).symm.injective hEq
         exact eq_of_heq (Sigma.mk.inj_iff.mp hSigma).2
       · rw [layout.vertexOfLeg_legEquiv_symm, hu]
+        rfl
       · rw [layout.assembleDiagram_partner,
           layout.vertexOfLeg_legEquiv_symm, hv]
+        rfl
 
 /-- For vertices within one prescribed external block, local
 reachability is equivalent to physical reachability after assembly.
