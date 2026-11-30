@@ -122,7 +122,7 @@ theorem isStationary_toNormalizedExpectation_of_commute_hamiltonian
 /-- A normalized real-energy eigenvector supplies a stationary physical
 rank-one density expectation, including on non-self-adjoint operators. -/
 theorem isStationary_pure_of_eigenvector
-    (ψ : StateVector H) (energy : ℝ)
+    (ψ : ↥(Metric.sphere (0 : H) 1)) (energy : ℝ)
     (hψ : system.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
     IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedExpectation := by
   intro t A

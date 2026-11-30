@@ -679,10 +679,13 @@ private partial def presentationExpression (value : Expr) (includeLambdas : Bool
         if binderInfo == .default then
           arguments := arguments.push (← presentationExpression argument includeLambdas)
         fnType := body.instantiate1 argument
-      return .mkObj [("kind", .str "app"), ("fn", ← presentationExpression fn includeLambdas),
+      let mut fields := [("kind", .str "app"), ("fn", ← presentationExpression fn includeLambdas),
         ("args", .arr arguments),
         ("argumentType", .str (← liftM <| presentationTypeName (value.getAppArgs.back!))),
         ("resultType", .str (← liftM <| presentationTypeName value))]
+      if fn.constName? == some `Metric.sphere then
+        fields := fields ++ [("ambientType", ← presentationExpression value.getAppArgs[0]! includeLambdas)]
+      return .mkObj fields
   | _ => return ← liftM fallback
 
 private def presentationTree (value : Expr) : MetaM Json :=

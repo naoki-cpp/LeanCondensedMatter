@@ -107,7 +107,7 @@ theorem eigenbasisNormalizedExpectation_eq_pure_of_single
     (data : EnergyEigenbasisLehmannData system ι) (occupied : ι)
     (hoccupied : data.probability occupied = 1) :
     eigenbasisNormalizedExpectation system data =
-      (pure ⟨data.basis occupied, data.basis.orthonormal.1 occupied⟩).toNormalizedExpectation := by
+      (pure ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩).toNormalizedExpectation := by
   classical
   have hzero (i : ι) (hi : i ≠ occupied) : data.probability i = 0 := by
     have hle := data.probability_hasSum.summable.sum_le_tsum
@@ -125,7 +125,7 @@ theorem eigenbasisNormalizedExpectation_eq_pure_of_single
   apply hext
   apply ContinuousLinearMap.ext
   intro A
-  let ψ : StateVector H := ⟨data.basis occupied, data.basis.orthonormal.1 occupied⟩
+  let ψ : ↥(Metric.sphere (0 : H) 1) := ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
   change eigenbasisNormalizedExpectation system data A = (pure ψ).toNormalizedExpectation A
   calc
     eigenbasisNormalizedExpectation system data A =

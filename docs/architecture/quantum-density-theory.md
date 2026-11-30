@@ -7,13 +7,10 @@ proof text.
 
 ## Canonical state model
 
-`QuantumTheory.StateVector H` is the canonical normalized state-vector representative type.
-Representatives are useful for wavefunction calculations and are not identified by equality under
-global phase.
-
-`QuantumTheory.Postulates` owns `phaseState`, which multiplies a representative by a unit
-complex phase and supplies its normalization proof. The rank-one density construction identifies phase-related representatives. Vector evolution is direct
-application of the free propagator, rather than a second state evolution API.
+Normalized vector representatives belong to Mathlib's unit sphere `Metric.sphere (0 : H) 1`.
+They are computational representatives, not an independent physical state type. The rank-one density
+construction identifies phase-related representatives. Vector evolution is direct application of the
+free propagator, rather than a second state evolution API.
 
 The rank-one constructor `pure` uses positivity, general trace-class membership, and the rank-one
 trace formula for normalization. `purity_pure` follows from the density-state expectation formula
@@ -39,7 +36,9 @@ that actually require an ordinary finite matrix trace or another genuinely finit
 
 Canonical ownership is feature-based:
 
-- `QuantumTheory/Postulates.lean` owns normalized vector representatives and bounded observables;
+- `QuantumTheory/Observable.lean` owns bounded observables;
+- `QuantumTheory/Postulates.lean` is a focused entry point for states, observables, the Born rule,
+  and bounded unitary dynamics; implementation leaves do not import this umbrella;
 - `QuantumTheory/DensityOperator/` owns density states, rank-one embedding, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
 - `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral

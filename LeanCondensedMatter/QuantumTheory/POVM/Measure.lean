@@ -75,7 +75,7 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
   rw [← h, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
 /-- For a normalized vector, the Born measure is its scalar diagonal measure. -/
-theorem bornMeasure_pure (P : POVM H Ω) (ψ : StateVector H) :
+theorem bornMeasure_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1)) :
     P.bornMeasure (pure ψ) = P.vectorMeasure ψ.1 := by
   ext s hs
   rw [P.bornMeasure_apply _ s hs, P.vectorMeasure_apply ψ.1 s hs]
@@ -104,7 +104,7 @@ theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H �
   rfl
 
 /-- Pure-state means are diagonal matrix elements of any represented first moment. -/
-theorem measurementExpectation_pure (P : POVM H Ω) (ψ : StateVector H)
+theorem measurementExpectation_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1))
     (f : Ω → ℝ) (A : Observable H) (hA : P.RepresentsFirstMoment f A) :
     (P.measurementExpectation (pure ψ) f : ℂ) = inner ℂ ψ.1 (A.1 ψ.1) := by
   rw [measurementExpectation, P.bornMeasure_pure, (hA ψ.1).2,

@@ -7,9 +7,10 @@ See [the project roadmap](../roadmap.md) for cross-track status and
 
 Status: `proved`.
 
-`QuantumTheory/Postulates.lean` defines normalized state-vector representatives as
-`QuantumTheory.StateVector`, together with bounded self-adjoint observables. Physical states and expectations use density operators; normalized vectors are computational
-representatives of rank-one density states.
+`QuantumTheory/Postulates.lean` exposes the bounded density-operator state model, bounded
+self-adjoint observables, Born probabilities for measurable POVMs, and unitary density evolution.
+The implementation is owned by the corresponding feature modules. Normalized vectors are points
+of Mathlib's unit sphere, used only as computational representatives of rank-one density states.
 
 ## Bounded one-particle dynamics
 

@@ -218,8 +218,6 @@ private def densityOwnerRequirements : Array OwnerRequirement := #[
 private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[
   { declaration := `QuantumTheory.LinearResponse.norm_freePropagator_apply,
     moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free },
-  { declaration := `QuantumTheory.phaseState,
-    moduleName := `LeanCondensedMatter.QuantumTheory.Postulates },
 ]
 
 private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #[

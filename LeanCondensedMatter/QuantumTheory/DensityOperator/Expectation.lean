@@ -82,7 +82,7 @@ theorem DensityOperator.expectation_eq_spectral_tsum
 /-- The rank-one density expectation of any bounded operator is its vector
 matrix element. Self-adjointness of the operator is not required. -/
 theorem DensityOperator.expectation_pure
-    (ψ : StateVector H) (A : H →L[ℂ] H) :
+    (ψ : ↥(Metric.sphere (0 : H) 1)) (A : H →L[ℂ] H) :
     (pure ψ).expectation A = inner ℂ ψ.1 (A ψ.1) := by
   have hproduct : (pure ψ).op * A =
       InnerProductSpace.rankOne ℂ ψ.1 (ContinuousLinearMap.adjoint A ψ.1) := by

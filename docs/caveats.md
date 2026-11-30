@@ -67,7 +67,7 @@ applies.
 
 ## State and measurement models
 
-- **`QuantumTheory.StateVector` stores a unit-vector representative, not a physical state.**
+- **Unit vectors are computational representatives, not physical states.**
   Physical pure states are density operators satisfying `QuantumTheory.IsPureDensity`; two
   normalized representatives define the same physical pure state exactly when they differ by a
   unit-modulus global phase. A separate projective/ray quotient presentation is not implemented.

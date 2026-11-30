@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
-import LeanCondensedMatter.QuantumTheory.Postulates
+import LeanCondensedMatter.QuantumTheory.Observable
 import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!

@@ -61,9 +61,9 @@ theorem evolveDensityOperator_op (ρ : DensityOperator H) (t : ℝ) :
 /-- Density-operator evolution of a rank-one state agrees exactly with evolution of its normalized
 state-vector representative. -/
 @[simp]
-theorem evolveDensityOperator_pure (ψ : StateVector H) (t : ℝ) :
+theorem evolveDensityOperator_pure (ψ : ↥(Metric.sphere (0 : H) 1)) (t : ℝ) :
     evolveDensityOperator system (pure ψ) t =
-      pure ⟨freePropagator system t ψ.1, by rw [norm_freePropagator_apply, ψ.2]⟩ := by
+      pure ⟨freePropagator system t ψ.1, by simpa using norm_eq_of_mem_sphere ψ⟩ := by
   apply DensityOperator.ext
   change adjointConjugate (freePropagator system t)
       (InnerProductSpace.rankOne ℂ ψ.1 ψ.1) =
@@ -76,7 +76,7 @@ theorem evolveDensityOperator_pure (ψ : StateVector H) (t : ℝ) :
 theorem isPureDensity_evolveDensityOperator (ρ : DensityOperator H) (hρ : IsPureDensity ρ)
     (t : ℝ) : IsPureDensity (evolveDensityOperator system ρ t) := by
   obtain ⟨ψ, rfl⟩ := hρ
-  exact ⟨⟨freePropagator system t ψ.1, by rw [norm_freePropagator_apply, ψ.2]⟩,
+  exact ⟨⟨freePropagator system t ψ.1, by simpa using norm_eq_of_mem_sphere ψ⟩,
     evolveDensityOperator_pure system ψ t⟩
 
 /-- The complex density-state expectation is identical in the Schrödinger and Heisenberg

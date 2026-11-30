@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.Exponential
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
-import LeanCondensedMatter.QuantumTheory.Postulates
+import LeanCondensedMatter.QuantumTheory.Observable
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.Hom

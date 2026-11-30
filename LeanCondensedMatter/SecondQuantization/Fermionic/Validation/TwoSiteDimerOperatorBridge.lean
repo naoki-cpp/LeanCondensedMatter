@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann
-import LeanCondensedMatter.QuantumTheory.Postulates
+import LeanCondensedMatter.QuantumTheory.Observable
 
 set_option linter.style.header false
 
@@ -217,14 +217,14 @@ theorem twoSiteDimerTable_contact_from_operator :
 /-- For any normalized representative of the occupied lower eigenspace, the scalar coefficient
 stored in the conductivity table is exactly the quantum expectation of the model-derived contact. -/
 theorem twoSiteDimerTable_contact_eq_expValue_of_eigenstate
-    (ψ : QuantumTheory.StateVector TwoSiteHilbertFock)
+    (ψ : ↥(Metric.sphere (0 : TwoSiteHilbertFock) 1))
     (hψ : twoSiteDimerContact 1 ψ.1 =
       twoSiteDimerGroundStateConductivityTable.contact • ψ.1) :
     inner ℂ ψ.1 (twoSiteDimerContactObservable.1 ψ.1) =
       twoSiteDimerGroundStateConductivityTable.contact := by
   change inner ℂ ψ.1 (twoSiteDimerContact 1 ψ.1) =
     twoSiteDimerGroundStateConductivityTable.contact
-  rw [hψ, inner_smul_right, inner_self_eq_norm_sq_to_K, ψ.2]
+  rw [hψ, inner_smul_right, inner_self_eq_norm_sq_to_K, norm_eq_of_mem_sphere ψ]
   simp
 
 end

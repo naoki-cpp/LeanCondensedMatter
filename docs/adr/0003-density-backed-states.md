@@ -4,7 +4,7 @@ status: accepted
 
 # Use one density-state model across dimensions
 
-Use `QuantumTheory.DensityOperator` as the canonical state type: a positive bounded operator with general trace-class membership and canonical complex trace one. Express purity as the predicate `IsPureDensity` on density operators, retaining `StateVector` for computations with representatives.
+Use `QuantumTheory.DensityOperator` as the canonical state type: a positive bounded operator with general trace-class membership and canonical complex trace one. Express purity as the predicate `IsPureDensity` on density operators, using Mathlib's unit sphere for computations with normalized representatives.
 
 Equality of physical pure states is then equality of density operators; unit-modulus global phase does not create a different state. This reuses the mixed-state expectation and dynamics infrastructure instead of introducing a separate ray quotient and parallel pure-state theory.
 

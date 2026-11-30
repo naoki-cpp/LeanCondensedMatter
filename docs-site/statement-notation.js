@@ -65,7 +65,7 @@ function operatorFactor(node, tex) {
 function vectorLabel(node, roles) {
   if (node?.kind === "var" && roleOf(node, roles)?.kind === "vector") return identifier(node.name);
   if (constantHead(node) === "Subtype.val" && node.args?.length === 1 &&
-      roleOf(node.args[0], roles)?.wrapper === "QuantumTheory.StateVector") return vectorLabel(node.args[0], roles);
+      roleOf(node.args[0], roles)?.wrapper === "Metric.sphere") return vectorLabel(node.args[0], roles);
   return null;
 }
 
@@ -113,7 +113,7 @@ function operatorNotation(node, args, roles, renderOperand) {
     const source = roleOf(node.args[0], roles);
     if (source?.wrapper && roleOf(node, roles)?.kind === source.kind &&
         (name === "Subtype.val" || name === "QuantumTheory.DensityOperator.op")) return x;
-    if (name === "QuantumTheory.pure" && source?.wrapper === "QuantumTheory.StateVector") {
+    if (name === "QuantumTheory.pure" && source?.wrapper === "Metric.sphere") {
       const label = vectorLabel(node.args[0], roles);
       if (label !== null) return x + "\\left\\langle " + label + "\\right|";
     }
