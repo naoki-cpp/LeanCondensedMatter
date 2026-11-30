@@ -58,37 +58,6 @@ private theorem evenExternalSubsetRestriction_heq_of_eq
   rfl
 
 omit [LinearOrder Mode] [Fintype Mode] in
-/-- Pairing transport along an equality cast is only a change in the
-dependent pair-count index; it does not change any Wick partners. -/
-private theorem pairing_heq_of_finCongr_transport
-    {a b : ℕ} (h : a = b) (P : Combinatorics.Pairing a)
-    (Q : Combinatorics.Pairing b)
-    (hpair : P.transport
-      (finCongr (congrArg (fun k : ℕ => 2 * k) h)).symm = Q) :
-    HEq P Q := by
-  rw [← Combinatorics.Pairing.cast_eq_transport h P] at hpair
-  cases h
-  exact heq_of_eq hpair
-
-/-- Two dependent external-insertion diagrams are the same diagram
-after equality of their external sizes and interaction supports, provided
-their three original fields are equal in the heterogeneous sense. -/
-private theorem externalInsertionDiagram_heq_of_fields
-    {ExternalLabel InternalLabel : Type*} {E₁ E₂ n : ℕ}
-    {S₁ S₂ : Finset (Fin n)}
-    (hE : E₁ = E₂) (hS : S₁ = S₂)
-    (p : ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)
-    (q : ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂)
-    (he : HEq p.externalLabel q.externalLabel)
-    (hv : HEq p.vertexLabel q.vertexLabel)
-    (hp : HEq p.pairing q.pairing) :
-    HEq p q := by
-  cases hE
-  cases hS
-  exact heq_of_eq (ExternalInsertionDiagram.ext
-    (eq_of_heq he) (eq_of_heq hv) (eq_of_heq hp))
-
-omit [LinearOrder Mode] [Fintype Mode] in
 /-- The *complete actual physically restricted graph component* is
 the independently assembled connected Wick block, up to the dependent
 equalities of its external-pair count and quartic-vertex subset.
@@ -137,7 +106,7 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
     rw [layout.physicalComponentCanonicalLegEquiv_eq_finCongr S F hconnected e] at hp
     exact hp
   have hpairHeq : HEq (d.restrictComponent C).pairing (F B).pairing :=
-    pairing_heq_of_finCongr_transport hcards _ _ hpair
+    Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
   have hsrc : HEq (d.restrictComponent C).externalLabel (F B).externalLabel := by
     have hlocal :
         (F B).externalLabel =
@@ -157,7 +126,7 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
     exact hlabels.symm
   have hvertex : HEq (d.restrictComponent C).vertexLabel (F B).vertexLabel :=
     (layout.assembleDiagram_restrictComponent_vertexLabel_heq S F hconnected e).symm
-  exact externalInsertionDiagram_heq_of_fields hcount hsector
+  exact ExternalInsertionDiagram.heq_of_fields hcount hsector
     (d.restrictComponent C) (F B) hsrc hvertex hpairHeq
 
 /-- Canonical increasing interaction-slot standardization respects
