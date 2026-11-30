@@ -90,7 +90,8 @@ theorem diagonalDet_eq_det_one_add_diagonalOp
         (1 + coeff j) • B j := by
     change ((1 : H →L[ℂ] H) + HilbertBasis.diagonalOp b coeff) (B j) =
       (1 + coeff j) • B j
-    simpa [B] using b.one_add_diagonalOp_apply_basis coeff Summable.of_finite j
+    simpa [B, add_smul] using
+      congrArg (fun v : H => b j + v) (b.diagonalOp_apply_basis coeff Summable.of_finite j)
   rw [diagonalDet_fintype]
   change (∏ i, (1 + coeff i)) =
     LinearMap.det
@@ -111,17 +112,6 @@ namespace HilbertBasis
 
 variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- A coefficient `coeff i = -1` produces a nonzero kernel vector of
-`1 + diagonalOp b coeff`. -/
-theorem one_add_diagonalOp_has_nonzero_kernel_vector_of_coeff_eq_neg_one
-    (b : HilbertBasis ι ℂ H) (coeff : ι → ℂ)
-    (hcoeff : Summable fun i => ‖coeff i‖) (i : ι) (hi : coeff i = -1) :
-    ∃ x : H, x ≠ 0 ∧ ((1 : H →L[ℂ] H) + diagonalOp b coeff) x = 0 := by
-  refine ⟨b i, ?_, ?_⟩
-  · exact b.orthonormal.ne_zero i
-  · rw [one_add_diagonalOp_apply_basis b coeff hcoeff i, hi]
-    simp
-
 /-- Vanishing of the absolutely summable diagonal Fredholm determinant produces a nonzero kernel
 vector of `1 + diagonalOp b coeff`. -/
 theorem one_add_diagonalOp_has_nonzero_kernel_vector_of_diagonalDet_eq_zero
@@ -130,6 +120,9 @@ theorem one_add_diagonalOp_has_nonzero_kernel_vector_of_diagonalDet_eq_zero
     ∃ x : H, x ≠ 0 ∧ ((1 : H →L[ℂ] H) + diagonalOp b coeff) x = 0 := by
   obtain ⟨i, hi⟩ :=
     (Fredholm.diagonalDet_eq_zero_iff_exists_coeff_eq_neg_one coeff hcoeff).mp hdet
-  exact one_add_diagonalOp_has_nonzero_kernel_vector_of_coeff_eq_neg_one b coeff hcoeff i hi
+  refine ⟨b i, b.orthonormal.ne_zero i, ?_⟩
+  change b i + diagonalOp b coeff (b i) = 0
+  rw [diagonalOp_apply_basis b coeff hcoeff i, hi]
+  simp
 
 end HilbertBasis

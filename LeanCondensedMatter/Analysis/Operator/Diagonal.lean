@@ -103,12 +103,4 @@ theorem diagonalExpectationValue_diagonalOp (b : HilbertBasis ι ℂ H) (a : ι 
   rw [inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
   simp
 
-/-- `1 + diagonalOp b coeff` acts diagonally with factors `1 + coeff i`. -/
-theorem one_add_diagonalOp_apply_basis (b : HilbertBasis ι ℂ H) (coeff : ι → ℂ)
-    (hcoeff : Summable fun i => ‖coeff i‖) (i : ι) :
-    ((1 : H →L[ℂ] H) + diagonalOp b coeff) (b i) = (1 + coeff i) • b i := by
-  change b i + diagonalOp b coeff (b i) = (1 + coeff i) • b i
-  rw [diagonalOp_apply_basis b coeff hcoeff i]
-  simp [add_smul]
-
 end HilbertBasis
