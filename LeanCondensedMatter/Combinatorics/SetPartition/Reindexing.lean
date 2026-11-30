@@ -20,11 +20,10 @@ private noncomputable def reindexUniv
   classical
   let emb : α ↪ β :=
     ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
-  let part : Finset α → Finset β :=
-    fun B => B.map emb
-  refine Finpartition.ofExistsUnique (π.parts.image part) ?_ ?_ ?_
+  let part := Finset.mapEmbedding emb
+  refine Finpartition.ofExistsUnique (π.parts.map part) ?_ ?_ ?_
   · intro T hT
-    obtain ⟨B, _, rfl⟩ := Finset.mem_image.mp hT
+    obtain ⟨B, _, rfl⟩ := Finset.mem_map.mp hT
     intro x hx
     obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hx
     exact (e i).2
@@ -32,10 +31,10 @@ private noncomputable def reindexUniv
     let i := e.symm ⟨x, hx⟩
     have hi : (e i).1 = x := by simp [i]
     obtain ⟨B, hB, hiB⟩ := π.exists_mem (Finset.mem_univ i)
-    refine ⟨part B, ⟨Finset.mem_image.mpr ⟨B, hB, rfl⟩, ?_⟩, ?_⟩
+    refine ⟨part B, ⟨Finset.mem_map.mpr ⟨B, hB, rfl⟩, ?_⟩, ?_⟩
     · exact Finset.mem_map.mpr ⟨i, hiB, hi⟩
     intro T ⟨hT, hxT⟩
-    obtain ⟨C, hC, hCT⟩ := Finset.mem_image.mp hT
+    obtain ⟨C, hC, hCT⟩ := Finset.mem_map.mp hT
     have hiC : i ∈ C := by
       rw [← hCT] at hxT
       obtain ⟨j, hjC, hjx⟩ := Finset.mem_map.mp hxT
@@ -44,7 +43,7 @@ private noncomputable def reindexUniv
       simpa [hji] using hjC
     exact hCT.symm.trans (congrArg part (π.eq_of_mem_parts hC hB hiC hiB))
   · intro hEmpty
-    obtain ⟨B, hB, hBEmpty⟩ := Finset.mem_image.mp hEmpty
+    obtain ⟨B, hB, hBEmpty⟩ := Finset.mem_map.mp hEmpty
     obtain ⟨i, hiB⟩ := π.nonempty_of_mem_parts hB
     have hi : (e i).1 ∈ part B := Finset.mem_map.mpr ⟨i, hiB, rfl⟩
     rw [hBEmpty] at hi
@@ -125,13 +124,13 @@ noncomputable def reindexUnivEquiv
       right_inv := ?_ }
   · intro π
     apply Finpartition.ext
-    change (π.parts.image f).image g = π.parts
-    rw [Finset.image_image]
+    change (π.parts.map (Finset.mapEmbedding emb)).image g = π.parts
+    rw [Finset.map_eq_image, Finset.image_image]
     exact (Finset.image_congr (g := id) (fun B _ => hgf B)).trans Finset.image_id
   · intro σ
     apply Finpartition.ext
-    change (σ.parts.image g).image f = σ.parts
-    rw [Finset.image_image]
+    change (σ.parts.image g).map (Finset.mapEmbedding emb) = σ.parts
+    rw [Finset.map_eq_image, Finset.image_image]
     exact (Finset.image_congr (g := id) (fun T hT => hfg T (σ.le hT))).trans Finset.image_id
 
 /-- The induced equivalence between the individual block families. -/
@@ -142,24 +141,6 @@ noncomputable def reindexUnivPartsEquiv
   classical
   let emb : α ↪ β :=
     ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
-  let σ := reindexUnivEquiv S e π
-  have hparts : σ.parts =
-      π.parts.image (fun B => B.map emb) := rfl
-  let f : π.parts → σ.parts := fun B =>
-    ⟨B.1.map emb, by
-      rw [hparts]
-      exact Finset.mem_image.mpr ⟨B.1, B.2, rfl⟩⟩
-  have hf : Function.Injective f := by
-    intro B C hBC
-    apply Subtype.ext
-    exact (Finset.map_injective emb) (congrArg Subtype.val hBC)
-  have hg : Function.Surjective f := by
-    intro T
-    have hT : T.1 ∈ π.parts.image (fun B => B.map emb) := by
-      rw [← hparts]
-      exact T.2
-    obtain ⟨B, hB, hBT⟩ := Finset.mem_image.mp hT
-    exact ⟨⟨B, hB⟩, Subtype.ext hBT⟩
-  exact Equiv.ofBijective f ⟨hf, hg⟩
+  exact Finset.equivMap (Finset.mapEmbedding emb) π.parts
 
 end Finpartition
