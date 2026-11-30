@@ -343,41 +343,6 @@ theorem exists_hilbertBasis_extension_eigenvectorFamily
   exact ⟨u, b, j, hj, hb,
     hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range hT hT' b j hb⟩
 
-private noncomputable def eigenvectorFamilyInClosure (hT : IsCompactOperator T) :
-    EigenvectorIndex T →
-      (Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure :=
-  fun a =>
-    ⟨eigenvectorFamily hT a,
-      (Submodule.span ℂ (Set.range (eigenvectorFamily hT))).le_topologicalClosure
-        (Submodule.subset_span ⟨a, rfl⟩)⟩
-
-private theorem orthonormal_eigenvectorFamilyInClosure
-    (hT : IsCompactOperator T) (hT' : T.IsSymmetric) :
-    Orthonormal ℂ (eigenvectorFamilyInClosure hT) := by
-  let F := (Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure
-  exact F.subtypeₗᵢ.orthonormal_comp_iff.mp (orthonormal_eigenvectorFamily hT hT')
-
-private theorem dense_eigenvectorFamilyInClosure (hT : IsCompactOperator T) :
-    ⊤ ≤ (Submodule.span ℂ (Set.range (eigenvectorFamilyInClosure hT))).topologicalClosure := by
-  let F := (Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure
-  rw [← eq_top_iff]
-  apply Submodule.dense_iff_topologicalClosure_eq_top.mp
-  rw [F.subtypeₗᵢ.isometry.isEmbedding.isInducing.dense_iff]
-  intro y
-  change (y : H) ∈ closure (F.subtype ''
-    (Submodule.span ℂ (Set.range (eigenvectorFamilyInClosure hT)) : Set F))
-  rw [← Submodule.map_coe, Submodule.map_span, ← Set.range_comp]
-  change (y : H) ∈ closure (Submodule.span ℂ (Set.range (eigenvectorFamily hT)) : Set H)
-  exact y.2
-
-/-- `eigenvectorFamily`, recast as a `HilbertBasis` of the closed subspace it spans, using
-orthonormality and density of its span in that closure. -/
-noncomputable def eigenvectorHilbertBasis (hT : IsCompactOperator T) (hT' : T.IsSymmetric) :
-    HilbertBasis (EigenvectorIndex T) ℂ
-      (Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure :=
-  HilbertBasis.mk (orthonormal_eigenvectorFamilyInClosure hT hT')
-    (dense_eigenvectorFamilyInClosure hT)
-
 /-- **The `tsum` reconstruction of a compact self-adjoint operator from its eigenvectors.** For
 any `x : H`, `T x` is the sum, over `EigenvectorIndex T`, of `T`'s eigenvector expansion of `x`:
 `T x = ∑' a, (eigenvalue a : ℂ) • ⟪eigenvectorFamily a, x⟫ • eigenvectorFamily a`. This is the
@@ -407,6 +372,5 @@ theorem hasSum_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric
     exact smul_comm (inner ℂ (eigenvectorFamily hT a) x : ℂ)
       (a.1.1 : ℂ) (eigenvectorFamily hT a)
   simpa only [heq] using h
-
 
 end ContinuousLinearMap
