@@ -222,19 +222,9 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
     unfold currentBandBlockTrace
     rw [bandProjectorOperator_eq_rankOne_pointwiseEigenbasis target v m px py hE,
       bandProjectorOperator_eq_rankOne_pointwiseEigenbasis source v m px py hE]
-    generalize currentOperator mu e v = J₁
-    generalize currentOperator nu e v = J₂
-    rw [show InnerProductSpace.rankOne ℂ (data.eigenbasis target) (data.eigenbasis target) *
-        J₁ *
-        InnerProductSpace.rankOne ℂ (data.eigenbasis source) (data.eigenbasis source) *
-        J₂ =
-      inner ℂ (data.eigenbasis target) (J₁ (data.eigenbasis source)) •
-        InnerProductSpace.rankOne ℂ (data.eigenbasis target)
-          (J₂.adjoint (data.eigenbasis source)) by
-      simp [ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
-        InnerProductSpace.rankOne_comp, ContinuousLinearMap.adjoint_inner_left]]
-    simp [finiteDimensionalOperatorTrace_apply, InnerProductSpace.trace_rankOne,
-      ContinuousLinearMap.adjoint_inner_left]
+    exact finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul
+      (data.eigenbasis target) (data.eigenbasis source)
+      (currentOperator mu e v) (currentOperator nu e v)
   have hmat (mu nu : Fin 2) (i j : Fin 2) :
       pointwiseFockCurrentMatrix mu e v m px py hE i j *
         pointwiseFockCurrentMatrix nu e v m px py hE j i =
