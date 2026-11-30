@@ -299,25 +299,6 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKerne
           side v m probeEnergy broadening disorderStrength hbar pMax radius
           hbroadening hdisorder hpMax i j))
 
-private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_neg_radius
-    (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ)
-    (i j : Fin 2) :
-    finiteCutoffContinuumBornDysonRadialGreenEntryKernel
-        side v m probeEnergy broadening disorderStrength hbar pMax (-radius) p i j =
-      sigmaZ i i *
-        finiteCutoffContinuumBornDysonRadialGreenEntryKernel
-          side v m probeEnergy broadening disorderStrength hbar pMax radius p i j *
-        sigmaZ j j := by
-  have harg : p * (-radius) / hbar = -(p * radius / hbar) := by
-    ring
-  fin_cases i <;> fin_cases j <;>
-    dsimp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel] <;>
-    rw [harg] <;>
-    simp [polarFourierZerothAngularKernel_neg,
-      polarFourierFirstCosineAngularKernel_neg,
-      sigmaZ, InternalSpace.pauliZ]
-
 /-- Reversing the radial real-space coordinate conjugates the massive-Dirac Green matrix by
 `σ_z`. The diagonal zeroth-harmonic channels are even, while the off-diagonal first-harmonic
 channel is odd. -/
@@ -330,11 +311,14 @@ channel is odd. -/
         finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
           side v m probeEnergy broadening disorderStrength hbar pMax radius *
         sigmaZ := by
+  have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two,
-      finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
-      finiteCutoffContinuumBornDysonRadialGreenEntryKernel_neg_radius]
+    simp only [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
+      finiteCutoffContinuumBornDysonRadialGreenEntryKernel, harg] <;>
+    simp [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum,
+      Fin.sum_univ_two, polarFourierZerothAngularKernel_neg,
+      polarFourierFirstCosineAngularKernel_neg]
 
 end
 
