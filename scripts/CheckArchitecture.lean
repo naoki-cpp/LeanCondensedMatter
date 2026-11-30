@@ -325,14 +325,14 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
   let observableExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.ObservableExpectation
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Born
   #[
-    { declaration := `QuantumTheory.POVM,
-      moduleName := `LeanCondensedMatter.QuantumTheory.POVM.Basic },
+    { declaration := `POVM,
+      moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
     { declaration := `QuantumTheory.observableExpValue, moduleName := postulatesModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectation,
       moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
-    { declaration := `QuantumTheory.energyExpValue_eq_tsum_common_eigenbasis,
+    { declaration := `QuantumTheory.observableExpectation_eq_tsum_common_eigenbasis,
       moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
   ]
 
@@ -350,7 +350,6 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.DensityOperator.observableExpectationSelfAdjoint, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_observable, moduleName := observableExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.observableExpectation_pure, moduleName := observableExpectationModule },
-    { declaration := `QuantumTheory.probSelfAdjoint, moduleName := bornModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_effect_eq_probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.hasSum_probNNReal, moduleName := bornModule },
     { declaration := `QuantumTheory.bornPMF_apply, moduleName := bornModule },

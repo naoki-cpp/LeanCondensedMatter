@@ -18,54 +18,54 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- The Gibbs state has finite entropy and satisfies `S(ρβ) = β E(ρβ) + log Z`. -/
 theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
-    (Hop : Observable H) (β : ℝ) :
-    vonNeumannEntropy (gibbsState Hop β) ≠ ⊤ ∧
-      (vonNeumannEntropy (gibbsState Hop β)).toReal =
-        β * energyExpValue (gibbsState Hop β) Hop +
-          Real.log (spectralTrace (gibbsOp Hop β)) := by
+    (hamiltonian : Observable H) (β : ℝ) :
+    vonNeumannEntropy (gibbsState hamiltonian β) ≠ ⊤ ∧
+      (vonNeumannEntropy (gibbsState hamiltonian β)).toReal =
+        β * hamiltonian.measurementExpectation (gibbsState hamiltonian β) +
+          Real.log (spectralTrace (gibbsOp hamiltonian β)) := by
   classical
   let E : Fin (Module.finrank ℂ H) → ℝ :=
-    Hop.2.isSymmetric.eigenvalues rfl
+    hamiltonian.2.isSymmetric.eigenvalues rfl
   let bE : OrthonormalBasis (Fin (Module.finrank ℂ H)) ℂ H :=
-    Hop.2.isSymmetric.eigenvectorBasis rfl
+    hamiltonian.2.isSymmetric.eigenvectorBasis rfl
   have hEbE (i : Fin (Module.finrank ℂ H)) :
-      Hop.1 (bE.toHilbertBasis i) = (E i : ℂ) • bE.toHilbertBasis i := by
+      hamiltonian.1 (bE.toHilbertBasis i) = (E i : ℂ) • bE.toHilbertBasis i := by
     simp only [OrthonormalBasis.coe_toHilbertBasis]
-    change (Hop.1 : H →ₗ[ℂ] H) (bE i) = (E i : ℂ) • bE i
-    exact Hop.2.isSymmetric.apply_eigenvectorBasis rfl i
+    change (hamiltonian.1 : H →ₗ[ℂ] H) (bE i) = (E i : ℂ) • bE i
+    exact hamiltonian.2.isSymmetric.apply_eigenvectorBasis rfl i
   letI : Nonempty (Fin (Module.finrank ℂ H)) :=
     ⟨⟨0, Module.finrank_pos (R := ℂ) (M := H)⟩⟩
   let hsum := eigenbasisGibbsSummable_of_finite E β
-  simp only [gibbsState_eq_eigenbasisGibbsDensityOperator Hop β bE.toHilbertBasis E hsum hEbE,
-    spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction Hop β bE.toHilbertBasis E hEbE]
+  simp only [gibbsState_eq_eigenbasisGibbsDensityOperator hamiltonian β bE.toHilbertBasis E hsum hEbE,
+    spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
     (by exact Summable.of_finite)
-  rw [eigenbasisGibbsEnergyExpectation_eq_energyExpValue
-    bE.toHilbertBasis E β hsum Hop hEbE] at h
-  exact h
+  rw [eigenbasisGibbsEnergyExpectation_eq_observableExpectation
+    bE.toHilbertBasis E β hsum hamiltonian hEbE] at h
+  simpa only [Observable.measurementExpectation_eq_observableExpectation] using h
 
 /-- For nonzero inverse temperature, the normalized Gibbs state satisfies the exact Helmholtz
 free-energy identity. -/
 theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ H]
-    (Hop : Observable H) (β : ℝ) (hβ : β ≠ 0) :
-    energyExpValue (gibbsState Hop β) Hop -
+    (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0) :
+    hamiltonian.measurementExpectation (gibbsState hamiltonian β) -
         (1 / β) * (vonNeumannEntropy
-          (gibbsState Hop β)).toReal =
-      -(1 / β) * Real.log (spectralTrace (gibbsOp Hop β)) := by
-  rw [(vonNeumannEntropy_gibbsState Hop β).2]
+          (gibbsState hamiltonian β)).toReal =
+      -(1 / β) * Real.log (spectralTrace (gibbsOp hamiltonian β)) := by
+  rw [(vonNeumannEntropy_gibbsState hamiltonian β).2]
   field_simp [hβ]
   ring
 
 /-- Every density operator has Helmholtz free energy at least that of the normalized Gibbs state. -/
 theorem gibbsState_minimizes_helmholtzFreeEnergy [Nontrivial H] [FiniteDimensional ℂ H]
-    (ρ : DensityOperator H) (Hop : Observable H)
+    (ρ : DensityOperator H) (hamiltonian : Observable H)
     (β : ℝ) (hβ : 0 < β) :
-    energyExpValue (gibbsState Hop β) Hop -
+    hamiltonian.measurementExpectation (gibbsState hamiltonian β) -
         (1 / β) * (vonNeumannEntropy
-          (gibbsState Hop β)).toReal ≤
-      energyExpValue ρ Hop - (1 / β) * (vonNeumannEntropy ρ).toReal := by
-  rw [gibbsState_helmholtzFreeEnergy_eq Hop β hβ.ne']
+          (gibbsState hamiltonian β)).toReal ≤
+      hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal := by
+  rw [gibbsState_helmholtzFreeEnergy_eq hamiltonian β hβ.ne']
   exact (helmholtzFreeEnergy_ge_and_entropy_ne_top
-    ρ Hop β hβ).2
+    ρ hamiltonian β hβ).2
 
 end QuantumTheory

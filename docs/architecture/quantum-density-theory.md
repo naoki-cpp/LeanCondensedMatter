@@ -43,20 +43,24 @@ Canonical ownership is feature-based:
   and vector-state expectations;
 - `QuantumTheory/DensityOperator/` owns density states, the physical `PureState` subtype, rank-one
   embedding, expectation, purity, diagonal formulas, and finite-dimensional specializations;
-- `QuantumTheory/POVM/` owns countable discrete measurements and Born probabilities;
+- `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
+  projection identities for bounded self-adjoint operators, independently of quantum states;
+- `Analysis/Operator/POVM/` owns general positive and projection-valued measures, discrete constructors,
+  and first-moment representations;
+- `QuantumTheory/POVM/` owns Born probabilities and state-dependent measurement expectations;
 - `QuantumTheory/Entropy/` owns von Neumann entropy and its diagonal/finite specializations;
 - `QuantumTheory/Gibbs/` owns bounded Gibbs states, energy and free-energy results, entropy,
   equality/minimizer uniqueness, diagonal formulas, and pure-point Gibbs constructions.
 
 Public package entry points are `QuantumTheory.DensityOperator`,
 `QuantumTheory.POVM`, and `QuantumTheory.Entropy`. The focused
-`QuantumTheory.POVM` umbrella exposes `POVM.Basic` and `POVM.Born` without
+`QuantumTheory.POVM` umbrella exposes the mathematical `Analysis.Operator.POVM` and `POVM.Born` without
 requiring consumers to import all of `QuantumTheory.DensityOperator`.
 `QuantumTheory.DensityOperator` also re-exports POVM, but the declarations
-remain owned by the `QuantumTheory/POVM/` leaves.
+remain owned by the corresponding mathematical and quantum measurement leaves.
 
 For implementation code, use `QuantumTheory.DensityOperator.Basic`,
-`QuantumTheory.POVM.Basic`, `QuantumTheory.POVM.Born`, or another narrow
+`Analysis.Operator.POVM.Basic`, `QuantumTheory.POVM.Born`, or another narrow
 declaration-owning leaf. Importing a broader umbrella does not make its
 transitive declarations new canonical owners. Finite-dimensional specializations
 remain with the feature they specialize rather than forming a parallel
@@ -139,16 +143,14 @@ exist, but it does not inspect the proof strategy used by a finite corollary.
 
 ## Discrete measurements
 
-`QuantumTheory.POVM H M` supports countable outcome types. The scalar boundary is intentionally split
+`POVM H M` supports arbitrary measurable outcome spaces; countable strongly normalized effect families construct this same type. The scalar boundary is intentionally split
 into semantic types:
 
-- `probSelfAdjoint P ρ m : selfAdjoint ℂ` for the proved-real complex expectation;
 - `probNNReal P ρ m : NNReal` as the canonical nonnegative probability;
-- `prob P ρ m : ℝ` as a compatibility coercion;
 - `bornPMF P ρ : PMF M` as the normalized countable family.
 
 Architecture CI enforces unique ownership of `probNNReal` and `bornPMF`. It also retains one semantic
-safety guard for the internal probability kernel: physical real values must flow through
+semantic requirement for the Born measure: physical real values flow through
 `diagonalExpectationValue` and must not be defined by directly discarding an imaginary component with
 `.re`.
 
@@ -172,8 +174,8 @@ Equality forces saturation of the comparison mass and logarithmic bounds; zero p
 allowed in the hypotheses. Operator-specific Peierls equality and spectral completeness remain downstream.
 
 
-For a bounded self-adjoint Hamiltonian `Hop`, `gibbsOp Hop β` is defined by continuous functional
-calculus as `exp (-β Hop)`. The public bounded `gibbsState` API assumes finite dimensionality
+For a bounded self-adjoint Hamiltonian `hamiltonian`, `gibbsOp hamiltonian β` is defined by continuous functional
+calculus as `exp (-β hamiltonian)`. The public bounded `gibbsState` API assumes finite dimensionality
 directly; compactness, spectral summability, and strictly positive trace are derived internally.
 
 `Gibbs/Boltzmann.lean` owns real energy-level weights and probabilities independently of
@@ -199,8 +201,10 @@ For bounded Hamiltonians, an invertible compact Gibbs exponential requires finit
 Genuine infinite-dimensional Gibbs states therefore require the separate unbounded/domain-aware line
 or explicit pure-point spectral data.
 
-`energyExpValue` is the Hamiltonian-facing observable expectation API. The Lean library proves its
-relation to the generic expectation and its diagonal formulas. Architecture CI protects ownership and
+The Hamiltonian energy mean is `hamiltonian.measurementExpectation ρ`, the spectral PVM Born integral
+of a bounded Hamiltonian in a density state, without a finite-dimensional restriction. The generic
+`measurementExpectation_eq_observableExpectation` theorem gives the analytic real trace expectation;
+countable pure-point energy series retain their existing scope. Architecture CI protects ownership and
 the countable diagonal foundation, not the exact source expression used to define or prove each
 specialization.
 
@@ -261,8 +265,7 @@ elaborated-environment checks, or focused review.
 
 ## Scope boundaries
 
-The current API does not yet provide a projective/ray pure-state presentation, a general
-continuous-outcome POVM theory, a full Schatten-ideal hierarchy, unbounded observables in the
+The current API does not yet provide a projective/ray pure-state presentation, unbounded operator-valued spectral resolutions, a full Schatten-ideal hierarchy, unbounded observables in the
 bounded core, or thermodynamic limits. An
 explicit one-dimensional-range predicate for pure density operators is likewise unnecessary for the
 current maximal-purity characterization and should be introduced only if it becomes a useful public

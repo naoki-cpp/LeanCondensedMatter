@@ -4,10 +4,8 @@ status: accepted
 
 # Normalize countable discrete measurements pointwise
 
-Represent a countable discrete POVM with one canonical `POVM` type: positive bounded effects indexed by `[Countable M]`, normalized by pointwise `HasSum` on every Hilbert-space vector. This strong operator normalization supports the Born-probability proof with the pinned Mathlib APIs; operator-norm summability is a stronger and unnecessary condition. Outcome countability does not imply finite Hilbert-space dimension.
+Countable strongly normalized positive effect families now construct the general measurable-space `POVM` via `POVM.ofEffects`. The event operator acts by the corresponding strong subseries. Hellinger–Toeplitz supplies continuity, and Dirac mixtures supply the scalar measures. Singleton effects recover the original family. Operator-norm summability is not required.
 
-Use the canonical density-operator expectation for each Born probability. Establish summability and total probability one through nonnegative series and the density spectral sum, then recover finite-outcome normalization as a specialization of the same API. Encode probabilities first as self-adjoint complex scalars and transport them losslessly to `ℝ`.
+Born probabilities and PMFs are specializations of the general Born probability measure on a countable space with measurable singletons. General PVMs specialize by intersection of measurable events.
 
-This API covers discrete countable outcomes and bounded effects. General measurable-outcome POVMs, unbounded observables, and Naimark dilation require separate foundations.
-
-Evidence: [POVM definition](../../LeanCondensedMatter/QuantumTheory/POVM/Basic.lean), [Born probabilities](../../LeanCondensedMatter/QuantumTheory/POVM/Born.lean), using Mathlib's `Equiv.hasSum_iff` and `HasSum.prod_fiberwise`.
+Evidence: [POVM](../../LeanCondensedMatter/Analysis/Operator/POVM/Basic.lean), [effect family constructor](../../LeanCondensedMatter/Analysis/Operator/POVM/DiscreteMeasure.lean), [Born probabilities](../../LeanCondensedMatter/QuantumTheory/POVM/Born.lean).

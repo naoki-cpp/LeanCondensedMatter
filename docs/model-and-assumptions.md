@@ -46,12 +46,11 @@ quantity `Tr(ρ²)` with the same dimension-independent purity API.
 
 ### Measurements
 
-`QuantumTheory.POVM H M` represents a discrete measurement with a countable outcome type. Its
-positive effects sum strongly to the identity. `QuantumTheory.prob` is the real Born probability
-obtained from the density-state expectation of an effect.
+`POVM H M` represents a measurement on an arbitrary measurable outcome space.
+Strongly normalized positive effect families construct this same type, and countable singleton
+probabilities are given by `QuantumTheory.probNNReal`.
 
-The current measurement model does not include continuous outcomes or operator-valued measures on
-measurable spaces.
+The measurement model permits continuous outcomes. The bounded self-adjoint spectral PVM is constructed by extending continuous functional calculus to cyclic L²; instruments and unbounded spectral resolutions remain outside this model.
 
 ### Entropy
 
@@ -64,10 +63,10 @@ physical postulate and is not formalized as an equality in this project.
 
 ## Gibbs states and equilibrium
 
-For a bounded Hamiltonian `Hop`, the project defines
+For a bounded Hamiltonian `hamiltonian`, the project defines
 
 ```text
-gibbsOp Hop β = exp (-β Hop)
+gibbsOp hamiltonian β = exp (-β hamiltonian)
 ```
 
 through continuous functional calculus. The bounded-Hamiltonian `gibbsState` API is explicitly
@@ -233,13 +232,13 @@ and later thermodynamic limits is documented in
 | Density state | `QuantumTheory.DensityOperator H` | `QuantumTheory/DensityOperator.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Countable discrete POVM | `QuantumTheory.POVM H M` | `QuantumTheory/POVM/Basic.lean` |
-| Born probability | `QuantumTheory.prob` | `QuantumTheory/POVM/Born.lean` |
+| Measurable POVM | `POVM H M` | `Analysis/Operator/POVM/Basic.lean` |
+| Born probability | `QuantumTheory.probNNReal` | `QuantumTheory/POVM/Born.lean` |
 | Von Neumann entropy | `QuantumTheory.vonNeumannEntropy` | `QuantumTheory/Entropy.lean` |
 | Gibbs operator | `QuantumTheory.gibbsOp` | `QuantumTheory/Gibbs/State.lean` |
 | Gibbs state | `QuantumTheory.gibbsState` | `QuantumTheory/Gibbs/State.lean` |
 | Energy-eigenbasis Gibbs state | `QuantumTheory.eigenbasisGibbsDensityOperator` | `QuantumTheory/Gibbs/Eigenbasis.lean` |
-| Energy expectation | `QuantumTheory.energyExpValue` | `QuantumTheory/Gibbs/EnergyExpectation.lean` |
+| Energy expectation | `Observable.measurementExpectation` | `QuantumTheory/POVM/SpectralResolution.lean` |
 | Algebraic Fock core | `SecondQuantization.Common.AlgebraicFock` | `SecondQuantization/Common/Algebra/AlgebraicFock.lean` |
 | Completed fermionic Fock space | `SecondQuantization.Fermionic.CompletedFockSpace` | `SecondQuantization/Fermionic/CompletedSpace/Basic.lean` |
 | Algebraic-to-completed Fock inclusion | `SecondQuantization.Fermionic.algebraicToCompleted` | `SecondQuantization/Fermionic/CompletedSpace/Basic.lean` |

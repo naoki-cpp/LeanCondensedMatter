@@ -26,41 +26,41 @@ open ContinuousLinearMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- The unnormalized Gibbs operator `e^{-βH}`. -/
-noncomputable def gibbsOp (Hop : Observable H) (β : ℝ) : H →L[ℂ] H :=
-  cfc (fun x : ℝ => Real.exp (-β * x)) Hop.1
+noncomputable def gibbsOp (hamiltonian : Observable H) (β : ℝ) : H →L[ℂ] H :=
+  cfc (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
 
-private noncomputable def gibbsOpUnit (Hop : Observable H) (β : ℝ) : (H →L[ℂ] H)ˣ :=
-  cfcUnits (fun x : ℝ => Real.exp (-β * x)) Hop.1
-    (fun x _ => (Real.exp_pos _).ne') (hf := by fun_prop) (ha := Hop.2)
+private noncomputable def gibbsOpUnit (hamiltonian : Observable H) (β : ℝ) : (H →L[ℂ] H)ˣ :=
+  cfcUnits (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
+    (fun x _ => (Real.exp_pos _).ne') (hf := by fun_prop) (ha := hamiltonian.2)
 
 /-- The Gibbs operator acts on an energy eigenvector by the Boltzmann factor. -/
-theorem gibbsOp_apply_eigenvector (Hop : Observable H) (β : ℝ) {v : H} {E : ℝ}
-    (hv : (Hop.1 : H →ₗ[ℂ] H) v = (E : ℂ) • v) :
-    gibbsOp Hop β v = (Real.exp (-β * E) : ℂ) • v := by
+theorem gibbsOp_apply_eigenvector (hamiltonian : Observable H) (β : ℝ) {v : H} {E : ℝ}
+    (hv : (hamiltonian.1 : H →ₗ[ℂ] H) v = (E : ℂ) • v) :
+    gibbsOp hamiltonian β v = (Real.exp (-β * E) : ℂ) • v := by
   simpa [gibbsOp] using
-    (cfc_apply_eigenvector (T := Hop.1) Hop.2 hv
+    (cfc_apply_eigenvector (T := hamiltonian.1) hamiltonian.2 hv
       (f := fun x : ℝ => Real.exp (-β * x)) (by fun_prop))
 
 /-- A complex star-algebra symmetry fixing the Hamiltonian fixes its Gibbs
 operator by functoriality of the real continuous functional calculus. -/
 theorem gibbsOp_fixed_of_hamiltonian_fixed
-    (Hop : Observable H) (β : ℝ)
+    (hamiltonian : Observable H) (β : ℝ)
     (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H))
-    (hH : Φ Hop.1 = Hop.1) :
-    Φ (gibbsOp Hop β) = gibbsOp Hop β := by
+    (hH : Φ hamiltonian.1 = hamiltonian.1) :
+    Φ (gibbsOp hamiltonian β) = gibbsOp hamiltonian β := by
   have hcontinuous : Continuous Φ :=
     (NonUnitalStarAlgHom.isometry Φ Φ.injective).continuous
   unfold gibbsOp
-  rw [StarAlgHomClass.map_cfc Φ (fun x : ℝ => Real.exp (-β * x)) Hop.1
-    (hf := by fun_prop) (hφ := hcontinuous) (ha := Hop.2)
-    (hφa := by rw [hH]; exact Hop.2), hH]
+  rw [StarAlgHomClass.map_cfc Φ (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
+    (hf := by fun_prop) (hφ := hcontinuous) (ha := hamiltonian.2)
+    (hφa := by rw [hH]; exact hamiltonian.2), hH]
 
 /-- For bounded Hamiltonians, compactness of the Gibbs operator forces finite dimension. -/
-theorem finiteDimensional_of_gibbsOp_isCompact (Hop : Observable H) (β : ℝ)
-    (hcompact : IsCompactOperator (gibbsOp Hop β)) : FiniteDimensional ℂ H := by
-  let u := gibbsOpUnit Hop β
+theorem finiteDimensional_of_gibbsOp_isCompact (hamiltonian : Observable H) (β : ℝ)
+    (hcompact : IsCompactOperator (gibbsOp hamiltonian β)) : FiniteDimensional ℂ H := by
+  let u := gibbsOpUnit hamiltonian β
   have hcompact_u : IsCompactOperator (u : H →L[ℂ] H) := by
-    change IsCompactOperator (gibbsOp Hop β)
+    change IsCompactOperator (gibbsOp hamiltonian β)
     exact hcompact
   have hcompact_one : IsCompactOperator (1 : H →L[ℂ] H) := by
     have hcompact_inv_mul :
@@ -75,65 +75,65 @@ theorem finiteDimensional_of_gibbsOp_isCompact (Hop : Observable H) (β : ℝ)
   exact hcompact_one
 
 /-- `gibbsOp` is positive. -/
-theorem gibbsOp_isPositive (Hop : Observable H) (β : ℝ) : (gibbsOp Hop β).IsPositive := by
+theorem gibbsOp_isPositive (hamiltonian : Observable H) (β : ℝ) : (gibbsOp hamiltonian β).IsPositive := by
   rw [gibbsOp, ← nonneg_iff_isPositive]
   exact cfc_nonneg (fun x _ => (Real.exp_pos _).le)
 
 /-- On a nontrivial Hilbert space, the Gibbs operator is nonzero because it is invertible. -/
-theorem gibbsOp_ne_zero [Nontrivial H] (Hop : Observable H) (β : ℝ) :
-    gibbsOp Hop β ≠ 0 := by
-  change (gibbsOpUnit Hop β : H →L[ℂ] H) ≠ 0
+theorem gibbsOp_ne_zero [Nontrivial H] (hamiltonian : Observable H) (β : ℝ) :
+    gibbsOp hamiltonian β ≠ 0 := by
+  change (gibbsOpUnit hamiltonian β : H →L[ℂ] H) ≠ 0
   exact Units.ne_zero _
 
 /-- In finite dimension, the Gibbs operator carries canonical positive spectral-trace-class data. -/
 theorem gibbsOp_spectralTraceClass [FiniteDimensional ℂ H]
-    (Hop : Observable H) (β : ℝ) :
-    SpectralTraceClass (gibbsOp Hop β) := by
-  have hcompact : IsCompactOperator (gibbsOp Hop β) :=
+    (hamiltonian : Observable H) (β : ℝ) :
+    SpectralTraceClass (gibbsOp hamiltonian β) := by
+  have hcompact : IsCompactOperator (gibbsOp hamiltonian β) :=
     isCompactOperator_of_locallyCompactSpace_dom _
-  have hsummable : HasSummableRealEigenvalues (gibbsOp Hop β) := by
-    letI : Finite (EigenvectorIndex (gibbsOp Hop β)) :=
+  have hsummable : HasSummableRealEigenvalues (gibbsOp hamiltonian β) := by
+    letI : Finite (EigenvectorIndex (gibbsOp hamiltonian β)) :=
       (orthonormal_eigenvectorFamily hcompact
-        (gibbsOp_isPositive Hop β).isSelfAdjoint.isSymmetric).linearIndependent.finite
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint.isSymmetric).linearIndependent.finite
     exact Summable.of_finite
-  exact SpectralTraceClass.ofPositive hcompact (gibbsOp_isPositive Hop β) hsummable
+  exact SpectralTraceClass.ofPositive hcompact (gibbsOp_isPositive hamiltonian β) hsummable
 
 /-- The normalized bounded-Hamiltonian Gibbs density operator. -/
 noncomputable def gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
-    (Hop : Observable H) (β : ℝ) : DensityOperator H :=
+    (hamiltonian : Observable H) (β : ℝ) : DensityOperator H :=
   DensityOperator.normalizePositive
-    (gibbsOp Hop β) (gibbsOp_isPositive Hop β)
-    (gibbsOp_spectralTraceClass Hop β).isTraceClass (gibbsOp_ne_zero Hop β)
+    (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β)
+    (gibbsOp_spectralTraceClass hamiltonian β).isTraceClass (gibbsOp_ne_zero hamiltonian β)
 
 @[simp]
 theorem gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
-    (Hop : Observable H) (β : ℝ) :
-    (gibbsState Hop β).op =
-      (spectralTrace (gibbsOp Hop β))⁻¹ • gibbsOp Hop β := by
+    (hamiltonian : Observable H) (β : ℝ) :
+    (gibbsState hamiltonian β).op =
+      (spectralTrace (gibbsOp hamiltonian β))⁻¹ • gibbsOp hamiltonian β := by
   rw [gibbsState, DensityOperator.normalizePositive_op,
-    ← IsTraceClass.traceNorm_eq_realTrace _ (gibbsOp_isPositive Hop β),
-    (gibbsOp_spectralTraceClass Hop β).traceNorm_eq_spectralTrace (gibbsOp_isPositive Hop β)]
+    ← IsTraceClass.traceNorm_eq_realTrace _ (gibbsOp_isPositive hamiltonian β),
+    (gibbsOp_spectralTraceClass hamiltonian β).traceNorm_eq_spectralTrace (gibbsOp_isPositive hamiltonian β)]
 
 /-- The normalized Gibbs density operator is fixed by every complex
 star-algebra symmetry fixing the Hamiltonian. The scalar normalization is
 unchanged, and no nondegeneracy of the Hamiltonian is required. -/
 theorem gibbsState_op_fixed_of_hamiltonian_fixed
     [Nontrivial H] [FiniteDimensional ℂ H]
-    (Hop : Observable H) (β : ℝ)
+    (hamiltonian : Observable H) (β : ℝ)
     (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H))
-    (hH : Φ Hop.1 = Hop.1) :
-    Φ (gibbsState Hop β).op = (gibbsState Hop β).op := by
+    (hH : Φ hamiltonian.1 = hamiltonian.1) :
+    Φ (gibbsState hamiltonian β).op = (gibbsState hamiltonian β).op := by
   rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul,
-    gibbsOp_fixed_of_hamiltonian_fixed Hop β Φ hH]
+    gibbsOp_fixed_of_hamiltonian_fixed hamiltonian β Φ hH]
 
 /-- The normalized Gibbs state acts diagonally on every energy eigenvector. -/
 theorem gibbsState_apply_eigenvector [Nontrivial H] [FiniteDimensional ℂ H]
-    (Hop : Observable H) (β : ℝ) {v : H} {E : ℝ}
-    (hv : (Hop.1 : H →ₗ[ℂ] H) v = (E : ℂ) • v) :
-    (gibbsState Hop β).op v =
-      (((spectralTrace (gibbsOp Hop β))⁻¹ : ℝ) • (Real.exp (-β * E) : ℂ)) • v := by
-  rw [gibbsState_op Hop β, smul_apply, gibbsOp_apply_eigenvector Hop β hv]
-  exact (smul_assoc ((spectralTrace (gibbsOp Hop β))⁻¹ : ℝ)
+    (hamiltonian : Observable H) (β : ℝ) {v : H} {E : ℝ}
+    (hv : (hamiltonian.1 : H →ₗ[ℂ] H) v = (E : ℂ) • v) :
+    (gibbsState hamiltonian β).op v =
+      (((spectralTrace (gibbsOp hamiltonian β))⁻¹ : ℝ) • (Real.exp (-β * E) : ℂ)) • v := by
+  rw [gibbsState_op hamiltonian β, smul_apply, gibbsOp_apply_eigenvector hamiltonian β hv]
+  exact (smul_assoc ((spectralTrace (gibbsOp hamiltonian β))⁻¹ : ℝ)
     (Real.exp (-β * E) : ℂ) v).symm
 
 end QuantumTheory

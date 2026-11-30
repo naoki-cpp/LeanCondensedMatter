@@ -148,13 +148,10 @@ theorem summable_negMulLog_and_tsum_le_gibbs
   have hp_summable : Summable p := hp_hasSum.summable
   obtain ⟨hB_summable, hBsum⟩ :=
     summable_gibbsComparison_and_tsum_eq p q energy β Z hp_hasSum henergy hq_summable
-  have hbound : ∀ i, Real.negMulLog (p i) ≤
+  have hbound (i : ι) : Real.negMulLog (p i) ≤
       β * (p i * energy i) + p i * Real.log Z - p i + q i / Z := by
-    intro i
-    have hb := negMulLog_le_of_neg_log_le
-      (p := p i) (q := q i) (Z := Z) (u := β * energy i)
-      (hp_nonneg i) (hq_pos i) hZ (hlog i)
-    nlinarith [hb]
+    simpa only [mul_left_comm (p i) β (energy i)] using
+      negMulLog_le_of_neg_log_le (hp_nonneg i) (hq_pos i) hZ (hlog i)
   have hp_le_one : ∀ i, p i ≤ 1 := by
     intro i
     have hle := hp_summable.le_tsum i (fun j _ => hp_nonneg j)
@@ -187,11 +184,10 @@ theorem tsum_negMulLog_eq_gibbs_iff
     summable_gibbsComparison_and_tsum_eq p q energy β Z hp_hasSum henergy hq_summable
   obtain ⟨hentropy, _⟩ := summable_negMulLog_and_tsum_le_gibbs
     p q energy β Z hp_nonneg hp_hasSum henergy hq_summable hq_tsum_le hq_pos hZ hlog
-  have hbound : ∀ i, Real.negMulLog (p i) ≤
+  have hbound (i : ι) : Real.negMulLog (p i) ≤
       β * (p i * energy i) + p i * Real.log Z - p i + q i / Z := by
-    intro i
-    have hb := negMulLog_le_of_neg_log_le (hp_nonneg i) (hq_pos i) hZ (hlog i)
-    nlinarith [hb]
+    simpa only [mul_left_comm (p i) β (energy i)] using
+      negMulLog_le_of_neg_log_le (hp_nonneg i) (hq_pos i) hZ (hlog i)
   constructor
   · intro heq
     have hsum_le := hentropy.tsum_le_tsum hbound hB

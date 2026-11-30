@@ -293,8 +293,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.DensityOperator.hasSum_abs_eigenvalues_eq_one` — spectral normalization law for a
   density operator: the absolute eigenvalue weights sum to one as an independent statement about
   the density state's spectral probability weights.
-- `QuantumTheory.POVM.hasSum_inner_apply` — canonical diagonal weak-operator consequence of strong
-  POVM normalization and a reusable bridge from operator normalization to Born probabilities.
+- `POVM.hasSum_inner_apply` — canonical diagonal singleton normalization from the general POVM scalar measure on countable
+  outcome spaces.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —
   canonical closed numerator/denominator form of the arbitrary-regulator Massive Dirac Green
   operator.

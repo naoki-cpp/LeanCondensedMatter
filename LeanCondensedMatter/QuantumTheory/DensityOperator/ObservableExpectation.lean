@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
+import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.ExpectationOrder
 import LeanCondensedMatter.QuantumTheory.DensityOperator.PureState
 import LeanCondensedMatter.QuantumTheory.Postulates
@@ -54,6 +54,16 @@ theorem DensityOperator.observableExpectation_pure
   apply Complex.ofReal_injective
   rw [← (pure ψ).expectation_observable A, coe_observableExpValue]
   exact DensityOperator.expectation_pure ψ A.1
+
+/-- The eigenvalue-weighted diagonal series gives the real expectation of any observable. -/
+theorem DensityOperator.hasSum_observableExpectation (ρ : DensityOperator H) (A : Observable H) :
+    HasSum (fun a : EigenvectorIndex ρ.op =>
+      a.1.1 * diagonalExpectationValue A.1 A.2
+        (eigenvectorFamily ρ.spectralTraceClass.compact a))
+      (ρ.observableExpectation A) := by
+  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
+    (by simpa only [DensityOperator.expectation_apply] using
+      ρ.expectation_observable A)
 
 namespace PureState
 

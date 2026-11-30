@@ -41,7 +41,7 @@ applies.
   convergent presentation-independent determinant construction.
 
 - **The bounded-Hamiltonian Gibbs API is finite-dimensional.**
-  `gibbsOp Hop β = exp (-β Hop)` is invertible. If it is compact, the identity is compact and the
+  `gibbsOp hamiltonian β = exp (-β hamiltonian)` is invertible. If it is compact, the identity is compact and the
   Hilbert space is finite-dimensional, so the public bounded `gibbsState` API states
   `FiniteDimensional ℂ H` directly. An infinite-dimensional pure-point Gibbs density
   can instead be built from summable Boltzmann weights and a Hilbert basis; deriving
@@ -72,8 +72,8 @@ applies.
   normalized representatives define the same physical pure state exactly when they differ by a
   unit-modulus global phase. A separate projective/ray quotient presentation is not implemented.
 
-- **POVMs are countable and discrete.** The current `QuantumTheory.POVM` does not model continuous
-  outcomes, measurable operator-valued measures, or instruments/state update.
+- **Unbounded spectral resolutions and instruments remain incomplete.** `POVM`
+  supports measurable outcomes, including continuous ones. The general bounded spectral resolution uses the cyclic L² calculus; instruments/state update and unbounded observables remain outside this construction.
 
 ## Second quantization
 

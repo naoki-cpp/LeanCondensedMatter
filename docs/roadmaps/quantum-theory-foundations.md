@@ -119,14 +119,36 @@ use. A projective/ray presentation remains optional rather than the storage type
 
 ## Discrete POVMs and Born probabilities
 
-Status: `proved` for countable discrete outcomes.
+Status: general measurable POVM/PVM framework with countable strongly normalized effect-family constructors.
 
-`QuantumTheory.POVM H M` uses strong pointwise normalization. Born probabilities have canonical
+`POVM H M` uses scalar diagonal measures to express countable additivity. Born probabilities have canonical
 nonnegative `NNReal` values, are summable with total probability `1`, and are packaged as
 `bornPMF P ρ : PMF M`. The real-valued compatibility view is derived from the same probability rather
 than by taking an arbitrary complex real part.
 
-Continuous-outcome POVMs, instruments, and state-update theory remain open.
+For finite outcomes, `POVM.measurementExpectation` defines the Born-weighted mean of a real
+measurement value. `POVM.firstMoment` is its self-adjoint operator, with trace and pure-state
+matrix-element representation theorems. `PVM` specializes the POVM to multiplicative measurable event effects, and its finite first moment acts by the measured value on each effect's range.
+These results do not assume finite Hilbert-space dimension.
+
+In finite dimension, the spectral theorem constructs a rank-one sharp measurement from every
+self-adjoint operator, with eigenvalues as measurement values. Its first moment reconstructs the
+operator; the Born-weighted mean agrees with the analytic trace. Measurable outcome maps push POVMs and PVMs forward, and their Born distributions are the corresponding measure pushforwards. Gibbs energy expectations use the scalar spectral integral, with the finite eigenbasis mean
+as a representation theorem.
+
+General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode weak countable
+additivity. The Born measure is constructed as a spectral mixture, normalized and identified with
+the density trace on measurable events. Measurement expectations are Bochner integrals; their
+trace representation follows under integrability and a supplied observable first-moment
+representation. Discrete and general Born measures share the density spectral-mixture construction; the discrete
+PMF is recovered from singleton masses. Strongly normalized effect families construct the general measurable POVM directly;
+there is no parallel discrete structure or Born measure.
+The common measurement mean is an integral and the finite sum is a representation theorem.
+For arbitrary bounded self-adjoint operators, continuous functional calculus and the
+Riesz–Markov–Kakutani theorem construct the regular scalar spectral probability measure
+and its continuous-test-function trace representation without finite-dimensional assumptions.
+The positive-functional construction gives scalar spectral measures of arbitrary vectors with squared-norm total mass and bounded event masses. Density-state spectral measures use the same spectral mixture and trace-integral theorem as general POVMs, and agree with normalized pure-state vector measures.
+Finite spectral measurements can be pushed forward to real eigenvalues, merging degenerate labels. The bounded spectral PVM is constructed via cyclic L² extension of continuous functional calculus; indicators yield projections multiplying by event intersection. Its Born measure and first moment use the common POVM API. Instruments, unbounded spectral resolutions and state-update theory remain open.
 
 ## Von Neumann entropy
 
