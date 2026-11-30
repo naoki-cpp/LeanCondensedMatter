@@ -43,6 +43,7 @@ theorem isUnit_of_antilipschitz_of_star_injective
         (ContinuousLinearMap.orthogonal_ker (star A)).symm
     _ = ⊤ := by rw [LinearMap.ker_eq_bot.mpr hstar]; simp
 
+omit [CompleteSpace H] in
 /-- A nonzero uniform lower bound on the absolute imaginary quadratic form
 gives an inverse Lipschitz bound. -/
 private theorem antilipschitz_of_abs_im_inner_lower
