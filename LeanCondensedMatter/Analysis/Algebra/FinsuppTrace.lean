@@ -103,7 +103,7 @@ noncomputable def summableDiagonalTraceRatioLinear
 /-- Endomorphisms with nonzero grading shift belong to every diagonal-weighted trace domain:
 the numerator vanishes term by term, regardless of the weight. -/
 theorem summable_diagonalOperator_comp_of_carriesShift
-    {G : Type*} [AddCommGroup G] {grading : Config → G}
+    {G : Type*} [AddCommMonoid G] [IsLeftCancelAdd G] {grading : Config → G}
     {A : (Config →₀ R) →ₗ[R] (Config →₀ R)} {q : G}
     (hA : Finsupp.CarriesShift grading A q) (hq : q ≠ 0) (w : Config → R) :
     Summable (fun n => ((Finsupp.diagonalOperator w).comp A) (Finsupp.single n 1) n) := by
@@ -113,35 +113,13 @@ theorem summable_diagonalOperator_comp_of_carriesShift
 
 /-- Every diagonal weighting annihilates the trace of a endomorphism with nonzero grading shift. -/
 theorem tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift
-    {G : Type*} [AddCommGroup G] {grading : Config → G}
+    {G : Type*} [AddCommMonoid G] [IsLeftCancelAdd G] {grading : Config → G}
     {A : (Config →₀ R) →ₗ[R] (Config →₀ R)} {q : G}
     (hA : Finsupp.CarriesShift grading A q) (hq : q ≠ 0) (w : Config → R) :
     tsumTrace ((Finsupp.diagonalOperator w).comp A) = 0 := by
   unfold tsumTrace
   simp only [LinearMap.comp_apply, Finsupp.diagonalOperator_apply,
     hA.diagonal_eq_zero hq, mul_zero, tsum_zero]
-
-/-- The ratio of diagonal traces vanishes for endomorphism with nonzero grading shifts even when
-the denominator is zero.  Interpreting the ratio as normalized requires a separate nonzero denominator hypothesis. -/
-theorem diagonalTraceRatio_eq_zero_of_carriesShift
-    {G : Type*} [AddCommGroup G] {grading : Config → G}
-    {A : (Config →₀ R) →ₗ[R] (Config →₀ R)} {q : G}
-    (hA : Finsupp.CarriesShift grading A q) (hq : q ≠ 0) (w : Config → R) :
-    tsumTrace ((Finsupp.diagonalOperator w).comp A) / tsumTrace (Finsupp.diagonalOperator w) = 0 := by
-  rw [tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift hA hq w]
-  simp
-
-/-- The common partial trace-ratio functional vanishes on endomorphism with nonzero grading shifts.
-The summability witness is supplied automatically by the selection rule. -/
-theorem summableDiagonalTraceRatioLinear_eq_zero_of_carriesShift
-    {G : Type*} [AddCommGroup G] {grading : Config → G}
-    {A : (Config →₀ R) →ₗ[R] (Config →₀ R)} {q : G}
-    (hA : Finsupp.CarriesShift grading A q) (hq : q ≠ 0) (w : Config → R) :
-    summableDiagonalTraceRatioLinear (Finsupp.diagonalOperator w)
-      ⟨A, summable_diagonalOperator_comp_of_carriesShift hA hq w⟩ = 0 := by
-  change tsumTrace ((Finsupp.diagonalOperator w).comp A) / tsumTrace (Finsupp.diagonalOperator w) = 0
-  exact diagonalTraceRatio_eq_zero_of_carriesShift hA hq w
-
 
 end Trace
 
