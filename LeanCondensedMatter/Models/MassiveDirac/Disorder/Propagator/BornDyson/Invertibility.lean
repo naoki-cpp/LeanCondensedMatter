@@ -52,110 +52,6 @@ private theorem im_inner_self_pauliGreenOperatorOfRegulator_apply
       (hamiltonianOperator v m px py) (hamiltonianOperator_isSelfAdjoint v m px py)
       probeEnergy regulator hregulator ψ)
 
-private noncomputable def continuumBornRadialDissipationDensity
-    (v m probeEnergy regulator : ℝ) (ψ : DiracHilbert) (p : ℝ) : ℝ :=
-  p / 2 *
-    (‖pauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator ψ‖ ^ 2 +
-      ‖pauliGreenOperatorOfRegulator v m (-p) 0 probeEnergy regulator ψ‖ ^ 2)
-
-private theorem continuumBornRadialDissipationDensity_nonneg
-    (v m probeEnergy regulator : ℝ) (ψ : DiracHilbert) {p : ℝ} (hp : 0 ≤ p) :
-    0 ≤ continuumBornRadialDissipationDensity v m probeEnergy regulator ψ p := by
-  unfold continuumBornRadialDissipationDensity
-  positivity
-
-private theorem im_inner_self_inversionSymmetrizedPauliGreenOperatorOfRegulator_apply
-    (v m probeEnergy regulator p : ℝ) (hregulator : regulator ≠ 0)
-    (ψ : DiracHilbert) :
-    (inner ℂ ψ
-      (inversionSymmetrizedPauliGreenOperatorOfRegulator
-        v m p 0 probeEnergy regulator ψ)).im =
-      -(regulator / 2 *
-        (‖pauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator ψ‖ ^ 2 +
-          ‖pauliGreenOperatorOfRegulator v m (-p) 0 probeEnergy regulator ψ‖ ^ 2)) := by
-  rw [inversionSymmetrizedPauliGreenOperatorOfRegulator]
-  simp only [smul_apply, add_apply, inner_smul_right, inner_add_right,
-    Complex.add_im, Complex.mul_im]
-  norm_num
-  rw [im_inner_self_pauliGreenOperatorOfRegulator_apply
-      v m p 0 probeEnergy regulator hregulator ψ,
-    im_inner_self_pauliGreenOperatorOfRegulator_apply
-      v m (-p) 0 probeEnergy regulator hregulator ψ]
-  ring
-
-private theorem im_inner_self_continuumBornRadialGreenKernelOfRegulator_apply
-    (v m probeEnergy regulator p : ℝ) (hregulator : regulator ≠ 0)
-    (ψ : DiracHilbert) :
-    (inner ℂ ψ
-      (continuumBornRadialGreenKernelOfRegulator
-        v m probeEnergy regulator p ψ)).im =
-      -(regulator *
-        continuumBornRadialDissipationDensity v m probeEnergy regulator ψ p) := by
-  rw [continuumBornRadialGreenKernelOfRegulator]
-  simp only [smul_apply, inner_smul_right, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-  rw [im_inner_self_inversionSymmetrizedPauliGreenOperatorOfRegulator_apply
-    v m probeEnergy regulator p hregulator ψ]
-  unfold continuumBornRadialDissipationDensity
-  ring
-
-private theorem im_inner_self_finiteCutoffContinuumBornGreenIntegralOfRegulator_apply
-    (v m probeEnergy regulator pMax : ℝ) (hregulator : regulator ≠ 0)
-    (ψ : DiracHilbert) :
-    (inner ℂ ψ
-      (finiteCutoffContinuumBornGreenIntegralOfRegulator
-        v m probeEnergy regulator pMax ψ)).im =
-      -regulator *
-        ∫ p in (0 : ℝ)..pMax,
-          continuumBornRadialDissipationDensity v m probeEnergy regulator ψ p := by
-  let Q : (DiracHilbert →L[ℂ] DiracHilbert) →L[ℝ] ℝ :=
-    Complex.imCLM.comp
-      (((innerSL ℂ ψ).comp
-        (ContinuousLinearMap.apply ℂ DiracHilbert ψ)).restrictScalars ℝ)
-  have hint : IntervalIntegrable
-      (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator)
-      volume 0 pMax := (continuous_continuumBornRadialGreenKernelOfRegulator
-        v m probeEnergy regulator hregulator).intervalIntegrable 0 pMax
-  have hmap := Q.intervalIntegral_comp_comm hint
-  have hquad :
-      (inner ℂ ψ
-        (finiteCutoffContinuumBornGreenIntegralOfRegulator
-          v m probeEnergy regulator pMax ψ)).im =
-        ∫ p in (0 : ℝ)..pMax,
-          (inner ℂ ψ
-            (continuumBornRadialGreenKernelOfRegulator
-              v m probeEnergy regulator p ψ)).im := by
-    simpa [Q, finiteCutoffContinuumBornGreenIntegralOfRegulator] using hmap.symm
-  rw [hquad, ← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro p _
-  change
-    (inner ℂ ψ
-      (continuumBornRadialGreenKernelOfRegulator
-        v m probeEnergy regulator p ψ)).im =
-      -regulator * continuumBornRadialDissipationDensity
-        v m probeEnergy regulator ψ p
-  simpa only [neg_mul] using
-    im_inner_self_continuumBornRadialGreenKernelOfRegulator_apply
-      v m probeEnergy regulator p hregulator ψ
-
-private theorem regulator_mul_im_inner_self_finiteCutoffContinuumBornGreenIntegralOfRegulator_apply_nonpos
-    (v m probeEnergy regulator pMax : ℝ) (hregulator : regulator ≠ 0)
-    (hpMax : 0 ≤ pMax) (ψ : DiracHilbert) :
-    regulator *
-      (inner ℂ ψ
-        (finiteCutoffContinuumBornGreenIntegralOfRegulator
-          v m probeEnergy regulator pMax ψ)).im ≤ 0 := by
-  have hdensity :
-      0 ≤ ∫ p in (0 : ℝ)..pMax,
-        continuumBornRadialDissipationDensity v m probeEnergy regulator ψ p := by
-    exact intervalIntegral.integral_nonneg hpMax fun p hp =>
-      continuumBornRadialDissipationDensity_nonneg
-        v m probeEnergy regulator ψ hp.1
-  rw [im_inner_self_finiteCutoffContinuumBornGreenIntegralOfRegulator_apply
-    v m probeEnergy regulator pMax hregulator ψ]
-  nlinarith [mul_nonneg (sq_nonneg regulator) hdensity]
-
 /-- The arbitrary-regulator finite-cutoff continuum Born self-energy is dissipative: in the
 physicists' quadratic-form orientation `⟪ψ,Σψ⟫`, its imaginary part has sign opposite to the signed
 spectral regulator. -/
@@ -167,19 +63,28 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
       (inner ℂ ψ
         (finiteCutoffContinuumBornSelfEnergyOfRegulator
           v m probeEnergy regulator disorderStrength hbar pMax ψ)).im ≤ 0 := by
-  have hpref : 0 ≤ fullAngleMomentumMeasurePrefactor hbar := by
-    unfold fullAngleMomentumMeasurePrefactor momentumMeasurePrefactor
-    positivity
-  have hscale : 0 ≤ disorderStrength * fullAngleMomentumMeasurePrefactor hbar :=
-    mul_nonneg hdisorder hpref
-  have hgreen :=
-    regulator_mul_im_inner_self_finiteCutoffContinuumBornGreenIntegralOfRegulator_apply_nonpos
-      v m probeEnergy regulator pMax hregulator hpMax ψ
+  have hpoint (p : ℝ) :
+      regulator * (inner ℂ ψ (pauliGreenOperatorOfRegulator
+        v m p 0 probeEnergy regulator ψ)).im ≤ 0 := by
+    rw [im_inner_self_pauliGreenOperatorOfRegulator_apply
+      v m p 0 probeEnergy regulator hregulator ψ, mul_neg, ← mul_assoc, ← pow_two]
+    exact neg_nonpos.mpr (mul_nonneg (sq_nonneg _) (sq_nonneg _))
   unfold finiteCutoffContinuumBornSelfEnergyOfRegulator
-  simp only [smul_apply, inner_smul_right, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-  simpa only [mul_assoc, mul_comm, mul_left_comm] using
-    (mul_nonpos_of_nonneg_of_nonpos hscale hgreen)
+  apply QuantumTheory.signed_im_inner_smul_nonpos
+  · exact mul_nonneg hdisorder (by
+      unfold fullAngleMomentumMeasurePrefactor momentumMeasurePrefactor
+      positivity)
+  unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
+  apply QuantumTheory.signed_im_inner_intervalIntegral_nonpos _ _ _ _ _ hpMax
+  · exact (continuous_continuumBornRadialGreenKernelOfRegulator
+      v m probeEnergy regulator hregulator).intervalIntegrable 0 pMax
+  intro p hp
+  rw [continuumBornRadialGreenKernelOfRegulator,
+    inversionSymmetrizedPauliGreenOperatorOfRegulator,
+    show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, neg_zero]
+  apply QuantumTheory.signed_im_inner_smul_nonpos _ _ _ _ hp.1
+  apply QuantumTheory.signed_im_inner_smul_nonpos _ _ _ _ (by norm_num)
+  exact QuantumTheory.signed_im_inner_add_nonpos _ _ _ _ (hpoint p) (hpoint (-p))
 
 private theorem finiteCutoffContinuumBornDysonShiftOperator_isUnit
     (side : SpectralSide)
