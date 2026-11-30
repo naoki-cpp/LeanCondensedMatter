@@ -41,10 +41,16 @@ private theorem im_inner_self_pauliGreenOperatorOfRegulator_apply
         ‖pauliGreenOperatorOfRegulator v m px py probeEnergy regulator ψ‖ ^ 2) := by
   rw [← resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
     v m px py probeEnergy regulator hregulator]
-  rw [inner_im_symm (𝕜 := ℂ) ψ _,
-    im_inner_resolvent_spectralParameterOfRegulator_apply_self
+  let w := resolvent (hamiltonianOperator v m px py)
+    (spectralParameterOfRegulator probeEnergy regulator) ψ
+  change (inner ℂ ψ w).im = -(regulator * ‖w‖ ^ 2)
+  have hsymm : (inner ℂ ψ w).im = -(inner ℂ w ψ).im :=
+    inner_im_symm (𝕜 := ℂ) ψ w
+  rw [hsymm]
+  exact congrArg Neg.neg
+    (im_inner_resolvent_spectralParameterOfRegulator_apply_self
       (hamiltonianOperator v m px py) (hamiltonianOperator_isSelfAdjoint v m px py)
-      probeEnergy regulator hregulator ψ]
+      probeEnergy regulator hregulator ψ)
 
 private noncomputable def continuumBornRadialDissipationDensity
     (v m probeEnergy regulator : ℝ) (ψ : DiracHilbert) (p : ℝ) : ℝ :=
