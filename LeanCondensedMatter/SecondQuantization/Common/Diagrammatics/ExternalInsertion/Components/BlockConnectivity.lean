@@ -40,23 +40,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_adj_same_block
   exact hsource.trans ((PairingOn.sigmaCongrRight_transport_partner_fst
     (fun B => (F B).pairing) (layout.legEquiv S) leg).symm.trans htarget.symm)
 
-/-- All vertices connected by a path in an independently assembled diagram
-belong to the same prescribed external block. -/
-theorem ExternalInsertionBlockLayout.assembleDiagram_reachable_same_block
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    {v w : ExternalInsertionVertex E S}
-    (h : (layout.assembleDiagram S F).vertexGraph.Reachable v w) :
-    (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
-  simpa only [Relation.reflTransGen_eq_self] using
-    (Relation.ReflTransGen.lift (p := Eq)
-      (fun x : ExternalInsertionVertex E S => (layout.vertexEquiv S x).1)
-      (fun _ _ hadj => layout.assembleDiagram_adj_same_block S F hadj))
-      v w ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h)
-
 /-- Undo the flattened-leg equivalence at one local leg while
 keeping its incident vertex. -/
 theorem ExternalInsertionBlockLayout.vertexOfLeg_legEquiv_symm
@@ -71,76 +54,60 @@ theorem ExternalInsertionBlockLayout.vertexOfLeg_legEquiv_symm
   rw [(layout.legEquiv S).apply_symm_apply]
   rw [(layout.vertexEquiv S).apply_symm_apply]
 
-/-- Every local block vertex graph maps into the assembled physical graph.
-In particular, this map transports a local connected path into a physical
-connected path; it preserves interaction vertices as well as sources. -/
-noncomputable def ExternalInsertionBlockLayout.blockGraphHom
+/-- Each local block graph embeds as an induced graph in the assembled diagram. -/
+noncomputable def ExternalInsertionBlockLayout.blockGraphEmbedding
     {ExternalLabel InternalLabel : Type*}
     (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
     (F : ∀ B : layout.partition.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
     (B : layout.partition.parts) :
-    (F B).vertexGraph →g (layout.assembleDiagram S F).vertexGraph where
+    (F B).vertexGraph ↪g (layout.assembleDiagram S F).vertexGraph where
   toFun u := (layout.vertexEquiv S).symm ⟨B, u⟩
-  map_rel' := by
+  inj' := by
     intro u v h
-    obtain ⟨hne, leg, hu, hv⟩ := h
-    refine ⟨?_, (layout.legEquiv S).symm ⟨B, leg⟩, ?_, ?_⟩
-    · intro hEq
-      apply hne
-      have hSigma := (layout.vertexEquiv S).symm.injective hEq
-      exact eq_of_heq (Sigma.mk.inj_iff.mp hSigma).2
-    · rw [layout.vertexOfLeg_legEquiv_symm, hu]
-    · rw [layout.assembleDiagram_partner,
-        layout.vertexOfLeg_legEquiv_symm, hv]
-
-/-- Between two vertices belonging to one prescribed external block,
-the assembled physical graph has an edge exactly when the corresponding
-local graph has that edge. In particular, an ambient edge cannot introduce
-additional adjacency within a block beyond its local pairing. -/
-theorem ExternalInsertionBlockLayout.blockGraphHom_adj_iff
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (B : layout.partition.parts)
-    (u v : ExternalInsertionVertex
-      ((B : Finset (Fin (2 * E))).card / 2) (layout.interactionBlock S B)) :
-    (F B).vertexGraph.Adj u v ↔
-      (layout.assembleDiagram S F).vertexGraph.Adj
-        ((layout.vertexEquiv S).symm ⟨B, u⟩)
-        ((layout.vertexEquiv S).symm ⟨B, v⟩) := by
-  constructor
-  · intro h
-    exact (layout.blockGraphHom S F B).map_rel h
-  · rintro ⟨hne, leg, hsrc, htar⟩
-    obtain ⟨⟨C, p⟩, rfl⟩ := (layout.legEquiv S).symm.surjective leg
-    have hSrc :
-        (layout.vertexEquiv S).symm ⟨C, externalInsertionVertexOfLeg p⟩ =
-          (layout.vertexEquiv S).symm ⟨B, u⟩ := by
-      rw [← layout.vertexOfLeg_legEquiv_symm]
-      exact hsrc
-    have hSig := (layout.vertexEquiv S).symm.injective hSrc
-    have hCB : C = B := congrArg Sigma.fst hSig
-    subst C
-    have hu : externalInsertionVertexOfLeg p = u :=
-      eq_of_heq (Sigma.mk.inj_iff.mp hSig).2
-    have hTar :
-        (layout.vertexEquiv S).symm
-            ⟨B, externalInsertionVertexOfLeg ((F B).pairing.partner p)⟩ =
-          (layout.vertexEquiv S).symm ⟨B, v⟩ := by
-      rw [← layout.vertexOfLeg_legEquiv_symm,
-        ← layout.assembleDiagram_partner S F B p]
-      exact htar
-    have hv : externalInsertionVertexOfLeg ((F B).pairing.partner p) = v :=
-      eq_of_heq (Sigma.mk.inj_iff.mp
-        ((layout.vertexEquiv S).symm.injective hTar)).2
-    refine ⟨?_, p, hu, hv⟩
-    intro huv
-    exact hne (congrArg
-      (fun w => (layout.vertexEquiv S).symm ⟨B, w⟩) huv)
+    exact eq_of_heq (Sigma.mk.inj_iff.mp ((layout.vertexEquiv S).symm.injective h)).2
+  map_rel_iff' := by
+    intro u v
+    constructor
+    · rintro ⟨hne, leg, hsrc, htar⟩
+      obtain ⟨⟨C, p⟩, rfl⟩ := (layout.legEquiv S).symm.surjective leg
+      have hSrc :
+          (layout.vertexEquiv S).symm ⟨C, externalInsertionVertexOfLeg p⟩ =
+            (layout.vertexEquiv S).symm ⟨B, u⟩ := by
+        rw [← layout.vertexOfLeg_legEquiv_symm]
+        exact hsrc
+      have hSig := (layout.vertexEquiv S).symm.injective hSrc
+      have hCB : C = B := congrArg Sigma.fst hSig
+      subst C
+      have hu : externalInsertionVertexOfLeg p = u :=
+        eq_of_heq (Sigma.mk.inj_iff.mp hSig).2
+      have hTar :
+          (layout.vertexEquiv S).symm
+              ⟨B, externalInsertionVertexOfLeg ((F B).pairing.partner p)⟩ =
+            (layout.vertexEquiv S).symm ⟨B, v⟩ := by
+        rw [← layout.vertexOfLeg_legEquiv_symm,
+          ← layout.assembleDiagram_partner S F B p]
+        exact htar
+      have hv : externalInsertionVertexOfLeg ((F B).pairing.partner p) = v :=
+        eq_of_heq (Sigma.mk.inj_iff.mp
+          ((layout.vertexEquiv S).symm.injective hTar)).2
+      refine ⟨?_, p, hu, hv⟩
+      intro huv
+      exact hne (congrArg
+        (fun w => (layout.vertexEquiv S).symm ⟨B, w⟩) huv)
+    · intro h
+      obtain ⟨hne, leg, hu, hv⟩ := h
+      refine ⟨?_, (layout.legEquiv S).symm ⟨B, leg⟩, ?_, ?_⟩
+      · intro hEq
+        apply hne
+        have hSigma := (layout.vertexEquiv S).symm.injective hEq
+        exact eq_of_heq (Sigma.mk.inj_iff.mp hSigma).2
+      · rw [layout.vertexOfLeg_legEquiv_symm, hu]
+        rfl
+      · rw [layout.assembleDiagram_partner,
+          layout.vertexOfLeg_legEquiv_symm, hv]
+        rfl
 
 /-- For vertices within one prescribed external block, local
 reachability is equivalent to physical reachability after assembly.
@@ -162,14 +129,13 @@ theorem ExternalInsertionBlockLayout.blockGraphHom_reachable_iff
         ((layout.vertexEquiv S).symm ⟨B, v⟩) := by
   constructor
   · intro h
-    exact h.map (layout.blockGraphHom S F B)
+    exact h.map (layout.blockGraphEmbedding S F B).toHom
   · intro h
     refine SimpleGraph.reachable_of_closed_image
       (fun x => (layout.vertexEquiv S).symm ⟨B, x⟩) ?_ ?_ ?_ h
-    · intro a b he
-      exact eq_of_heq (Sigma.mk.inj_iff.mp ((layout.vertexEquiv S).symm.injective he)).2
+    · exact (layout.blockGraphEmbedding S F B).injective
     · intro a b ha
-      exact (layout.blockGraphHom_adj_iff S F B a b).2 ha
+      exact (layout.blockGraphEmbedding S F B).map_adj_iff.mp ha
     · intro a z ha
       obtain ⟨⟨C, w⟩, rfl⟩ := (layout.vertexEquiv S).symm.surjective z
       have hBC : B = C := by
@@ -192,14 +158,19 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block
     (layout.assembleDiagram S F).vertexGraph.Reachable v w ↔
       (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
   constructor
-  · exact layout.assembleDiagram_reachable_same_block S F
+  · intro h
+    simpa only [Relation.reflTransGen_eq_self] using
+      (Relation.ReflTransGen.lift (p := Eq)
+        (fun x : ExternalInsertionVertex E S => (layout.vertexEquiv S x).1)
+        (fun _ _ hadj => layout.assembleDiagram_adj_same_block S F hadj))
+        v w ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h)
   · intro hblock
     obtain ⟨⟨B, u⟩, hv⟩ := (layout.vertexEquiv S).symm.surjective v
     obtain ⟨⟨C, w'⟩, hw⟩ := (layout.vertexEquiv S).symm.surjective w
     rw [← hv, ← hw] at hblock ⊢
     simp only [Equiv.apply_symm_apply] at hblock
     subst C
-    exact ((hconnected B) u w').map (layout.blockGraphHom S F B)
+    exact ((hconnected B) u w').map (layout.blockGraphEmbedding S F B).toHom
 
 /-- The block selected by the increasing source-slot equivalence is
 precisely the part of the prescribed partition containing that source. -/
