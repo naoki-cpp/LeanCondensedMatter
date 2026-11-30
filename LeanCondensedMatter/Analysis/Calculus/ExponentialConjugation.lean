@@ -24,10 +24,8 @@ theorem hasDerivAt_exp_conjugate (a b : A) (t : ℝ) :
     HasDerivAt (fun s : ℝ => exp (s • a) * b * exp (-(s • a)))
       (a * (exp (t • a) * b * exp (-(t • a))) -
         (exp (t • a) * b * exp (-(t • a))) * a) t := by
-  have hc : Commute a (exp (-(t • a))) := by
-    apply Commute.exp_right
-    change a * (-(t • a)) = (-(t • a)) * a
-    simp only [mul_neg, neg_mul, mul_smul_comm, smul_mul_assoc]
+  have hc : Commute a (exp (-(t • a))) :=
+    (((Commute.refl a).smul_right t).neg_right).exp_right
   have h := ((hasDerivAt_exp_smul_const' a t).mul_const b).mul
     (hasDerivAt_exp_smul_const' (-a) t)
   simp only [smul_neg] at h
@@ -47,10 +45,8 @@ theorem ContinuousLinearMap.map_exp_conjugate_of_commutator
   let g (s : ℝ) := exp (s • (-c)) * F (X s) * exp (s • c)
   have hg (s : ℝ) : HasDerivAt g 0 s := by
     have hX := F.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_conjugate a b s)
-    have hc : Commute c (exp (s • (-c))) := by
-      apply Commute.exp_right
-      change c * (s • (-c)) = (s • (-c)) * c
-      simp only [smul_neg, mul_neg, neg_mul, mul_smul_comm, smul_mul_assoc]
+    have hc : Commute c (exp (s • (-c))) :=
+      ((Commute.refl c).neg_right.smul_right s).exp_right
     have h := ((hasDerivAt_exp_smul_const' (-c) s).mul hX).mul
       (hasDerivAt_exp_smul_const' c s)
     have hzero :
@@ -67,10 +63,8 @@ theorem ContinuousLinearMap.map_exp_conjugate_of_commutator
     simpa [g, X, smul_neg] using hconst
   have hunit (z : B) : exp z * exp (-z) = 1 := by
     letI : NormedAlgebra ℚ B := .restrictScalars ℚ ℝ B
-    have hz : Commute z (-z) := by
-      change z * (-z) = (-z) * z
-      simp only [mul_neg, neg_mul]
-    rw [← exp_add_of_commute hz, add_neg_cancel, exp_zero]
+    letI : Invertible (exp z) := invertibleExp z
+    rw [← invOf_exp z, mul_invOf_self]
   change F (X t) = _
   calc
     F (X t) = (exp (t • c) * exp (-(t • c))) * F (X t) *
