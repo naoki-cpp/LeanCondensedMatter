@@ -108,31 +108,15 @@ theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
     exact (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac B).symm
   have horder (B C : d.vertexGraph.componentPartition.parts) :
       compOrder B < compOrder C ↔
-        sourceOrder (e B) < sourceOrder (e C) := by
-    change (Fin.castOrderIso hcard.symm) (sourceOrder (e B)) <
-        (Fin.castOrderIso hcard.symm) (sourceOrder (e C)) ↔ _
-    constructor
-    · intro h
-      simpa using (Fin.castOrderIso hcard).strictMono h
-    · intro h; exact (Fin.castOrderIso hcard.symm).strictMono h
-  have hcount :
-      d.componentExternalShuffle.orderedBlockInversionCount compOrder =
-        (externalPartitionShuffleFull π).orderedBlockInversionCount sourceOrder :=
-    d.componentExternalShuffle.orderedBlockInversionCount_eq_of_blockSlotSet
-      (externalPartitionShuffleFull π) e hset compOrder sourceOrder horder
-  calc
-    externalPartitionSourceSign π =
-        externalPartitionOrderSign π sourceOrder := rfl
-    _ = (Common.Statistics.fermion.zetaInt : ℂ) ^
-          (externalPartitionShuffleFull π).orderedBlockInversionCount sourceOrder := by
-      unfold externalPartitionOrderSign
-      rw [externalPartitionShuffleFull_orderedBlockInversionCount]
-    _ = componentExternalOrderSign d compOrder := by
-      unfold componentExternalOrderSign
-      exact congrArg (fun n : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ n)
-        hcount.symm
-    _ = componentExternalOrderSign d blockOrder :=
-      componentExternalOrderSign_eq_of_blockOrder d compOrder blockOrder
+        sourceOrder (e B) < sourceOrder (e C) :=
+    (Fin.castOrderIso hcard.symm).lt_iff_lt
+  change externalPartitionOrderSign π sourceOrder = componentExternalOrderSign d blockOrder
+  rw [← componentExternalOrderSign_eq_of_blockOrder d compOrder blockOrder]
+  unfold externalPartitionOrderSign componentExternalOrderSign
+  rw [← externalPartitionShuffleFull_orderedBlockInversionCount]
+  exact congrArg (fun n : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ n)
+    (d.componentExternalShuffle.orderedBlockInversionCount_eq_of_blockSlotSet
+      (externalPartitionShuffleFull π) e hset compOrder sourceOrder horder).symm
 
 
 end Fermionic
