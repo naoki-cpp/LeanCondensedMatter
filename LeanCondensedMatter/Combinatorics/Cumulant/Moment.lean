@@ -71,12 +71,7 @@ cumulant value at the empty set. -/
 @[simp]
 theorem momentFromCumulant_empty (κ : Finset α → R) :
     momentFromCumulant κ ∅ = 1 := by
-  classical
-  letI : Unique (Finpartition (∅ : Finset α)) :=
-    inferInstanceAs (Unique (Finpartition (⊥ : Finset α)))
-  rw [momentFromCumulant, Fintype.sum_unique]
-  have hparts : (default : Finpartition (∅ : Finset α)).parts = ∅ := by simp
-  simp [partitionProduct, hparts]
+  rw [← weightedMomentFromCumulant_one κ ∅, weightedMomentFromCumulant_empty]
 
 
 theorem partitionProduct_distinguishedBlockEquiv_symm
@@ -113,23 +108,12 @@ theorem momentFromCumulant_eq_sum_blockContaining (κ : Finset α → R)
 theorem sum_Iic_partitionProduct_eq (κ : Finset α → R) {S : Finset α} (π : Finpartition S) :
     (∑ ρ ∈ Finset.Iic π, partitionProduct κ ρ) = partitionProduct (momentFromCumulant κ) π := by
   classical
-  have hstep1 : (∑ ρ : {ρ : Finpartition S // ρ ≤ π}, partitionProduct κ ρ.1) =
-      ∏ B : π.parts, momentFromCumulant κ (B : Finset α) := by
-    rw [← Equiv.sum_comp (refinementsEquivFiberPartitions π).symm
-      (fun ρ : {ρ : Finpartition S // ρ ≤ π} => partitionProduct κ ρ.1)]
-    have hpt : ∀ Q : ∀ B : π.parts, Finpartition (B : Finset α),
-        partitionProduct κ ((refinementsEquivFiberPartitions π).symm Q).1 =
-          ∏ B : π.parts, partitionProduct κ (Q B) := fun Q => by
-      change partitionProduct κ (π.bind fun B hB => Q ⟨B, hB⟩) = _
-      rw [partitionProduct_bind κ π (fun B hB => Q ⟨B, hB⟩), ← Finset.univ_eq_attach]
-    simp_rw [hpt]
-    have hdist := Finset.prod_univ_sum
-      (fun B : π.parts => (Finset.univ : Finset (Finpartition (B : Finset α))))
-      (fun B q => partitionProduct κ q)
-    rw [Fintype.piFinset_univ] at hdist
-    exact hdist.symm
-  rw [Finset.sum_subtype (Finset.Iic π)
-    (fun ρ => (Finset.mem_Iic : ρ ∈ Finset.Iic π ↔ ρ ≤ π)) (partitionProduct κ),
-    hstep1, partitionProduct, Finset.prod_coe_sort π.parts (momentFromCumulant κ)]
+  calc
+    _ = ∏ B : π.parts, momentFromCumulant κ (B : Finset α) := by
+      apply sum_Iic_eq_prod_sum_of_bind π (partitionProduct κ)
+        (fun _ q => partitionProduct κ q)
+      intro Q
+      rw [partitionProduct_bind, ← Finset.univ_eq_attach]
+    _ = _ := Finset.prod_coe_sort π.parts (momentFromCumulant κ)
 
 end Finpartition

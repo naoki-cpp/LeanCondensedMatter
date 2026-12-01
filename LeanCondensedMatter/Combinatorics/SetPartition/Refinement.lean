@@ -1,4 +1,5 @@
 import Mathlib.Order.Partition.Finpartition
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
 
 set_option linter.style.header false
@@ -7,7 +8,8 @@ set_option linter.style.header false
 # Refinement fibers of finite set partitions
 
 Refinements of a partition are independent choices of a partition on every block. This module
-contains the structural equivalence and order isomorphism, without incidence-algebra machinery.
+contains the structural equivalence, order isomorphism, and finite sums that factor through the
+independent refinement fibers, without using Möbius inversion.
 -/
 
 variable {α : Type*} [DecidableEq α] {s : Finset α}
@@ -81,6 +83,24 @@ def refinementsEquivFiberPartitions (σ : Finpartition a) :
   invFun Q := ⟨σ.bind (fun B hB => Q ⟨B, hB⟩), bind_le σ _⟩
   left_inv π := Subtype.ext (bind_restrict_eq_of_le π.2)
   right_inv Q := funext fun B => restrict_bind_eq σ (fun C hC => Q ⟨C, hC⟩) B.2
+
+/-- A sum over refinements factors into independent blockwise sums whenever the summand
+factors under blockwise binding. The weights need only take values in a commutative semiring. -/
+theorem sum_Iic_eq_prod_sum_of_bind {R : Type*} [CommSemiring R]
+    (π : Finpartition a) (g : Finpartition a → R)
+    (f : ∀ B : π.parts, Finpartition (B : Finset α) → R)
+    (h : ∀ Q : ∀ B : π.parts, Finpartition (B : Finset α),
+      g (π.bind fun B hB => Q ⟨B, hB⟩) = ∏ B : π.parts, f B (Q B)) :
+    (∑ ρ ∈ Finset.Iic π, g ρ) = ∏ B : π.parts, ∑ q : Finpartition (B : Finset α), f B q := by
+  classical
+  rw [Finset.sum_subtype (Finset.Iic π)
+    (fun ρ => (Finset.mem_Iic : ρ ∈ Finset.Iic π ↔ ρ ≤ π)) g,
+    ← Equiv.sum_comp (refinementsEquivFiberPartitions π).symm
+      (fun ρ : {ρ : Finpartition a // ρ ≤ π} => g ρ.1)]
+  calc
+    _ = ∑ Q : ∀ B : π.parts, Finpartition (B : Finset α), ∏ B : π.parts, f B (Q B) :=
+      Finset.sum_congr rfl fun Q _ => h Q
+    _ = _ := (Fintype.prod_sum f).symm
 
 /-- Order-isomorphism form of `refinementsEquivFiberPartitions`. -/
 def refinementsOrderIsoFiberPartitions (σ : Finpartition a) :

@@ -94,11 +94,8 @@ theorem sum_objectWeight_eq_weightedMomentFromCumulant
   rw [Finpartition.partitionProduct,
     ← Finset.prod_coe_sort π.parts
       (fun T => ∑ d : D.ConnectedObject T, connectedWeight d)]
-  have hdist := Finset.prod_univ_sum
-    (fun B : π.parts => (Finset.univ : Finset (D.ConnectedObject (B : Finset α))))
-    (fun B d => connectedWeight d)
-  rw [Fintype.piFinset_univ] at hdist
-  exact hdist.symm
+  exact (Fintype.prod_sum (fun B : π.parts => fun d : D.ConnectedObject (B : Finset α) =>
+    connectedWeight d)).symm
 
 
 end ConnectedDecomposition
