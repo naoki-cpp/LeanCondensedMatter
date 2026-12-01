@@ -213,21 +213,6 @@ theorem PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter [Fintype ι]
       exact pairing.componentCrossingCount_self_eq (localPairing B) e B
         (localEquiv B) (position B) (hmono B) (hpair B)
 
-/-- When the two orientations between distinct components cancel modulo two, the crossing count has
-the parity of the sum of the component-internal crossing counts. -/
-theorem PairingOn.crossingCount_mod_two_eq_sum_componentCrossingCount [Fintype ι]
-    (pairing : PairingOn α) (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair)
-    (hpair : ∀ B C : ι, B ≠ C →
-      (pairing.componentCrossingCount e B C + pairing.componentCrossingCount e C B) % 2 = 0) :
-    pairing.crossingCount % 2 = (∑ B : ι, pairing.componentCrossingCount e B B) % 2 := by
-  rw [pairing.crossingCount_eq_sum_componentCrossingCount e]
-  exact fintype_sum_sum_modEq_diag_of_pair_add_modEq_zero 2
-    (fun B C => pairing.componentCrossingCount e B C)
-    (fun B C hBC => by
-      change (pairing.componentCrossingCount e B C +
-        pairing.componentCrossingCount e C B) % 2 = 0 % 2
-      simpa using hpair B C hBC)
-
 /-- If geometric crossing counts between distinct components are even, the crossing count
 has the same parity as the sum of the component-internal crossing counts. -/
 theorem PairingOn.crossingCount_mod_two_eq_sum_componentCrossingCount_of_geometric_even
@@ -237,8 +222,11 @@ theorem PairingOn.crossingCount_mod_two_eq_sum_componentCrossingCount_of_geometr
       pairing.componentGeometricCrossingCount e B C % 2 = 0) :
     pairing.crossingCount % 2 =
       (∑ B : ι, pairing.componentCrossingCount e B B) % 2 := by
-  apply pairing.crossingCount_mod_two_eq_sum_componentCrossingCount e
+  rw [pairing.crossingCount_eq_sum_componentCrossingCount e]
+  apply fintype_sum_sum_modEq_diag_of_pair_add_modEq_zero 2
   intro B C hBC
+  change (pairing.componentCrossingCount e B C +
+    pairing.componentCrossingCount e C B) % 2 = 0 % 2
   rw [← pairing.componentGeometricCrossingCount_eq_oriented_add e B C]
   exact hEven B C hBC
 
