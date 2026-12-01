@@ -76,15 +76,6 @@ theorem zetaCommutator_sum_sum {A ι κ : Type*} [Ring A] [Algebra R A]
   rw [hs]
   simp only [Finset.sum_sub_distrib, Finset.smul_sum]
 
-/-- Reorder a product from a supplied fixed-sign bracket value. -/
-theorem mul_eq_add_smul_mul_of_zetaCommutator_eq
-    {A : Type*} [Ring A] [Algebra R A] (ζ : R) {a b c : A}
-    (h : zetaCommutator ζ a b = c) :
-    a * b = c + ζ • (b * a) := by
-  have h' : a * b - ζ • (b * a) = c := by
-    simpa [zetaCommutator] using h
-  exact (sub_eq_iff_eq_add).mp h'
-
 /-- Reversal for an involutive exchange scalar. -/
 theorem zetaCommutator_swap_of_sq_eq_one
     {A : Type*} [Ring A] [Algebra R A]

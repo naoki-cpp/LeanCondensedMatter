@@ -166,8 +166,9 @@ private theorem operator_mul_operator_eq_exchange
       (1 : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) =
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
   rw [hone]
-  exact ScalarExchange.mul_eq_add_smul_mul_of_zetaCommutator_eq
-    (-1 : ℂ) (completedAnticomm_operator_operator C D)
+  have h := completedAnticomm_operator_operator C D
+  unfold ScalarExchange.zetaCommutator at h
+  exact sub_eq_iff_eq_add.mp h
 
 private theorem operator_comp_operatorProduct_eq_peelSum
     (C₁ : CompletedThermalLadder Mode) (l : List (CompletedThermalLadder Mode)) :
