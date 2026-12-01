@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints
-import LeanCondensedMatter.Combinatorics.PerfectPairing.Core
 
 set_option linter.style.header false
 
@@ -92,14 +91,10 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
       match pr with
       | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
       | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2)) := by
-  rcases PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap e P Q pr with h | h
-  · cases pr <;> exact h
-  · have hnormalized := (PairingOn.ofSplit e P Q).pairs_normalized
-      (PairingOn.ofSplitNormalizedPairEquiv e P Q pr).2
-    rw [h] at hnormalized
-    cases pr with
-    | inl p => exact (lt_asymm horder hnormalized).elim
-    | inr p => exact (lt_asymm horder hnormalized).elim
+  cases pr <;>
+    exact (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
+      (PairingOn.splitPairEndpointEquiv e P Q)
+      (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) _ horder
 
 /-- The contraction product of a pairing reassembled from two independent parts splits into
 two local contraction products when the corresponding normalized pair values agree.
