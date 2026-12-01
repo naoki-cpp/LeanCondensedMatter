@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions
@@ -188,6 +189,42 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
           ∑ y ∈ (idx D.1).map emb, if y < x then 1 else 0 := by
       simp only [Finset.sum_map]
     _ = _ := by rw [hmem C, hmem D]
+
+/-- Increasing reindexing of a partition preserves its ordered inter-block inversion
+count when the block order is transported along the induced block equivalence. -/
+theorem reindexUniv_orderedBlockInversionCount
+    {ι β : Type*} [Fintype ι] [LinearOrder ι] [LinearOrder β]
+    (S : Finset β) (e : ι ≃o ↥S)
+    (π : Finpartition (Finset.univ : Finset ι))
+    (order : π.parts ≃ Fin (Fintype.card π.parts)) :
+    let σ := reindexUnivEquiv S e.toEquiv π
+    let be := reindexUnivPartsEquiv S e.toEquiv π
+    π.shuffleOfIncreasingOrder.orderedBlockInversionCount order =
+      σ.shuffleOfIncreasingOrder.orderedBlockInversionCount
+        ((be.symm.trans order).trans (finCongr (Fintype.card_congr be))) := by
+  classical
+  let σ := reindexUnivEquiv S e.toEquiv π
+  let be : π.parts ≃ σ.parts := reindexUnivPartsEquiv S e.toEquiv π
+  let emb : ι ↪ β :=
+    ⟨fun i => (e i).1, fun i j h => e.injective (Subtype.ext h)⟩
+  let orderσ : σ.parts ≃ Fin (Fintype.card σ.parts) :=
+    (be.symm.trans order).trans (finCongr (Fintype.card_congr be))
+  have hInv (B C : π.parts) :
+      π.shuffleOfIncreasingOrder.blockInversionCount B C =
+        σ.shuffleOfIncreasingOrder.blockInversionCount (be B) (be C) := by
+    by_cases hBC : B = C
+    · subst C
+      simp only [Combinatorics.FamilySlotShuffleTo.blockInversionCount_self]
+    · rw [shuffleOfIncreasingOrder_blockInversionCount _ π B C hBC,
+        shuffleOfIncreasingOrder_blockInversionCount S σ (be B) (be C)
+          (be.injective.ne hBC)]
+      change (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
+        ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
+      have hlt (i j : ι) : emb i < emb j ↔ i < j := e.lt_iff_lt
+      simp only [Finset.sum_map, hlt]
+  exact π.shuffleOfIncreasingOrder.orderedBlockInversionCount_eq_of_blockInversionCount
+    σ.shuffleOfIncreasingOrder be hInv order orderσ
+    (fun B C => by simp [orderσ, Fin.cast_lt_cast])
 
 /-- Summing a weight over all global orders factors through component-local order sums whenever,
 for each fixed family of local orders, the shuffle sum is a common scalar times the product of
