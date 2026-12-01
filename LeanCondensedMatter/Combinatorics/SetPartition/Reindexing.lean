@@ -20,7 +20,7 @@ private noncomputable def reindexUniv
   classical
   let emb : α ↪ β :=
     ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
-  let part := Finset.mapEmbedding emb
+  let part := (Finset.mapEmbedding emb).toEmbedding
   refine Finpartition.ofExistsUnique (π.parts.map part) ?_ ?_ ?_
   · intro T hT
     obtain ⟨B, _, rfl⟩ := Finset.mem_map.mp hT
@@ -124,12 +124,12 @@ noncomputable def reindexUnivEquiv
       right_inv := ?_ }
   · intro π
     apply Finpartition.ext
-    change (π.parts.map (Finset.mapEmbedding emb)).image g = π.parts
+    change (π.parts.map (Finset.mapEmbedding emb).toEmbedding).image g = π.parts
     rw [Finset.map_eq_image, Finset.image_image]
     exact (Finset.image_congr (g := id) (fun B _ => hgf B)).trans Finset.image_id
   · intro σ
     apply Finpartition.ext
-    change (σ.parts.image g).map (Finset.mapEmbedding emb) = σ.parts
+    change (σ.parts.image g).map (Finset.mapEmbedding emb).toEmbedding = σ.parts
     rw [Finset.map_eq_image, Finset.image_image]
     exact (Finset.image_congr (g := id) (fun T hT => hfg T (σ.le hT))).trans Finset.image_id
 
@@ -141,6 +141,6 @@ noncomputable def reindexUnivPartsEquiv
   classical
   let emb : α ↪ β :=
     ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
-  exact Finset.equivMap (Finset.mapEmbedding emb) π.parts
+  exact Finset.equivMap (Finset.mapEmbedding emb).toEmbedding π.parts
 
 end Finpartition
