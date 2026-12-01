@@ -38,10 +38,7 @@ contribution. -/
 theorem replicaPolynomial_coeff_one (κ : Finset α → R) {S : Finset α} (hS : S ≠ ∅) :
     (replicaPolynomial κ S).coeff 1 = κ S := by
   classical
-  rw [replicaPolynomial, Polynomial.finsetSum_coeff]
-  change (∑ π : Finpartition S,
-    (Polynomial.C (partitionProduct κ π) *
-      Polynomial.X ^ π.parts.card).coeff 1) = κ S
+  simp only [replicaPolynomial, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
   rw [Fintype.sum_eq_single (Finpartition.indiscrete hS) (fun π hπ => by
     have hcard : 1 ≠ π.parts.card := by
       intro h
