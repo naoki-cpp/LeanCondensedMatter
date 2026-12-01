@@ -1064,7 +1064,7 @@
       "name": "LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius",
       "sourceFile": "LeanCondensedMatter/Combinatorics/IncidenceAlgebra/Mobius.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.OrbitRepresentatives",
@@ -1177,7 +1177,7 @@
       "imports": [
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints",
@@ -1313,7 +1313,7 @@
       "name": "LeanCondensedMatter.Combinatorics.SetPartition.Refinement",
       "sourceFile": "LeanCondensedMatter/Combinatorics/SetPartition/Refinement.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.SetPartition.Reindexing",
@@ -3762,6 +3762,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Entropy/Basic.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.FunctionalCalculus.CFC",
+        "LeanCondensedMatter.Analysis.InfiniteSum.Normalization",
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic"
       ],
@@ -6635,7 +6636,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",

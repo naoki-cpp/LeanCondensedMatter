@@ -7085,13 +7085,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors"
+      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -9972,7 +9972,7 @@
     "directWrapperOf": "Combinatorics.even_card_of_fixedPointFreeInvolution",
     "dependents": [
       "Combinatorics.Pairing.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.even_card_left_of_invariant_subtype"
+      "Combinatorics.PairingOn.even_card_left"
     ],
     "dependencies": [
       "Combinatorics.even_card_of_fixedPointFreeInvolution"
@@ -9981,7 +9981,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.Pairing.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.even_card_left_of_invariant_subtype"
+      "Combinatorics.PairingOn.even_card_left"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -9998,7 +9998,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Leg : Type u_1} {ExternalData : Type u_2} {InteractionData : Type u_3} {LocalData : Type u_4} [Finite Leg]\n  [inst : Fintype ExternalData] [Finite InteractionData] [inst_2 : Fintype LocalData]\n  (pairing : Combinatorics.PairingOn Leg) (p : Leg → Prop),\n  (∀ (leg : Leg), p leg ↔ p (pairing.partner leg)) →\n    ∀ (legEquiv : { leg // p leg } ≃ ExternalData ⊕ InteractionData × LocalData),\n      Even (Fintype.card LocalData) → Even (Fintype.card ExternalData)",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : Fintype β] (P : Combinatorics.PairingOn (α ⊕ β)),\n  Even (Fintype.card β) → Even (Fintype.card α)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10010,10 +10010,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.even_card_left_of_invariant_subtype",
+    "name": "Combinatorics.PairingOn.even_card_left",
     "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.InvolutionCard",
     "externalAxioms": [],
-    "docString": "For a partner-invariant family of legs, an equivalence separating one-legged external data\nfrom interaction vertices with an even number of local legs forces an even external count.\n\nThis is a combinatorial property of perfect pairings, independent of vertex graphs or diagrams. ",
+    "docString": "For a pairing on a disjoint union, an even right-hand cardinality forces an even\nleft-hand cardinality. No closure of either summand under the partner map is required. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -18540,6 +18540,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) {ι : Type u_4} (b : HilbertBasis ι ℂ H) (w : ι → ℂ),\n  (∀ (i : ι), T (b i) = w i • b i) → HasSum w hT.trace",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ContinuousLinearMap.IsTraceClass.hasSum_complex_diagonal_weights",
+    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral",
+    "externalAxioms": [],
+    "docString": "The complex trace of a trace-class operator diagonal in a Hilbert basis is the sum\nof its diagonal weights. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
+      "QuantumTheory.heatTrace_eq_eigenbasisPartitionFunction_of_basis_action"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_trace"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
+      "QuantumTheory.heatTrace_eq_eigenbasisPartitionFunction_of_basis_action"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) (hpos : T.IsPositive) {ι : Type u_2} (d : HilbertBasis ι ℂ H),\n  HasSum (fun i => T.diagonalExpectationValue ⋯ (d i)) hT.traceNorm",
     "standardAxioms": [
       "Classical.choice",
@@ -18561,8 +18607,7 @@
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
-      "QuantumTheory.DensityOperator.hasSum_diagonalExpectationValue_eq_one"
+      "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue"
@@ -18572,10 +18617,9 @@
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
-      "QuantumTheory.DensityOperator.hasSum_diagonalExpectationValue_eq_one"
+      "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18610,7 +18654,7 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.continuous_trace_comp_right_of_diagonal",
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one"
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
@@ -18620,7 +18664,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.continuous_trace_comp_right_of_diagonal",
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one"
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -18661,7 +18705,6 @@
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
       "ContinuousLinearMap.hasSum_diagonalExpectationValue_eq_spectralTrace",
       "HilbertBasis.spectralTrace_diagonalOp_eq_tsum",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues"
     ],
     "dependencies": [
@@ -18677,10 +18720,9 @@
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
       "ContinuousLinearMap.hasSum_diagonalExpectationValue_eq_spectralTrace",
       "HilbertBasis.spectralTrace_diagonalOp_eq_tsum",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18807,12 +18849,12 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_complex_diagonal_weights",
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector",
       "ContinuousLinearMap.IsTraceClass.trace_add",
-      "ContinuousLinearMap.IsTraceClass.trace_smul",
-      "QuantumTheory.hasSum_eigenbasisBoltzmannWeight_of_basis_action"
+      "ContinuousLinearMap.IsTraceClass.trace_smul"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
@@ -18821,12 +18863,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_complex_diagonal_weights",
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector",
       "ContinuousLinearMap.IsTraceClass.trace_add",
-      "ContinuousLinearMap.IsTraceClass.trace_smul",
-      "QuantumTheory.hasSum_eigenbasisBoltzmannWeight_of_basis_action"
+      "ContinuousLinearMap.IsTraceClass.trace_smul"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -19017,7 +19059,7 @@
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_tsum_abs_eigenvalues",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.entropyOp_isCompact",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
@@ -19041,7 +19083,7 @@
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_tsum_abs_eigenvalues",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.entropyOp_isCompact",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
@@ -19414,7 +19456,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -19426,7 +19468,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.sum_diagonalExpectationValue_le_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "dependencies": [
@@ -19437,10 +19478,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.sum_diagonalExpectationValue_le_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21125,7 +21165,6 @@
       "POVM.firstMoment_represents",
       "POVM.hasSum_inner_apply",
       "QuantumTheory.bornMeasure_pure",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.real_expectation_eq_tsum_common_eigenbasis",
       "_private.LeanCondensedMatter.Analysis.Operator.POVM.DiscreteMeasure.0.POVM.eventDiagonal_hasSum",
@@ -21156,14 +21195,13 @@
       "POVM.firstMoment_represents",
       "POVM.hasSum_inner_apply",
       "QuantumTheory.bornMeasure_pure",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.real_expectation_eq_tsum_common_eigenbasis",
       "_private.LeanCondensedMatter.Analysis.Operator.POVM.DiscreteMeasure.0.POVM.eventDiagonal_hasSum",
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one",
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace"
     ],
-    "compiledConsumerCount": 24,
+    "compiledConsumerCount": 23,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21476,8 +21514,6 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.continuous_trace_comp_right_of_diagonal",
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
     ],
     "dependencies": [],
@@ -21485,11 +21521,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.continuous_trace_comp_right_of_diagonal",
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21686,7 +21720,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -21698,15 +21732,29 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg"
+      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
+      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.measurementExpectation_eq_real_expectation",
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg"
+      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
+      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.measurementExpectation_eq_real_expectation",
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23137,8 +23185,7 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.hasSummableRealEigenvalues",
-      "ContinuousLinearMap.hasSum_diagonalExpectationValue_eq_spectralTrace",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass"
+      "ContinuousLinearMap.hasSum_diagonalExpectationValue_eq_spectralTrace"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
@@ -23150,10 +23197,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.hasSummableRealEigenvalues",
-      "ContinuousLinearMap.hasSum_diagonalExpectationValue_eq_spectralTrace",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass"
+      "ContinuousLinearMap.hasSum_diagonalExpectationValue_eq_spectralTrace"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23227,6 +23273,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} {ι : Type u_4} (b : HilbertBasis ι ℂ H) (w : ι → ℝ),\n  (∀ (i : ι), T (b i) = ↑(w i) • b i) → (∀ (i : ι), 0 ≤ w i) → (T.IsTraceClass ↔ Summable fun i => ‖w i‖)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
+    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral",
+    "externalAxioms": [],
+    "docString": "A bounded operator with nonnegative real weights in a diagonalizing Hilbert basis is\ntrace class exactly when the weights are absolutely summable. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_complex_diagonal_weights",
+      "HilbertBasis.diagonalOp_apply_basis",
+      "HilbertBasis.diagonalOp_isTraceClass"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [FiniteDimensional ℂ H] (T : H →L[ℂ] H), T.IsTraceClass",
     "standardAxioms": [
       "Classical.choice",
@@ -23246,6 +23340,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
       "QuantumTheory.gibbsOp_isTraceClass"
     ],
     "dependencies": [
@@ -23255,9 +23351,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.ofFiniteDimensional",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
       "QuantumTheory.gibbsOp_isTraceClass"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -23606,9 +23704,10 @@
     "dependents": [
       "ContinuousLinearMap.exists_diagonal_hilbertBasis_hasSum_iff",
       "ContinuousLinearMap.exists_hilbertBasis_extension_eigenvectorFamily",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
+      "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "dependencies": [
@@ -23619,12 +23718,13 @@
     "compiledConsumers": [
       "ContinuousLinearMap.exists_diagonal_hilbertBasis_hasSum_iff",
       "ContinuousLinearMap.exists_hilbertBasis_extension_eigenvectorFamily",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
+      "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27556,7 +27656,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "Finpartition.weightedMomentFromCumulant_empty"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -27966,7 +28068,10 @@
       "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Finpartition.weightedMomentFromCumulant_empty",
+      "Finpartition.weightedMomentFromCumulant_one"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -28188,7 +28293,7 @@
     "dependencies": [
       "Finpartition.restrict_self_part_eq_top",
       "IncidenceAlgebra.mu_orderIso_apply",
-      "IncidenceAlgebra.mu_pi_finset_apply",
+      "IncidenceAlgebra.mu_pi_apply",
       "IncidenceAlgebra.mu_subtype_le_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -28951,6 +29056,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} {R : Type u_2} [inst_1 : CommSemiring R] (π : Finpartition a)\n  (g : Finpartition a → R) (f : (B : ↥π.parts) → Finpartition ↑B → R),\n  (∀ (Q : (B : ↥π.parts) → Finpartition ↑B), g (π.bind fun B hB => Q ⟨B, hB⟩) = ∏ B, f B (Q B)) →\n    ∑ ρ ≤ π, g ρ = ∏ B, ∑ q, f B q",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.sum_Iic_eq_prod_sum_of_bind",
+    "module": "LeanCondensedMatter.Combinatorics.SetPartition.Refinement",
+    "externalAxioms": [],
+    "docString": "A sum over refinements factors into independent blockwise sums whenever the summand\nfactors under blockwise binding. The weights need only take values in a commutative semiring. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.sum_Iic_mu_partitionProduct_eq",
+      "Finpartition.sum_Iic_partitionProduct_eq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.sum_Iic_mu_partitionProduct_eq",
+      "Finpartition.sum_Iic_partitionProduct_eq"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (m : Finset α → R) {S : Finset α}\n  (π : Finpartition S),\n  ∑ ρ ≤ π, (IncidenceAlgebra.mu R) ρ π * Finpartition.partitionProduct m ρ =\n    Finpartition.partitionProduct (Finpartition.cumulantFromMoment m) π",
     "standardAxioms": [
       "Classical.choice",
@@ -28976,7 +29125,8 @@
       "Finpartition.bind_le",
       "Finpartition.mu_eq_prod_restrict",
       "Finpartition.partitionProduct_bind",
-      "Finpartition.restrict_bind_eq"
+      "Finpartition.restrict_bind_eq",
+      "Finpartition.sum_Iic_eq_prod_sum_of_bind"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -29022,7 +29172,8 @@
       "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
     ],
     "dependencies": [
-      "Finpartition.partitionProduct_bind"
+      "Finpartition.partitionProduct_bind",
+      "Finpartition.sum_Iic_eq_prod_sum_of_bind"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -29383,6 +29534,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_empty",
+      "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
@@ -29390,10 +29543,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_empty",
+      "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29597,9 +29752,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.weightedMomentFromCumulant_one",
@@ -29609,15 +29764,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant"
+      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
+      "Finpartition.momentFromCumulant_empty"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant"
+      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
+      "Finpartition.momentFromCumulant_empty"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31554,12 +31711,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "Fredholm.diagonalDet_eq_det_one_add_diagonalOp",
       "HilbertBasis.diagonalExpectationValue_diagonalOp",
       "HilbertBasis.one_add_diagonalOp_has_nonzero_kernel_vector_of_diagonalDet_eq_zero",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
       "QuantumTheory.diagonalDensityOperator_apply_basis",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
     ],
     "dependencies": [
@@ -31568,15 +31724,14 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "Fredholm.diagonalDet_eq_det_one_add_diagonalOp",
       "HilbertBasis.diagonalExpectationValue_diagonalOp",
       "HilbertBasis.one_add_diagonalOp_has_nonzero_kernel_vector_of_diagonalDet_eq_zero",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
       "QuantumTheory.diagonalDensityOperator_apply_basis",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31702,10 +31857,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "HilbertBasis.spectralTrace_diagonalOp_eq_tsum",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
-      "QuantumTheory.diagonalDensityOperator_apply_basis",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action"
+      "QuantumTheory.diagonalDensityOperator_apply_basis"
     ],
     "dependencies": [
       "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt",
@@ -31715,13 +31869,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "HilbertBasis.spectralTrace_diagonalOp_eq_tsum",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
       "QuantumTheory.diagonalDensityOperator",
-      "QuantumTheory.diagonalDensityOperator_apply_basis",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action"
+      "QuantumTheory.diagonalDensityOperator_apply_basis"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31962,6 +32115,54 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : Ring R] [inst_1 : PartialOrder α] [inst_2 : LocallyFiniteOrder α]\n  [inst_3 : DecidableEq α] (f : IncidenceAlgebra R α),\n  (∀ (a b : α), a ≤ b → ∑ t ∈ Finset.Icc a b, f a t = if a = b then 1 else 0) → f = IncidenceAlgebra.mu R",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "IncidenceAlgebra.eq_mu_of_sum_Icc",
+    "module": "LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius",
+    "externalAxioms": [],
+    "docString": "An incidence-algebra element is the Möbius function if its right interval sums\nare the Kronecker delta. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "IncidenceAlgebra.map_mu_apply",
+      "IncidenceAlgebra.mu_orderIso_apply",
+      "IncidenceAlgebra.mu_pi_apply",
+      "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.mu_subtype_apply_of_interval_closed"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "IncidenceAlgebra.map_mu_apply",
+      "IncidenceAlgebra.mu_orderIso_apply",
+      "IncidenceAlgebra.mu_pi_apply",
+      "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.mu_subtype_apply_of_interval_closed"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {R : Type u_1} {S : Type u_2} {α : Type u_3} [inst : Ring R] [inst_1 : Ring S] [inst_2 : PartialOrder α]\n  [inst_3 : LocallyFiniteOrder α] [inst_4 : DecidableEq α] (φ : R →+* S) (x y : α),\n  φ ((IncidenceAlgebra.mu R) x y) = (IncidenceAlgebra.mu S) x y",
     "standardAxioms": [
@@ -31983,7 +32184,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.eq_mu_of_mul_zeta_eq_one"
+      "IncidenceAlgebra.eq_mu_of_sum_Icc"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -32023,20 +32224,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.mu_eq_prod_restrict",
-      "Finpartition.mu_to_top_eq_mu_bot_top_parts",
-      "IncidenceAlgebra.mu_pi_finset_apply"
+      "Finpartition.mu_to_top_eq_mu_bot_top_parts"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.eq_mu_of_mul_zeta_eq_one"
+      "IncidenceAlgebra.eq_mu_of_sum_Icc"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.mu_eq_prod_restrict",
-      "Finpartition.mu_to_top_eq_mu_bot_top_parts",
-      "IncidenceAlgebra.mu_pi_finset_apply"
+      "Finpartition.mu_to_top_eq_mu_bot_top_parts"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32051,7 +32250,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommRing R] [inst_1 : DecidableEq ι] (β : ι → Type u_3)\n  [inst_2 : (i : ι) → PartialOrder (β i)] [inst_3 : (i : ι) → LocallyFiniteOrder (β i)]\n  [inst_4 : (i : ι) → DecidableEq (β i)] (t : Finset ι) (x y : (i : ↥t) → β ↑i),\n  (IncidenceAlgebra.mu R) x y = ∏ i, (IncidenceAlgebra.mu R) (x i) (y i)",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommRing R] [inst_1 : Fintype ι] [inst_2 : DecidableEq ι] (β : ι → Type u_3)\n  [inst_3 : (i : ι) → PartialOrder (β i)] [inst_4 : (i : ι) → LocallyFiniteOrder (β i)]\n  [inst_5 : (i : ι) → DecidableEq (β i)] (x y : (i : ι) → β i),\n  (IncidenceAlgebra.mu R) x y = ∏ i, (IncidenceAlgebra.mu R) (x i) (y i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32063,17 +32262,17 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "IncidenceAlgebra.mu_pi_finset_apply",
+    "name": "IncidenceAlgebra.mu_pi_apply",
     "module": "LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius",
     "externalAxioms": [],
-    "docString": "The Möbius function of a finite dependent product is the product of the factor Möbius\nfunctions. ",
+    "docString": "The Möbius function of a finite dependent product is the product of the factor Möbius\nfunctions. The interval in a product is the product of its coordinate intervals. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.mu_eq_prod_restrict"
     ],
     "dependencies": [
-      "IncidenceAlgebra.mu_orderIso_apply"
+      "IncidenceAlgebra.eq_mu_of_sum_Icc"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -56901,261 +57100,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (ρ : QuantumTheory.DensityOperator H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ),\n  (∀ (i : ι), ρ.op (b i) = ↑(w i) • b i) → ∀ (i : ι), w i ≤ 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.DensityOperator.diagonal_weight_le_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
-    "externalAxioms": [],
-    "docString": "A nonnegative diagonal weight of a density operator is at most one. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights",
-      "ContinuousLinearMap.diagonal_weight_nonneg",
-      "QuantumTheory.DensityOperator.isSelfAdjoint",
-      "QuantumTheory.DensityOperator.realTrace_op_eq_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) (a : ρ.op.EigenvectorIndex), ↑a.fst ≤ 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.DensityOperator.eigenvalue_le_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
-    "externalAxioms": [],
-    "docString": "Every nonzero spectral eigenvalue of a density operator is at most one. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.purity_le_one",
-      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
-      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
-    ],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
-      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.purity_le_one",
-      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
-      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) (a : ρ.op.EigenvectorIndex), 0 ≤ ↑a.fst",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.DensityOperator.eigenvalue_nonneg",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
-    "externalAxioms": [],
-    "docString": "Every nonzero spectral eigenvalue of a density operator is nonnegative. ",
-    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.Spectral.EigenvectorFamily",
-    "directWrapperOf": "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
-    "dependents": [
-      "QuantumTheory.DensityOperator.eigenvalue_le_one",
-      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
-      "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
-      "QuantumTheory.measurementExpectation_eq_real_expectation",
-      "QuantumTheory.purity_le_one",
-      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive"
-    ],
-    "crossModuleDirectWrapper": true,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.eigenvalue_le_one",
-      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
-      "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
-      "QuantumTheory.measurementExpectation_eq_real_expectation",
-      "QuantumTheory.purity_le_one",
-      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
-    ],
-    "compiledConsumerCount": 9,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H), (QuantumTheory.entropyOp ρ).IsTraceClass",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.DensityOperator.entropyOp_isTraceClass",
-    "module": "LeanCondensedMatter.QuantumTheory.Entropy.Basic",
-    "externalAxioms": [],
-    "docString": "In finite dimensions, the entropy operator is trace-class. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues",
-      "ContinuousLinearMap.orthonormal_eigenvectorFamily",
-      "QuantumTheory.entropyOp_isCompact",
-      "QuantumTheory.entropyOp_isSelfAdjoint"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (ρ : QuantumTheory.DensityOperator H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ),\n  (∀ (i : ι), ρ.op (b i) = ↑(w i) • b i) →\n    (Summable fun i => ‖(w i).negMulLog‖) → (QuantumTheory.entropyOp ρ).IsTraceClass",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
-    "module": "LeanCondensedMatter.QuantumTheory.Entropy.Diagonal",
-    "externalAxioms": [],
-    "docString": "Summable diagonal entropy weights make the entropy operator trace-class. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.diagonal_weight_nonneg",
-      "HilbertBasis.diagonalOp_apply_basis",
-      "HilbertBasis.diagonalOp_isTraceClass",
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
-      "QuantumTheory.entropyOp_apply_eigenvector"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) (A : H →L[ℂ] H), ρ.expectation A = ⋯.trace",
     "standardAxioms": [
       "Classical.choice",
@@ -57877,47 +57821,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) {ι : Type u_2} (d : HilbertBasis ι ℂ H),\n  HasSum (fun i => ρ.op.diagonalExpectationValue ⋯ (d i)) 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.DensityOperator.hasSum_diagonalExpectationValue_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
-    "externalAxioms": [],
-    "docString": "The lossless diagonal expectation values of a density operator sum to one against any Hilbert\nbasis. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_diagonalExpectationValue_eq_traceNorm",
-      "QuantumTheory.DensityOperator.traceNorm_eq_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H), HasSum (fun a => ↑a.fst ^ 2) (QuantumTheory.purity ρ)",
     "standardAxioms": [
@@ -57945,9 +57848,10 @@
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.apply_eigenvectorFamily",
+      "ContinuousLinearMap.orthonormal_eigenvectorFamily",
       "QuantumTheory.DensityOperator.expectation_op",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one"
+      "QuantumTheory.DensityOperator.isSymmetric"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -57990,28 +57894,30 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.eigenvalue_le_one",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.purity_le_one",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSummableRealEigenvalues",
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.isSelfAdjoint",
       "QuantumTheory.DensityOperator.spectralTrace_op_eq_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.eigenvalue_le_one",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.purity_le_one",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58240,26 +58146,26 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.hasSum_real_expectation",
       "QuantumTheory.DensityOperator.realTrace_op_eq_one",
       "QuantumTheory.DensityOperator.spectralTrace_op_eq_one",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
       "QuantumTheory.DensityOperator.hasSum_real_expectation",
       "QuantumTheory.DensityOperator.realTrace_op_eq_one",
       "QuantumTheory.DensityOperator.spectralTrace_op_eq_one",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues"
     ],
     "compiledConsumerCount": 8,
@@ -58297,7 +58203,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_op",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
@@ -58307,12 +58214,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_op",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
+      "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58471,9 +58379,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
       "QuantumTheory.DensityOperator.spectralTrace_op_eq_one",
-      "QuantumTheory.DensityOperator.traceNorm_eq_one"
+      "QuantumTheory.DensityOperator.traceNorm_eq_one",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.coe_realTrace",
@@ -58482,9 +58390,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
       "QuantumTheory.DensityOperator.spectralTrace_op_eq_one",
-      "QuantumTheory.DensityOperator.traceNorm_eq_one"
+      "QuantumTheory.DensityOperator.traceNorm_eq_one",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -58533,47 +58441,6 @@
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) {ι : Type u_2} {d : ι → H},\n  Orthonormal ℂ d →\n    (Summable fun i => ρ.op.diagonalExpectationValue ⋯ (d i)) ∧ ∑' (i : ι), ρ.op.diagonalExpectationValue ⋯ (d i) ≤ 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.DensityOperator.sum_diagonalExpectationValue_le_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
-    "externalAxioms": [],
-    "docString": "The lossless diagonal-expectation sum over any orthonormal family is bounded above by one. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm",
-      "QuantumTheory.DensityOperator.traceNorm_eq_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58639,7 +58506,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -58651,9 +58518,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.hasSum_diagonalExpectationValue_eq_one",
-      "QuantumTheory.DensityOperator.norm_expectation_le",
-      "QuantumTheory.DensityOperator.sum_diagonalExpectationValue_le_one"
+      "QuantumTheory.DensityOperator.norm_expectation_le"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
@@ -58662,11 +58527,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.hasSum_diagonalExpectationValue_eq_one",
-      "QuantumTheory.DensityOperator.norm_expectation_le",
-      "QuantumTheory.DensityOperator.sum_diagonalExpectationValue_le_one"
+      "QuantumTheory.DensityOperator.norm_expectation_le"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58701,7 +58564,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass",
+      "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "QuantumTheory.entropyOp_isSelfAdjoint",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
@@ -58746,12 +58609,15 @@
       "QuantumTheory.vonNeumannEntropy_eigenbasisGibbsDensityOperator"
     ],
     "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights",
       "ContinuousLinearMap.diagonal_weight_nonneg",
-      "QuantumTheory.DensityOperator.diagonal_weight_le_one",
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
+      "QuantumTheory.DensityOperator.isSelfAdjoint",
+      "QuantumTheory.DensityOperator.realTrace_op_eq_one",
+      "QuantumTheory.entropyOp_apply_eigenvector",
       "QuantumTheory.entropyOp_isSelfAdjoint",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
-      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace"
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "Real.weight_le_of_hasSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -58793,7 +58659,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass",
+      "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "QuantumTheory.entropyOp_isSelfAdjoint",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum"
@@ -72912,16 +72778,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.abs_mass_le_energy",
-      "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap"
+      "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.abs_mass_le_energy",
-      "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap"
+      "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -73004,8 +72872,7 @@
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.tendsto_radialInterbandBastinPairDensity",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge.0.QuantumTheory.Models.MassiveDirac.continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge.0.QuantumTheory.Models.MassiveDirac.continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.abs_mass_le_energy"
@@ -73018,10 +72885,9 @@
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence.0.QuantumTheory.Models.MassiveDirac.tendsto_radialInterbandBastinPairDensity",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge.0.QuantumTheory.Models.MassiveDirac.continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge.0.QuantumTheory.Models.MassiveDirac.continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90301,7 +90167,8 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.abs_mass_le_energy",
       "QuantumTheory.Models.MassiveDirac.energy_nonneg",
-      "QuantumTheory.Models.MassiveDirac.interbandEnergyGap_eq"
+      "QuantumTheory.Models.MassiveDirac.interbandEnergyGap_eq",
+      "QuantumTheory.TwoBand.abs_bandSign"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -108144,6 +108011,50 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ (band : QuantumTheory.TwoBand), |band.bandSign| = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.TwoBand.abs_bandSign",
+    "module": "LeanCondensedMatter.QuantumTheory.TwoBand",
+    "externalAxioms": [],
+    "docString": "Either spectral branch has unit absolute sign. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "QuantumTheory.TwoBand.lower.bandSign = -1",
     "standardAxioms": [
@@ -108929,9 +108840,11 @@
       "QuantumTheory.measurementExpectation_eq_sum"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
+      "ContinuousLinearMap.IsTraceClass.isCompact",
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
+      "ContinuousLinearMap.orthonormal_eigenvectorFamily",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one"
+      "QuantumTheory.DensityOperator.isSymmetric"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -109429,7 +109342,7 @@
       "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
       "QuantumTheory.eigenbasisGibbsProbability_nonneg",
       "QuantumTheory.eigenbasisPartitionFunction_pos",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action",
+      "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass",
       "SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_of_mode",
       "SecondQuantization.Common.canonicalFullGibbsWeight_nonneg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability.0.SecondQuantization.Fermionic.summable_occupationWeightProduct"
@@ -109444,7 +109357,7 @@
       "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
       "QuantumTheory.eigenbasisGibbsProbability_nonneg",
       "QuantumTheory.eigenbasisPartitionFunction_pos",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action",
+      "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass",
       "SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_of_mode",
       "SecondQuantization.Common.canonicalFullGibbsWeight_nonneg",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability.0.SecondQuantization.Fermionic.summable_occupationWeightProduct"
@@ -110083,60 +109996,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) (a : ρ.op.EigenvectorIndex), ‖ContinuousLinearMap.eigenvectorFamily ⋯ a‖ = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.eigenvectorFamily_norm_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
-    "externalAxioms": [],
-    "docString": "Each vector of the density operator's spectral eigenvector family is a unit vector. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
-      "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.isCompact",
-      "ContinuousLinearMap.orthonormal_eigenvectorFamily",
-      "QuantumTheory.DensityOperator.isSymmetric"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
-      "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
-    ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) {v : H} {c : ℝ},\n  ↑ρ.op v = ↑c • v → (QuantumTheory.entropyOp ρ) v = ↑c.negMulLog • v",
     "standardAxioms": [
       "Classical.choice",
@@ -110156,8 +110015,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues"
     ],
     "dependencies": [
@@ -110166,11 +110024,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass_of_diagonal",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110184,7 +110041,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H), IsCompactOperator ⇑(QuantumTheory.entropyOp ρ)",
     "standardAxioms": [
       "Classical.choice",
@@ -110192,7 +110049,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -110203,19 +110060,15 @@
     "docString": "The entropy operator of a density operator is compact. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass"
-    ],
+    "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.isCompact",
       "isCompactOperator_cfc_of_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110249,11 +110102,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace"
     ],
@@ -110261,15 +110112,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.DensityOperator.entropyOp_isTraceClass",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum",
-      "QuantumTheory.hasSum_entropyOp_diagonal",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
       "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111150,52 +110999,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (K : H →L[ℂ] H) (htrace : K.IsTraceClass) (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ),\n  (∀ (i : ι), K (b i) = ↑(QuantumTheory.eigenbasisBoltzmannWeight E β i) • b i) →\n    HasSum (fun i => ↑(QuantumTheory.eigenbasisBoltzmannWeight E β i)) htrace.trace",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.hasSum_eigenbasisBoltzmannWeight_of_basis_action",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator",
-    "externalAxioms": [],
-    "docString": "If supplied trace-class heat data act diagonally by the Boltzmann weights, those weights sum to\nthe canonical complex trace. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} (E : ι → ℝ) (β : ℝ),\n  QuantumTheory.EigenbasisGibbsEnergyIntegrable E β →\n    HasSum (fun i => QuantumTheory.eigenbasisGibbsProbability E β i * E i)\n      (QuantumTheory.eigenbasisGibbsEnergyExpectation E β)",
     "standardAxioms": [
       "Classical.choice",
@@ -111289,53 +111092,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (ρ : QuantumTheory.DensityOperator H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ),\n  (∀ (i : ι), ρ.op (b i) = ↑(w i) • b i) →\n    ∀ (htrace : (QuantumTheory.entropyOp ρ).IsTraceClass), HasSum (fun i => (w i).negMulLog) (htrace.realTrace ⋯)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.hasSum_entropyOp_diagonal",
-    "module": "LeanCondensedMatter.QuantumTheory.Entropy.Diagonal",
-    "externalAxioms": [],
-    "docString": "The entropy operator's lossless real trace is the sum of `-wᵢ log wᵢ` in a diagonal presentation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
-      "ContinuousLinearMap.coe_diagonalExpectationValue_right",
-      "QuantumTheory.entropyOp_apply_eigenvector",
-      "QuantumTheory.entropyOp_isSelfAdjoint"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H) (htrace : (QuantumTheory.entropyOp ρ).IsTraceClass),\n  HasSum (fun a => (↑a.fst).negMulLog) (htrace.realTrace ⋯)",
     "standardAxioms": [
       "Classical.choice",
@@ -111412,7 +111168,7 @@
       "SecondQuantization.Bosonic.completedFreeHeatOperator_trace_eq_grandCanonicalPartitionFunction_zero"
     ],
     "dependencies": [
-      "QuantumTheory.hasSum_eigenbasisBoltzmannWeight_of_basis_action"
+      "ContinuousLinearMap.IsTraceClass.hasSum_complex_diagonal_weights"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -111508,7 +111264,6 @@
       "ContinuousLinearMap.orthonormal_eigenvectorFamily",
       "QuantumTheory.DensityOperator.ext",
       "QuantumTheory.DensityOperator.isSymmetric",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
       "QuantumTheory.gibbsOp_isPositive",
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_helmholtzFreeEnergy_eq",
@@ -111779,13 +111534,13 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.isCompact",
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "ContinuousLinearMap.hasSum_eigenvectorFamily",
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
+      "ContinuousLinearMap.orthonormal_eigenvectorFamily",
       "QuantumTheory.DensityOperator.ext",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.isSymmetric",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
       "Real.exists_unique_index_of_hasSum_sq_eq_one"
     ],
     "crossModuleDirectWrapper": false,
@@ -111834,53 +111589,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.IsPureDensity.unitaryConjugate"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (K : H →L[ℂ] H) (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ),\n  (∀ (i : ι), K (b i) = ↑(QuantumTheory.eigenbasisBoltzmannWeight E β i) • b i) →\n    (K.IsTraceClass ↔ QuantumTheory.EigenbasisGibbsSummable E β)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator",
-    "externalAxioms": [],
-    "docString": "For heat data diagonalized by the Boltzmann weights, trace-classness is exactly\nfiniteness of the pure-point partition sum. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass"
-    ],
-    "dependencies": [
-      "HilbertBasis.diagonalOp_apply_basis",
-      "HilbertBasis.diagonalOp_isTraceClass",
-      "QuantumTheory.eigenbasisBoltzmannWeight_nonneg",
-      "QuantumTheory.hasSum_eigenbasisBoltzmannWeight_of_basis_action"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -112007,7 +111715,7 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.isCompact",
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric",
       "QuantumTheory.DensityOperator.hasSum_real_expectation"
     ],
@@ -112562,11 +112270,11 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.DensityOperator.eigenvalue_le_one",
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
-      "QuantumTheory.purity_eq_tsum"
+      "QuantumTheory.purity_eq_tsum",
+      "Real.weight_le_of_hasSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
@@ -112686,7 +112394,7 @@
     "name": "QuantumTheory.real_expectation_eq_tsum_common_eigenbasis",
     "module": "LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation",
     "externalAxioms": [],
-    "docString": "If `ρ` and `hamiltonian` are diagonal in the same Hilbert basis, then\nthe real trace expectation equals `∑' i, w i * E i`. The series is absolutely convergent through the generic\nHilbert–Schmidt diagonal-expectation theorem. ",
+    "docString": "If `ρ` and `hamiltonian` are diagonal in the same Hilbert basis, then\nthe real trace expectation equals `∑' i, w i * E i`. The series is absolutely convergent through the generic\ntrace-class diagonal-pairing theorem. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -113460,10 +113168,11 @@
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.eigenvalue_le_one",
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.entropyOp_isSelfAdjoint",
-      "QuantumTheory.hasSum_negMulLog_eigenvalues"
+      "QuantumTheory.hasSum_negMulLog_eigenvalues",
+      "Real.weight_le_of_hasSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -113562,14 +113271,13 @@
       "ContinuousLinearMap.IsTraceClass.realTrace_eq_spectralTrace",
       "ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "ContinuousLinearMap.orthonormal_eigenvectorFamily",
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg",
       "QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.hasSum_real_expectation",
       "QuantumTheory.DensityOperator.isSymmetric",
       "QuantumTheory.Observable.measurementExpectation_eq_real_expectation",
-      "QuantumTheory.eigenvectorFamily_norm_eq_one",
       "QuantumTheory.exp_neg_beta_energy_le_gibbs_diagonal",
       "QuantumTheory.gibbsOp_isPositive",
       "QuantumTheory.gibbsOp_isTraceClass",
@@ -113624,8 +113332,9 @@
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.eigenvalue_le_one",
-      "QuantumTheory.DensityOperator.eigenvalue_nonneg"
+      "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
+      "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
+      "Real.weight_le_of_hasSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -113960,7 +113669,9 @@
     "dependents": [
       "QuantumTheory.isPureDensity_of_purity_eq_one"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Real.weight_le_of_hasSum"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -114675,6 +114386,56 @@
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {p : ι → ℝ} {s : ℝ}, HasSum p s → (∀ (i : ι), 0 ≤ p i) → ∀ (i : ι), p i ≤ s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Real.weight_le_of_hasSum",
+    "module": "LeanCondensedMatter.Analysis.InfiniteSum.Normalization",
+    "externalAxioms": [],
+    "docString": "Each nonnegative weight is bounded above by the sum of the family. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum",
+      "Real.exists_unique_index_of_hasSum_sq_eq_one"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
+      "QuantumTheory.vonNeumannEntropy_ne_top_and_toReal_eq_tsum",
+      "Real.exists_unique_index_of_hasSum_sq_eq_one"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118506,7 +118267,8 @@
       "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace"
     ],
     "dependencies": [
-      "QuantumTheory.isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action",
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
+      "QuantumTheory.eigenbasisBoltzmannWeight_nonneg",
       "SecondQuantization.Bosonic.completedFreeHeatOperator_basisState",
       "SecondQuantization.Bosonic.completedOccupationHilbertBasis_apply"
     ],
@@ -128341,7 +128103,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.even_card_left_of_invariant_subtype",
+      "Combinatorics.PairingOn.even_card_left",
       "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff"
     ],
     "crossModuleDirectWrapper": false,
@@ -155336,93 +155098,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K n : ℕ} (π : Finpartition Finset.univ) (size : ↥π.parts → ℕ),\n  size ∈ SecondQuantization.Fermionic.ExternalInsertionBlockLayout.realizableInteractionSizeVectors π ↔\n    Nonempty (Combinatorics.FamilySlotShuffleTo size n)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
-    "externalAxioms": [],
-    "docString": "A degree distribution is realizable precisely when it admits a family shuffle. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum",
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {K n : ℕ} (π : Finpartition Finset.univ) (size : ↥π.parts → ℕ),\n  size ∈ SecondQuantization.Fermionic.ExternalInsertionBlockLayout.realizableInteractionSizeVectors π ↔ ∑ B, size B = n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
-    "externalAxioms": [],
-    "docString": "Realizable interaction orders sum to the total perturbation order. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (externalTime : Fin (2 * E) → ℝ),\n      (∑ τ,\n          ∑ G,\n            if\n                ((SecondQuantization.Common.ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram\n                      Finset.univ ↑G).externalLabel =\n                  labels then\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude\n                ((SecondQuantization.Common.ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram\n                  Finset.univ ↑G)\n                ε β g externalTime\n            else 0) =\n        ∑ τ,\n          ∑ F,\n            if\n                ((SecondQuantization.Common.ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram\n                      Finset.univ ↑F).externalLabel =\n                  labels then\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n                ((SecondQuantization.Common.ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram\n                  Finset.univ ↑F)\n                ε β g externalTime\n                ((Finset.univ.orderIsoOfFin ⋯).trans\n                  (SecondQuantization.Common.fullInteractionSlotEquiv (σ.ambientRelabel τ)).symm)\n            else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -155725,48 +155400,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standardized"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {K n : ℕ} (π : Finpartition Finset.univ) (f : ↥π.parts → PowerSeries ℂ),\n  ∑ size ∈ SecondQuantization.Fermionic.ExternalInsertionBlockLayout.realizableInteractionSizeVectors π,\n      ∏ B, (PowerSeries.coeff (size B)) (f B) =\n    (PowerSeries.coeff n) (∏ B, f B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
-    "externalAxioms": [],
-    "docString": "The finite Cauchy convolution over realizable interaction orders. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -174845,7 +174478,6 @@
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "crossModuleDirectWrapper": false,
@@ -174868,7 +174500,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (anchor : Fin (2 * K))\n  (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if\n              SecondQuantization.Common.externalComponentPartition\n                  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n                π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ SecondQuantization.Fermionic.ExternalInsertionBlockLayout.realizableInteractionSizeVectors π,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if (↑d).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (anchor : Fin (2 * K))\n  (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if\n              SecondQuantization.Common.externalComponentPartition\n                  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n                π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if (↑d).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174890,7 +174522,7 @@
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors",
+      "Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedExternalInsertionWickDiagram_partition"
     ],
@@ -184267,52 +183899,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : Ring R] [inst_1 : PartialOrder α] [inst_2 : LocallyFiniteOrder α]\n  [inst_3 : DecidableEq α] [inst_4 : DecidableLE α] (f : IncidenceAlgebra R α),\n  f * IncidenceAlgebra.zeta R = 1 → f = IncidenceAlgebra.mu R",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.eq_mu_of_mul_zeta_eq_one",
-    "module": "LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "IncidenceAlgebra.map_mu_apply",
-      "IncidenceAlgebra.mu_orderIso_apply",
-      "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.mu_subtype_apply_of_interval_closed"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "IncidenceAlgebra.map_mu_apply",
-      "IncidenceAlgebra.mu_orderIso_apply",
-      "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.mu_subtype_apply_of_interval_closed"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : CommRing R] [inst_1 : PartialOrder α] [inst_2 : LocallyFiniteOrder α]\n  [inst_3 : DecidableEq α] {p : α → Prop} [inst_4 : LocallyFiniteOrder { t // p t }],\n  (∀ {a b : { t // p t }} {t : α}, ↑a ≤ t → t ≤ ↑b → p t) →\n    ∀ (x y : { t // p t }), (IncidenceAlgebra.mu R) x y = (IncidenceAlgebra.mu R) ↑x ↑y",
     "standardAxioms": [
       "Classical.choice",
@@ -184336,7 +183922,7 @@
       "IncidenceAlgebra.mu_subtype_le_apply"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius.0.IncidenceAlgebra.eq_mu_of_mul_zeta_eq_one"
+      "IncidenceAlgebra.eq_mu_of_sum_Icc"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -187678,7 +187264,8 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.abs_mass_le_energy",
-      "QuantumTheory.Models.MassiveDirac.energy_pos_of_mass_ne_zero"
+      "QuantumTheory.Models.MassiveDirac.energy_nonneg",
+      "QuantumTheory.TwoBand.abs_bandSign"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
