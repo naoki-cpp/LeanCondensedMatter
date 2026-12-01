@@ -3,7 +3,7 @@ import Mathlib.Algebra.Star.SelfAdjoint
 import Mathlib.Algebra.Lie.OfAssociative
 import LeanCondensedMatter.Analysis.Dyson.Series
 import LeanCondensedMatter.Analysis.Dyson.Volterra
-import LeanCondensedMatter.Analysis.Algebra.UnitaryEvolution
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 

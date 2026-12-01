@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Operator.Exponential
-import LeanCondensedMatter.Analysis.Algebra.UnitaryEvolution
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
 import LeanCondensedMatter.QuantumTheory.Postulates
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap

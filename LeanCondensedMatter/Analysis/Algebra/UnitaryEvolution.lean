@@ -1,4 +1,4 @@
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Algebra.Star.UnitaryStarAlgAut
 import Mathlib.Algebra.Group.TypeTags.Basic
@@ -25,38 +25,38 @@ variable {G R : Type*} [AddGroup G] [Ring R] [StarRing R] [Algebra ℂ R]
 variable (U : Multiplicative G →* unitary R)
 
 /-- Heisenberg evolution induced by the supplied one-parameter Schrödinger unitary group. -/
-def heisenbergEvolution (t : G) : R ≃⋆ₐ[ℂ] R :=
+def UnitaryEvolution.conjugation (t : G) : R ≃⋆ₐ[ℂ] R :=
   Unitary.conjStarAlgAut ℂ R (star (U (Multiplicative.ofAdd t)))
 
 /-- The observable is conjugated by the adjoint of the Schrödinger propagator. -/
 theorem heisenbergEvolution_apply (t : G) (A : R) :
-    heisenbergEvolution U t A =
+    UnitaryEvolution.conjugation U t A =
       star (U (Multiplicative.ofAdd t) : R) * A *
         (U (Multiplicative.ofAdd t) : R) := by
   exact Unitary.conjStarAlgAut_star_apply (U (Multiplicative.ofAdd t)) A
 
 @[simp]
 theorem heisenbergEvolution_zero (A : R) :
-    heisenbergEvolution U 0 A = A := by
-  simp [heisenbergEvolution]
+    UnitaryEvolution.conjugation U 0 A = A := by
+  simp [UnitaryEvolution.conjugation]
 
 /-- Successive Heisenberg evolutions add their time parameters. -/
 @[simp]
 theorem heisenbergEvolution_heisenbergEvolution (A : R) (t s : G) :
-    heisenbergEvolution U s (heisenbergEvolution U t A) =
-      heisenbergEvolution U (t + s) A := by
+    UnitaryEvolution.conjugation U s (UnitaryEvolution.conjugation U t A) =
+      UnitaryEvolution.conjugation U (t + s) A := by
   have htime := U.map_mul (Multiplicative.ofAdd t) (Multiplicative.ofAdd s)
   change U (Multiplicative.ofAdd (t + s)) =
     U (Multiplicative.ofAdd t) * U (Multiplicative.ofAdd s) at htime
-  unfold heisenbergEvolution
+  unfold UnitaryEvolution.conjugation
   rw [← Unitary.conjStarAlgAut_mul_apply, ← star_mul, ← htime]
 
 /-- A two-time commutator is the evolution of a relative-time commutator. -/
 theorem lie_heisenbergEvolution_eq_relativeTime (A B : R) (t s : G) :
-    ⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆ =
-      heisenbergEvolution U s ⁅heisenbergEvolution U (t - s) A, B⁆ := by
-  have htime : heisenbergEvolution U s (heisenbergEvolution U (t - s) A) =
-      heisenbergEvolution U t A := by
+    ⁅UnitaryEvolution.conjugation U t A, UnitaryEvolution.conjugation U s B⁆ =
+      UnitaryEvolution.conjugation U s ⁅UnitaryEvolution.conjugation U (t - s) A, B⁆ := by
+  have htime : UnitaryEvolution.conjugation U s (UnitaryEvolution.conjugation U (t - s) A) =
+      UnitaryEvolution.conjugation U t A := by
     rw [heisenbergEvolution_heisenbergEvolution, sub_add_cancel]
   rw [← htime]
   simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
@@ -71,7 +71,7 @@ variable (U : Multiplicative G →* unitary R)
 /-- Unitary conjugation preserves the norm in any complex C-star ring. -/
 @[simp]
 theorem norm_heisenbergEvolution (A : R) (t : G) :
-    ‖heisenbergEvolution U t A‖ = ‖A‖ := by
+    ‖UnitaryEvolution.conjugation U t A‖ = ‖A‖ := by
   have hU := (U (Multiplicative.ofAdd t)).property
   rw [heisenbergEvolution_apply]
   calc
