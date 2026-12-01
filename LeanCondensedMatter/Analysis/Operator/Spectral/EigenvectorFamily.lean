@@ -252,4 +252,25 @@ theorem hasSum_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric
       (a.1.1 : ℂ) (eigenvectorFamily hT a)
   simpa only [heq] using h
 
+/-- Every compact self-adjoint operator is diagonal in a Hilbert basis. The basis extends the canonical
+orthonormal family of nonzero spectral eigenvectors; all additional basis vectors lie in the
+kernel and therefore have weight zero. -/
+theorem exists_diagonal_hilbertBasis
+    (hcompact : IsCompactOperator T) (hself : IsSelfAdjoint T) :
+    ∃ (u : Set H) (b : HilbertBasis u ℂ H) (w : u → ℝ),
+      ∀ i, T (b i) = (w i : ℂ) • b i := by
+  classical
+  obtain ⟨u, b, j, -, hb_j, hker⟩ :=
+    exists_hilbertBasis_extension_eigenvectorFamily hcompact hself.isSymmetric
+  have heigen (x : u) : ∃ c : ℝ, T (b x) = (c : ℂ) • b x := by
+    by_cases hx : x ∈ Set.range j
+    · rcases hx with ⟨a, rfl⟩
+      refine ⟨a.1.1, ?_⟩
+      rw [hb_j]
+      exact apply_eigenvectorFamily hcompact a
+    · refine ⟨0, ?_⟩
+      simpa using hker x hx
+  choose w hw using heigen
+  exact ⟨u, b, w, hw⟩
+
 end ContinuousLinearMap

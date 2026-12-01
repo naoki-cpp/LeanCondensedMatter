@@ -35,36 +35,13 @@ def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     exact hZ.ne' (by exact_mod_cast h)
   exact DensityOperator.normalizePositive T hpos htrace hne
 
-/-- Every density operator is diagonal in a Hilbert basis. The basis extends the canonical
-orthonormal family of nonzero spectral eigenvectors; all additional basis vectors lie in the
-kernel and therefore have weight zero. -/
-theorem DensityOperator.exists_diagonal_hilbertBasis (ρ : DensityOperator H) :
-    ∃ (u : Set H) (b : HilbertBasis u ℂ H) (w : u → ℝ),
-      ∀ i, ρ.op (b i) = (w i : ℂ) • b i := by
-  classical
-  let hρcompact : IsCompactOperator ρ.op := ρ.isTraceClass.isCompact
-  obtain ⟨u, b, j, -, hb_j, hker⟩ :=
-    exists_hilbertBasis_extension_eigenvectorFamily hρcompact ρ.isSymmetric
-  have heigen (x : u) : ∃ c : ℝ, ρ.op (b x) = (c : ℂ) • b x := by
-    by_cases hx : x ∈ Set.range j
-    · rcases hx with ⟨a, rfl⟩
-      refine ⟨a.1.1, ?_⟩
-      rw [hb_j]
-      exact apply_eigenvectorFamily hρcompact a
-    · refine ⟨0, ?_⟩
-      simpa using hker x hx
-  choose w hw using heigen
-  exact ⟨u, b, w, hw⟩
-
 /-- A real eigenvalue appearing in a diagonalization of a positive density operator is
 nonnegative. -/
 theorem DensityOperator.diagonal_weight_nonneg (ρ : DensityOperator H)
     (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) (i : ι) :
-    0 ≤ w i := by
-  have h := ρ.pos.re_inner_nonneg_right (b i)
-  rw [hρ i, inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i] at h
-  simpa using h
+    0 ≤ w i :=
+  ContinuousLinearMap.diagonal_weight_nonneg ρ.pos b w hρ i
 
 /-- The diagonal expectation series is absolutely summable and has sum equal to the canonical
 complex density-state expectation. -/
@@ -72,21 +49,8 @@ theorem DensityOperator.hasSum_expectation_diagonal (ρ : DensityOperator H)
     (A : H →L[ℂ] H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) :
     HasSum (fun i => (w i : ℂ) * inner ℂ (b i) (A (b i))) (ρ.expectation A) := by
-  have hsum :
-      HasSum (fun i => inner ℂ (b i) ((ρ.op * A) (b i))) (ρ.expectation A) := by
-    rw [ρ.expectation_apply]
-    exact (ρ.isTraceClass.comp_right A).hasSum_trace b
-  exact HasSum.congr_fun hsum fun i => by
-    symm
-    rw [mul_apply_eq_comp]
-    calc
-      inner ℂ (b i) (ρ.op (A (b i))) =
-          inner ℂ (ρ.op (b i)) (A (b i)) := by
-        simpa only [ρ.isSelfAdjoint.adjoint_eq] using
-          (ContinuousLinearMap.adjoint_inner_right ρ.op (b i) (A (b i)))
-      _ = (w i : ℂ) * inner ℂ (b i) (A (b i)) := by
-        rw [hρ i, inner_smul_left]
-        simp
+  rw [ρ.expectation_apply]
+  exact ρ.isTraceClass.hasSum_trace_comp_right_diagonal A b (fun i => (w i : ℂ)) hρ
 
 /-- Dimension-independent diagonal expectation formula over a Hilbert basis. -/
 theorem DensityOperator.expectation_eq_tsum_diagonal (ρ : DensityOperator H)
@@ -114,15 +78,10 @@ theorem DensityOperator.hasSum_real_expectation_diagonal (ρ : DensityOperator H
     HasSum (fun i => w i * diagonalExpectationValue A.1 A.2 (b i))
       (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
         ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
-  have hcomplex :
-      HasSum
-        (fun i => ((w i * diagonalExpectationValue A.1 A.2 (b i) : ℝ) : ℂ))
-        (ρ.expectation A.1) :=
-    HasSum.congr_fun (ρ.hasSum_expectation_diagonal A.1 b w hρ) fun i => by
-      rw [Complex.ofReal_mul, coe_diagonalExpectationValue_right]
-  apply Complex.hasSum_ofReal.mp
-  rw [Complex.coe_selfAdjointEquiv]
-  exact hcomplex
+  exact ρ.isTraceClass.hasSum_real_trace_comp_right_diagonal A.1 A.2 b w hρ
+    (by simpa only [DensityOperator.expectation_apply] using
+      (Complex.coe_selfAdjointEquiv
+        ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
 
 /-- The real-valued observable expectation is the `tsum` of the weighted diagonal values. -/
 theorem DensityOperator.real_expectation_eq_tsum_diagonal (ρ : DensityOperator H)
@@ -137,13 +96,9 @@ theorem DensityOperator.real_expectation_eq_tsum_diagonal (ρ : DensityOperator 
 theorem DensityOperator.hasSum_diagonal_weights (ρ : DensityOperator H)
     (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (happly : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) :
-    HasSum w 1 :=
-  HasSum.congr_fun (ρ.hasSum_diagonalExpectationValue_eq_one b) fun i => by
-    symm
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue_right, happly i, inner_smul_right,
-      inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
-    simp
+    HasSum w 1 := by
+  simpa only [ρ.realTrace_op_eq_one] using
+    ρ.isTraceClass.hasSum_diagonal_weights ρ.isSelfAdjoint b w happly
 
 /-- Uniformly bounded operator families have continuous density expectations when their diagonal
 matrix coefficients are continuous. Operator-norm continuity is not required. -/
@@ -154,23 +109,8 @@ theorem DensityOperator.continuous_expectation_of_diagonal
     (F : T → (H →L[ℂ] H)) (C : ℝ) (hbound : ∀ t, ‖F t‖ ≤ C)
     (hcoeff : ∀ i, Continuous (fun t => inner ℂ (b i) (F t (b i)))) :
     Continuous (fun t => ρ.expectation (F t)) := by
-  have heq : (fun t => ρ.expectation (F t)) =
-      (fun t => ∑' i, (w i : ℂ) * inner ℂ (b i) (F t (b i))) :=
-    funext fun t => ρ.expectation_eq_tsum_diagonal (F t) b w hρ
-  rw [heq]
-  apply continuous_tsum (fun i => continuous_const.mul (hcoeff i))
-    ((ρ.hasSum_diagonal_weights b w hρ).summable.mul_right C)
-  intro i t
-  have hw := ρ.diagonal_weight_nonneg b w hρ i
-  have hnorm : ‖b i‖ = 1 := b.orthonormal.1 i
-  have hdiag : ‖inner ℂ (b i) (F t (b i))‖ ≤ C := by
-    calc
-      _ ≤ ‖b i‖ * ‖F t (b i)‖ := norm_inner_le_norm _ _
-      _ ≤ ‖b i‖ * (‖F t‖ * ‖b i‖) :=
-        mul_le_mul_of_nonneg_left ((F t).le_opNorm _) (norm_nonneg _)
-      _ ≤ C := by simpa only [hnorm, one_mul, mul_one] using hbound t
-  simpa only [Pi.mul_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hw] using
-    mul_le_mul_of_nonneg_left hdiag hw
+  change Continuous (fun t => (ρ.isTraceClass.comp_right (F t)).trace)
+  exact ρ.isTraceClass.continuous_trace_comp_right_of_diagonal ρ.pos b w hρ F C hbound hcoeff
 
 /-- A nonnegative diagonal weight of a density operator is at most one. -/
 theorem DensityOperator.diagonal_weight_le_one (ρ : DensityOperator H)

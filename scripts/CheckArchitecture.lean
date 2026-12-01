@@ -262,8 +262,8 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
       moduleName := traceClassOpsModule },
     { declaration := `ContinuousLinearMap.IsTraceClass.trace_adjointConjugate,
       moduleName := traceClassOpsModule },
-    { declaration := `QuantumTheory.DensityOperator.exists_diagonal_hilbertBasis,
-      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal },
+    { declaration := `ContinuousLinearMap.exists_diagonal_hilbertBasis,
+      moduleName := `LeanCondensedMatter.Analysis.Operator.Spectral.EigenvectorFamily },
   ]
 
 private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
