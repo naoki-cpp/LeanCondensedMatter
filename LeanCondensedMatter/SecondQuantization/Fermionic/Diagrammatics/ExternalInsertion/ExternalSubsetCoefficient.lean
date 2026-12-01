@@ -3,6 +3,7 @@ import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign
 import LeanCondensedMatter.Combinatorics.Cumulant.WeightedInversion
 import Mathlib.RingTheory.PowerSeries.Basic
+import Mathlib.Algebra.Order.Antidiag.Pi
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.BooleanAlgebra
@@ -124,64 +125,6 @@ private theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_partition
         if externalComponentPartition d.vertexGraph = π then weight d else 0)]
   exact Finset.sum_congr rfl (by intros; split_ifs <;> simp_all)
 
-/-- Degree distributions over the external blocks with total interaction order `n`. -/
-noncomputable def ExternalInsertionBlockLayout.realizableInteractionSizeVectors
-    {K n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * K)))) :
-    Finset (π.parts → ℕ) := by
-  classical
-  exact ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
-    (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding
-
-/-- Realizable interaction orders sum to the total perturbation order. -/
-theorem ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum
-    {K n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (size : π.parts → ℕ) :
-    size ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π ↔
-      ∑ B : π.parts, size B = n := by
-  classical
-  let e : (π.parts →₀ ℕ) ≃ (π.parts → ℕ) := Finsupp.equivFunOnFinite
-  have hmem (l : π.parts →₀ ℕ) :
-      l ∈ (Finset.univ : Finset π.parts).finsuppAntidiag n ↔
-        ∑ B : π.parts, (e l) B = n := by
-    rw [Finset.mem_finsuppAntidiag]
-    simp only [e, Finsupp.equivFunOnFinite_apply, Finset.subset_univ, and_true]
-  change size ∈ ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
-    e.toEmbedding ↔ _
-  rw [Finset.mem_map]
-  constructor
-  · rintro ⟨l, hl, hls⟩
-    change e l = size at hls
-    rw [← hls]
-    exact (hmem l).mp hl
-  · intro hs
-    refine ⟨e.symm size, (hmem _).mpr ?_, e.apply_symm_apply size⟩
-    simpa only [e.apply_symm_apply] using hs
-
-/-- A degree distribution is realizable precisely when it admits a family shuffle. -/
-theorem ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors
-    {K n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (size : π.parts → ℕ) :
-    size ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π ↔
-      Nonempty (Combinatorics.FamilySlotShuffleTo size n) := by
-  rw [ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors_iff_sum,
-    Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum]
-
-/-- The finite Cauchy convolution over realizable interaction orders. -/
-theorem ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod
-    {K n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (f : π.parts → PowerSeries ℂ) :
-    (∑ size ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π,
-      ∏ B : π.parts, PowerSeries.coeff (size B) (f B)) =
-        PowerSeries.coeff n (∏ B : π.parts, f B) := by
-  classical
-  rw [ExternalInsertionBlockLayout.realizableInteractionSizeVectors, Finset.sum_map]
-  simpa only [Equiv.toEmbedding_apply, Finsupp.equivFunOnFinite_apply] using
-    (PowerSeries.coeff_prod f n Finset.univ).symm
-
 open Classical in
 /-- The fixed-partition physical order-`n` Dyson fiber is the
 Koszul-signed sum over realizable interaction-size vectors of products
@@ -198,7 +141,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
         d.1.1.dysonAmplitude ε β g times else 0) =
-      ∑ size ∈ ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π,
+      ∑ size ∈ (Finset.univ : Finset π.parts).piAntidiag n,
         externalPartitionSourceSign π *
           ∏ B : π.parts,
             ∑ d : {d : ExternalInsertionWickDiagram Mode
@@ -218,13 +161,14 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
     (E := K) (N := n) (ExternalLabel := ExternalFieldLabel Mode)
     (InternalLabel := QuarticVertexLabel Mode) anchor π heven
   let sizeOf : P → π.parts → ℕ := fun d => (e d).1.1
-  let sizes := ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π
+  let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let amplitude : X → ℂ := fun d => d.dysonAmplitude ε β g times
   let w : V → ℂ := fun d => if d.1.externalLabel = labels then amplitude d.1 else 0
   let weight : P → ℂ := fun d => w d.1
-  have hmem (d : P) : sizeOf d ∈ sizes :=
-    (ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors π (sizeOf d)).2
-      ⟨(e d).1.2⟩
+  have hmem (d : P) : sizeOf d ∈ sizes := by
+    exact Finset.mem_piAntidiag.mpr
+      ⟨(Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mp ⟨(e d).1.2⟩),
+        fun _ _ => Finset.mem_univ _⟩
   have hphysical :
       (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
         if externalComponentPartition d.1.1.vertexGraph = π then amplitude d.1.1 else 0) =
@@ -251,7 +195,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       apply Finset.sum_congr rfl
       intro size hs
       obtain ⟨σ⟩ :=
-        (ExternalInsertionBlockLayout.mem_realizableInteractionSizeVectors π size).mp hs
+        Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
+          (Finset.mem_piAntidiag.mp hs).1
       exact ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
         anchor π heven σ labels ε β hβ g times
 
@@ -294,14 +239,21 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
         (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
       else 0
   let blockSeries (B : π.parts) : PowerSeries ℂ := PowerSeries.mk (blockCoeff B)
-  let sizes := ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π
+  let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let sign := externalPartitionSourceSign π
   change _ = sign * PowerSeries.coeff n (∏ B : π.parts, blockSeries B)
   have hfactor :
       (∑ size ∈ sizes, ∏ B : π.parts, blockCoeff B (size B)) =
         PowerSeries.coeff n (∏ B : π.parts, blockSeries B) := by
-    simpa only [blockSeries, PowerSeries.coeff_mk] using
-      (ExternalInsertionBlockLayout.sum_realizableSize_coeff_prod (n := n) π blockSeries)
+    have hs : sizes = ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
+        (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding := by
+      ext size
+      simp [sizes, Finset.mem_piAntidiag, Finset.mem_map_equiv,
+        Finset.mem_finsuppAntidiag]
+    rw [hs, Finset.sum_map]
+    simpa only [blockSeries, PowerSeries.coeff_mk, Equiv.toEmbedding_apply,
+      Finsupp.equivFunOnFinite_apply] using
+      (PowerSeries.coeff_prod blockSeries n Finset.univ).symm
   calc
     _ = ∑ size ∈ sizes, sign * ∏ B : π.parts, blockCoeff B (size B) :=
       sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
