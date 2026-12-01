@@ -80,7 +80,9 @@ theorem forceMatrixTraceNumerator_xy_eq
     rw [smul_dotProduct, dotProduct_smul, rashbaPauliCoefficients_dot_self,
       ← spinOrbitEnergy_sq, Complex.ofReal_pow]
     simp only [smul_eq_mul, Complex.ofReal_div]
-    field_simp [hEc] <;> ring_nf <;> simp only [hs, one_mul, mul_one] <;> ring
+    field_simp [hEc]
+    ring_nf
+    simp only [hs]
   let x : InternalSpace.PauliAxis → ℂ := fun axis =>
     InternalSpace.pauliAxisComponent axis 0 (-(params.rashbaVelocity : ℂ)) 0
   let y : InternalSpace.PauliAxis → ℂ := fun axis =>
@@ -100,7 +102,9 @@ theorem forceMatrixTraceNumerator_xy_eq
   rw [h, hnorm]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, rashbaPauliCoefficients]
-  field_simp [hEc] <;> ring_nf <;> simp only [hs, one_mul, mul_one] <;> ring
+  field_simp [hEc]
+  ring_nf
+  simp only [hs, one_mul]
 
 /-- The force-matrix expression for the x-y Berry curvature. -/
 def forceMatrixBerryCurvature
