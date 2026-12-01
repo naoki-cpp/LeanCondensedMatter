@@ -25,7 +25,8 @@ the partition-facing order and shuffle types while sharing the family extraction
 ## Family-shuffle structure, inversion counts, and signs
 
 `FamilySlotShuffle` owns the order-preserving slot equivalence, finite instances, total-size
-transport, and empty-family construction. It does not define inversion counts or import modular
+transport, empty-family construction, and the relative ambient permutation `ambientRelabel`.
+It does not define inversion counts or import modular
 arithmetic for those laws.
 
 `Shuffle.FamilySlotShuffleInversions` owns the inter-block inversion counts, their total relative to an
@@ -143,8 +144,9 @@ and endpoint separation from `PerfectPairing.PairEndpoints`. Inverse-coordinate 
 private to that owner.
 
 `FiniteIndex.DeletedPositions` also supplies the sum equivalence separating the two removed
-positions from the remaining ordered positions. `PerfectPairing.FirstPair` transports
-the disjoint sum of a two-element pairing and the smaller pairing along that equivalence.
+positions from the remaining ordered positions. `PerfectPairing.FirstPair` specializes
+`PairingOn.splitRight` and `PairingOn.ofSplit` along that equivalence; the inverse laws reuse
+binary splitting and the uniqueness of a perfect pairing on `Bool`.
 It owns both the product decomposition of the normalized
 pair set and the additive reindexing of sums through `Pairing.equivSigma`. These structural laws
 do not depend on crossing geometry, and the product law also applies when the smaller pairing has

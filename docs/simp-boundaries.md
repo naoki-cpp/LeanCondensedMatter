@@ -103,7 +103,6 @@ rules, or empty/zero cases. In particular this covers the current simp API in:
 - `PerfectPairing/Bipartite`
 - `PerfectPairing/EraseZero`
 - `PerfectPairing/PairEndpoints`
-- `PerfectPairing/NormalizedPairRestriction`
 - `PerfectPairing/InsertFirstPair`
 - `PerfectPairing/Examples/Four`
 

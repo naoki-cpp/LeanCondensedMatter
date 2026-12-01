@@ -803,16 +803,16 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
   letI : BEq (ExternalInsertionTimedEvent E n) := instBEqOfDecidableEq
   let f := externalInsertionFixedEventShuffle E n
   let m := externalInsertionMixedEventShuffle externalTime σ
-  have hrel : f.relativePerm m =
+  have hrel : f.ambientRelabel m =
       externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ := by
     apply Equiv.ext
     intro i
-    simp [f, m, Combinatorics.FamilySlotShuffleTo.relativePerm,
+    simp [f, m, Combinatorics.FamilySlotShuffleTo.ambientRelabel,
       externalInsertionFixedEventShuffle, externalInsertionMixedEventShuffle,
       externalInsertionEventShuffle, externalInsertionFixedEventSlotEquiv, externalInsertionMixedEventSlotEquiv,
       externalInsertionStandardToMixedAtomicPositionEquiv, Equiv.trans_apply]
     rfl
-  rw [← hrel, Combinatorics.FamilySlotShuffleTo.relativePerm_sign_eq_oddBlockInversions
+  rw [← hrel, Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
     f m externalInsertionTimedEventRank
     (fun e => (orderedExternalInsertionTimedEvents externalTime σ).idxOf e)
     externalInsertionFixedEventShuffle_lt_iff

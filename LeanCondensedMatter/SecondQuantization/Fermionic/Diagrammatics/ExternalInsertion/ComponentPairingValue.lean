@@ -47,9 +47,9 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mu
       (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
       (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle
   change (((Equiv.Perm.sign
-    (fixedShuffle.relativePerm
+    (fixedShuffle.ambientRelabel
       (d.componentMixedPositionShuffle externalTime σ)) : ℤ) : ℂ)) = _
-  rw [FamilySlotShuffleTo.relativePerm_sign_eq_orderedBlockInversionCount_add
+  rw [FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
     fixedShuffle (d.componentMixedPositionShuffle externalTime σ) blockOrder]
   simp only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
     Int.cast_pow, Int.cast_neg, Int.cast_one]

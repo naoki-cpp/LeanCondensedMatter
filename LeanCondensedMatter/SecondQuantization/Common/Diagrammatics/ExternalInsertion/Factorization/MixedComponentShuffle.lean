@@ -30,7 +30,7 @@ noncomputable def ExternalInsertionDiagram.relativeComponentShuffle
     Equiv.Perm (Fin (2 * (2 * n + E))) :=
   (FamilySlotShuffleTo.castTotalEquiv
       (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
-      (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle).relativePerm
+      (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle).ambientRelabel
     (d.componentMixedPositionShuffle externalTime σ)
 
 /-- The relative component shuffle sign is the ambient mixed-time ordering sign times the product
