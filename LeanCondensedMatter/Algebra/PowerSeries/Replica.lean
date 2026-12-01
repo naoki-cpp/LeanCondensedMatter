@@ -198,97 +198,34 @@ private theorem egfBlockCoeff_succ_succ
           (((j + 1).factorial : R) * coeff (j + 1) Z) *
           egfBlockCoeff Z (n - j) k := by
   let U : PowerSeries R := Z - 1
-  have hderiv := congrArg (coeff n) (PowerSeries.derivative_pow U (k + 1))
-  rw [PowerSeries.coeff_derivative, Nat.add_sub_cancel] at hderiv
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hderiv
-  have hnatCoeff : ∀ i : ℕ,
-      coeff i (((k + 1 : ℕ) : PowerSeries R) * U ^ k) =
-        (k + 1 : R) * coeff i (U ^ k) := by
-    intro i
-    rw [← map_natCast (PowerSeries.C : R →+* PowerSeries R) (k + 1),
-      PowerSeries.coeff_C_mul]
-    simp [Nat.cast_add, Nat.cast_one]
-  simp_rw [hnatCoeff, PowerSeries.coeff_derivative] at hderiv
-  have hderiv' :
-      (n + 1 : R) * coeff (n + 1) ((Z - 1) ^ (k + 1)) =
-        (k + 1 : R) *
-          ∑ i ∈ Finset.range (n + 1),
-            coeff i (U ^ k) * (coeff (n - i + 1) U * (((n - i : ℕ) : R) + 1)) := by
-    calc
-      (n + 1 : R) * coeff (n + 1) ((Z - 1) ^ (k + 1)) =
-          coeff (n + 1) (U ^ (k + 1)) * (n + 1 : R) := by
-            simp [U, mul_comm]
-      _ = ∑ i ∈ Finset.range (n + 1),
-          (k + 1 : R) * coeff i (U ^ k) *
-            (coeff (n - i + 1) U * (((n - i : ℕ) : R) + 1)) := by
-            simpa [Nat.cast_add, Nat.cast_one, mul_assoc] using hderiv
-      _ = (k + 1 : R) *
-          ∑ i ∈ Finset.range (n + 1),
-            coeff i (U ^ k) * (coeff (n - i + 1) U * (((n - i : ℕ) : R) + 1)) := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro i hi
-            ring
-  have hmain :
-      egfBlockCoeff Z (n + 1) (k + 1) =
-        ((n.factorial : R) / (k.factorial : R)) *
-          ∑ i ∈ Finset.range (n + 1),
-            coeff i (U ^ k) * (coeff (n - i + 1) U * (((n - i : ℕ) : R) + 1)) := by
-    rw [egfBlockCoeff]
-    simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-    have hkfac : (k.factorial : R) ≠ 0 :=
-      Nat.cast_ne_zero.mpr k.factorial_ne_zero
-    have hk1 : (k + 1 : R) ≠ 0 := by
-      simpa [Nat.cast_add, Nat.cast_one] using
-        (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k) : ((k + 1 : ℕ) : R) ≠ 0)
-    field_simp [hkfac, hk1]
-    calc
-      (n + 1 : R) * (n.factorial : R) *
-          coeff (n + 1) ((Z - 1) ^ (k + 1)) =
-          (n.factorial : R) *
-            ((n + 1 : R) * coeff (n + 1) ((Z - 1) ^ (k + 1))) := by
-              ring
-      _ = (n.factorial : R) *
-          ((k + 1 : R) *
-            ∑ i ∈ Finset.range (n + 1),
-              coeff i (U ^ k) *
-                (coeff (n - i + 1) U * (((n - i : ℕ) : R) + 1))) := by
-              rw [hderiv']
-      _ = _ := by ring
-  rw [hmain, Finset.mul_sum]
-  have hreflect :
-      (∑ i ∈ Finset.range (n + 1),
-          ((n.factorial : R) / (k.factorial : R)) *
-            (coeff i (U ^ k) * (coeff (n - i + 1) U * (((n - i : ℕ) : R) + 1)))) =
-        ∑ j ∈ Finset.range (n + 1),
-          ((n.factorial : R) / (k.factorial : R)) *
-            (coeff (n - j) (U ^ k) * (coeff (j + 1) U * (j + 1 : R))) := by
-    rw [← Finset.sum_range_reflect]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hjn : j ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-    have hpred : n + 1 - 1 = n := by omega
-    have hsub : n - (n - j) = j := by omega
-    rw [hpred, hsub]
-  rw [hreflect]
+  have hblock (m j : ℕ) :
+      egfBlockCoeff Z m j = egfCoeff (U ^ j) m / (j.factorial : R) := by
+    simp only [egfBlockCoeff, egfCoeff, U, div_eq_mul_inv]
+    ring
+  have hderiv := congrArg (fun f : PowerSeries R => egfCoeff f n)
+    (PowerSeries.derivative_pow U (k + 1))
+  change egfCoeff (PowerSeries.derivative (U ^ (k + 1))) n =
+    egfCoeff (((k + 1 : ℕ) : PowerSeries R) * U ^ (k + 1 - 1) *
+      PowerSeries.derivative U) n at hderiv
+  rw [egfCoeff_derivative, Nat.add_sub_cancel] at hderiv
+  rw [← map_natCast (PowerSeries.C : R →+* PowerSeries R) (k + 1),
+    mul_assoc, egfCoeff_C_mul, mul_comm (U ^ k) (PowerSeries.derivative U),
+    egfCoeff_mul] at hderiv
+  have hdu : PowerSeries.derivative U = PowerSeries.derivative Z := by simp [U]
+  rw [hdu] at hderiv
+  simp_rw [egfCoeff_derivative] at hderiv
+  have hk : ((k + 1 : ℕ) : R) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
+  have hfac : (k.factorial : R) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+  have hcancel (x : R) :
+      ((k + 1 : ℕ) : R) * x / ((k + 1).factorial : R) =
+        x / (k.factorial : R) := by
+    rw [Nat.factorial_succ, Nat.cast_mul]
+    field_simp [hk, hfac] <;> ring
+  rw [hblock, hderiv, hcancel, div_eq_mul_inv, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j hj
-  have hjn : j ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-  have hcoeff : coeff (j + 1) U = coeff (j + 1) Z := by
-    simp [U]
-  rw [hcoeff, egfBlockCoeff]
-  have hchoose := Nat.choose_mul_factorial_mul_factorial hjn
-  have hchooseR :
-      (n.factorial : R) =
-        (n.choose j : R) * (j.factorial : R) * ((n - j).factorial : R) := by
-    norm_cast
-    exact hchoose.symm
-  have hkfac : (k.factorial : R) ≠ 0 :=
-    Nat.cast_ne_zero.mpr k.factorial_ne_zero
-  rw [Nat.factorial_succ]
-  simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-  field_simp [hkfac]
-  rw [hchooseR]
+  rw [hblock]
+  simp only [egfCoeff, div_eq_mul_inv]
   ring
 
 omit [CharZero R] in
@@ -479,13 +416,13 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
     (s.card.factorial : R) * coeff s.card (logOf Z) =
       W.connectedContribution s := by
   have hMomentCoeff :
-      ∀ T : Finset α, powerSeriesMomentCoeff Z T.card = W.normalizedObjectMoment T :=
+      ∀ T : Finset α, egfCoeff Z T.card = W.normalizedObjectMoment T :=
     (powerSeriesMomentSetFunction_eq_iff Z hZ W.normalizedObjectMoment).mp hMoment
   have hpoly := congrArg (fun p : Polynomial R => p.coeff 1)
     (replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s (fun T => by
       calc
         (T.card.factorial : R) * coeff T.card Z = W.objectMoment T := by
-          simpa only [powerSeriesMomentCoeff,
+          simpa only [egfCoeff,
             MultiplicativeWeight.normalizedObjectMoment_apply] using hMomentCoeff T
         _ = Finpartition.momentFromCumulant W.connectedContribution T :=
           W.objectMoment_eq_momentFromCumulant T))

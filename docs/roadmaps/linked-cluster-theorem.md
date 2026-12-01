@@ -41,7 +41,7 @@ No source-functional wrapper is required for this formal partition-function endp
 
 The finite-configuration Dyson trace coefficients and series are owned by
 `Common.Perturbation.DysonTraceSeries`. Their normalized coefficients and labelled vertex moments
-use `PowerSeries.normalizeByConstantCoeff` and `Combinatorics.powerSeriesMomentCoeff` directly;
+use `PowerSeries.normalizeByConstantCoeff` and `PowerSeries.egfCoeff` directly;
 there are no parallel Dyson-specific normalization or moment definitions. The Common trace-series owner proves the normalized coefficient's finite Gibbs-expectation
 identity. Fermionic connected-diagram statements use the specialized
 `Common.dysonTraceSeries (fermionEnergy ε) β V` and its `PowerSeries.normalizeByConstantCoeff`/
