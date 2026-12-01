@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Combinatorics.Common.StableOrder
+import LeanCondensedMatter.Combinatorics.Order.Stable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField

@@ -1,8 +1,8 @@
 import LeanCondensedMatter.Combinatorics.FiniteIndex
 import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Combinatorics.FiniteSumModEq
-import LeanCondensedMatter.Combinatorics.Common.FintypeProduct
-import LeanCondensedMatter.Combinatorics.Common.OrbitRepresentatives
+import LeanCondensedMatter.Combinatorics.FintypeProduct
+import LeanCondensedMatter.Combinatorics.OrbitRepresentatives
 import LeanCondensedMatter.Combinatorics.Shuffle
 import LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius
 import LeanCondensedMatter.Combinatorics.SetPartition

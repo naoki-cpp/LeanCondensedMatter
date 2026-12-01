@@ -1,6 +1,6 @@
 import Mathlib.Order.Partition.Finpartition
 import Mathlib.Data.Fintype.BigOperators
-import LeanCondensedMatter.Combinatorics.Common.FintypeProduct
+import LeanCondensedMatter.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
 
 set_option linter.style.header false

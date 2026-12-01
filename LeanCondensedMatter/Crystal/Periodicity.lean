@@ -14,7 +14,7 @@ import Mathlib.Data.Set.Finite.Range
 Periodicity is derived from the translation-symmetry subgroup rather than stored as unit-cell data.
 The finite-motif condition is finiteness of the quotient of occupied sites by translation orbits. Finite representatives and
 normal forms follow from the generic additive-action orbit lemmas in
-`Combinatorics.Common.OrbitRepresentatives`.
+`Combinatorics.OrbitRepresentatives`.
 Full periodicity additionally requires the translation subgroup, viewed canonically as a
 `ℤ`-submodule, to be a Mathlib full `ℤ`-lattice.
 -/

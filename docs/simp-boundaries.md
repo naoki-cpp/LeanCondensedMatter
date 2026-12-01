@@ -83,7 +83,7 @@ constructor equations, equivalence round trips, partner involutions, canonical m
 rules, or empty/zero cases. In particular this covers the current simp API in:
 
 - `FiniteSetDecomposition`
-- `Common/FiniteOrder`
+- `Order/Finite`
 - `Shuffle/BinaryShuffle`
 - `Shuffle/SlotShuffle`
 - `Shuffle/BinaryShuffleSlots`

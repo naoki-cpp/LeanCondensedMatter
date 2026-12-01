@@ -1,9 +1,10 @@
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
-import LeanCondensedMatter.Combinatorics.Common.StableOrder
+import LeanCondensedMatter.Combinatorics.Order.Stable
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleSign
-import LeanCondensedMatter.Combinatorics.Common.ListFlatMapOrder
+import LeanCondensedMatter.Combinatorics.Order.ListFlatMap
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.List.NodupEquivFin
 import Mathlib.Data.Fintype.EquivFin

@@ -47,7 +47,7 @@ The construction reuses Mathlib's `Finset.orderIsoOfFin` and the generic
 by `Equiv.Finset.union`. The same module owns owner-fiber decompositions and the finite images and
 subtype reindexing induced by an equivalence of a binary sum. These primitives do not depend on
 the partition lattice or on shuffles; consumers import the module directly.
-`Combinatorics.Common.FiniteOrder` owns the increasing enumeration and canonical finite-slot
+`Combinatorics.Order.Finite` owns the increasing enumeration and canonical finite-slot
 standardization laws used by the shuffle and diagrammatic layers. No dependent recursion that removes the first slot is needed.
 
 `Shuffle.BinaryShuffleSlots` owns the adapter from recursive binary shuffles to ambient slot shuffles:

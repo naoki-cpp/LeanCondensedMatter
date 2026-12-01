@@ -6,7 +6,7 @@ status: accepted
 
 Represent an atomic configuration only by its occupied sites and the species label on each site. Keep discreteness and periodicity as separate predicates; derive translations, lattices, motifs, and crystallographic groups from the geometry instead of storing them as redundant primitive data.
 
-Define the full symmetry group using species-preserving ambient isometries, then derive the translation subgroup and its actions on sites. A periodic configuration has discrete translation vectors forming a full Mathlib `ℤ`-lattice and finitely many occupied-site orbits modulo translations. A finite motif and its site decomposition follow from the generic `AddAction.exists_finite_orbit_representatives` and `AddAction.exists_finite_orbit_normal_form` results in `Combinatorics/Common/OrbitRepresentatives.lean`; the motif is not canonical stored data.
+Define the full symmetry group using species-preserving ambient isometries, then derive the translation subgroup and its actions on sites. A periodic configuration has discrete translation vectors forming a full Mathlib `ℤ`-lattice and finitely many occupied-site orbits modulo translations. A finite motif and its site decomposition follow from the generic `AddAction.exists_finite_orbit_representatives` and `AddAction.exists_finite_orbit_normal_form` results in `Combinatorics/OrbitRepresentatives.lean`; the motif is not canonical stored data.
 
 Use the full species-preserving symmetry group as the space-symmetry group. The pure translations form a normal subgroup, and the quotient is canonically equivalent to the image of the linear-part homomorphism (the point group). Do not assume this group extension splits: the representation must allow nonsymmorphic symmetries.
 
