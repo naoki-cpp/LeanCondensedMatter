@@ -133,10 +133,10 @@ private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_rad
             ∂(volume.restrict (Set.Ioc (-radius) radius))) :=
     (stronglyMeasurable_radialInterbandPoleIntegrand
       band e v m broadening hm).integral_prod_right'
-  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
+  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     band e v m _ 0 radius broadening hbroadening.ne']
-  simpa only [targetCenteredInterbandSpectatorCurrentPoleIntegral,
-    intervalIntegral.integral_of_le hab] using
+  simpa only [interbandBastinPoleIntegral, interbandPoleRegularFactorIntegral,
+    targetCenteredInterbandSpectatorCurrentFactor, intervalIntegral.integral_of_le hab] using
     hIntegral.const_mul (-2 * Complex.I : ℂ)
 
 /-- The real radial Bastin density is strongly measurable for positive broadening. -/
