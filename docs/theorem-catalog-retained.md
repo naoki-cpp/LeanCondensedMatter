@@ -244,7 +244,7 @@ using a zero-consumer signal as grounds for changing its retention.
   endpoint `Tr(U T U†) = Tr(T)` under `U†U = 1`, derived directly from general trace cyclicity.
 - `Combinatorics.PairingOn.pairEndpoint_ne_of_normalizedPair_ne` — canonical indexed endpoint-separation
   theorem: distinct normalized pairs have distinct endpoints for arbitrary `Fin 2` endpoint choices.
-  The coordinate four-inequality theorem is a downstream specialization used by crossing arguments.
+  Crossing and first-pair arguments specialize the indexed theorem directly.
 - `Combinatorics.BinaryShuffle.toSlotShuffle_injective` — injectivity of the public map from
   recursive binary shuffles to ambient slot shuffles. `BinaryShuffle.slotShuffleEquiv` uses this
   theorem together with the separately proved cardinality formulas to establish bijectivity;

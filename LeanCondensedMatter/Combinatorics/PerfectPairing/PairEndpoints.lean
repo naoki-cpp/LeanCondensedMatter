@@ -35,14 +35,9 @@ theorem PairingOn.prod_pairs_eq_prod_of_equiv {α A R : Type*}
     (f : A → R) (hvalue : ∀ a, value (e a).1.1 (e a).1.2 = f a) :
     (∏ pr ∈ pairing.pairs, value pr.1 pr.2) = ∏ a, f a := by
   classical
-  calc
-    _ = ∏ pr : pairing.NormalizedPair, value pr.1.1 pr.1.2 :=
-      (pairing.prod_normalizedPair_eq_prod_pairs value).symm
-    _ = ∏ a : A, value (e a).1.1 (e a).1.2 :=
-      (Equiv.prod_comp e (fun pr => value pr.1.1 pr.1.2)).symm
-    _ = _ := by
-      apply Fintype.prod_congr
-      exact hvalue
+  rw [← pairing.prod_normalizedPair_eq_prod_pairs value]
+  exact (Fintype.prod_equiv e f (fun pr => value pr.1.1 pr.1.2)
+    (fun x => (hvalue x).symm)).symm
 
 /-- Select endpoint `0` or endpoint `1` of an ordered pair. -/
 def pairEndpointAt {α : Type*} (pair : α × α) (k : Fin 2) : α :=
@@ -227,16 +222,6 @@ theorem PairingOn.pairEndpoint_ne_of_normalizedPair_ne {α : Type*} [Fintype α]
     pairing.pairEndpointEquiv.injective (by
       simpa only [pairing.pairEndpointEquiv_apply] using h)
   exact hpq (congrArg Prod.fst hargs)
-
-/-- Distinct normalized pairs in one pairing cannot share an endpoint. -/
-theorem PairingOn.normalizedPair_endpoints_ne_of_ne {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
-    (p q : pairing.NormalizedPair) (hpq : p ≠ q) :
-    p.1.1 ≠ q.1.1 ∧ p.1.1 ≠ q.1.2 ∧ p.1.2 ≠ q.1.1 ∧ p.1.2 ≠ q.1.2 := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa using pairing.pairEndpoint_ne_of_normalizedPair_ne p q hpq (0 : Fin 2) (0 : Fin 2)
-  · simpa using pairing.pairEndpoint_ne_of_normalizedPair_ne p q hpq (0 : Fin 2) (1 : Fin 2)
-  · simpa using pairing.pairEndpoint_ne_of_normalizedPair_ne p q hpq (1 : Fin 2) (0 : Fin 2)
-  · simpa using pairing.pairEndpoint_ne_of_normalizedPair_ne p q hpq (1 : Fin 2) (1 : Fin 2)
 
 /-- A partner-intertwining order embedding sends normalized pairs injectively to normalized pairs. -/
 noncomputable def PairingOn.normalizedPairEmbedding {α β : Type*}

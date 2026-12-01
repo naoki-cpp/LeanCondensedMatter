@@ -77,10 +77,14 @@ theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
     (p q : pairing.NormalizedPair) (hne : p ≠ q) :
     Nat.ModEq 2 (pairEndpointInversionCount p.1 q.1)
       (if Crosses p.1 q.1 ∨ Crosses q.1 p.1 then 1 else 0) := by
-  have hEnds := pairing.normalizedPair_endpoints_ne_of_ne p q hne
-  exact (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
+  have h := pairing.pairEndpoint_ne_of_normalizedPair_ne p q hne
+  refine (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
     (pairing.pairs_normalized p.2) (pairing.pairs_normalized q.2)
-    hEnds.1 hEnds.2.1 hEnds.2.2.1 hEnds.2.2.2).trans (by split_ifs <;> decide)
+    ?_ ?_ ?_ ?_).trans (by split_ifs <;> decide)
+  · simpa only [pairEndpointAt_zero] using h 0 0
+  · simpa only [pairEndpointAt_zero, pairEndpointAt_one] using h 0 1
+  · simpa only [pairEndpointAt_zero, pairEndpointAt_one] using h 1 0
+  · simpa only [pairEndpointAt_one] using h 1 1
 
 /-- Geometric crossings between disjoint families of normalized pairs have the parity of the
 inversions between their endpoint positions. Each local pair may be presented in either endpoint
