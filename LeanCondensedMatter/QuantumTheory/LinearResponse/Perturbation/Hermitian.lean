@@ -1,5 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent
 import Mathlib.Analysis.CStarAlgebra.Basic
+import Mathlib.Algebra.Star.SelfAdjoint
 import Mathlib.Algebra.Lie.OfAssociative
 
 set_option linter.style.header false
@@ -38,9 +39,8 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 interaction picture. -/
 theorem isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint
     (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
-    IsSelfAdjoint (timeDependentInteractionPerturbation U V t) := by
-  change IsSelfAdjoint (heisenbergEvolution U t (V t))
-  rw [isSelfAdjoint_iff, ← map_star, (hV t).star_eq]
+    IsSelfAdjoint (timeDependentInteractionPerturbation U V t) :=
+  (hV t).map (heisenbergEvolution U t)
 
 /-- The interval integral of the interaction-picture perturbation is self-adjoint when `V(t)` is
 self-adjoint at every time. -/
@@ -54,11 +54,8 @@ theorem isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdj
         ∫ s in (0 : ℝ)..t, star (timeDependentInteractionPerturbation U V s) :=
       ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
         (fun s => timeDependentInteractionPerturbation U V s)).symm
-    _ = ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s := by
-      apply intervalIntegral.integral_congr
-      intro s _
-      exact
-        (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV s).star_eq
+    _ = _ := intervalIntegral.integral_congr fun s _ =>
+      (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV s).star_eq
 
 /-- Pointwise self-adjointness of `V(t)` is sufficient for the first propagator variation `K_V(t)`
 to be skew-adjoint. -/
