@@ -72,7 +72,8 @@ theorem mu_orderIso_apply {R α β : Type*} [CommRing R]
       · intro t _
         simp
     change (∑ t ∈ Icc a b, mu R (e a) (e t)) = _
-    rw [hsum, sum_Icc_mu_right, e.injective.eq_iff]
+    rw [hsum, sum_Icc_mu_right]
+    simp only [e.injective.eq_iff]
   exact congrArg (fun f : IncidenceAlgebra R α => f x y) hpulled
 
 /-- Ring homomorphisms preserve the Möbius function. -/
@@ -200,10 +201,10 @@ theorem mu_pi_apply {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
     by_cases h : a = b
     · subst b
       simp
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have hne : ¬ ∀ i, a i = b i := fun he => h (funext he)
       obtain ⟨i, hi⟩ := not_forall.mp hne
-      exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
   exact (congrArg (fun g : IncidenceAlgebra R (∀ i, β i) => g x y) hf).symm
 
 end IncidenceAlgebra
