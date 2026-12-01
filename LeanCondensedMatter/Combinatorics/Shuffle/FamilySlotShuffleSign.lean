@@ -18,12 +18,6 @@ namespace Combinatorics
 
 open scoped BigOperators
 
-/-- The permutation carrying each slot in `σ`'s ambient order to that same tagged slot in `τ`'s
-ambient order. -/
-noncomputable def FamilySlotShuffleTo.relativePerm {ι : Type*} {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total) : Equiv.Perm (Fin total) :=
-  σ.slotEquiv.symm.trans τ.slotEquiv
-
 private def permInversionCount {n : ℕ} (π : Equiv.Perm (Fin n)) : ℕ :=
   ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, if π j < π i then 1 else 0
 
@@ -62,10 +56,10 @@ private theorem sum_Ioi_eq_sum_ite {m : ℕ} (i : Fin m) (g : Fin m → ℕ) :
   ext j
   simp
 
-private theorem relativePerm_inversionCount_eq_sum_blockDisagreementCount
+private theorem ambientRelabel_inversionCount_eq_sum_blockDisagreementCount
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total) :
-    permInversionCount (σ.relativePerm τ) =
+    permInversionCount (σ.ambientRelabel τ) =
       ∑ i : ι, ∑ j : ι, familyBlockDisagreementCount σ τ i j := by
   classical
   unfold permInversionCount
@@ -82,7 +76,7 @@ private theorem relativePerm_inversionCount_eq_sum_blockDisagreementCount
   intro p _
   apply Finset.sum_congr rfl
   intro q _
-  simp only [FamilySlotShuffleTo.relativePerm, Equiv.trans_apply, Equiv.symm_apply_apply]
+  simp only [FamilySlotShuffleTo.ambientRelabel, Equiv.trans_apply, Equiv.symm_apply_apply]
 
 private theorem familyBlockDisagreementCount_self
     {ι : Type*} {size : ι → ℕ} {total : ℕ}
@@ -105,19 +99,19 @@ private theorem familyBlockDisagreementCount_self
 /-- For two orders of contiguous blocks, only exchanges between odd-sized
 blocks affect the relative permutation sign. The rank functions describe the
 two block orders; no assumption is needed on ranks of empty blocks. -/
-theorem FamilySlotShuffleTo.relativePerm_sign_eq_oddBlockInversions
+theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total) (r s : ι → ℕ)
     (hσ : ∀ i j : ι, i ≠ j → ∀ (p : Fin (size i)) (q : Fin (size j)),
       (σ.slotEquiv ⟨i, p⟩ < σ.slotEquiv ⟨j, q⟩) ↔ r i < r j)
     (hτ : ∀ i j : ι, i ≠ j → ∀ (p : Fin (size i)) (q : Fin (size j)),
       (τ.slotEquiv ⟨i, p⟩ < τ.slotEquiv ⟨j, q⟩) ↔ s i < s j) :
-    Equiv.Perm.sign (σ.relativePerm τ) =
+    Equiv.Perm.sign (σ.ambientRelabel τ) =
       (-1 : ℤˣ) ^ (∑ i : ι, ∑ j : ι,
         if r i < r j ∧ s j < s i then (size i % 2) * (size j % 2) else 0) := by
   classical
   rw [sign_eq_neg_one_pow_permInversionCount,
-    relativePerm_inversionCount_eq_sum_blockDisagreementCount]
+    ambientRelabel_inversionCount_eq_sum_blockDisagreementCount]
   apply pow_eq_of_mod_two_eq (by decide)
   change Nat.ModEq 2 _ _
   refine Nat.ModEq.sum ?_
@@ -182,16 +176,16 @@ private theorem familyBlockDisagreementCount_add_swap_mod_two
       simp [hσ, hτ, asymm hσ, asymm hτ, Nat.ModEq]
   simpa only [Finset.sum_add_distrib] using hsum
 
-private theorem relativePerm_inversionCount_mod_two
+private theorem ambientRelabel_inversionCount_mod_two
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total)
     (blockOrder : ι ≃ Fin (Fintype.card ι)) :
     Nat.ModEq 2
-      (permInversionCount (σ.relativePerm τ))
+      (permInversionCount (σ.ambientRelabel τ))
       (σ.orderedBlockInversionCount blockOrder +
         τ.orderedBlockInversionCount blockOrder) := by
   classical
-  rw [relativePerm_inversionCount_eq_sum_blockDisagreementCount]
+  rw [ambientRelabel_inversionCount_eq_sum_blockDisagreementCount]
   let rel := familyBlockDisagreementCount σ τ
   let selected := fun i j : ι =>
     if blockOrder i < blockOrder j then
@@ -237,17 +231,17 @@ private theorem relativePerm_inversionCount_mod_two
   rw [hselected] at hsum
   exact hsum
 
-theorem FamilySlotShuffleTo.relativePerm_sign_eq_orderedBlockInversionCount_add
+theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total)
     (blockOrder : ι ≃ Fin (Fintype.card ι)) :
-    Equiv.Perm.sign (σ.relativePerm τ) =
+    Equiv.Perm.sign (σ.ambientRelabel τ) =
       (-1 : ℤˣ) ^
         (σ.orderedBlockInversionCount blockOrder +
           τ.orderedBlockInversionCount blockOrder) := by
   rw [sign_eq_neg_one_pow_permInversionCount]
   exact pow_eq_of_mod_two_eq (by decide)
-    (relativePerm_inversionCount_mod_two σ τ blockOrder)
+    (ambientRelabel_inversionCount_mod_two σ τ blockOrder)
 
 private def binaryBlockTagEquiv (m n : ℕ) :
     (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n where
@@ -325,7 +319,7 @@ theorem sign_relative_binarySplittings_eq_inversionCounts
             if mixed (Sum.inr j) < mixed (Sum.inl i) then 1 else 0)) := by
   let s := binaryBlockShuffle fixed hfixedLeft hfixedRight
   let t := binaryBlockShuffle mixed hmixedLeft hmixedRight
-  have hrelative : s.relativePerm t = fixed.symm.trans mixed := by
+  have hrelative : s.ambientRelabel t = fixed.symm.trans mixed := by
     apply Equiv.ext
     intro p
     change mixed ((binaryBlockTagEquiv m n)
@@ -333,7 +327,7 @@ theorem sign_relative_binarySplittings_eq_inversionCounts
         mixed (fixed.symm p)
     simp
   have hsign :=
-    FamilySlotShuffleTo.relativePerm_sign_eq_orderedBlockInversionCount_add
+    FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
       s t binaryBlockOrder
   rw [hrelative,
     binaryBlockShuffle_orderedBlockInversionCount fixed hfixedLeft hfixedRight,
