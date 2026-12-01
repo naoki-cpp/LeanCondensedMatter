@@ -76,9 +76,9 @@ theorem DensityOperator.expectation_pure
 
 /-- Expectations are contractive in the operator norm. -/
 theorem DensityOperator.norm_expectation_le (ρ : DensityOperator H) (A : H →L[ℂ] H) :
-    ‖ρ.expectation A‖ ≤ ‖A‖ :=
-  by
-    simpa only [ρ.traceNorm_eq_one, mul_one] using ρ.isTraceClass.norm_trace_comp_right_le A
+    ‖ρ.expectation A‖ ≤ ‖A‖ := by
+  rw [ρ.expectation_apply]
+  simpa only [ρ.traceNorm_eq_one, mul_one] using ρ.isTraceClass.norm_trace_comp_right_le A
 
 /-- The expectation of the identity operator is one. -/
 @[simp]
