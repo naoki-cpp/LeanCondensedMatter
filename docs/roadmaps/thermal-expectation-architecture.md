@@ -278,7 +278,7 @@ or trace ensemble-independent: the chosen state is a separate input.
 | Layer | Existing owner | Ensemble dependence |
 |---|---|---|
 | Algebraic operator products, imaginary-time Dyson coefficients, coefficientwise integration | `Common.Perturbation.DysonExpansion`, `Common.Perturbation.FiniteOperatorIntegral` | No Gibbs state, fixed particle number, or chemical potential is assumed. |
-| Formal series normalization and connected/moment/cumulant combinatorics | `Analysis.PowerSeries.Normalization`, `Analysis.PowerSeries.Moment`, `Combinatorics.Cumulant` | Purely algebraic; state-dependent moment identities are *inputs* to the connected-diagram proof. |
+| Formal series normalization and connected/moment/cumulant combinatorics | `RingTheory.PowerSeries.Normalization`, `RingTheory.PowerSeries.Moment`, `Combinatorics.Cumulant` | Purely algebraic; state-dependent moment identities are *inputs* to the connected-diagram proof. |
 | Normalized two-point subtraction and composite-current field expansions | `connectedCorrelation`, `Fermionic.Transport.CurrentInsertions` | The subtraction and finite-sum expansion do not require Gibbs; physical second-cumulant interpretation requires normalization. |
 | Abstract thermal pairing induction | `Common.Thermal.BlochDeDominicis.ExpectationRecursion` | The induction is generic, but each concrete state must prove its first-pair recurrence; fixed-`N` Wick factorization is **not** automatic. |
 | Finite trace ratios and normalized Dyson trace-series coefficients | `Common.Thermal.FiniteGibbsCoordinate`, `Common.Perturbation.DysonTraceSeries` | Concrete Gibbs specialization on the supplied finite configuration type. That type may be a selected sector or all configurations; the trace ratio alone does not select an ensemble. |
@@ -319,8 +319,8 @@ remain separate targets.
 ## Scalar exchange expansion
 
 The finite position-indexed expansion of a recursive exchange sum is owned by
-`Analysis/Algebra/ScalarExchange.lean`. `ScalarExchange.peelSum_eq_sum` applies to labelled
-factors; `ScalarExchange.peelSumWithCoefficients_eq_sum` applies to factors paired with their
+`Algebra/ScalarExchange.lean`. `ScalarExchange.peelSum_eq_sum` gives the position-indexed expansion for both labelled
+factors and factors paired with their
 scalar coefficients. The coefficient-paired form specializes the labelled recursion instead
 of maintaining a second implementation. Both preserve ordered products after deleting one position
 and accept an arbitrary complex exchange factor. Common finite Gibbs, bosonic free Gibbs, and completed

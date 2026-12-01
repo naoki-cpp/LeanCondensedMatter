@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 
 set_option linter.style.header false
@@ -9,7 +9,7 @@ set_option linter.style.header false
 
 `ExchangeAlgebra` packages the all-index CAR/CCR relations through the statistics-selected
 `exchangeCommutator`, which specializes the representation-independent scalar bracket in
-`Analysis.Algebra.ScalarExchange`. Concrete fermionic and bosonic instances remain in their own layers.
+`Algebra.ScalarExchange`. Concrete fermionic and bosonic instances remain in their own layers.
 -/
 
 namespace SecondQuantization

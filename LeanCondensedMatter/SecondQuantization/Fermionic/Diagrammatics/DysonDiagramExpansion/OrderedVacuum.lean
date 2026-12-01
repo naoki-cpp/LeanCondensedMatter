@@ -1,3 +1,4 @@
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
@@ -62,7 +63,7 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
       have hfac : ((k.factorial : ℕ) : ℂ) ≠ 0 := by
         exact_mod_cast Nat.factorial_ne_zero k
       apply mul_left_cancel₀ hfac
-      simpa only [Combinatorics.powerSeriesMomentCoeff, mul_assoc, mul_comm,
+      simpa only [PowerSeries.egfCoeff, mul_assoc, mul_comm,
         mul_left_comm] using hkey.symm
 
 end Fermionic

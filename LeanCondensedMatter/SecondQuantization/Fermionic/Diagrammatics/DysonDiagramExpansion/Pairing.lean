@@ -1,6 +1,7 @@
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LegFamily
-import LeanCondensedMatter.Analysis.PowerSeries.Moment
+import LeanCondensedMatter.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 
@@ -173,7 +174,7 @@ theorem finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_expl
 /-- The generic normalized Dyson-series moment of the quartic interaction in the pairing-evaluator presentation. -/
 theorem dysonVertexMoment_quarticInteraction_eq_sum_vertexLabel_pairingEvaluation {α : Type*}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ) (S : Finset α) :
-    Combinatorics.powerSeriesMomentCoeff
+    PowerSeries.egfCoeff
       (PowerSeries.normalizeByConstantCoeff
         (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) S.card =
       (S.card.factorial : ℂ) * (-1 : ℂ) ^ S.card *
@@ -182,7 +183,7 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_vertexLabel_pairingEvaluatio
             intervalIntegral.orderedSimplexIntegral S.card β
               (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) := by
   classical
-  rw [Combinatorics.powerSeriesMomentCoeff,
+  rw [PowerSeries.egfCoeff,
     Common.coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectation]
   have hgeneral :=
     finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_explicitMu

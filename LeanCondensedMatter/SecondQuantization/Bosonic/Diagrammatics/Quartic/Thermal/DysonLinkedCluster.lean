@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Analysis.PowerSeries.Cumulant
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.RingTheory.PowerSeries.Cumulant
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv
 import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Factorization
 import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Pairing
@@ -53,7 +54,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
         W.normalizedObjectMoment := by
     rw [Combinatorics.powerSeriesMomentSetFunction_eq_iff]
     intro S
-    simp only [Combinatorics.powerSeriesMomentCoeff, coeff_grandCanonicalGibbsDysonSeries]
+    simp only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries]
     change
       (S.card.factorial : ℂ) *
           grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card β =

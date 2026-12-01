@@ -21,7 +21,7 @@ set_option linter.style.header false
 # Analysis
 
 General mathematical infrastructure: algebra, matrices, Fourier analysis, lattice and spherical
-geometry, special functions, formal power series, differential equations, Dyson expansions,
+geometry, special functions, analytic power-series bridges, differential equations, Dyson expansions,
 ordered-simplex integration, functional calculus, operator theory, infinite sums, calculus,
 conservation laws, and inequalities.
 

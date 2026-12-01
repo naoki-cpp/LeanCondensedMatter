@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 
 set_option linter.style.header false

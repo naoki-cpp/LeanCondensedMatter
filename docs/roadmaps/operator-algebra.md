@@ -5,20 +5,18 @@ second quantization.
 
 ## Quadratic normalization
 
-`Analysis/Algebra/QuadraticNormalization.lean` owns
-`Algebra.inv_smul_mul_self_eq_one`: if `H * H = E ^ 2 • 1` and `E ≠ 0`,
-then `E⁻¹ • H` squares to the identity in a semiring algebra over a field.
-The same module owns `Algebra.quadratic_shift_mul_projector` and
-`Algebra.quadratic_projector_isIdempotent`, together with the complementary-projector
-identity and complete orthogonal family theorem, for associative ring algebras over
-characteristic-zero fields. Massive Dirac and Rashba-exchange models supply
-their respective quadratic-energy identities as hypotheses, without a Pauli-specific wrapper.
+`RingTheory/Idempotents/Involution.lean` owns quadratic normalization to an involution and shifted
+projector eigenvalue identities. Half-sums of involutions are idempotent whenever two is invertible
+in the scalar field; complementary half-sums resolve the identity for arbitrary algebra elements.
+`Algebra.involution_half_sums_completeOrthogonalIdempotents` gives orthogonality for complete
+families of pairwise opposite involutions. The two-band API supplies the normalized involutions
+from the quadratic-energy identity.
 
 ## Fixed-sign commutator algebra
 
 The ordinary associative commutator is available through Mathlib's
 Lie bracket `⁅A, B⁆ = A * B - B * A`. The project-specific
-`ScalarExchange.zetaCommutator` in `Analysis/Algebra/ScalarExchange.lean`
+`ScalarExchange.zetaCommutator` in `Algebra/ScalarExchange.lean`
 expresses `A * B - ζ • (B * A)` for complex algebras, with the ordinary
 bracket recovered at `ζ = 1`. Second-quantization consumers select
 the exchange scalar through `Statistics.zetaInt`.

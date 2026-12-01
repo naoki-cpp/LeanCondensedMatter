@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
 
 set_option linter.style.header false
@@ -64,7 +64,7 @@ theorem FreeThermalField.operator_comp_operator_eq_exchangeValue
 noncomputable def FreeThermalField.operatorPeelSum (C : FreeThermalField Mode)
     (fields : List (FreeThermalField Mode)) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
   ScalarExchange.peelSum FreeThermalField.operator
-    FreeThermalField.exchangeValue 1 C fields
+    (FreeThermalField.exchangeValue C) 1 fields
 
 /-- Repeated CCR exchange of the first free thermal field through an arbitrary finite tail. -/
 theorem FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum
@@ -73,11 +73,10 @@ theorem FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum
       C.operatorPeelSum fields +
         (FreeThermalField.orderedProduct fields).comp C.operator := by
   have h := ScalarExchange.mul_prod_eq_peelSum
-    FreeThermalField.operator FreeThermalField.exchangeValue (1 : ℂ)
-    (fun C D => by
+    FreeThermalField.operator (FreeThermalField.exchangeValue C) (1 : ℂ)
+    C.operator fields (fun D _ => by
       simpa [Module.End.mul_eq_comp, Module.End.one_eq_id] using
         FreeThermalField.operator_comp_operator_eq_exchangeValue C D)
-    C fields
   simpa [FreeThermalField.orderedProduct, FreeThermalField.operatorPeelSum,
     Module.End.mul_eq_comp] using h
 

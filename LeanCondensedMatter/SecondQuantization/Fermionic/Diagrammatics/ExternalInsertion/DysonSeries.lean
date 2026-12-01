@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.PowerSeries.Normalization
+import LeanCondensedMatter.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral

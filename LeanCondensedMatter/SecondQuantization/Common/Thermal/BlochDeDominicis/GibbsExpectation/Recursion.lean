@@ -68,7 +68,7 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
         (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
   have hpeel :
       finiteGibbsExpectation energy β (C1.comp (List.prod (l.map Prod.fst))) =
-        finiteGibbsExpectation energy β (ScalarExchange.peelSumWithCoefficients ζ l) /
+        finiteGibbsExpectation energy β (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) /
           (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
     have h := tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1 hcomm
       Summable.of_finite Summable.of_finite
@@ -83,8 +83,8 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
   apply congrArg (fun x : ℂ =>
     x / (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)))
   change (finiteGibbsExpectationLinearMap energy β)
-    (ScalarExchange.peelSumWithCoefficients ζ l) = _
-  rw [ScalarExchange.peelSumWithCoefficients_eq_sum, map_sum]
+    (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) = _
+  rw [ScalarExchange.peelSum_eq_sum, map_sum]
   apply Finset.sum_congr rfl
   intro j _
   simpa only [finiteGibbsExpectation, smul_smul, smul_eq_mul, mul_assoc] using

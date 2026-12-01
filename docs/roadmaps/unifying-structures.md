@@ -68,7 +68,7 @@ existing zero-source formal partition series, the new object must carry physical
 external-insertion semantics.
 
 Current anchors: [finite connected decompositions](../../LeanCondensedMatter/Combinatorics/Cumulant/ConnectedDecomposition.lean),
-[formal-log/cumulant bridge](../../LeanCondensedMatter/Analysis/PowerSeries/Cumulant.lean),
+[formal-log/cumulant bridge](../../LeanCondensedMatter/RingTheory/PowerSeries/Cumulant.lean),
 and [linked-cluster roadmap](linked-cluster-theorem.md).
 
 Implementation gate: first exhibit pre-normalized external-insertion moments and a

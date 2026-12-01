@@ -24,10 +24,10 @@ single-vertex components. The third displays both one-plus-two decompositions an
 three singletons.
 
 The first-order identity is the kernel-checked `PowerSeries.coeff_one_logOf` in
-`Analysis/PowerSeries/Normalization.lean`. The second- and third-order identities are
+`RingTheory/PowerSeries/Normalization.lean`. The second- and third-order identities are
 algebraic specializations of the kernel-checked
 `Combinatorics.powerSeriesMomentCoeff_succ_recurrence` in
-`Analysis/PowerSeries/Moment.lean`; the displayed equations are not
+`RingTheory/PowerSeries/Moment.lean`; the displayed equations are not
 dedicated Lean theorem declarations. The recurrence applies to the normalized fermionic
 `Common.dysonTraceSeries`, whose constant coefficient is one by
 `PowerSeries.constantCoeff_normalizeByConstantCoeff` and
