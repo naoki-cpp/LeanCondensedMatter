@@ -79,6 +79,7 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     simp only [neg_smul]
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
+  have hs : (bandSign band : ℂ) ^ 2 = 1 := by exact_mod_cast bandSign_sq band
   let x : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis (v : ℂ) 0 0
   let y : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis 0 (v : ℂ) 0
   have hx : InternalSpace.pauliCombination x = (v : ℂ) • sigmaX := by
@@ -93,7 +94,7 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   rw [h]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, diracPauliCoefficients]
-  cases band <;> simp [bandSign] <;> field_simp [hEc]
+  field_simp [hEc] <;> ring_nf <;> simp only [hs, one_mul, mul_one] <;> ring
 
 end
 
