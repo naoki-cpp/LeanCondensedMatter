@@ -145,22 +145,19 @@ private theorem externalSubsetPartitionEquiv_sourceSign
         ((externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven)
         orderσ (Fintype.equivFin _)
 
-/-- Restricting the increasing source order to a connected
-subblock agrees with the increasing enumeration of that block in the
-original ambient source coordinates. This is the order-level
-compatibility needed for both labels and insertion times. -/
-private theorem externalSubsetOrderIso_comp
+/-- Nested increasing enumerations agree with the increasing enumeration of the image block. -/
+private theorem externalSubsetOrderIso_comp_of_eq
     (S : Finset (Fin (2 * E))) (heven : Even S.card)
     (B : Finset (Fin (2 * (S.card / 2)))) (hB : Even B.card)
-    (hT : Even (B.map
-      (S.orderEmbOfFin (Nat.two_mul_div_two_of_even heven).symm).toEmbedding).card)
+    (T : Finset (Fin (2 * E))) (hT : Even T.card)
+    (hT_eq : T = B.map
+      (S.orderEmbOfFin (Nat.two_mul_div_two_of_even heven).symm).toEmbedding)
     (i : Fin (2 * (B.card / 2))) :
     ((evenExternalSubsetOrderIso S heven)
       ((evenExternalSubsetOrderIso B hB i).1)).1 =
-    ((evenExternalSubsetOrderIso
-        (B.map (S.orderEmbOfFin
-          (Nat.two_mul_div_two_of_even heven).symm).toEmbedding) hT)
-        (Fin.cast (by simp) i)).1 := by
+    ((evenExternalSubsetOrderIso T hT)
+      (Fin.cast (by simp [hT_eq]) i)).1 := by
+  subst T
   classical
   let hcardS : S.card = 2 * (S.card / 2) :=
     (Nat.two_mul_div_two_of_even heven).symm
@@ -181,23 +178,6 @@ private theorem externalSubsetOrderIso_comp
   calc
     _ = (T.orderEmbOfFin hcardT) i := hg
     _ = _ := ht
-
-/-- Transport nested canonical order enumerations to any provably
-equal ambient block, rather than relying on definitional equality of
-the two finite-set image implementations. -/
-private theorem externalSubsetOrderIso_comp_of_eq
-    (S : Finset (Fin (2 * E))) (heven : Even S.card)
-    (B : Finset (Fin (2 * (S.card / 2)))) (hB : Even B.card)
-    (T : Finset (Fin (2 * E))) (hT : Even T.card)
-    (hT_eq : T = B.map
-      (S.orderEmbOfFin (Nat.two_mul_div_two_of_even heven).symm).toEmbedding)
-    (i : Fin (2 * (B.card / 2))) :
-    ((evenExternalSubsetOrderIso S heven)
-      ((evenExternalSubsetOrderIso B hB i).1)).1 =
-    ((evenExternalSubsetOrderIso T hT)
-      (Fin.cast (by simp [hT_eq]) i)).1 := by
-  subst T
-  exact externalSubsetOrderIso_comp S heven B hB hT i
 
 open Classical in
 /-- The physical moment of any nonempty even external source subset has
@@ -251,37 +231,19 @@ noncomputable def externalSubsetConnectedDiagramSeries
       (evenExternalSubsetTimes times S heven)
   else exact 0
 
-/-- Postcomposition preserves heterogeneous equality of reindexed
-finite-slot families when their indices agree after a cardinality cast. -/
-private theorem externalSubsetFunctions_heq_of_cast
-    {α ι : Type*} {n m : ℕ} (h : n = m) (F : ι → α)
-    (f : Fin (2 * n) → ι) (g : Fin (2 * m) → ι)
-    (hfg : ∀ i, f i = g (Fin.cast (congrArg (2 * ·) h) i)) :
-    HEq (fun i => F (f i)) (fun i => F (g i)) := by
-  cases h
-  apply heq_of_eq
-  funext i
-  exact congrArg F (by simpa using hfg i)
-
-/-- A connected Dyson series is unchanged by heterogeneous equality
-of the ordered external fields and insertion times across equal pair counts. -/
-private theorem connectedExternalInsertionDysonSeries_heq_of_fields
+/-- The connected series depends only on the ordered source indices, up to a cast of
+the pair count. -/
+private theorem connectedExternalInsertionDysonSeries_eq_of_index_cast
     {K L : ℕ} (hKL : K = L)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labelsK : Fin (2 * K) → ExternalFieldLabel Mode)
-    (labelsL : Fin (2 * L) → ExternalFieldLabel Mode)
-    (timesK : Fin (2 * K) → ℝ)
-    (timesL : Fin (2 * L) → ℝ)
-    (hLabels : HEq labelsK labelsL)
-    (hTimes : HEq timesK timesL) :
-    HEq (connectedExternalInsertionDysonSeries ε β g labelsK timesK)
-      (connectedExternalInsertionDysonSeries ε β g labelsL timesL) := by
+    {ι : Type*} (labels : ι → ExternalFieldLabel Mode) (times : ι → ℝ)
+    (f : Fin (2 * K) → ι) (q : Fin (2 * L) → ι)
+    (h : ∀ i, f i = q (Fin.cast (congrArg (2 * ·) hKL) i)) :
+    connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =
+      connectedExternalInsertionDysonSeries ε β g (labels ∘ q) (times ∘ q) := by
   cases hKL
-  have hL : labelsK = labelsL := eq_of_heq hLabels
-  have hT : timesK = timesL := eq_of_heq hTimes
-  cases hL
-  cases hT
-  rfl
+  have hf : f = q := funext (fun i => by simpa using h i)
+  rw [hf]
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
@@ -335,10 +297,8 @@ private theorem externalSubsetConnectedSeries_comp
       (fun i => labels (localIndex i)) (fun i => times (localIndex i)) =
     connectedExternalInsertionDysonSeries ε β g
       (fun i => labels (ambientIndex i)) (fun i => times (ambientIndex i))
-  exact eq_of_heq (connectedExternalInsertionDysonSeries_heq_of_fields
-    hK ε β g _ _ _ _
-    (externalSubsetFunctions_heq_of_cast hK labels localIndex ambientIndex horder)
-    (externalSubsetFunctions_heq_of_cast hK times localIndex ambientIndex horder))
+  exact connectedExternalInsertionDysonSeries_eq_of_index_cast
+    hK ε β g labels times localIndex ambientIndex horder
 
 /-- The Koszul-signed external-partition moment transform of fully
 connected physical Dyson diagram contributions. -/
@@ -668,10 +628,8 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
       (fun p => labels (localIndex p)) (fun p => times (localIndex p)) =
     connectedExternalInsertionDysonSeries (fun k => ε k - μ) β g
       (fun p => labels (id p)) (fun p => times (id p))
-  exact eq_of_heq (connectedExternalInsertionDysonSeries_heq_of_fields
-    hK (fun k => ε k - μ) β g _ _ _ _
-    (externalSubsetFunctions_heq_of_cast hK labels localIndex id horder)
-    (externalSubsetFunctions_heq_of_cast hK times localIndex id horder))
+  exact connectedExternalInsertionDysonSeries_eq_of_index_cast
+    hK (fun k => ε k - μ) β g labels times localIndex id horder
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The finite subset product of external factors agrees with the product in
