@@ -61,6 +61,27 @@ theorem exactSecondMoment_eq_average
   simp [exactSecondMoment, exactSecondMomentCLM, average, LinearMap.finiteWeightedAverage,
     LinearMap.finiteWeightedSum_apply]
 
+/-- The canonical second moment preserves signed imaginary quadratic-form nonpositivity. -/
+theorem exactSecondMoment_dissipative
+    (γ : ℝ) (kernel : H →L[ℂ] H)
+    (hkernel : ∀ ψ : H, γ * (inner ℂ ψ (kernel ψ)).im ≤ 0) (ψ : H) :
+    γ * (inner ℂ ψ (ensemble.exactSecondMoment kernel ψ)).im ≤ 0 := by
+  rw [ensemble.exactSecondMoment_eq_average]
+  change γ * (inner ℂ ψ ((∑ ω, (ensemble.probability ω : ℂ) •
+    ((ensemble.impurityPotential ω).1 * kernel * (ensemble.impurityPotential ω).1)) ψ)).im ≤ 0
+  simp only [sum_apply, smul_apply, inner_sum, inner_smul_right, Complex.im_sum,
+    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, Finset.mul_sum]
+  apply Finset.sum_nonpos
+  intro ω _
+  let V := (ensemble.impurityPotential ω).1
+  have hV : IsSelfAdjoint V := (ensemble.impurityPotential ω).2
+  have hinner : inner ℂ ψ (V (kernel (V ψ))) = inner ℂ (V ψ) (kernel (V ψ)) := by
+    simpa only [← ContinuousLinearMap.star_eq_adjoint, hV.star_eq] using
+      (ContinuousLinearMap.adjoint_inner_right V ψ (kernel (V ψ)))
+  change γ * (ensemble.probability ω * (inner ℂ ψ (V (kernel (V ψ)))).im) ≤ 0
+  rw [hinner, mul_left_comm]
+  exact mul_nonpos_of_nonneg_of_nonpos (ensemble.probability_nonneg ω) (hkernel (V ψ))
+
 /-- If every impurity potential is scalar, `Vω = uω I`, the exact second-moment action is scalar
 multiplication by `E[uω²]`. -/
 theorem exactSecondMoment_eq_scalarSecondMomentStrength_smul

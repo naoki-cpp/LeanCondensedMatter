@@ -48,6 +48,23 @@ noncomputable def scbaShift
   algebraMap ℂ (H →L[ℂ] H) (spectralParameter side energy broadening) -
     ensemble.baseHamiltonian.1 - selfEnergy
 
+/-- A single SCBA update preserves dissipativity whenever the input self-energy is dissipative
+and the supplied Green operator is a right inverse of its shift. -/
+theorem scbaStep_dissipative
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (side : SpectralSide) (energy broadening : ℝ) (selfEnergy G : H →L[ℂ] H)
+    (hdiss : ∀ ψ : H, side.regulator broadening *
+      (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
+    (hG : ensemble.scbaShift side energy broadening selfEnergy * G = 1) (ψ : H) :
+    side.regulator broadening * (inner ℂ ψ (ensemble.exactSecondMoment G ψ)).im ≤ 0 := by
+  apply ensemble.exactSecondMoment_dissipative
+  intro v
+  simpa only [spectralParameter_im] using
+    (QuantumTheory.signed_im_inner_rightInverse_nonpos
+      ensemble.baseHamiltonian.1 selfEnergy G ensemble.baseHamiltonian.2
+      (spectralParameter side energy broadening)
+      (by simpa only [spectralParameter_im] using hdiss) hG v)
+
 private theorem star_scbaShift_retarded
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
     (energy broadening : ℝ) (selfEnergy : H →L[ℂ] H) :
