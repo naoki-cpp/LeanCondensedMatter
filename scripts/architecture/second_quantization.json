@@ -5,6 +5,7 @@
       "modulePrefixes": [
         "LeanCondensedMatter.Algebra",
         "LeanCondensedMatter.RingTheory",
+        "LeanCondensedMatter.LinearAlgebra",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics"
       ],

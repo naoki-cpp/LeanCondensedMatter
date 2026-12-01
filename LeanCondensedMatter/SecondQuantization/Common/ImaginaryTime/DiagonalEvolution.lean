@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
-import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
+import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic

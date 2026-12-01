@@ -432,11 +432,11 @@ one-body observable boundary.
 
 `SecondQuantization.Common.Algebra.AlgebraicFock` owns the reusable occupation-basis coordinate API.
 The scalar-generic support selection rule `Finsupp.CarriesShift` is owned by
-`Analysis.Algebra.FinsuppSupportShift`; particle-number and energy shifts specialize it.
+`LinearAlgebra.Finsupp.SupportShift`; particle-number and energy shifts specialize it.
 For fixed basis labels, `matrixCoeffLinear m n` is the canonical complex-linear functional on
 algebraic-Fock endomorphisms; composition formulas belong there rather than in the trace layer.
 The underlying finite-support coordinate expansion is the scalar-generic theorem in
-`Analysis.Algebra.FinsuppSupportShift`; basis expansion and extensionality use Mathlib's
+`LinearAlgebra.Finsupp.SupportShift`; basis expansion and extensionality use Mathlib's
 `Finsupp` and `Basis` APIs.
 Basis-diagonal operators are represented by the algebra homomorphism
 `Finsupp.diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.

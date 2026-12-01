@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
-import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
+import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
 import Mathlib.Analysis.Normed.Field.Lemmas
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 

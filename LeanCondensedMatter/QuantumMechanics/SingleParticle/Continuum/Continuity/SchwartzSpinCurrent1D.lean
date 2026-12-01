@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D
 import LeanCondensedMatter.Analysis.Matrix.Pauli
-import LeanCondensedMatter.Analysis.Algebra.FiniteComponents
+import LeanCondensedMatter.LinearAlgebra.FiniteComponents
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzTwoLevelSchrodinger1D
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
