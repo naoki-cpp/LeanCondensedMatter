@@ -44,7 +44,7 @@ theorem annihilate_comp_create_self (i : Mode) :
         (s.zetaInt : ℂ) • ((ExchangeAlgebra.create (s := s) (Config := Config) i).comp
           (ExchangeAlgebra.annihilate (s := s) (Config := Config) i)) := by
   have hcomm := ExchangeAlgebra.annihilate_create (s := s) (Config := Config) i i
-  simp only [exchangeCommutator, ScalarExchange.zetaCommutator, if_pos rfl] at hcomm
+  simp only [exchangeCommutator, ScalarExchange.zetaCommutator] at hcomm
   simpa [Module.End.mul_eq_comp] using (sub_eq_iff_eq_add.mp hcomm)
 
 end Common
