@@ -61,6 +61,10 @@ noncomputable def bandSign : TwoBand → ℝ
 @[simp] theorem bandSign_sq (band : TwoBand) : bandSign band ^ 2 = 1 := by
   cases band <;> simp [bandSign]
 
+/-- Either spectral branch has unit absolute sign. -/
+theorem abs_bandSign (band : TwoBand) : |bandSign band| = 1 := by
+  cases band <;> simp [bandSign]
+
 /-- Sum over a branch and its opposite, independently of the chosen branch. -/
 theorem sum_band_eq_add_oppositeBand {M : Type*} [AddCommMonoid M]
     (f : TwoBand → M) (band : TwoBand) :
