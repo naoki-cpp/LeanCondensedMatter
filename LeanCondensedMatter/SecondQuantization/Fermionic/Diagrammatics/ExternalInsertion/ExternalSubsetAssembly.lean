@@ -336,12 +336,6 @@ theorem ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
         else 0 := by
   classical
   let T := layout.interactionBlock (Finset.univ : Finset (Fin n)) B
-  let targetLabels :=
-    evenExternalSubsetLabels labels (B : Finset (Fin (2 * E)))
-      (layout.evenBlocks B)
-  let targetTimes :=
-    evenExternalSubsetTimes times (B : Finset (Fin (2 * E)))
-      (layout.evenBlocks B)
   let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
     (E := (B : Finset (Fin (2 * E))).card / 2)
     (ExternalLabel := ExternalFieldLabel Mode)
