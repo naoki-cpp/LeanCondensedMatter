@@ -181,37 +181,13 @@ private noncomputable def externalSubsetPartitionEquiv
   · intro π
     apply Finpartition.ext
     change (π.parts.image f).image g = π.parts
-    ext B
-    constructor
-    · intro hB
-      obtain ⟨T, hT, hTB⟩ := Finset.mem_image.mp hB
-      obtain ⟨C, hC, hCT⟩ := Finset.mem_image.mp hT
-      have hBC : B = C := by
-        calc
-          B = g T := hTB.symm
-          _ = g (f C) := congrArg g hCT.symm
-          _ = C := hgf C
-      simpa [hBC] using hC
-    · intro hB
-      exact Finset.mem_image.mpr
-        ⟨f B, Finset.mem_image.mpr ⟨B, hB, rfl⟩, hgf B⟩
+    rw [Finset.image_image]
+    exact (Finset.image_congr (g := id) (fun B _ => hgf B)).trans Finset.image_id
   · intro σ
     apply Finpartition.ext
     change (σ.parts.image g).image f = σ.parts
-    ext T
-    constructor
-    · intro hT
-      obtain ⟨B, hB, hBT⟩ := Finset.mem_image.mp hT
-      obtain ⟨C, hC, hCB⟩ := Finset.mem_image.mp hB
-      have hTC : T = C := by
-        calc
-          T = f B := hBT.symm
-          _ = f (g C) := congrArg f hCB.symm
-          _ = C := hfg C (σ.le hC)
-      simpa [hTC] using hC
-    · intro hT
-      exact Finset.mem_image.mpr
-        ⟨g T, Finset.mem_image.mpr ⟨T, hT, rfl⟩, hfg T (σ.le hT)⟩
+    rw [Finset.image_image]
+    exact (Finset.image_congr (g := id) (fun T hT => hfg T (σ.le hT))).trans Finset.image_id
 
 /-- Corresponding blocks under the source-subset partition
 equivalence. It is the restriction of the partition equivalence to
@@ -244,100 +220,6 @@ private noncomputable def externalSubsetPartsEquiv
     obtain ⟨B, hB, hBT⟩ := Finset.mem_image.mp hT
     exact ⟨⟨B, hB⟩, Subtype.ext hBT⟩
   exact Equiv.ofBijective f ⟨hf, hg⟩
-
-/-- In the increasing-order partition shuffle of a source subset,
-the ambient shuffle positions occupied by a block are exactly the
-positions whose source labels belong to that block. This is the
-subset counterpart of `shuffleOfIncreasingOrderFull_blockSlotSet`. -/
-private theorem externalSubsetShuffle_blockSlotSet
-    (S : Finset (Fin (2 * E)))
-    (σ : Finpartition S) (B : σ.parts) :
-    σ.shuffleOfIncreasingOrder.blockSlotSet B =
-      Finset.univ.filter (fun i : Fin S.card =>
-        ((S.orderIsoOfFin rfl) i).1 ∈ (B : Finset (Fin (2 * E)))) := by
-  classical
-  let o : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
-  let orders := σ.partOrdersOfOrder o
-  have hslot (j : Fin (B : Finset (Fin (2 * E))).card) :
-      σ.shuffleOfIncreasingOrder.slotEquiv ⟨B, j⟩ =
-        o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩) := by
-    rfl
-  ext i
-  simp only [Combinatorics.FamilySlotShuffleTo.blockSlotSet, Finset.mem_image,
-    Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨j, hj⟩
-    rw [← hj, hslot]
-    change (o (o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩))).1 ∈
-      (B : Finset (Fin (2 * E)))
-    simpa [Finpartition.equivSigmaParts] using (orders B j).2
-  · intro hi
-    let t : ↥(B : Finset (Fin (2 * E))) :=
-      ⟨((S.orderIsoOfFin rfl) i).1, hi⟩
-    let j := (orders B).symm t
-    refine ⟨j, ?_⟩
-    rw [hslot]
-    have ht : σ.equivSigmaParts.symm ⟨B, orders B j⟩ = o i := by
-      apply Subtype.ext
-      change (orders B j).1 = (o i).1
-      simp [j, t, o]
-    rw [ht]
-    exact o.symm_apply_apply i
-
-/-- The inversion count of the canonical shuffle of a partition
-of a subset is the number of cross-block inversions of the *actual
-ambient labels*. The canonical source-order map is increasing, so
-the result does not depend on gaps in the source subset. -/
-private theorem externalSubsetShuffle_blockInversionCount
-    (S : Finset (Fin (2 * E)))
-    (σ : Finpartition S) (C D : σ.parts) (hCD : C ≠ D) :
-    σ.shuffleOfIncreasingOrder.blockInversionCount C D =
-      ∑ x ∈ (C : Finset (Fin (2 * E))),
-        ∑ y ∈ (D : Finset (Fin (2 * E))),
-          if y < x then (1 : ℕ) else 0 := by
-  classical
-  let o := S.orderIsoOfFin rfl
-  let emb : Fin S.card ↪ Fin (2 * E) :=
-    ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
-  let idx (T : Finset (Fin (2 * E))) : Finset (Fin S.card) :=
-    Finset.univ.filter (fun i => emb i ∈ T)
-  have hmem (T : σ.parts) :
-      (idx T.1).map emb = (T : Finset (Fin (2 * E))) := by
-    ext x
-    constructor
-    · intro hx
-      obtain ⟨i, hi, hix⟩ := Finset.mem_map.mp hx
-      exact hix ▸ (Finset.mem_filter.mp hi).2
-    · intro hx
-      let i := o.symm ⟨x, σ.le T.2 hx⟩
-      apply Finset.mem_map.mpr
-      refine ⟨i, ?_, ?_⟩
-      · have hiEq : emb i = x := by
-          change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
-          simp
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hiEq ▸ hx⟩
-      · change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
-        simp
-  have horder (i j : Fin S.card) :
-      (emb j < emb i) ↔ j < i := by
-    change (o j).1 < (o i).1 ↔ j < i
-    exact o.lt_iff_lt
-  rw [σ.shuffleOfIncreasingOrder.blockInversionCount_eq_sum_blockSlotSet hCD,
-    externalSubsetShuffle_blockSlotSet S σ C,
-    externalSubsetShuffle_blockSlotSet S σ D]
-  change (∑ x ∈ idx C.1, ∑ y ∈ idx D.1, if y < x then 1 else 0) = _
-  calc
-    _ = ∑ x ∈ idx C.1, ∑ y ∈ idx D.1,
-          if emb y < emb x then 1 else 0 := by
-      apply Finset.sum_congr rfl
-      intro x _
-      apply Finset.sum_congr rfl
-      intro y _
-      simp only [horder]
-    _ = ∑ x ∈ (idx C.1).map emb,
-          ∑ y ∈ (idx D.1).map emb, if y < x then 1 else 0 := by
-      simp only [Finset.sum_map]
-    _ = _ := by rw [hmem C, hmem D]
 
 /-- A source partition has only even-sized blocks if and only if its
 image under the canonical order-preserving reindexing does. This permits
@@ -388,23 +270,6 @@ private theorem externalSubsetPartitionEquiv_sourceSign
   have horder (B C : π.parts) :
       orderπ B < orderπ C ↔ orderσ (be B) < orderσ (be C) := by
     simp [orderσ, Fin.cast_lt_cast]
-  have hsource (B C : π.parts) (hBC : B ≠ C) :
-      π.shuffleOfIncreasingOrder.blockInversionCount B C =
-        ∑ x ∈ (B : Finset (Fin (2 * (S.card / 2)))),
-          ∑ y ∈ (C : Finset (Fin (2 * (S.card / 2)))),
-            if y < x then (1 : ℕ) else 0 := by
-    calc
-      _ = (externalPartitionShuffleFull π).blockInversionCount B C :=
-        ((π.shuffleOfIncreasingOrder).castTotalEquiv_blockInversionCount (by simp) B C).symm
-      _ = _ := by
-        rw [(externalPartitionShuffleFull π).blockInversionCount_eq_sum_blockSlotSet hBC]
-        change
-          (∑ x ∈ ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp))
-              π.shuffleOfIncreasingOrder).blockSlotSet B,
-            ∑ y ∈ ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp))
-              π.shuffleOfIncreasingOrder).blockSlotSet C, if y < x then 1 else 0) = _
-        rw [π.shuffleOfIncreasingOrderFull_blockSlotSet B,
-          π.shuffleOfIncreasingOrderFull_blockSlotSet C]
   have hlocalOrder (i j : Fin (2 * (S.card / 2))) :
       emb i < emb j ↔ i < j := by
     change (e i).1 < (e j).1 ↔ i < j
@@ -415,8 +280,9 @@ private theorem externalSubsetPartitionEquiv_sourceSign
     by_cases hBC : B = C
     · subst C
       simp only [Combinatorics.FamilySlotShuffleTo.blockInversionCount_self]
-    · rw [hsource B C hBC,
-        externalSubsetShuffle_blockInversionCount S σ (be B) (be C) (be.injective.ne hBC)]
+    · rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount _ π B C hBC,
+        Finpartition.shuffleOfIncreasingOrder_blockInversionCount S σ (be B) (be C)
+          (be.injective.ne hBC)]
       change (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
         ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
       simp only [Finset.sum_map, hlocalOrder]
