@@ -64,6 +64,25 @@ theorem measurementExpectation_eq_real_expectation (A : Observable H)
     (continuous_subtype_val.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
     (spectralPVM_represents A)
 
+variable [FiniteDimensional ℂ H]
+
+/-- The entire Born distribution agrees after merging equal eigenvalue labels. -/
+theorem eigenbasisPVM_bornMeasure_map (A : Observable H) (ρ : DensityOperator H) :
+    Measure.map (spectralPoint A) (bornMeasure (eigenbasisPVM A).toPOVM ρ) =
+      A.spectralMeasure ρ := by
+  rw [← bornMeasure_map _ ρ _ Measurable.of_discrete]
+  exact bornMeasure_eq_of_effect_eq _ _ ρ (fun s _ => eigenbasisPVM_map_effect A s)
+
+/-- The finite eigenbasis measurement gives the same mean as the general scalar spectral measure. -/
+theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOperator H) :
+    A.measurementExpectation ρ =
+      QuantumTheory.measurementExpectation (eigenbasisPVM A).toPOVM ρ (spectralValue A) := by
+  change (∫ t, (t : ℝ) ∂A.spectralMeasure ρ) = _
+  rw [← eigenbasisPVM_bornMeasure_map A ρ,
+    integral_map (Measurable.of_discrete (f := spectralPoint A)).aemeasurable
+      continuous_subtype_val.aestronglyMeasurable]
+  rfl
+
 end Observable
 
 end QuantumTheory
