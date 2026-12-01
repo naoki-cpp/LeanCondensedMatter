@@ -152,27 +152,18 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
     ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
   let idx (T : Finset α) : Finset (Fin S.card) :=
     Finset.univ.filter (fun i => emb i ∈ T)
-  have hmem (T : σ.parts) :
-      (idx T.1).map emb = (T : Finset α) := by
+  have hmem (T : σ.parts) : (idx T.1).map emb = (T : Finset α) := by
     ext x
     constructor
-    · intro hx
-      obtain ⟨i, hi, hix⟩ := Finset.mem_map.mp hx
-      exact hix ▸ (Finset.mem_filter.mp hi).2
+    · rintro hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hx
+      exact (Finset.mem_filter.mp hi).2
     · intro hx
       let i := o.symm ⟨x, σ.le T.2 hx⟩
-      apply Finset.mem_map.mpr
-      refine ⟨i, ?_, ?_⟩
-      · have hiEq : emb i = x := by
-          change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
-          simp
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hiEq ▸ hx⟩
-      · change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
-        simp
-  have horder (i j : Fin S.card) :
-      (emb j < emb i) ↔ j < i := by
-    change (o j).1 < (o i).1 ↔ j < i
-    exact o.lt_iff_lt
+      have hi : emb i = x := by simp [emb, i]
+      exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, hi.symm ▸ hx⟩, hi⟩
+  have horder (i j : Fin S.card) : emb j < emb i ↔ j < i := o.lt_iff_lt
   rw [σ.shuffleOfIncreasingOrder.blockInversionCount_eq_sum_blockSlotSet hCD,
     shuffleOfIncreasingOrder_blockSlotSet S σ C,
     shuffleOfIncreasingOrder_blockSlotSet S σ D]
@@ -180,10 +171,6 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
   calc
     _ = ∑ x ∈ idx C.1, ∑ y ∈ idx D.1,
           if emb y < emb x then 1 else 0 := by
-      apply Finset.sum_congr rfl
-      intro x _
-      apply Finset.sum_congr rfl
-      intro y _
       simp only [horder]
     _ = ∑ x ∈ (idx C.1).map emb,
           ∑ y ∈ (idx D.1).map emb, if y < x then 1 else 0 := by
@@ -209,19 +196,16 @@ theorem reindexUniv_orderedBlockInversionCount
     ⟨fun i => (e i).1, fun i j h => e.injective (Subtype.ext h)⟩
   let orderσ : σ.parts ≃ Fin (Fintype.card σ.parts) :=
     (be.symm.trans order).trans (finCongr (Fintype.card_congr be))
-  have hInv (B C : π.parts) :
+  have hInv (B C : π.parts) (hBC : B ≠ C) :
       π.shuffleOfIncreasingOrder.blockInversionCount B C =
         σ.shuffleOfIncreasingOrder.blockInversionCount (be B) (be C) := by
-    by_cases hBC : B = C
-    · subst C
-      simp only [Combinatorics.FamilySlotShuffleTo.blockInversionCount_self]
-    · rw [shuffleOfIncreasingOrder_blockInversionCount _ π B C hBC,
-        shuffleOfIncreasingOrder_blockInversionCount S σ (be B) (be C)
-          (be.injective.ne hBC)]
-      change (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
-        ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
-      have hlt (i j : ι) : emb i < emb j ↔ i < j := e.lt_iff_lt
-      simp only [Finset.sum_map, hlt]
+    rw [shuffleOfIncreasingOrder_blockInversionCount _ π B C hBC,
+      shuffleOfIncreasingOrder_blockInversionCount S σ (be B) (be C)
+        (be.injective.ne hBC)]
+    change (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
+      ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
+    have hlt (i j : ι) : emb i < emb j ↔ i < j := e.lt_iff_lt
+    simp only [Finset.sum_map, hlt]
   exact π.shuffleOfIncreasingOrder.orderedBlockInversionCount_eq_of_blockInversionCount
     σ.shuffleOfIncreasingOrder be hInv order orderσ
     (fun B C => by simp [orderσ, Fin.cast_lt_cast])
