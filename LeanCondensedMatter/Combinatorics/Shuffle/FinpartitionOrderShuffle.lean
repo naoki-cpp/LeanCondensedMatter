@@ -98,8 +98,7 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
     apply Fin.ext
     exact Combinatorics.univ_orderIsoOfFin_symm_val rfl z
   have hslot (i : Fin (B : Finset (Fin n)).card) :
-      ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv hcard)
-        π.shuffleOfIncreasingOrder).slotEquiv ⟨B, i⟩ =
+      π.shuffleOfIncreasingOrderFull.slotEquiv ⟨B, i⟩ =
         (orders B i).1 := by
     calc
       _ = Fin.cast hcard (o.symm (π.equivSigmaParts.symm ⟨B, orders B i⟩)) := rfl
