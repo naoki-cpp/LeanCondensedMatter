@@ -50,7 +50,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.anticomm_create_annihilate` — physical creation-first canonical anticommutation relation; the symmetric operator-order identity remains part of the public fermionic algebra API.
 - `SecondQuantization.Fermionic.toggleOccupationEquiv_symm` — canonical `@[simp]` involution law for the occupation-toggle equivalence, providing a public normalization rule for reversed toggles.
 
-- `QuantumTheory.DensityOperator.eigenvalue_nonneg` — canonical positivity theorem for the nonzero spectral eigenvalues of a density operator; downstream spectral probability identities use this physical state-level API.
 - `QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.totalProbability_eq_initial` — named conservation-of-Born-probability endpoint for the Schwartz representative of a unitary continuum evolution.
 - `QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal` — finite-time Kubo conductivity theorem deriving Onsager reciprocity from operator time-reversal covariance, a stationary density operator, and the microscopic current/contact hypotheses.
 - `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` — explicit-chemical-potential free-boson Wick/Bloch–de Dominicis factorization for the named grand-canonical Gibbs expectation; retain the physically meaningful pairing endpoint.

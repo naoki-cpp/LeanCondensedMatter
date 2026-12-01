@@ -39,7 +39,7 @@ theorem DensityOperator.hasSum_eigenvalue_sq (ρ : DensityOperator H) :
           (a.1.1 : ℂ) • eigenvectorFamily ρ.isTraceClass.isCompact a := by
       simpa using apply_eigenvectorFamily ρ.isTraceClass.isCompact a
     rw [ha, inner_smul_right, inner_self_eq_norm_sq_to_K,
-      eigenvectorFamily_norm_eq_one ρ a]
+      (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1 a]
     norm_num
     ring
 
@@ -62,7 +62,7 @@ theorem purity_le_one (ρ : DensityOperator H) : purity ρ ≤ 1 := by
     (∑' a : EigenvectorIndex ρ.op, a.1.1 ^ 2) ≤
         ∑' a : EigenvectorIndex ρ.op, a.1.1 :=
       ρ.hasSum_eigenvalue_sq.summable.tsum_mono heigen
-        (fun a => by nlinarith [ρ.eigenvalue_nonneg a, ρ.eigenvalue_le_one a])
+        (fun a => by nlinarith [eigenvalue_nonneg_of_isPositive ρ.pos a, Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a])
     _ = 1 := ρ.hasSum_eigenvalues_eq_one.tsum_eq
 
 /-- A rank-one density operator has purity one. -/
@@ -79,13 +79,13 @@ theorem isPureDensity_of_purity_eq_one (ρ : DensityOperator H)
   classical
   obtain ⟨a0, ha0, huniq⟩ := Real.exists_unique_index_of_hasSum_sq_eq_one
     (fun a : EigenvectorIndex ρ.op => a.1.1)
-    (fun a => lt_of_le_of_ne (ρ.eigenvalue_nonneg a) (Ne.symm a.1.2))
+    (fun a => lt_of_le_of_ne (eigenvalue_nonneg_of_isPositive ρ.pos a) (Ne.symm a.1.2))
     ρ.hasSum_eigenvalues_eq_one (hpurity ▸ ρ.hasSum_eigenvalue_sq)
   letI : Unique (EigenvectorIndex ρ.op) := { default := a0, uniq := huniq }
   let ψ : ↥(Metric.sphere (0 : H) 1) :=
     ⟨eigenvectorFamily ρ.isTraceClass.isCompact (default : EigenvectorIndex ρ.op),
       by simpa only [Metric.mem_sphere, dist_zero_right] using
-        eigenvectorFamily_norm_eq_one ρ (default : EigenvectorIndex ρ.op)⟩
+        (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1 (default : EigenvectorIndex ρ.op)⟩
   refine ⟨ψ, ?_⟩
   apply DensityOperator.ext
   change ρ.op = InnerProductSpace.rankOne ℂ ψ.1 ψ.1

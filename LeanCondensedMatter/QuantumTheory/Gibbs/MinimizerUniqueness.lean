@@ -87,7 +87,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
       helmholtzFreeEnergy_eq_components ρ hamiltonian β hβ hfree
     have hd_orth : Orthonormal ℂ d :=
       orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
-    have hd_unit : ∀ a, ‖d a‖ = 1 := eigenvectorFamily_norm_eq_one ρ
+    have hd_unit : ∀ a, ‖d a‖ = 1 := hd_orth.1
     have hqsum' : ∑' a, q a = Z := by
       simpa [d, q, Z] using hqsum
     have hpq' : ∀ a, a.1.1 = q a / Z := by
