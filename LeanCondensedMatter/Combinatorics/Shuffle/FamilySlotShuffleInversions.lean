@@ -125,17 +125,10 @@ theorem FamilySlotShuffleTo.castTotalEquiv_blockInversionCount
     intro p _
     apply Finset.sum_congr rfl
     intro q _
-    have hlt : (Fin.castOrderIso h) (shuffle.slotEquiv ⟨j, q⟩) <
-        (Fin.castOrderIso h) (shuffle.slotEquiv ⟨i, p⟩) ↔
-        shuffle.slotEquiv ⟨j, q⟩ < shuffle.slotEquiv ⟨i, p⟩ := by
-      constructor
-      · intro h'
-        simpa using (Fin.castOrderIso h.symm).strictMono h'
-      · intro h'; exact (Fin.castOrderIso h).strictMono h'
     change (if (Fin.castOrderIso h) (shuffle.slotEquiv ⟨j, q⟩) <
-        (Fin.castOrderIso h) (shuffle.slotEquiv ⟨i, p⟩) then 1 else 0) =
-      (if shuffle.slotEquiv ⟨j, q⟩ < shuffle.slotEquiv ⟨i, p⟩ then 1 else 0)
-    simp only [hlt]
+        (Fin.castOrderIso h) (shuffle.slotEquiv ⟨i, p⟩) then 1 else 0) = _
+    rw [(Fin.castOrderIso h).lt_iff_lt]
+
 
 /-- Total inter-block inversion count relative to an explicit ordering of the blocks.
 
@@ -194,7 +187,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockInversionCount
     (σ : FamilySlotShuffleTo size₁ total₁)
     (τ : FamilySlotShuffleTo size₂ total₂)
     (e : ι ≃ κ)
-    (hInv : ∀ i j, σ.blockInversionCount i j = τ.blockInversionCount (e i) (e j))
+    (hInv : ∀ i j, i ≠ j → σ.blockInversionCount i j = τ.blockInversionCount (e i) (e j))
     (orderσ : ι ≃ Fin (Fintype.card ι))
     (orderτ : κ ≃ Fin (Fintype.card κ))
     (horder : ∀ i j, orderσ i < orderσ j ↔
@@ -218,8 +211,8 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockInversionCount
       apply (Finset.mem_offDiag.mp hq).2.2
       simpa using congrArg e h
     · ext <;> simp
-  · intro p _
-    simp only [horder p.1 p.2, hInv p.1 p.2]
+  · intro p hp
+    simp only [horder p.1 p.2, hInv p.1 p.2 (Finset.mem_offDiag.mp hp).2.2]
 
 /-- Equality of the occupied ambient slots for each block implies equality
 of the total ordered inter-block inversion counts, after reindexing the block
@@ -241,7 +234,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet
     σ.orderedBlockInversionCount orderσ =
       τ.orderedBlockInversionCount orderτ :=
   σ.orderedBlockInversionCount_eq_of_blockInversionCount τ e
-    (σ.blockInversionCount_eq_of_blockSlotSet τ e hset) orderσ orderτ horder
+    (fun i j _ => σ.blockInversionCount_eq_of_blockSlotSet τ e hset i j) orderσ orderτ horder
 
 /-- For distinct blocks, the two opposite inter-block inversion counts add up
 to the total number of pairs of slots between the blocks. -/
