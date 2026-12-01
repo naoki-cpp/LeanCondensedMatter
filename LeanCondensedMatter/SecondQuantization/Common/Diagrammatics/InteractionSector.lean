@@ -139,8 +139,8 @@ theorem prod_eq_prod_interactionSectors
     (∏ v : ↥S, f v) =
         ∏ B : G.componentPartition.parts,
           ∏ v : ↥(interactionSector (B : Finset (External ⊕ ↥S))),
-            f (e.symm ⟨B, v⟩) :=
-      Fintype.prod_equiv_sigma e f
+            f (e.symm ⟨B, v⟩) := by
+      simpa only [Fintype.prod_sigma] using (Equiv.prod_comp e.symm f).symm
     _ = ∏ B : G.componentPartition.parts,
         ∏ v : ↥(interactionSector (B : Finset (External ⊕ ↥S))),
           f ⟨v.1, interactionSector_subset

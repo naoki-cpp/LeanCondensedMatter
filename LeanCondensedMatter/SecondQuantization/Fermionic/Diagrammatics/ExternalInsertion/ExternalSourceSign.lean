@@ -36,15 +36,8 @@ theorem externalPartitionSourceSign_top
     (S : Finset (Fin (2 * E))) :
     externalPartitionSourceSign (⊤ : Finpartition S) = 1 := by
   classical
-  haveI : Subsingleton (↥(⊤ : Finpartition S).parts) := by
-    constructor
-    intro B C
-    apply Subtype.ext
-    have hB : (B : Finset (Fin (2 * E))) = S :=
-      Finset.mem_singleton.mp (Finpartition.parts_top_subset S B.2)
-    have hC : (C : Finset (Fin (2 * E))) = S :=
-      Finset.mem_singleton.mp (Finpartition.parts_top_subset S C.2)
-    exact hB.trans hC.symm
+  haveI : Subsingleton (↥(⊤ : Finpartition S).parts) :=
+    ⟨fun B C => Subtype.ext (Finpartition.parts_top_subsingleton S B.2 C.2)⟩
   have hzero :
       (externalPartitionShuffle (⊤ : Finpartition S)).orderedBlockInversionCount
           (Fintype.equivFin (⊤ : Finpartition S).parts) = 0 := by

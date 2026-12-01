@@ -14,8 +14,8 @@ family module.
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream
 diagrammatic APIs do not acquire cardinality casts. The adapter uses the sized family API with
 `F B := ↥(B : Finset α)` and `Fintype.card ↥B = B.card`.
-Its `partOrdersOfOrder` uses the same family extraction, and compatibility follows from the
-family monotonicity law; the adapter does not construct a second increasing enumeration.
+Its `partOrdersOfOrder` and increasing shuffle are the two projections of the same decomposition
+equivalence; reconstruction uses its inverse law instead of a separate compatibility API.
 
 The generic family index may contain empty fibers; those fibers remain zero-size blocks in the
 shuffle. A `Finpartition` instead indexes nonempty parts. The adapter retains that invariant and

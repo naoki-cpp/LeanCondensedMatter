@@ -10,21 +10,12 @@ set_option linter.style.header false
 /-!
 # Finite-type sums, products, and counting
 
-Generic finite-product identities used by combinatorial decompositions. In particular, an arbitrary
-finite type can be reindexed as a dependent sum and products can then be split fiberwise.
+Finite-type counting and cancellation identities used by combinatorial decompositions.
 Antisymmetric double sums vanish when the diagonal vanishes, including in additive groups
 with elements of order two.
 -/
 
 namespace Fintype
-
-/-- Reindex a commutative product through an equivalence with a dependent sum and split it
-into the product over the base and each fiber. -/
-theorem prod_equiv_sigma {α ι M : Type*} [Fintype α] [Fintype ι]
-    {F : ι → Type*} [∀ i, Fintype (F i)] [CommMonoid M]
-    (e : α ≃ Σ i, F i) (f : α → M) :
-    (∏ x : α, f x) = ∏ i : ι, ∏ y : F i, f (e.symm ⟨i, y⟩) := by
-  simpa only [Fintype.prod_sigma] using (Equiv.prod_comp e.symm f).symm
 
 /-- A first-coordinate sum is divisible by every divisor of the repeated fiber's cardinality. -/
 theorem dvd_sum_equiv_fst_of_dvd_card {α β γ : Type*}

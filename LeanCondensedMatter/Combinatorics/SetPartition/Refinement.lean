@@ -102,20 +102,10 @@ def refinementsOrderIsoFiberPartitions (σ : Finpartition a) :
 /-- A partition restricted to one of its own blocks is the indiscrete partition of that block. -/
 theorem restrict_self_part_eq_top (σ : Finpartition a) {B : Finset α} (hB : B ∈ σ.parts) :
     σ.restrict (σ.le hB) = (⊤ : Finpartition B) := by
-  classical
-  have hparts : (σ.restrict (σ.le hB)).parts = {B} := by
-    apply Finset.eq_singleton_iff_unique_mem.2
-    refine ⟨mem_restrict_iff.2 ⟨σ.ne_bot hB, B, hB, inf_idem B⟩, fun d hd => ?_⟩
-    rw [mem_restrict_iff] at hd
-    obtain ⟨hd0, C, hC, rfl⟩ := hd
-    by_contra hne
-    exact hd0 (bot_unique (σ.disjoint hC hB (fun h => hne (h ▸ inf_idem B))).le_bot)
-  have htop : (⊤ : Finpartition B).parts = {B} := by
-    apply Finset.eq_singleton_iff_unique_mem.2
-    refine ⟨?_, fun d hd => Finset.mem_singleton.1 (Finpartition.parts_top_subset B hd)⟩
-    obtain ⟨x, hx⟩ := (Finpartition.parts_nonempty_iff (P := (⊤ : Finpartition B))).2
-      (σ.ne_bot hB)
-    rwa [Finset.mem_singleton.1 (Finpartition.parts_top_subset B hx)] at hx
-  exact Finpartition.ext (hparts.trans htop.symm)
+  apply le_antisymm le_top
+  intro D hD
+  have hDB : D = B := Finset.mem_singleton.mp (Finpartition.parts_top_subset B hD)
+  subst D
+  exact ⟨B, mem_restrict_iff.2 ⟨σ.ne_bot hB, B, hB, inf_idem B⟩, le_rfl⟩
 
 end Finpartition

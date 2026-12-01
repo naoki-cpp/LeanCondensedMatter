@@ -24,9 +24,7 @@ variable {Label : Type*}
 noncomputable def QuarticDiagram.fixedOrderComponentShuffle
     {N : ℕ} {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
     (order : QuarticVertexOrder S) : d.ComponentShuffle :=
-  d.vertexGraph.componentPartitionOn.shuffleOfOrder order
-    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order)
-    (d.vertexGraph.componentPartitionOn.partOrdersCompatible_partOrdersOfOrder order)
+  (d.vertexGraph.componentPartitionOn.orderDecompositionEquiv order).2
 
 @[simp]
 theorem QuarticDiagram.assembleVertexOrder_fixedOrderComponentShuffle
@@ -34,9 +32,7 @@ theorem QuarticDiagram.assembleVertexOrder_fixedOrderComponentShuffle
     (order : QuarticVertexOrder S) :
     d.assembleVertexOrder (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order)
         (d.fixedOrderComponentShuffle order) = order :=
-  d.vertexGraph.componentPartitionOn.assembleOrder_shuffleOfOrder order
-    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order)
-    (d.vertexGraph.componentPartitionOn.partOrdersCompatible_partOrdersOfOrder order)
+  d.vertexGraph.componentPartitionOn.orderDecompositionEquiv.left_inv order
 
 /-- The connected component containing the first endpoint of a normalized pair in a fixed global
 vertex order. -/
