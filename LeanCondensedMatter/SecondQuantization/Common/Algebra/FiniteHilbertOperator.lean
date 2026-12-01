@@ -83,16 +83,11 @@ theorem finiteHilbertOperator_basisState
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : Config) :
     finiteHilbertOperatorAlgEquiv A (finiteHilbertBasisState n) =
       finiteHilbertFockEquiv (A (basisState n)) := by
-  have hpre :
-      (finiteHilbertFockEquiv (Config := Config)).symm (finiteHilbertBasisState n) =
-        basisState n := by
-    simpa only [← finiteHilbertFockEquiv_basisState,
-      LinearEquiv.symm_apply_apply]
   change finiteHilbertFockEquiv
       (A ((finiteHilbertFockEquiv (Config := Config)).symm
         (finiteHilbertBasisState n))) =
       finiteHilbertFockEquiv (A (basisState n))
-  rw [hpre]
+  rw [← finiteHilbertFockEquiv_basisState, LinearEquiv.symm_apply_apply]
 
 @[simp]
 theorem finiteHilbertOperator_basis_apply
