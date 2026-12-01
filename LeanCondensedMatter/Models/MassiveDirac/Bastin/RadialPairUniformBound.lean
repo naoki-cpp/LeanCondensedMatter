@@ -62,9 +62,10 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     ‖targetCenteredInterbandBastinPairIntegral
         band e v m p 0 radius broadening‖ ≤
       radialInterbandBastinPairUniformBound e v m radius := by
-  rw [targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
+  rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     band e v m p 0 radius broadening hbroadening.ne']
-  unfold targetCenteredInterbandSpectatorCurrentPoleIntegral radialInterbandBastinPairUniformBound
+  unfold interbandBastinPoleIntegral interbandPoleRegularFactorIntegral
+    radialInterbandBastinPairUniformBound
   have hfactor : ‖(-2 * Complex.I : ℂ)‖ = 2 := by norm_num
   rw [← hfactor]
   apply Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
