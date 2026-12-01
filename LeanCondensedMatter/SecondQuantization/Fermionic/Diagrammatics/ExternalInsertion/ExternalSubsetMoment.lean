@@ -592,7 +592,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
 
 /-- Transport the effective-dispersion cumulant identity by external element weights. -/
 private theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode)
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → ExternalFieldLabel Mode) (times : Fin (2 * E) → ℝ)
     (hshift : externalSubsetSourceCumulantSeries
         (externalSubsetMomentSeries (fun k => ε k - μ) β g labels times) =
