@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Combinatorics.Common.FiniteOrder
-import LeanCondensedMatter.Combinatorics.SetPartition.SumEquivPartition
-import LeanCondensedMatter.Combinatorics.SetPartition.SubsetSplit
+import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Perm
@@ -21,75 +20,6 @@ constructs the inverse correspondence directly, independently of any recursive s
 namespace Combinatorics
 
 open scoped BigOperators
-
-/-- The increasing enumeration of the full finite index set has the original index as its rank. -/
-theorem univ_orderIsoOfFin_symm_val {n m : ℕ}
-    (h : (Finset.univ : Finset (Fin n)).card = m)
-    (v : ↥(Finset.univ : Finset (Fin n))) :
-    (((Finset.univ : Finset (Fin n)).orderIsoOfFin h).symm v).val = v.val.val := by
-  rw [Finset.orderIsoOfFin_symm_apply, Fin.sort_univ, List.idxOf_finRange]
-
-/-- The canonical enumeration of all finite indices differs from the identity only by a cast. -/
-theorem univ_orderIsoOfFin_apply {n : ℕ}
-    (h : (Finset.univ : Finset (Fin n)).card = n)
-    (v : Fin (Finset.univ : Finset (Fin n)).card) :
-    ((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl v).val = Fin.cast h v := by
-  apply Fin.ext
-  have hv := univ_orderIsoOfFin_symm_val rfl
-    ((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl v)
-  simpa only [OrderIso.symm_apply_apply, Fin.val_cast] using hv.symm
-
-/-- The increasing enumeration of a finite slot set, viewed as a relabeling onto a standard
-full slot set whose size is identified by the supplied cardinality equality. -/
-noncomputable def standardSlotEquivOfCardEq {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
-    (h : T.card = m) :
-    ↥T ≃ ↥(Finset.univ : Finset (Fin m)) :=
-  (T.orderIsoOfFin h).toEquiv.symm.trans
-    (Equiv.subtypeUnivEquiv (fun x : Fin m => Finset.mem_univ x)).symm
-
-@[simp]
-theorem standardSlotEquivOfCardEq_symm_coe {N : ℕ} (T : Finset (Fin N)) {m : ℕ}
-    (h : T.card = m) (v : ↥(Finset.univ : Finset (Fin m))) :
-    (((standardSlotEquivOfCardEq T h).symm v : ↥T) : Fin N) =
-      T.orderEmbOfFin h (v : Fin m) := by
-  simp [standardSlotEquivOfCardEq, Finset.coe_orderIsoOfFin_apply]
-
-/-- The increasing enumeration of a finite slot set, viewed as a relabeling onto the standard full
-slot set of the same cardinality. -/
-noncomputable def standardSlotEquiv {N : ℕ} (T : Finset (Fin N)) :
-    ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
-  standardSlotEquivOfCardEq T rfl
-
-/-- Canonical increasing interaction-slot standardization is natural
-under an *order-preserving* equivalence of the two physical owner
-fibers. This is the precise extra hypothesis required to identify the
-same standardized Wick diagram across two different owner shuffles;
-arbitrary permutations do not satisfy this equality. -/
-theorem standardSlotEquivOfCardEq_comp_of_strictMono
-    {N M k : ℕ} (T : Finset (Fin N)) (U : Finset (Fin M))
-    (hT : T.card = k) (hU : U.card = k)
-    (e : ↥T ≃ ↥U)
-    (hmono : StrictMono (fun v : ↥T => (e v).1)) :
-    e.trans (standardSlotEquivOfCardEq U hU) =
-      standardSlotEquivOfCardEq T hT := by
-  let q := T.orderIsoOfFin hT
-  have horder :
-      (fun j : Fin k => (e (q j)).1) = U.orderEmbOfFin hU := by
-    apply Finset.orderEmbOfFin_unique hU
-    · intro j
-      exact (e (q j)).2
-    · exact hmono.comp q.strictMono
-  apply Equiv.ext
-  intro v
-  obtain ⟨j, rfl⟩ := q.surjective v
-  have hval : e (q j) = (U.orderIsoOfFin hU) j := by
-    apply Subtype.ext
-    exact congrFun horder j
-  apply Subtype.ext
-  change ((U.orderIsoOfFin hU).symm (e (q j)) : Fin k) =
-    ((T.orderIsoOfFin hT).symm (q j) : Fin k)
-  rw [hval]
-  simp [q]
 
 /-- An order-preserving equivalence of two local slot families with the ambient slots. -/
 structure SlotShuffle (m n : ℕ) where

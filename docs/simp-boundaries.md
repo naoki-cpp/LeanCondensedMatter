@@ -82,8 +82,8 @@ All current `@[simp]` declarations under `LeanCondensedMatter/Combinatorics/` ar
 constructor equations, equivalence round trips, partner involutions, canonical membership/cardinality
 rules, or empty/zero cases. In particular this covers the current simp API in:
 
-- `SetPartition/SubsetSplit`
-- `SetPartition/SumEquivPartition`
+- `FiniteSetDecomposition`
+- `Common/FiniteOrder`
 - `Shuffle/BinaryShuffle`
 - `Shuffle/SlotShuffle`
 - `Shuffle/BinaryShuffleSlots`

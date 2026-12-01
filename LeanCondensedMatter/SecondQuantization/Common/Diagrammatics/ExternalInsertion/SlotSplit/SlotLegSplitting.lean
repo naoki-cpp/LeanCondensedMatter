@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram
-import LeanCondensedMatter.Combinatorics.SetPartition.SubsetSplit
+import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
 
 set_option linter.style.header false
 
