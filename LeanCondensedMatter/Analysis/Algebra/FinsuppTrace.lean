@@ -100,17 +100,6 @@ noncomputable def summableDiagonalTraceRatioLinear
 
 /-! ## Selection rules for diagonal traces -/
 
-/-- Endomorphisms with nonzero grading shift belong to every diagonal-weighted trace domain:
-the numerator vanishes term by term, regardless of the weight. -/
-theorem summable_diagonalOperator_comp_of_carriesShift
-    {G : Type*} [AddCommMonoid G] [IsLeftCancelAdd G] {grading : Config → G}
-    {A : (Config →₀ R) →ₗ[R] (Config →₀ R)} {q : G}
-    (hA : Finsupp.CarriesShift grading A q) (hq : q ≠ 0) (w : Config → R) :
-    Summable (fun n => ((Finsupp.diagonalOperator w).comp A) (Finsupp.single n 1) n) := by
-  simpa only [LinearMap.comp_apply, Finsupp.diagonalOperator_apply,
-    hA.diagonal_eq_zero hq, mul_zero] using
-    (summable_zero : Summable (fun _ : Config => (0 : R)))
-
 /-- Every diagonal weighting annihilates the trace of a endomorphism with nonzero grading shift. -/
 theorem tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift
     {G : Type*} [AddCommMonoid G] [IsLeftCancelAdd G] {grading : Config → G}
