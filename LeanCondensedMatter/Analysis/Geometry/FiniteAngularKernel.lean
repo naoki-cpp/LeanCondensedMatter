@@ -56,10 +56,6 @@ theorem angularCollision_of_gain (kernel : Ω → Ω → ℝ) (f : Ω → ℝ)
   rw [angularCollision_eq, htotal, hgain]
   ring
 
-/-- Coordinate direction mode, the finite analogue of a degree-one spherical harmonic. -/
-def coordinateMode (direction : Ω → Fin 3 → ℝ) (i : Fin 3) (p : Ω) : ℝ :=
-  direction p i
-
 /-- Traceless coordinate-quadratic mode, the finite analogue of degree two. -/
 noncomputable def quadrupoleMode
     (direction : Ω → Fin 3 → ℝ) (i j : Fin 3) (p : Ω) : ℝ :=
@@ -103,9 +99,9 @@ def degreeTwoRate : ℝ := data.totalRate - data.secondCoefficient
 
 /-- The coordinate mode is an eigenfunction of the collision action. -/
 theorem collision_coordinate (p : Ω) (i : Fin 3) :
-    angularCollision data.kernel (coordinateMode data.direction i) p =
-      -data.momentumRate * coordinateMode data.direction i p := by
-  have h := angularCollision_of_gain data.kernel (coordinateMode data.direction i)
+    angularCollision data.kernel (fun q => data.direction q i) p =
+      -data.momentumRate * data.direction p i := by
+  have h := angularCollision_of_gain data.kernel (fun q => data.direction q i)
     data.totalRate data.firstCoefficient p (data.total_moment p)
     (data.first_moment p i)
   rw [h]
