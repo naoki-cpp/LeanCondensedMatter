@@ -32,7 +32,7 @@ theorem X_pow_eq_sum_stirlingSecond_descPochhammer {F : Type*} [CommRing F] (b :
       Polynomial.eval_mul, Polynomial.eval_C, descPochhammer_eval_eq_descFactorial]
     exact_mod_cast Nat.pow_eq_sum_stirlingSecond_mul_descFactorial n b
   simpa only [Polynomial.map_pow, Polynomial.map_X, Polynomial.map_sum, Polynomial.map_mul,
-    Polynomial.map_C, map_natCast, descPochhammer_map] using
+    Polynomial.map_C, Polynomial.map_natCast, map_natCast, descPochhammer_map] using
     congrArg (Polynomial.map (Int.castRingHom F)) hz
 
 /-- The linear coefficient of a nonconstant falling factorial is a signed factorial. -/
@@ -42,7 +42,7 @@ theorem descPochhammer_coeff_one_succ (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [descPochhammer_succ_right, mul_sub, Polynomial.coeff_sub, Polynomial.coeff_mul_X,
-      Polynomial.coeff_zero_eq_eval_zero, descPochhammer_ne_zero_eval_zero (Nat.succ_ne_zero n),
+      Polynomial.coeff_zero_eq_eval_zero, descPochhammer_ne_zero_eval_zero ℤ (Nat.succ_ne_zero n),
       Polynomial.coeff_mul_natCast, ih, Nat.factorial_succ, pow_succ]
     push_cast
     ring

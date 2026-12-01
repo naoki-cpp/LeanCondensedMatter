@@ -149,7 +149,8 @@ theorem sum_partsCard_eq_stirlingSecond {R : Type*} [CommSemiring R]
       (Nat.lt_succ_of_le π.card_parts_le_card)) f]
   apply Finset.sum_congr rfl
   intro k _
-  rw [Finset.sum_subtype _ (fun π : Finpartition s =>
+  rw [Finset.sum_subtype (p := fun π : Finpartition s => π.parts.card = k) _
+    (fun π : Finpartition s =>
     (show π ∈ Finset.univ.filter (fun Q : Finpartition s => Q.parts.card = k) ↔
       π.parts.card = k from by simp)) (fun _ => f k)]
   simp [card_parts_eq_stirlingSecond, nsmul_eq_mul]
