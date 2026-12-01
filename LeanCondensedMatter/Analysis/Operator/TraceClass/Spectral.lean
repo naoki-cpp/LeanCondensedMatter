@@ -217,6 +217,7 @@ theorem IsTraceClass.traceNorm_eq_tsum_abs_eigenvalues
     (fun _ _ hv => cfcAbs_apply_eigenvector hself hv)
   exact ((hb _).mp (hT.hasSum_abs_diagonalExpectationValue b)).tsum_eq.symm
 
+omit [CompleteSpace H] in
 /-- Real weights of a positive operator in a diagonalizing Hilbert basis are nonnegative. -/
 theorem diagonal_weight_nonneg (hpos : T.IsPositive)
     {ι : Type*} (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
