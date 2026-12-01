@@ -74,12 +74,13 @@ theorem forceMatrixTraceNumerator_xy_eq
     simp only [neg_smul]
   have hEc : (((spinOrbitEnergy params px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
+  have hs : (bandSign band : ℂ) ^ 2 = 1 := by exact_mod_cast bandSign_sq band
   have hnorm : dotProduct u u = 1 := by
     dsimp only [u]
     rw [smul_dotProduct, dotProduct_smul, rashbaPauliCoefficients_dot_self,
       ← spinOrbitEnergy_sq, Complex.ofReal_pow]
     simp only [smul_eq_mul, Complex.ofReal_div]
-    cases band <;> simp [bandSign] <;> field_simp [hEc]
+    field_simp [hEc] <;> ring_nf <;> simp only [hs, one_mul, mul_one] <;> ring
   let x : InternalSpace.PauliAxis → ℂ := fun axis =>
     InternalSpace.pauliAxisComponent axis 0 (-(params.rashbaVelocity : ℂ)) 0
   let y : InternalSpace.PauliAxis → ℂ := fun axis =>
@@ -99,7 +100,7 @@ theorem forceMatrixTraceNumerator_xy_eq
   rw [h, hnorm]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, rashbaPauliCoefficients]
-  cases band <;> simp [bandSign] <;> field_simp [hEc]
+  field_simp [hEc] <;> ring_nf <;> simp only [hs, one_mul, mul_one] <;> ring
 
 /-- The force-matrix expression for the x-y Berry curvature. -/
 def forceMatrixBerryCurvature
