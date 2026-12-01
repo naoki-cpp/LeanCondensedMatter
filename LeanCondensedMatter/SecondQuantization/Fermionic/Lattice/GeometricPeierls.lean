@@ -238,16 +238,6 @@ theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
   unfold boundedMixedDirectionalPeierlsCurrent boundedMixedDirectionalContact
   simpa only [smul_smul] using hscaled
 
-/-- The same-direction derivative is the diagonal specialization of the mixed derivative. -/
-theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsCurrent_zero
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
-    HasAlgebraicDerivAt
-      (boundedDirectionalPeierlsCurrent geometry direction ℏ q K)
-      (boundedDirectionalContact geometry direction ℏ q K) 0 :=
-  hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
-    geometry direction direction ℏ q K
-
 end
 end Lattice
 end Fermionic

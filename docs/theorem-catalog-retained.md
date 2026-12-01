@@ -666,6 +666,21 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.componentBlock_slotSplitVacuumVertex_mem_vacuumComponentParts` — identifies any quartic-side vertex component as an ambient vacuum component. It supplies the well-typed vacuum-component embedding.
 - `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right` — geometric characterization that every leg in an ambient vacuum component of a reassembled external-insertion diagram lies in the quartic side when the left piece is vacuum-free. A graph/leg support invariant distinct from pairing-order identities.
 
+- `AddAction.exists_finite_orbit_representatives` — Finite orbit quotient implies a finite orbit-covering set without assuming a free action; the existence statement is strictly more general than the unique normal-form result.
+- `AddAction.exists_finite_orbit_normal_form` — Free additive actions with finite orbit quotient admit unique group-element/representative decompositions; this is the general mathematical endpoint for lattice/motif normal forms.
+- `CartesianProjectors.outer_add_transverse` — Canonical longitudinal/transverse numerator decomposition, valid over a commutative ring including at the zero vector; used in the orbital-relaxation spectral decomposition.
+- `CartesianProjectors.outer_mul_transverse` — Canonical annihilation of the transverse numerator by the longitudinal rank-one matrix; independent of division or a nonzero norm.
+- `CartesianProjectors.transverse_mul_outer` — The reverse annihilation identity is the other order of the longitudinal/transverse orthogonality law.
+- `CartesianProjectors.transverse_mul_self` — Canonical squared-norm-scaled idempotence of the transverse numerator, without a nonzero-norm hypothesis.
+- `Combinatorics.NormalizedSetFunction.cumulant_moment` — Left-inverse law of the normalized moment/cumulant transforms; together with `moment_cumulant` it characterizes the bundled `momentCumulantEquiv`.
+- `Combinatorics.SumEquiv.card_rightImage` — Canonical `@[simp]` cardinality rule for the right image of a sum equivalence; users need not exchange the two summands to normalize this expression.
+- `Combinatorics.SumEquiv.mem_rightImage_iff` — Canonical `@[simp]` membership characterization of the right image, paired with the left-image rule.
+- `BesselSecondKind.realWronskianCondition_concreteSeries` — Instantiates the real-argument Wronskian condition with the concrete second-kind series; this bundles the analytic normalization used by the crossed-X benchmark endpoints.
+- `QuantumTheory.DensityOperator.expectation_nonneg_of_isPositive` — Canonical positivity law of the density-state expectation on positive bounded observables; its complex-valued statement uses the ordered complex scalar structure and does not merely assert positivity of a real-part projection.
+- `PVM.ofEffects_E` — Canonical `@[simp]` singleton-effect computation rule for a discrete PVM constructed from effects, even though its proof uses the underlying POVM rule.
+- `QuantumTheory.bornPMF_apply` — Canonical `@[simp]` bridge from evaluation of the discrete Born PMF to the measurable-event probability at a singleton.
+- `SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent_zero` — Canonical `@[simp]` evaluation of the same-direction Peierls current at zero source, where the source-dependent current reduces to the directional current.
+
 ## Other retained API contracts (outside theorem audit)
 
 These structural interfaces are worth retaining, but they are not independent proof declarations
