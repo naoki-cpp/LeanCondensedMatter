@@ -142,7 +142,7 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
     ← eigenbasisNormalizedExpectation_eq_pure_of_single one data occupied hoccupied,
     finiteLehmannTableResponse_ofEigenbasis]
   exact adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-    one data A B ω η hη (eigenbasisTimeDomainSummable_of_finite one data A B)
+    one data A B ω η hη
 
 end
 end SecondQuantization.Fermionic.Transport

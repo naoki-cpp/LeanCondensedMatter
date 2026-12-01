@@ -1,5 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+import LeanCondensedMatter.Analysis.Operator.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.InnerProductSpace.Spectrum
@@ -85,11 +86,52 @@ theorem eigenbasisTransitionData_weight_diag
     (eigenbasisTransitionData system data A B (i, i)).weight = 0 := by
   simp [eigenbasisTransitionData]
 
-/-- Absolute-summability condition for the countable eigenbasis transition weights. -/
-def EigenbasisLehmannSummable
+/-- The ordered product with diagonal probability `pₘ` entering
+`ω(A_I(τ) B)`. -/
+noncomputable def eigenbasisForwardWeight
     (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) : Prop :=
-  Summable fun mn : ι × ι => ‖(eigenbasisTransitionData system data A B mn).weight‖
+    (A B : H →L[ℂ] H) (mn : ι × ι) : ℂ :=
+  (data.probability mn.1 : ℂ) *
+    inner ℂ (data.basis mn.1) (A (data.basis mn.2)) *
+    inner ℂ (data.basis mn.2) (B (data.basis mn.1))
+
+/-- The ordered product with diagonal probability `pₘ` entering
+`ω(B A_I(τ))`. -/
+noncomputable def eigenbasisBackwardWeight
+    (data : EnergyEigenbasisLehmannData system ι)
+    (A B : H →L[ℂ] H) (mn : ι × ι) : ℂ :=
+  (data.probability mn.1 : ℂ) *
+    inner ℂ (data.basis mn.1) (B (data.basis mn.2)) *
+    inner ℂ (data.basis mn.2) (A (data.basis mn.1))
+
+/-- Ordered matrix-coefficient products are absolutely summable for any normalized
+diagonal state and bounded observables. -/
+theorem summable_norm_eigenbasisForwardWeight
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    Summable (fun mn : ι × ι => ‖eigenbasisForwardWeight system data A B mn‖) := by
+  have hbound (T : H →L[ℂ] H) (i : ι) : ‖T (data.basis i)‖ ≤ ‖T‖ := by
+    simpa only [data.basis.orthonormal.1 i, mul_one] using T.le_opNorm (data.basis i)
+  simpa only [eigenbasisForwardWeight, ContinuousLinearMap.adjoint_inner_left] using
+    data.basis.summable_norm_weighted_inner_mul_inner data.probability
+      data.probability_hasSum.summable data.probability_nonneg
+      (fun i => (A†) (data.basis i)) (fun i => B (data.basis i))
+      ‖A†‖ ‖B‖ (hbound A†) (hbound B)
+
+/-- The canonical Lehmann transition weights are absolutely summable without a finite-index
+hypothesis. -/
+theorem summable_norm_eigenbasisTransitionWeight
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    Summable (fun mn : ι × ι => ‖(eigenbasisTransitionData system data A B mn).weight‖) := by
+  change Summable fun mn : ι × ι => ‖(eigenbasisTransitionData system data A B mn).weight‖
+  have hphysical := ((Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)).sub
+    ((Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B A)).comp_injective (Equiv.prodComm ι ι).injective)).mul_left
+      (Complex.I / (system.hbar : ℂ))
+  convert hphysical.norm using 1
+  funext mn
+  congr 1
+  simp [eigenbasisTransitionData, orderedLehmannTransitionWeight,
+    eigenbasisForwardWeight, eigenbasisBackwardWeight]
+  ring
 
 /-- The fixed-positive-rate eigenbasis Lehmann series. -/
 noncomputable def eigenbasisLehmannSeries
@@ -103,19 +145,13 @@ Lehmann series for every `eta > 0`. -/
 theorem summable_eigenbasisLehmannSeries_of_pos
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (omega eta : ℝ)
-    (hsum : EigenbasisLehmannSummable system data A B) (heta : 0 < eta) :
+    (heta : 0 < eta) :
     Summable fun mn : ι × ι =>
       (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta := by
   simpa [LehmannTransitionData.frequencyTerm] using
     LehmannTransitionData.summable_frequencyTerm_of_pos
-      omega eta (eigenbasisTransitionData system data A B) hsum heta
-
-/-- In finite dimension, the absolute transition-weight condition is automatic. -/
-theorem eigenbasisLehmannSummable_of_finite
-    [Finite ι] (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) :
-    EigenbasisLehmannSummable system data A B := by
-  exact Summable.of_finite
+      omega eta (eigenbasisTransitionData system data A B)
+      (summable_norm_eigenbasisTransitionWeight system data A B) heta
 
 /-- For a finite spectral index, the countable-series definition reduces to the usual finite
 double sum. -/

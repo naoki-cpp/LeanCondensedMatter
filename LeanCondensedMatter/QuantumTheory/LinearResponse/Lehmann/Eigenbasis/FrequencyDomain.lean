@@ -37,8 +37,7 @@ resolvent series. -/
 theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
     [Countable ι]
     (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (omega eta : ℝ) (hη : 0 < eta)
-    (hsum : EigenbasisTimeDomainSummable system data A B) :
+    (A B : H →L[ℂ] H) (omega eta : ℝ) (hη : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
         (eigenbasisNormalizedExpectation system data) A B omega eta =
       eigenbasisLehmannSeries system data A B omega eta := by
@@ -57,7 +56,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
         intro τ hτ
         rw [adiabaticFrequencySusceptibilityIntegrand]
         rw [retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg
-          system data A B (le_of_lt hτ) hsum]
+          system data A B (le_of_lt hτ)]
         rw [eigenbasisTimeDomainSeries]
         simp only [LehmannTransitionData.adiabaticTimeTerm,
           adiabaticFrequencyPhase, eigenbasisTimeDomainTerm]
@@ -66,7 +65,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
       simpa only [eigenbasisLehmannSeries] using
         LehmannTransitionData.integral_tsum_adiabaticTimeTerm_Ioi_zero
           (eigenbasisTransitionData system data A B) omega eta hη
-          (hsum.lehmannSummable system data A B)
+          (summable_norm_eigenbasisTransitionWeight system data A B)
 
 /-- In finite dimension, the physical susceptibility is the conventional finite double Lehmann
 sum. -/
@@ -79,8 +78,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
       ∑ mn : ι × ι,
         (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta := by
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-    system data A B omega eta hη
-      (eigenbasisTimeDomainSummable_of_finite system data A B)]
+    system data A B omega eta hη]
   exact eigenbasisLehmannSeries_eq_finite_sum system data A B omega eta
 
 end
