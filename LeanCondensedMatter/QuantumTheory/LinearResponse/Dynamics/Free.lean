@@ -74,45 +74,21 @@ theorem freePropagator_zero : freePropagator system 0 = 1 := by
   simp only [freePropagator,
     LinearPMap.boundedUnitaryEvolution_zero]
 
+private theorem scaledHamiltonian_isSelfAdjoint :
+    IsSelfAdjoint (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) := by
+  apply IsSelfAdjoint.smul
+  · rw [isSelfAdjoint_iff, Complex.star_def]
+    simp
+  · exact system.hamiltonian.2
+
 /-- The adjoint of the free propagator is the negative-time propagator. -/
 theorem star_freePropagator (t : ℝ) :
-    star (freePropagator system t) = freePropagator system (-t) := by
-  simp only [freePropagator]
-  exact LinearPMap.boundedUnitaryEvolution_star _ (by
-    apply IsSelfAdjoint.smul
-    · rw [isSelfAdjoint_iff, Complex.star_def]
-      simp
-    · exact system.hamiltonian.2) t
-
-/-- Free propagators form a one-parameter multiplicative group. -/
-theorem freePropagator_add (t s : ℝ) :
-    freePropagator system (t + s) =
-      freePropagator system t * freePropagator system s := by
-  simp only [freePropagator,
-    LinearPMap.boundedUnitaryEvolution_add]
-
-/-- The adjoint of the free propagator is its left inverse. -/
-@[simp]
-theorem star_mul_freePropagator (t : ℝ) :
-    star (freePropagator system t) * freePropagator system t = 1 := by
-  rw [star_freePropagator]
-  simpa using (freePropagator_add system (-t) t).symm
-
-/-- The adjoint of the free propagator is its right inverse. -/
-@[simp]
-theorem freePropagator_mul_star (t : ℝ) :
-    freePropagator system t * star (freePropagator system t) = 1 := by
-  rw [star_freePropagator]
-  simpa using (freePropagator_add system t (-t)).symm
+    star (freePropagator system t) = freePropagator system (-t) :=
+  LinearPMap.boundedUnitaryEvolution_star _ (scaledHamiltonian_isSelfAdjoint system) t
 
 /-- The bounded Schrödinger propagators as a one-parameter unitary group. -/
-noncomputable def freePropagatorGroup : Multiplicative ℝ →* unitary (H →L[ℂ] H) where
-  toFun t := ⟨freePropagator system t.toAdd, by
-    rw [Unitary.mem_iff]
-    exact ⟨star_mul_freePropagator system t.toAdd,
-      freePropagator_mul_star system t.toAdd⟩⟩
-  map_one' := Subtype.ext (freePropagator_zero system)
-  map_mul' t s := Subtype.ext (freePropagator_add system t.toAdd s.toAdd)
+noncomputable def freePropagatorGroup : Multiplicative ℝ →* unitary (H →L[ℂ] H) :=
+  LinearPMap.boundedUnitaryEvolutionGroup _ (scaledHamiltonian_isSelfAdjoint system)
 
 @[simp]
 theorem freePropagatorGroup_apply (t : ℝ) :

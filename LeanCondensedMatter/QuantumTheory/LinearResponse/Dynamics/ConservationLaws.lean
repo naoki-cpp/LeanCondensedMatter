@@ -51,7 +51,12 @@ theorem heisenbergEvolution_eq_self_of_commute_hamiltonian
       rw [← hU.eq]
     _ = (freePropagator system (-t) * freePropagator system t) * A :=
       (mul_assoc _ _ _).symm
-    _ = A := by rw [← star_freePropagator system t, star_mul_freePropagator, one_mul]
+    _ = A := by
+      have hunit := (Unitary.mem_iff.mp
+        (freePropagatorGroup system (Multiplicative.ofAdd t)).property).1
+      rw [← star_freePropagator system t]
+      change star (freePropagator system t) * freePropagator system t = 1 at hunit
+      rw [hunit, one_mul]
 
 /-- An observable commuting with the Hamiltonian is fixed as a bundled Heisenberg observable. -/
 theorem heisenbergObservable_eq_self_of_commute_hamiltonian
