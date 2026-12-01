@@ -58,7 +58,7 @@ theorem mu_bot_top_eq_factorial {S : Finset α} (hS : S ≠ ∅) :
         rw [htop]
         apply Finpartition.ext
         simpa using hparts
-      simp [h, hn, Ne.symm hn]
+      simp [h, Ne.symm hn]
   have hmain : f (⊥ : Finpartition S) = mu ℤ (⊥ : Finpartition S) ⊤ := by
     simpa [mul_ite] using
       (moebius_inversion_top f (fun π => if π = ⊤ then 1 else 0) hsum (⊥ : Finpartition S))
