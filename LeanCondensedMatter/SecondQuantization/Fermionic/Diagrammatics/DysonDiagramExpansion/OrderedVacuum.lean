@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered

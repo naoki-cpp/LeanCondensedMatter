@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.QuadraticNormalization
+import LeanCondensedMatter.RingTheory.Idempotents.Involution
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.BigOperators

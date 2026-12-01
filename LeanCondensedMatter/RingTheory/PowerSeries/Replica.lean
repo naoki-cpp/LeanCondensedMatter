@@ -4,7 +4,7 @@ import Mathlib.RingTheory.PowerSeries.Log
 import Mathlib.RingTheory.PowerSeries.Order
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
-import LeanCondensedMatter.Algebra.PowerSeries.Moment
+import LeanCondensedMatter.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.Combinatorics.Cumulant.Replica
 import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Combinatorics.Cumulant.Moment
@@ -220,7 +220,7 @@ private theorem egfBlockCoeff_succ_succ
       ((k + 1 : ℕ) : R) * x / ((k + 1).factorial : R) =
         x / (k.factorial : R) := by
     rw [Nat.factorial_succ, Nat.cast_mul]
-    field_simp [hk, hfac] <;> ring
+    field_simp [hk, hfac]
   rw [hblock, hderiv, hcancel, div_eq_mul_inv, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j hj

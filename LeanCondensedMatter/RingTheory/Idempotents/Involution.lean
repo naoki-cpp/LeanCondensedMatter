@@ -29,7 +29,7 @@ theorem signed_normalization_mul_self
   rw [smul_mul_assoc, mul_smul_comm, smul_smul, hquad, smul_smul]
   have hc : (s / E) * (s / E) * E ^ 2 = 1 := by
     calc
-      _ = s ^ 2 := by field_simp [hE] <;> ring
+      _ = s ^ 2 := by field_simp [hE]
       _ = 1 := hs
   rw [hc, one_smul]
 

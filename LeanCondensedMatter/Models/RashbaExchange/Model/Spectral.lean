@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.QuadraticNormalization
+import LeanCondensedMatter.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import Mathlib.Tactic.Linarith

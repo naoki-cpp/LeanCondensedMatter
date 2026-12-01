@@ -4,6 +4,7 @@
       "id": "rootPublicUmbrellas",
       "paths": [
         "LeanCondensedMatter/Algebra.lean",
+        "LeanCondensedMatter/RingTheory.lean",
         "LeanCondensedMatter/Analysis.lean",
         "LeanCondensedMatter/Combinatorics.lean",
         "LeanCondensedMatter/Crystal.lean",
@@ -187,6 +188,7 @@
       "path": "LeanCondensedMatter.lean",
       "modules": [
         "LeanCondensedMatter.Algebra",
+        "LeanCondensedMatter.RingTheory",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics",
         "LeanCondensedMatter.Crystal",

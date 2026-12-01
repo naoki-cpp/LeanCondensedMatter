@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Algebra.PowerSeries.ExponentialGeneratingFunction
-import LeanCondensedMatter.Algebra.PowerSeries.Cumulant
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.RingTheory.PowerSeries.Cumulant
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv
 import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Factorization
 import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Pairing

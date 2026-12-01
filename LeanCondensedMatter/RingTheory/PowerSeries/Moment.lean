@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Algebra.PowerSeries.Normalization
-import LeanCondensedMatter.Algebra.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.RingTheory.PowerSeries.Normalization
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Combinatorics.Cumulant.NormalizedCore
 
 set_option linter.style.header false

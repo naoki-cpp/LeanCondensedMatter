@@ -153,8 +153,8 @@ equation for either sign of the endpoint, independently of the nonnegative-inter
 
 ## Special functions and formal Wronskians
 
-`Algebra/Derivation/FrobeniusWronskian.lean` owns the first integral of the paired equations
-for an arbitrary derivation on a commutative ring. `Algebra/PowerSeries/FrobeniusWronskian.lean`
+`RingTheory/Derivation/FrobeniusWronskian.lean` owns the first integral of the paired equations
+for an arbitrary derivation on a commutative ring. `RingTheory/PowerSeries/FrobeniusWronskian.lean`
 identifies its constant value for formal series over a commutative rational algebra; neither
 result requires convergence. `Analysis/SpecialFunctions/Bessel.lean` exports the four special-function owners:
 

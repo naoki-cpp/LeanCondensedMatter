@@ -176,13 +176,13 @@
     {
       "id": "replicaLinkedClusterIndependence",
       "roots": [
-        "LeanCondensedMatter.Algebra.PowerSeries.Replica",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem"
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Combinatorics.Cumulant.Normalized",
-        "LeanCondensedMatter.Algebra.PowerSeries.Cumulant"
+        "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant"
       ]
     },
     {
@@ -191,7 +191,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion"
       ],
       "forbiddenPrefixes": [
-        "LeanCondensedMatter.Algebra.PowerSeries.Replica",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
         "LeanCondensedMatter.Combinatorics.Cumulant.Replica"
       ]
     }

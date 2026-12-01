@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.Derivation.FrobeniusWronskian
+import LeanCondensedMatter.RingTheory.Derivation.FrobeniusWronskian
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Algebra.Module.Rat
 import Mathlib.Tactic.Ring

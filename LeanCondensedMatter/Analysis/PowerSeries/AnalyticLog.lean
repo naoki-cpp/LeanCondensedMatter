@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Algebra.PowerSeries.ExponentialGeneratingFunction
-import LeanCondensedMatter.Algebra.PowerSeries.Moment
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.RingTheory.PowerSeries.Moment
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic

@@ -4,6 +4,7 @@
       "id": "math",
       "modulePrefixes": [
         "LeanCondensedMatter.Algebra",
+        "LeanCondensedMatter.RingTheory",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics"
       ],

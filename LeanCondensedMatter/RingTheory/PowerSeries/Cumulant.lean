@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.PowerSeries.Moment
+import LeanCondensedMatter.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.Combinatorics.Cumulant.Normalized
 import LeanCondensedMatter.Combinatorics.Cumulant.Moment
 
@@ -9,7 +9,7 @@ set_option linter.style.header false
 
 This file identifies the factorial-normalized coefficients of the formal logarithm of a normalized
 power series with finite-set cumulants. The set-partition recursion used by the proof lives in the
-pure combinatorics layer, while generic formal-log algebra lives in `Algebra.PowerSeries`.
+pure combinatorics layer, while generic formal-log algebra lives in `RingTheory.PowerSeries`.
 -/
 
 open scoped BigOperators

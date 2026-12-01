@@ -5,7 +5,7 @@ second quantization.
 
 ## Quadratic normalization
 
-`Algebra/QuadraticNormalization.lean` owns quadratic normalization to an involution and shifted
+`RingTheory/Idempotents/Involution.lean` owns quadratic normalization to an involution and shifted
 projector eigenvalue identities. Half-sums of involutions are idempotent whenever two is invertible
 in the scalar field; complementary half-sums resolve the identity for arbitrary algebra elements.
 `Algebra.involution_half_sums_completeOrthogonalIdempotents` gives orthogonality for complete

@@ -27,7 +27,7 @@ compatibility, and finite dependent-product factorization lives in
 
 The explicit factorial formula is proved entirely within finite combinatorics. The proof combines
 the finite cumulant-inversion API with the distinguished-block decomposition of set partitions, so
-the set-partition layer does not depend on `Algebra.PowerSeries.Cumulant`.
+the set-partition layer does not depend on `RingTheory.PowerSeries.Cumulant`.
 
 ## Moment--cumulant inversion
 
@@ -79,12 +79,12 @@ cumulants. These are the combinatorial APIs consumed by linked-cluster developme
 
 Status: `proved`.
 
-The formal-power-series bridge is owned by `Algebra/PowerSeries/Cumulant.lean`, not by the finite
+The formal-power-series bridge is owned by `RingTheory/PowerSeries/Cumulant.lean`, not by the finite
 combinatorics layer. It connects factorial-normalized coefficients of a formal logarithm with the
 finite-set cumulant API and provides the connected-contribution theorem used downstream by the
 linked-cluster development.
 
-Generic power-series logarithm algebra remains in `Algebra/PowerSeries`; finite partitions,
+Generic power-series logarithm algebra remains in `RingTheory/PowerSeries`; finite partitions,
 cumulants, and connected decompositions remain in `Combinatorics`.
 
 ## Fixed-width blocks and Stirling enumeration
@@ -137,7 +137,7 @@ is only a wrapper around Mathlib's recurrence.
   `Permutation/SigmaPermutationSign.lean`, under `Equiv.Perm`, independently of the
   diagrammatic relative-shuffle consumer;
 - generic formal power-series algebra and the formal-log/cumulant bridge live in
-  `Algebra/PowerSeries`; pure set-partition theorems should not acquire new power-series
+  `RingTheory/PowerSeries`; pure set-partition theorems should not acquire new power-series
   dependencies;
 - statistics-independent constructions that require Fock/thermal/diagram semantics belong in
   `SecondQuantization.Common`;

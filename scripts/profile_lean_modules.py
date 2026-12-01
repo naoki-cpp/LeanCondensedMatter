@@ -46,7 +46,7 @@ def plan(scope, smoke):
     )
     if smoke:
         modules = [
-            ROOT + ".Algebra.PowerSeries.Normalization",
+            ROOT + ".RingTheory.PowerSeries.Normalization",
             ROOT + ".Combinatorics.FiniteSumModEq",
         ]
         if not all(Path(m.replace(".", "/") + ".lean").is_file() for m in modules):

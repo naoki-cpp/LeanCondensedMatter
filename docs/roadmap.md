@@ -36,7 +36,7 @@ E  transport/disorder      Kubo–Bastin/Středa, resolvents, disorder, Born/SCB
 | Explicit partition-lattice Möbius formula | B | `proved` | [combinatorics](roadmaps/combinatorics.md) |
 | Moment–cumulant inversion | B | `proved` | [combinatorics](roadmaps/combinatorics.md) |
 | Cumulants vanish across independence | B | `proved` | [combinatorics](roadmaps/combinatorics.md) |
-| Formal-log coefficient / finite-set cumulant bridge | B | `proved` | `Algebra/PowerSeries/Cumulant.lean` |
+| Formal-log coefficient / finite-set cumulant bridge | B | `proved` | `RingTheory/PowerSeries/Cumulant.lean` |
 | Independent replica-method formal linked-cluster proof | B/C/D | `proved` | [linked-cluster theorem](roadmaps/linked-cluster-theorem.md#replica-method-proof-track) |
 | Finite-mode fermionic arbitrary-external signed moments and connected source cumulants (formal Dyson series, `0 ≤ β`, arbitrary real `μ`) | B/D | `proved` | [linked-cluster theorem](roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants) |
 | Analytic higher-point generating-functional realization beyond formal Dyson series | B/D | `idea` | [linked-cluster theorem](roadmaps/linked-cluster-theorem.md#open-work) |
