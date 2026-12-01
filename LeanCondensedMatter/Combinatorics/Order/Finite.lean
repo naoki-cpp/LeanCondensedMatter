@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Group.Nat.Even
 import Mathlib.Data.Finset.Sort
 import Mathlib.Logic.Equiv.Set
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -10,6 +11,25 @@ set_option linter.style.header false
 Uniqueness and composition of increasing enumerations, and canonical order-preserving
 standardization of finite subsets of `Fin`, and order transport for finite-sum ranks.
 -/
+
+/-- Increasing enumeration of an even finite subset by twice its pair count. -/
+noncomputable def Finset.evenOrderIso {α : Type*} [LinearOrder α]
+    (S : Finset α) (h : Even S.card) : Fin (2 * (S.card / 2)) ≃o ↥S :=
+  S.orderIsoOfFin (Nat.two_mul_div_two_of_even h).symm
+
+/-- Restrict a family to an even finite subset in increasing order. -/
+noncomputable def Finset.restrictEvenOrder {α Value : Type*} [LinearOrder α]
+    (f : α → Value) (S : Finset α) (h : Even S.card) :
+    Fin (2 * (S.card / 2)) → Value :=
+  fun i => f (S.evenOrderIso h i).1
+
+/-- Increasing restriction respects equality of the underlying finite subsets. -/
+theorem Finset.restrictEvenOrder_heq_of_eq {α Value : Type*} [LinearOrder α]
+    (f : α → Value) {S T : Finset α}
+    (hS : Even S.card) (hT : Even T.card) (h : S = T) :
+    HEq (Finset.restrictEvenOrder f S hS) (Finset.restrictEvenOrder f T hT) := by
+  cases h
+  rfl
 
 /-- Increasing maps from the same finite index type coincide if the second map's
 range is contained in the first map's range. -/
