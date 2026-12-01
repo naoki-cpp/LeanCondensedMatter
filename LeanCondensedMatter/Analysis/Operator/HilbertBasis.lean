@@ -4,6 +4,7 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
 public section
 
@@ -60,7 +61,9 @@ theorem summable_weighted_norm_sq_inner {κ : Type*}
           mul_nonneg (sub_nonneg.mpr (hC i)) (add_nonneg (norm_nonneg (x i))
             ((norm_nonneg (x i)).trans (hC i)))]) (hn i))
       (hp.mul_right (C ^ 2))
-  exact (summable_prod_of_nonneg (fun ij => mul_nonneg (hn ij.1) (sq_nonneg _))).2
+  exact (summable_prod_of_nonneg
+    (f := fun ij : κ × ι => p ij.1 * ‖inner 𝕜 (b ij.2) (x ij.1)‖ ^ 2)
+    (fun ij => mul_nonneg (hn ij.1) (sq_nonneg _))).2
     ⟨fun i => (hrow i).summable, by simpa only [fun i => (hrow i).tsum_eq] using hs⟩
 
 /-- The ordered product of two matrix coefficients is absolutely summable after weighting
@@ -75,7 +78,7 @@ theorem summable_norm_weighted_inner_mul_inner {κ : Type*}
   have hs := (b.summable_weighted_norm_sq_inner p hp hn x C hx).add
     (b.summable_weighted_norm_sq_inner p hp hn y D hy)
   refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun ij => ?_) hs
-  rw [norm_mul, norm_mul, RCLike.norm_ofReal, Real.norm_eq_abs, abs_of_nonneg (hn ij.1),
+  rw [norm_mul, norm_mul, RCLike.norm_ofReal, abs_of_nonneg (hn ij.1),
     norm_inner_symm (𝕜 := 𝕜) (x ij.1) (b ij.2)]
   change p ij.1 * ‖inner 𝕜 (b ij.2) (x ij.1)‖ *
       ‖inner 𝕜 (b ij.2) (y ij.1)‖ ≤

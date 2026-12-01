@@ -114,23 +114,24 @@ theorem summable_norm_eigenbasisForwardWeight
   simpa only [eigenbasisForwardWeight, ContinuousLinearMap.adjoint_inner_left] using
     data.basis.summable_norm_weighted_inner_mul_inner data.probability
       data.probability_hasSum.summable data.probability_nonneg
-      (fun i => (A†) (data.basis i)) (fun i => B (data.basis i))
-      ‖A†‖ ‖B‖ (hbound A†) (hbound B)
+      (fun i => (ContinuousLinearMap.adjoint A) (data.basis i)) (fun i => B (data.basis i))
+      ‖ContinuousLinearMap.adjoint A‖ ‖B‖ (hbound (ContinuousLinearMap.adjoint A)) (hbound B)
 
 /-- The canonical Lehmann transition weights are absolutely summable without a finite-index
 hypothesis. -/
 theorem summable_norm_eigenbasisTransitionWeight
     (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
     Summable (fun mn : ι × ι => ‖(eigenbasisTransitionData system data A B mn).weight‖) := by
-  change Summable fun mn : ι × ι => ‖(eigenbasisTransitionData system data A B mn).weight‖
-  have hphysical := ((Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)).sub
-    ((Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B A)).comp_injective (Equiv.prodComm ι ι).injective)).mul_left
+  have hforward := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)
+  have hbackward := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B A)
+  have hphysical := (hforward.sub
+    (hbackward.comp_injective (Equiv.prodComm ι ι).injective)).mul_left
       (Complex.I / (system.hbar : ℂ))
   convert hphysical.norm using 1
   funext mn
   congr 1
   simp [eigenbasisTransitionData, orderedLehmannTransitionWeight,
-    eigenbasisForwardWeight, eigenbasisBackwardWeight]
+    eigenbasisForwardWeight]
   ring
 
 /-- The fixed-positive-rate eigenbasis Lehmann series. -/
