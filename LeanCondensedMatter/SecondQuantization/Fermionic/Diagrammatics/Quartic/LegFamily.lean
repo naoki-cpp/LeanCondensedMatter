@@ -1,13 +1,17 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LocalLeg
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Quartic
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 
 set_option linter.style.header false
 
 /-!
 # Fermionic quartic leg families
 
-This module owns the diagram-independent fermionic semantics of a flattened sequence of quartic
-vertex legs: time-labelled fields, evolved operators, and their free-evolution energy shifts.
+This module owns the diagram-independent fermionic semantics of local quartic vertex legs and
+flattened sequences of those legs: time-labelled fields, evolved operators, and free-evolution
+energy shifts.
 
 Dyson and Wick diagrammatics consume these declarations directly.
 -/
@@ -17,7 +21,58 @@ namespace Fermionic
 
 open Common
 
-variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
+variable {Mode : Type*} [LinearOrder Mode]
+
+/-! ## Local-leg operator semantics -/
+
+/-- The fermionic operator represented by a local leg of a quartic vertex. -/
+noncomputable def quarticLocalLegOperator (q : QuarticVertexLabel Mode) :
+    Fin 4 → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  Common.quarticLocalLegOperator create annihilate q
+
+/-! ## External-field compatibility -/
+
+/-- View a quartic local leg as an external-style annihilation or creation field label. -/
+def quarticLocalLegExternalFieldLabel (leg : Common.QuarticLocalLeg Mode) :
+    ExternalFieldLabel Mode :=
+  match leg with
+  | .create i => .creation i
+  | .annihilate i => .annihilation i
+
+@[simp]
+theorem bareExternalFieldOperator_quarticLocalLegExternalFieldLabel
+    (leg : Common.QuarticLocalLeg Mode) :
+    bareExternalFieldOperator (quarticLocalLegExternalFieldLabel leg) =
+      leg.operator create annihilate := by
+  cases leg <;> rfl
+
+omit [LinearOrder Mode] in
+@[simp]
+theorem externalFieldLabelEnergyShift_quarticLocalLegExternalFieldLabel
+    (ε : Mode → ℝ) (leg : Common.QuarticLocalLeg Mode) :
+    externalFieldLabelEnergyShift ε (quarticLocalLegExternalFieldLabel leg) =
+      leg.energyShift ε := by
+  cases leg <;> rfl
+
+/-- The time-labelled field corresponding to a quartic local leg has the same evolved-operator
+semantics as that leg. -/
+theorem timedFieldOperator_quarticLocalLeg (ε : Mode → ℝ) (τ : ℝ)
+    (leg : Common.QuarticLocalLeg Mode) :
+    timedFieldOperator ε ⟨τ, quarticLocalLegExternalFieldLabel leg⟩ =
+      imaginaryTimeEvolve ε τ (leg.operator create annihilate) := by
+  rw [timedFieldOperator_eq_smul,
+    bareExternalFieldOperator_quarticLocalLegExternalFieldLabel,
+    externalFieldLabelEnergyShift_quarticLocalLegExternalFieldLabel]
+  symm
+  simpa [imaginaryTimeEvolve] using
+    (Common.QuarticLocalLeg.heisenbergEvolve_operator
+      (fermionEnergy ε) ε create annihilate leg τ
+      (fun i => imaginaryTimeEvolve_create ε τ i)
+      (fun i => imaginaryTimeEvolve_annihilate ε τ i))
+
+/-! ## Flattened leg families -/
+
+variable [Fintype Mode]
 
 /-- The time-labelled fermionic field at a flattened leg position for an arbitrary vertex-label
 sequence and time assignment. -/
