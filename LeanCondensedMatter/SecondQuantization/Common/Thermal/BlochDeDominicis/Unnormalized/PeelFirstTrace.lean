@@ -13,14 +13,14 @@ the front contributes `w₁ = exp(q₁ β)`, while the exchange algebra contribu
 `ζ ^ l.length`, yielding
 
 `(1 - ζ^{l.length} w₁) Tr[e^{-βH₀}(C₁ B₁⋯Bₖ)]
-  = Tr[e^{-βH₀} ScalarExchange.peelSumWithCoefficients ζ [(B₁,c₁),…,(Bₖ,cₖ)]]`.
+  = Tr[e^{-βH₀} ScalarExchange.peelSum Prod.fst Prod.snd ζ [(B₁,c₁),…,(Bₖ,cₖ)]]`.
 
 The identity is expressed through `Finsupp.tsumTrace` with explicit summability hypotheses, independently
 of configuration cardinality. Finite Gibbs expectations specialize it through automatic summability
 and the finite trace-coordinate bridge; infinite bosonic occupation spaces provide convergence proofs.
 Summability of the rotated diagonal tail follows from the corresponding double-series hypothesis.
 
-`ScalarExchange.peelSumWithCoefficients_eq_sum` supplies the position-indexed form used to
+`ScalarExchange.peelSum_eq_sum` supplies the position-indexed form used to
 match individual exchange terms with perfect-pairing recursion.
 -/
 
@@ -42,14 +42,14 @@ theorem tsumTrace_diagonalEvolution_comp_peel
     (hcomm : ∀ p ∈ l, ScalarExchange.zetaCommutator ζ C1 p.1 =
       p.2 • (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hPeel : Summable (fun n =>
-      matrixCoeff ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSumWithCoefficients ζ l)) n n))
+      matrixCoeff ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) n n))
     (hRotate : Summable (Function.uncurry (fun n k =>
       matrixCoeff ((diagonalEvolution energy (-β)).comp (List.prod (l.map Prod.fst))) n k *
         matrixCoeff C1 k n))) :
     (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) *
         Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp
           (C1.comp (List.prod (l.map Prod.fst)))) =
-      Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSumWithCoefficients ζ l)) := by
+      Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) := by
   have hExchange : ∀ p ∈ l,
       C1 * p.1 = p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) +
         ζ • (p.1 * C1) := by
@@ -60,10 +60,10 @@ theorem tsumTrace_diagonalEvolution_comp_peel
         Module.End.one_eq_id] using hcomm p hp
     exact (sub_eq_iff_eq_add).mp hcomm'
   have hopeq : C1.comp ((l.map Prod.fst).prod) =
-      ScalarExchange.peelSumWithCoefficients ζ l +
+      ScalarExchange.peelSum Prod.fst Prod.snd ζ l +
         ζ ^ l.length • ((l.map Prod.fst).prod.comp C1) := by
     simpa only [Module.End.mul_eq_comp, Module.End.one_eq_id] using
-      ScalarExchange.mul_prod_eq_peelSumWithCoefficients ζ C1 l hExchange
+      ScalarExchange.mul_prod_eq_peelSum Prod.fst Prod.snd ζ C1 l hExchange
   have hrot := tsumTrace_diagonalEvolution_comp_rotate energy β q1
     (List.prod (l.map Prod.fst)) C1 hC1 hRotate
   have hSummDCjC1 : Summable (fun n => matrixCoeff
@@ -79,7 +79,7 @@ theorem tsumTrace_diagonalEvolution_comp_peel
       hSummDCjC1.mul_left (ζ ^ l.length)
   have hstep : Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp
       (C1.comp (List.prod (l.map Prod.fst)))) =
-      Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSumWithCoefficients ζ l)) +
+      Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) +
         ζ ^ l.length * Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp
           ((List.prod (l.map Prod.fst)).comp C1)) := by
     rw [hopeq, LinearMap.comp_add, LinearMap.comp_smul,

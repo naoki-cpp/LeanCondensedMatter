@@ -319,8 +319,8 @@ remain separate targets.
 ## Scalar exchange expansion
 
 The finite position-indexed expansion of a recursive exchange sum is owned by
-`Algebra/ScalarExchange.lean`. `ScalarExchange.peelSum_eq_sum` applies to labelled
-factors; `ScalarExchange.peelSumWithCoefficients_eq_sum` applies to factors paired with their
+`Algebra/ScalarExchange.lean`. `ScalarExchange.peelSum_eq_sum` gives the position-indexed expansion for both labelled
+factors and factors paired with their
 scalar coefficients. The coefficient-paired form specializes the labelled recursion instead
 of maintaining a second implementation. Both preserve ordered products after deleting one position
 and accept an arbitrary complex exchange factor. Common finite Gibbs, bosonic free Gibbs, and completed
