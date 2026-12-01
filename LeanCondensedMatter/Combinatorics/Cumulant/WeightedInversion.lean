@@ -219,13 +219,26 @@ theorem weightedCumulantFromMoment_eq_of_moment_eq
     (w : ∀ S : Finset α, Finpartition S → R)
     (M κ : Finset α → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
-    (hEmpty : M ∅ = 1) (hκ : κ ∅ = 0)
+    (hκ : κ ∅ = 0)
     (hMoments : ∀ S : Finset α, M S = weightedMomentFromCumulant w κ S) :
     weightedCumulantFromMoment w M = κ := by
+  have hEmpty : M ∅ = 1 := by rw [hMoments ∅, weightedMomentFromCumulant_empty, hTop]
   apply weightedMomentFromCumulant_injective w hTop
   · rw [weightedCumulantFromMoment_empty, hκ]
   · intro S
     exact (weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop hEmpty S).trans
       (hMoments S)
+
+/-- The inverse weighted moment transform commutes with multiplication by element weights. -/
+theorem weightedCumulantFromMoment_mul_elementWeights
+    (w : ∀ S : Finset α, Finpartition S → R) (a : α → R) (M : Finset α → R)
+    (hTop : ∀ S : Finset α, w S ⊤ = 1) (hEmpty : M ∅ = 1) :
+    weightedCumulantFromMoment w (fun S => (∏ x ∈ S, a x) * M S) =
+      fun S => (∏ x ∈ S, a x) * weightedCumulantFromMoment w M S := by
+  apply weightedCumulantFromMoment_eq_of_moment_eq w _ _ hTop
+  · simp
+  · intro S
+    rw [weightedMomentFromCumulant_mul_elementWeights,
+      weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop hEmpty]
 
 end Finpartition
