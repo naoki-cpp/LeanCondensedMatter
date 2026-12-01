@@ -122,10 +122,11 @@ theorem twoSiteDimerCurrent_zero_hopping :
 @[simp]
 theorem twoSiteDimerContact_zero_hopping :
     twoSiteDimerContact 0 = 0 := by
+  have hzero : AlgebraicFock.dGamma (TwoSite →₀ ℂ) 0 = 0 :=
+    (AlgebraicFock.dGammaLinear _).map_zero
   unfold twoSiteDimerContact boundedBondContact
   simp [LocallyFiniteHopping.oneParticleBondContact, twoSiteDimerHopping,
-    LocallyFiniteHopping.amplitude_eq, peierlsCoupling, boundedLatticeOperator]
-  exact (AlgebraicFock.dGammaLinear _).map_zero
+    LocallyFiniteHopping.amplitude_eq, peierlsCoupling, boundedLatticeOperator, hzero]
 
 /-- At zero charge, the dimer bond carries no Peierls current. -/
 @[simp]
@@ -138,10 +139,11 @@ theorem twoSiteDimerBondCurrent_zero_charge (t : ℂ) :
 @[simp]
 theorem twoSiteDimerBondContact_zero_charge (t : ℂ) :
     boundedBondContact (twoSiteDimerHopping t) (1 : ℂ) 0 0 1 = 0 := by
+  have hzero : AlgebraicFock.dGamma (TwoSite →₀ ℂ) 0 = 0 :=
+    (AlgebraicFock.dGammaLinear _).map_zero
   unfold boundedBondContact
   simp [LocallyFiniteHopping.oneParticleBondContact, peierlsCoupling,
-    boundedLatticeOperator]
-  exact (AlgebraicFock.dGammaLinear _).map_zero
+    boundedLatticeOperator, hzero]
 
 end ZeroParameterChecks
 
