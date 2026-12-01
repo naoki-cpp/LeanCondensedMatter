@@ -190,7 +190,7 @@ assumption; it does not construct the Fock lift of a general unitary mixing one-
 
 `Common.Thermal.CompletedResponse` supplies positive-switching-rate integrability of the existing
 adiabatic scalar kernel for this completed Gibbs density under real diagonal Stone dynamics.
-`DensityOperator.continuous_expectation_of_diagonal` uses continuous diagonal matrix coefficients
+`IsTraceClass.continuous_trace_comp_right_of_diagonal` uses continuous diagonal matrix coefficients
 and a uniform operator bound, with the density weights providing a summable majorant through
 Mathlib's `continuous_tsum`. `Response.DensitySusceptibility` applies that fact to the scalar
 commutator using strong continuity of the unitary group. It does not require operator-norm

@@ -48,20 +48,4 @@ theorem DensityOperator.expectation_eq_linearMap_trace (ρ : DensityOperator H)
   rw [ρ.expectation_apply]
   exact (ρ.isTraceClass.comp_right A).trace_eq_linearMap_trace
 
-/-- In finite dimensions, the canonical density expectation is the ordinary
-operator trace of the density multiplied by the observable. -/
-theorem DensityOperator.expectation_eq_finiteDimensionalOperatorTrace
-    (ρ : DensityOperator H) (A : H →L[ℂ] H) :
-    ρ.expectation A = finiteDimensionalOperatorTrace (ρ.op * A) := by
-  rw [ρ.expectation_eq_linearMap_trace, finiteDimensionalOperatorTrace_apply]
-  rfl
-
-/-- In finite dimensions, the ordinary trace of a density operator is one. -/
-theorem DensityOperator.linearMap_trace_eq_one (ρ : DensityOperator H) :
-    LinearMap.trace ℂ H (ρ.op : H →ₗ[ℂ] H) = 1 := by
-  have h := (ρ.expectation_eq_linearMap_trace (ContinuousLinearMap.id ℂ H)).symm.trans
-    ρ.expectation_id
-  simpa using h
-
-
 end QuantumTheory

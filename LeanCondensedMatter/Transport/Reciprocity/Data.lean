@@ -79,8 +79,11 @@ finite trace imply the transformation law for arbitrary expectations. -/
 theorem expectation_reverse (m : M) (A : H →L[ℂ] H) :
     (data.density (data.reverse m)).expectation (data.timeReversal.conjugateOperator A) =
       star ((data.density m).expectation A) := by
-  rw [(data.density (data.reverse m)).expectation_eq_finiteDimensionalOperatorTrace,
-    (data.density m).expectation_eq_finiteDimensionalOperatorTrace]
+  rw [(data.density (data.reverse m)).expectation_eq_linearMap_trace,
+    (data.density m).expectation_eq_linearMap_trace]
+  change finiteDimensionalOperatorTrace
+      ((data.density (data.reverse m)).op * data.timeReversal.conjugateOperator A) =
+    star (finiteDimensionalOperatorTrace ((data.density m).op * A))
   rw [← data.density_reverse m, ← data.timeReversal.conjugateOperator_mul]
   exact data.timeReversal.conjugateOperator_trace _
 

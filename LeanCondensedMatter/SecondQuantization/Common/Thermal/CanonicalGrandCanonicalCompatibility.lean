@@ -165,10 +165,10 @@ theorem grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical
     ρ.expectation A = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
         f n.val := by
       simpa only [f, completedHilbertBasis_apply] using
-        (ρ.expectation_eq_tsum_fiberwise A
+        ((ρ.hasSum_expectation_diagonal A
           (completedHilbertBasis (Config := Config))
-          (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β) hdiag
-          (particleNumber (Mode := Mode) (Config := Config)))
+          (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β) hdiag).tsum_fiberwise
+          (particleNumber (Mode := Mode) (Config := Config))).tsum_eq.symm
     _ = _ := by
       apply tsum_congr
       intro N
