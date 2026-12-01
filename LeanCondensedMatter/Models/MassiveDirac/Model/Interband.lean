@@ -39,10 +39,9 @@ theorem interbandEnergyGap_eq (band : TwoBand) (v m px py : ℝ) :
 theorem two_mul_abs_mass_le_abs_interbandEnergyGap
     (band : TwoBand) (v m px py : ℝ) :
     2 * |m| ≤ |interbandEnergyGap band v m px py| := by
-  rw [interbandEnergyGap_eq]
-  have hE := energy_nonneg v m px py
-  have hmE := abs_mass_le_energy v m px py
-  cases band <;> simp [bandSign, abs_of_nonneg hE] <;> linarith
+  rw [interbandEnergyGap_eq, abs_mul, abs_mul, abs_bandSign, abs_of_nonneg (energy_nonneg v m px py),
+    abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num), mul_one]
+  exact mul_le_mul_of_nonneg_left (abs_mass_le_energy v m px py) (by norm_num)
 
 /-- A pole window narrower than the mass gap is valid simultaneously at every momentum. -/
 theorem radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass
