@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Combinatorics.FiniteSumModEq
+import LeanCondensedMatter.Combinatorics.ExchangeSign
+import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.BigOperators.ModEq
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring
@@ -326,10 +328,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
       Nat.ModEq 2 (shuffle.blockInversionCount i j)
         (shuffle.blockInversionCount j i) := by
     have hsum := shuffle.blockInversionCount_add_swap i j hij
-    obtain ⟨r, hr⟩ := heven i
-    have hprod : size i * size j = 2 * (r * size j) := by
-      rw [hr]
-      ring
+    have hprod := Nat.even_iff.mp ((heven i).mul_right (size j))
     change shuffle.blockInversionCount i j % 2 =
       shuffle.blockInversionCount j i % 2
     omega
@@ -347,5 +346,16 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
   · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using (hflip i j hij).symm
   · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using
       (Nat.ModEq.refl (n := 2) (shuffle.blockInversionCount j i))
+
+/-- The regrouping weight of even-sized blocks is independent of block order
+for any involutive exchange scalar. -/
+theorem FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_sizes
+    {R : Type*} [Monoid R] [Fintype ι] {size : ι → ℕ} {total : ℕ}
+    (shuffle : FamilySlotShuffleTo size total) {ζ : R} (hζ : ζ * ζ = 1)
+    (order₁ order₂ : ι ≃ Fin (Fintype.card ι)) (heven : ∀ i, Even (size i)) :
+    ζ ^ shuffle.orderedBlockInversionCount order₁ =
+      ζ ^ shuffle.orderedBlockInversionCount order₂ :=
+  pow_eq_of_mod_two_eq hζ
+    (shuffle.orderedBlockInversionCount_modEq_of_even_sizes order₁ order₂ heven)
 
 end Combinatorics
