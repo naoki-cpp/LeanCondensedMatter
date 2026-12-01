@@ -132,10 +132,10 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEnt
     continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
       .z .retarded v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
-  fin_cases source <;> fin_cases i <;> fin_cases j <;>
-    unfold finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel <;>
-    dsimp [polarPauliInPlaneHarmonics, gaussianCrossedCurrentCoefficientVector] <;>
-    fun_prop
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
+    polarPauliInPlaneHarmonics, finiteCutoffContinuumBornDysonRadialPauliData,
+    Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+  fun_prop
 
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current entry
 kernel is interval integrable on the regulated radial momentum interval. -/
