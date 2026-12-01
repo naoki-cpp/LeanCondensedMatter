@@ -41,7 +41,7 @@ theorem mu_bot_top_eq_factorial {S : Finset α} (hS : S ≠ ∅) :
       simpa [e] using (card_parts_coarseningsEquivBlockPartitions π (e.symm Q)).symm
     change _ = ∑ Q : Finpartition π.parts, (descPochhammer ℤ (e.symm Q).1.parts.card).coeff 1
     simp_rw [he]
-    rw [sum_partsCard_eq_stirlingSecond]
+    rw [sum_partsCard_eq_stirlingSecond π.parts (fun k => (descPochhammer ℤ k).coeff 1)]
     have hc := congrArg (fun p : Polynomial ℤ => p.coeff 1)
       (Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer (F := ℤ) π.parts.card)
     simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul] at hc
