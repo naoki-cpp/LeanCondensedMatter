@@ -75,13 +75,8 @@ private theorem externalSubsetPartitionEquiv_evenBlocks
       ∀ T : (externalSubsetPartitionEquiv S heven π).parts,
         Even (T : Finset (Fin (2 * E))).card := by
   classical
-  let e := evenExternalSubsetOrderIso S heven
-  let emb : Fin (2 * (S.card / 2)) ↪ Fin (2 * E) :=
-    ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
   let be := externalSubsetPartsEquiv S heven π
-  have hcard (B : π.parts) : (be B).1.card = B.1.card := by
-    change (B.1.map emb).card = B.1.card
-    simp
+  have hcard (B : π.parts) : (be B).1.card = B.1.card := Finset.card_map _
   constructor
   · intro hEven T
     obtain ⟨B, rfl⟩ := be.surjective T
@@ -129,21 +124,14 @@ private theorem externalSubsetPartitionEquiv_sourceSign
       change (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
         ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
       simp only [Finset.sum_map, hlocalOrder]
-  have hcount :
-      π.shuffleOfIncreasingOrder.orderedBlockInversionCount orderπ =
-        σ.shuffleOfIncreasingOrder.orderedBlockInversionCount orderσ :=
-    π.shuffleOfIncreasingOrder.orderedBlockInversionCount_eq_of_blockInversionCount
-      σ.shuffleOfIncreasingOrder be hInv orderπ orderσ horder
-  calc
-    externalPartitionSourceSign π = externalPartitionOrderSign π orderπ := rfl
-    _ = externalPartitionOrderSign σ orderσ := by
-      unfold externalPartitionOrderSign
-      exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
-        hcount
-    _ = externalPartitionSourceSign σ :=
-      externalPartitionOrderSign_eq_of_blockOrder σ
-        ((externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven)
-        orderσ (Fintype.equivFin _)
+  change externalPartitionOrderSign π orderπ =
+    externalPartitionOrderSign σ (Fintype.equivFin _)
+  rw [← externalPartitionOrderSign_eq_of_blockOrder σ
+    ((externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven)
+    orderσ (Fintype.equivFin _)]
+  exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
+    (π.shuffleOfIncreasingOrder.orderedBlockInversionCount_eq_of_blockInversionCount
+      σ.shuffleOfIncreasingOrder be hInv orderπ orderσ horder)
 
 /-- Nested increasing enumerations agree with the increasing enumeration of the image block. -/
 private theorem externalSubsetOrderIso_comp_of_eq
