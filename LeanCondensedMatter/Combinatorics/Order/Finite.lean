@@ -67,6 +67,35 @@ theorem Finset.orderEmbOfFin_comp_image
   have hu := Finset.orderEmbOfFin_unique hcard hmem hmono
   exact congrFun hu i
 
+/-- Nested increasing enumerations agree with the increasing enumeration of the image block. -/
+theorem Finset.evenOrderIso_comp_of_eq
+    {α : Type*} [LinearOrder α] (S : Finset α) (heven : Even S.card)
+    (B : Finset (Fin (2 * (S.card / 2)))) (hB : Even B.card)
+    (T : Finset α) (hT : Even T.card)
+    (hT_eq : T = B.map
+      (S.orderEmbOfFin (Nat.two_mul_div_two_of_even heven).symm).toEmbedding)
+    (i : Fin (2 * (B.card / 2))) :
+    ((Finset.evenOrderIso S heven)
+      ((Finset.evenOrderIso B hB i).1)).1 =
+    ((Finset.evenOrderIso T hT)
+      (Fin.cast (by simp [hT_eq]) i)).1 := by
+  subst T
+  classical
+  let hcardS : S.card = 2 * (S.card / 2) :=
+    (Nat.two_mul_div_two_of_even heven).symm
+  let emb := (S.orderEmbOfFin hcardS).toEmbedding
+  let T := B.map emb
+  have hcardB : B.card = 2 * (B.card / 2) :=
+    (Nat.two_mul_div_two_of_even hB).symm
+  have hcardT : T.card = 2 * (B.card / 2) := by simpa [T] using hcardB
+  have hsize : 2 * (B.card / 2) = 2 * (T.card / 2) := by simp [T]
+  have hg := Finset.orderEmbOfFin_comp_image S hcardS B hcardB i
+  have hcanon : T.orderIsoOfFin hcardT =
+      (Fin.castOrderIso hsize).trans (Finset.evenOrderIso T hT) :=
+    Subsingleton.elim _ _
+  exact hg.trans (congrArg
+    (fun iso : Fin (2 * (B.card / 2)) ≃o ↥T => (iso i).1) hcanon)
+
 namespace Combinatorics
 
 /-- The increasing enumeration of the full finite index set has the original index as its rank. -/
@@ -84,6 +113,18 @@ theorem univ_orderIsoOfFin_apply {n : ℕ}
   apply Fin.ext
   have hv := univ_orderIsoOfFin_symm_val rfl
     ((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl v)
+  simpa only [OrderIso.symm_apply_apply, Fin.val_cast] using hv.symm
+
+/-- The increasing enumeration of the full finite index set in even-pair coordinates is a cast. -/
+theorem evenOrderIso_univ_apply {n : ℕ}
+    (h : Even (Finset.univ : Finset (Fin n)).card)
+    (hc : 2 * ((Finset.univ : Finset (Fin n)).card / 2) = n)
+    (i : Fin (2 * ((Finset.univ : Finset (Fin n)).card / 2))) :
+    ((Finset.univ : Finset (Fin n)).evenOrderIso h i).1 = Fin.cast hc i := by
+  apply Fin.ext
+  let e := (Finset.univ : Finset (Fin n)).evenOrderIso h
+  have hv := univ_orderIsoOfFin_symm_val (Nat.two_mul_div_two_of_even h).symm (e i)
+  change (e.symm (e i)).val = (e i).1.val at hv
   simpa only [OrderIso.symm_apply_apply, Fin.val_cast] using hv.symm
 
 /-- The increasing enumeration of a finite slot set, viewed as a relabeling onto a standard

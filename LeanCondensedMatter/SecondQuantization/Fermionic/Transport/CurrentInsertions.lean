@@ -551,7 +551,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
     externalPartitionSourceSign (E := 2) currentPairPartition = 1 := by
   classical
   let π := currentPairPartition
-  let shuffle := externalPartitionShuffleFull (E := 2) π
+  let shuffle := π.shuffleOfIncreasingOrderFull
   have hslot (B : π.parts) : shuffle.blockSlotSet B = B.1 := by
     exact π.shuffleOfIncreasingOrderFull_blockSlotSet B
   have hInv (B C : π.parts) (hne : B ≠ C) :
@@ -578,7 +578,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
     · rw [ite_eq_right h]
       decide
   unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [← externalPartitionShuffleFull_orderedBlockInversionCount]
+  rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
   change (Common.Statistics.fermion.zetaInt : ℂ) ^
     shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
   rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
@@ -596,13 +596,8 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
   simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
   let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
     Finset.evenOrderIso (α := Fin 4) Finset.univ heven
-  have hval (v : ↥(Finset.univ : Finset (Fin 4))) :
-      (o.symm v).val = v.val.val := by
-    change (((Finset.univ : Finset (Fin 4)).orderIsoOfFin _).symm v).val = v.val.val
-    exact Combinatorics.univ_orderIsoOfFin_symm_val _ v
-  have hidx (e : Fin 4) : (o e).1 = e := by
-    apply Fin.ext
-    exact (hval (o e)).symm.trans (congrArg Fin.val (o.symm_apply_apply e))
+  have hidx (e : Fin 4) : (o e).1 = e :=
+    Combinatorics.evenOrderIso_univ_apply heven (by decide) e
   have hl : Finset.restrictEvenOrder labels Finset.univ heven = labels := by
     funext e
     exact congrArg labels (hidx e)

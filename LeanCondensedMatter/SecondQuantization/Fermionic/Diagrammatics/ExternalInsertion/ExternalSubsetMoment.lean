@@ -111,40 +111,6 @@ private theorem externalSubsetPartitionEquiv_sourceSign
   exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
     (Finpartition.reindexUniv_orderedBlockInversionCount S e π orderπ)
 
-/-- Nested increasing enumerations agree with the increasing enumeration of the image block. -/
-private theorem externalSubsetOrderIso_comp_of_eq
-    (S : Finset (Fin (2 * E))) (heven : Even S.card)
-    (B : Finset (Fin (2 * (S.card / 2)))) (hB : Even B.card)
-    (T : Finset (Fin (2 * E))) (hT : Even T.card)
-    (hT_eq : T = B.map
-      (S.orderEmbOfFin (Nat.two_mul_div_two_of_even heven).symm).toEmbedding)
-    (i : Fin (2 * (B.card / 2))) :
-    ((Finset.evenOrderIso S heven)
-      ((Finset.evenOrderIso B hB i).1)).1 =
-    ((Finset.evenOrderIso T hT)
-      (Fin.cast (by simp [hT_eq]) i)).1 := by
-  subst T
-  classical
-  let hcardS : S.card = 2 * (S.card / 2) :=
-    (Nat.two_mul_div_two_of_even heven).symm
-  let emb := (S.orderEmbOfFin hcardS).toEmbedding
-  let T := B.map emb
-  have hcardB : B.card = 2 * (B.card / 2) :=
-    (Nat.two_mul_div_two_of_even hB).symm
-  have hcardT : T.card = 2 * (B.card / 2) := by simpa [T] using hcardB
-  have hsize : 2 * (B.card / 2) = 2 * (T.card / 2) := by simp [T]
-  have hg := Finset.orderEmbOfFin_comp_image S hcardS B hcardB i
-  have hcanon : T.orderIsoOfFin hcardT =
-      (Fin.castOrderIso hsize).trans (Finset.evenOrderIso T hT) :=
-    Subsingleton.elim _ _
-  have ht : (T.orderEmbOfFin hcardT) i =
-      ((Finset.evenOrderIso T hT) (Fin.cast hsize i)).1 := by
-    exact congrArg
-      (fun iso : Fin (2 * (B.card / 2)) ≃o ↥T => (iso i).1) hcanon
-  calc
-    _ = (T.orderEmbOfFin hcardT) i := hg
-    _ = _ := ht
-
 open Classical in
 /-- The physical moment of any nonempty even external source subset has
 an explicit signed connected-partition expansion on its *canonically
@@ -236,14 +202,10 @@ private theorem externalSubsetConnectedSeries_comp
   let σ := externalSubsetPartitionEquiv S heven π
   let be := externalSubsetPartsEquiv S heven π
   let e := Finset.evenOrderIso S heven
-  let emb : Fin (2 * (S.card / 2)) ↪ Fin (2 * E) :=
-    ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
   let T := (be B).1
-  have hImage : T = B.1.map emb := rfl
-  have hImageOrder :
+  have hImage :
       T = B.1.map (S.orderEmbOfFin
-        (Nat.two_mul_div_two_of_even heven).symm).toEmbedding := by
-    exact hImage
+        (Nat.two_mul_div_two_of_even heven).symm).toEmbedding := rfl
   have hEvenT : Even T.card :=
     (externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven (be B)
   have hNotEmpty : T ≠ ∅ := σ.ne_empty (be B).2
@@ -257,8 +219,8 @@ private theorem externalSubsetConnectedSeries_comp
     (Finset.evenOrderIso T hEvenT i).1
   have horder (i : Fin (2 * (B.1.card / 2))) :
       localIndex i = ambientIndex (Fin.cast (congrArg (2 * ·) hK) i) :=
-    externalSubsetOrderIso_comp_of_eq S heven B.1 (hEven B)
-      T hEvenT hImageOrder i
+    Finset.evenOrderIso_comp_of_eq S heven B.1 (hEven B)
+      T hEvenT hImage i
   change connectedExternalInsertionDysonSeries ε β g
       (fun i => labels (localIndex i)) (fun i => times (localIndex i)) =
     connectedExternalInsertionDysonSeries ε β g
@@ -573,15 +535,10 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
     omega
   have heven : Even S.card := ⟨E, by omega⟩
   let e := Finset.evenOrderIso S heven
-  have hidx (v : S) : (e.symm v).val = v.1.val := by
-    change ((S.orderIsoOfFin _).symm v).val = v.1.val
-    exact Combinatorics.univ_orderIsoOfFin_symm_val _ v
   let localIndex (p : Fin (2 * (S.card / 2))) : Fin (2 * E) := (e p).1
   have horder (p : Fin (2 * (S.card / 2))) :
-      localIndex p = id (Fin.cast (congrArg (2 * ·) hK) p) := by
-    apply Fin.ext
-    simpa only [localIndex, id_eq, Fin.val_cast, OrderIso.symm_apply_apply] using
-      (hidx (e p)).symm
+      localIndex p = id (Fin.cast (congrArg (2 * ·) hK) p) :=
+    Combinatorics.evenOrderIso_univ_apply heven (congrArg (2 * ·) hK) p
   unfold grandCanonicalExternalSubsetConnectedDiagramSeries
   change (∏ p : Fin (2 * E), PowerSeries.C
     (externalFieldChemicalPotentialFactor μ (times p) (labels p))) *

@@ -69,13 +69,25 @@ noncomputable def shuffleOfIncreasingOrder [LinearOrder α]
     (π : Finpartition s) : π.PartShuffle :=
   (π.orderDecompositionEquiv (s.orderIsoOfFin rfl).toEquiv).2
 
+/-- The increasing partition shuffle on a full finite index type, with its ambient size normalized. -/
+noncomputable def shuffleOfIncreasingOrderFull {n : ℕ}
+    (π : Finpartition (Finset.univ : Finset (Fin n))) :
+    Combinatorics.FamilySlotShuffleTo (fun B : π.parts => (B : Finset (Fin n)).card) n :=
+  (Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp)) π.shuffleOfIncreasingOrder
+
+theorem shuffleOfIncreasingOrderFull_orderedBlockInversionCount {n : ℕ}
+    (π : Finpartition (Finset.univ : Finset (Fin n)))
+    (order : π.parts ≃ Fin (Fintype.card π.parts)) :
+    π.shuffleOfIncreasingOrderFull.orderedBlockInversionCount order =
+      π.shuffleOfIncreasingOrder.orderedBlockInversionCount order :=
+  π.shuffleOfIncreasingOrder.castTotalEquiv_orderedBlockInversionCount (by simp) order
+
 /-- For a partition of the full `Fin n` family, the canonical increasing
 shuffle occupies precisely the slots belonging to each block. -/
 theorem shuffleOfIncreasingOrderFull_blockSlotSet
     {n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin n)))
     (B : π.parts) :
-    ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp))
-      π.shuffleOfIncreasingOrder).blockSlotSet B =
+    π.shuffleOfIncreasingOrderFull.blockSlotSet B =
         (B : Finset (Fin n)) := by
   classical
   let s : Finset (Fin n) := Finset.univ
@@ -86,8 +98,7 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
     apply Fin.ext
     exact Combinatorics.univ_orderIsoOfFin_symm_val rfl z
   have hslot (i : Fin (B : Finset (Fin n)).card) :
-      ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv hcard)
-        π.shuffleOfIncreasingOrder).slotEquiv ⟨B, i⟩ =
+      π.shuffleOfIncreasingOrderFull.slotEquiv ⟨B, i⟩ =
         (orders B i).1 := by
     calc
       _ = Fin.cast hcard (o.symm (π.equivSigmaParts.symm ⟨B, orders B i⟩)) := rfl
