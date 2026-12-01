@@ -41,7 +41,7 @@ theorem real_expectation_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (ham
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
     Complex.selfAdjointEquiv ⟨ρ.expectation hamiltonian.1,
       ρ.expectation_isSelfAdjoint_of_isSymmetric hamiltonian.2.isSymmetric⟩ = ∑' i, w i * E i := by
-  rw [ρ.real_expectation_eq_tsum_diagonal hamiltonian b w hρ]
+  rw [← (ρ.hasSum_real_expectation_diagonal hamiltonian b w hρ).tsum_eq]
   apply tsum_congr
   intro i
   have hdiag : diagonalExpectationValue hamiltonian.1 hamiltonian.2 (b i) = E i := by

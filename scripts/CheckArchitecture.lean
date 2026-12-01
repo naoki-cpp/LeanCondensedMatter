@@ -262,8 +262,8 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
       moduleName := traceClassOpsModule },
     { declaration := `ContinuousLinearMap.IsTraceClass.trace_adjointConjugate,
       moduleName := traceClassOpsModule },
-    { declaration := `QuantumTheory.DensityOperator.exists_diagonal_hilbertBasis,
-      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal },
+    { declaration := `ContinuousLinearMap.exists_diagonal_hilbertBasis,
+      moduleName := `LeanCondensedMatter.Analysis.Operator.Spectral.EigenvectorFamily },
   ]
 
 private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
@@ -298,17 +298,18 @@ private def conservationOwnerRequirements : Array OwnerRequirement :=
 private def diagonalOwnerRequirements : Array OwnerRequirement :=
   let formulaModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
   #[
+    { declaration := `ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal,
+      moduleName := `LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral },
+    { declaration := `ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights,
+      moduleName := `LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral },
     { declaration := `QuantumTheory.DensityOperator.hasSum_expectation_diagonal, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal, moduleName := formulaModule },
-    { declaration := `QuantumTheory.DensityOperator.real_expectation_eq_tsum_diagonal, moduleName := formulaModule },
-    { declaration := `QuantumTheory.DensityOperator.hasSum_diagonal_weights, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.diagonal_weight_le_one, moduleName := formulaModule },
-    { declaration := `QuantumTheory.normalizedDiagonalWeight, moduleName := formulaModule },
-    { declaration := `QuantumTheory.summable_norm_normalizedDiagonalWeight, moduleName := formulaModule },
+    { declaration := `Real.normalizedWeight, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
+    { declaration := `Real.summable_norm_normalizedWeight, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
     { declaration := `QuantumTheory.diagonalDensityOperator_apply_basis, moduleName := formulaModule },
-    { declaration := `QuantumTheory.normalizedDiagonalWeight_nonneg, moduleName := formulaModule },
-    { declaration := `QuantumTheory.hasSum_normalizedDiagonalWeight, moduleName := formulaModule },
-    { declaration := `QuantumTheory.normalizedDiagonalWeight_le_one, moduleName := formulaModule },
+    { declaration := `Real.normalizedWeight_nonneg, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
+    { declaration := `Real.hasSum_normalizedWeight, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
   ]
 
 private def quantumCoreOwnerRequirements : Array OwnerRequirement :=

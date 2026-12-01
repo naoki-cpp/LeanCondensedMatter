@@ -7,7 +7,7 @@ import LeanCondensedMatter.QuantumTheory.Entropy.Basic
 
 Entropy-specific Hilbert-basis formulas for diagonal density states. General diagonal-state
 normalization, basis-action, and expectation formulas are owned by
-`QuantumTheory.DensityOperator.DiagonalFormula`.
+`QuantumTheory.DensityOperator.Diagonal` and the general trace-class spectral API.
 -/
 
 noncomputable section
@@ -25,7 +25,7 @@ theorem DensityOperator.entropyOp_isTraceClass_of_diagonal
     (hsum : Summable fun i => ‖Real.negMulLog (w i)‖) :
     IsTraceClass (entropyOp ρ) := by
   let a : ι → ℝ := fun i => Real.negMulLog (w i)
-  have hw_nonneg : ∀ i, 0 ≤ w i := ρ.diagonal_weight_nonneg b w happly
+  have hw_nonneg : ∀ i, 0 ≤ w i := diagonal_weight_nonneg ρ.pos b w happly
   have hw_le_one : ∀ i, w i ≤ 1 :=
     ρ.diagonal_weight_le_one b w happly
   have ha_nonneg : ∀ i, 0 ≤ a i := fun i =>
@@ -71,7 +71,7 @@ theorem DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagona
   have hEntropySum := hasSum_entropyOp_diagonal ρ b w happly htrace
   have htrace_eq : htrace.realTrace (entropyOp_isSelfAdjoint ρ) = S :=
     hEntropySum.unique hsum
-  have hw_nonneg : ∀ i, 0 ≤ w i := ρ.diagonal_weight_nonneg b w happly
+  have hw_nonneg : ∀ i, 0 ≤ w i := diagonal_weight_nonneg ρ.pos b w happly
   have hw_le_one : ∀ i, w i ≤ 1 :=
     ρ.diagonal_weight_le_one b w happly
   have htrace_nonneg : 0 ≤ htrace.realTrace (entropyOp_isSelfAdjoint ρ) := by

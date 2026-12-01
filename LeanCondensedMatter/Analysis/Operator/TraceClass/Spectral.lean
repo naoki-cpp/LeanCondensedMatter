@@ -3,6 +3,7 @@ import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
 import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 import LeanCondensedMatter.Analysis.Operator.Spectral.EigenvectorFamily
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 
@@ -215,6 +216,84 @@ theorem IsTraceClass.traceNorm_eq_tsum_abs_eigenvalues
     (CFC.abs_nonneg T).isSelfAdjoint abs abs_zero
     (fun _ _ hv => cfcAbs_apply_eigenvector hself hv)
   exact ((hb _).mp (hT.hasSum_abs_diagonalExpectationValue b)).tsum_eq.symm
+
+omit [CompleteSpace H] in
+/-- Real weights of a positive operator in a diagonalizing Hilbert basis are nonnegative. -/
+theorem diagonal_weight_nonneg (hpos : T.IsPositive)
+    {ι : Type*} (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
+    (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i) (i : ι) :
+    0 ≤ w i := by
+  have h := hpos.re_inner_nonneg_right (b i)
+  rw [hdiag i, inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i] at h
+  simpa using h
+
+/-- The trace of a product with a diagonal trace-class operator is the weighted diagonal
+series of the bounded factor. The weights may be complex; positivity and normalization
+are not required. -/
+theorem IsTraceClass.hasSum_trace_comp_right_diagonal
+    (hT : IsTraceClass T) (A : H →L[ℂ] H) {ι : Type*}
+    (b : HilbertBasis ι ℂ H) (w : ι → ℂ)
+    (hdiag : ∀ i, T (b i) = w i • b i) :
+    HasSum (fun i => w i * inner ℂ (b i) (A (b i))) (hT.comp_right A).trace := by
+  rw [hT.trace_comp_comm A]
+  exact HasSum.congr_fun ((hT.comp_left A).hasSum_trace b) fun i => by
+    rw [mul_apply_eq_comp, hdiag i, map_smul, inner_smul_right]
+
+/-- For real diagonal weights and a self-adjoint bounded factor, the trace pairing
+has the corresponding lossless real series. -/
+theorem IsTraceClass.hasSum_real_trace_comp_right_diagonal
+    (hT : IsTraceClass T) (A : H →L[ℂ] H) (hA : IsSelfAdjoint A) {ι : Type*}
+    (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
+    (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i)
+    {r : ℝ} (hr : (hT.comp_right A).trace = (r : ℂ)) :
+    HasSum (fun i => w i * diagonalExpectationValue A hA (b i)) r := by
+  apply Complex.hasSum_ofReal.mp
+  rw [← hr]
+  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
+    hT.hasSum_trace_comp_right_diagonal A b (fun i => (w i : ℂ)) hdiag
+
+/-- The real trace of a self-adjoint trace-class operator is the sum of its
+real diagonal weights in a diagonalizing Hilbert basis. -/
+theorem IsTraceClass.hasSum_diagonal_weights
+    (hT : IsTraceClass T) (hself : IsSelfAdjoint T) {ι : Type*}
+    (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
+    (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i) :
+    HasSum w (hT.realTrace hself) :=
+  HasSum.congr_fun (hT.hasSum_realTrace hself b) fun i => by
+    symm
+    apply Complex.ofReal_injective
+    rw [coe_diagonalExpectationValue_right, hdiag i, inner_smul_right,
+      inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
+    simp
+
+/-- A positive trace-class factor has continuous trace pairings with uniformly bounded
+operator families whose diagonal matrix coefficients in its diagonalizing basis are continuous.
+Operator-norm continuity of the family is not required. -/
+theorem IsTraceClass.continuous_trace_comp_right_of_diagonal
+    (hT : IsTraceClass T) (hpos : T.IsPositive)
+    {X ι : Type*} [TopologicalSpace X] (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
+    (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i)
+    (F : X → (H →L[ℂ] H)) (C : ℝ) (hbound : ∀ t, ‖F t‖ ≤ C)
+    (hcoeff : ∀ i, Continuous (fun t => inner ℂ (b i) (F t (b i)))) :
+    Continuous (fun t => (hT.comp_right (F t)).trace) := by
+  have heq : (fun t => (hT.comp_right (F t)).trace) =
+      (fun t => ∑' i, (w i : ℂ) * inner ℂ (b i) (F t (b i))) :=
+    funext fun t => (hT.hasSum_trace_comp_right_diagonal (F t) b
+      (fun i => (w i : ℂ)) hdiag).tsum_eq.symm
+  rw [heq]
+  apply continuous_tsum (fun i => continuous_const.mul (hcoeff i))
+    ((hT.hasSum_diagonal_weights hpos.isSelfAdjoint b w hdiag).summable.mul_right C)
+  intro i t
+  have hw := diagonal_weight_nonneg hpos b w hdiag i
+  have hnorm : ‖b i‖ = 1 := b.orthonormal.1 i
+  have hdiag' : ‖inner ℂ (b i) (F t (b i))‖ ≤ C := by
+    calc
+      _ ≤ ‖b i‖ * ‖F t (b i)‖ := norm_inner_le_norm _ _
+      _ ≤ ‖b i‖ * (‖F t‖ * ‖b i‖) :=
+        mul_le_mul_of_nonneg_left ((F t).le_opNorm _) (norm_nonneg _)
+      _ ≤ C := by simpa only [hnorm, one_mul, mul_one] using hbound t
+  simpa only [Pi.mul_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hw] using
+    mul_le_mul_of_nonneg_left hdiag' hw
 
 /-- The trace pairing with any bounded operator is the convergent eigenvector-weighted
 diagonal series of a self-adjoint trace-class operator. Neither positivity nor normalization
