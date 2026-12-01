@@ -64,26 +64,6 @@ private noncomputable abbrev externalSubsetPartsEquiv
     (S : Finset (Fin (2 * E))) (heven : Even S.card) :=
   Finpartition.reindexUnivPartsEquiv S (Finset.evenOrderIso S heven).toEquiv
 
-/-- A source partition has only even-sized blocks if and only if its
-image under the canonical order-preserving reindexing does. This permits
-restricting both signed connected-partition sums to the same physical
-even-block sector, without changing block multiplicities. -/
-private theorem externalSubsetPartitionEquiv_evenBlocks
-    (S : Finset (Fin (2 * E))) (heven : Even S.card)
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * (S.card / 2))))) :
-    (∀ B : π.parts, Even (B : Finset (Fin (2 * (S.card / 2)))).card) ↔
-      ∀ T : (externalSubsetPartitionEquiv S heven π).parts,
-        Even (T : Finset (Fin (2 * E))).card := by
-  classical
-  let be := externalSubsetPartsEquiv S heven π
-  have hcard (B : π.parts) : (be B).1.card = B.1.card := Finset.card_map _
-  constructor
-  · intro hEven T
-    obtain ⟨B, rfl⟩ := be.surjective T
-    simpa only [hcard B] using hEven B
-  · intro hEven B
-    simpa only [hcard B] using hEven (be B)
-
 open Classical in
 /-- The canonical fermionic source sign is unchanged when the
 canonically increasing local external slots of an even source subset
@@ -106,7 +86,7 @@ private theorem externalSubsetPartitionEquiv_sourceSign
   change externalPartitionOrderSign π orderπ =
     externalPartitionOrderSign σ (Fintype.equivFin _)
   rw [← externalPartitionOrderSign_eq_of_blockOrder σ
-    ((externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven)
+    ((Finpartition.reindexUniv_forall_part_card S (Finset.evenOrderIso S heven).toEquiv π Even).mp hEven)
     orderσ (Fintype.equivFin _)]
   exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
     (Finpartition.reindexUniv_orderedBlockInversionCount S e π orderπ)
@@ -206,13 +186,13 @@ private theorem externalSubsetConnectedSeries_comp
   have hImage :
       T = B.1.map (S.orderEmbOfFin
         (Nat.two_mul_div_two_of_even heven).symm).toEmbedding := rfl
-  have hEvenT : Even T.card :=
-    (externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven (be B)
+  have hcard : T.card = B.1.card :=
+    Finpartition.reindexUnivPartsEquiv_card S e.toEquiv π B
+  have hEvenT : Even T.card := hcard.symm ▸ hEven B
   have hNotEmpty : T ≠ ∅ := σ.ne_empty (be B).2
   change _ = externalSubsetConnectedDiagramSeries ε β g labels times T
   simp only [externalSubsetConnectedDiagramSeries, hNotEmpty, hEvenT, dite_eq_left]
-  have hK : B.1.card / 2 = T.card / 2 := by
-    simp only [hImage, Finset.card_map]
+  have hK : B.1.card / 2 = T.card / 2 := congrArg (· / 2) hcard.symm
   let localIndex (i : Fin (2 * (B.1.card / 2))) : Fin (2 * E) :=
     (e ((Finset.evenOrderIso B.1 (hEven B)) i).1).1
   let ambientIndex (i : Fin (2 * (T.card / 2))) : Fin (2 * E) :=
@@ -283,7 +263,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
         rw [Finpartition.partitionProduct]
         exact Finset.prod_coe_sort σ.parts κ
   · have hOddBlocks : ¬ ∀ T : σ.parts, Even (T : Finset (Fin (2 * E))).card :=
-      fun h => hEven ((externalSubsetPartitionEquiv_evenBlocks S heven π).mpr h)
+      fun h => hEven ((Finpartition.reindexUniv_forall_part_card S (Finset.evenOrderIso S heven).toEquiv π Even).mpr h)
     obtain ⟨T, hOdd⟩ := not_forall.mp hOddBlocks
     have hNotEmpty : T.1 ≠ ∅ := σ.ne_empty T.2
     have hzero : κ T.1 = 0 := by
