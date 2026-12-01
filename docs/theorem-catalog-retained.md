@@ -692,6 +692,17 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair` — Statistics-independent reindexing of the exchange recurrence to the first-pair sum under the explicit scalar exchange-to-pair hypothesis.
 - `SecondQuantization.Common.interactionSector_component_unique` — Uniqueness of the connected component containing an interaction vertex, expressed in terms of the projected interaction sector.
 
+- `Combinatorics.Pairing.sign_eq_of_presentsPairs` — Permutation sign for any presentation of a normalized pairing, including arbitrary endpoint reversals; separates the within-pair orientation contribution from the crossing parity.
+- `Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber` — Representation-independent crossing-parity theorem for distinct components with uniform relative order on even-sized fibers; the quartic diagram is one specialization.
+- `ContinuousLinearMap.IsTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm` — Completeness criterion for an orthonormal family saturating the trace norm of a positive trace-class operator with strictly positive unit-vector diagonal values, independent of the Gibbs application.
+- `ContinuousLinearMap.vectorSpectralMeasure_univ` — Normalization of the scalar spectral measure of a bounded self-adjoint operator at an arbitrary vector; no eigenbasis or unit-vector assumption is needed.
+- `PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second` — Integrated first-harmonic recurrence for arbitrary radial weights, retaining the zero-argument case and finite cutoff without dividing by the Fourier argument.
+- `QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature` — Model-level identification of the isolated, unweighted ordered interband pole integral limit with the Berry-curvature coefficient under the explicit nondegeneracy and window hypotheses; not a full conductivity limit.
+- `QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self` — Signed-regulator resolvent quadratic-form identity for a bounded self-adjoint Hamiltonian, with explicit inner-product orientation; the disorder ensemble is only a downstream application.
+- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue` — Grand-canonical KMS exchange factor identifies the normalized free two-field contraction under positive shifted thermal energies; a physical bridge rather than a proof-only scalar rearrangement.
+- `SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono` — Order preservation of the canonical external-support inclusion into the flattened fixed-order slot array; needed independently of any chosen pairing or sign.
+- `SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono` — Order preservation of the canonically enumerated vacuum-sector inclusion into the flattened ambient slot array; complements the external-support inclusion.
+
 ## Other retained API contracts (outside theorem audit)
 
 These structural interfaces are worth retaining, but they are not independent proof declarations
