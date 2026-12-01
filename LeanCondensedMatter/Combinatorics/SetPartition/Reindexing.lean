@@ -36,18 +36,12 @@ private noncomputable def reindexUniv
     intro T ⟨hT, hxT⟩
     obtain ⟨C, hC, hCT⟩ := Finset.mem_map.mp hT
     have hiC : i ∈ C := by
-      rw [← hCT] at hxT
-      obtain ⟨j, hjC, hjx⟩ := Finset.mem_map.mp hxT
-      have hji : j = i :=
-        e.injective (Subtype.ext (hjx.trans hi.symm))
-      simpa [hji] using hjC
+      rw [← hCT, ← hi] at hxT
+      exact (Finset.mem_map' emb).mp hxT
     exact hCT.symm.trans (congrArg part (π.eq_of_mem_parts hC hB hiC hiB))
   · intro hEmpty
     obtain ⟨B, hB, hBEmpty⟩ := Finset.mem_map.mp hEmpty
-    obtain ⟨i, hiB⟩ := π.nonempty_of_mem_parts hB
-    have hi : (e i).1 ∈ part B := Finset.mem_map.mpr ⟨i, hiB, rfl⟩
-    rw [hBEmpty] at hi
-    simpa using hi
+    exact π.ne_empty hB (Finset.map_eq_empty.mp hBEmpty)
 
 /-- Pull back a partition of a finite subset along an equivalence. -/
 private noncomputable def pullbackUniv
@@ -94,14 +88,8 @@ noncomputable def reindexUnivEquiv
   have hgf (B : Finset α) :
       g (f B) = B := by
     ext i
-    constructor
-    · intro hi
-      obtain ⟨j, hj, hji⟩ := Finset.mem_map.mp (Finset.mem_filter.mp hi).2
-      have h : j = i := emb.injective hji
-      simpa [h] using hj
-    · intro hi
-      exact Finset.mem_filter.mpr
-        ⟨Finset.mem_univ _, Finset.mem_map.mpr ⟨i, hi, rfl⟩⟩
+    simp only [g, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Finset.mem_map' emb
   have hfg (T : Finset β) (hT : T ⊆ S) :
       f (g T) = T := by
     ext x
@@ -142,5 +130,19 @@ noncomputable def reindexUnivPartsEquiv
   let emb : α ↪ β :=
     ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
   exact Finset.equivMap (Finset.mapEmbedding emb).toEmbedding π.parts
+
+/-- Reindexing preserves the cardinality of each block. -/
+theorem reindexUnivPartsEquiv_card
+    (S : Finset β) (e : α ≃ ↥S) (π : Finpartition (Finset.univ : Finset α))
+    (B : π.parts) : (reindexUnivPartsEquiv S e π B).1.card = B.1.card :=
+  Finset.card_map _
+
+/-- Every predicate on block cardinalities is invariant under reindexing. -/
+theorem reindexUniv_forall_part_card
+    (S : Finset β) (e : α ≃ ↥S) (π : Finpartition (Finset.univ : Finset α))
+    (P : ℕ → Prop) :
+    (∀ B : π.parts, P B.1.card) ↔ ∀ T : (reindexUnivEquiv S e π).parts, P T.1.card :=
+  (reindexUnivPartsEquiv S e π).forall_congr fun B => by
+    rw [reindexUnivPartsEquiv_card]
 
 end Finpartition
