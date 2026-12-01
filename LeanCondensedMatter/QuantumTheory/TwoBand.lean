@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
+import LeanCondensedMatter.Algebra.QuadraticNormalization
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.BigOperators

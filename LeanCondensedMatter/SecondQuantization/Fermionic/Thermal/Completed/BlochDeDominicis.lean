@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations

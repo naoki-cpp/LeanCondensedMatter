@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation
 
 set_option linter.style.header false

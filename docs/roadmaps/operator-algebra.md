@@ -5,7 +5,7 @@ second quantization.
 
 ## Quadratic normalization
 
-`Analysis/Algebra/QuadraticNormalization.lean` owns
+`Algebra/QuadraticNormalization.lean` owns
 `Algebra.inv_smul_mul_self_eq_one`: if `H * H = E ^ 2 • 1` and `E ≠ 0`,
 then `E⁻¹ • H` squares to the identity in a semiring algebra over a field.
 The same module owns `Algebra.quadratic_shift_mul_projector` and
@@ -18,7 +18,7 @@ their respective quadratic-energy identities as hypotheses, without a Pauli-spec
 
 The ordinary associative commutator is available through Mathlib's
 Lie bracket `⁅A, B⁆ = A * B - B * A`. The project-specific
-`ScalarExchange.zetaCommutator` in `Analysis/Algebra/ScalarExchange.lean`
+`ScalarExchange.zetaCommutator` in `Algebra/ScalarExchange.lean`
 expresses `A * B - ζ • (B * A)` for complex algebras, with the ordinary
 bracket recovered at `ζ = 1`. Second-quantization consumers select
 the exchange scalar through `Statistics.zetaInt`.

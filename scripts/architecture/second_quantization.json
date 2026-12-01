@@ -3,6 +3,7 @@
     {
       "id": "math",
       "modulePrefixes": [
+        "LeanCondensedMatter.Algebra",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics"
       ],

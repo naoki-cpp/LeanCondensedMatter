@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 
 set_option linter.style.header false
@@ -8,7 +8,7 @@ set_option linter.style.header false
 
 The bosonic creation and annihilation operators satisfy `[a_i,a_j]=0`, `[a_i†,a_j†]=0`, and
 `[a_i,a_j†]=δ_ij`. The occupation-basis proofs establish these relations using the generic
-commutator algebra in `Analysis.Algebra.ScalarExchange`.
+commutator algebra in `Algebra.ScalarExchange`.
 -/
 
 namespace SecondQuantization

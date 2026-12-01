@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
+import LeanCondensedMatter.Algebra.QuadraticNormalization
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 

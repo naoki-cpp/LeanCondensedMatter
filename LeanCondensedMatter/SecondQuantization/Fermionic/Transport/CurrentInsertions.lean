@@ -2,7 +2,7 @@ import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
-import LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation
+import LeanCondensedMatter.Algebra.ConnectedCorrelation
 
 set_option linter.style.header false
 
