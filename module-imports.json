@@ -654,7 +654,7 @@
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Trace"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.TraceClass.Trace",
@@ -1076,7 +1076,7 @@
       "name": "LeanCondensedMatter.Combinatorics.Order.Finite",
       "sourceFile": "LeanCondensedMatter/Combinatorics/Order/Finite.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.Order.ListFlatMap",
@@ -1156,7 +1156,7 @@
         "LeanCondensedMatter.Combinatorics.FiniteIndex.DeletedPositions",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints",
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction"
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.Split"
       ],
       "externalImportCount": 1
     },
@@ -1178,15 +1178,6 @@
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction"
       ],
       "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Combinatorics.PerfectPairing.NormalizedPairRestriction",
-      "sourceFile": "LeanCondensedMatter/Combinatorics/PerfectPairing/NormalizedPairRestriction.lean",
-      "imports": [
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints",
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction"
-      ],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints",
@@ -1263,7 +1254,6 @@
         "LeanCondensedMatter.Combinatorics.PerfectPairing.CrossingParity",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.FirstPair",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.InvolutionCard",
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.NormalizedPairRestriction",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Sign",
@@ -1292,8 +1282,7 @@
       "name": "LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct",
       "sourceFile": "LeanCondensedMatter/Combinatorics/SetPartition/FinpartitionProduct.lean",
       "imports": [
-        "LeanCondensedMatter.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Combinatorics.FintypeProduct"
+        "LeanCondensedMatter.Combinatorics.FiniteSetDecomposition"
       ],
       "externalImportCount": 2
     },
@@ -3708,11 +3697,10 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/DensityOperator/Diagonal.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.InfiniteSum.Normalization",
-        "LeanCondensedMatter.Analysis.Operator.Spectral.EigenvectorFamily",
-        "LeanCondensedMatter.Analysis.Operator.TraceClass.Trace",
+        "LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
@@ -5147,6 +5135,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Components/BlockConnectivity.lean",
       "imports": [
+        "LeanCondensedMatter.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockLayout"
       ],
@@ -6627,6 +6616,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetAssembly.lean",
       "imports": [
+        "LeanCondensedMatter.Combinatorics.Order.Finite",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentIntegral",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign",
@@ -6639,6 +6630,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetCoefficient.lean",
       "imports": [
         "LeanCondensedMatter.Combinatorics.Cumulant.WeightedInversion",
+        "LeanCondensedMatter.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly"
@@ -7382,6 +7374,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/CurrentInsertions.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.Combinatorics.Order.Finite",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField"
@@ -7806,7 +7799,7 @@
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TMatrix",
