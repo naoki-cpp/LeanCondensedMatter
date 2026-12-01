@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle
-import LeanCondensedMatter.Combinatorics.ExchangeSign
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
 import Mathlib.Analysis.Complex.Basic
@@ -45,11 +44,8 @@ theorem externalPartitionOrderSign_eq_of_blockOrder
     (order₁ order₂ : π.parts ≃ Fin (Fintype.card π.parts)) :
     externalPartitionOrderSign π order₁ = externalPartitionOrderSign π order₂ := by
   unfold externalPartitionOrderSign
-  exact pow_eq_of_mod_two_eq
-    (ζ := (Common.Statistics.fermion.zetaInt : ℂ))
-    (by norm_num [Common.Statistics.zetaInt_fermion])
-    (π.shuffleOfIncreasingOrder.orderedBlockInversionCount_modEq_of_even_sizes
-      order₁ order₂ heven)
+  exact π.shuffleOfIncreasingOrder.pow_orderedBlockInversionCount_eq_of_even_sizes
+    (by norm_num [Common.Statistics.zetaInt_fermion]) order₁ order₂ heven
 
 /-- Fermionic exchange sign for regrouping ambient external insertions into component blocks,
 preserving the canonical increasing external order inside each component. -/
@@ -77,11 +73,9 @@ theorem componentExternalOrderSign_eq_of_blockOrder
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d order₁ = componentExternalOrderSign d order₂ := by
   unfold componentExternalOrderSign
-  exact pow_eq_of_mod_two_eq
-    (ζ := (Common.Statistics.fermion.zetaInt : ℂ))
+  exact d.componentExternalShuffle.pow_orderedBlockInversionCount_eq_of_even_sizes
     (by norm_num [Common.Statistics.zetaInt_fermion])
-    (d.componentExternalShuffle.orderedBlockInversionCount_modEq_of_even_sizes
-      order₁ order₂ (fun B => ⟨d.externalPairCount B, by omega⟩))
+    order₁ order₂ (fun B => ⟨d.externalPairCount B, by omega⟩)
 
 /-- The external-order fermionic sign only involves connected components
 meeting the external sector. Pure-vacuum components may occur anywhere in
