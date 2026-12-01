@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 import LeanCondensedMatter.Algebra.PowerSeries.Moment
 import LeanCondensedMatter.Combinatorics.Cumulant.Replica
 import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
-import LeanCondensedMatter.Combinatorics.SetPartition.DistinguishedBlock
+import LeanCondensedMatter.Combinatorics.Cumulant.Moment
 import Mathlib.RingTheory.PowerSeries.Derivative
 
 set_option linter.style.header false
@@ -228,126 +228,10 @@ private theorem egfBlockCoeff_succ_succ
   simp only [egfCoeff, div_eq_mul_inv]
   ring
 
-omit [CharZero R] in
-private theorem partitionProduct_partsCardSuccEquiv_symm
-    (m : Finset α → R) {s : Finset α} {a : α} (ha : a ∈ s) (k : ℕ)
-    (x : Σ B : Finpartition.BlockContaining s a,
-      {Q : Finpartition (s \ B.1) // Q.parts.card = k}) :
-    Finpartition.partitionProduct m
-        ((Finpartition.partsCardSuccEquiv ha k).symm x).1 =
-      m x.1.1 * Finpartition.partitionProduct m x.2.1 := by
-  rcases x with ⟨B, Q⟩
-  change
-    Finpartition.partitionProduct m
-      ((Finpartition.distinguishedBlockEquiv s a ha).symm ⟨B, Q.1⟩) =
-        m B.1 * Finpartition.partitionProduct m Q.1
-  exact Finpartition.partitionProduct_distinguishedBlockEquiv_symm m ha ⟨B, Q.1⟩
-
-private theorem egfBlockCoeff_eq_fixedBlockMomentSum
-    {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
-    (s : Finset α) (k : ℕ) :
-    egfBlockCoeff Z s.card k =
-      ∑ π : {π : Finpartition s // π.parts.card = k},
-        Finpartition.partitionProduct
-          (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) π.1 := by
-  classical
-  revert k
-  refine Finset.strongInductionOn s ?_
-  intro s ih k
-  by_cases hs : s = ∅
-  · subst s
-    cases k with
-    | zero =>
-        letI : Unique (Finpartition (∅ : Finset α)) :=
-          inferInstanceAs (Unique (Finpartition (⊥ : Finset α)))
-        letI : Unique {π : Finpartition (∅ : Finset α) // π.parts.card = 0} := {
-          default := ⟨default, by simp⟩
-          uniq := by
-            intro π
-            apply Subtype.ext
-            exact Subsingleton.elim _ _
-        }
-        have hparts :
-            (default :
-              {π : Finpartition (∅ : Finset α) // π.parts.card = 0}).1.parts = ∅ := by
-          exact (Finpartition.parts_eq_empty_iff
-            (P := (default :
-              {π : Finpartition (∅ : Finset α) // π.parts.card = 0}).1)).2 rfl
-        simp [egfBlockCoeff, Finpartition.partitionProduct, hparts]
-    | succ k =>
-        letI : IsEmpty {π : Finpartition (∅ : Finset α) // π.parts.card = k + 1} :=
-          ⟨fun π => by
-            have hparts : π.1.parts = ∅ :=
-              (Finpartition.parts_eq_empty_iff (P := π.1)).2 rfl
-            have hcard : π.1.parts.card = 0 := by simp [hparts]
-            exact Nat.ne_of_gt (Nat.zero_lt_succ k) (π.2.symm.trans hcard)⟩
-        simp [egfBlockCoeff, coeff_zero_eq_constantCoeff, hZ]
-  · cases k with
-    | zero =>
-        letI : IsEmpty {π : Finpartition s // π.parts.card = 0} :=
-          ⟨fun π => by
-            have hne : π.1.parts.Nonempty := π.1.parts_nonempty hs
-            exact (Finset.card_ne_zero.mpr hne) π.2⟩
-        have hpos : 0 < s.card :=
-          Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
-        simp [egfBlockCoeff, hpos.ne']
-    | succ k =>
-        obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hs
-        rw [← Equiv.sum_comp (Finpartition.partsCardSuccEquiv ha k).symm]
-        rw [Fintype.sum_sigma]
-        simp_rw [partitionProduct_partsCardSuccEquiv_symm
-          (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) ha k]
-        have hsmall : ∀ B : Finpartition.BlockContaining s a,
-            (∑ Q : {Q : Finpartition (s \ B.1) // Q.parts.card = k},
-                Finpartition.partitionProduct
-                  (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) Q.1) =
-              egfBlockCoeff Z (s \ B.1).card k := by
-          intro B
-          exact (ih (s \ B.1) (Finset.sdiff_ssubset B.2.1 ⟨a, B.2.2⟩) k).symm
-        have hcollapse :
-            (∑ B : Finpartition.BlockContaining s a,
-              ∑ Q : {Q : Finpartition (s \ B.1) // Q.parts.card = k},
-                ((B.1.card.factorial : R) * coeff B.1.card Z) *
-                  Finpartition.partitionProduct
-                    (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) Q.1) =
-              ∑ B : Finpartition.BlockContaining s a,
-                ((B.1.card.factorial : R) * coeff B.1.card Z) *
-                  egfBlockCoeff Z (s \ B.1).card k := by
-          apply Fintype.sum_congr
-          intro B
-          rw [← hsmall B, Finset.mul_sum]
-        rw [hcollapse]
-        symm
-        calc
-          (∑ B : Finpartition.BlockContaining s a,
-              ((B.1.card.factorial : R) * coeff B.1.card Z) *
-                egfBlockCoeff Z (s \ B.1).card k) =
-              ∑ B : Finpartition.BlockContaining s a,
-                ((B.1.card.factorial : R) * coeff B.1.card Z) *
-                  egfBlockCoeff Z (s.card - B.1.card) k := by
-                    apply Fintype.sum_congr
-                    intro B
-                    rw [Finset.card_sdiff, Finset.inter_eq_left.mpr B.2.1]
-          _ = ∑ j ∈ Finset.range s.card,
-              (Nat.choose (s.card - 1) j : R) *
-                (((j + 1).factorial : R) * coeff (j + 1) Z *
-                  egfBlockCoeff Z (s.card - (j + 1)) k) := by
-                    simpa [mul_assoc] using
-                      Finpartition.sum_blockContaining_card s a ha
-                        (fun b => ((b.factorial : R) * coeff b Z) *
-                          egfBlockCoeff Z (s.card - b) k)
-          _ = egfBlockCoeff Z s.card (k + 1) := by
-                have hpos : 0 < s.card := Finset.card_pos.mpr ⟨a, ha⟩
-                have hcard : s.card = (s.card - 1) + 1 := by
-                  omega
-                rw [hcard]
-                simpa [Nat.add_sub_add_right, mul_assoc] using
-                  (egfBlockCoeff_succ_succ (R := R) Z (s.card - 1) k).symm
-
 /-- The falling-factorial coefficient in the power-series replica polynomial is the sum of
 products of factorial-normalized moments over set partitions with the corresponding number of
 blocks. -/
-theorem replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum
+private theorem replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum
     {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
     (s : Finset α) (k : ℕ) :
     (((s.card.factorial : R) / (k.factorial : R)) *
@@ -355,7 +239,14 @@ theorem replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum
       ∑ π : {π : Finpartition s // π.parts.card = k},
         Finpartition.partitionProduct
           (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) π.1 := by
-  exact egfBlockCoeff_eq_fixedBlockMomentSum hZ s k
+  apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
+    (fun n => (n.factorial : R) * coeff n Z) (egfBlockCoeff Z)
+  · simp [egfBlockCoeff]
+  · intro j
+    simp [egfBlockCoeff, coeff_zero_eq_constantCoeff, hZ]
+  · intro n
+    simp [egfBlockCoeff]
+  · exact egfBlockCoeff_succ_succ Z
 
 
 /-- Under the forward finite-set moment relation, the fixed-order power-series replica polynomial

@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Algebra.PowerSeries.Moment
 import LeanCondensedMatter.Combinatorics.Cumulant.Normalized
 import LeanCondensedMatter.Combinatorics.Cumulant.Moment
-import LeanCondensedMatter.Combinatorics.SetPartition.DistinguishedBlock
 
 set_option linter.style.header false
 
@@ -27,51 +26,9 @@ private theorem momentFromCumulant_egfCoeff_logOf
     Finpartition.momentFromCumulant
         (fun T : Finset α => egfCoeff (PowerSeries.logOf Z) T.card) s =
       egfCoeff Z s.card := by
-  classical
-  refine Finset.strongInductionOn s ?_
-  intro s ih
-  by_cases hs : s = ∅
-  · subst s
-    letI : Unique (Finpartition (∅ : Finset α)) :=
-      inferInstanceAs (Unique (Finpartition (⊥ : Finset α)))
-    rw [Finpartition.momentFromCumulant, Fintype.sum_unique]
-    have hparts : (default : Finpartition (∅ : Finset α)).parts = ∅ := by simp
-    simp [Finpartition.partitionProduct, egfCoeff, hZ, hparts]
-  · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hs
-    rw [Finpartition.momentFromCumulant_eq_sum_blockContaining _ ha]
-    have hsmall : ∀ B : Finpartition.BlockContaining s a,
-        Finpartition.momentFromCumulant
-            (fun T : Finset α => egfCoeff (PowerSeries.logOf Z) T.card) (s \ B.1) =
-          egfCoeff Z (s \ B.1).card := by
-      intro B
-      exact ih (s \ B.1) (Finset.sdiff_ssubset B.2.1 ⟨a, B.2.2⟩)
-    simp_rw [hsmall]
-    let n := s.card - 1
-    have hpos : 0 < s.card := Finset.card_pos.mpr ⟨a, ha⟩
-    have hcard : s.card = n + 1 := by
-      dsimp [n]
-      omega
-    calc
-      (∑ B : Finpartition.BlockContaining s a,
-          egfCoeff (PowerSeries.logOf Z) B.1.card *
-            egfCoeff Z (s \ B.1).card) =
-          ∑ B : Finpartition.BlockContaining s a,
-            egfCoeff (PowerSeries.logOf Z) B.1.card *
-              egfCoeff Z (s.card - B.1.card) := by
-        apply Fintype.sum_congr
-        intro B
-        rw [Finset.card_sdiff, Finset.inter_eq_left.mpr B.2.1]
-      _ = ∑ k ∈ Finset.range s.card,
-          (Nat.choose (s.card - 1) k : R) *
-            (egfCoeff (PowerSeries.logOf Z) (k + 1) *
-              egfCoeff Z (s.card - (k + 1))) := by
-        exact Finpartition.sum_blockContaining_card s a ha
-          (fun j => egfCoeff (PowerSeries.logOf Z) j *
-            egfCoeff Z (s.card - j))
-      _ = egfCoeff Z s.card := by
-        rw [hcard]
-        simpa [Nat.succ_eq_add_one, mul_assoc] using
-          (powerSeriesMomentCoeff_succ_recurrence hZ n).symm
+  apply Finpartition.momentFromCumulant_eq_of_card_recurrence
+  · simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
+  · exact powerSeriesMomentCoeff_succ_recurrence hZ
 
 /-- Factorial-normalized coefficients of `logOf Z` are the finite-set cumulants of the
 factorial-normalized coefficients of `Z`. -/
