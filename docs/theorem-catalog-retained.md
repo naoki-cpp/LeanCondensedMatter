@@ -680,6 +680,18 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.bornPMF_apply` — Canonical `@[simp]` bridge from evaluation of the discrete Born PMF to the measurable-event probability at a singleton.
 - `SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent_zero` — Canonical `@[simp]` evaluation of the same-direction Peierls current at zero source, where the source-dependent current reduces to the directional current.
 
+- `ContinuousLinearMap.hasSum_norm_sq_matrix_coeff` — Two-basis Parseval identity for the squared matrix coefficients of a bounded operator under the stated square-summability hypothesis; used for both factors in the Hilbert–Schmidt product estimate.
+- `InternalSpace.inPlaneSpinRotationInverse_mul` — The left-inverse law of the concrete spin rotation, paired with the right-inverse law; both multiplication orders are useful for matrix conjugation and trace cyclicity.
+- `InternalSpace.inPlaneSpinRotation_conjugate_diagonal` — Diagonal matrix entries are invariant under the concrete spinor conjugation, independently of the off-diagonal phase factors.
+- `FiniteAngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
+- `Finset.orderEmbOfFin_comp_image` — Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.
+- `SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsDensityOperator_apply_basis` — Spectral action of the finite-mode truncated Gibbs density operator in the occupation basis, with the normalized truncated probability as eigenvalue.
+- `Finpartition.weightedMomentFromCumulant_mul_elementWeights` — Covariance of the weighted moment transform under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.
+- `Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift` — Grading selection rule: a nonzero homogeneous shift has zero diagonal trace after any diagonal weighting.
+- `SecondQuantization.Bosonic.hasSum_particleNumber_boltzmannWeight` — Exact particle-number-weighted Boltzmann series and its product value under positive thermal energies; a free-boson thermal observable boundary.
+- `SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair` — Statistics-independent reindexing of the exchange recurrence to the first-pair sum under the explicit scalar exchange-to-pair hypothesis.
+- `SecondQuantization.Common.interactionSector_component_unique` — Uniqueness of the connected component containing an interaction vertex, expressed in terms of the projected interaction sector.
+
 ## Other retained API contracts (outside theorem audit)
 
 These structural interfaces are worth retaining, but they are not independent proof declarations
