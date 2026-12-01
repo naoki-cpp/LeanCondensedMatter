@@ -85,25 +85,17 @@ theorem gibbsOp_ne_zero [Nontrivial H] (hamiltonian : Observable H) (β : ℝ) :
   change (gibbsOpUnit hamiltonian β : H →L[ℂ] H) ≠ 0
   exact Units.ne_zero _
 
-/-- In finite dimension, the Gibbs operator carries canonical positive spectral-trace-class data. -/
-theorem gibbsOp_spectralTraceClass [FiniteDimensional ℂ H]
-    (hamiltonian : Observable H) (β : ℝ) :
-    SpectralTraceClass (gibbsOp hamiltonian β) := by
-  have hcompact : IsCompactOperator (gibbsOp hamiltonian β) :=
-    isCompactOperator_of_locallyCompactSpace_dom _
-  have hsummable : HasSummableRealEigenvalues (gibbsOp hamiltonian β) := by
-    letI : Finite (EigenvectorIndex (gibbsOp hamiltonian β)) :=
-      (orthonormal_eigenvectorFamily hcompact
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint.isSymmetric).linearIndependent.finite
-    exact Summable.of_finite
-  exact SpectralTraceClass.ofPositive hcompact (gibbsOp_isPositive hamiltonian β) hsummable
+/-- A finite-dimensional Gibbs operator is trace class. -/
+theorem gibbsOp_isTraceClass [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) : IsTraceClass (gibbsOp hamiltonian β) :=
+  isTraceClass_of_finiteDimensional _
 
 /-- The normalized bounded-Hamiltonian Gibbs density operator. -/
 noncomputable def gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) : DensityOperator H :=
   DensityOperator.normalizePositive
     (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β)
-    (gibbsOp_spectralTraceClass hamiltonian β).isTraceClass (gibbsOp_ne_zero hamiltonian β)
+    (gibbsOp_isTraceClass hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
 
 @[simp]
 theorem gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
@@ -111,8 +103,7 @@ theorem gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
     (gibbsState hamiltonian β).op =
       (spectralTrace (gibbsOp hamiltonian β))⁻¹ • gibbsOp hamiltonian β := by
   rw [gibbsState, DensityOperator.normalizePositive_op,
-    ← IsTraceClass.traceNorm_eq_realTrace _ (gibbsOp_isPositive hamiltonian β),
-    (gibbsOp_spectralTraceClass hamiltonian β).traceNorm_eq_spectralTrace (gibbsOp_isPositive hamiltonian β)]
+    IsTraceClass.realTrace_eq_spectralTrace]
 
 /-- The normalized Gibbs density operator is fixed by every complex
 star-algebra symmetry fixing the Hamiltonian. The scalar normalization is

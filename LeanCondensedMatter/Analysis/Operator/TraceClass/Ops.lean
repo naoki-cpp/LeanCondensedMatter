@@ -355,6 +355,21 @@ theorem norm_trace_comp_right_le {T : H →L[ℂ] H} (hT : IsTraceClass T)
     (W : H →L[ℂ] H) : ‖(hT.comp_right W).trace‖ ≤ ‖W‖ * hT.traceNorm :=
   (hT.comp_right W).norm_trace_le_traceNorm.trans (hT.traceNorm_comp_right_le W)
 
+/-- Trace pairing with a trace-class operator is a continuous linear functional on bounded operators. -/
+noncomputable def tracePairing {T : H →L[ℂ] H} (hT : IsTraceClass T) :
+    (H →L[ℂ] H) →L[ℂ] ℂ :=
+  IsBoundedLinearMap.toContinuousLinearMap
+    (fun A : H →L[ℂ] H => (hT.comp_right A).trace)
+    { map_add := fun A B => by
+        simpa only [mul_add] using (hT.comp_right A).trace_add (hT.comp_right B)
+      map_smul := fun c A => by
+        simpa only [smul_eq_mul, mul_smul_comm] using (hT.comp_right A).trace_smul c
+      bound := ⟨hT.traceNorm + 1, by linarith [hT.traceNorm_nonneg], fun A => by
+        calc
+          ‖(hT.comp_right A).trace‖ ≤ ‖A‖ * hT.traceNorm := hT.norm_trace_comp_right_le A
+          _ ≤ (hT.traceNorm + 1) * ‖A‖ := by
+            nlinarith [norm_nonneg A]⟩ }
+
 end IsTraceClass
 
 end ContinuousLinearMap

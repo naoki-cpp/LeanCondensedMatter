@@ -52,4 +52,33 @@ theorem normalizedWeight_mul_left (a : ι → ℝ) (c : ℝ) (hc : c ≠ 0) (i :
     _ = (∑' j, a j)⁻¹ * a i := by rw [inv_mul_cancel₀ hc, one_mul]
 
 
+/-- A strictly positive family with total mass and squared mass both one has exactly one index,
+whose weight is one. -/
+theorem exists_unique_index_of_hasSum_sq_eq_one (p : ι → ℝ)
+    (hpos : ∀ i, 0 < p i) (hp : HasSum p 1)
+    (hsq : HasSum (fun i => p i ^ 2) 1) :
+    ∃ i, p i = 1 ∧ ∀ j, j = i := by
+  classical
+  have hle (i : ι) : p i ≤ 1 := by
+    simpa only [hp.tsum_eq] using hp.summable.le_tsum i (fun j _ => (hpos j).le)
+  have hgap : HasSum (fun i => p i - p i ^ 2) 0 := by
+    simpa using hp.sub hsq
+  have hgap_nonneg (i : ι) : 0 ≤ p i - p i ^ 2 := by
+    nlinarith [hpos i, hle i]
+  have hone (i : ι) : p i = 1 := by
+    have hi := hgap.summable.le_tsum i (fun j _ => hgap_nonneg j)
+    rw [hgap.tsum_eq] at hi
+    nlinarith [hpos i, hgap_nonneg i]
+  have hn : Nonempty ι := by
+    by_contra h
+    letI : IsEmpty ι := ⟨fun i => h ⟨i⟩⟩
+    have hh := hp.tsum_eq
+    simp at hh
+  let i := Classical.choice hn
+  refine ⟨i, hone i, fun j => ?_⟩
+  by_contra hji
+  have hh := hp.summable.sum_le_tsum ({j, i} : Finset ι) (fun k _ => (hpos k).le)
+  rw [hp.tsum_eq] at hh
+  norm_num [hji, hone] at hh
+
 end Real

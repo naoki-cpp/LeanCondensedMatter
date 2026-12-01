@@ -28,20 +28,20 @@ theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ 
     (∑' a : EigenvectorIndex ρ.op,
         diagonalExpectationValue (gibbsOp hamiltonian β)
           (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
-          (eigenvectorFamily ρ.spectralTraceClass.compact a)) =
+          (eigenvectorFamily ρ.isTraceClass.isCompact a)) =
         spectralTrace (gibbsOp hamiltonian β) ∧
       (∀ a : EigenvectorIndex ρ.op,
         a.1.1 =
           diagonalExpectationValue (gibbsOp hamiltonian β)
             (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
-            (eigenvectorFamily ρ.spectralTraceClass.compact a) /
+            (eigenvectorFamily ρ.isTraceClass.isCompact a) /
               spectralTrace (gibbsOp hamiltonian β)) ∧
       (∀ a : EigenvectorIndex ρ.op,
         Real.exp (-β * diagonalExpectationValue hamiltonian.1 hamiltonian.2
-          (eigenvectorFamily ρ.spectralTraceClass.compact a)) =
+          (eigenvectorFamily ρ.isTraceClass.isCompact a)) =
           diagonalExpectationValue (gibbsOp hamiltonian β)
             (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
-            (eigenvectorFamily ρ.spectralTraceClass.compact a)) := by
+            (eigenvectorFamily ρ.isTraceClass.isCompact a)) := by
   apply (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2
   field_simp [hβ] at hfree
   linarith

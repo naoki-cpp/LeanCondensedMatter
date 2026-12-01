@@ -63,24 +63,5 @@ theorem DensityOperator.linearMap_trace_eq_one (ρ : DensityOperator H) :
     ρ.expectation_id
   simpa using h
 
-omit [FiniteDimensional ℂ H] in
-/-- A finite diagonal expectation is the finite-index corollary of the countable Hilbert-basis
-formula; no separate finite-dimensional hypothesis is needed once the finite basis is supplied. -/
-theorem DensityOperator.expectation_eq_sum_diagonal {ι : Type*} [Fintype ι]
-    (ρ : DensityOperator H) (A : H →L[ℂ] H) (b : OrthonormalBasis ι ℂ H)
-    (w : ι → ℝ) (hρ : ∀ i, (ρ.op : H →ₗ[ℂ] H) (b i) = (w i : ℂ) • b i) :
-    ρ.expectation A = ∑ i, (w i : ℂ) * inner ℂ (b i) (A (b i)) := by
-  simpa [tsum_fintype] using
-    ρ.expectation_eq_tsum_diagonal A b.toHilbertBasis w (fun i => by simpa using hρ i)
-
-/-- In finite dimensions, the ordinary matrix trace `Tr(ρ²)` is the complex embedding of purity. -/
-theorem DensityOperator.linearMap_trace_sq_eq_purity (ρ : DensityOperator H) :
-    LinearMap.trace ℂ H
-      ((ρ.op ∘L ρ.op : H →L[ℂ] H) : H →ₗ[ℂ] H) = (purity ρ : ℂ) := by
-  calc
-    LinearMap.trace ℂ H
-        ((ρ.op ∘L ρ.op : H →L[ℂ] H) : H →ₗ[ℂ] H) = ρ.expectation ρ.op :=
-      (ρ.expectation_eq_linearMap_trace ρ.op).symm
-    _ = (purity ρ : ℂ) := ρ.expectation_op
 
 end QuantumTheory

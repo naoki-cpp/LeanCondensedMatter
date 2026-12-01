@@ -42,7 +42,7 @@ theorem DensityOperator.exists_diagonal_hilbertBasis (ρ : DensityOperator H) :
     ∃ (u : Set H) (b : HilbertBasis u ℂ H) (w : u → ℝ),
       ∀ i, ρ.op (b i) = (w i : ℂ) • b i := by
   classical
-  let hρcompact : IsCompactOperator ρ.op := ρ.spectralTraceClass.compact
+  let hρcompact : IsCompactOperator ρ.op := ρ.isTraceClass.isCompact
   obtain ⟨u, b, j, -, hb_j, hker⟩ :=
     exists_hilbertBasis_extension_eigenvectorFamily hρcompact ρ.isSymmetric
   have heigen (x : u) : ∃ c : ℝ, ρ.op (b x) = (c : ℂ) • b x := by

@@ -96,7 +96,7 @@ theorem spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction [FiniteDimensional 
     (hamiltonian : Observable H) (β : ℝ) (b : HilbertBasis ι ℂ H) (E : ι → ℝ)
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
     spectralTrace (gibbsOp hamiltonian β) = eigenbasisPartitionFunction E β := by
-  have htrace := (gibbsOp_spectralTraceClass hamiltonian β).isTraceClass
+  have htrace := gibbsOp_isTraceClass hamiltonian β
   have h := heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (gibbsOp hamiltonian β) htrace b E β (fun i => by
       simpa only [eigenbasisBoltzmannWeight] using gibbsOp_apply_eigenvector hamiltonian β (hE i))

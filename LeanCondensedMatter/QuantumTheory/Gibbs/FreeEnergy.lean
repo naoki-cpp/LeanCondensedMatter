@@ -24,8 +24,9 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 theorem spectralTrace_gibbsOp_pos [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) :
     0 < spectralTrace (gibbsOp hamiltonian β) := by
-  let htrace := gibbsOp_spectralTraceClass hamiltonian β
-  exact htrace.spectralTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
+  let htrace := gibbsOp_isTraceClass hamiltonian β
+  rw [← htrace.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint]
+  exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
 
 /-- Peierls–Bogoliubov in lossless diagonal-expectation form against a unit vector. -/
 theorem exp_neg_beta_energy_le_gibbs_diagonal (hamiltonian : Observable H) (β : ℝ) (v : H)
@@ -43,7 +44,7 @@ theorem exp_neg_beta_energy_le_gibbs_diagonal (hamiltonian : Observable H) (β :
 the inverse temperature. Both follow from the same diagonal scalar comparison. -/
 theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) :
-    let d := eigenvectorFamily ρ.spectralTraceClass.compact
+    let d := eigenvectorFamily ρ.isTraceClass.isCompact
     let h := fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a)
     let q := fun a => diagonalExpectationValue (gibbsOp hamiltonian β)
       (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)
@@ -54,7 +55,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
         (∑' a, q a) = Z ∧
           (∀ a, a.1.1 = q a / Z) ∧ (∀ a, Real.exp (-β * h a) = q a)) := by
   dsimp only
-  set d := eigenvectorFamily ρ.spectralTraceClass.compact with hd_def
+  set d := eigenvectorFamily ρ.isTraceClass.isCompact with hd_def
   set p : EigenvectorIndex ρ.op → ℝ := fun a => a.1.1 with hp_def
   set h : EigenvectorIndex ρ.op → ℝ :=
     fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a) with hh_def
@@ -64,10 +65,10 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   set Z : ℝ := spectralTrace (gibbsOp hamiltonian β) with hZ_def
   have hZpos : 0 < Z := spectralTrace_gibbsOp_pos hamiltonian β
   have hd_orth : Orthonormal ℂ d :=
-    orthonormal_eigenvectorFamily ρ.spectralTraceClass.compact ρ.isSymmetric
+    orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
   have hd_unit : ∀ a, ‖d a‖ = 1 := eigenvectorFamily_norm_eq_one ρ
-  let hGibbs : SpectralTraceClass (gibbsOp hamiltonian β) :=
-    gibbsOp_spectralTraceClass hamiltonian β
+  let hGibbs : IsTraceClass (gibbsOp hamiltonian β) :=
+    gibbsOp_isTraceClass hamiltonian β
   have hstep1 : ∀ a, Real.exp (-β * h a) ≤ q a := fun a => by
     simpa [hh_def, hq_def] using
       exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β (d a) (hd_unit a)
@@ -79,8 +80,10 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hph_hasSum := ρ.hasSum_real_expectation hamiltonian
   rw [← hamiltonian.measurementExpectation_eq_real_expectation ρ] at hph_hasSum
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
-    have hbound := hGibbs.sum_diagonalExpectationValue_le_spectralTrace
+    have hbound := hGibbs.sum_diagonalExpectationValue_le_traceNorm
       (gibbsOp_isPositive hamiltonian β) hd_orth
+    rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β),
+      hGibbs.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint] at hbound
     simpa [Z, hq_def] using hbound
   obtain ⟨hnML_summable, hfinal⟩ :=
     Real.summable_negMulLog_and_tsum_le_gibbs

@@ -49,19 +49,13 @@ Basis independence is reduced to the existing Hilbert--Schmidt layer: the diagon
 chosen Hilbert basis. Basis choices remain witnesses rather than mathematical data stored in the
 operator property.
 
-`ContinuousLinearMap.SpectralTraceClass` is the self-adjoint specialization of the general
-trace-class API: it stores `IsTraceClass T` and symmetry, while compactness is derived from general
-trace-class compactness and spectral summability is derived from the compact self-adjoint
-characterization. Its real-valued `spectralTrace` supplies eigenvalue-sum formulas, positivity,
-and Hilbert-basis formulas; it does not define a second
-bundled trace value. The neutral Hilbert-basis diagonal operator construction is owned by
+The self-adjoint spectral formulas use `IsTraceClass T` and explicit self-adjointness. The real-valued `spectralTrace` supplies eigenvalue-sum formulas, not a second bundled trace value. The neutral Hilbert-basis diagonal operator construction is owned by
 `Analysis/Operator/Diagonal.lean`.
 
 For `hT : IsTraceClass T`, `hT.traceNorm` is the basis-independent trace norm, defined from the
 canonical squared Hilbert--Schmidt norm of `sqrt(|T|)`. Its Hilbert-basis diagonal formula is
 exposed directly, without a second basis-relative trace-norm wrapper. The compact self-adjoint specialization identifies general trace-class membership with absolute
-spectral summability and the general trace norm with the absolute eigenvalue sum. For positive bundled
-spectral trace-class operators, that trace norm agrees with the spectral trace. The basis-independent
+spectral summability and the general trace norm with the absolute eigenvalue sum. For positive trace-class operators, that trace norm agrees with the spectral trace. The basis-independent
 general complex trace is the absolutely convergent Hilbert-basis diagonal sum and agrees, on compact
 self-adjoint operators, with the real spectral trace after coercion to `ℂ`.
 

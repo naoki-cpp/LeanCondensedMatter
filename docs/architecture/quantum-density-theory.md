@@ -92,7 +92,7 @@ operators, defined by the general trace-class formula
 ```
 
 The spectral eigenvalue expansion is exposed separately by
-`DensityOperator.expectation_eq_spectral_tsum`; it is a representation theorem rather than the
+`DensityOperator.hasSum_expectation_term`; it is a representation theorem rather than the
 definition of expectation. For `Observable H`, `DensityOperator.expectation_isSelfAdjoint_of_isSymmetric` proves reality.
 Real-valued consumers transport the proved-real scalar with `Complex.selfAdjointEquiv`; the
 inverse coercion is `Complex.coe_selfAdjointEquiv`. There is no separate real expectation definition.
