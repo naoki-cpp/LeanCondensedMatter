@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Hermitian
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Algebra.Lie.OfAssociative
 
