@@ -200,6 +200,30 @@ theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
   rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening]
   ring
 
+/-- Any weight of norm at most one preserves the uniform Bastin pole integral bound. -/
+theorem norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
+    (sourceEnergy targetEnergy radius broadening C : ℝ) (forward reverse : ℂ)
+    (weight : ℝ → ℂ) (hradius : 0 ≤ radius) (hbroadening : 0 < broadening) (hC : 0 ≤ C)
+    (hweight : ∀ offset ∈ Set.Ioc (-radius) radius, ‖weight offset‖ ≤ 1)
+    (hfactor : ∀ offset ∈ Set.Ioc (-radius) radius,
+      ‖interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse
+        (offset, broadening)‖ ≤ C) :
+    ‖∫ offset in -radius..radius, weight offset *
+      scalarBastinBandPairContribution sourceEnergy targetEnergy
+        (targetEnergy + offset) broadening forward reverse‖ ≤ 2 * (C * Real.pi) := by
+  rw [integral_weighted_scalarBastinBandPairContribution_targetCentered
+    _ _ _ _ _ _ _ hbroadening.ne']
+  have htwo : ‖(-2 * Complex.I : ℂ)‖ = 2 := by norm_num
+  rw [← htwo]
+  apply Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
+    _ _ radius broadening C hradius hbroadening.ne' hC
+  intro offset hoffset
+  rw [norm_mul]
+  refine le_trans (mul_le_mul_of_nonneg_right (hweight offset hoffset) (norm_nonneg _)) ?_
+  rw [one_mul]
+  exact Lorentzian.norm_spectralKernel_mul_le offset broadening C _ hbroadening.le
+    (hfactor offset hoffset)
+
 /-- At the target pole the regular factor is the inverse-gap-squared antisymmetric current block. -/
 theorem interbandPoleRegularFactor_zero
     (gap : ℝ) (forward reverse : ℂ) :
