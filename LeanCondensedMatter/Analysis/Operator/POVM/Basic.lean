@@ -63,7 +63,7 @@ theorem effect_nonmeasurable (P : POVM H M) (s : Set M) (hs : ¬ MeasurableSet s
 
 theorem pos (P : POVM H M) (s : Set M) (hs : MeasurableSet s) : (P.effect s).IsPositive := by
   classical
-  rw [← ContinuousLinearMap.isPositive_toLinearMap_iff, effect, dite_eq_left hs]
+  rw [effect, dite_eq_left hs]
   exact P.eventLinear_positive s hs
 
 theorem effect_diagonal (P : POVM H M) (x : H) (s : Set M) (hs : MeasurableSet s) :

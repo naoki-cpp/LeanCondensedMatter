@@ -68,7 +68,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
   have hd_unit : ∀ a, ‖d a‖ = 1 := eigenvectorFamily_norm_eq_one ρ
   let hGibbs : IsTraceClass (gibbsOp hamiltonian β) :=
-    gibbsOp_spectralTraceClass hamiltonian β
+    gibbsOp_isTraceClass hamiltonian β
   have hstep1 : ∀ a, Real.exp (-β * h a) ≤ q a := fun a => by
     simpa [hh_def, hq_def] using
       exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β (d a) (hd_unit a)
