@@ -50,8 +50,7 @@ theorem map_finiteWeightedSum {E F : Type*}
 theorem finiteWeightedSum_const {E : Type*} [AddCommMonoid E] [Module R E] (hweight : ∑ ω, w ω = 1) (value : E) :
     finiteWeightedSum w (fun _ => value) = value := by
   change (∑ ω, w ω • value) = value
-  rw [← Finset.sum_smul]
-  rw [hweight, one_smul]
+  rw [← Finset.sum_smul, hweight, one_smul]
 
 /-- A normalized finite average of a bilinear pairing decomposes into the pairing of
 the means and the pairing of the centered fluctuations. The modules need no norm,
@@ -91,6 +90,12 @@ variable {Ω : Type*} [Fintype Ω] (w : Ω → ℝ)
 noncomputable def finiteWeightedAverage {E : Type*} [AddCommMonoid E] [Module ℂ E] :
     (Ω → E) →ₗ[ℂ] E :=
   finiteWeightedSum (fun ω => (w ω : ℂ))
+
+/-- Normalized real weights fix constant families. -/
+theorem finiteWeightedAverage_const {E : Type*} [AddCommMonoid E] [Module ℂ E]
+    (hsum : ∑ ω, w ω = 1) (value : E) :
+    finiteWeightedAverage w (fun _ => value) = value :=
+  finiteWeightedSum_const _ (by exact_mod_cast hsum) value
 
 /-- A finite real-weighted average commutes with a compatible star operation. -/
 theorem finiteWeightedAverage_star {E : Type*}
@@ -141,18 +146,10 @@ theorem norm_finiteWeightedAverage_sub_le_of_forall {E : Type*}
     (response : Ω → E) (center : E) (bound : ℝ)
     (hpoint : ∀ ω, ‖response ω - center‖ ≤ bound) :
     ‖finiteWeightedAverage w response - center‖ ≤ bound := by
-  have hcomplex : (∑ ω, (w ω : ℂ)) = 1 := by
-    simpa using congrArg (fun x : ℝ => (x : ℂ)) hsum
-  have hconst : finiteWeightedAverage w (fun _ => center) = center :=
-    finiteWeightedSum_const (fun ω => (w ω : ℂ)) hcomplex center
-  have hshift : finiteWeightedAverage w response - center =
-      finiteWeightedAverage w (fun ω => response ω - center) := by
-    calc
-      _ = finiteWeightedAverage w response - finiteWeightedAverage w (fun _ => center) := by
-        rw [hconst]
-      _ = _ := (map_sub (finiteWeightedAverage w) response (fun _ => center)).symm
-  rw [hshift]
-  exact norm_finiteWeightedAverage_le_of_forall w hw hsum _ _ hpoint
+  have h := norm_finiteWeightedAverage_le_of_forall w hw hsum
+    (fun ω => response ω - center) bound hpoint
+  change ‖finiteWeightedAverage w (response - fun _ => center)‖ ≤ bound at h
+  rwa [map_sub, finiteWeightedAverage_const w hsum] at h
 
 /-- Centering a family within a uniform ball increases its norm bound by at most a factor two. -/
 theorem norm_sub_finiteWeightedAverage_le_of_forall {E : Type*}
