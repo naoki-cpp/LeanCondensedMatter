@@ -160,10 +160,7 @@ theorem FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount
   unfold FamilySlotShuffleTo.orderedBlockInversionCount
   apply Finset.sum_congr rfl
   intro p _
-  by_cases hlt : order p.1 < order p.2
-  · simp only [hlt, ite_true]
-    exact shuffle.castTotalEquiv_blockInversionCount h p.1 p.2
-  · simp [hlt]
+  rw [shuffle.castTotalEquiv_blockInversionCount h p.1 p.2]
 
 /-- Pointwise modular agreement of inter-block inversion counts transports to the total ordered
 inter-block inversion count for the same block order. -/
@@ -222,13 +219,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockInversionCount
       simpa using congrArg e h
     · ext <;> simp
   · intro p _
-    by_cases hlt : orderσ p.1 < orderσ p.2
-    · have hlt' := (horder p.1 p.2).mp hlt
-      simp only [hlt, hlt', ite_true]
-      exact hInv p.1 p.2
-    · have hlt' : ¬ orderτ (e p.1) < orderτ (e p.2) :=
-        fun h => hlt ((horder p.1 p.2).mpr h)
-      simp [hlt, hlt']
+    simp only [horder p.1 p.2, hInv p.1 p.2]
 
 /-- Equality of the occupied ambient slots for each block implies equality
 of the total ordered inter-block inversion counts, after reindexing the block
