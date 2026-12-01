@@ -160,7 +160,9 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
       exact (Finset.mem_filter.mp hi).2
     · intro hx
       let i := o.symm ⟨x, σ.le T.2 hx⟩
-      have hi : emb i = x := by simp [emb, i]
+      have hi : emb i = x := by
+        change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
+        simp
       exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr
         ⟨Finset.mem_univ _, hi.symm ▸ hx⟩, hi⟩
   have horder (i j : Fin S.card) : emb j < emb i ↔ j < i := o.lt_iff_lt
