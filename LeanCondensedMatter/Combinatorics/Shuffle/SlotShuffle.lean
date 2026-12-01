@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Combinatorics.Common.FiniteOrder
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort

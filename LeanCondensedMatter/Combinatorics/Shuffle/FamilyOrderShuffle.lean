@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Combinatorics.Common.FiniteOrder
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Data.Finset.Sort

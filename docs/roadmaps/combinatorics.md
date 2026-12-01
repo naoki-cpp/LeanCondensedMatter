@@ -116,8 +116,10 @@ is only a wrapper around Mathlib's recurrence.
   owner fibers, a finite subset and its relative complement, or the two images of a sum equivalence.
   These primitives are independent of the partition lattice and are imported directly by
   shuffle, pairing, and diagrammatic consumers;
-- `Combinatorics/Common/FiniteOrder.lean` owns increasing enumeration and canonical finite-slot
-  standardization independently of shuffles;
+- `Combinatorics/Order/Finite.lean` owns increasing enumeration and canonical finite-slot
+  standardization and finite-sum rank transport independently of shuffles;
+- `Combinatorics/Order/Stable.lean` owns lexicographic precedence with ranked ties;
+  it is independent of the finite-index representation of those ranks;
 - `Combinatorics/Shuffle/` owns order-preserving binary and finite-family shuffles, their signs,
   inversion counts, recursive decompositions, and finite-partition order adapters;
 - Mathlib provides `SimpleGraph.reachableSetoid`, connected components, and
@@ -128,9 +130,9 @@ is only a wrapper around Mathlib's recurrence.
 - Mathlib supplies `finProdFinEquiv : Fin n × Fin k ≃ Fin (n * k)` and finite-product sum
   reindexing; the cast-aware fixed-width coordinate/order facts used by the project live in
   `Combinatorics/FiniteIndex/Block.lean`, while generic counting through an equivalence with a
-  finite product lives in `Combinatorics/Common/FintypeProduct.lean`;
+  finite product lives in `Combinatorics/FintypeProduct.lean`;
 - duplicate-free flattened-list block order belongs in
-  `Combinatorics/Common/ListFlatMapOrder.lean`, independently of its imaginary-time consumer;
+  `Combinatorics/Order/ListFlatMap.lean`, independently of its imaginary-time consumer;
 - signs of fiberwise permutations on dependent sums belong in
   `Permutation/SigmaPermutationSign.lean`, under `Equiv.Perm`, independently of the
   diagrammatic relative-shuffle consumer;

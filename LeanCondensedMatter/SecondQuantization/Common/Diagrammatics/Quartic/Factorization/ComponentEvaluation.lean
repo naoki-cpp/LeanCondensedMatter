@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Combinatorics.Common.FintypeProduct
+import LeanCondensedMatter.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentGlobalCrossingParity

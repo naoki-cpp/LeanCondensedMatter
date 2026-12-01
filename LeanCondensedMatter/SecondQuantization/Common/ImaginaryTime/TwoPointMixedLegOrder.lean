@@ -1,7 +1,7 @@
-import LeanCondensedMatter.Combinatorics.Common.StableOrder
+import LeanCondensedMatter.Combinatorics.Order.Stable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.Diagram
-import LeanCondensedMatter.Combinatorics.Common.ListFlatMapOrder
+import LeanCondensedMatter.Combinatorics.Order.ListFlatMap
 import Mathlib.Data.List.NodupEquivFin
 import Mathlib.Data.Fintype.EquivFin
 
