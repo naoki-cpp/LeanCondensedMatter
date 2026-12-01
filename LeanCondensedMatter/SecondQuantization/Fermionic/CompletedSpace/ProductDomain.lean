@@ -8,7 +8,7 @@ set_option linter.style.header false
 
 The free Hamiltonian is an unbounded diagonal `LinearPMap`. This module proves invariance
 of its maximal weighted `ℓ²` domain under the bounded ladder operators and defines
-the corresponding operator products.
+the corresponding operator products and free-energy commutator identities on the explicit domain.
 
 For one fermionic mode `i`, creation and annihilation shift the occupation energy by the finite
 scalar `ε i`.  The generic stability of weighted diagonal domains under a finite scalar shift is
@@ -124,6 +124,58 @@ noncomputable def completedFreeHamiltonianAfterAnnihilate (ε : Mode → ℝ) (i
 noncomputable def completedAnnihilateAfterFreeHamiltonian (ε : Mode → ℝ) (i : Mode) :
     completedFreeHamiltonianDomain ε →ₗ[ℂ] CompletedFockSpace Mode :=
   (completedAnnihilate i).toLinearMap.comp (completedFreeHamiltonian ε).toFun
+
+
+/-! ## Free-Hamiltonian ladder commutators -/
+
+/-- The completed free-Hamiltonian creation commutator as an identity of linear maps on `Dom(H)`. -/
+theorem completedFreeHamiltonian_create_commutator (ε : Mode → ℝ) (i : Mode) :
+    completedFreeHamiltonianAfterCreate ε i - completedCreateAfterFreeHamiltonian ε i =
+      (ε i : ℂ) • ((completedCreate i).toLinearMap.comp (completedFreeHamiltonianDomain ε).subtype) := by
+  apply LinearMap.ext
+  intro ψ
+  apply lp.ext
+  funext n
+  change
+    freeHamiltonianWeight ε n *
+        completedCreate i (ψ : CompletedFockSpace Mode) n -
+      completedCreate i ((completedFreeHamiltonian ε).toFun ψ) n =
+      (ε i : ℂ) * completedCreate i (ψ : CompletedFockSpace Mode) n
+  have hH (m : Occupation Mode) :
+      (completedFreeHamiltonian ε).toFun ψ m =
+        freeHamiltonianWeight ε m * (ψ : CompletedFockSpace Mode) m := by
+    rfl
+  rw [completedCreate_apply, completedCreate_apply]
+  by_cases h : i ∈ n
+  · simp only [ite_eq_left h]
+    rw [hH, freeHamiltonianWeight_toggle_of_mem ε h]
+    ring
+  · simp [h]
+
+/-- The completed free-Hamiltonian annihilation commutator as an identity of linear maps on
+`Dom(H)`. -/
+theorem completedFreeHamiltonian_annihilate_commutator (ε : Mode → ℝ) (i : Mode) :
+    completedFreeHamiltonianAfterAnnihilate ε i - completedAnnihilateAfterFreeHamiltonian ε i =
+      (-(ε i : ℂ)) • ((completedAnnihilate i).toLinearMap.comp (completedFreeHamiltonianDomain ε).subtype) := by
+  apply LinearMap.ext
+  intro ψ
+  apply lp.ext
+  funext n
+  change
+    freeHamiltonianWeight ε n *
+        completedAnnihilate i (ψ : CompletedFockSpace Mode) n -
+      completedAnnihilate i ((completedFreeHamiltonian ε).toFun ψ) n =
+      (-(ε i : ℂ)) * completedAnnihilate i (ψ : CompletedFockSpace Mode) n
+  have hH (m : Occupation Mode) :
+      (completedFreeHamiltonian ε).toFun ψ m =
+        freeHamiltonianWeight ε m * (ψ : CompletedFockSpace Mode) m := by
+    rfl
+  rw [completedAnnihilate_apply, completedAnnihilate_apply]
+  by_cases h : i ∈ n
+  · simp [h]
+  · simp only [ite_eq_right h]
+    rw [hH, freeHamiltonianWeight_toggle_of_not_mem ε h]
+    ring
 
 end
 end Fermionic
