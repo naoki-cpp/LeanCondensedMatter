@@ -54,18 +54,14 @@ theorem vacuumFreeExternalInsertionReplicaPolynomial_coeff_one
           d.1.1.dysonAmplitude ε β g externalTime else 0 := by
   classical
   letI : Nonempty (Fin (2 * E)) := ⟨anchor⟩
-  unfold vacuumFreeExternalInsertionReplicaPolynomial
-  rw [Polynomial.finsetSum_coeff]
+  simp only [vacuumFreeExternalInsertionReplicaPolynomial, Polynomial.finsetSum_coeff,
+    Polynomial.coeff_C_mul_X_pow]
   apply Finset.sum_congr rfl
   intro d _
-  have hcriterion :=
-    allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one
-      d.1.1.vertexGraph
-  by_cases hconn : AllExternalVerticesConnected d.1.1.vertexGraph
-  · simp [hconn, hcriterion.mp hconn]
-  · have hcard : 1 ≠ (externalComponentPartition d.1.1.vertexGraph).parts.card :=
-      fun hc => hconn (hcriterion.mpr hc.symm)
-    simp [hconn, hcard]
+  exact if_congr
+    (eq_comm.trans
+      (allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one
+        d.1.1.vertexGraph).symm) rfl rfl
 
 end Fermionic
 end SecondQuantization
