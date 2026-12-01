@@ -34,7 +34,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- If `ρ` and `hamiltonian` are diagonal in the same Hilbert basis, then
 the real trace expectation equals `∑' i, w i * E i`. The series is absolutely convergent through the generic
-Hilbert–Schmidt diagonal-expectation theorem. -/
+trace-class diagonal-pairing theorem. -/
 theorem real_expectation_eq_tsum_common_eigenbasis (ρ : DensityOperator H) (hamiltonian : Observable H)
     (b : HilbertBasis ι ℂ H) (w E : ι → ℝ)
     (hρ : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)

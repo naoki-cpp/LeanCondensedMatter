@@ -158,7 +158,7 @@ Kβ (b i) = exp (-β E i) • b i
 ```
 
 The quantum Gibbs layer now uses this basis action at the general trace-class boundary:
-`isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action` identifies `IsTraceClass Kβ` exactly
+`ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights` identifies `IsTraceClass Kβ` exactly
 with Boltzmann summability, and
 `heatTrace_eq_eigenbasisPartitionFunction_of_basis_action` identifies the canonical complex trace
 with the pure-point partition function. For explicit pure-point heat data,
