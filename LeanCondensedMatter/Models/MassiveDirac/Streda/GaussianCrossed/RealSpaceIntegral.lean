@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Analysis.Matrix.Pauli
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace
@@ -42,6 +43,7 @@ open AngularHarmonics
 noncomputable section
 
 open QuantumTheory.Transport
+open PolarRadialKernels
 
 open MeasureTheory
 open scoped Interval
