@@ -25,22 +25,6 @@ open Combinatorics
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- Reordering the two subtype predicates retains precisely the fixed-label
-vacuum-free diagrams. -/
-private def vacuumFreeFixedExternalSubtypeEquiv {E m : ℕ}
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode) :
-    {d : {d : ExternalInsertionWickDiagram Mode E m //
-      HasNoVacuumComponent d.vertexGraph} // d.1.externalLabel = externalLabel} ≃
-      VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel where
-  toFun d := ⟨⟨d.1.1, d.2⟩, d.1.2⟩
-  invFun d := ⟨⟨d.1.1, d.2⟩, d.1.2⟩
-  left_inv d := by
-    rcases d with ⟨⟨d, hd⟩, hl⟩
-    rfl
-  right_inv d := by
-    rcases d with ⟨⟨d, hl⟩, hd⟩
-    rfl
-
 open Classical in
 /-- A fixed-external-label vacuum-free diagram sum is the same as the
 unrestricted vacuum-free sum with an exact external-label indicator.
@@ -60,12 +44,16 @@ theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
   let X := {d : ExternalInsertionWickDiagram Mode E m //
     HasNoVacuumComponent d.vertexGraph}
   let P : X → Prop := fun d => d.1.externalLabel = externalLabel
-  let e := vacuumFreeFixedExternalSubtypeEquiv (Mode := Mode) (m := m) externalLabel
+  let L (d : ExternalInsertionWickDiagram Mode E m) := d.externalLabel = externalLabel
+  let V (d : ExternalInsertionWickDiagram Mode E m) := HasNoVacuumComponent d.vertexGraph
+  let e : VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel ≃
+      {d : X // P d} :=
+    (Equiv.subtypeSubtypeEquivSubtypeInter L V).trans
+      ((Equiv.subtypeEquivRight (fun _ => and_comm)).trans
+        (Equiv.subtypeSubtypeEquivSubtypeInter V L).symm)
   calc
-    _ = ∑ d : {d : X // P d}, weight d.1.1 := by
-      exact (Equiv.sum_comp e
-        (fun d : VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel =>
-          weight d.1.1)).symm
+    _ = ∑ d : {d : X // P d}, weight d.1.1 :=
+      Fintype.sum_equiv e _ _ (fun _ => rfl)
     _ = _ := by
       simpa only [Finset.sum_filter] using
         (Finset.sum_subtype
@@ -147,18 +135,9 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       intro ext _
       apply Finset.sum_congr rfl
       intro x _
-      have hl :
-          ((ExternalInsertionDiagram.externalSupportFiberEquiv
-              (Finset.subset_univ shuffle.leftSlots)).symm
-            ((ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
-              (E := E) shuffle).symm (ext, x))).1.externalLabel =
-            ext.1.externalLabel := rfl
-      dsimp only
-      rw [hl]
-      split_ifs with h
-      · exact externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
-          ε β hβ g shuffle (ext, x) externalTime
-      · rfl
+      exact if_congr Iff.rfl
+        (externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
+          ε β hβ g shuffle (ext, x) externalTime) rfl
     _ = ∑ ext : X, ∑ x : Y,
           ∑ shuffle : SlotShuffle m k,
             if ext.1.externalLabel = externalLabel then

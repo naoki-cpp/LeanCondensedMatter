@@ -61,16 +61,9 @@ theorem externalInsertionDysonCoefficient_eq_sum_externalSupportFiber
         (fun _ => by simp)
         (fun d => d.dysonAmplitude ε β g externalTime)).symm
   unfold externalInsertionDysonCoefficient
-  rw [hfixed]
-  rw [ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber]
-  apply Finset.sum_congr rfl
-  intro T _
-  apply Finset.sum_congr rfl
-  intro p _
-  have hlabel :
-      ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm p).1.externalLabel =
-        p.1.1.externalLabel := rfl
-  rw [hlabel]
+  rw [hfixed, ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber]
+  exact Finset.sum_congr rfl (fun T _ =>
+    Finset.sum_congr rfl (fun p _ => rfl))
 
 open Classical in
 /-- Group the external-support fibers by their number of interaction vertices.
