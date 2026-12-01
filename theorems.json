@@ -6518,8 +6518,7 @@
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
-      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
+      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -6527,10 +6526,9 @@
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
-      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
+      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7108,7 +7106,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] {size₁ : ι → ℕ} {size₂ : κ → ℕ}\n  {total₁ total₂ : ℕ} (σ : Combinatorics.FamilySlotShuffleTo size₁ total₁)\n  (τ : Combinatorics.FamilySlotShuffleTo size₂ total₂) (e : ι ≃ κ),\n  (∀ (i j : ι), σ.blockInversionCount i j = τ.blockInversionCount (e i) (e j)) →\n    ∀ (orderσ : ι ≃ Fin (Fintype.card ι)) (orderτ : κ ≃ Fin (Fintype.card κ)),\n      (∀ (i j : ι), orderσ i < orderσ j ↔ orderτ (e i) < orderτ (e j)) →\n        σ.orderedBlockInversionCount orderσ = τ.orderedBlockInversionCount orderτ",
+    "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] {size₁ : ι → ℕ} {size₂ : κ → ℕ}\n  {total₁ total₂ : ℕ} (σ : Combinatorics.FamilySlotShuffleTo size₁ total₁)\n  (τ : Combinatorics.FamilySlotShuffleTo size₂ total₂) (e : ι ≃ κ),\n  (∀ (i j : ι), i ≠ j → σ.blockInversionCount i j = τ.blockInversionCount (e i) (e j)) →\n    ∀ (orderσ : ι ≃ Fin (Fintype.card ι)) (orderτ : κ ≃ Fin (Fintype.card κ)),\n      (∀ (i j : ι), orderσ i < orderσ j ↔ orderτ (e i) < orderτ (e j)) →\n        σ.orderedBlockInversionCount orderσ = τ.orderedBlockInversionCount orderτ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7128,14 +7126,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
+      "Finpartition.reindexUniv_orderedBlockInversionCount"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
+      "Finpartition.reindexUniv_orderedBlockInversionCount"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -27879,7 +27877,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.bind_restrict_eq_of_le",
-      "Finpartition.partitionProduct_restrict_eq_prod_inf",
       "Finpartition.restrict_bind_eq"
     ],
     "dependencies": [],
@@ -27887,10 +27884,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.bind_restrict_eq_of_le",
-      "Finpartition.partitionProduct_restrict_eq_prod_inf",
       "Finpartition.restrict_bind_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27971,7 +27967,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.bind_restrict_eq_of_le",
-      "Finpartition.partitionProduct_restrict_eq_prod_inf",
       "Finpartition.restrict_bind_eq",
       "Finpartition.restrict_self_part_eq_top"
     ],
@@ -27980,11 +27975,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.bind_restrict_eq_of_le",
-      "Finpartition.partitionProduct_restrict_eq_prod_inf",
       "Finpartition.restrict_bind_eq",
       "Finpartition.restrict_self_part_eq_top"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28495,7 +28489,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {m : Finset α → R} {A B : Finset α},\n  Finpartition.IsIndependentAcross m A B →\n    ∀ (π : Finpartition (A ⊔ B)),\n      Finpartition.partitionProduct m π =\n        Finpartition.partitionProduct m (π.restrict ⋯) * Finpartition.partitionProduct m (π.restrict ⋯)",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommMonoid R] {m : Finset α → R} {A B : Finset α},\n  Finpartition.IsIndependentAcross m A B →\n    ∀ (π : Finpartition (A ⊔ B)),\n      Finpartition.partitionProduct m π =\n        Finpartition.partitionProduct m (π.restrict ⋯) * Finpartition.partitionProduct m (π.restrict ⋯)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28535,7 +28529,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {S : Finset α} (π : Finpartition S)\n  {b : Finset α} (hb : b ⊆ S) {m : Finset α → R},\n  m ⊥ = 1 → Finpartition.partitionProduct m (π.restrict hb) = ∏ C ∈ π.parts, m (C ⊓ b)",
+    "statement": "∀ {α : Type u_1} {M : Type u_2} [inst : DecidableEq α] [inst_1 : CommMonoid M] {S : Finset α} (π : Finpartition S)\n  {b : Finset α} (hb : b ⊆ S) {m : Finset α → M},\n  m ⊥ = 1 → Finpartition.partitionProduct m (π.restrict hb) = ∏ C ∈ π.parts, m (C ⊓ b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28548,18 +28542,15 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.partitionProduct_restrict_eq_prod_inf",
-    "module": "LeanCondensedMatter.Combinatorics.Cumulant.Independence",
+    "module": "LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct",
     "externalAxioms": [],
-    "docString": "A restricted partition product is the product of the corresponding intersections. ",
+    "docString": "A restricted partition product is the product of the corresponding intersections,\nprovided the empty set has weight one. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.partitionProduct_eq_mul_of_isIndependentAcross"
     ],
-    "dependencies": [
-      "Finpartition.eq_of_inf_ne_bot",
-      "Finpartition.mem_restrict_iff"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -28694,6 +28685,51 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.weightedMomentFromCumulant_mul_elementWeights"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_2} {β : Type u_3} [inst : Fintype ι] [inst_1 : LinearOrder ι] [inst_2 : LinearOrder β] (S : Finset β)\n  (e : ι ≃o ↥S) (π : Finpartition Finset.univ) (order : ↥π.parts ≃ Fin (Fintype.card ↥π.parts)),\n  let σ := (Finpartition.reindexUnivEquiv S e.toEquiv) π;\n  have be := Finpartition.reindexUnivPartsEquiv S e.toEquiv π;\n  Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount π.shuffleOfIncreasingOrder order =\n    Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount σ.shuffleOfIncreasingOrder\n      ((be.symm.trans order).trans (finCongr ⋯))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.reindexUniv_orderedBlockInversionCount",
+    "module": "LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "externalAxioms": [],
+    "docString": "Increasing reindexing of a partition preserves its ordered inter-block inversion\ncount when the block order is transported along the induced block equivalence. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockInversionCount",
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -28975,7 +29011,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -28988,7 +29024,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
+      "Finpartition.reindexUniv_orderedBlockInversionCount"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
@@ -28997,7 +29033,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_sourceSign"
+      "Finpartition.reindexUniv_orderedBlockInversionCount"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -38938,8 +38974,8 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -38951,17 +38987,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.freePropagator_add",
       "_private.LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.freePropagator_add",
       "_private.LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39086,7 +39120,9 @@
       "_private.LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
       "_private.LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "LinearPMap.boundedUnitaryEvolution_mem_unitary"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -39178,6 +39214,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.freePropagator_eq_exp"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H), IsSelfAdjoint B → ∀ (t : ℝ), LinearPMap.boundedUnitaryEvolution B t ∈ unitary (H →L[ℂ] H)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedUnitaryEvolution_mem_unitary",
+    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "externalAxioms": [],
+    "docString": "The exponential of a bounded self-adjoint generator is unitary. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.boundedUnitaryEvolution_apply_norm"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.boundedUnitaryEvolution_apply_norm"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -62596,54 +62674,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (t s : ℝ),\n  QuantumTheory.LinearResponse.freePropagator system (t + s) =\n    QuantumTheory.LinearResponse.freePropagator system t * QuantumTheory.LinearResponse.freePropagator system s",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.freePropagator_add",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-    "externalAxioms": [],
-    "docString": "Free propagators form a one-parameter multiplicative group. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.freePropagator_mul_star",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
-      "QuantumTheory.LinearResponse.star_mul_freePropagator"
-    ],
-    "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_add"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.freePropagator_mul_star",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
-      "QuantumTheory.LinearResponse.star_mul_freePropagator"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (vector : H) (energy : ℝ),\n  ↑system.hamiltonian vector = ↑energy • vector →\n    ∀ (t : ℝ),\n      (QuantumTheory.LinearResponse.freePropagator system t) vector =\n        Complex.exp (-(Complex.I * ↑(t * energy / system.hbar))) • vector",
     "standardAxioms": [
       "Classical.choice",
@@ -62713,7 +62743,6 @@
       "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
@@ -62728,11 +62757,10 @@
       "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62747,48 +62775,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (t : ℝ),\n  QuantumTheory.LinearResponse.freePropagator system t * star (QuantumTheory.LinearResponse.freePropagator system t) = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.freePropagator_mul_star",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-    "externalAxioms": [],
-    "docString": "The adjoint of the free propagator is its right inverse. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.freePropagator_add",
-      "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.star_freePropagator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H), QuantumTheory.LinearResponse.freePropagator system 0 = 1",
     "standardAxioms": [
       "Classical.choice",
@@ -62807,22 +62793,14 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.freePropagator_mul_star",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
-      "QuantumTheory.LinearResponse.star_mul_freePropagator"
-    ],
+    "dependents": [],
     "dependencies": [
       "LinearPMap.boundedUnitaryEvolution_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.freePropagator_mul_star",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
-      "QuantumTheory.LinearResponse.star_mul_freePropagator"
-    ],
-    "compiledConsumerCount": 3,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63836,11 +63814,8 @@
       "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.freePropagator_add",
-      "QuantumTheory.LinearResponse.freePropagator_eq_exp",
-      "QuantumTheory.LinearResponse.freePropagator_zero",
       "QuantumTheory.LinearResponse.heisenbergEquation",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply"
+      "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -63945,22 +63920,23 @@
     "dependents": [
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
-      "QuantumTheory.LinearResponse.star_freePropagator",
-      "QuantumTheory.LinearResponse.star_mul_freePropagator"
+      "QuantumTheory.LinearResponse.star_freePropagator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63997,7 +63973,6 @@
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
       "QuantumTheory.LinearResponse.heisenbergEquation",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "QuantumTheory.LinearResponse.vonNeumannEquation",
@@ -64014,14 +63989,13 @@
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
       "QuantumTheory.LinearResponse.heisenbergEquation",
-      "QuantumTheory.LinearResponse.heisenbergEquation_initial",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "QuantumTheory.LinearResponse.vonNeumannEquation",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66585,74 +66559,25 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.freePropagator_mul_star",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
-      "QuantumTheory.LinearResponse.star_mul_freePropagator",
       "QuantumTheory.LinearResponse.vonNeumannEquation"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_star"
+      "LinearPMap.boundedUnitaryEvolution_star",
+      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free.0.QuantumTheory.LinearResponse.scaledHamiltonian_isSelfAdjoint"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.freePropagator_mul_star",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
-      "QuantumTheory.LinearResponse.star_mul_freePropagator",
       "QuantumTheory.LinearResponse.vonNeumannEquation"
     ],
-    "compiledConsumerCount": 7,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (t : ℝ),\n  star (QuantumTheory.LinearResponse.freePropagator system t) * QuantumTheory.LinearResponse.freePropagator system t = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.star_mul_freePropagator",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-    "externalAxioms": [],
-    "docString": "The adjoint of the free propagator is its left inverse. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.freePropagator_add",
-      "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.star_freePropagator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -195148,6 +195073,49 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H), IsSelfAdjoint ((↑system.hbar)⁻¹ • ↑system.hamiltonian)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free.0.QuantumTheory.LinearResponse.scaledHamiltonian_isSelfAdjoint",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.star_freePropagator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.freePropagatorGroup",
+      "QuantumTheory.LinearResponse.star_freePropagator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedExpectation H) (A B : H →L[ℂ] H) (omega eta : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta =\n    (Set.Ici 0).indicator\n      (QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)",
     "standardAxioms": [
       "Classical.choice",
@@ -203434,9 +203402,7 @@
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even"
     ],
     "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_self",
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockInversionCount",
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount",
+      "Finpartition.reindexUniv_orderedBlockInversionCount",
       "SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetPartitionEquiv_evenBlocks"
     ],

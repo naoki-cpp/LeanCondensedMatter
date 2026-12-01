@@ -463,7 +463,7 @@
       "name": "LeanCondensedMatter.Analysis.Operator.Exponential",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Exponential.lean",
       "imports": [],
-      "externalImportCount": 9
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.FiniteTrace",
@@ -1409,6 +1409,7 @@
       "name": "LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle",
       "sourceFile": "LeanCondensedMatter/Combinatorics/Shuffle/FinpartitionOrderShuffle.lean",
       "imports": [
+        "LeanCondensedMatter.Combinatorics.SetPartition.Reindexing",
         "LeanCondensedMatter.Combinatorics.Shuffle.FamilyOrderShuffle",
         "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions",
         "LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle"
@@ -3935,7 +3936,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/EquationsOfMotion.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Calculus.ExponentialConjugation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws"
       ],
       "externalImportCount": 4
     },
