@@ -1390,10 +1390,11 @@
       "name": "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions",
       "sourceFile": "LeanCondensedMatter/Combinatorics/Shuffle/FamilySlotShuffleInversions.lean",
       "imports": [
+        "LeanCondensedMatter.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Combinatorics.FiniteSumModEq",
         "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleSign",
@@ -6557,7 +6558,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ComponentSign.lean",
       "imports": [
-        "LeanCondensedMatter.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions",
         "LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics",
