@@ -64,6 +64,12 @@
       "externalImportCount": 5
     },
     {
+      "name": "LeanCondensedMatter.Analysis.Algebra.UnitaryEvolution",
+      "sourceFile": "LeanCondensedMatter/Analysis/Algebra/UnitaryEvolution.lean",
+      "imports": [],
+      "externalImportCount": 5
+    },
+    {
       "name": "LeanCondensedMatter.Analysis.Algebra",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra.lean",
       "imports": [
@@ -73,7 +79,8 @@
         "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
         "LeanCondensedMatter.Analysis.Algebra.Restriction",
         "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
-        "LeanCondensedMatter.Analysis.Algebra.SymmetrizedProduct"
+        "LeanCondensedMatter.Analysis.Algebra.SymmetrizedProduct",
+        "LeanCondensedMatter.Analysis.Algebra.UnitaryEvolution"
       ],
       "externalImportCount": 0
     },
@@ -3975,8 +3982,10 @@
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Unitary.lean",
-      "imports": [],
-      "externalImportCount": 5
+      "imports": [
+        "LeanCondensedMatter.Analysis.Algebra.UnitaryEvolution"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
