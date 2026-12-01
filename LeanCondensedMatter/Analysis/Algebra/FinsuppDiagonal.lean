@@ -41,13 +41,6 @@ theorem diagonalOperator_single (a : Config → R) (c : Config) :
     rfl
   · rw [Finsupp.single_eq_of_ne h, mul_zero, mul_zero]
 
-/-- Pointwise multiplication is represented by composition. -/
-theorem diagonalOperator_comp (a b : Config → R) :
-    (diagonalOperator a).comp (diagonalOperator b) = diagonalOperator (fun c => a c * b c) := by
-  have h := map_mul (diagonalOperator (Config := Config)) a b
-  rw [Module.End.mul_eq_comp] at h
-  exact h.symm
-
 /-- The representation recovers the scalar family from its action on basis vectors. -/
 theorem diagonalOperator_injective :
     Function.Injective (diagonalOperator (R := R) (Config := Config)) := by
