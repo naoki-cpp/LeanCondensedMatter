@@ -149,12 +149,7 @@ theorem FamilySlotShuffleTo.ambientRelabel_strictMono_ownerFiber
   obtain ⟨jb, hb⟩ := hrepr b
   change a.1 < b.1 at hab
   rw [ha, hb] at hab
-  have hj : ja < jb := by
-    by_contra h
-    have hle : jb ≤ ja := le_of_not_gt h
-    have hrev : σ.slotEquiv ⟨i, jb⟩ ≤ σ.slotEquiv ⟨i, ja⟩ :=
-      (σ.strictMono i).monotone hle
-    exact (not_le_of_gt hab) hrev
+  have hj : ja < jb := (σ.strictMono i).lt_iff_lt.mp hab
   change (σ.ambientRelabel τ) a.1 < (σ.ambientRelabel τ) b.1
   rw [ha, hb, σ.ambientRelabel_apply_slot, σ.ambientRelabel_apply_slot]
   exact (τ.strictMono i) hj
