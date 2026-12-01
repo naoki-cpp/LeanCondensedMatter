@@ -55,11 +55,15 @@ theorem heisenbergEvolution_heisenbergEvolution (A : R) (t s : G) :
 theorem lie_heisenbergEvolution_eq_relativeTime (A B : R) (t s : G) :
     ⁅UnitaryEvolution.conjugation U t A, UnitaryEvolution.conjugation U s B⁆ =
       UnitaryEvolution.conjugation U s ⁅UnitaryEvolution.conjugation U (t - s) A, B⁆ := by
-  have htime : UnitaryEvolution.conjugation U s (UnitaryEvolution.conjugation U (t - s) A) =
-      UnitaryEvolution.conjugation U t A := by
-    rw [heisenbergEvolution_heisenbergEvolution, sub_add_cancel]
-  rw [← htime]
-  simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
+  simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul,
+    heisenbergEvolution_heisenbergEvolution, sub_add_cancel]
+
+/-- A commuting element is fixed by unitary-group conjugation. -/
+theorem UnitaryEvolution.conjugation_eq_self_of_commute (t : G) (A : R)
+    (h : Commute (U (Multiplicative.ofAdd t) : R) A) :
+    UnitaryEvolution.conjugation U t A = A := by
+  rw [heisenbergEvolution_apply, mul_assoc, ← h.eq, ← mul_assoc,
+    Unitary.star_mul_self_of_mem (U (Multiplicative.ofAdd t)).property, one_mul]
 
 end Algebraic
 
@@ -72,14 +76,8 @@ variable (U : Multiplicative G →* unitary R)
 @[simp]
 theorem norm_heisenbergEvolution (A : R) (t : G) :
     ‖UnitaryEvolution.conjugation U t A‖ = ‖A‖ := by
-  have hU := (U (Multiplicative.ofAdd t)).property
-  rw [heisenbergEvolution_apply]
-  calc
-    ‖star (U (Multiplicative.ofAdd t) : R) * A *
-        (U (Multiplicative.ofAdd t) : R)‖ =
-        ‖star (U (Multiplicative.ofAdd t) : R) * A‖ :=
-      CStarRing.norm_mul_mem_unitary _ hU
-    _ = ‖A‖ := CStarRing.norm_mem_unitary_mul A (Unitary.star_mem hU)
+  rw [heisenbergEvolution_apply, ← Unitary.coe_star,
+    CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul]
 
 end Normed
 

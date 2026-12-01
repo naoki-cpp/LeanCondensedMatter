@@ -40,23 +40,9 @@ theorem commute_freePropagator_of_commute_hamiltonian
 theorem heisenbergEvolution_eq_self_of_commute_hamiltonian
     (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     heisenbergEvolution (freePropagatorGroup system) t A = A := by
-  have hU := commute_freePropagator_of_commute_hamiltonian system A hA t
-  calc
-    heisenbergEvolution (freePropagatorGroup system) t A =
-        freePropagator system (-t) * A * freePropagator system t :=
-      heisenbergEvolution_freePropagatorGroup_apply system t A
-    _ = freePropagator system (-t) * (A * freePropagator system t) :=
-      mul_assoc _ _ _
-    _ = freePropagator system (-t) * (freePropagator system t * A) := by
-      rw [← hU.eq]
-    _ = (freePropagator system (-t) * freePropagator system t) * A :=
-      (mul_assoc _ _ _).symm
-    _ = A := by
-      have hunit := (Unitary.mem_iff.mp
-        (freePropagatorGroup system (Multiplicative.ofAdd t)).property).1
-      rw [← star_freePropagator system t]
-      change star (freePropagator system t) * freePropagator system t = 1 at hunit
-      rw [hunit, one_mul]
+  exact UnitaryEvolution.conjugation_eq_self_of_commute
+    (G := ℝ) (R := H →L[ℂ] H) (freePropagatorGroup system) t A
+    (commute_freePropagator_of_commute_hamiltonian system A hA t)
 
 /-- An observable commuting with the Hamiltonian is fixed as a bundled Heisenberg observable. -/
 theorem heisenbergObservable_eq_self_of_commute_hamiltonian
