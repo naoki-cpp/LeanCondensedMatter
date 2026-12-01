@@ -42,7 +42,7 @@ theorem partitionProduct_restrict_eq_prod_inf {S : Finset α} (π : Finpartition
     (hb : b ≤ S) {m : Finset α → M} (hm0 : m ⊥ = 1) :
     partitionProduct m (π.restrict hb) = ∏ C ∈ π.parts, m (C ⊓ b) := by
   have h := π.sum_restrict hb (fun C => Additive.ofMul (m C))
-    (show Additive.ofMul (m ⊥) = 0 by rw [hm0, Additive.ofMul_one])
+    (show Additive.ofMul (m ⊥) = 0 from hm0)
   exact congrArg Additive.toMul h
 
 /-- Block products factor over a partition constructed by `bind`. -/
