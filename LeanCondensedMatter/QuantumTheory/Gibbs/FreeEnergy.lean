@@ -11,6 +11,8 @@ import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 
 For any density operator, bounded Hamiltonian, and positive inverse temperature, the Helmholtz free
 energy is bounded below by the free energy determined by the spectral trace of `e^{-βH}`.
+Saturation determines the diagonal Gibbs weights, trace saturation, and equality in the
+Peierls–Bogoliubov inequality.
 -/
 
 namespace QuantumTheory
@@ -129,5 +131,36 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
   have hmul := mul_le_mul_of_nonneg_left hfinal hβinv.le
   rw [mul_add, hcancel] at hmul
   linarith [hmul]
+
+
+/-- For nonzero inverse temperature, equality in the Helmholtz bound forces the three equality
+components needed for uniqueness: the Gibbs diagonal sum saturates the trace, every density
+eigenvalue equals the normalized Gibbs diagonal weight, and every Peierls–Bogoliubov bound is
+saturated. -/
+theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ H]
+    (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0)
+    (hfree : hamiltonian.measurementExpectation ρ -
+        (1 / β) * (vonNeumannEntropy ρ).toReal =
+      -(1 / β) * Real.log (spectralTrace (gibbsOp hamiltonian β))) :
+    (∑' a : EigenvectorIndex ρ.op,
+        diagonalExpectationValue (gibbsOp hamiltonian β)
+          (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
+          (eigenvectorFamily ρ.isTraceClass.isCompact a)) =
+        spectralTrace (gibbsOp hamiltonian β) ∧
+      (∀ a : EigenvectorIndex ρ.op,
+        a.1.1 =
+          diagonalExpectationValue (gibbsOp hamiltonian β)
+            (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
+            (eigenvectorFamily ρ.isTraceClass.isCompact a) /
+              spectralTrace (gibbsOp hamiltonian β)) ∧
+      (∀ a : EigenvectorIndex ρ.op,
+        Real.exp (-β * diagonalExpectationValue hamiltonian.1 hamiltonian.2
+          (eigenvectorFamily ρ.isTraceClass.isCompact a)) =
+          diagonalExpectationValue (gibbsOp hamiltonian β)
+            (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
+            (eigenvectorFamily ρ.isTraceClass.isCompact a)) := by
+  apply (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2
+  field_simp [hβ] at hfree
+  linarith
 
 end QuantumTheory

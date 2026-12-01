@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.Gibbs.EqualityComponents
+import LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy
 import LeanCondensedMatter.Analysis.Operator.TraceClass.General
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.Gibbs.Variational
