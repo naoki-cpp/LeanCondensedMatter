@@ -52,17 +52,17 @@ noncomputable def externalSubsetMomentSeries
   if hEmpty : S = ∅ then exact 1
   else if heven : Even S.card then
     exact vacuumFreeExternalInsertionDysonSeries ε β g
-      (evenExternalSubsetLabels labels S heven)
-      (evenExternalSubsetTimes times S heven)
+      (Finset.restrictEvenOrder labels S heven)
+      (Finset.restrictEvenOrder times S heven)
   else exact 0
 
 private noncomputable abbrev externalSubsetPartitionEquiv
     (S : Finset (Fin (2 * E))) (heven : Even S.card) :=
-  Finpartition.reindexUnivEquiv S (evenExternalSubsetOrderIso S heven).toEquiv
+  Finpartition.reindexUnivEquiv S (Finset.evenOrderIso S heven).toEquiv
 
 private noncomputable abbrev externalSubsetPartsEquiv
     (S : Finset (Fin (2 * E))) (heven : Even S.card) :=
-  Finpartition.reindexUnivPartsEquiv S (evenExternalSubsetOrderIso S heven).toEquiv
+  Finpartition.reindexUnivPartsEquiv S (Finset.evenOrderIso S heven).toEquiv
 
 /-- A source partition has only even-sized blocks if and only if its
 image under the canonical order-preserving reindexing does. This permits
@@ -97,7 +97,7 @@ private theorem externalSubsetPartitionEquiv_sourceSign
       externalPartitionSourceSign (externalSubsetPartitionEquiv S heven π) := by
   classical
   let σ := externalSubsetPartitionEquiv S heven π
-  let e := evenExternalSubsetOrderIso S heven
+  let e := Finset.evenOrderIso S heven
   let emb : Fin (2 * (S.card / 2)) ↪ Fin (2 * E) :=
     ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
   let be : π.parts ≃ σ.parts := externalSubsetPartsEquiv S heven π
@@ -141,9 +141,9 @@ private theorem externalSubsetOrderIso_comp_of_eq
     (hT_eq : T = B.map
       (S.orderEmbOfFin (Nat.two_mul_div_two_of_even heven).symm).toEmbedding)
     (i : Fin (2 * (B.card / 2))) :
-    ((evenExternalSubsetOrderIso S heven)
-      ((evenExternalSubsetOrderIso B hB i).1)).1 =
-    ((evenExternalSubsetOrderIso T hT)
+    ((Finset.evenOrderIso S heven)
+      ((Finset.evenOrderIso B hB i).1)).1 =
+    ((Finset.evenOrderIso T hT)
       (Fin.cast (by simp [hT_eq]) i)).1 := by
   subst T
   classical
@@ -157,10 +157,10 @@ private theorem externalSubsetOrderIso_comp_of_eq
   have hsize : 2 * (B.card / 2) = 2 * (T.card / 2) := by simp [T]
   have hg := Finset.orderEmbOfFin_comp_image S hcardS B hcardB i
   have hcanon : T.orderIsoOfFin hcardT =
-      (Fin.castOrderIso hsize).trans (evenExternalSubsetOrderIso T hT) :=
+      (Fin.castOrderIso hsize).trans (Finset.evenOrderIso T hT) :=
     Subsingleton.elim _ _
   have ht : (T.orderEmbOfFin hcardT) i =
-      ((evenExternalSubsetOrderIso T hT) (Fin.cast hsize i)).1 := by
+      ((Finset.evenOrderIso T hT) (Fin.cast hsize i)).1 := by
     exact congrArg
       (fun iso : Fin (2 * (B.card / 2)) ≃o ↥T => (iso i).1) hcanon
   calc
@@ -186,11 +186,11 @@ theorem externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
           PowerSeries.C (externalPartitionSourceSign π) *
             ∏ B : π.parts,
               connectedExternalInsertionDysonSeries ε β g
-                (evenExternalSubsetLabels
-                  (evenExternalSubsetLabels labels S heven)
+                (Finset.restrictEvenOrder
+                  (Finset.restrictEvenOrder labels S heven)
                   (B : Finset (Fin (2 * (S.card / 2)))) (hevenBlocks B))
-                (evenExternalSubsetTimes
-                  (evenExternalSubsetTimes times S heven)
+                (Finset.restrictEvenOrder
+                  (Finset.restrictEvenOrder times S heven)
                   (B : Finset (Fin (2 * (S.card / 2)))) (hevenBlocks B))
         else 0 := by
   classical
@@ -200,8 +200,8 @@ theorem externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
   simp only [externalSubsetMomentSeries, hS, heven, dite_eq_left]
   exact vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
     (anchor := (⟨0, hpositive⟩ : Fin (2 * (S.card / 2))))
-    ε β hβ g (evenExternalSubsetLabels labels S heven)
-      (evenExternalSubsetTimes times S heven)
+    ε β hβ g (Finset.restrictEvenOrder labels S heven)
+      (Finset.restrictEvenOrder times S heven)
 
 /-- A connected-diagram contribution for each external subset. Odd and empty
 subsets contribute zero. This is defined from the actual integrated diagrams,
@@ -215,8 +215,8 @@ noncomputable def externalSubsetConnectedDiagramSeries
   if hEmpty : S = ∅ then exact 0
   else if heven : Even S.card then
     exact connectedExternalInsertionDysonSeries ε β g
-      (evenExternalSubsetLabels labels S heven)
-      (evenExternalSubsetTimes times S heven)
+      (Finset.restrictEvenOrder labels S heven)
+      (Finset.restrictEvenOrder times S heven)
   else exact 0
 
 /-- The connected series depends only on the ordered source indices, up to a cast of
@@ -248,16 +248,16 @@ private theorem externalSubsetConnectedSeries_comp
     (hEven : ∀ B : π.parts, Even (B : Finset (Fin (2 * (S.card / 2)))).card)
     (B : π.parts) :
     connectedExternalInsertionDysonSeries ε β g
-        (evenExternalSubsetLabels
-          (evenExternalSubsetLabels labels S heven) B.1 (hEven B))
-        (evenExternalSubsetTimes
-          (evenExternalSubsetTimes times S heven) B.1 (hEven B)) =
+        (Finset.restrictEvenOrder
+          (Finset.restrictEvenOrder labels S heven) B.1 (hEven B))
+        (Finset.restrictEvenOrder
+          (Finset.restrictEvenOrder times S heven) B.1 (hEven B)) =
       externalSubsetConnectedDiagramSeries ε β g labels times
         ((externalSubsetPartsEquiv S heven π B).1) := by
   classical
   let σ := externalSubsetPartitionEquiv S heven π
   let be := externalSubsetPartsEquiv S heven π
-  let e := evenExternalSubsetOrderIso S heven
+  let e := Finset.evenOrderIso S heven
   let emb : Fin (2 * (S.card / 2)) ↪ Fin (2 * E) :=
     ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
   let T := (be B).1
@@ -274,9 +274,9 @@ private theorem externalSubsetConnectedSeries_comp
   have hK : B.1.card / 2 = T.card / 2 := by
     simp only [hImage, Finset.card_map]
   let localIndex (i : Fin (2 * (B.1.card / 2))) : Fin (2 * E) :=
-    (e ((evenExternalSubsetOrderIso B.1 (hEven B)) i).1).1
+    (e ((Finset.evenOrderIso B.1 (hEven B)) i).1).1
   let ambientIndex (i : Fin (2 * (T.card / 2))) : Fin (2 * E) :=
-    (evenExternalSubsetOrderIso T hEvenT i).1
+    (Finset.evenOrderIso T hEvenT i).1
   have horder (i : Fin (2 * (B.1.card / 2))) :
       localIndex i = ambientIndex (Fin.cast (congrArg (2 * ·) hK) i) :=
     externalSubsetOrderIso_comp_of_eq S heven B.1 (hEven B)
@@ -325,10 +325,10 @@ theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
       Even (B : Finset (Fin (2 * (S.card / 2)))).card
   · let blockSeries (B : π.parts) : PowerSeries ℂ :=
       connectedExternalInsertionDysonSeries ε β g
-        (evenExternalSubsetLabels
-          (evenExternalSubsetLabels labels S heven) B.1 (hEven B))
-        (evenExternalSubsetTimes
-          (evenExternalSubsetTimes times S heven) B.1 (hEven B))
+        (Finset.restrictEvenOrder
+          (Finset.restrictEvenOrder labels S heven) B.1 (hEven B))
+        (Finset.restrictEvenOrder
+          (Finset.restrictEvenOrder times S heven) B.1 (hEven B))
     simp only [dite_eq_left hEven]
     change PowerSeries.C (externalPartitionSourceSign π) * (∏ B : π.parts, blockSeries B) =
       PowerSeries.C (externalPartitionSourceSign σ) * Finpartition.partitionProduct κ σ
@@ -504,8 +504,8 @@ theorem externalSubsetMomentSeries_eq_signedConnected_two
           vacuumFreeExternalInsertionDysonSeries ε β g ls ts =
             connectedExternalInsertionDysonSeries ε β g ls ts)
         (vacuumFreeExternalInsertionDysonSeries_eq_connected_two ε β g) hK.symm)
-        (evenExternalSubsetLabels (E := 1) labels S hEven)
-        (evenExternalSubsetTimes (E := 1) times S hEven)
+        (Finset.restrictEvenOrder labels S hEven)
+        (Finset.restrictEvenOrder times S hEven)
     _ = _ :=
       (Finpartition.weightedMomentFromCumulant_eq_of_proper_zero
         (fun _ π => PowerSeries.C (externalPartitionSourceSign (E := 1) π))
@@ -594,7 +594,7 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
     have hz : S.card = 0 := by simp [h]
     omega
   have heven : Even S.card := ⟨E, by omega⟩
-  let e := evenExternalSubsetOrderIso S heven
+  let e := Finset.evenOrderIso S heven
   have hidx (v : S) : (e.symm v).val = v.1.val := by
     change ((S.orderIsoOfFin _).symm v).val = v.1.val
     exact Combinatorics.univ_orderIsoOfFin_symm_val _ v
@@ -628,13 +628,13 @@ private theorem externalSubsetChemicalPotentialFactor_eq_family
     (S : Finset (Fin (2 * E))) (heven : Even S.card) :
     (∏ i ∈ S, PowerSeries.C (externalFieldChemicalPotentialFactor μ (times i) (labels i))) =
       PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ
-        (evenExternalSubsetLabels labels S heven)
-        (evenExternalSubsetTimes times S heven)) := by
+        (Finset.restrictEvenOrder labels S heven)
+        (Finset.restrictEvenOrder times S heven)) := by
   unfold externalFieldFamilyChemicalPotentialFactor
   rw [map_prod]
   rw [← Finset.prod_coe_sort S
     (fun i => PowerSeries.C (externalFieldChemicalPotentialFactor μ (times i) (labels i)))]
-  exact (Equiv.prod_comp (evenExternalSubsetOrderIso S heven).toEquiv
+  exact (Equiv.prod_comp (Finset.evenOrderIso S heven).toEquiv
     (fun i : S => PowerSeries.C
       (externalFieldChemicalPotentialFactor μ (times i.1) (labels i.1)))).symm
 
@@ -653,14 +653,14 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
           (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
             (quarticInteraction g)) =
       externalInsertionVertexDysonSeries ε β μ g
-        (evenExternalSubsetLabels labels S heven)
-        (evenExternalSubsetTimes times S heven) := by
+        (Finset.restrictEvenOrder labels S heven)
+        (Finset.restrictEvenOrder times S heven) := by
   unfold grandCanonicalExternalSubsetMomentSeries
   rw [externalSubsetChemicalPotentialFactor_eq_family μ labels times S heven]
   simp only [externalSubsetMomentSeries, hS, heven, dite_eq_left]
   exact (externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-    ε β μ hβ g (evenExternalSubsetLabels labels S heven)
-      (evenExternalSubsetTimes times S heven)).symm
+    ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
+      (Finset.restrictEvenOrder times S heven)).symm
 
 /-- Transport the physical signed moment theorem by the product of the
 external field factors. This preserves the fermionic partition signs exactly. -/

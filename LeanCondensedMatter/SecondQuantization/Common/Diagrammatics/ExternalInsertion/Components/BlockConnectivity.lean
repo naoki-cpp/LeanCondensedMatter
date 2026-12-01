@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockLayout
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Core
@@ -918,17 +919,6 @@ theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interac
     _ = _ := (layout.sourceEquiv_fst e).symm.trans (congrArg Subtype.val hsource)
 
 
-/-- The canonical increasing enumeration of an even subset respects equality of its support. -/
-private theorem evenSubsetFamily_heq_of_eq
-    {Value : Type*} (f : Fin (2 * E) → Value)
-    {U V : Finset (Fin (2 * E))}
-    (hU : Even U.card) (hV : Even V.card) (h : U = V) :
-    HEq
-      (fun i => f (U.orderIsoOfFin (Nat.two_mul_div_two_of_even hU).symm i).1)
-      (fun i => f (V.orderIsoOfFin (Nat.two_mul_div_two_of_even hV).symm i).1) := by
-  cases h
-  rfl
-
 /-- Restriction of any external-slot family to a component of an assembly agrees
 with the independently assigned block enumeration. -/
 theorem ExternalInsertionBlockLayout.assembleDiagram_componentExternalFamily_heq
@@ -953,7 +943,7 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_componentExternalFamily_heq
       d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
   change HEq (fun i => f (d.externalSectorOrderIso C i).1)
     (fun i => f (layout.sourceEquiv.symm ⟨B, i⟩))
-  exact (evenSubsetFamily_heq_of_eq f (d.externalSector_card_even C)
+  exact (Finset.restrictEvenOrder_heq_of_eq f (d.externalSector_card_even C)
     (layout.evenBlocks B)
     (layout.assembleDiagram_componentExternalSector_external S F hconnected e)).trans
     (heq_of_eq (funext fun i => congrArg f (layout.sourceEquiv_symm_apply B i).symm))

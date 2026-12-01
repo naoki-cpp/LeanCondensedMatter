@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign
 import LeanCondensedMatter.Combinatorics.Cumulant.WeightedInversion
@@ -204,9 +205,9 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
                 ((B : Finset (Fin (2 * K))).card / 2) (size B) //
                 d.vertexGraph.Preconnected},
               if d.1.externalLabel =
-                  evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B)
+                  Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
               then d.1.dysonAmplitude ε β g
-                (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B))
+                (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
               else 0 := by
   classical
   let X := ExternalInsertionWickDiagram Mode K n
@@ -279,18 +280,18 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
                   ((B : Finset (Fin (2 * K))).card / 2) m //
                   d.vertexGraph.Preconnected},
                 if d.1.externalLabel =
-                    evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B)
+                    Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
                 then d.1.dysonAmplitude ε β g
-                  (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B))
+                  (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
                 else 0)) := by
   classical
   let blockCoeff (B : π.parts) (m : ℕ) : ℂ :=
     ∑ d : {d : ExternalInsertionWickDiagram Mode
         ((B : Finset (Fin (2 * K))).card / 2) m // d.vertexGraph.Preconnected},
       if d.1.externalLabel =
-          evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B)
+          Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
       then d.1.dysonAmplitude ε β g
-        (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B))
+        (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
       else 0
   let blockSeries (B : π.parts) : PowerSeries ℂ := PowerSeries.mk (blockCoeff B)
   let sizes := ExternalInsertionBlockLayout.realizableInteractionSizeVectors (n := n) π
@@ -413,8 +414,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
         PowerSeries.coeff n
           (∏ B : π.parts,
             connectedExternalInsertionDysonSeries ε β g
-              (evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B))
-              (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B))) := by
+              (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
+              (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))) := by
   classical
   have hpositive (B : π.parts) :
       0 < (B : Finset (Fin (2 * K))).card / 2 := by
@@ -427,14 +428,14 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
       ∑ d : {d : ExternalInsertionWickDiagram Mode
           ((B : Finset (Fin (2 * K))).card / 2) m // d.vertexGraph.Preconnected},
         if d.1.externalLabel =
-            evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B)
+            Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
         then d.1.dysonAmplitude ε β g
-          (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B))
+          (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
         else 0)
   let connSeries (B : π.parts) : PowerSeries ℂ :=
     connectedExternalInsertionDysonSeries ε β g
-      (evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B))
-      (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B))
+      (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
+      (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
   have hblock (B : π.parts) : preSeries B = connSeries B := by
     apply PowerSeries.ext
     intro m
@@ -442,8 +443,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
       PowerSeries.coeff_mk] using
       (sum_preconnectedDyson_eq_connectedCoefficient
         (n := m) (hpositive B) ε β g
-        (evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B))
-        (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B)))
+        (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
+        (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B)))
   change _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, connSeries B)
   calc
     _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, preSeries B) :=
@@ -471,8 +472,8 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnecte
             PowerSeries.coeff n
               (∏ B : π.parts,
                 connectedExternalInsertionDysonSeries ε β g
-                  (evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B))
-                  (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B)))
+                  (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
+                  (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B)))
         else 0 := by
   classical
   rw [vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionFibers]
@@ -532,8 +533,8 @@ theorem vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeri
           PowerSeries.C (externalPartitionSourceSign π) *
             ∏ B : π.parts,
               connectedExternalInsertionDysonSeries ε β g
-                (evenExternalSubsetLabels labels (B : Finset (Fin (2 * K))) (heven B))
-                (evenExternalSubsetTimes times (B : Finset (Fin (2 * K))) (heven B))
+                (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
+                (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
         else 0 := by
   classical
   apply PowerSeries.ext

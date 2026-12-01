@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
@@ -23,27 +24,6 @@ open Common
 open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
-
-/-- Canonical increasing reindexing of an even external subset, whose local
-fermion field count is twice its pair count. -/
-noncomputable def evenExternalSubsetOrderIso
-    (S : Finset (Fin (2 * E))) (heven : Even S.card) :
-    Fin (2 * (S.card / 2)) ≃o ↥S :=
-  S.orderIsoOfFin (Nat.two_mul_div_two_of_even heven).symm
-
-/-- Ordered external field labels restricted to an even subset. -/
-noncomputable def evenExternalSubsetLabels
-    (labels : Fin (2 * E) → ExternalFieldLabel Mode)
-    (S : Finset (Fin (2 * E))) (heven : Even S.card) :
-    Fin (2 * (S.card / 2)) → ExternalFieldLabel Mode :=
-  fun i => labels (evenExternalSubsetOrderIso S heven i).1
-
-/-- Ordered insertion times restricted to an even subset. -/
-noncomputable def evenExternalSubsetTimes
-    (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (heven : Even S.card) :
-    Fin (2 * (S.card / 2)) → ℝ :=
-  fun i => times (evenExternalSubsetOrderIso S heven i).1
 
 /-- The integrated Dyson amplitude of an *actual physical connected
 component*, with its original source times, is exactly the integrated
@@ -130,7 +110,7 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleO
           ExternalInsertionWickDiagram.dysonAmplitude
             ((F B).slotCongr (Combinatorics.standardSlotEquiv
               (layout.interactionBlock (Finset.univ : Finset (Fin n)) B)))
-            ε β g (evenExternalSubsetTimes externalTime
+            ε β g (Finset.restrictEvenOrder externalTime
               (B : Finset (Fin (2 * E))) (layout.evenBlocks B)) := by
   classical
   let S : Finset (Fin n) := Finset.univ
@@ -202,12 +182,12 @@ theorem ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
         (layout.interactionBlock (Finset.univ : Finset (Fin n)) B) //
         d.vertexGraph.Preconnected},
       if d.1.externalLabel =
-          evenExternalSubsetLabels labels (B : Finset (Fin (2 * E)))
+          Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E)))
             (layout.evenBlocks B) then
         ExternalInsertionWickDiagram.dysonAmplitude
           (d.1.slotCongr (Combinatorics.standardSlotEquiv
             (layout.interactionBlock (Finset.univ : Finset (Fin n)) B)))
-          ε β g (evenExternalSubsetTimes times
+          ε β g (Finset.restrictEvenOrder times
             (B : Finset (Fin (2 * E))) (layout.evenBlocks B))
       else 0) =
       ∑ d : {d : ExternalInsertionWickDiagram Mode
@@ -215,10 +195,10 @@ theorem ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
           (layout.interactionBlock (Finset.univ : Finset (Fin n)) B).card //
           d.vertexGraph.Preconnected},
         if d.1.externalLabel =
-            evenExternalSubsetLabels labels (B : Finset (Fin (2 * E)))
+            Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E)))
               (layout.evenBlocks B) then
           d.1.dysonAmplitude ε β g
-            (evenExternalSubsetTimes times
+            (Finset.restrictEvenOrder times
               (B : Finset (Fin (2 * E))) (layout.evenBlocks B))
         else 0 := by
   classical
@@ -247,7 +227,7 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
         (InternalLabel := QuarticVertexLabel Mode),
       if ∀ B : layout.partition.parts,
           (F.1 B).externalLabel =
-            evenExternalSubsetLabels labels (B : Finset (Fin (2 * E)))
+            Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E)))
               (layout.evenBlocks B) then
         let d : ExternalInsertionWickDiagram Mode E n :=
           layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1
@@ -262,10 +242,10 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
               (layout.interactionBlock (Finset.univ : Finset (Fin n)) B).card //
               d.vertexGraph.Preconnected},
             if d.1.externalLabel =
-                evenExternalSubsetLabels labels (B : Finset (Fin (2 * E)))
+                Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E)))
                   (layout.evenBlocks B) then
               d.1.dysonAmplitude ε β g
-                (evenExternalSubsetTimes times
+                (Finset.restrictEvenOrder times
                   (B : Finset (Fin (2 * E))) (layout.evenBlocks B))
             else 0 := by
   classical
@@ -274,7 +254,7 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
         ((B : Finset (Fin (2 * E))).card / 2) n
         (layout.interactionBlock (Finset.univ : Finset (Fin n)) B) → Prop :=
     fun B d => d.externalLabel =
-      evenExternalSubsetLabels labels (B : Finset (Fin (2 * E)))
+      Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E)))
         (layout.evenBlocks B)
   let weight : ∀ B : layout.partition.parts,
       ExternalInsertionDiagram (ExternalFieldLabel Mode) (QuarticVertexLabel Mode)
@@ -284,7 +264,7 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
       ExternalInsertionWickDiagram.dysonAmplitude
         (d.slotCongr (Combinatorics.standardSlotEquiv
           (layout.interactionBlock (Finset.univ : Finset (Fin n)) B)))
-        ε β g (evenExternalSubsetTimes times
+        ε β g (Finset.restrictEvenOrder times
           (B : Finset (Fin (2 * E))) (layout.evenBlocks B))
   calc
     _ = externalPartitionSourceSign layout.partition *
@@ -353,9 +333,9 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
               ((B : Finset (Fin (2 * E))).card / 2) (size B) //
               d.vertexGraph.Preconnected},
             if d.1.externalLabel =
-                evenExternalSubsetLabels labels (B : Finset (Fin (2 * E))) (heven B)
+                Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E))) (heven B)
             then d.1.dysonAmplitude ε β g
-              (evenExternalSubsetTimes times
+              (Finset.restrictEvenOrder times
                 (B : Finset (Fin (2 * E))) (heven B))
             else 0 := by
   classical
@@ -376,7 +356,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
   have hsource (B : π.parts) :
       (fun i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2)) =>
         labels (layout.sourceEquiv.symm ⟨B, i⟩)) =
-        evenExternalSubsetLabels labels (B : Finset (Fin (2 * E))) (heven B) := by
+        Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E))) (heven B) := by
     funext i
     exact congrArg labels (layout.sourceEquiv_symm_apply B i)
   have hlabels (F : layout.ConnectedBlockFamily
@@ -384,7 +364,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
       (InternalLabel := QuarticVertexLabel Mode)) :
       (assembled F).externalLabel = labels ↔
         ∀ B : π.parts, (F.1 B).externalLabel =
-          evenExternalSubsetLabels labels (B : Finset (Fin (2 * E))) (heven B) := by
+          Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E))) (heven B) := by
     change (layout.assembleDiagram S F.1).externalLabel = labels ↔ _
     rw [layout.assembleDiagram_externalLabel_eq_iff S F.1 labels]
     constructor
@@ -467,7 +447,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
             (InternalLabel := QuarticVertexLabel Mode),
           if ∀ B : π.parts,
               (F.1 B).externalLabel =
-                evenExternalSubsetLabels labels (B : Finset (Fin (2 * E))) (heven B) then
+                Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E))) (heven B) then
             let d := assembled F
             ∑ shuffle : d.ComponentInteractionOrderShuffle,
               d.orderedDysonAmplitude ε β g times
@@ -483,9 +463,9 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
                 (layout.interactionBlock S B).card //
                 d.vertexGraph.Preconnected},
               if d.1.externalLabel =
-                  evenExternalSubsetLabels labels (B : Finset (Fin (2 * E))) (heven B)
+                  Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E))) (heven B)
               then d.1.dysonAmplitude ε β g
-                (evenExternalSubsetTimes times
+                (Finset.restrictEvenOrder times
                   (B : Finset (Fin (2 * E))) (heven B))
               else 0 := by
           exact ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standardized
