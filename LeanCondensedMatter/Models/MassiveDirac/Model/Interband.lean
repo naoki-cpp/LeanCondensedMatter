@@ -94,7 +94,9 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   rw [h]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, diracPauliCoefficients]
-  field_simp [hEc] <;> ring_nf <;> simp only [hs, one_mul, mul_one] <;> ring
+  field_simp [hEc]
+  ring_nf
+  simp only [hs, one_mul]
 
 end
 
