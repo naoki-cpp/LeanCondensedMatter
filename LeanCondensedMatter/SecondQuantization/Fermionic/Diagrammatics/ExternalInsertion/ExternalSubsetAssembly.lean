@@ -500,7 +500,13 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
           evenExternalSubsetLabels labels (B : Finset (Fin (2 * E))) (heven B) := by
     change (layout.assembleDiagram S F.1).externalLabel = labels ↔ _
     rw [layout.assembleDiagram_externalLabel_eq_iff S F.1 labels]
-    simp only [hsource]
+    constructor
+    · intro h B
+      rw [← hsource B]
+      exact h B
+    · intro h B
+      rw [hsource B]
+      exact h B
   have hOrbit (F : layout.ConnectedBlockFamily
       (ExternalLabel := ExternalFieldLabel Mode)
       (InternalLabel := QuarticVertexLabel Mode)) :
