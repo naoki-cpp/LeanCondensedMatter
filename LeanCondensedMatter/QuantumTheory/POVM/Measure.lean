@@ -34,8 +34,8 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
   measure_univ := by
     rw [bornMeasure, Measure.sum_apply _ MeasurableSet.univ]
     simp only [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_univ,
-      eigenvectorFamily_norm_eq_one ρ, one_pow, ENNReal.ofReal_one, mul_one]
-    rw [← ENNReal.ofReal_tsum_of_nonneg ρ.eigenvalue_nonneg
+      (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1, one_pow, ENNReal.ofReal_one, mul_one]
+    rw [← ENNReal.ofReal_tsum_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos)
       ρ.hasSum_eigenvalues_eq_one.summable, ρ.hasSum_eigenvalues_eq_one.tsum_eq]
     simp
 
@@ -58,7 +58,7 @@ theorem measurementExpectation_eq_real_expectation
   rw [integral_sum_measure hf, ← hsum.tsum_eq]
   apply tsum_congr
   intro a
-  rw [integral_smul_measure, ENNReal.toReal_ofReal (ρ.eigenvalue_nonneg a), smul_eq_mul, (hA _).2]
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (eigenvalue_nonneg_of_isPositive ρ.pos a), smul_eq_mul, (hA _).2]
 
 /-- The complex embedding of Born's probability is its defining trace. -/
 theorem coe_bornProbability (P : POVM H Ω) (ρ : DensityOperator H)

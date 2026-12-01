@@ -52,6 +52,11 @@ theorem normalizedWeight_mul_left (a : ι → ℝ) (c : ℝ) (hc : c ≠ 0) (i :
     _ = (∑' j, a j)⁻¹ * a i := by rw [inv_mul_cancel₀ hc, one_mul]
 
 
+/-- Each nonnegative weight is bounded above by the sum of the family. -/
+theorem weight_le_of_hasSum {p : ι → ℝ} {s : ℝ}
+    (hp : HasSum p s) (hn : ∀ i, 0 ≤ p i) (i : ι) : p i ≤ s := by
+  simpa only [hp.tsum_eq] using hp.summable.le_tsum i (fun j _ => hn j)
+
 /-- A strictly positive family with total mass and squared mass both one has exactly one index,
 whose weight is one. -/
 theorem exists_unique_index_of_hasSum_sq_eq_one (p : ι → ℝ)
@@ -59,8 +64,7 @@ theorem exists_unique_index_of_hasSum_sq_eq_one (p : ι → ℝ)
     (hsq : HasSum (fun i => p i ^ 2) 1) :
     ∃ i, p i = 1 ∧ ∀ j, j = i := by
   classical
-  have hle (i : ι) : p i ≤ 1 := by
-    simpa only [hp.tsum_eq] using hp.summable.le_tsum i (fun j _ => (hpos j).le)
+  have hle (i : ι) : p i ≤ 1 := weight_le_of_hasSum hp (fun j => (hpos j).le) i
   have hgap : HasSum (fun i => p i - p i ^ 2) 0 := by
     simpa using hp.sub hsq
   have hgap_nonneg (i : ι) : 0 ≤ p i - p i ^ 2 := by

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.InfiniteSum.Normalization
 import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
@@ -67,7 +68,8 @@ theorem vonNeumannEntropy_ne_top_and_toReal_eq_tsum (ρ : DensityOperator H)
     vonNeumannEntropy ρ ≠ ⊤ ∧
       (vonNeumannEntropy ρ).toReal = ∑' a : EigenvectorIndex ρ.op, Real.negMulLog a.1.1 := by
   have hnonneg : ∀ a : EigenvectorIndex ρ.op, 0 ≤ Real.negMulLog a.1.1 :=
-    fun a => Real.negMulLog_nonneg (ρ.eigenvalue_nonneg a) (ρ.eigenvalue_le_one a)
+    fun a => Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)
+      (Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a)
   have hEntropyEq : vonNeumannEntropy ρ =
       ENNReal.ofReal (∑' a : EigenvectorIndex ρ.op, Real.negMulLog a.1.1) :=
     (ENNReal.ofReal_tsum_of_nonneg hnonneg hsum).symm
@@ -83,7 +85,8 @@ theorem vonNeumannEntropy_eq_ofReal_entropyOp_realTrace (ρ : DensityOperator H)
   symm
   rw [(hasSum_negMulLog_eigenvalues ρ htrace).tsum_eq.symm]
   exact ENNReal.ofReal_tsum_of_nonneg
-    (fun a => Real.negMulLog_nonneg (ρ.eigenvalue_nonneg a) (ρ.eigenvalue_le_one a))
+    (fun a => Real.negMulLog_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)
+      (Real.weight_le_of_hasSum ρ.hasSum_eigenvalues_eq_one (eigenvalue_nonneg_of_isPositive ρ.pos) a))
     (hasSum_negMulLog_eigenvalues ρ htrace).summable
 
 

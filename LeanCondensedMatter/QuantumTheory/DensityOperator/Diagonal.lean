@@ -61,16 +61,6 @@ theorem DensityOperator.hasSum_real_expectation_diagonal (ρ : DensityOperator H
       (Complex.coe_selfAdjointEquiv
         ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
 
-/-- A nonnegative diagonal weight of a density operator is at most one. -/
-theorem DensityOperator.diagonal_weight_le_one (ρ : DensityOperator H)
-    (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
-    (happly : ∀ i, ρ.op (b i) = (w i : ℂ) • b i)
-    (i : ι) :
-    w i ≤ 1 := by
-  have hs := ρ.isTraceClass.hasSum_diagonal_weights ρ.isSelfAdjoint b w happly
-  simpa only [hs.tsum_eq, ρ.realTrace_op_eq_one] using
-    hs.summable.le_tsum i (fun j _ => diagonal_weight_nonneg ρ.pos b w happly j)
-
 /-- The normalized diagonal density operator acts by its normalized weight. -/
 theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i)

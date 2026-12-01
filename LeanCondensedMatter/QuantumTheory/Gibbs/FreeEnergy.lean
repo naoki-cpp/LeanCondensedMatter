@@ -68,7 +68,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hZpos : 0 < Z := spectralTrace_gibbsOp_pos hamiltonian β
   have hd_orth : Orthonormal ℂ d :=
     orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
-  have hd_unit : ∀ a, ‖d a‖ = 1 := eigenvectorFamily_norm_eq_one ρ
+  have hd_unit : ∀ a, ‖d a‖ = 1 := hd_orth.1
   let hGibbs : IsTraceClass (gibbsOp hamiltonian β) :=
     gibbsOp_isTraceClass hamiltonian β
   have hstep1 : ∀ a, Real.exp (-β * h a) ≤ q a := fun a => by
@@ -89,7 +89,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     simpa [Z, hq_def] using hbound
   obtain ⟨hnML_summable, hfinal⟩ :=
     Real.summable_negMulLog_and_tsum_le_gibbs
-      p q h β Z (fun a => ρ.eigenvalue_nonneg a)
+      p q h β Z (fun a => eigenvalue_nonneg_of_isPositive ρ.pos a)
       hp_hasSum hph_hasSum.summable
       hq_summable_and_le.1 hq_summable_and_le.2 hqpos hZpos hstep2
   obtain ⟨hEntropyNeTop, hToReal⟩ :=
@@ -100,7 +100,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   · intro hEntropyTarget
     rw [hToReal] at hEntropyTarget
     have hequality := (Real.tsum_negMulLog_eq_gibbs_iff
-      p q h β Z (fun a => ρ.eigenvalue_nonneg a) hp_hasSum hph_hasSum.summable
+      p q h β Z (fun a => eigenvalue_nonneg_of_isPositive ρ.pos a) hp_hasSum hph_hasSum.summable
       hq_summable_and_le.1 hq_summable_and_le.2 hqpos hZpos hstep2).mp
         (by rw [hph_hasSum.tsum_eq]; exact hEntropyTarget)
     obtain ⟨hqsum_eq, hscalar⟩ := hequality
