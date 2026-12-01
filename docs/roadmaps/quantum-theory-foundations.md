@@ -28,7 +28,7 @@ with unitarity, norm preservation, Schrödinger-picture state evolution, Heisenb
 evolution, density-operator evolution, density-state expectation equivalence between pictures,
 and preservation of the pure-density predicate.
 
-`LinearResponse/Dynamics/Unitary` owns Heisenberg evolution and its algebraic laws for a
+`Analysis/Algebra/UnitaryEvolution` owns Heisenberg evolution and its algebraic laws for a
 one-parameter unitary group `U : Multiplicative ℝ →* unitary (H →L[ℂ] H)`.
 `heisenbergEvolution U t` is the star-algebra automorphism `A ↦ U(t)† A U(t)`.
 Composition, relative-time commutators, norm preservation, and `IsStationary` do not assume a

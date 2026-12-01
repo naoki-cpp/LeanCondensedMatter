@@ -148,7 +148,7 @@ The following declaration families are deliberate API normalization boundaries:
 - `QuantumTheory.isPureDensity_pure`
 - all current simp rules in `LinearResponse/Dynamics/Free`
 - `heisenbergEvolution_zero`, `heisenbergEvolution_heisenbergEvolution`, and
-  `norm_heisenbergEvolution` in `LinearResponse/Dynamics/Unitary`
+  `norm_heisenbergEvolution` in `Analysis/Algebra/UnitaryEvolution`
 - `LinearPMap.stoneEvolutionUnitaryGroup_apply`
 - `DensityOperator.normalizePositive_op`
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`

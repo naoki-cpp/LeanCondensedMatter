@@ -1,4 +1,4 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Algebra.Star.UnitaryStarAlgAut
 import Mathlib.Algebra.Group.TypeTags.Basic
@@ -7,42 +7,42 @@ import Mathlib.Algebra.Lie.OfAssociative
 set_option linter.style.header false
 
 /-!
-# Heisenberg dynamics of a one-parameter unitary group
+# Unitary-group conjugation
 
-The Schrödinger propagators are a monoid homomorphism from multiplicatively tagged real time
-to unitary bounded operators. Heisenberg evolution is `U(t)† A U(t)`. Its algebraic laws need
-neither a bounded generator nor a continuity hypothesis. Norm differentiation and integration
-require separate analytic hypotheses and are not inferred from these laws.
+A unitary representation of an additive group induces the conjugation automorphisms
+`A ↦ U(t)⋆ A U(t)`, also called Heisenberg evolution. The algebraic laws require only a
+complex star algebra; the norm law additionally requires a C-star ring. No Hilbert space,
+Hamiltonian, continuity or differentiability is assumed.
 -/
-
-namespace QuantumTheory.LinearResponse
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 noncomputable section
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
+section Algebraic
+
+variable {G R : Type*} [AddGroup G] [Ring R] [StarRing R] [Algebra ℂ R]
+variable (U : Multiplicative G →* unitary R)
 
 /-- Heisenberg evolution induced by the supplied one-parameter Schrödinger unitary group. -/
-def heisenbergEvolution (t : ℝ) : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H) :=
-  Unitary.conjStarAlgAut ℂ (H →L[ℂ] H) (star (U (Multiplicative.ofAdd t)))
+def heisenbergEvolution (t : G) : R ≃⋆ₐ[ℂ] R :=
+  Unitary.conjStarAlgAut ℂ R (star (U (Multiplicative.ofAdd t)))
 
 /-- The observable is conjugated by the adjoint of the Schrödinger propagator. -/
-theorem heisenbergEvolution_apply (t : ℝ) (A : H →L[ℂ] H) :
+theorem heisenbergEvolution_apply (t : G) (A : R) :
     heisenbergEvolution U t A =
-      star (U (Multiplicative.ofAdd t) : H →L[ℂ] H) * A *
-        (U (Multiplicative.ofAdd t) : H →L[ℂ] H) := by
+      star (U (Multiplicative.ofAdd t) : R) * A *
+        (U (Multiplicative.ofAdd t) : R) := by
   exact Unitary.conjStarAlgAut_star_apply (U (Multiplicative.ofAdd t)) A
 
 @[simp]
-theorem heisenbergEvolution_zero (A : H →L[ℂ] H) :
+theorem heisenbergEvolution_zero (A : R) :
     heisenbergEvolution U 0 A = A := by
   simp [heisenbergEvolution]
 
 /-- Successive Heisenberg evolutions add their time parameters. -/
 @[simp]
-theorem heisenbergEvolution_heisenbergEvolution (A : H →L[ℂ] H) (t s : ℝ) :
+theorem heisenbergEvolution_heisenbergEvolution (A : R) (t s : G) :
     heisenbergEvolution U s (heisenbergEvolution U t A) =
       heisenbergEvolution U (t + s) A := by
   have htime := U.map_mul (Multiplicative.ofAdd t) (Multiplicative.ofAdd s)
@@ -52,7 +52,7 @@ theorem heisenbergEvolution_heisenbergEvolution (A : H →L[ℂ] H) (t s : ℝ) 
   rw [← Unitary.conjStarAlgAut_mul_apply, ← star_mul, ← htime]
 
 /-- A two-time commutator is the evolution of a relative-time commutator. -/
-theorem lie_heisenbergEvolution_eq_relativeTime (A B : H →L[ℂ] H) (t s : ℝ) :
+theorem lie_heisenbergEvolution_eq_relativeTime (A B : R) (t s : G) :
     ⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆ =
       heisenbergEvolution U s ⁅heisenbergEvolution U (t - s) A, B⁆ := by
   have htime : heisenbergEvolution U s (heisenbergEvolution U (t - s) A) =
@@ -61,18 +61,26 @@ theorem lie_heisenbergEvolution_eq_relativeTime (A B : H →L[ℂ] H) (t s : ℝ
   rw [← htime]
   simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
 
-/-- Unitary conjugation preserves the norm of every bounded observable. -/
+end Algebraic
+
+section Normed
+
+variable {G R : Type*} [AddGroup G] [NormedRing R] [StarRing R] [Algebra ℂ R] [CStarRing R]
+variable (U : Multiplicative G →* unitary R)
+
+/-- Unitary conjugation preserves the norm in any complex C-star ring. -/
 @[simp]
-theorem norm_heisenbergEvolution (A : H →L[ℂ] H) (t : ℝ) :
+theorem norm_heisenbergEvolution (A : R) (t : G) :
     ‖heisenbergEvolution U t A‖ = ‖A‖ := by
   have hU := (U (Multiplicative.ofAdd t)).property
   rw [heisenbergEvolution_apply]
   calc
-    ‖star (U (Multiplicative.ofAdd t) : H →L[ℂ] H) * A *
-        (U (Multiplicative.ofAdd t) : H →L[ℂ] H)‖ =
-        ‖star (U (Multiplicative.ofAdd t) : H →L[ℂ] H) * A‖ :=
+    ‖star (U (Multiplicative.ofAdd t) : R) * A *
+        (U (Multiplicative.ofAdd t) : R)‖ =
+        ‖star (U (Multiplicative.ofAdd t) : R) * A‖ :=
       CStarRing.norm_mul_mem_unitary _ hU
     _ = ‖A‖ := CStarRing.norm_mem_unitary_mul A (Unitary.star_mem hU)
 
+end Normed
+
 end
-end QuantumTheory.LinearResponse
