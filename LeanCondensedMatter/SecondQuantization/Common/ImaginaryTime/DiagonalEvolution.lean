@@ -61,7 +61,7 @@ theorem diagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
   rw [diagonalEvolution, diagonalEvolution, diagonalEvolution, ← Module.End.mul_eq_comp, ← map_mul]
   congr 1
   funext c
-  rw [← Complex.exp_add]
+  rw [Pi.mul_apply, ← Complex.exp_add]
   congr 2
   push_cast
   ring
