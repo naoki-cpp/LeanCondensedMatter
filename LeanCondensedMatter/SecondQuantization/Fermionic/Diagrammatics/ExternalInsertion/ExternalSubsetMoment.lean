@@ -98,40 +98,18 @@ private theorem externalSubsetPartitionEquiv_sourceSign
   classical
   let σ := externalSubsetPartitionEquiv S heven π
   let e := Finset.evenOrderIso S heven
-  let emb : Fin (2 * (S.card / 2)) ↪ Fin (2 * E) :=
-    ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
   let be : π.parts ≃ σ.parts := externalSubsetPartsEquiv S heven π
   let hc : Fintype.card π.parts = Fintype.card σ.parts := Fintype.card_congr be
   let orderπ : π.parts ≃ Fin (Fintype.card π.parts) := Fintype.equivFin _
   let orderσ : σ.parts ≃ Fin (Fintype.card σ.parts) :=
     (be.symm.trans orderπ).trans (finCongr hc)
-  have horder (B C : π.parts) :
-      orderπ B < orderπ C ↔ orderσ (be B) < orderσ (be C) := by
-    simp [orderσ, Fin.cast_lt_cast]
-  have hlocalOrder (i j : Fin (2 * (S.card / 2))) :
-      emb i < emb j ↔ i < j := by
-    change (e i).1 < (e j).1 ↔ i < j
-    exact e.lt_iff_lt
-  have hInv (B C : π.parts) :
-      π.shuffleOfIncreasingOrder.blockInversionCount B C =
-        σ.shuffleOfIncreasingOrder.blockInversionCount (be B) (be C) := by
-    by_cases hBC : B = C
-    · subst C
-      simp only [Combinatorics.FamilySlotShuffleTo.blockInversionCount_self]
-    · rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount _ π B C hBC,
-        Finpartition.shuffleOfIncreasingOrder_blockInversionCount S σ (be B) (be C)
-          (be.injective.ne hBC)]
-      change (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
-        ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
-      simp only [Finset.sum_map, hlocalOrder]
   change externalPartitionOrderSign π orderπ =
     externalPartitionOrderSign σ (Fintype.equivFin _)
   rw [← externalPartitionOrderSign_eq_of_blockOrder σ
     ((externalSubsetPartitionEquiv_evenBlocks S heven π).mp hEven)
     orderσ (Fintype.equivFin _)]
   exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
-    (π.shuffleOfIncreasingOrder.orderedBlockInversionCount_eq_of_blockInversionCount
-      σ.shuffleOfIncreasingOrder be hInv orderπ orderσ horder)
+    (Finpartition.reindexUniv_orderedBlockInversionCount S e π orderπ)
 
 /-- Nested increasing enumerations agree with the increasing enumeration of the image block. -/
 private theorem externalSubsetOrderIso_comp_of_eq
