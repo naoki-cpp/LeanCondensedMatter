@@ -6413,7 +6413,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne",
@@ -6422,7 +6422,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -6780,7 +6780,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionShuffleFull_orderedBlockInversionCount"
+      "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_blockInversionCount"
@@ -6788,7 +6788,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionShuffleFull_orderedBlockInversionCount"
+      "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -7179,6 +7179,92 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {size : ι → ℕ} {total : ℕ} (shuffle : Combinatorics.FamilySlotShuffleTo size total)\n  (order : ι ≃ Fin (Fintype.card ι)) (support : Finset ι),\n  (∀ i ∉ support, size i = 0) →\n    shuffle.orderedBlockInversionCount order =\n      ∑ ij ∈ support.offDiag, if order ij.1 < order ij.2 then shuffle.blockInversionCount ij.1 ij.2 else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag",
+    "module": "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions",
+    "externalAxioms": [],
+    "docString": "Blocks with zero size can be omitted from the ordered inversion sum. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [Subsingleton ι] {size : ι → ℕ} {total : ℕ}\n  (shuffle : Combinatorics.FamilySlotShuffleTo size total) (order : ι ≃ Fin (Fintype.card ι)),\n  shuffle.orderedBlockInversionCount order = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton",
+    "module": "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions",
+    "externalAxioms": [],
+    "docString": "A family with at most one block has no inter-block inversions. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_top"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_top"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -28959,7 +29045,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (π : Finpartition Finset.univ) (B : ↥π.parts),\n  ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv ⋯) π.shuffleOfIncreasingOrder).blockSlotSet B = ↑B",
+    "statement": "∀ {n : ℕ} (π : Finpartition Finset.univ) (B : ↥π.parts), π.shuffleOfIncreasingOrderFull.blockSlotSet B = ↑B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28983,6 +29069,52 @@
     ],
     "dependencies": [
       "Combinatorics.univ_orderIsoOfFin_symm_val"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions.0.SecondQuantization.Fermionic.Transport.externalPartitionSourceSign_currentPairPartition"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {n : ℕ} (π : Finpartition Finset.univ) (order : ↥π.parts ≃ Fin (Fintype.card ↥π.parts)),\n  π.shuffleOfIncreasingOrderFull.orderedBlockInversionCount order =\n    Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount π.shuffleOfIncreasingOrder order",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount",
+    "module": "LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions.0.SecondQuantization.Fermionic.Transport.externalPartitionSourceSign_currentPairPartition"
+    ],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -166510,7 +166642,7 @@
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected"
     ],
     "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero",
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalPairCount_eq_zero_of_vacuum",
       "SecondQuantization.Common.mem_externallySupportedComponentParts"
     ],
@@ -169155,52 +169287,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {E : ℕ} (π : Finpartition Finset.univ) (order : ↥π.parts ≃ Fin (Fintype.card ↥π.parts)),\n  (SecondQuantization.Fermionic.externalPartitionShuffleFull π).orderedBlockInversionCount order =\n    Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount\n      (SecondQuantization.Fermionic.externalPartitionShuffle π) order",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalPartitionShuffleFull_orderedBlockInversionCount",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign",
-    "externalAxioms": [],
-    "docString": "The ambient-size cast preserves the source regrouping inversion count. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions.0.SecondQuantization.Fermionic.Transport.externalPartitionSourceSign_currentPairPartition"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions.0.SecondQuantization.Fermionic.Transport.externalPartitionSourceSign_currentPairPartition"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {Mode : Type u_1} {E n : ℕ} (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n)\n  (anchor : Fin (2 * E)),\n  SecondQuantization.Common.AllExternalVerticesConnected\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d) →\n    ∀\n      (blockOrder :\n        ↥(SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).componentPartition.parts ≃\n          Fin\n            (Fintype.card\n              ↥(SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).componentPartition.parts)),\n      SecondQuantization.Fermionic.externalPartitionSourceSign\n          (SecondQuantization.Common.externalComponentPartition\n            (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d)) =\n        SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder",
     "standardAxioms": [
@@ -169268,10 +169354,10 @@
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
+      "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockSlotSet",
       "SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks_apply",
-      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder",
-      "SecondQuantization.Fermionic.externalPartitionShuffleFull_orderedBlockInversionCount"
+      "SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -169319,7 +169405,9 @@
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -205413,8 +205501,8 @@
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
       "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "SecondQuantization.Common.Statistics.zetaInt_fermion",
-      "SecondQuantization.Fermionic.externalPartitionShuffleFull_orderedBlockInversionCount"
+      "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount",
+      "SecondQuantization.Common.Statistics.zetaInt_fermion"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
