@@ -347,16 +347,7 @@ theorem ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
     (ExternalLabel := ExternalFieldLabel Mode)
     (InternalLabel := QuarticVertexLabel Mode)
     (Combinatorics.standardSlotEquiv T)
-  have h := Equiv.sum_comp φ (fun d =>
-    if d.1.externalLabel = targetLabels then
-      ExternalInsertionWickDiagram.dysonAmplitude d.1 ε β g targetTimes else 0)
-  convert h using 1
-  all_goals
-    apply Finset.sum_congr
-    · ext d
-      simp
-    · intro d _
-      rfl
+  exact Fintype.sum_equiv φ _ _ (fun _ => rfl)
 
 open Classical in
 /-- For one physical external-component layout, the complete integrated
@@ -441,11 +432,9 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
         (congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
           (layout.sum_connectedBlockFamilies_prod_if condition weight))
     _ = _ := by
-      apply congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
-      apply Finset.prod_congr rfl
-      intro B _
-      simpa only [condition, weight] using
-        (ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
+      congr 1
+      exact Finset.prod_congr rfl (fun B _ =>
+        ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
           layout B ε β g labels times)
 
 
@@ -517,13 +506,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
           evenExternalSubsetLabels labels (B : Finset (Fin (2 * E))) (heven B) := by
     change (layout.assembleDiagram S F.1).externalLabel = labels ↔ _
     rw [layout.assembleDiagram_externalLabel_eq_iff S F.1 labels]
-    constructor
-    · intro h B
-      rw [← hsource B]
-      exact h B
-    · intro h B
-      rw [hsource B]
-      exact h B
+    simp only [hsource]
   have hOrbit (F : layout.ConnectedBlockFamily
       (ExternalLabel := ExternalFieldLabel Mode)
       (InternalLabel := QuarticVertexLabel Mode)) :
@@ -542,13 +525,12 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
         ((layout.interactionAssignmentShuffle.ambientRelabel ρ).symm.trans
           (S.orderIsoOfFin rfl).toEquiv)
     calc
-      _ = ∑ τ : Combinatorics.FamilySlotShuffleTo size n, w (eOwner τ) := by
-        apply Finset.sum_congr rfl
-        intro τ _
+      _ = ∑ ρ, w ρ := by
+        refine Fintype.sum_equiv eOwner _ _ ?_
+        intro τ
         exact congrArg (d.orderedDysonAmplitude ε β g times)
           (ExternalInsertionBlockLayout.ofFamilyShuffle_ownerOrderedDysonOrder
             π heven σ τ).symm
-      _ = ∑ ρ, w ρ := Equiv.sum_comp eOwner w
       _ = _ := by
         let hVac : HasNoVacuumComponent d.vertexGraph :=
           layout.hasNoVacuumComponent_assembleDiagram S F.1 F.2
@@ -581,14 +563,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
             else 0 := by
           apply Finset.sum_congr rfl
           intro τ _
-          let w : layout.ConnectedBlockFamily
-              (ExternalLabel := ExternalFieldLabel Mode)
-              (InternalLabel := QuarticVertexLabel Mode) → ℂ :=
-            fun F => if (assembled F).externalLabel = labels then
-                (assembled F).orderedDysonAmplitude ε β g times (order τ)
-              else 0
-          change (∑ Q, w (e.symm Q)) = ∑ F, w F
-          exact Equiv.sum_comp e.symm w
+          exact Fintype.sum_equiv e.symm _ _ (fun _ => rfl)
     _ = ∑ F : layout.ConnectedBlockFamily
             (ExternalLabel := ExternalFieldLabel Mode)
             (InternalLabel := QuarticVertexLabel Mode),
@@ -599,9 +574,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
           rw [Finset.sum_comm]
           apply Finset.sum_congr rfl
           intro F _
-          by_cases h : (assembled F).externalLabel = labels
-          · simp [h]
-          · simp [h]
+          by_cases h : (assembled F).externalLabel = labels <;> simp [h]
     _ = ∑ F : layout.ConnectedBlockFamily
             (ExternalLabel := ExternalFieldLabel Mode)
             (InternalLabel := QuarticVertexLabel Mode),
