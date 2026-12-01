@@ -42,25 +42,6 @@ theorem externalPartitionSourceSign_top
   rw [Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton]
   exact pow_zero _
 
-/-- On a diagram whose external insertions are mutually connected,
-the source-partition sign and the actual graph-component regrouping sign
-agree: both are one. Pure-vacuum components may be present.
-
-This is the top-partition case of the still-needed general signed
-diagram/partition correspondence. -/
-theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_connected
-    {n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (anchor : Fin (2 * E))
-    (hconnected : AllExternalVerticesConnected d.vertexGraph)
-    (blockOrder : d.vertexGraph.componentPartition.parts ≃
-      Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    externalPartitionSourceSign (externalComponentPartition d.vertexGraph) =
-      componentExternalOrderSign d blockOrder := by
-  rw [(allExternalVerticesConnected_iff_externalComponentPartition_eq_top d.vertexGraph anchor).mp
-    hconnected, externalPartitionSourceSign_top,
-    componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
-      d anchor hconnected blockOrder]
-
 /-- For every vacuum-free physical Wick diagram, its source external-partition
 shuffle sign equals the sign obtained from the actual full-graph connected
 components, with any chosen component order.
