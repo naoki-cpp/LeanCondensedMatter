@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
@@ -594,7 +595,7 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
   have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
   simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
   let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
-    evenExternalSubsetOrderIso (E := 2) Finset.univ heven
+    Finset.evenOrderIso (α := Fin 4) Finset.univ heven
   have hval (v : ↥(Finset.univ : Finset (Fin 4))) :
       (o.symm v).val = v.val.val := by
     change (((Finset.univ : Finset (Fin 4)).orderIsoOfFin _).symm v).val = v.val.val
@@ -602,10 +603,10 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
   have hidx (e : Fin 4) : (o e).1 = e := by
     apply Fin.ext
     exact (hval (o e)).symm.trans (congrArg Fin.val (o.symm_apply_apply e))
-  have hl : evenExternalSubsetLabels (E := 2) labels Finset.univ heven = labels := by
+  have hl : Finset.restrictEvenOrder labels Finset.univ heven = labels := by
     funext e
     exact congrArg labels (hidx e)
-  have ht : evenExternalSubsetTimes (E := 2) times Finset.univ heven = times := by
+  have ht : Finset.restrictEvenOrder times Finset.univ heven = times := by
     funext e
     exact congrArg times (hidx e)
   exact congrArg₂ (vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g) hl ht
@@ -649,7 +650,7 @@ private theorem currentSubsetConnected_left
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
     singleCurrentDiagramSeries]
   have hidx := currentPairOrderIso_endpoints (by decide : (0 : Fin 4) < 1)
-    (evenExternalSubsetOrderIso (E := 2) {0, 1} he)
+    (Finset.evenOrderIso (α := Fin 4) {0, 1} he)
   congr 1
   · funext e
     fin_cases e
@@ -671,7 +672,7 @@ private theorem currentSubsetConnected_right
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
     singleCurrentDiagramSeries]
   have hidx := currentPairOrderIso_endpoints (by decide : (2 : Fin 4) < 3)
-    (evenExternalSubsetOrderIso (E := 2) {2, 3} he)
+    (Finset.evenOrderIso (α := Fin 4) {2, 3} he)
   congr 1
   · funext e
     fin_cases e
