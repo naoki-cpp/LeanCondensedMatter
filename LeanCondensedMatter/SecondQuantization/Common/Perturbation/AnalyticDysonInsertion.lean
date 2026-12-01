@@ -118,7 +118,6 @@ theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
           NormedSpace.exp ((-c) • continuousInteractingHamiltonian energy V lam))) := by
   let f := fun n => dysonPropagatorCoeff energy V a n * A
   let g := fun n => dysonPropagatorCoeff energy V b n * B
-  let h := fun n => dysonPropagatorCoeff energy V c n
   have hf : HasSum (fun n => lam ^ n • f n)
       (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A) := by
     simpa only [f, smul_mul_assoc] using
@@ -131,20 +130,23 @@ theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
     apply ((summable_norm_dysonPropagatorCoeff energy V ha lam).mul_right ‖A‖).of_nonneg_of_le
       (fun n => norm_nonneg _)
     intro n
-    rw [f, ← smul_mul_assoc]
+    dsimp only [f]
+    rw [← smul_mul_assoc]
     exact norm_mul_le _ _
   have hgNorm : Summable (fun n => ‖lam ^ n • g n‖) := by
     apply ((summable_norm_dysonPropagatorCoeff energy V hb lam).mul_right ‖B‖).of_nonneg_of_le
       (fun n => norm_nonneg _)
     intro n
-    rw [g, ← smul_mul_assoc]
+    dsimp only [g]
+    rw [← smul_mul_assoc]
     exact norm_mul_le _ _
   obtain ⟨hfg, hfgNorm⟩ := hasSum_weightedCauchy lam hf hg hfNorm hgNorm
   have hAll := (hasSum_weightedCauchy lam hfg (hasSum_dysonPropagatorCoeff energy V hc lam)
     hfgNorm (summable_norm_dysonPropagatorCoeff energy V hc lam)).1
-  simpa only [f, g, h, Function.comp_def, map_smul, smul_eq_mul] using
-    hAll.map (ContinuousLinearMap.finiteDimensionalOperatorTrace (𝕜 := ℂ))
-      ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous
+  let trace : FiniteContinuousOperator Config →L[ℂ] ℂ :=
+    ContinuousLinearMap.finiteDimensionalOperatorTrace
+  simpa only [trace, f, g, Function.comp_def, map_smul, smul_eq_mul] using
+    hAll.map trace trace.continuous
 
 end
 end SecondQuantization.Common
