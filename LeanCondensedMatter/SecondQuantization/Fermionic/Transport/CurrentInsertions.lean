@@ -551,7 +551,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
     externalPartitionSourceSign (E := 2) currentPairPartition = 1 := by
   classical
   let π := currentPairPartition
-  let shuffle := externalPartitionShuffleFull (E := 2) π
+  let shuffle := π.shuffleOfIncreasingOrderFull
   have hslot (B : π.parts) : shuffle.blockSlotSet B = B.1 := by
     exact π.shuffleOfIncreasingOrderFull_blockSlotSet B
   have hInv (B C : π.parts) (hne : B ≠ C) :
@@ -578,7 +578,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
     · rw [ite_eq_right h]
       decide
   unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [← externalPartitionShuffleFull_orderedBlockInversionCount]
+  rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
   change (Common.Statistics.fermion.zetaInt : ℂ) ^
     shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
   rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,

@@ -26,31 +26,6 @@ open Combinatorics
 
 variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
 
-/-- The canonical shuffle of external slots within a finite subset, grouped by
-blocks of a partition and kept in increasing order inside each block.
-
-The source convention uses the increasing ambient slot order, restricted to
-the subset at hand. It is independent of any interaction vertices. -/
-noncomputable def externalPartitionShuffle
-    {S : Finset (Fin (2 * E))} (π : Finpartition S) : π.PartShuffle :=
-  π.shuffleOfIncreasingOrder
-
-/-- The source shuffle of the *full* external slot family, transported
-from ambient size `Finset.univ.card` to the definitionally distinct
-but equal slot count `2 * E`. -/
-noncomputable def externalPartitionShuffleFull
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
-    FamilySlotShuffleTo (fun P : π.parts => (P : Finset (Fin (2 * E))).card) (2 * E) :=
-  (FamilySlotShuffleTo.castTotalEquiv (by simp)) (externalPartitionShuffle π)
-
-/-- The ambient-size cast preserves the source regrouping inversion count. -/
-theorem externalPartitionShuffleFull_orderedBlockInversionCount
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (order : π.parts ≃ Fin (Fintype.card π.parts)) :
-    (externalPartitionShuffleFull π).orderedBlockInversionCount order =
-      (externalPartitionShuffle π).orderedBlockInversionCount order :=
-  (externalPartitionShuffle π).castTotalEquiv_orderedBlockInversionCount (by simp) order
-
 /-- Fermionic Koszul sign for grouping a subset of external insertions by
 partition blocks. The order on the blocks is explicit, because the sign
 of odd blocks need not be order independent. Physical nonvanishing blocks
@@ -59,7 +34,7 @@ noncomputable def externalPartitionOrderSign
     {S : Finset (Fin (2 * E))} (π : Finpartition S)
     (blockOrder : π.parts ≃ Fin (Fintype.card π.parts)) : ℂ :=
   (Common.Statistics.fermion.zetaInt : ℂ) ^
-    (externalPartitionShuffle π).orderedBlockInversionCount blockOrder
+    π.shuffleOfIncreasingOrder.orderedBlockInversionCount blockOrder
 
 /-- For even-sized external blocks, the source regrouping sign does not
 depend on their arbitrary order. This applies to partitions of every
@@ -73,7 +48,7 @@ theorem externalPartitionOrderSign_eq_of_blockOrder
   exact pow_eq_of_mod_two_eq
     (ζ := (Common.Statistics.fermion.zetaInt : ℂ))
     (by norm_num [Common.Statistics.zetaInt_fermion])
-    ((externalPartitionShuffle π).orderedBlockInversionCount_modEq_of_even_sizes
+    (π.shuffleOfIncreasingOrder.orderedBlockInversionCount_modEq_of_even_sizes
       order₁ order₂ heven)
 
 /-- Fermionic exchange sign for regrouping ambient external insertions into component blocks,
@@ -101,16 +76,12 @@ theorem componentExternalOrderSign_eq_of_blockOrder
       d.vertexGraph.componentPartition.parts ≃
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d order₁ = componentExternalOrderSign d order₂ := by
-  have hmod :
-      Nat.ModEq 2
-        (d.componentExternalShuffle.orderedBlockInversionCount order₁)
-        (d.componentExternalShuffle.orderedBlockInversionCount order₂) :=
-    d.componentExternalShuffle.orderedBlockInversionCount_modEq_of_even_sizes
-      order₁ order₂ (fun B => ⟨d.externalPairCount B, by omega⟩)
   unfold componentExternalOrderSign
   exact pow_eq_of_mod_two_eq
     (ζ := (Common.Statistics.fermion.zetaInt : ℂ))
-    (by norm_num [Common.Statistics.zetaInt_fermion]) hmod
+    (by norm_num [Common.Statistics.zetaInt_fermion])
+    (d.componentExternalShuffle.orderedBlockInversionCount_modEq_of_even_sizes
+      order₁ order₂ (fun B => ⟨d.externalPairCount B, by omega⟩))
 
 /-- The external-order fermionic sign only involves connected components
 meeting the external sector. Pure-vacuum components may occur anywhere in
@@ -126,47 +97,14 @@ theorem componentExternalOrderSign_eq_supportedParts
         (∑ BC ∈ (Common.externallySupportedComponentParts d.vertexGraph).offDiag,
           if blockOrder BC.1 < blockOrder BC.2 then
             d.componentExternalShuffle.blockInversionCount BC.1 BC.2 else 0) := by
-  classical
-  let supported := Common.externallySupportedComponentParts d.vertexGraph
-  let allParts : Finset d.vertexGraph.componentPartition.parts := Finset.univ
-  let weight : d.vertexGraph.componentPartition.parts ×
-      d.vertexGraph.componentPartition.parts → ℕ := fun BC =>
-    if blockOrder BC.1 < blockOrder BC.2 then
-      d.componentExternalShuffle.blockInversionCount BC.1 BC.2 else 0
-  have hsub : supported.offDiag ⊆ allParts.offDiag := by
-    intro BC hBC
-    exact Finset.mem_offDiag.mpr
-      ⟨Finset.mem_univ _, Finset.mem_univ _, (Finset.mem_offDiag.mp hBC).2.2⟩
-  have hzero (BC : d.vertexGraph.componentPartition.parts ×
-      d.vertexGraph.componentPartition.parts)
-      (hBC : BC ∈ allParts.offDiag) (hnot : BC ∉ supported.offDiag) :
-      weight BC = 0 := by
-    have hne : BC.1 ≠ BC.2 := (Finset.mem_offDiag.mp hBC).2.2
-    have hsize : 2 * d.externalPairCount BC.1 = 0 ∨
-        2 * d.externalPairCount BC.2 = 0 := by
-      by_cases hB : BC.1 ∈ supported
-      · by_cases hC : BC.2 ∈ supported
-        · exact (hnot (Finset.mem_offDiag.mpr ⟨hB, hC, hne⟩)).elim
-        · right
-          have hVac : Common.ComponentIsVacuum
-              (BC.2 : Finset (Common.ExternalInsertionVertex E S)) :=
-            fun h => hC ((Common.mem_externallySupportedComponentParts
-              d.vertexGraph BC.2).2 h)
-          simp [d.externalPairCount_eq_zero_of_vacuum BC.2 hVac]
-      · left
-        have hVac : Common.ComponentIsVacuum
-            (BC.1 : Finset (Common.ExternalInsertionVertex E S)) :=
-          fun h => hB ((Common.mem_externallySupportedComponentParts
-            d.vertexGraph BC.1).2 h)
-        simp [d.externalPairCount_eq_zero_of_vacuum BC.1 hVac]
-    simp [weight, d.componentExternalShuffle.blockInversionCount_eq_zero_of_size_zero
-      BC.1 BC.2 hsize]
-  change (Common.Statistics.fermion.zetaInt : ℂ) ^
-      (∑ BC ∈ allParts.offDiag, weight BC) =
-    (Common.Statistics.fermion.zetaInt : ℂ) ^
-      (∑ BC ∈ supported.offDiag, weight BC)
-  exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
-    (Finset.sum_subset hsub hzero).symm
+  unfold componentExternalOrderSign
+  congr 1
+  apply d.componentExternalShuffle.orderedBlockInversionCount_eq_sum_offDiag
+  intro B hB
+  have hVac : Common.ComponentIsVacuum
+      (B : Finset (Common.ExternalInsertionVertex E S)) :=
+    fun h => hB ((Common.mem_externallySupportedComponentParts d.vertexGraph B).2 h)
+  simp [d.externalPairCount_eq_zero_of_vacuum B hVac]
 
 /-- A diagram with all external insertions in one connected component has no
 external regrouping sign, even if additional pure-vacuum components remain.
