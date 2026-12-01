@@ -127,7 +127,7 @@ theorem FamilySlotShuffleTo.castTotalEquiv_blockInversionCount
     intro q _
     change (if (Fin.castOrderIso h) (shuffle.slotEquiv ⟨j, q⟩) <
         (Fin.castOrderIso h) (shuffle.slotEquiv ⟨i, p⟩) then 1 else 0) = _
-    rw [(Fin.castOrderIso h).lt_iff_lt]
+    exact if_congr (Fin.castOrderIso h).lt_iff_lt rfl rfl
 
 
 /-- Total inter-block inversion count relative to an explicit ordering of the blocks.
