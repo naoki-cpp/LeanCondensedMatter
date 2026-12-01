@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.PowerSeries.Normalization
+import LeanCondensedMatter.Algebra.PowerSeries.Normalization
 import LeanCondensedMatter.Combinatorics.Cumulant.NormalizedCore
 import Mathlib.Tactic.Ring
 

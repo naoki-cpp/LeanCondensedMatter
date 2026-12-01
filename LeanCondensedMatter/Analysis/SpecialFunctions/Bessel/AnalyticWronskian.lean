@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.PowerSeries.FrobeniusWronskian
+import LeanCondensedMatter.Algebra.PowerSeries.FrobeniusWronskian
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum

@@ -153,7 +153,7 @@ equation for either sign of the endpoint, independently of the nonnegative-inter
 
 ## Special functions and formal Wronskians
 
-`Analysis/PowerSeries/FrobeniusWronskian.lean` owns the algebraic invariant of the paired
+`Algebra/PowerSeries/FrobeniusWronskian.lean` owns the algebraic invariant of the paired
 formal Frobenius equations over a commutative rational algebra; no convergence hypothesis is
 needed. `Analysis/SpecialFunctions/Bessel.lean` exports the four special-function owners:
 

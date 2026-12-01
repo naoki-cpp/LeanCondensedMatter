@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.PowerSeries.Normalization
+import LeanCondensedMatter.Algebra.PowerSeries.Normalization
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import Mathlib.RingTheory.PowerSeries.Basic

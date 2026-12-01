@@ -4,7 +4,7 @@ import Mathlib.RingTheory.PowerSeries.Log
 import Mathlib.RingTheory.PowerSeries.Order
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
-import LeanCondensedMatter.Analysis.PowerSeries.Moment
+import LeanCondensedMatter.Algebra.PowerSeries.Moment
 import LeanCondensedMatter.Combinatorics.Cumulant.Replica
 import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Combinatorics.SetPartition.DistinguishedBlock
