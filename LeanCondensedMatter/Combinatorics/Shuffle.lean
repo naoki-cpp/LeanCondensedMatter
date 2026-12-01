@@ -7,7 +7,6 @@ import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleSign
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleDecomposition
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle
-import LeanCondensedMatter.Combinatorics.Shuffle.BinarySplitPermutationSign
 
 set_option linter.style.header false
 

@@ -30,7 +30,7 @@ arithmetic for those laws.
 
 `Shuffle.FamilySlotShuffleInversions` owns the inter-block inversion counts, their total relative to an
 explicit block order, and modular transport. `Shuffle.FamilySlotShuffleSign` derives relative permutation
-signs from those counts. Pairing component crossings and external-sector parity use the counts
+signs from those counts, including the binary splitting specialization. Pairing component crossings and external-sector parity use the counts
 directly without importing the permutation-sign theorem.
 
 ## Binary ambient slots and recursive presentations
@@ -43,11 +43,12 @@ The left-slot subsets use Mathlib's `Set.powersetCard`; the ambient binomial-car
 follows from this direct equivalence and `Set.powersetCard.card`.
 
 The construction reuses Mathlib's `Finset.orderIsoOfFin` and the generic
-`Combinatorics.SetPartition.SubsetSplit` equivalence `subsetSumSdiffEquiv`, which is backed
-by `Equiv.Finset.union`. The companion `Combinatorics.SetPartition.SumEquivPartition`
-module owns the finite images and subtype reindexing induced by an equivalence of a binary sum.
-These two-part decomposition primitives do not depend on the partition lattice or on shuffles;
-consumers import their leaves directly. No dependent recursion that removes the first slot is needed.
+`Combinatorics.FiniteSetDecomposition` equivalence `subsetSumSdiffEquiv`, which is backed
+by `Equiv.Finset.union`. The same module owns owner-fiber decompositions and the finite images and
+subtype reindexing induced by an equivalence of a binary sum. These primitives do not depend on
+the partition lattice or on shuffles; consumers import the module directly.
+`Combinatorics.Common.FiniteOrder` owns the increasing enumeration and canonical finite-slot
+standardization laws used by the shuffle and diagrammatic layers. No dependent recursion that removes the first slot is needed.
 
 `Shuffle.BinaryShuffleSlots` owns the adapter from recursive binary shuffles to ambient slot shuffles:
 the slot coordinates, monotonicity, injectivity, the equivalence of presentations, and finite-sum
