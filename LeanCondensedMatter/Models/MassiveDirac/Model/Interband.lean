@@ -72,10 +72,6 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   let u : PauliAxis → ℂ :=
     (((bandSign band / energy v m px py : ℝ) : ℂ)) •
       diracPauliCoefficients v m px py
-  have hProjector :
-      bandProjector band v m px py =
-        (1 / 2 : ℂ) • ((1 : Matrix2) + InternalSpace.pauliCombination u) := by
-    simpa only [u] using bandProjector_eq_pauliCombination band v m px py
   have hOppositeProjector :
       bandProjector (oppositeBand band) v m px py =
         (1 / 2 : ℂ) • ((1 : Matrix2) - InternalSpace.pauliCombination u) := by
@@ -92,11 +88,12 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     simp [y, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
   have h := InternalSpace.trace_oppositePauliProjectors u x y 0 0
   simp only [hx, hy, zero_smul, zero_add] at h
-  rw [← hOppositeProjector, ← hProjector] at h
+  rw [← hOppositeProjector] at h
+  simp only [u, ← bandProjector_eq_pauliCombination band v m px py] at h
   change forceMatrixTraceNumerator 0 1 band v m px py = _ at h
   rw [h]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
-    cross_apply, InternalSpace.pauliAxisComponent, u, diracPauliCoefficients]
+    cross_apply, InternalSpace.pauliAxisComponent, diracPauliCoefficients]
   cases band <;> simp [bandSign] <;> field_simp [hEc]
 
 end
