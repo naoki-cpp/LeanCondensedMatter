@@ -74,9 +74,9 @@ theorem QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components
         ∏ B : d.vertexGraph.componentPartitionOn.parts,
           ((d.restrictComponentConnected B.2).1).vertexWeight w := by
     simpa only [QuarticDiagram.vertexWeight, QuarticDiagram.restrictComponentConnected,
-      QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts] using
-      (Fintype.prod_equiv_sigma d.vertexGraph.componentPartitionOn.equivSigmaParts
-        (fun v => w (d.vertexLabel v)))
+      QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts, Fintype.prod_sigma] using
+      (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
+        (fun v => w (d.vertexLabel v))).symm
   rw [hsign, hweight, Finset.prod_mul_distrib]
 
 end Common
