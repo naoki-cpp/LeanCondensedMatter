@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
 import LeanCondensedMatter.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -82,16 +82,8 @@ theorem heisenbergEquation_initial (A : H →L[ℂ] H) (t : ℝ) :
     HasDerivAt (fun s : ℝ => heisenbergEvolution (freePropagatorGroup system) s A)
       (heisenbergEvolution (freePropagatorGroup system) t
         ((Complex.I / (system.hbar : ℂ)) • ⁅system.hamiltonian.1, A⁆)) t := by
-  have hc (s : ℝ) : Commute system.hamiltonian.1 (freePropagator system s) := by
-    rw [freePropagator_eq_exp]
-    apply Commute.exp_right
-    change system.hamiltonian.1 * ((s : ℂ) • schrodingerGenerator system) =
-      ((s : ℂ) • schrodingerGenerator system) * system.hamiltonian.1
-    simp only [schrodingerGenerator, mul_smul_comm, smul_mul_assoc]
-  have hH : heisenbergEvolution (freePropagatorGroup system) t system.hamiltonian.1 =
-      system.hamiltonian.1 := by
-    rw [heisenbergEvolution_freePropagatorGroup_apply, ← (hc (-t)).eq, mul_assoc,
-      ← freePropagator_add, neg_add_cancel, freePropagator_zero, mul_one]
+  have hH := heisenbergEvolution_eq_self_of_commute_hamiltonian system
+    system.hamiltonian.1 (Commute.refl system.hamiltonian.1) t
   simpa only [map_smul, LieRing.of_associative_ring_bracket, map_sub, map_mul, hH] using
     (heisenbergEquation system A t)
 

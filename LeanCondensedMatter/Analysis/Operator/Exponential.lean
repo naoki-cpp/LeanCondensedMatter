@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -139,17 +140,29 @@ theorem boundedUnitaryEvolution_apply_hasDerivAt (B : H →L[ℂ] H) (t : ℝ) (
   simpa [Function.comp_def, boundedUnitaryEvolution, smul_smul] using
     h.hasDerivAt
 
-/-- A bounded self-adjoint exponential preserves the norm of every vector. -/
-theorem boundedUnitaryEvolution_apply_norm
-    (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (t : ℝ) (x : H) :
-    ‖boundedUnitaryEvolution B t x‖ = ‖x‖ := by
-  apply ContinuousLinearMap.norm_map_of_mem_unitary
+/-- The exponential of a bounded self-adjoint generator is unitary. -/
+theorem boundedUnitaryEvolution_mem_unitary
+    (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (t : ℝ) :
+    boundedUnitaryEvolution B t ∈ unitary (H →L[ℂ] H) := by
   let +nondep : NormedAlgebra ℚ (H →L[ℂ] H) :=
     .restrictScalars ℚ ℂ (H →L[ℂ] H)
   apply NormedSpace.exp_mem_unitary_of_mem_skewAdjoint
   exact hB.smul_mem_skewAdjoint (by
     rw [skewAdjoint.mem_iff]
     simp)
+
+/-- The bounded self-adjoint exponential as a one-parameter unitary group. -/
+noncomputable def boundedUnitaryEvolutionGroup (B : H →L[ℂ] H)
+    (hB : IsSelfAdjoint B) : Multiplicative ℝ →* unitary (H →L[ℂ] H) where
+  toFun t := ⟨boundedUnitaryEvolution B t.toAdd, boundedUnitaryEvolution_mem_unitary B hB _⟩
+  map_one' := Subtype.ext (boundedUnitaryEvolution_zero B)
+  map_mul' t s := Subtype.ext (boundedUnitaryEvolution_add B t.toAdd s.toAdd)
+
+/-- A bounded self-adjoint exponential preserves the norm of every vector. -/
+theorem boundedUnitaryEvolution_apply_norm
+    (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (t : ℝ) (x : H) :
+    ‖boundedUnitaryEvolution B t x‖ = ‖x‖ :=
+  ContinuousLinearMap.norm_map_of_mem_unitary (boundedUnitaryEvolution_mem_unitary B hB t) x
 
 /-- The displacement under bounded self-adjoint evolution is controlled by the generator on the
 initial vector. -/
