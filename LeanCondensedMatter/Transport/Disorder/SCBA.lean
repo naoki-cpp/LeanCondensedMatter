@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -25,6 +27,7 @@ and exposes side-indexed fixed-point, inverse, and unit APIs without separate re
 routing definitions. The bounded algebraic foundation is dimension-independent;
 finite-dimensionality is added only at ordinary-trace and finite-matrix vertex boundaries.
 
+The SCBA update preserves dissipativity and satisfies a conditional norm Lipschitz bound.
 No existence theorem for the nonlinear SCBA fixed point, ladder vertex, vertex-corrected
 conductivity, crossed diagram, trace per unit volume, thermodynamic limit, or zero-broadening limit
 is included here.
@@ -64,6 +67,59 @@ theorem scbaStep_dissipative
       ensemble.baseHamiltonian.1 selfEnergy G ensemble.baseHamiltonian.2
       (spectralParameter side energy broadening)
       (by simpa only [spectralParameter_im] using hdiss) hG v)
+
+/-- The SCBA update has Lipschitz bound `‖C₂‖ |γ|⁻²` on dissipative inputs with
+compatible inverse Green operators. In particular it is strictly contractive when this bound
+is less than one. -/
+theorem norm_scbaStep_sub_le
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (side : SpectralSide) (energy broadening : ℝ) (hbroadening : broadening ≠ 0)
+    (Σ₁ Σ₂ G₁ G₂ : H →L[ℂ] H)
+    (hdiss₁ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (Σ₁ ψ)).im ≤ 0)
+    (hdiss₂ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (Σ₂ ψ)).im ≤ 0)
+    (h₁ : ensemble.scbaShift side energy broadening Σ₁ * G₁ = 1)
+    (h₁left : G₁ * ensemble.scbaShift side energy broadening Σ₁ = 1)
+    (h₂ : ensemble.scbaShift side energy broadening Σ₂ * G₂ = 1) :
+    ‖ensemble.exactSecondMoment G₁ - ensemble.exactSecondMoment G₂‖ ≤
+      ‖ensemble.exactSecondMomentCLM‖ * |side.regulator broadening|⁻¹ ^ 2 *
+        ‖Σ₁ - Σ₂‖ := by
+  let B := |side.regulator broadening|⁻¹
+  have hB (Σ G : H →L[ℂ] H)
+      (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (Σ ψ)).im ≤ 0)
+      (hG : ensemble.scbaShift side energy broadening Σ * G = 1) : ‖G‖ ≤ B := by
+    simpa only [B, spectralParameter_im] using
+      (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
+        ensemble.baseHamiltonian.1 Σ G ensemble.baseHamiltonian.2
+        (spectralParameter side energy broadening)
+        (by simpa only [spectralParameter_im] using side.regulator_ne_zero hbroadening)
+        (by simpa only [spectralParameter_im] using hdiss) hG)
+  have hshift : ensemble.scbaShift side energy broadening Σ₂ -
+      ensemble.scbaShift side energy broadening Σ₁ = Σ₁ - Σ₂ := by
+    unfold scbaShift
+    noncomm_ring
+  have hdiff : G₁ - G₂ = G₁ * (Σ₁ - Σ₂) * G₂ := by
+    rw [← hshift, mul_sub, sub_mul,
+      mul_assoc G₁ (ensemble.scbaShift side energy broadening Σ₂) G₂,
+      h₂, mul_one, h₁left, one_mul]
+  have hnorm : ‖G₁ - G₂‖ ≤ B ^ 2 * ‖Σ₁ - Σ₂‖ := by
+    rw [hdiff]
+    calc
+      ‖G₁ * (Σ₁ - Σ₂) * G₂‖ ≤ ‖G₁‖ * ‖Σ₁ - Σ₂‖ * ‖G₂‖ :=
+        (norm_mul_le _ _).trans
+          (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+      _ ≤ B * ‖Σ₁ - Σ₂‖ * B := by
+        gcongr
+        · exact hB Σ₁ G₁ hdiss₁ h₁
+        · exact hB Σ₂ G₂ hdiss₂ h₂
+      _ = B ^ 2 * ‖Σ₁ - Σ₂‖ := by ring
+  rw [← ensemble.exactSecondMoment_sub]
+  calc
+    ‖ensemble.exactSecondMoment (G₁ - G₂)‖ ≤
+        ‖ensemble.exactSecondMomentCLM‖ * ‖G₁ - G₂‖ :=
+      ensemble.exactSecondMomentCLM.le_opNorm _
+    _ ≤ ‖ensemble.exactSecondMomentCLM‖ * (B ^ 2 * ‖Σ₁ - Σ₂‖) :=
+      mul_le_mul_of_nonneg_left hnorm (norm_nonneg _)
+    _ = _ := by rw [mul_assoc]
 
 private theorem star_scbaShift_retarded
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
