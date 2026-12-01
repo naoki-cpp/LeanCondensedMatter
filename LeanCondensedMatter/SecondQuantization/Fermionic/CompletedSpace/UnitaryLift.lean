@@ -92,15 +92,6 @@ private theorem inner_completedExterior_create (v : Common.CompletedFock Mode)
   rw [completedExterior_create, ← ContinuousLinearMap.adjoint_inner_right,
     ← ContinuousLinearMap.star_eq_adjoint, completedExterior_annihilate]
 
-/-- Exterior transport by a one-particle isometry preserves the realized Fock inner product. -/
-theorem inner_completedExterior_map (e : Common.CompletedFock Mode →ₗᵢ[ℂ]
-    Common.CompletedFock Mode) (x y : AlgebraicFock (Common.CompletedFock Mode)) :
-    inner ℂ (completedExterior (ExteriorAlgebra.map e.toLinearMap x))
-      (completedExterior (ExteriorAlgebra.map e.toLinearMap y)) =
-        inner ℂ (completedExterior x) (completedExterior y) := by
-  exact AlgebraicFock.inner_realization_map_eq completedExterior completedExterior e
-    inner_completedExterior_create inner_completedExterior_create rfl x y
-
 private theorem completedExterior_denseRange :
     DenseRange (completedExterior (Mode := Mode)) := by
   classical
@@ -145,7 +136,8 @@ private theorem norm_completedExterior_map
     (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode)
     (x : AlgebraicFock (Common.CompletedFock Mode)) :
     ‖completedExterior (exteriorUnitary e x)‖ = ‖completedExterior x‖ := by
-  have h := inner_completedExterior_map e.toLinearIsometry x x
+  have h := AlgebraicFock.inner_realization_map_eq completedExterior completedExterior
+    e.toLinearIsometry inner_completedExterior_create inner_completedExterior_create rfl x x
   change inner ℂ (completedExterior (exteriorUnitary e x))
     (completedExterior (exteriorUnitary e x)) = inner ℂ (completedExterior x)
       (completedExterior x) at h
