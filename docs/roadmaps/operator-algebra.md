@@ -5,14 +5,12 @@ second quantization.
 
 ## Quadratic normalization
 
-`Algebra/QuadraticNormalization.lean` owns
-`Algebra.inv_smul_mul_self_eq_one`: if `H * H = E ^ 2 • 1` and `E ≠ 0`,
-then `E⁻¹ • H` squares to the identity in a semiring algebra over a field.
-The same module owns `Algebra.quadratic_shift_mul_projector` and
-`Algebra.quadratic_projector_isIdempotent`, together with the complementary-projector
-identity and complete orthogonal family theorem, for associative ring algebras over
-characteristic-zero fields. Massive Dirac and Rashba-exchange models supply
-their respective quadratic-energy identities as hypotheses, without a Pauli-specific wrapper.
+`Algebra/QuadraticNormalization.lean` owns quadratic normalization to an involution and shifted
+projector eigenvalue identities. Half-sums of involutions are idempotent whenever two is invertible
+in the scalar field; complementary half-sums resolve the identity for arbitrary algebra elements.
+`Algebra.involution_half_sums_completeOrthogonalIdempotents` gives orthogonality for complete
+families of pairwise opposite involutions. The two-band API supplies the normalized involutions
+from the quadratic-energy identity.
 
 ## Fixed-sign commutator algebra
 

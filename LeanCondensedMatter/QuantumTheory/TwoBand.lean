@@ -100,22 +100,28 @@ theorem shiftedEnergy_sub_oppositeBand (band : TwoBand) (ε E : ℝ) :
 theorem sum_quadraticProjector_eq_one {A : Type*} [Ring A] [Algebra ℂ A]
     (H : A) (E : ℝ) :
     ∑ band : TwoBand, (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H) = 1 := by
+  have h := Algebra.half_sum_add_neg (K := ℂ) (((-1 : ℂ) / (E : ℂ)) • H)
   simpa only [sum_band, bandSign_lower, bandSign_upper, Complex.ofReal_div,
-    Complex.ofReal_neg, Complex.ofReal_one, neg_neg] using
-    (Algebra.quadratic_projector_add_neg H (E : ℂ) (-1 : ℂ))
+    Complex.ofReal_neg, Complex.ofReal_one, neg_div, neg_smul, neg_neg] using h
 
 /-- A quadratic element with nonzero splitting gives a complete orthogonal two-band family. -/
 theorem quadraticProjector_completeOrthogonalIdempotents {A : Type*} [Ring A] [Algebra ℂ A]
     (H : A) (E : ℝ) (hE : E ≠ 0) (hquad : H * H = ((E ^ 2 : ℝ) : ℂ) • (1 : A)) :
     CompleteOrthogonalIdempotents
       (fun band : TwoBand => (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H)) := by
-  simpa only [Complex.ofReal_div] using
-    (Algebra.quadratic_projectors_completeOrthogonalIdempotents H (E : ℂ)
-      (fun band : TwoBand => (bandSign band : ℂ)) (by exact_mod_cast hE)
-      (by simpa only [Complex.ofReal_pow] using hquad)
-      (by intro band; exact_mod_cast bandSign_sq band)
-      (by intro i j hij; cases i <;> cases j <;> simp_all [bandSign])
-      (by simpa only [Complex.ofReal_div] using sum_quadraticProjector_eq_one H E))
+  let Q : TwoBand → A := fun band => ((bandSign band : ℂ) / (E : ℂ)) • H
+  have hQ (band : TwoBand) : Q band * Q band = 1 :=
+    Algebra.signed_normalization_mul_self H (E : ℂ) (bandSign band : ℂ)
+      (by exact_mod_cast hE) (by simpa only [Complex.ofReal_pow] using hquad)
+      (by exact_mod_cast bandSign_sq band)
+  have hopp (i j : TwoBand) (hij : i ≠ j) : Q j = -Q i := by
+    have hsign : (bandSign j : ℂ) = -(bandSign i : ℂ) := by
+      cases i <;> cases j <;> simp_all [bandSign]
+    simp only [Q, hsign, neg_div, neg_smul]
+  have hcomplete : ∑ band : TwoBand, (1 / 2 : ℂ) • ((1 : A) + Q band) = 1 := by
+    simpa only [Q, Complex.ofReal_div] using sum_quadraticProjector_eq_one H E
+  simpa only [Q, Complex.ofReal_div] using
+    (Algebra.involution_half_sums_completeOrthogonalIdempotents (K := ℂ) Q hQ hopp hcomplete)
 
 end TwoBand
 end QuantumTheory
