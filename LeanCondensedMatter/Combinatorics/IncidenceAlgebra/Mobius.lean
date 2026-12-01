@@ -1,6 +1,5 @@
 import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Data.Finset.Insert
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Pi.Interval
 
 set_option linter.style.header false
@@ -18,10 +17,22 @@ open Finset
 
 namespace IncidenceAlgebra
 
-private theorem eq_mu_of_mul_zeta_eq_one {R α : Type*} [Ring R]
-    [PartialOrder α] [LocallyFiniteOrder α] [DecidableEq α] [DecidableLE α]
-    (f : IncidenceAlgebra R α) (hleft : f * zeta R = 1) :
+/-- An incidence-algebra element is the Möbius function if its right interval sums
+are the Kronecker delta. -/
+theorem eq_mu_of_sum_Icc {R α : Type*} [Ring R]
+    [PartialOrder α] [LocallyFiniteOrder α] [DecidableEq α]
+    (f : IncidenceAlgebra R α)
+    (hsum : ∀ a b, a ≤ b → (∑ t ∈ Icc a b, f a t) = if a = b then 1 else 0) :
     f = mu R := by
+  classical
+  letI : DecidableLE α := Classical.decRel _
+  have hleft : f * zeta R = 1 := by
+    apply IncidenceAlgebra.ext
+    intro a b hab
+    rw [mul_apply, one_apply, ← hsum a b hab]
+    apply Finset.sum_congr rfl
+    intro t ht
+    rw [zeta_of_le (Finset.mem_Icc.1 ht).2, mul_one]
   exact left_inv_eq_right_inv hleft (zeta_mul_mu (𝕜 := R) (α := α))
 
 /-- The Möbius function is invariant under an order isomorphism. -/
@@ -39,8 +50,9 @@ theorem mu_orderIso_apply {R α β : Type*} [CommRing R]
         intro a b hab
         exact (mu R : IncidenceAlgebra R β).eq_zero_of_not_le'
           (fun h => hab (e.le_iff_le.mp h)) }
-  have hleft : pulledMu * zeta R = 1 := by
-    ext a b
+  have hpulled : pulledMu = mu R := by
+    apply eq_mu_of_sum_Icc
+    intro a b _
     have hsum :
         (∑ t ∈ Finset.Icc a b, mu R (e a) (e t)) =
           ∑ u ∈ Finset.Icc (e a) (e b), mu R (e a) u := by
@@ -59,26 +71,10 @@ theorem mu_orderIso_apply {R α β : Type*} [CommRing R]
         simp
       · intro t _
         simp
-    calc
-      (pulledMu * (zeta R : IncidenceAlgebra R α)) a b =
-          ∑ t ∈ Finset.Icc a b, mu R (e a) (e t) := by
-        rw [mul_apply]
-        apply Finset.sum_congr rfl
-        intro t ht
-        rw [zeta_of_le (Finset.mem_Icc.1 ht).2, mul_one]
-        rfl
-      _ = ∑ u ∈ Finset.Icc (e a) (e b), mu R (e a) u := hsum
-      _ = (1 : IncidenceAlgebra R β) (e a) (e b) := sum_Icc_mu_right ..
-      _ = (1 : IncidenceAlgebra R α) a b := by
-        by_cases h : a = b
-        · subst b
-          simp
-        · have he : e a ≠ e b := fun he => h (e.injective he)
-          simp [one_apply, h, he]
-  have hpulled : pulledMu = mu R :=
-    eq_mu_of_mul_zeta_eq_one pulledMu hleft
-  have h := congrArg (fun f : IncidenceAlgebra R α => f x y) hpulled
-  simpa [pulledMu] using h
+    change (∑ t ∈ Icc a b, mu R (e a) (e t)) = _
+    rw [hsum, sum_Icc_mu_right]
+    simp only [e.injective.eq_iff]
+  exact congrArg (fun f : IncidenceAlgebra R α => f x y) hpulled
 
 /-- Ring homomorphisms preserve the Möbius function. -/
 theorem map_mu_apply {R S α : Type*} [Ring R] [Ring S]
@@ -94,27 +90,13 @@ theorem map_mu_apply {R S α : Type*} [Ring R] [Ring S]
         have hmu : mu R a b = 0 :=
           apply_eq_zero_of_not_le hab (mu R : IncidenceAlgebra R α)
         simp [hmu] }
-  have hleft : mappedMu * zeta S = 1 := by
-    ext a b
-    calc
-      (mappedMu * (zeta S : IncidenceAlgebra S α)) a b =
-          ∑ t ∈ Finset.Icc a b, φ (mu R a t) := by
-        rw [mul_apply]
-        apply Finset.sum_congr rfl
-        intro t ht
-        rw [zeta_of_le (Finset.mem_Icc.1 ht).2, mul_one]
-        rfl
-      _ = φ (∑ t ∈ Finset.Icc a b, mu R a t) := by rw [map_sum]
-      _ = (1 : IncidenceAlgebra S α) a b := by
-        rw [sum_Icc_mu_right]
-        by_cases h : a = b
-        · subst b
-          simp
-        · simp [one_apply, h]
-  have hmapped : mappedMu = mu S :=
-    eq_mu_of_mul_zeta_eq_one mappedMu hleft
-  have h := congrArg (fun f : IncidenceAlgebra S α => f x y) hmapped
-  simpa [mappedMu] using h
+  have hmapped : mappedMu = mu S := by
+    apply eq_mu_of_sum_Icc
+    intro a b _
+    change (∑ t ∈ Icc a b, φ (mu R a t)) = _
+    rw [← map_sum, sum_Icc_mu_right]
+    split_ifs <;> simp
+  exact congrArg (fun f : IncidenceAlgebra S α => f x y) hmapped
 
 /-- Restricting the ambient Möbius function to an order-convex subtype gives the subtype Möbius
 function. The proof uses uniqueness of the inverse of `zeta`, rather than repeating the recursive
@@ -133,8 +115,9 @@ private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [CommRing R]
         intro a b hab
         exact (mu R : IncidenceAlgebra R α).eq_zero_of_not_le'
           (fun h => hab (Subtype.coe_le_coe.2 h)) }
-  have hleft : restrictedMu * zeta R = 1 := by
-    ext a b hab
+  have hrestricted : restrictedMu = mu R := by
+    apply eq_mu_of_sum_Icc
+    intro a b _
     have hsum :
         (∑ w ∈ Finset.Icc a b, mu R a.1 w.1) =
           ∑ t ∈ Finset.Icc a.1 b.1, mu R a.1 t := by
@@ -155,27 +138,14 @@ private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [CommRing R]
         rfl
       · intro w _
         rfl
-    calc
-      (restrictedMu * (zeta R : IncidenceAlgebra R {t : α // p t})) a b =
-          ∑ w ∈ Finset.Icc a b, mu R a.1 w.1 := by
-        rw [mul_apply]
-        apply Finset.sum_congr rfl
-        intro w hw
-        rw [zeta_of_le (Finset.mem_Icc.1 hw).2, mul_one]
-        rfl
-      _ = ∑ t ∈ Finset.Icc a.1 b.1, mu R a.1 t := hsum
-      _ = (1 : IncidenceAlgebra R α) a.1 b.1 := sum_Icc_mu_right ..
-      _ = (1 : IncidenceAlgebra R {t : α // p t}) a b := by
-        by_cases h : a = b
-        · subst b
-          simp
-        · have hv : a.1 ≠ b.1 := fun hv => h (Subtype.ext hv)
-          simp [one_apply, h, hv]
-  have hrestricted : restrictedMu = mu R :=
-    eq_mu_of_mul_zeta_eq_one restrictedMu hleft
-  have h := congrArg
-    (fun f : IncidenceAlgebra R {t : α // p t} => f x y) hrestricted
-  simpa [restrictedMu] using h.symm
+    change (∑ w ∈ Icc a b, mu R a.1 w.1) = _
+    rw [hsum, sum_Icc_mu_right]
+    by_cases h : a = b
+    · subst b
+      simp
+    · have hv : a.1 ≠ b.1 := fun hv => h (Subtype.ext hv)
+      simp [h, hv]
+  exact (congrArg (fun f : IncidenceAlgebra R {t : α // p t} => f x y) hrestricted).symm
 
 /-- A finite principal lower interval inherits a locally finite order. -/
 noncomputable instance instLocallyFiniteOrderSubtypeLe {α : Type*} [Fintype α]
@@ -205,68 +175,36 @@ theorem mu_subtype_ge_apply {R α : Type*} [CommRing R]
     mu R x y = mu R x.1 y.1 :=
   mu_subtype_apply_of_interval_closed (fun {a _b _t} hat _ => a.2.trans hat) x y
 
-end IncidenceAlgebra
-
-/-- Split a finite dependent product at one distinguished index. -/
-private noncomputable def piInsertOrderIso {ι : Type*} [DecidableEq ι] (β : ι → Type*)
-    [∀ i, Preorder (β i)] {j : ι} {s : Finset ι} (hjs : j ∉ s) :
-    (∀ i : (insert j s : Finset ι), β i) ≃o β j × ∀ i : s, β i := by
-  rw [Finset.insert_eq]
-  let hdis : Disjoint ({j} : Finset ι) s := Finset.disjoint_singleton_left.mpr hjs
-  let e : (∀ i : ({j} ∪ s : Finset ι), β i) ≃ β j × ∀ i : s, β i :=
-    (Equiv.piFinsetUnion β hdis).symm.trans <|
-      Equiv.prodCongr (Equiv.piUnique fun i : ({j} : Finset ι) => β i) (Equiv.refl _)
-  refine { toEquiv := e, map_rel_iff' := ?_ }
-  intro f g
-  change
-    (f ⟨j, by simp⟩ ≤ g ⟨j, by simp⟩ ∧
-      ∀ i : s, f ⟨i.1, by simp [i.2]⟩ ≤ g ⟨i.1, by simp [i.2]⟩) ↔
-      ∀ i, f i ≤ g i
-  constructor
-  · rintro ⟨h1, h2⟩ ⟨i, hi⟩
-    simp only [Finset.mem_union, Finset.mem_singleton] at hi
-    rcases hi with rfl | hi
-    · exact h1
-    · exact h2 ⟨i, hi⟩
-  · intro h
-    exact ⟨h _, fun i => h _⟩
-
-
-namespace IncidenceAlgebra
-
 /-- The Möbius function of a finite dependent product is the product of the factor Möbius
-functions. -/
-theorem mu_pi_finset_apply {R ι : Type*} [CommRing R] [DecidableEq ι]
+functions. The interval in a product is the product of its coordinate intervals. -/
+theorem mu_pi_apply {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
     (β : ι → Type*) [∀ i, PartialOrder (β i)]
     [∀ i, LocallyFiniteOrder (β i)] [∀ i, DecidableEq (β i)]
-    (t : Finset ι) (x y : ∀ i : t, β i) :
-    mu R x y = ∏ i : t, mu R (x i) (y i) := by
+    (x y : ∀ i, β i) :
+    mu R x y = ∏ i, mu R (x i) (y i) := by
   classical
-  induction t using Finset.induction_on with
-  | empty =>
-    have hxy : x = y := Subsingleton.elim x y
-    subst hxy
-    simp
-  | @insert j s hjs ih =>
-    have hmu := (mu_orderIso_apply (R := R) (piInsertOrderIso β hjs) x y).symm
-    rw [← mu_prod_mu, IncidenceAlgebra.prod_apply,
-      (show (piInsertOrderIso β hjs x).1 = x ⟨j, mem_insert_self j s⟩ from rfl),
-      (show (piInsertOrderIso β hjs y).1 = y ⟨j, mem_insert_self j s⟩ from rfl),
-      (show (piInsertOrderIso β hjs x).2 = fun i : s => x ⟨i.1, mem_insert_of_mem i.2⟩ from rfl),
-      (show (piInsertOrderIso β hjs y).2 = fun i : s => y ⟨i.1, mem_insert_of_mem i.2⟩ from rfl)]
-      at hmu
-    have hprod :
-        (∏ i : ↥(insert j s), mu R (x i) (y i)) =
-          mu R (x ⟨j, mem_insert_self j s⟩) (y ⟨j, mem_insert_self j s⟩) *
-            ∏ i : s, mu R (x ⟨i.1, mem_insert_of_mem i.2⟩)
-              (y ⟨i.1, mem_insert_of_mem i.2⟩) := by
-      rw [Finset.prod_coe_sort_eq_attach, Finset.attach_insert,
-        Finset.prod_insert (by simp [hjs]),
-        Finset.prod_image (fun a _ b _ h => Subtype.ext (by simpa using congrArg Subtype.val h)),
-        Finset.prod_coe_sort_eq_attach]
-    rw [hmu,
-      ih (fun i => x ⟨i.1, mem_insert_of_mem i.2⟩)
-        (fun i => y ⟨i.1, mem_insert_of_mem i.2⟩),
-      hprod]
+  let f : IncidenceAlgebra R (∀ i, β i) :=
+    { toFun := fun a b => ∏ i, mu R (a i) (b i)
+      eq_zero_of_not_le' := by
+        intro a b hab
+        change ¬ ∀ i, a i ≤ b i at hab
+        obtain ⟨i, hi⟩ := not_forall.mp hab
+        exact Finset.prod_eq_zero (Finset.mem_univ i)
+          (apply_eq_zero_of_not_le hi (mu R : IncidenceAlgebra R (β i))) }
+  have hf : f = mu R := by
+    apply eq_mu_of_sum_Icc
+    intro a b _
+    change (∑ z ∈ Icc a b, ∏ i, mu R (a i) (z i)) = _
+    rw [Pi.Icc_eq, ← Finset.prod_univ_sum (fun i => Icc (a i) (b i))
+      (fun i z => mu R (a i) z)]
+    simp_rw [sum_Icc_mu_right]
+    by_cases h : a = b
+    · subst b
+      simp
+    · rw [ite_eq_right h]
+      have hne : ¬ ∀ i, a i = b i := fun he => h (funext he)
+      obtain ⟨i, hi⟩ := not_forall.mp hne
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
+  exact (congrArg (fun g : IncidenceAlgebra R (∀ i, β i) => g x y) hf).symm
 
 end IncidenceAlgebra

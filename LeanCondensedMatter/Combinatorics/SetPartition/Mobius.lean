@@ -34,8 +34,8 @@ theorem mu_eq_prod_restrict {R : Type*} [CommRing R]
         mu R (refinementsOrderIsoFiberPartitions σ ⟨π, h⟩)
           (refinementsOrderIsoFiberPartitions σ ⟨σ, le_refl σ⟩) :=
     (mu_orderIso_apply (R := R) _ _ _).symm
-  have hstep3 := mu_pi_finset_apply (R := R)
-    (fun B : Finset α => Finpartition B) σ.parts
+  have hstep3 := mu_pi_apply (R := R)
+    (fun B : σ.parts => Finpartition (B : Finset α))
     (refinementsOrderIsoFiberPartitions σ ⟨π, h⟩)
     (refinementsOrderIsoFiberPartitions σ ⟨σ, le_refl σ⟩)
   rw [hstep1, hstep2, hstep3]
