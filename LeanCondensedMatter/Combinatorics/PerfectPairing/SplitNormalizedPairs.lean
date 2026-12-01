@@ -93,7 +93,7 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
       | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
       | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2)) := by
   rcases PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap e P Q pr with h | h
-  · exact h
+  · cases pr <;> exact h
   · have hnormalized := (PairingOn.ofSplit e P Q).pairs_normalized
       (PairingOn.ofSplitNormalizedPairEquiv e P Q pr).2
     rw [h] at hnormalized
