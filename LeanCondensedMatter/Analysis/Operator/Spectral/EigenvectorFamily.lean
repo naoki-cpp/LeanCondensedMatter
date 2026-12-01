@@ -33,7 +33,7 @@ nonzero real eigenvalue `μ`, together with an index into a chosen orthonormal b
 
 omit [CompleteSpace H] in
 /-- Every eigenvalue of a positive operator is nonnegative. -/
-theorem eigenvalue_nonneg_of_isPositive {T : H →L[ℂ] H} (hpos : (T : H →ₗ[ℂ] H).IsPositive)
+theorem eigenvalue_nonneg_of_isPositive {T : H →L[ℂ] H} (hpos : T.IsPositive)
     (a : EigenvectorIndex T) : 0 ≤ a.1.1 := by
   have hpos_finrank : 0 < Module.finrank ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (a.1.1 : ℂ)) :=
     Nat.lt_of_le_of_lt (Nat.zero_le _) a.2.isLt

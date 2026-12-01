@@ -73,7 +73,7 @@ theorem DensityOperator.traceNorm_eq_one (ρ : DensityOperator H) :
 /-- Every nonzero spectral eigenvalue of a density operator is nonnegative. -/
 theorem DensityOperator.eigenvalue_nonneg (ρ : DensityOperator H)
     (a : EigenvectorIndex ρ.op) : 0 ≤ a.1.1 :=
-  eigenvalue_nonneg_of_isPositive ρ.pos.toLinearMap a
+  eigenvalue_nonneg_of_isPositive ρ.pos a
 
 /-- The nonzero spectral eigenvalues of a density operator sum to one. -/
 theorem DensityOperator.hasSum_eigenvalues_eq_one (ρ : DensityOperator H) :
