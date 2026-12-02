@@ -328,7 +328,7 @@ noncomputable def tracePairing {T : H →L[ℂ] H} (hT : IsTraceClass T) :
   let L : (H →L[ℂ] H) →ₗ[ℂ] traceClassSubmodule (H := H) :=
     { toFun := fun A => ⟨T * A, hT.comp_right A⟩
       map_add' := fun A B => Subtype.ext (mul_add T A B)
-      map_smul' := fun c A => Subtype.ext (mul_smul_comm T c A) }
+      map_smul' := fun c A => Subtype.ext (mul_smul_comm T A c) }
   (traceClassTrace.comp L).mkContinuous hT.traceNorm (fun A => by
     change ‖(hT.comp_right A).trace‖ ≤ hT.traceNorm * ‖A‖
     simpa only [mul_comm] using hT.norm_trace_comp_right_le A)
