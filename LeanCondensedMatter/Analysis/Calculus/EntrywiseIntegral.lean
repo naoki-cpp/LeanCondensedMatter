@@ -28,11 +28,9 @@ theorem prefactor_entrywise_intervalIntegral {𝕜 ι κ : Type*} [RCLike 𝕜]
       Integrable.of_eval fun i => Integrable.of_eval fun j => (hkernel i j).2⟩
   have heq : (∫ p in a..b, kernel p ∂μ) = fun i j => ∫ p in a..b, kernel p i j ∂μ := by
     funext i j
-    simp only [intervalIntegral, Pi.sub_apply]
-    rw [eval_integral (fun i => Integrable.of_eval fun j => (hkernel i j).1) i,
-      eval_integral (fun j => (hkernel i j).1) j,
-      eval_integral (fun i => Integrable.of_eval fun j => (hkernel i j).2) i,
-      eval_integral (fun j => (hkernel i j).2) j]
+    simp only [intervalIntegral.intervalIntegral_eq_integral_uIoc, Pi.smul_apply]
+    rw [eval_integral (fun i => Integrable.of_eval fun j => (hkernel i j).def') i,
+      eval_integral (fun j => (hkernel i j).def') j]
   change L (prefactor • (fun i j => ∫ p in a..b, kernel p i j ∂μ)) = _
   rw [map_smul, ← heq]
   have h := (L.toContinuousLinearMap.intervalIntegral_comp_comm hI).symm
