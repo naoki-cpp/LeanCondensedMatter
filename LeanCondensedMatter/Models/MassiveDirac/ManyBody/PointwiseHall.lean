@@ -224,7 +224,7 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
       bandProjectorOperator_eq_rankOne_pointwiseEigenbasis source v m px py hE]
     simp [finiteDimensionalOperatorTrace_apply, ContinuousLinearMap.mul_def,
       InnerProductSpace.comp_rankOne, InnerProductSpace.rankOne_comp,
-      InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left]
+      InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left] <;> ring
   have hmat (mu nu : Fin 2) (i j : Fin 2) :
       pointwiseFockCurrentMatrix mu e v m px py hE i j *
         pointwiseFockCurrentMatrix nu e v m px py hE j i =
