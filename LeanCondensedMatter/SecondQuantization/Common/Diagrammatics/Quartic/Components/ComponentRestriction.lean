@@ -10,7 +10,7 @@ indexing. It is independent of the vertex-label type and particle statistics.
 
 Partner-invariant pairing restriction is owned by `Combinatorics.PerfectPairing.Restriction`; this
 module supplies the component predicate, its leg reindexing, and compatibility of restricted vertex
-labels with ambient labels. Connectedness and reassembly are developed separately.
+labels with ambient labels. Connectedness follows from the general dependent-leg restriction theorem.
 -/
 
 namespace SecondQuantization
@@ -37,20 +37,6 @@ theorem QuarticDiagram.legInBlock_partner_iff {S : Finset (Fin N)}
       (d.pairing.vertexGraph vertexOfLeg).componentBlockOn
         (vertexOfLeg (d.pairing.partner leg)) = B
   rw [d.pairing.vertexGraph_componentBlockOn_partner vertexOfLeg leg]
-
-/-- The partner permutation restricted to legs belonging to component part `B`. -/
-noncomputable def QuarticDiagram.restrictedPartner {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) (B : Finset (Fin N)) :
-    Equiv.Perm {leg : Fin (2 * (2 * S.card)) // d.legInBlock B leg} :=
-  (d.pairing.restrict (d.legInBlock B) fun leg => d.legInBlock_partner_iff leg).partner
-
-theorem QuarticDiagram.restrictedPartner_val {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) (B : Finset (Fin N))
-    (leg : {leg : Fin (2 * (2 * S.card)) // d.legInBlock B leg}) :
-    (d.restrictedPartner B leg : Fin (2 * (2 * S.card))) = d.pairing.partner leg := by
-  simpa only [QuarticDiagram.restrictedPartner] using
-    d.pairing.restrict_partner_val (d.legInBlock B)
-      (fun i => d.legInBlock_partner_iff i) leg
 
 /-- Reconstructing a flattened leg from its vertex and local leg is the identity. -/
 theorem QuarticDiagram.legOfVertexLocal_vertexOfLeg_localLegOfLeg {S : Finset (Fin N)}
@@ -118,17 +104,6 @@ noncomputable def QuarticDiagram.restrictedPairing {S : Finset (Fin N)}
   d.pairing.restrictAlongEquiv (d.legInBlock B)
     (fun leg => d.legInBlock_partner_iff leg) (d.blockLegEquiv hB)
 
-/-- The restricted pairing agrees with the original partner under `blockLegEquiv`. -/
-theorem QuarticDiagram.restrictedPairing_partner_blockLegEquiv {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) {B : Finset (Fin N)}
-    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
-    (leg : {leg : Fin (2 * (2 * S.card)) // d.legInBlock B leg}) :
-    (d.restrictedPairing hB).partner (d.blockLegEquiv hB leg) =
-      d.blockLegEquiv hB (d.restrictedPartner B leg) := by
-  simpa only [QuarticDiagram.restrictedPairing, QuarticDiagram.restrictedPartner] using
-    d.pairing.restrictAlongEquiv_partner (d.legInBlock B)
-      (fun i => d.legInBlock_partner_iff i) (d.blockLegEquiv hB) leg
-
 /-- Restrict `d` to the connected-component part `B`. -/
 noncomputable def QuarticDiagram.restrictComponent {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) {B : Finset (Fin N)}
@@ -169,8 +144,7 @@ theorem quarticDiagramEquivVertexDiagram_restrictComponent {S : Finset (Fin N)}
     obtain ⟨v, j⟩ := p
     change legOfVertexLocal ⟨v.1, h v.2⟩ j =
       legOfVertexLocal _ (localLegOfLeg (legOfVertexLocal v j))
-    simp only [localLegOfLeg_legOfVertexLocal, vertexOfLeg_legOfVertexLocal]
-    rfl
+    simp only [localLegOfLeg_legOfVertexLocal, vertexOfLeg_legOfVertexLocal] <;> rfl
   apply Combinatorics.VertexDiagram.equivSigma.injective
   apply Sigma.ext
   · funext v
@@ -193,6 +167,19 @@ theorem quarticDiagramEquivVertexDiagram_restrictComponent {S : Finset (Fin N)}
     apply Subtype.ext
     exact (d.pairing.restrictAlongEquiv_partner_symm_val _
       (fun i => d.legInBlock_partner_iff i) (d.blockLegEquiv hB) (eB p)).trans hval
+
+/-- Component restriction is connected by the general dependent-leg theorem. -/
+noncomputable def QuarticDiagram.restrictComponentConnected {S : Finset (Fin N)}
+    (d : QuarticDiagram Label N S) {B : Finset (Fin N)}
+    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) : ConnectedQuarticDiagram Label N B :=
+  ⟨d.restrictComponent hB, by
+    let D := quarticDiagramEquivVertexDiagram S d
+    have hB' : B ∈ D.vertexGraph.componentPartitionOn.parts := by
+      simpa only [D, quarticDiagramEquivVertexDiagram_vertexGraph] using hB
+    change (d.restrictComponent hB).vertexGraph.Preconnected ∧ B.Nonempty
+    rw [← quarticDiagramEquivVertexDiagram_vertexGraph (d.restrictComponent hB),
+      quarticDiagramEquivVertexDiagram_restrictComponent d hB hB']
+    exact D.restrictComponent_isConnected hB'⟩
 
 end Common
 end SecondQuantization
