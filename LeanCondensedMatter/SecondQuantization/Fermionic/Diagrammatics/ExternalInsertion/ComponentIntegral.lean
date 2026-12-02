@@ -69,37 +69,11 @@ theorem ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_ordere
     unfold FamilySlotShuffleTo.ambientIntegrand
     apply Finset.prod_congr rfl
     intro B _
-    change
-      ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
-          (d.componentExternalTime externalTime B)
-          (d.componentInteractionTime
-            (fun v =>
-              τ ((d.assembleInteractionOrder d.canonicalComponentInteractionOrders shuffle).symm
-                ⟨v, Finset.mem_univ v⟩))
-            B) =
-        ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
-          (d.componentExternalTime externalTime B)
-          (shuffle.timeAssignment τ B)
-    apply congrArg (fun localσ =>
-      ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
-        (d.componentExternalTime externalTime B) localσ)
+    congr 1
     funext j
-    change
-      τ ((d.assembleInteractionOrder d.canonicalComponentInteractionOrders shuffle).symm
-        ⟨((interactionSector
-          (B : Finset (ExternalInsertionVertex E
-            (Finset.univ : Finset (Fin n))))).orderIsoOfFin rfl j).1,
-          Finset.mem_univ _⟩) =
-        τ (shuffle.slotEquiv ⟨B, j⟩)
-    apply congrArg τ
-    have hslot :=
-      d.assembleInteractionOrder_symm_apply
-        d.canonicalComponentInteractionOrders shuffle B j
-    rw [← hslot]
-    apply congrArg
-      (d.assembleInteractionOrder d.canonicalComponentInteractionOrders shuffle).symm
-    apply Subtype.ext
-    rfl
+    exact congrArg τ
+      (d.assembleInteractionOrder_symm_apply
+        d.canonicalComponentInteractionOrders shuffle B j)
   have hlocal (B : d.vertexGraph.componentPartition.parts) :
       intervalIntegral.MeasurableLocallyBounded (localIntegrand B) := by
     simpa [size, localIntegrand] using
@@ -111,7 +85,7 @@ theorem ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_ordere
   have hshuffle :=
     FamilySlotShuffleTo.sum_integral_eq_prod
       size (Finset.univ : Finset (Fin n)).card hTotal β localIntegrand
-      (fun B => by simpa [size, localIntegrand] using hlocal B)
+      hlocal
   change
     (∑ shuffle : d.ComponentInteractionOrderShuffle,
       intervalIntegral.orderedSimplexIntegral
@@ -140,10 +114,7 @@ the interaction-time shuffle orbit of the physical Wick diagram carries
 the prescribed external-source partition sign and factors into its
 standalone connected-component Dyson amplitudes.
 
-The components on the right are still indexed through the physical
-assembled graph. Identifying each one with the independently supplied
-local diagram, including its canonical slot relabelling, is the
-remaining diagram-to-coefficient bridge. -/
+The components on the right are indexed by the connected components of the assembled graph. -/
 theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleOrbit
     {E n : ℕ} (layout : ExternalInsertionBlockLayout E n)
     (F : ∀ B : layout.partition.parts,
@@ -174,13 +145,11 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleO
   have hpart : externalComponentPartition d.vertexGraph = layout.partition :=
     layout.externalComponentPartition_assembleDiagram
       (Finset.univ : Finset (Fin n)) F hconnected
-  have hsign :=
-    externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
-      d hVac blockOrder
   have horbit :=
     d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components
       ε β g externalTime blockOrder
-  rw [← hsign, hpart] at horbit
+  rw [← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
+    hpart] at horbit
   exact horbit
 
 open Classical in
@@ -210,24 +179,10 @@ theorem ExternalInsertionWickDiagram.sum_physicalOwnerShuffle_orderedDysonAmplit
         d.orderedDysonAmplitude ε β g externalTime
           (d.assembleInteractionOrder d.canonicalComponentInteractionOrders ρ)) := by
   classical
-  let e := d.physicalBlockInteractionShuffleEquiv hVac anchor
-  let w : FamilySlotShuffleTo
-      (fun B : (d.externalBlockLayout hVac anchor).partition.parts =>
-        ((d.externalBlockLayout hVac anchor).interactionBlock
-          (Finset.univ : Finset (Fin n)) B).card)
-      (Finset.univ : Finset (Fin n)).card → ℂ :=
-    fun τ => d.orderedDysonAmplitude ε β g externalTime
-      (((d.externalBlockLayout hVac anchor).interactionAssignmentShuffle.ambientRelabel
-        τ).symm.trans ((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv)
-  change (∑ τ, w τ) = _
-  calc
-    _ = ∑ ρ : d.ComponentInteractionOrderShuffle, w (e ρ) :=
-      (Equiv.sum_comp e w).symm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro ρ _
-      exact congrArg (d.orderedDysonAmplitude ε β g externalTime)
-        (d.assembleInteractionOrder_eq_physicalOwnerRelabel hVac anchor ρ).symm
+  symm
+  exact Fintype.sum_equiv (d.physicalBlockInteractionShuffleEquiv hVac anchor) _ _
+    (fun ρ => congrArg (d.orderedDysonAmplitude ε β g externalTime)
+      (d.assembleInteractionOrder_eq_physicalOwnerRelabel hVac anchor ρ))
 
 end Fermionic
 end SecondQuantization
