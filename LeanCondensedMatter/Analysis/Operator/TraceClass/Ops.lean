@@ -267,7 +267,7 @@ theorem traceNorm_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     simpa only [ContinuousLinearMap.adjoint_adjoint] using hT.adjoint.adjoint
   have hrev' : hTT.traceNorm ≤ hT.adjoint.traceNorm := by
     simpa only [ContinuousLinearMap.adjoint_adjoint] using hrev
-  exact (hT.traceNorm_proof_irrel hTT).le.trans hrev'
+  exact hrev'
 
 /-- Right multiplication by a bounded operator scales the trace norm by at most its
 operator norm. -/

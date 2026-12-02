@@ -191,7 +191,7 @@ theorem trace_congr {T R : H →L[ℂ] H}
     (hT : IsTraceClass T) (hR : IsTraceClass R) (h : T = R) :
     hT.trace = hR.trace := by
   subst R
-  exact congrArg (fun p : IsTraceClass T => p.trace) (Subsingleton.elim hT hR)
+  rfl
 
 /-- The diagonal series sums to the trace in every Hilbert basis. -/
 theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)

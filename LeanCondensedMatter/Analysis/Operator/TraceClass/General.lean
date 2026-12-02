@@ -128,18 +128,13 @@ theorem traceNorm_eq_tsum_norm_inner_left_of_polar {T : H →L[ℂ] H}
   rw [hT.traceNorm_eq_tsum_diagonalExpectationValue d]
   exact tsum_congr fun i => diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hU (d i)
 
-/-- The trace norm is independent of the proof of trace-class membership. -/
-theorem traceNorm_proof_irrel {T : H →L[ℂ] H} (hT hT' : IsTraceClass T) :
-    hT.traceNorm = hT'.traceNorm := by
-  exact congrArg traceNorm (Subsingleton.elim hT hT')
-
 /-- Equal trace-class operators have equal trace norms, independently of the
 chosen proofs of trace-class membership. -/
 theorem traceNorm_congr
     {S R : H →L[ℂ] H} (hS : IsTraceClass S) (hR : IsTraceClass R) (hSR : S = R) :
     hS.traceNorm = hR.traceNorm := by
   subst R
-  exact IsTraceClass.traceNorm_proof_irrel _ _
+  rfl
 
 /-- The trace norm is nonnegative. -/
 theorem traceNorm_nonneg {T : H →L[ℂ] H} (hT : IsTraceClass T) :

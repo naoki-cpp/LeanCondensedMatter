@@ -223,7 +223,8 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
     rw [bandProjectorOperator_eq_rankOne_pointwiseEigenbasis target v m px py hE,
       bandProjectorOperator_eq_rankOne_pointwiseEigenbasis source v m px py hE]
     exact finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul
-      (data.eigenbasis target) (data.eigenbasis source)
+      (data.eigenbasis target) (data.eigenbasis target)
+      (data.eigenbasis source) (data.eigenbasis source)
       (currentOperator mu e v) (currentOperator nu e v)
   have hmat (mu nu : Fin 2) (i j : Fin 2) :
       pointwiseFockCurrentMatrix mu e v m px py hE i j *
