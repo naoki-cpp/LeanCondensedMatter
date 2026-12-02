@@ -2,7 +2,6 @@ import LeanCondensedMatter.Analysis.Operator.Diagonal
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import LeanCondensedMatter.Analysis.Operator.FiniteTrace
 import LeanCondensedMatter.Analysis.Operator.Fredholm
-import LeanCondensedMatter.Analysis.Operator.HilbertBasis
 import LeanCondensedMatter.Analysis.Operator.Ideals
 import LeanCondensedMatter.Analysis.Operator.POVM
 import LeanCondensedMatter.Analysis.Operator.Spectral
