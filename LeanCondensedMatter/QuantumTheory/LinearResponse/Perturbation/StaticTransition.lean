@@ -133,8 +133,7 @@ theorem tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors
     intro s _
     change ‖heisenbergEvolution (freePropagatorGroup system) s V‖ ≤ ‖V‖
     have hn : ‖heisenbergEvolution (freePropagatorGroup system) s V‖ = ‖V‖ :=
-      norm_heisenbergEvolution (G := ℝ) (R := H →L[ℂ] H)
-        (freePropagatorGroup system) V s
+      norm_heisenbergEvolution (freePropagatorGroup system) V s
     exact hn.le
   have hlimit := tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (freePropagatorGroup system) system.hbar initial final horthogonal

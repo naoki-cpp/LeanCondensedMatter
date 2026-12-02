@@ -1,23 +1,59 @@
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import LeanCondensedMatter.Algebra.Star.UnitaryEvolution
-import LeanCondensedMatter.Analysis.Operator.UnitaryEvolution
+import Mathlib.Analysis.CStarAlgebra.Basic
+import Mathlib.Algebra.Star.UnitaryStarAlgAut
+import Mathlib.Algebra.Group.TypeTags.Basic
+import Mathlib.Algebra.Lie.OfAssociative
 
 /-!
 # Hilbert-space Heisenberg evolution
 
-The algebraic and norm laws belong to `Analysis.Algebra.UnitaryEvolution`.
-This reducible specialization fixes the real time parameter and bounded-operator algebra
-before elaborating the general conjugation, avoiding repeated instance inference in response proofs.
+The bounded quantum dynamics specialize Mathlib's unitary conjugation automorphisms to
+a real-parameter unitary group. The inverse action implements Heisenberg evolution.
 -/
 
 namespace QuantumTheory.LinearResponse
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- The general unitary-group conjugation specialized to bounded quantum dynamics. -/
-noncomputable abbrev heisenbergEvolution
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (t : ℝ) :
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
+
+/-- Heisenberg evolution as the inverse of the Schrödinger conjugation automorphism. -/
+noncomputable abbrev heisenbergEvolution (t : ℝ) :
     (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H) :=
-  UnitaryEvolution.conjugation (G := ℝ) (R := H →L[ℂ] H) U t
+  Unitary.conjStarAlgAut ℂ (H →L[ℂ] H) (star (U (Multiplicative.ofAdd t)))
+
+theorem heisenbergEvolution_apply (t : ℝ) (A : H →L[ℂ] H) :
+    heisenbergEvolution U t A =
+      star (U (Multiplicative.ofAdd t) : H →L[ℂ] H) * A *
+        (U (Multiplicative.ofAdd t) : H →L[ℂ] H) :=
+  Unitary.conjStarAlgAut_star_apply (U (Multiplicative.ofAdd t)) A
+
+@[simp]
+theorem heisenbergEvolution_zero (A : H →L[ℂ] H) :
+    heisenbergEvolution U 0 A = A := by
+  simp [heisenbergEvolution]
+
+@[simp]
+theorem heisenbergEvolution_heisenbergEvolution (A : H →L[ℂ] H) (t s : ℝ) :
+    heisenbergEvolution U s (heisenbergEvolution U t A) =
+      heisenbergEvolution U (t + s) A := by
+  have htime := U.map_mul (Multiplicative.ofAdd t) (Multiplicative.ofAdd s)
+  change U (Multiplicative.ofAdd (t + s)) =
+    U (Multiplicative.ofAdd t) * U (Multiplicative.ofAdd s) at htime
+  unfold heisenbergEvolution
+  rw [← Unitary.conjStarAlgAut_mul_apply, ← star_mul, ← htime]
+
+theorem lie_heisenbergEvolution_eq_relativeTime (A B : H →L[ℂ] H) (t s : ℝ) :
+    ⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆ =
+      heisenbergEvolution U s ⁅heisenbergEvolution U (t - s) A, B⁆ := by
+  simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul,
+    heisenbergEvolution_heisenbergEvolution, sub_add_cancel]
+
+@[simp]
+theorem norm_heisenbergEvolution (A : H →L[ℂ] H) (t : ℝ) :
+    ‖heisenbergEvolution U t A‖ = ‖A‖ := by
+  rw [heisenbergEvolution_apply, ← Unitary.coe_star,
+    CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul]
 
 end QuantumTheory.LinearResponse
