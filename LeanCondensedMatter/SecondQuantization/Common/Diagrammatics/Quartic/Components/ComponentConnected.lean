@@ -110,49 +110,24 @@ private theorem QuarticDiagram.mem_of_adj_mem {S : Finset (Fin N)}
     exact d.vertexGraph.componentBlockOn_eq_of_reachable h.reachable
   exact (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).1 (hEq.symm.trans hvPart)
 
-private theorem QuarticDiagram.reachable_restrictComponent_of_walk {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) {B : Finset (Fin N)}
-    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) {v w : ↥S}
-    (p : d.vertexGraph.Walk v w) (hv : (v : Fin N) ∈ B) :
-    ∃ hw : (w : Fin N) ∈ B, (d.restrictComponent hB).vertexGraph.Reachable
-      (Equiv.subtypeSubtypeEquivSubtype (p := (· ∈ S)) (q := (· ∈ B))
-      (fun {_} hx => d.vertexGraph.componentPartitionOn.le hB hx) ⟨v, hv⟩)
-      (Equiv.subtypeSubtypeEquivSubtype (p := (· ∈ S)) (q := (· ∈ B))
-      (fun {_} hx => d.vertexGraph.componentPartitionOn.le hB hx) ⟨w, hw⟩) := by
-  induction p with
-  | nil => exact ⟨hv, SimpleGraph.Reachable.refl _⟩
-  | cons hadj p' ih =>
-    have hx := d.mem_of_adj_mem hB hadj hv
-    obtain ⟨hw, hreach⟩ := ih hx
-    refine ⟨hw, SimpleGraph.Reachable.trans (SimpleGraph.Adj.reachable ?_) hreach⟩
-    rw [d.restrictComponent_vertexGraph_adj_iff hB,
-      d.blockVertex_subtypeSubtypeEquivSubtype hB _ hv,
-      d.blockVertex_subtypeSubtypeEquivSubtype hB _ hx]
-    exact hadj
-
 /-- `restrictComponent`, packaged as a connected labelled quartic diagram. -/
 noncomputable def QuarticDiagram.restrictComponentConnected {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) {B : Finset (Fin N)}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) : ConnectedQuarticDiagram Label N B :=
   ⟨d.restrictComponent hB, by
-      refine ⟨fun u w => ?_, ?_⟩
-      · have hw : d.vertexGraph.componentBlockOn (d.blockVertex hB w) = B := by
-          unfold SimpleGraph.componentBlockOn
-          exact (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 (d.blockVertex_mem hB w)
-        have hmem : (d.blockVertex hB u : Fin N) ∈ d.vertexGraph.componentBlockOn (d.blockVertex hB w) := by
-          rw [hw]
-          exact d.blockVertex_mem hB u
-        change (d.blockVertex hB u : Fin N) ∈
-          d.vertexGraph.componentBlockOn (d.blockVertex hB w) at hmem
-        obtain ⟨_, hreach⟩ := (d.vertexGraph.mem_componentBlockOn (d.blockVertex hB w)).1 hmem
-        obtain ⟨p⟩ :=
-          (hreach : d.vertexGraph.Reachable (d.blockVertex hB u) (d.blockVertex hB w))
-        obtain ⟨hw', hreach2⟩ :=
-          d.reachable_restrictComponent_of_walk hB p (d.blockVertex_mem hB u)
-        rwa [d.subtypeSubtypeEquivSubtype_blockVertex hB u,
-          d.subtypeSubtypeEquivSubtype_blockVertex hB w] at hreach2
-      · obtain ⟨x, hxS, hx⟩ := d.vertexGraph.componentPartitionOn.part_surjOn hB
-        exact ⟨x, by rw [← hx]; exact d.vertexGraph.componentPartitionOn.mem_part hxS⟩⟩
+      refine ⟨fun u w => ?_, d.vertexGraph.componentPartitionOn.nonempty_of_mem_parts hB⟩
+      have hw : d.vertexGraph.componentBlockOn (d.blockVertex hB w) = B :=
+        (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 (d.blockVertex_mem hB w)
+      have hm : (d.blockVertex hB u : Fin N) ∈
+          d.vertexGraph.componentBlockOn (d.blockVertex hB w) := by
+        rw [hw]
+        exact d.blockVertex_mem hB u
+      obtain ⟨_, hr⟩ := (d.vertexGraph.mem_componentBlockOn (d.blockVertex hB w)).1 hm
+      apply SimpleGraph.reachable_of_closed_image (d.blockVertex hB) (d.blockVertex_injective hB)
+        (fun a b ha => (d.restrictComponent_vertexGraph_adj_iff hB a b).2 ha) ?_ hr
+      intro a z haz
+      have hz := d.mem_of_adj_mem hB haz (d.blockVertex_mem hB a)
+      exact ⟨⟨z.1, hz⟩, rfl⟩⟩
 
 end Common
 end SecondQuantization
