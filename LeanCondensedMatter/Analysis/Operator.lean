@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Analysis.Operator.Conjugation
-import LeanCondensedMatter.Analysis.Operator.BerryGeometry
 import LeanCondensedMatter.Analysis.Operator.Diagonal
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import LeanCondensedMatter.Analysis.Operator.Exponential
@@ -7,7 +6,6 @@ import LeanCondensedMatter.Analysis.Operator.FiniteTrace
 import LeanCondensedMatter.Analysis.Operator.Fredholm
 import LeanCondensedMatter.Analysis.Operator.HilbertBasis
 import LeanCondensedMatter.Analysis.Operator.Ideals
-import LeanCondensedMatter.Analysis.Operator.FunctionSpace
 import LeanCondensedMatter.Analysis.Operator.Polar
 import LeanCondensedMatter.Analysis.Operator.POVM
 import LeanCondensedMatter.Analysis.Operator.Spectral
@@ -21,6 +19,5 @@ set_option linter.style.header false
 
 Hilbert-space operator theory: adjoints and conjugation, unitary and antiunitary maps,
 compactness and spectral theory, bounded resolvents and unbounded operators, finite traces,
-Hilbert–Schmidt and trace-class operators, diagonal Fredholm determinants, Berry geometry,
-and multiplication and Schwartz-space operators.
+Hilbert–Schmidt and trace-class operators, and diagonal Fredholm determinants.
 -/

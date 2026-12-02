@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.BerryGeometry
+import LeanCondensedMatter.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
 import Mathlib.Analysis.InnerProductSpace.Spectrum
