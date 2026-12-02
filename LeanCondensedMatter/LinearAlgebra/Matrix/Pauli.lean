@@ -3,6 +3,7 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.LinearAlgebra.Prod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -15,7 +16,7 @@ set_option linter.style.header false
 # Pauli matrix algebra
 
 This module owns the model-independent `2 × 2` complex Pauli matrices and their axis-indexed
-bilinear algebra for internal two-level degrees of freedom. Physical interpretations such as spin
+trace-dual coordinate functionals and bilinear algebra for internal two-level degrees of freedom. Physical interpretations such as spin
 or pseudospin belong to downstream models.
 
 -/
@@ -198,29 +199,73 @@ theorem pauliBasis_linearIndependent : LinearIndependent ℂ pauliBasis := by
   rw [hzero, mul_zero, Matrix.trace_zero] at htrace
   exact (mul_eq_zero.mp htrace.symm).resolve_left (by norm_num)
 
-/-- Scalar coefficient of a complex two-level matrix in the Pauli-affine basis. -/
-noncomputable def pauliScalarCoefficient (M : PauliMatrix) : ℂ :=
-  (M 0 0 + M 1 1) / 2
+/-- Scalar coordinate in the Pauli-affine basis. -/
+noncomputable def pauliScalarCoefficient : PauliMatrix →ₗ[ℂ] ℂ where
+  toFun M := (M 0 0 + M 1 1) / 2
+  map_add' M N := by
+    simp [Matrix.add_apply]
+    ring
+  map_smul' c M := by
+    simp [Matrix.smul_apply, smul_eq_mul]
+    ring
 
-/-- Axis-indexed Pauli coefficient of a complex two-level matrix. -/
-noncomputable def pauliVectorCoefficient (M : PauliMatrix) : PauliAxis → ℂ
-  | .x => (M 0 1 + M 1 0) / 2
-  | .y => Complex.I * (M 0 1 - M 1 0) / 2
-  | .z => (M 0 0 - M 1 1) / 2
+/-- Vector coordinates in the Pauli-affine basis. -/
+noncomputable def pauliVectorCoefficient : PauliMatrix →ₗ[ℂ] (PauliAxis → ℂ) where
+  toFun M axis := match axis with
+    | .x => (M 0 1 + M 1 0) / 2
+    | .y => Complex.I * (M 0 1 - M 1 0) / 2
+    | .z => (M 0 0 - M 1 1) / 2
+  map_add' M N := by
+    funext axis
+    cases axis <;> simp [Matrix.add_apply] <;> ring
+  map_smul' c M := by
+    funext axis
+    cases axis <;> simp [Matrix.smul_apply, smul_eq_mul] <;> ring
 
-/-- Every complex two-level matrix is its scalar Pauli-affine coefficient times the identity plus
-the Pauli synthesis of its three axis coefficients. -/
+/-- The identity coordinate is extracted by the trace-dual functional. -/
+theorem pauliScalarCoefficient_eq_half_trace (M : PauliMatrix) :
+    pauliScalarCoefficient M = M.trace / 2 := by
+  simp [pauliScalarCoefficient, Matrix.trace_fin_two]
+
+/-- Each Pauli coordinate is extracted by its trace-dual functional. -/
+theorem pauliVectorCoefficient_eq_half_trace (M : PauliMatrix) (axis : PauliAxis) :
+    pauliVectorCoefficient M axis = (pauliBasis axis * M).trace / 2 := by
+  cases axis <;>
+    simp [pauliVectorCoefficient, pauliBasis, pauliX, pauliY, pauliZ,
+      Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+/-- The Pauli-affine coordinates identify the full matrix space with the direct product
+of the scalar and vector coordinate spaces. -/
+noncomputable def pauliAffineCoordinates : PauliMatrix ≃ₗ[ℂ] ℂ × (PauliAxis → ℂ) where
+  toFun M := (pauliScalarCoefficient M, pauliVectorCoefficient M)
+  invFun p := p.1 • (1 : PauliMatrix) + pauliCombination p.2
+  left_inv M := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [pauliScalarCoefficient, pauliVectorCoefficient, pauliCombination_eq_components,
+        pauliX, pauliY, pauliZ]
+    all_goals ring_nf
+    all_goals simp only [Complex.I_sq]
+    all_goals ring
+  right_inv := by
+    rintro ⟨a, u⟩
+    apply Prod.ext
+    · simp [pauliScalarCoefficient, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
+      ring
+    · funext axis
+      cases axis <;>
+        simp [pauliVectorCoefficient, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
+      all_goals ring_nf
+      all_goals simp only [Complex.I_sq]
+      all_goals ring
+  map_add' M N := by simp
+  map_smul' c M := by simp
+
+/-- Reconstruction in the Pauli-affine basis. -/
 theorem eq_pauliAffine_coefficients (M : PauliMatrix) :
-    M =
-      pauliScalarCoefficient M • (1 : PauliMatrix) +
-        pauliCombination (pauliVectorCoefficient M) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pauliScalarCoefficient, pauliVectorCoefficient, pauliCombination_eq_components,
-      pauliX, pauliY, pauliZ]
-  all_goals ring_nf
-  all_goals simp only [Complex.I_sq]
-  all_goals ring
+    M = pauliScalarCoefficient M • (1 : PauliMatrix) +
+      pauliCombination (pauliVectorCoefficient M) :=
+  (pauliAffineCoordinates.left_inv M).symm
 
 /-- Conjugation by `σ_z` leaves the scalar Pauli coefficient unchanged. -/
 @[simp] theorem pauliScalarCoefficient_pauliZ_conjugate (M : PauliMatrix) :
@@ -244,14 +289,12 @@ def pauliZConjugateVector (u : PauliAxis → ℂ) : PauliAxis → ℂ
     Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two] <;> ring
 
 @[simp] theorem pauliScalarCoefficient_neg (M : PauliMatrix) :
-    pauliScalarCoefficient (-M) = -pauliScalarCoefficient M := by
-  simp [pauliScalarCoefficient]
-  ring
+    pauliScalarCoefficient (-M) = -pauliScalarCoefficient M :=
+  map_neg pauliScalarCoefficient M
 
 @[simp] theorem pauliVectorCoefficient_neg (M : PauliMatrix) :
-    pauliVectorCoefficient (-M) = -pauliVectorCoefficient M := by
-  funext axis
-  cases axis <;> simp [pauliVectorCoefficient] <;> ring
+    pauliVectorCoefficient (-M) = -pauliVectorCoefficient M :=
+  map_neg pauliVectorCoefficient M
 
 /-- Trace of two Pauli-affine matrices in scalar/vector coefficient form. -/
 theorem trace_pauliAffine_mul_pauliAffine
