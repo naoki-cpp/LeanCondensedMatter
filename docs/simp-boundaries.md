@@ -34,8 +34,6 @@ homomorphic normalization rules:
 - `InternalSpace.trace_pauliCombination`
 - `InternalSpace.pauliScalarCoefficient_pauliZ_conjugate`
 - `InternalSpace.pauliVectorCoefficient_pauliZ_conjugate`
-- `InternalSpace.pauliScalarCoefficient_neg`
-- `InternalSpace.pauliVectorCoefficient_neg`
 - `PowerSeries.coeff_normalizeByConstantCoeff`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_transport`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_source`

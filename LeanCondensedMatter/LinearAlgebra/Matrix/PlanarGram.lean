@@ -27,24 +27,32 @@ namespace Matrix
 noncomputable section
 
 
-/-- For a symmetric planar Gram matrix, an integral basis-axis reflection
-preserves the metric exactly when that basis is orthogonal. -/
+/-- A shear reflection preserves a symmetric planar form precisely when its
+shear coefficient relates the off-diagonal entry to the first diagonal entry. -/
+theorem gram_shearReflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (hSymm : G 0 1 = G 1 0) (k : ℝ) :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, k; 0, -1];
+      A.transpose * G * A = G) ↔ 2 * G 0 1 = k * G 0 0 := by
+  constructor
+  · intro hInv
+    dsimp at hInv
+    have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
+    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
+    linarith
+  · intro hOff
+    have hk := congrArg (fun z : ℝ => k * z) hOff
+    dsimp
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] <;> nlinarith [hk]
+
+/-- An axis reflection preserves a symmetric planar form exactly when its
+off-diagonal entry vanishes. -/
 theorem gram_axisReflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     (hSymm : G 0 1 = G 1 0) :
     (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, -1];
       A.transpose * G * A = G) ↔ G 0 1 = 0 := by
-  constructor
-  · intro hInv
-    dsimp at hInv
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
-    linarith
-  · intro h
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+  simpa [mul_eq_zero] using gram_shearReflection_iff G hSymm 0
 
 /-- For a symmetric planar metric, the quarter-turn acts isometrically exactly
 when the two primitive vectors are orthogonal and have equal squared lengths. -/
@@ -135,45 +143,19 @@ theorem gram_basisSwap_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
 
-/-- The shear-reflection `e₁ ↦ e₁`, `e₂ ↦ e₁ - e₂` is a Gram
-isometry exactly when the primitive vectors meet the positive edge
-`2 G₀₁ = G₀₀` of the Gauss size-reduction inequality. The integral
-matrix is involutive and has determinant `-1`. -/
+/-- Positive unit shear-reflection invariance. -/
 theorem gram_shearReflection_positive_iff
     (G : Matrix (Fin 2) (Fin 2) ℝ) (hSymm : G 0 1 = G 1 0) :
     (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, -1];
       A.transpose * G * A = G) ↔ 2 * G 0 1 = G 0 0 := by
-  constructor
-  · intro hInv
-    dsimp at hInv
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
-    linarith
-  · intro hOff
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+  simpa using gram_shearReflection_iff G hSymm 1
 
-/-- The opposite shear-reflection `e₂ ↦ -e₁ - e₂` is an isometry
-exactly on the negative size-reduction edge `2 G₀₁ = -G₀₀`. -/
+/-- Negative unit shear-reflection invariance. -/
 theorem gram_shearReflection_negative_iff
     (G : Matrix (Fin 2) (Fin 2) ℝ) (hSymm : G 0 1 = G 1 0) :
     (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, -1];
       A.transpose * G * A = G) ↔ 2 * G 0 1 = -G 0 0 := by
-  constructor
-  · intro hInv
-    dsimp at hInv
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
-    linarith
-  · intro hOff
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+  simpa using gram_shearReflection_iff G hSymm (-1)
 
 /-- For an integral reflection fixing the first primitive vector,
 Gram preservation forces twice the off-diagonal coefficient to be an

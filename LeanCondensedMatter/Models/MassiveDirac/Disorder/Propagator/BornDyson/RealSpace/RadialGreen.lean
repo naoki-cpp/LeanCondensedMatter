@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Matrix.PauliIntegral
+import LeanCondensedMatter.Analysis.Calculus.EntrywiseIntegral
 import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Bessel
 import LeanCondensedMatter.Transport.Analysis.PolarFourier
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
@@ -265,7 +265,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKern
   unfold finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
   simpa only [finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoefficient] using
-    (InternalSpace.pauliScalarCoefficient_prefactor_intervalIntegral
+    (LinearMap.prefactor_entrywise_intervalIntegral (L := InternalSpace.pauliScalarCoefficient)
       (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
       (kernel := fun p i j => finiteCutoffContinuumBornDysonRadialGreenEntryKernel
         side v m probeEnergy broadening disorderStrength hbar pMax radius p i j)
@@ -289,9 +289,10 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKerne
             axis side v m probeEnergy broadening disorderStrength hbar pMax radius p := by
   unfold finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-  simpa only [finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient] using
-    (InternalSpace.pauliVectorCoefficient_prefactor_intervalIntegral
-      (axis := axis)
+  simpa only [LinearMap.comp_apply, LinearMap.proj_apply,
+    finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient] using
+    (LinearMap.prefactor_entrywise_intervalIntegral
+      (L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient)
       (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
       (kernel := fun p i j => finiteCutoffContinuumBornDysonRadialGreenEntryKernel
         side v m probeEnergy broadening disorderStrength hbar pMax radius p i j)

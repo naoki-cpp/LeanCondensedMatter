@@ -419,10 +419,9 @@ kernels remain distinct from the antisymmetric trace used for Hall conductivity.
 
 `LinearAlgebra.Matrix.Pauli` owns the model-independent two-level matrix algebra.
 `Analysis.Matrix.PauliRotation` supplies planar spinor rotations, while
-`Analysis.Matrix.PauliIntegral` owns `pauliScalarCoefficient_prefactor_intervalIntegral` /
-`pauliVectorCoefficient_prefactor_intervalIntegral`, which extract Pauli coefficients through
-entrywise interval integrals with a complex prefactor. The identities use Mathlib's
-integral linearity with explicit integrability; physical spin normalization belongs downstream. `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`
+`Analysis.Calculus.EntrywiseIntegral` supplies the general finite-entry linear functional
+law for interval integrals, specialized to Pauli coordinates by the model consumers. The law uses
+Mathlib's integral linearity with explicit entrywise integrability; physical spin normalization belongs downstream. `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`
 owns the radial Green coefficient integration laws, while
 `Streda.GaussianCrossed.RealSpace` owns the crossed-current coefficient integration laws
 alongside their pointwise kernels. Both radial Green and crossed-current constructions consume the same model-independent
