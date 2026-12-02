@@ -253,12 +253,14 @@ private def labelLegEquiv {d e : VertexDiagram Leg S}
     (Σ v : ↥S, Leg (d.vertexLabel v)) ≃ (Σ v : ↥S, Leg (e.vertexLabel v)) :=
   Equiv.sigmaCongrRight fun v => Equiv.cast (congrArg Leg (congrFun h v))
 
+omit [DecidableEq α] in
 private theorem labelLegEquiv_snd {d e : VertexDiagram Leg S}
     (h : d.vertexLabel = e.vertexLabel) (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
     HEq (labelLegEquiv h p).2 p.2 := by
   change HEq (cast (congrArg Leg (congrFun h p.1)) p.2) p.2
   exact cast_heq _ _
 
+omit [DecidableEq α] in
 private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
     (h : d.vertexLabel = e.vertexLabel)
     (hp : ∀ p, labelLegEquiv h (d.pairing.partner p) =
@@ -347,6 +349,22 @@ theorem restrictComponent_reassemble (π : Finpartition S)
   exact (by
     simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh.symm)
 
+private theorem componentFamily_heq_of_partition_eq (d : VertexDiagram Leg S)
+    (π : Finpartition S)
+    (F : ∀ B : π.parts, {e : VertexDiagram Leg (B : Finset α) // e.IsConnected})
+    (hπ : d.vertexGraph.componentPartitionOn = π)
+    (hF : ∀ (B : Finset α) (hBπ : B ∈ π.parts)
+      (hBd : B ∈ d.vertexGraph.componentPartitionOn.parts),
+      (⟨d.restrictComponent hBd, d.restrictComponent_isConnected hBd⟩ :
+        {e : VertexDiagram Leg B // e.IsConnected}) = F ⟨B, hBπ⟩) :
+    HEq (fun B : d.vertexGraph.componentPartitionOn.parts =>
+      (⟨d.restrictComponent B.2, d.restrictComponent_isConnected B.2⟩ :
+        {e : VertexDiagram Leg (B : Finset α) // e.IsConnected})) F := by
+  subst π
+  apply heq_of_eq
+  funext B
+  exact hF B.1 B.2 B.2
+
 /-- The connected components of a labelled vertex diagram determine it uniquely. -/
 noncomputable def componentDecompositionEquiv :
     VertexDiagram Leg S ≃
@@ -362,19 +380,10 @@ noncomputable def componentDecompositionEquiv :
     have hπ : d.vertexGraph.componentPartitionOn = π :=
       componentPartition_reassemble π _ (fun B => (F B).2)
     apply Sigma.ext hπ
-    have hF : ∀ (B : Finset α) (hBπ : B ∈ π.parts)
-        (hBd : B ∈ d.vertexGraph.componentPartitionOn.parts),
-        (⟨d.restrictComponent hBd, d.restrictComponent_isConnected hBd⟩ :
-          {e : VertexDiagram Leg B // e.IsConnected}) = F ⟨B, hBπ⟩ := by
-      intro B hBπ hBd
-      apply Subtype.ext
-      exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
-    -- Abstract the partition equality before transporting its dependent family.
-    generalize hd : d.vertexGraph.componentPartitionOn = σ at hπ hF ⊢
-    subst σ
-    apply heq_of_eq
-    funext B
-    exact hF B.1 B.2 (hd.symm ▸ B.2)
+    apply componentFamily_heq_of_partition_eq d π F hπ
+    intro B hBπ hBd
+    apply Subtype.ext
+    exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
 
 /-- The existing connected-decomposition interface for arbitrary finite
 labelled leg types. -/
