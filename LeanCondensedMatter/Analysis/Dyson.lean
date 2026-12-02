@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Analysis.Dyson.Series
+import LeanCondensedMatter.Analysis.Dyson.SourceMoments
 import LeanCondensedMatter.Analysis.Dyson.Volterra
 import LeanCondensedMatter.Analysis.Dyson.EvolutionProperties
 
