@@ -241,8 +241,9 @@ Dyson expansions are owned at arbitrary nonzero `γ`; physical consumers special
 locally when branch semantics are required.
 
 `FiniteDisorderEnsemble.average` specializes the mathematical weighted-sum map
-`LinearMap.finiteWeightedAverage` (`Analysis/Algebra/FiniteAverage.lean`) to the ensemble's
-normalized real weights. The general map and bilinear centering laws apply to arbitrary complex
+`LinearMap.finiteWeightedAverage` (`LinearAlgebra/FiniteAverage.lean`) to the ensemble's
+normalized real weights. Norm estimates belong to `Analysis/Inequalities/FiniteAverage.lean`.
+The general map and bilinear centering laws apply to arbitrary complex
 modules; trace and fixed-operator multiplication use the same linear-map law. Real ensemble weights also
 make operator adjunction commute with averaging. Averaging does not factor products of two
 configuration-dependent observables. The ensemble-independent connected two-point subtraction belongs to
