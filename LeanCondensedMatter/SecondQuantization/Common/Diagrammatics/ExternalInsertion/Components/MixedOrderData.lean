@@ -37,6 +37,23 @@ noncomputable def ExternalInsertionDiagram.componentOrderedDiagram {E n : ℕ}
       (interactionSector
         (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))))
 
+/-- Vertex weights factor over the standardized connected components in any commutative monoid. -/
+theorem ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram
+    {E n : ℕ} {M : Type*} [CommMonoid M]
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
+      (Finset.univ : Finset (Fin n))) (w : InternalLabel → M) :
+    d.vertexWeight w = ∏ B : d.vertexGraph.componentPartition.parts,
+      (d.componentOrderedDiagram B).vertexWeight w := by
+  classical
+  calc
+    _ = ∏ B : d.vertexGraph.componentPartition.parts, (d.restrictComponent B).vertexWeight w := by
+      simpa only [ExternalInsertionDiagram.vertexWeight, ExternalInsertionDiagram.restrictComponent] using
+        (prod_eq_prod_interactionSectors d.vertexGraph (fun v => w (d.vertexLabel v)))
+    _ = _ := by
+      apply Finset.prod_congr rfl
+      intro B _
+      rw [ExternalInsertionDiagram.componentOrderedDiagram, ExternalInsertionDiagram.slotCongr_vertexWeight]
+
 open Combinatorics in
 /-- Consecutive interaction-slot standardization of an actual connected
 component preserves the crossing count of its **restricted physical Wick
