@@ -167,7 +167,7 @@ private theorem operator_mul_operator_eq_exchange
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
   rw [hone]
   have h := completedAnticomm_operator_operator C D
-  unfold ScalarExchange.zetaCommutator at h
+  simp only [ScalarExchange.zetaCommutator_eq] at h
   exact sub_eq_iff_eq_add.mp h
 
 private theorem operator_comp_operatorProduct_eq_peelSum

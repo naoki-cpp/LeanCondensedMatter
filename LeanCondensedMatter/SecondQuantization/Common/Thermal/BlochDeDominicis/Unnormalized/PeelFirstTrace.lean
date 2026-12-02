@@ -56,7 +56,7 @@ theorem tsumTrace_diagonalEvolution_comp_peel
     intro p hp
     have hcomm' : C1 * p.1 - ζ • (p.1 * C1) =
         p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
-      simpa only [ScalarExchange.zetaCommutator, Module.End.mul_eq_comp,
+      simpa only [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp,
         Module.End.one_eq_id] using hcomm p hp
     exact (sub_eq_iff_eq_add).mp hcomm'
   have hopeq : C1.comp ((l.map Prod.fst).prod) =
