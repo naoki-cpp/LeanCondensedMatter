@@ -7,6 +7,8 @@
         "LeanCondensedMatter.RingTheory",
         "LeanCondensedMatter.LinearAlgebra",
         "LeanCondensedMatter.Geometry",
+        "LeanCondensedMatter.FunctionalAnalysis",
+        "LeanCondensedMatter.OperatorAlgebra",
         "LeanCondensedMatter.OperatorTheory",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics"

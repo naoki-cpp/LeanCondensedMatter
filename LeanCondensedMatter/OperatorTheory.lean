@@ -1,3 +1,4 @@
+import LeanCondensedMatter.OperatorTheory.Exponential
 import LeanCondensedMatter.OperatorTheory.FunctionSpace
 
 set_option linter.style.header false
@@ -5,5 +6,5 @@ set_option linter.style.header false
 /-!
 # Operator theory
 
-Operators on function spaces, including bounded multiplication and Schwartz differentiation.
+Exponentials acting on eigenvectors and operators on function spaces.
 -/

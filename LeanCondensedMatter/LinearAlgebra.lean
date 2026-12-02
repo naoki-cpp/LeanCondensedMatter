@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation
 import LeanCondensedMatter.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.LinearAlgebra.FiniteComponents
 import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
@@ -12,6 +13,6 @@ set_option linter.style.header false
 /-!
 # Linear algebra
 
-Finite weighted sums, finite-component endomorphisms, finitely supported linear maps and their support shifts,
+Eigenspace transport, finite weighted sums, finite-component endomorphisms, finitely supported linear maps and their support shifts,
 Cartesian matrix projectors, Pauli algebra, integral reflections and planar Gram identities.
 -/
