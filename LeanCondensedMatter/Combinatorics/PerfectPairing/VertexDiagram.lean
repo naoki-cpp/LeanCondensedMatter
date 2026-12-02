@@ -39,7 +39,7 @@ noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
 
 /-- The incidence graph retains all vertices, independently of their arity. -/
 noncomputable def vertexGraph (d : VertexDiagram Leg S) : SimpleGraph ↥S :=
-  Pairing.vertexGraph d.pairing Sigma.fst
+  PairingOn.vertexGraph d.pairing Sigma.fst
 
 /-- A connected diagram has a nonempty, preconnected vertex graph. -/
 def IsConnected (d : VertexDiagram Leg S) : Prop :=
@@ -57,7 +57,7 @@ theorem componentBlock_partner (d : VertexDiagram Leg S)
     (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
     d.vertexGraph.componentBlockOn p.1 =
       d.vertexGraph.componentBlockOn (d.pairing.partner p).1 :=
-  Pairing.vertexGraph_componentBlockOn_partner d.pairing Sigma.fst p
+  PairingOn.vertexGraph_componentBlockOn_partner d.pairing Sigma.fst p
 
 /-- Include the legs above a subset of vertices into the ambient diagram. -/
 private def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
@@ -65,6 +65,7 @@ private def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
       (Σ v : ↥S, Leg (d.vertexLabel v)) :=
   fun p => ⟨⟨p.1.1, h p.1.2⟩, p.2⟩
 
+omit [DecidableEq α] in
 private theorem includeLeg_injective (d : VertexDiagram Leg S) {B : Finset α}
     (h : B ⊆ S) : Function.Injective (d.includeLeg h) := by
   rintro ⟨v, p⟩ ⟨w, q⟩ hp
@@ -170,7 +171,7 @@ theorem restrictComponent_isConnected (d : VertexDiagram Leg S) {B : Finset α}
 
 /-- The legs of the reassembled label function are the dependent disjoint union
 of the component legs. No uniform local arity is needed. -/
-private def assemblyLegEquiv (π : Finpartition S)
+private noncomputable def assemblyLegEquiv (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) :
     (Σ v : ↥S, Leg ((F (π.equivSigmaParts v).1).vertexLabel (π.equivSigmaParts v).2)) ≃
       (Σ B : π.parts, Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :=
