@@ -69,40 +69,27 @@ theorem externalInsertionSlotLegSplitting_orderedRight_strictMono
     StrictMono (fun p : Fin (2 * (2 * S.card)) =>
       externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
         (Sum.inr (orderedLegToDiagramLeg S order p))) := by
-  intro S order
-  refine externalInsertionLegMap_strictMono
-    (E := 0) (E' := E) (T := S) (S := (Finset.univ : Finset (Fin N)))
-    (Finset.subset_univ S) _ (fun e => Fin.elim0 e) ?_ ?_ ?_
-  · intro e
-    exact Fin.elim0 e
-  · intro e
-    exact Fin.elim0 e
-  · intro v l
-    let i := (S.orderIsoOfFin rfl).symm v
-    let h : 2 * (2 * S.card) = S.card * 4 := by omega
-    let p := (orderedQuarticLegEquiv S.card).symm (i, l)
-    have hcoord : FiniteIndex.blockEquiv h p = (i, l) := by
-      change orderedQuarticLegEquiv S.card p = (i, l)
-      exact Equiv.apply_symm_apply _ _
-    have hp : p = externalInsertionInteractionLeg (E := 0) v l := by
-      have hv := congrArg Fin.val (FiniteIndex.eq_cast_mul_add_blockEquiv h p)
-      rw [hcoord] at hv
-      apply Fin.ext
-      rw [externalInsertionInteractionLeg_val]
-      simpa only [Fin.val_cast, Fin.val_mk, Prod.fst, Prod.snd,
-        Nat.zero_mul, Nat.zero_add, Nat.add_zero, Nat.mul_comm, Nat.add_comm, i] using hv
-    change externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-      (Sum.inr (orderedLegToDiagramLeg S order
-        (externalInsertionInteractionLeg (E := 0) v l))) = _
-    rw [← hp]
-    have hright := externalInsertionSlotLegSplitting_fixedRight_apply (E := E) T i l
-    change externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-      (Sum.inr (orderedLegToDiagramLeg S order p)) =
-        externalInsertionInteractionLeg (E := E)
-          (⟨(order i).1, Finset.mem_univ _⟩ : ↥(Finset.univ : Finset (Fin N))) l at hright
-    have hi : order i = v := (S.orderIsoOfFin rfl).apply_symm_apply v
-    rw [hi] at hright
-    exact hright
+  intro S order p q hpq
+  obtain ⟨⟨v, l⟩, rfl⟩ := (orderedQuarticLegEquiv S.card).symm.surjective p
+  obtain ⟨⟨w, k⟩, rfl⟩ := (orderedQuarticLegEquiv S.card).symm.surjective q
+  have hlex : v < w ∨ (v = w ∧ l < k) := by
+    have h := (FiniteIndex.blockEquiv_lt_iff
+      (show 2 * (2 * S.card) = S.card * 4 by omega)
+      ((orderedQuarticLegEquiv S.card).symm (v, l))
+      ((orderedQuarticLegEquiv S.card).symm (w, k))).mp hpq
+    simpa only [orderedQuarticLegEquiv, Equiv.apply_symm_apply] using h
+  calc
+    _ = externalInsertionInteractionLeg (E := E)
+        (⟨(order v).1, Finset.mem_univ _⟩ : ↥(Finset.univ : Finset (Fin N))) l :=
+      externalInsertionSlotLegSplitting_fixedRight_apply (E := E) T v l
+    _ < externalInsertionInteractionLeg (E := E)
+        (⟨(order w).1, Finset.mem_univ _⟩ : ↥(Finset.univ : Finset (Fin N))) k := by
+      rw [externalInsertionInteractionLeg_lt_iff]
+      rcases hlex with hv | ⟨h, hl⟩
+      · exact Or.inl ((S.orderIsoOfFin rfl).strictMono hv)
+      · subst w
+        exact Or.inr ⟨rfl, hl⟩
+    _ = _ := (externalInsertionSlotLegSplitting_fixedRight_apply (E := E) T w k).symm
 
 /-- A vacuum interaction leg precedes a support interaction leg precisely when
 its ambient vertex precedes the support vertex; local quartic indices do not matter. -/
