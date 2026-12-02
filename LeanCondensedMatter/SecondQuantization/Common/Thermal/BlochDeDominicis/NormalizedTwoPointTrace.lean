@@ -35,7 +35,7 @@ theorem normalizedTsumTrace_comp_eq_div_of_zetaCommutator
       c / (1 - ζ * Complex.exp ((q * β : ℝ) : ℂ)) := by
   have hsingle : ScalarExchange.peelSum Prod.fst Prod.snd ζ [(C₂, c)] =
       c • (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
-    simp [ScalarExchange.peelSum, Fin.sum_univ_one, Module.End.one_eq_id]
+    simp [ScalarExchange.peelSum, Module.End.one_eq_id]
   have hpeel := hpartition.mul_left c
   have h := tsumTrace_diagonalEvolution_comp_peel energy β q ζ C₁ [(C₂, c)] hC₁
     (by simpa using hcomm)

@@ -302,7 +302,7 @@ theorem grandCanonicalGibbsExpectation_pair_eq
     have hone :
         (1 : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) =
           ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
-    simp [ScalarExchange.peelSum, Fin.sum_univ_one, hone]
+    simp [ScalarExchange.peelSum, hone]
   rw [hpeel] at h
   exact h
 
