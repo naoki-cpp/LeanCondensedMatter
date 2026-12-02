@@ -38,12 +38,6 @@ noncomputable def boundedUnitaryEvolution (B : H →L[ℂ] H) (t : ℝ) : H →L
   NormedSpace.exp (-((t : ℂ) * I) • B)
 
 omit [CompleteSpace H] in
-/-- Unfold the bounded evolution to the explicit Schrödinger exponential. -/
-theorem boundedUnitaryEvolution_eq_exp (B : H →L[ℂ] H) (t : ℝ) :
-    boundedUnitaryEvolution B t = NormedSpace.exp (-((t : ℂ) * I) • B) := by
-  rfl
-
-omit [CompleteSpace H] in
 @[simp]
 theorem boundedUnitaryEvolution_zero (B : H →L[ℂ] H) :
     boundedUnitaryEvolution B 0 = 1 := by

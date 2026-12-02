@@ -52,7 +52,7 @@ structure KuboTimeReversalData (M d H : Type*)
   density : M → DensityOperator H
   density_stationary : ∀ m, Commute (system m).hamiltonian.1 (density m).op
   /-- Microscopic antiunitary on Hilbert-space vectors; no square constraint. -/
-  timeReversal : AntiunitaryMap H
+  timeReversal : H ≃ₗᵢ⋆[ℂ] H
   hamiltonian_reverse : ∀ m,
     timeReversal.conjugateOperator (system m).hamiltonian.1 =
       (system (reverse m)).hamiltonian.1

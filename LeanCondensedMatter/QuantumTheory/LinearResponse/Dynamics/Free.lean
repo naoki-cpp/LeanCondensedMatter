@@ -63,7 +63,7 @@ noncomputable def freePropagator (t : ℝ) : H →L[ℂ] H :=
 theorem freePropagator_eq_exp (t : ℝ) :
     freePropagator system t =
       NormedSpace.exp ((t : ℂ) • schrodingerGenerator system) := by
-  rw [freePropagator, LinearPMap.boundedUnitaryEvolution_eq_exp]
+  rw [freePropagator, LinearPMap.boundedUnitaryEvolution]
   congr 1
   simp only [schrodingerGenerator, smul_smul, div_eq_mul_inv]
   congr 1

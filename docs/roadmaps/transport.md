@@ -54,7 +54,7 @@ response with canonical electric-field normalization thus satisfies
 `ConductivityTensor.IsOnsagerReciprocal`. This is a finite-time statement,
 not the earlier infinite-time Lehmann evaluation. The `OperatorAlgebra.Conjugation.Antiunitary`
 module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
-a Mathlib continuous star-linear equivalence and proves the algebraic,
+a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
 and finite-dimensional exponential transformation laws without imposing a
 constraint on the square of the state-space antiunitary.
 The `OperatorAlgebra.Conjugation.Antiunitary` module

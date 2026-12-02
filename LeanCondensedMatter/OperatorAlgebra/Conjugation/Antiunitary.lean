@@ -1,9 +1,7 @@
 import LeanCondensedMatter.Analysis.Operator.FiniteTrace
 import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary
-import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
-import Mathlib.Topology.Algebra.Module.Star
 
 set_option linter.style.header false
 
@@ -14,22 +12,21 @@ The induced conjugation on bounded operators preserves multiplication and expone
 is conjugate-linear, and conjugates the ordinary finite-dimensional trace.
 -/
 
-
 noncomputable section
 
-namespace AntiunitaryMap
+namespace LinearIsometryEquiv
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable (Θ : AntiunitaryMap H)
+variable (Θ : H ≃ₗᵢ⋆[ℂ] H)
 
 /-- Conjugation of a bounded operator by a state-space antiunitary.
 Boundedness does not require the space to be finite dimensional. -/
-noncomputable def conjugateOperator (A : H →L[ℂ] H) : H →L[ℂ] H :=
-  (Θ.equiv.arrowCongrSL Θ.equiv) A
+noncomputable def conjugateOperator : (H →L[ℂ] H) ≃L⋆[ℂ] (H →L[ℂ] H) :=
+  Θ.toContinuousLinearEquiv.arrowCongrSL Θ.toContinuousLinearEquiv
 
 @[simp]
 theorem conjugateOperator_apply (A : H →L[ℂ] H) (x : H) :
-    Θ.conjugateOperator A x = Θ.equiv (A (Θ.equiv.symm x)) := rfl
+    Θ.conjugateOperator A x = Θ (A (Θ.symm x)) := rfl
 
 @[simp]
 theorem conjugateOperator_mul (A B : H →L[ℂ] H) :
@@ -37,12 +34,6 @@ theorem conjugateOperator_mul (A B : H →L[ℂ] H) :
       Θ.conjugateOperator A * Θ.conjugateOperator B := by
   ext x
   simp [conjugateOperator_apply]
-
-@[simp]
-theorem conjugateOperator_smul (c : ℂ) (A : H →L[ℂ] H) :
-    Θ.conjugateOperator (c • A) =
-      ((starRingEnd ℂ) c) • Θ.conjugateOperator A :=
-  (Θ.equiv.arrowCongrSL Θ.equiv).map_smulₛₗ c A
 
 /-- Antiunitary conjugation commutes with bounded-operator exponentiation
 on any complete complex inner-product space. -/
@@ -53,24 +44,14 @@ theorem conjugateOperator_exp [CompleteSpace H]
   letI : NormedAlgebra ℚ (H →L[ℂ] H) :=
     NormedAlgebra.restrictScalars ℚ ℂ _
   let f : (H →L[ℂ] H) →+* (H →L[ℂ] H) :=
-    { (Θ.equiv.arrowCongrSL Θ.equiv).toLinearEquiv.toAddEquiv.toAddMonoidHom with
-      map_one' := by ext x; exact Θ.equiv.apply_symm_apply x
+    { Θ.conjugateOperator.toLinearEquiv.toAddEquiv.toAddMonoidHom with
+      map_one' := by ext x; exact Θ.apply_symm_apply x
       map_mul' := Θ.conjugateOperator_mul }
-  exact NormedSpace.map_exp f (Θ.equiv.arrowCongrSL Θ.equiv).continuous A
-
-end AntiunitaryMap
-
-end
+  exact NormedSpace.map_exp f Θ.conjugateOperator.continuous A
 
 open ContinuousLinearMap
 
-noncomputable section
-
-namespace AntiunitaryMap
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 variable [FiniteDimensional ℂ H]
-variable (Θ : AntiunitaryMap H)
 
 /-- The ordinary finite-dimensional trace is conjugated by the induced
 operator action of any antiunitary on the Hilbert space. -/
@@ -79,27 +60,25 @@ theorem conjugateOperator_trace (A : H →L[ℂ] H) :
       star (finiteDimensionalOperatorTrace A) := by
   classical
   let b := stdOrthonormalBasis ℂ H
-  have horth : Orthonormal ℂ (fun i => Θ.equiv (b i)) := by
+  have horth : Orthonormal ℂ (fun i => Θ (b i)) := by
     apply (orthonormal_iff_ite).2
     intro i j
-    rw [Θ.inner_map, (orthonormal_iff_ite).1 b.orthonormal i j]
+    rw [Θ.inner_map_star, (orthonormal_iff_ite).1 b.orthonormal i j]
     split_ifs <;> simp
-  have hsp : ⊤ ≤ Submodule.span ℂ (Set.range (fun i => Θ.equiv (b i))) := by
+  have hsp : ⊤ ≤ Submodule.span ℂ (Set.range (fun i => Θ (b i))) := by
     rw [horth.linearIndependent.span_eq_top_of_card_eq_finrank' (by simp)]
   let b' := OrthonormalBasis.mk horth hsp
-  have hb' (i) : b' i = Θ.equiv (b i) :=
-    congrFun (OrthonormalBasis.coe_mk horth hsp) i
   rw [finiteDimensionalOperatorTrace_apply, finiteDimensionalOperatorTrace_apply,
     LinearMap.trace_eq_sum_inner _ b', LinearMap.trace_eq_sum_inner _ b, star_sum]
   apply Finset.sum_congr rfl
   intro i hi
-  rw [hb' i]
-  change inner ℂ (Θ.equiv (b i))
-      (Θ.equiv (A (Θ.equiv.symm (Θ.equiv (b i))))) =
+  rw [show b' i = Θ (b i) from congrFun (OrthonormalBasis.coe_mk horth hsp) i]
+  change inner ℂ (Θ (b i))
+      (Θ (A (Θ.symm (Θ (b i))))) =
     (starRingEnd ℂ) (inner ℂ (b i) (A (b i)))
-  rw [Θ.equiv.symm_apply_apply]
-  exact Θ.inner_map (b i) (A (b i))
+  rw [Θ.symm_apply_apply]
+  exact Θ.inner_map_star (b i) (A (b i))
 
-end AntiunitaryMap
+end LinearIsometryEquiv
 
 end
