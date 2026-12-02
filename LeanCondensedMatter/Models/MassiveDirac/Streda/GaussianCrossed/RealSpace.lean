@@ -335,7 +335,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
         source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
   fin_cases source <;>
-    simp [InternalSpace.pauliScalarCoefficient,
+    simp [InternalSpace.pauliScalarCoefficient_eq_entries,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel,
       gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
@@ -355,7 +355,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
         axis source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
   fin_cases source <;> cases axis <;>
-    simp [InternalSpace.pauliVectorCoefficient,
+    simp [InternalSpace.pauliVectorCoefficient_eq_entries,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
       gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,

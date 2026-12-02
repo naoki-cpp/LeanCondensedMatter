@@ -2,6 +2,7 @@ import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import Mathlib.LinearAlgebra.Prod
@@ -180,40 +181,38 @@ theorem pauliBasis_linearIndependent : LinearIndependent ℂ pauliBasis := by
   rw [hzero, mul_zero, Matrix.trace_zero] at htrace
   exact (mul_eq_zero.mp htrace.symm).resolve_left (by norm_num)
 
-/-- Scalar coordinate in the Pauli-affine basis. -/
-noncomputable def pauliScalarCoefficient : PauliMatrix →ₗ[ℂ] ℂ where
-  toFun M := (M 0 0 + M 1 1) / 2
-  map_add' M N := by
-    simp [Matrix.add_apply]
-    ring
-  map_smul' c M := by
-    simp [Matrix.smul_apply, smul_eq_mul]
-    ring
+/-- Scalar coordinate: half the matrix trace. -/
+noncomputable def pauliScalarCoefficient : PauliMatrix →ₗ[ℂ] ℂ :=
+  (1 / 2 : ℂ) • Matrix.traceLinearMap (Fin 2) ℂ ℂ
 
-/-- Vector coordinates in the Pauli-affine basis. -/
-noncomputable def pauliVectorCoefficient : PauliMatrix →ₗ[ℂ] (PauliAxis → ℂ) where
-  toFun M axis := match axis with
-    | .x => (M 0 1 + M 1 0) / 2
-    | .y => Complex.I * (M 0 1 - M 1 0) / 2
-    | .z => (M 0 0 - M 1 1) / 2
-  map_add' M N := by
-    funext axis
-    cases axis <;> simp [Matrix.add_apply] <;> ring
-  map_smul' c M := by
-    funext axis
-    cases axis <;> simp [Matrix.smul_apply, smul_eq_mul] <;> ring
+/-- Vector coordinates: the trace pairing with the Pauli basis. -/
+noncomputable def pauliVectorCoefficient : PauliMatrix →ₗ[ℂ] (PauliAxis → ℂ) :=
+  LinearMap.pi fun axis => pauliScalarCoefficient.comp (LinearMap.mulLeft ℂ (pauliBasis axis))
 
-/-- The identity coordinate is extracted by the trace-dual functional. -/
 theorem pauliScalarCoefficient_eq_half_trace (M : PauliMatrix) :
     pauliScalarCoefficient M = M.trace / 2 := by
-  simp [pauliScalarCoefficient, Matrix.trace_fin_two]
+  change (1 / 2 : ℂ) * M.trace = _
+  ring
 
-/-- Each Pauli coordinate is extracted by its trace-dual functional. -/
 theorem pauliVectorCoefficient_eq_half_trace (M : PauliMatrix) (axis : PauliAxis) :
-    pauliVectorCoefficient M axis = (pauliBasis axis * M).trace / 2 := by
+    pauliVectorCoefficient M axis = (pauliBasis axis * M).trace / 2 :=
+  pauliScalarCoefficient_eq_half_trace (pauliBasis axis * M)
+
+/-- Scalar coordinate in matrix entries. -/
+theorem pauliScalarCoefficient_eq_entries (M : PauliMatrix) :
+    pauliScalarCoefficient M = (M 0 0 + M 1 1) / 2 := by
+  rw [pauliScalarCoefficient_eq_half_trace, Matrix.trace_fin_two]
+
+/-- Vector coordinates in matrix entries. -/
+theorem pauliVectorCoefficient_eq_entries (M : PauliMatrix) (axis : PauliAxis) :
+    pauliVectorCoefficient M axis = match axis with
+    | .x => (M 0 1 + M 1 0) / 2
+    | .y => Complex.I * (M 0 1 - M 1 0) / 2
+    | .z => (M 0 0 - M 1 1) / 2 := by
+  rw [pauliVectorCoefficient_eq_half_trace]
   cases axis <;>
-    simp [pauliVectorCoefficient, pauliBasis, pauliX, pauliY, pauliZ,
-      Matrix.trace_fin_two, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two] <;> ring
+    simp [pauliBasis, pauliX, pauliY, pauliZ, Matrix.trace_fin_two,
+      Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two] <;> ring
 
 /-- The Pauli-affine coordinates identify the full matrix space with the direct product
 of the scalar and vector coordinate spaces. -/
@@ -223,7 +222,7 @@ noncomputable def pauliAffineCoordinates : PauliMatrix ≃ₗ[ℂ] ℂ × (Pauli
   left_inv M := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [pauliScalarCoefficient, pauliVectorCoefficient, pauliCombination_eq_components,
+      simp [pauliScalarCoefficient_eq_entries, pauliVectorCoefficient_eq_entries, pauliCombination_eq_components,
         pauliX, pauliY, pauliZ]
     all_goals ring_nf
     all_goals simp only [Complex.I_sq]
@@ -231,11 +230,11 @@ noncomputable def pauliAffineCoordinates : PauliMatrix ≃ₗ[ℂ] ℂ × (Pauli
   right_inv := by
     rintro ⟨a, u⟩
     apply Prod.ext
-    · simp [pauliScalarCoefficient, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
+    · simp [pauliScalarCoefficient_eq_entries, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
       ring
     · funext axis
       cases axis <;>
-        simp [pauliVectorCoefficient, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
+        simp [pauliVectorCoefficient_eq_entries, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
       all_goals ring_nf
       all_goals simp only [Complex.I_sq]
       all_goals ring
@@ -251,7 +250,7 @@ theorem eq_pauliAffine_coefficients (M : PauliMatrix) :
 /-- Conjugation by `σ_z` leaves the scalar Pauli coefficient unchanged. -/
 @[simp] theorem pauliScalarCoefficient_pauliZ_conjugate (M : PauliMatrix) :
     pauliScalarCoefficient (pauliZ * M * pauliZ) = pauliScalarCoefficient M := by
-  simp [pauliScalarCoefficient, pauliZ, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum,
+  simp [pauliScalarCoefficient_eq_entries, pauliZ, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum,
     Fin.sum_univ_two]
 
 /-- Axis action induced by conjugation with `σ_z`: the in-plane components change sign while the
@@ -266,7 +265,7 @@ def pauliZConjugateVector (u : PauliAxis → ℂ) : PauliAxis → ℂ
     pauliVectorCoefficient (pauliZ * M * pauliZ) =
       pauliZConjugateVector (pauliVectorCoefficient M) := by
   funext axis
-  cases axis <;> simp [pauliVectorCoefficient, pauliZConjugateVector, pauliZ,
+  cases axis <;> simp [pauliVectorCoefficient_eq_entries, pauliZConjugateVector, pauliZ,
     Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two] <;> ring
 
 /-- Trace of two Pauli-affine matrices in scalar/vector coefficient form. -/
@@ -393,7 +392,7 @@ theorem trace_parity_antisymmetric_xz_eq_transverse_minors
       rw [trace_four_antisymmetric_eq_pauliCoefficients]
       simp only [dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent]
       rw [htrans]
-      simp [M, pauliZ, pauliScalarCoefficient, pauliVectorCoefficient,
+      simp [M, pauliZ, pauliScalarCoefficient_eq_entries, pauliVectorCoefficient_eq_entries,
         Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two, hsym]
       ring_nf
 

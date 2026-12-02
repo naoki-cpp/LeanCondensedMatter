@@ -178,7 +178,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_y_eq_zero
   simp [finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient,
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix,
     finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
-    InternalSpace.pauliVectorCoefficient]
+    InternalSpace.pauliVectorCoefficient_eq_entries]
 
 /-- Pointwise scalar Pauli kernel of the positive-axis radial Born-Dyson Green integrand. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialGreenScalarKernel
@@ -213,7 +213,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoeffici
             side v m probeEnergy broadening disorderStrength hbar pMax radius p i j) =
       finiteCutoffContinuumBornDysonRadialGreenScalarKernel
         side v m probeEnergy broadening disorderStrength hbar pMax radius p := by
-  simp [InternalSpace.pauliScalarCoefficient,
+  simp [InternalSpace.pauliScalarCoefficient_eq_entries,
     finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
     finiteCutoffContinuumBornDysonRadialGreenScalarKernel]
   ring
@@ -230,7 +230,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoeffici
       finiteCutoffContinuumBornDysonRadialGreenPauliKernel
         axis side v m probeEnergy broadening disorderStrength hbar pMax radius p := by
   cases axis <;>
-    simp [InternalSpace.pauliVectorCoefficient,
+    simp [InternalSpace.pauliVectorCoefficient_eq_entries,
       finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialGreenPauliKernel]
   all_goals ring

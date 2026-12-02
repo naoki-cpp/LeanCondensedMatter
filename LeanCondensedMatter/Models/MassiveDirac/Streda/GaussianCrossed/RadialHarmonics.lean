@@ -244,7 +244,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
               finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
                 source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis) := by
       cases axis <;>
-        simp only [InternalSpace.pauliVectorCoefficient] <;> fun_prop
+        simp only [InternalSpace.pauliVectorCoefficient_eq_entries] <;> fun_prop
     simpa only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient]
       using hcoeff.intervalIntegrable 0 pMax
   have hxx := hkernel .x 0
