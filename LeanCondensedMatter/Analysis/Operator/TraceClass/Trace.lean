@@ -34,7 +34,8 @@ theorem summable_norm_inner_left_and_tsum_le_of_factorization
         Real.sqrt hA.normSq * Real.sqrt hB.normSq := by
   have hAW : IsHilbertSchmidt (A * W) := isHilbertSchmidt_comp_right hA W
   simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
-  have hpair := hAW.summable_norm_inner_apply_and_tsum_le hB d
+  have hpair := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+    (hAW.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)
   exact ⟨hpair.1, hpair.2.trans
     (mul_le_mul_of_nonneg_right
       (Real.sqrt_le_sqrt (hA.normSq_comp_right_le_of_norm_le_one W hW))
@@ -138,7 +139,8 @@ theorem IsTraceClass.summable_trace_diagonal {T : H →L[ℂ] H}
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
   simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
-    Summable.of_norm (hA.summable_norm_inner_apply_and_tsum_le hB d).1
+    Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+      (hA.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)).1
 
 /-- The diagonal `tsum` of a trace-class operator is independent of the Hilbert basis. -/
 private theorem trace_tsum_eq {ι κ : Type*} (d : HilbertBasis ι ℂ H)
