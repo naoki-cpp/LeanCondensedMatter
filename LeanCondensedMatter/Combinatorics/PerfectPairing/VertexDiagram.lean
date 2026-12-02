@@ -233,19 +233,7 @@ theorem componentPartition_reassemble (π : Finpartition S)
       G.Reachable u v ↔ (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 :=
     G.reachable_iff_same_fiber π.equivSigmaParts hadj
       (fun B u v => ((hF B).1 u v).map (reassembleComponentHom π F B)) u v
-  apply Finpartition.eq_of_part_eq_on
-  intro v hv
-  change G.componentBlockOn ⟨v, hv⟩ = π.part v
-  ext x
-  rw [G.mem_componentBlockOn]
-  constructor
-  · rintro ⟨hx, hr⟩
-    exact (π.mem_part_iff_part_eq_part hx hv).2
-      (congrArg Subtype.val ((hreach ⟨x, hx⟩ ⟨v, hv⟩).1 hr))
-  · intro hx
-    have hxS := π.le (π.part_mem.2 hv) hx
-    exact ⟨hxS, (hreach ⟨x, hxS⟩ ⟨v, hv⟩).2
-      (Subtype.ext ((π.mem_part_iff_part_eq_part hxS hv).1 hx))⟩
+  exact G.componentPartitionOn_eq_of_reachable_iff_same_part π hreach
 
 /-- Equality of label functions induces the canonical identification of legs. -/
 private def labelLegEquiv {d e : VertexDiagram Leg S}
