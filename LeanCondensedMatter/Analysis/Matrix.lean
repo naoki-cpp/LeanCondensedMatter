@@ -1,11 +1,10 @@
-import LeanCondensedMatter.Analysis.Matrix.Pauli
-import LeanCondensedMatter.Analysis.Matrix.PlanarGram
+import LeanCondensedMatter.Analysis.Matrix.PauliIntegral
+import LeanCondensedMatter.Analysis.Matrix.PauliRotation
 
 set_option linter.style.header false
 
 /-!
 # Matrix analysis
 
-Pauli matrix algebra and rotations, and planar
-Gram matrix constraints.
+Interval-integral Pauli coefficient extraction and planar spinor rotations.
 -/

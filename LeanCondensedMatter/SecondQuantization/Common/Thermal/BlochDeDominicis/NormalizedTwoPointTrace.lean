@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
+import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace
 
 set_option linter.style.header false

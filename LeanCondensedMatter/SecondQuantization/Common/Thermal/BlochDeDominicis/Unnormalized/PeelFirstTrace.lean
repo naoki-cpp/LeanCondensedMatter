@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
+import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation
 

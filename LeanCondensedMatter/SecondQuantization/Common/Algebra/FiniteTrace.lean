@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
+import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Trace

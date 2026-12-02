@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import LeanCondensedMatter.Analysis.Algebra.UnitaryEvolution
+import LeanCondensedMatter.Algebra.Star.UnitaryEvolution
+import LeanCondensedMatter.Analysis.Operator.UnitaryEvolution
 
 /-!
 # Hilbert-space Heisenberg evolution

@@ -13,6 +13,7 @@ import LeanCondensedMatter.Analysis.Operator.POVM
 import LeanCondensedMatter.Analysis.Operator.Spectral
 import LeanCondensedMatter.Analysis.Operator.TraceClass
 import LeanCondensedMatter.Analysis.Operator.Unbounded
+import LeanCondensedMatter.Analysis.Operator.UnitaryEvolution
 
 set_option linter.style.header false
 
@@ -22,5 +23,5 @@ set_option linter.style.header false
 Hilbert-space operator theory: adjoints and conjugation, unitary and antiunitary maps,
 compactness and spectral theory, bounded resolvents and unbounded operators, finite traces,
 Hilbert–Schmidt and trace-class operators, diagonal Fredholm determinants, Berry geometry,
-and multiplication and Schwartz-space operators.
+unitary-group norm preservation, and multiplication and Schwartz-space operators.
 -/

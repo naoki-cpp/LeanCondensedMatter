@@ -129,7 +129,7 @@ owns the reusable constant/first/second harmonic
 coefficient decomposition and ordinary full-angle cancellation laws. `Transport.Analysis.PolarFourier`
 consumes the same coefficient data for phase-weighted radial-axis reduction while keeping the
 zeroth, first-cosine, and second-cosine kernels explicit. Model layers supply coefficient values;
-Model-independent Pauli algebra belongs to `Analysis.Matrix.Pauli`; propagator data and
+Model-independent Pauli algebra belongs to `LinearAlgebra.Matrix.Pauli`; propagator data and
 physical radial normalizations remain model-owned. The opt-in mathematical
 modules `LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative`, `Primitive`, and
 `ImproperLimit` own uniform angular bounds, finite radial differentiation, integration by parts,
@@ -417,8 +417,9 @@ K0/K1/K2 momentum moments. Intermediate harmonic reductions stay private in that
 the explicit moments to attach physical current and trace prefactors. Ordered radial
 kernels remain distinct from the antisymmetric trace used for Hall conductivity.
 
-`Analysis.Matrix.Pauli` owns the model-independent two-level matrix algebra and
-`pauliScalarCoefficient_prefactor_intervalIntegral` /
+`LinearAlgebra.Matrix.Pauli` owns the model-independent two-level matrix algebra.
+`Analysis.Matrix.PauliRotation` supplies planar spinor rotations, while
+`Analysis.Matrix.PauliIntegral` owns `pauliScalarCoefficient_prefactor_intervalIntegral` /
 `pauliVectorCoefficient_prefactor_intervalIntegral`, which extract Pauli coefficients through
 entrywise interval integrals with a complex prefactor. The identities use Mathlib's
 integral linearity with explicit integrability; physical spin normalization belongs downstream. `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`

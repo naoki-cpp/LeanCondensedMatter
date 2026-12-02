@@ -28,9 +28,10 @@ with unitarity, norm preservation, Schrödinger-picture state evolution, Heisenb
 evolution, density-operator evolution, density-state expectation equivalence between pictures,
 and preservation of the pure-density predicate.
 
-`Analysis/Algebra/UnitaryEvolution` owns general unitary-group conjugation and its algebraic laws for a
+`Algebra/Star/UnitaryEvolution` owns general unitary-group conjugation and its algebraic laws for a
 one-parameter unitary group `U : Multiplicative ℝ →* unitary (H →L[ℂ] H)`.
 `heisenbergEvolution U t` is the star-algebra automorphism `A ↦ U(t)† A U(t)`.
+`Analysis/Operator/UnitaryEvolution` supplies the norm-preservation law.
 Composition, relative-time commutators, norm preservation, and `IsStationary` do not assume a
 bounded generator or operator-norm continuity. The group uses Mathlib's monoid homomorphism and
 unitary subtype, without an additional dynamics structure.

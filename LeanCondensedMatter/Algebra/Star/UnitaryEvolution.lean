@@ -1,5 +1,4 @@
 import Mathlib.Basic.Complex.Basic
-import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Algebra.Star.UnitaryStarAlgAut
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Algebra.Lie.OfAssociative
@@ -11,7 +10,7 @@ set_option linter.style.header false
 
 A unitary representation of an additive group induces the conjugation automorphisms
 `A ↦ U(t)⋆ A U(t)`, also called Heisenberg evolution. The algebraic laws require only a
-complex star algebra; the norm law additionally requires a C-star ring. No Hilbert space,
+complex star algebra. No Hilbert space,
 Hamiltonian, continuity or differentiability is assumed.
 -/
 
@@ -66,19 +65,5 @@ theorem UnitaryEvolution.conjugation_eq_self_of_commute (t : G) (A : R)
     Unitary.star_mul_self_of_mem (U (Multiplicative.ofAdd t)).property, one_mul]
 
 end Algebraic
-
-section Normed
-
-variable {G R : Type*} [AddGroup G] [NormedRing R] [StarRing R] [Algebra ℂ R] [CStarRing R]
-variable (U : Multiplicative G →* unitary R)
-
-/-- Unitary conjugation preserves the norm in any complex C-star ring. -/
-@[simp]
-theorem norm_heisenbergEvolution (A : R) (t : G) :
-    ‖UnitaryEvolution.conjugation U t A‖ = ‖A‖ := by
-  rw [heisenbergEvolution_apply, ← Unitary.coe_star,
-    CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul]
-
-end Normed
 
 end

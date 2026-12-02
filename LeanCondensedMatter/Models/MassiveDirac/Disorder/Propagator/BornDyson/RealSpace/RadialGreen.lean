@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Matrix.PauliIntegral
 import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Bessel
 import LeanCondensedMatter.Transport.Analysis.PolarFourier
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
