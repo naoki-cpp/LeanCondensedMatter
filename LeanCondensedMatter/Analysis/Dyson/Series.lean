@@ -7,6 +7,8 @@ import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Mathlib.LinearAlgebra.Multilinear.Curry
+import Mathlib.Topology.ContinuousMap.Algebra
 
 set_option linter.style.header false
 
@@ -236,25 +238,64 @@ noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
+/-- The signed primitive is linear on continuous operator-valued functions. -/
+private def negativePrimitive : C(ℝ, A) →ₗ[ℂ] C(ℝ, A) where
+  toFun f := ⟨fun t => -∫ s in (0 : ℝ)..t, f s,
+    (intervalIntegral.differentiable_integral_of_continuous (a := 0)
+      f.continuous).continuous.neg⟩
+  map_add' f g := by
+    ext t
+    change -(∫ s in (0 : ℝ)..t, f s + g s) =
+      -(∫ s in (0 : ℝ)..t, f s) + -(∫ s in (0 : ℝ)..t, g s)
+    rw [intervalIntegral.integral_add (f.continuous.intervalIntegrable 0 t)
+      (g.continuous.intervalIntegrable 0 t), neg_add]
+  map_smul' c f := by
+    ext t
+    change -(∫ s in (0 : ℝ)..t, c • f s) =
+      c • -(∫ s in (0 : ℝ)..t, f s)
+    rw [intervalIntegral.integral_smul, smul_neg]
+
+/-- The ordered Dyson coefficient is multilinear on the continuous
+operator families, with values in continuous time-dependent operators.
+Recursion is composition of a linear primitive with left multiplication
+and the lower-order multilinear map. -/
+def mixedCoeffMultilinear : (n : ℕ) →
+    MultilinearMap ℂ (fun _ : Fin n => C(ℝ, A)) C(ℝ, A)
+  | 0 => MultilinearMap.constOfIsEmpty ℂ _ 1
+  | n + 1 =>
+      ({ toFun := fun x => negativePrimitive.compMultilinearMap
+          (((LinearMap.mul ℂ C(ℝ, A)) x).compMultilinearMap
+            (mixedCoeffMultilinear n))
+         map_add' := fun x y => by
+           simp only [map_add, LinearMap.add_compMultilinearMap,
+             LinearMap.compMultilinearMap_add]
+         map_smul' := fun c x => by
+           simp only [map_smul, LinearMap.smul_compMultilinearMap,
+             LinearMap.compMultilinearMap_smul, RingHom.id_apply] } :
+        C(ℝ, A) →ₗ[ℂ] MultilinearMap ℂ (fun _ : Fin n => C(ℝ, A)) C(ℝ, A)).uncurryLeft
+
+/-- The bundled multilinear coefficient agrees with the original recursive
+coefficient on continuous operator families. -/
+theorem mixedCoeffMultilinear_apply (n : ℕ) (F : Fin n → C(ℝ, A)) (τ : ℝ) :
+    mixedCoeffMultilinear n F τ = mixedCoeff n (fun i t => F i t) τ := by
+  induction n generalizing τ with
+  | zero => rfl
+  | succ n ih =>
+      change -(∫ s in (0 : ℝ)..τ, F 0 s *
+        mixedCoeffMultilinear n (fun i => F i.succ) s) =
+        -(∫ s in (0 : ℝ)..τ, F 0 s *
+          mixedCoeff n (fun i t => F i.succ t) s)
+      simp_rw [ih (fun i => F i.succ)]
+
 /-- Continuous operator families have continuous mixed ordered coefficients. -/
 theorem continuous_mixedCoeff (n : ℕ) (F : Fin n → ℝ → A)
     (hF : ∀ i, Continuous (F i)) : Continuous (mixedCoeff n F) := by
-  induction n with
-  | zero =>
-      change Continuous (fun _ : ℝ => (1 : A))
-      exact continuous_const
-  | succ n ih =>
-      rw [continuous_iff_continuousAt]
-      intro τ
-      have hIntegrand : Continuous (fun σ : ℝ => F 0 σ *
-          mixedCoeff n (fun i => F i.succ) σ) :=
-        (hF 0).mul (ih (fun i => F i.succ) (fun i => hF i.succ))
-      have hPrimitive :=
-        intervalIntegral.integral_hasDerivAt_right
-          (hIntegrand.intervalIntegrable 0 τ)
-          hIntegrand.stronglyMeasurable.stronglyMeasurableAtFilter
-          hIntegrand.continuousAt
-      exact hPrimitive.continuousAt.neg
+  let G : Fin n → C(ℝ, A) := fun i => ⟨F i, hF i⟩
+  have heq : (fun t => mixedCoeffMultilinear n G t) = mixedCoeff n F := by
+    funext t
+    exact mixedCoeffMultilinear_apply n G t
+  rw [← heq]
+  exact (mixedCoeffMultilinear n G).continuous
 
 /-- Continuous interaction families have continuous generic Dyson coefficients. -/
 theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
@@ -263,65 +304,38 @@ theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
 
 /-- The homogeneous Dyson coefficient of a finite linear combination of
 continuous operator families is the sum of its ordered source words.
-Each word has its own scalar monomial and preserves the operator order.
-This is the finite-source expansion at the coefficient level; no
-commutation of the source operators is required. -/
+The expansion is the ordinary finite-sum and scalar-product law for
+multilinear maps; no commutation of source operators is required. -/
 theorem coeff_sum_smul {ι : Type*} [Fintype ι]
     (V : ι → ℝ → A) (hV : ∀ i, Continuous (V i))
     (z : ι → ℂ) (n : ℕ) (τ : ℝ) :
     coeff (fun t => ∑ i, z i • V i t) n τ =
       ∑ w : Fin n → ι, (∏ j, z (w j)) • mixedCoeff n (fun j => V (w j)) τ := by
   classical
-  induction n generalizing τ with
-  | zero =>
-      letI : Unique (Fin 0 → ι) := Pi.uniqueOfIsEmpty _
-      simp [coeff, mixedCoeff]
-  | succ n ih =>
-      have hcont (i : ι) (w : Fin n → ι) :
-          Continuous (fun t : ℝ => (z i * ∏ j, z (w j)) •
-            (V i t * mixedCoeff n (fun j => V (w j)) t)) :=
-        continuous_const.smul ((hV i).mul
-          (continuous_mixedCoeff n _ (fun j => hV (w j))))
-      calc
-        _ = -∫ t in (0 : ℝ)..τ, ∑ i : ι, ∑ w : Fin n → ι,
-            (z i * ∏ j, z (w j)) • (V i t * mixedCoeff n (fun j => V (w j)) t) := by
-          rw [coeff_succ]
-          congr 1
-          apply intervalIntegral.integral_congr
-          intro t _
-          dsimp only
-          rw [ih t, Finset.sum_mul]
-          apply Finset.sum_congr rfl
-          intro i _
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro w _
-          rw [smul_mul_assoc, mul_smul_comm, smul_smul]
-        _ = ∑ i : ι, ∑ w : Fin n → ι, (z i * ∏ j, z (w j)) •
-            mixedCoeff (n + 1) (fun j => V ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) τ := by
-          rw [intervalIntegral.integral_finsetSum
-            (fun i _ => (continuous_finsetSum _ fun w _ => hcont i w).intervalIntegrable 0 τ),
-            ← Finset.sum_neg_distrib]
-          apply Finset.sum_congr rfl
-          intro i _
-          rw [intervalIntegral.integral_finsetSum
-            (fun w _ => (hcont i w).intervalIntegrable 0 τ), ← Finset.sum_neg_distrib]
-          apply Finset.sum_congr rfl
-          intro w _
-          rw [intervalIntegral.integral_smul]
-          simp only [mixedCoeff, Fin.cons_zero, Fin.cons_succ, smul_neg]
-        _ = _ := by
-          rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
-            (fun w => (∏ j, z (w j)) • mixedCoeff (n + 1) (fun j => V (w j)) τ),
-            Fintype.sum_prod_type]
-          apply Finset.sum_congr rfl
-          intro i _
-          apply Finset.sum_congr rfl
-          intro w _
-          change (z i * ∏ j, z (w j)) • mixedCoeff (n + 1) (fun j => V ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) τ =
-            (∏ j, z ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) • mixedCoeff (n + 1) (fun j => V ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) τ
-          rw [Fin.prod_univ_succ]
-          simp only [Fin.cons_zero, Fin.cons_succ]
+  let W : ι → C(ℝ, A) := fun i => ⟨V i, hV i⟩
+  let D : MultilinearMap ℂ (fun _ : Fin n => C(ℝ, A)) A :=
+    (ContinuousMap.evalCLM ℂ τ).toLinearMap.compMultilinearMap (mixedCoeffMultilinear n)
+  have hD (F : Fin n → C(ℝ, A)) :
+      D F = mixedCoeff n (fun i t => F i t) τ :=
+    mixedCoeffMultilinear_apply n F τ
+  calc
+    _ = D (fun _ => ∑ i, z i • W i) := by
+      rw [hD]
+      have heq : (fun (_ : Fin n) (t : ℝ) => (∑ i, z i • W i) t) =
+          (fun _ t => ∑ i, z i • V i t) := by
+        funext j t
+        change ContinuousMap.evalCLM ℂ t (∑ i, z i • W i) = _
+        rw [map_sum]
+        simp only [map_smul, ContinuousMap.evalCLM_apply]
+        rfl
+      rw [heq]
+      rfl
+    _ = ∑ w : Fin n → ι, D (fun j => z (w j) • W (w j)) :=
+      D.map_sum (fun _ i => z i • W i)
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro w _
+      rw [D.map_smul_univ, hD]
 
 /-- Perturbatively weighted Dyson coefficients are continuous in time. -/
 theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
