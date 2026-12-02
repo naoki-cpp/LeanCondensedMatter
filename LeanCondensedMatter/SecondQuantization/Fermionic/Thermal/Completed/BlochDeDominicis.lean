@@ -219,7 +219,7 @@ private theorem grandCanonicalGibbsExpectation_peelSum_eq_sum
       ∑ j : Fin l.length,
         ((-1 : ℂ) ^ (j : ℕ)) * C₁.anticommutatorValue (l[(j : ℕ)]'j.isLt) *
           grandCanonicalGibbsExpectation ε β μ hsum (l.eraseIdx j) := by
-  rw [ScalarExchange.peelSum_eq_sum, map_sum]
+  rw [ScalarExchange.peelSum, map_sum]
   apply Finset.sum_congr rfl
   intro j _
   rw [map_smul]
@@ -302,7 +302,7 @@ theorem grandCanonicalGibbsExpectation_pair_eq
     have hone :
         (1 : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) =
           ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
-    simp [ScalarExchange.peelSum, hone]
+    simp [ScalarExchange.peelSum, Fin.sum_univ_one, hone]
   rw [hpeel] at h
   exact h
 

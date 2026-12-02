@@ -112,41 +112,13 @@ theorem eq_div_mul_of_eq_add_mul_of_eq_mul {F : Type*} [Field F]
 
 variable {R : Type*} [CommSemiring R]
 
-/-- The exchange terms generated while pushing one labelled algebra element through a finite tail. -/
-@[simp]
+/-- The exchange sum over the removed position, with all other factors in their original order. -/
 noncomputable def peelSum {Label A : Type*} [Semiring A] [Algebra R A]
     (element : Label → A) (exchangeCoeff : Label → R)
-    (ζ : R) : List Label → A
-  | [] => 0
-  | D :: t =>
-      exchangeCoeff D • (t.map element).prod +
-        ζ • (element D * peelSum element exchangeCoeff ζ t)
-
-/-- The recursive exchange sum is a finite sum over the removed position. The remaining factors
-retain their original order; no commutativity or exchange relation is required. -/
-theorem peelSum_eq_sum {Label A : Type*} [Semiring A] [Algebra R A]
-    (element : Label → A) (exchangeCoeff : Label → R)
-    (ζ : R) (l : List Label) :
-    peelSum element exchangeCoeff ζ l =
-      ∑ j : Fin l.length,
-        (ζ ^ (j : ℕ) * exchangeCoeff (l[(j : ℕ)]'j.isLt)) •
-          ((l.eraseIdx j).map element).prod := by
-  induction l with
-  | nil => simp [peelSum]
-  | cons D t ih =>
-      rw [peelSum]
-      simp only [List.length_cons]
-      rw [Fin.sum_univ_succ]
-      simp only [Fin.val_zero, pow_zero, one_mul, List.getElem_cons_zero,
-        List.eraseIdx_cons_zero]
-      congr 1
-      rw [ih, Finset.mul_sum, Finset.smul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      simp only [Fin.val_succ, List.getElem_cons_succ, List.eraseIdx_cons_succ,
-        List.map_cons, List.prod_cons, pow_succ, mul_smul_comm, smul_smul]
-      congr 1
-      ring
+    (ζ : R) (l : List Label) : A :=
+  ∑ j : Fin l.length,
+    (ζ ^ (j : ℕ) * exchangeCoeff (l[(j : ℕ)]'j.isLt)) •
+      ((l.eraseIdx j).map element).prod
 
 /-- Peel a fixed element through a finite product when the exchange relation holds only
 for factors appearing in the given list. No relations between the tail factors are needed. -/
@@ -166,6 +138,21 @@ theorem mul_prod_eq_peelSum
       simp [peelSum]
   | cons D t ih =>
       intro hExchange
+      have hpeel : peelSum element exchangeCoeff ζ (D :: t) =
+          exchangeCoeff D • (t.map element).prod +
+            ζ • (element D * peelSum element exchangeCoeff ζ t) := by
+        simp only [peelSum, List.length_cons]
+        rw [Fin.sum_univ_succ]
+        simp only [Fin.val_zero, pow_zero, one_mul, List.getElem_cons_zero,
+          List.eraseIdx_cons_zero]
+        congr 1
+        rw [Finset.mul_sum, Finset.smul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        simp only [Fin.val_succ, List.getElem_cons_succ, List.eraseIdx_cons_succ,
+          List.map_cons, List.prod_cons, pow_succ, mul_smul_comm, smul_smul]
+        congr 1
+        ring
       have hhead := hExchange D (by simp)
       have htail : ∀ E ∈ t,
           C * element E =
@@ -173,7 +160,7 @@ theorem mul_prod_eq_peelSum
         intro E hE
         exact hExchange E (List.mem_cons_of_mem D hE)
       have iht := ih htail
-      simp only [List.map_cons, List.prod_cons, peelSum, List.length_cons]
+      simp only [List.map_cons, List.prod_cons, hpeel, List.length_cons]
       rw [← mul_assoc, hhead, add_mul, smul_mul_assoc, one_mul, smul_mul_assoc]
       rw [mul_assoc (element D) (C) _, iht, mul_add, mul_smul_comm]
       rw [smul_add, smul_smul, pow_succ, ← mul_assoc]

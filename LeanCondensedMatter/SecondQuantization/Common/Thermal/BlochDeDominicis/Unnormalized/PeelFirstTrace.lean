@@ -20,7 +20,7 @@ of configuration cardinality. Finite Gibbs expectations specialize it through au
 and the finite trace-coordinate bridge; infinite bosonic occupation spaces provide convergence proofs.
 Summability of the rotated diagonal tail follows from the corresponding double-series hypothesis.
 
-`ScalarExchange.peelSum_eq_sum` supplies the position-indexed form used to
+`ScalarExchange.peelSum` is defined in the position-indexed form used to
 match individual exchange terms with perfect-pairing recursion.
 -/
 
