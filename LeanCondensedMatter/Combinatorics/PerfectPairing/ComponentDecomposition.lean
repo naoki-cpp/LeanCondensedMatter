@@ -72,17 +72,10 @@ theorem PairingOn.prod_pairs_eq_prod_components [Fintype ι]
     (∏ pr ∈ global.pairs, pairValue pr.1 pr.2) =
       ∏ B, ∏ pr ∈ (componentPairing B).pairs,
         localPairValue B pr.1 pr.2 := by
-  classical
-  calc
-    _ = ∏ pr : (Σ B, (componentPairing B).NormalizedPair),
-        localPairValue pr.1 pr.2.1.1 pr.2.1.2 :=
-      global.prod_pairs_eq_prod_of_equiv componentPairEquiv pairValue _
-        (fun pr => hvalue pr.1 pr.2)
-    _ = _ := by
-      rw [Fintype.prod_sigma]
-      apply Fintype.prod_congr
-      intro B
-      exact (componentPairing B).prod_normalizedPair_eq_prod_pairs (localPairValue B)
+  simpa only [Fintype.prod_sigma, PairingOn.prod_normalizedPair_eq_prod_pairs] using
+    global.prod_pairs_eq_prod_of_equiv componentPairEquiv pairValue
+      (fun pr => localPairValue pr.1 pr.2.1.1 pr.2.1.2)
+      (fun pr => hvalue pr.1 pr.2)
 
 /-- Scalar pairing evaluation factors into a residual factor and component evaluations when both
 its weight and its pair kernel respect the component-pair decomposition. -/
