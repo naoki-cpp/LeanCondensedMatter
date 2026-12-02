@@ -290,6 +290,7 @@ theorem sum_preconnectedDyson_eq_connectedCoefficient
   unfold connectedExternalInsertionDysonCoefficient
   calc
     _ = ∑ d : X, if P d then (if L d then w d else 0) else 0 := by
+      symm
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = ∑ d : X, if V d then (if L d then (if C d then w d else 0) else 0) else 0 := by
       apply Finset.sum_congr rfl
