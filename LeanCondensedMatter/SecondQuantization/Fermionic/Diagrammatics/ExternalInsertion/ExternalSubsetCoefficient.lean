@@ -167,30 +167,21 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
   let weight : P → ℂ := fun d => w d.1
   have hmem (d : P) : sizeOf d ∈ sizes := by
     exact Finset.mem_piAntidiag.mpr
-      ⟨(Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mp ⟨(e d).1.2⟩),
+      ⟨Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mp ⟨(e d).1.2⟩,
         fun _ _ => Finset.mem_univ _⟩
-  have hphysical :
-      (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
-        if externalComponentPartition d.1.1.vertexGraph = π then amplitude d.1.1 else 0) =
-        ∑ d : P, weight d := by
-    rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels amplitude]
-    change (∑ d : V, if Q d then w d else 0) = ∑ d : P, weight d
-    simpa only [Finset.sum_filter] using
-      (Finset.sum_subtype (p := Q) ((Finset.univ : Finset V).filter Q)
-        (fun _ => by simp only [Finset.mem_filter, Finset.mem_univ, true_and]) w)
-  have hgroup :
-      (∑ d : P, weight d) =
-        ∑ size ∈ sizes, ∑ d : {d : P // sizeOf d = size}, weight d.1 := by
-    rw [(Finset.sum_fiberwise_of_maps_to
-      (s := (Finset.univ : Finset P)) (t := sizes) (g := sizeOf)
-      (fun d _ => hmem d) weight).symm]
-    apply Finset.sum_congr rfl
-    intro size _
-    rw [← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   calc
-    _ = ∑ d : P, weight d := hphysical
+    _ = ∑ d : P, weight d := by
+      rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels amplitude]
+      change (∑ d : V, if Q d then w d else 0) = ∑ d : P, weight d
+      rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = ∑ size ∈ sizes,
-          ∑ d : {d : P // sizeOf d = size}, weight d.1 := hgroup
+          ∑ d : {d : P // sizeOf d = size}, weight d.1 := by
+      rw [(Finset.sum_fiberwise_of_maps_to
+        (s := (Finset.univ : Finset P)) (t := sizes) (g := sizeOf)
+        (fun d _ => hmem d) weight).symm]
+      apply Finset.sum_congr rfl
+      intro size _
+      rw [← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = _ := by
       apply Finset.sum_congr rfl
       intro size hs
@@ -299,20 +290,15 @@ theorem sum_preconnectedDyson_eq_connectedCoefficient
   unfold connectedExternalInsertionDysonCoefficient
   calc
     _ = ∑ d : X, if P d then (if L d then w d else 0) else 0 := by
-      simpa only [Finset.sum_filter] using
-        (Finset.sum_subtype (p := P) ((Finset.univ : Finset X).filter P)
-          (fun d => by simp only [Finset.mem_filter, Finset.mem_univ, true_and])
-          (fun d => if L d then w d else 0)).symm
+      symm
+      rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = ∑ d : X, if V d then (if L d then (if C d then w d else 0) else 0) else 0 := by
       apply Finset.sum_congr rfl
       intro d _
       by_cases hv : V d <;> by_cases hc : C d <;> by_cases hl : L d <;>
         simp only [hpre d, hv, hc, hl, true_and, false_and, and_false, ↓reduceIte]
     _ = ∑ d : {d : X // V d}, if L d.1 then (if C d.1 then w d.1 else 0) else 0 := by
-      simpa only [Finset.sum_filter] using
-        (Finset.sum_subtype (p := V) ((Finset.univ : Finset X).filter V)
-          (fun d => by simp only [Finset.mem_filter, Finset.mem_univ, true_and])
-          (fun d => if L d then (if C d then w d else 0) else 0))
+      rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
     _ = _ :=
       (sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
         labels (fun d : X => if C d then w d else 0)).symm
@@ -388,7 +374,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     connectedExternalInsertionDysonSeries ε β g
       (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
       (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
-  have hblock (B : π.parts) : preSeries B = connSeries B := by
+  have hblock : preSeries = connSeries := by
+    funext B
     apply PowerSeries.ext
     intro m
     simpa only [preSeries, connSeries, connectedExternalInsertionDysonSeries,
@@ -402,10 +389,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, preSeries B) :=
       sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
         anchor π heven ε β hβ g labels times
-    _ = _ := by
-      apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
-      apply congrArg (PowerSeries.coeff n)
-      exact Finset.prod_congr rfl (fun B _ => hblock B)
+    _ = _ := by rw [hblock]
 
 open Classical in
 /-- The full genuine vacuum-free physical Dyson coefficient is the sum
