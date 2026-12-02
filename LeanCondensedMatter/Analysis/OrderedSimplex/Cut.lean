@@ -22,29 +22,31 @@ open MeasureTheory Set
 
 noncomputable section
 
-private def aboveCutCount {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) : ℕ :=
+/-- Number of time coordinates strictly above a fixed cut. -/
+def orderedSimplexAboveCutCount {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) : ℕ :=
   ∑ i : Fin n, if c < σ i then 1 else 0
 
 private theorem aboveCutCount_le {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) :
-    aboveCutCount c σ ≤ n := by
+    orderedSimplexAboveCutCount c σ ≤ n := by
   calc
-    aboveCutCount c σ ≤ ∑ _ : Fin n, (1 : ℕ) :=
+    orderedSimplexAboveCutCount c σ ≤ ∑ _ : Fin n, (1 : ℕ) :=
       Finset.sum_le_sum fun i _ => by split_ifs <;> omega
     _ = n := by simp
 
 private theorem aboveCutCount_eq_zero {n : ℕ} {c : ℝ} {σ : Fin n → ℝ}
-    (h : ∀ i, σ i ≤ c) : aboveCutCount c σ = 0 := by
-  simp [aboveCutCount, not_lt_of_ge (h _)]
+    (h : ∀ i, σ i ≤ c) : orderedSimplexAboveCutCount c σ = 0 := by
+  unfold orderedSimplexAboveCutCount
+  exact Finset.sum_eq_zero fun i _ => if_neg (not_lt_of_ge (h i))
 
 private theorem aboveCutCount_cons {n : ℕ} (c t : ℝ) (σ : Fin n → ℝ) :
-    aboveCutCount c (Fin.cons t σ) =
-      if c < t then aboveCutCount c σ + 1 else aboveCutCount c σ := by
-  simp only [aboveCutCount, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
+    orderedSimplexAboveCutCount c (Fin.cons t σ) =
+      if c < t then orderedSimplexAboveCutCount c σ + 1 else orderedSimplexAboveCutCount c σ := by
+  simp only [orderedSimplexAboveCutCount, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
   split_ifs <;> omega
 
 private theorem measurable_aboveCutCount {n : ℕ} (c : ℝ) :
-    Measurable (aboveCutCount (n := n) c) := by
-  unfold aboveCutCount
+    Measurable (orderedSimplexAboveCutCount (n := n) c) := by
+  unfold orderedSimplexAboveCutCount
   apply Finset.measurable_sum
   intro i _
   exact Measurable.ite
@@ -53,9 +55,9 @@ private theorem measurable_aboveCutCount {n : ℕ} (c : ℝ) :
 
 private theorem measurableLocallyBounded_cut {n : ℕ} {f : (Fin n → ℝ) → ℂ}
     (hf : MeasurableLocallyBounded f) (c : ℝ) (k : ℕ) :
-    MeasurableLocallyBounded (fun σ => if aboveCutCount c σ = k then f σ else 0) := by
+    MeasurableLocallyBounded (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0) := by
   classical
-  have hs : MeasurableSet {σ : Fin n → ℝ | aboveCutCount c σ = k} :=
+  have hs : MeasurableSet {σ : Fin n → ℝ | orderedSimplexAboveCutCount c σ = k} :=
     (measurable_aboveCutCount (n := n) c) (measurableSet_singleton k)
   refine ⟨Measurable.ite hs hf.1 measurable_const, ?_⟩
   intro R hR
@@ -80,10 +82,10 @@ def orderedSimplexCutIntegral :
 
 private theorem orderedSimplexIntegral_cut_below (n k : ℕ) {c β : ℝ}
     (hβ : 0 ≤ β) (hbc : β ≤ c) (f : (Fin n → ℝ) → ℂ) :
-    orderedSimplexIntegral n β (fun σ => if aboveCutCount c σ = k then f σ else 0) =
+    orderedSimplexIntegral n β (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0) =
       if k = 0 then orderedSimplexIntegral n β f else 0 := by
   have h := orderedSimplexIntegral_congr_of_strictAnti n β hβ
-    (fun σ => if aboveCutCount c σ = k then f σ else 0)
+    (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0)
     (fun σ => if k = 0 then f σ else 0) (by
       intro σ _ hσ
       rw [aboveCutCount_eq_zero (fun i => (hσ i).le.trans hbc)]
@@ -98,13 +100,13 @@ by the lower simplex. This also accounts for cuts at either endpoint. -/
 theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
     (hc : 0 ≤ c) (hcb : c ≤ β) (f : (Fin n → ℝ) → ℂ)
     (hf : MeasurableLocallyBounded f) :
-    orderedSimplexIntegral n β (fun σ => if aboveCutCount c σ = k then f σ else 0) =
+    orderedSimplexIntegral n β (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0) =
       orderedSimplexCutIntegral n k c β f := by
   induction n generalizing k β with
-  | zero => cases k <;> simp [aboveCutCount, orderedSimplexCutIntegral]
+  | zero => cases k <;> simp [orderedSimplexAboveCutCount, orderedSimplexCutIntegral]
   | succ n ih =>
       let F : (Fin (n + 1) → ℝ) → ℂ :=
-        fun σ => if aboveCutCount c σ = k then f σ else 0
+        fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0
       let G : ℝ → ℂ := fun t =>
         orderedSimplexIntegral n t (fun rest => F (Fin.cons t rest))
       have hG : IntervalIntegrable G volume 0 β :=
@@ -134,7 +136,7 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
             intro t ht
             dsimp only [G, F]
             have hzero : (fun rest : Fin n → ℝ =>
-                if aboveCutCount c (Fin.cons t rest) = 0 then f (Fin.cons t rest) else 0) =
+                if orderedSimplexAboveCutCount c (Fin.cons t rest) = 0 then f (Fin.cons t rest) else 0) =
                 fun _ => (0 : ℂ) := by
               funext rest
               simp [aboveCutCount_cons, ht.1]
@@ -147,7 +149,7 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
           dsimp only [G, F]
           calc
             _ = orderedSimplexIntegral n t
-                (fun rest => if aboveCutCount c rest = k then f (Fin.cons t rest) else 0) := by
+                (fun rest => if orderedSimplexAboveCutCount c rest = k then f (Fin.cons t rest) else 0) := by
               apply orderedSimplexIntegral_congr
               intro rest
               simp [aboveCutCount_cons, ht.1]
@@ -164,10 +166,10 @@ theorem orderedSimplexIntegral_eq_sum_cut (n : ℕ) {c β : ℝ}
   classical
   calc
     _ = orderedSimplexIntegral n β (fun σ =>
-        ∑ k ∈ Finset.range (n + 1), if aboveCutCount c σ = k then f σ else 0) := by
+        ∑ k ∈ Finset.range (n + 1), if orderedSimplexAboveCutCount c σ = k then f σ else 0) := by
       apply orderedSimplexIntegral_congr
       intro σ
-      have hk : aboveCutCount c σ ∈ Finset.range (n + 1) :=
+      have hk : orderedSimplexAboveCutCount c σ ∈ Finset.range (n + 1) :=
         Finset.mem_range.mpr (Nat.lt_succ_of_le (aboveCutCount_le c σ))
       simp [hk]
     _ = _ := by
