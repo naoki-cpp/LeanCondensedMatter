@@ -51,17 +51,7 @@ theorem eval_sourcePolynomial (V : ι → ℝ → A) (hV : ∀ i, Continuous (V 
   simp only [map_mul, MvPolynomial.eval_C, map_prod, MvPolynomial.eval_X,
     map_smul, smul_eq_mul, mul_comm]
 
-omit [Fintype ι] in
-private theorem prod_X_eq_monomial_sum {κ : Type*} (s : Finset κ) (w : κ → ι) :
-    (∏ j ∈ s, MvPolynomial.X (w j) : MvPolynomial ι ℂ) =
-      MvPolynomial.monomial (∑ j ∈ s, Finsupp.single (w j) (1 : ℕ)) 1 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert j s hj ih =>
-      rw [Finset.prod_insert hj, Finset.sum_insert hj, ih, MvPolynomial.X,
-        MvPolynomial.monomial_mul_monomial, one_mul]
-
+omit [CompleteSpace A] in
 open Classical in
 /-- Extracting a monomial retains precisely the source words with that
 multiplicity vector. In particular the source labels remain distinct even
@@ -77,9 +67,9 @@ theorem coeff_sourcePolynomial (V : ι → ℝ → A) (φ : A →L[ℂ] ℂ)
   rw [sourcePolynomial, MvPolynomial.coeff_sum]
   apply Finset.sum_congr rfl
   intro w _
-  rw [prod_X_eq_monomial_sum, MvPolynomial.C_apply,
-    MvPolynomial.monomial_mul_monomial, zero_add, mul_one,
-    MvPolynomial.coeff_monomial]
+  change (MvPolynomial.C (φ (mixedCoeff n (fun j => V (w j)) τ)) *
+      ∏ j : Fin n, MvPolynomial.monomial (Finsupp.single (w j) (1 : ℕ)) 1).coeff m = _
+  rw [← MvPolynomial.monomial_sum_index, MvPolynomial.coeff_monomial]
 
 /-- The evaluated homogeneous polynomials sum, by total degree, to the
 functional of the actual bounded Dyson evolution. -/
@@ -114,8 +104,8 @@ theorem constantCoeff_sourceMomentSeries_empty
     PowerSeries.constantCoeff (sourceMomentSeries V φ τ ∅) = φ 1 := by
   classical
   letI : Unique (Fin 0 → Option ι) := Pi.uniqueOfIsEmpty _
-  simp [sourceMomentSeries, PowerSeries.constantCoeff_mk, sourcePolynomial,
-    mixedCoeff]
+  rw [sourceMomentSeries, PowerSeries.constantCoeff_mk]
+  simp [coeff_sourcePolynomial, mixedCoeff]
 
 /-- Partition-normalized formal source moments, in the existing finite-set
 interface. The empty moment is one; the ordinary finite-set cumulant of
