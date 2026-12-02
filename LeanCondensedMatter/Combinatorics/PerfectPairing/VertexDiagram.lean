@@ -61,7 +61,7 @@ theorem componentBlock_partner (d : VertexDiagram Leg S)
   PairingOn.vertexGraph_componentBlockOn_partner d.pairing Sigma.fst p
 
 /-- Include the legs above a subset of vertices into the ambient diagram. -/
-private def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
+def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
     (Σ v : ↥B, Leg (d.vertexLabel ⟨v.1, h v.2⟩)) →
       (Σ v : ↥S, Leg (d.vertexLabel v)) :=
   fun p => ⟨⟨p.1.1, h p.1.2⟩, p.2⟩
@@ -104,7 +104,7 @@ noncomputable def restrictComponent (d : VertexDiagram Leg S) {B : Finset α}
     (d.includeLeg_injective (d.vertexGraph.componentPartitionOn.le hB))
     (d.includeLeg_closed hB)
 
-private theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
+theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥B, Leg ((d.restrictComponent hB).vertexLabel v)) :
     d.pairing.partner (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) p) =
