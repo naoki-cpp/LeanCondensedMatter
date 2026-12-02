@@ -108,7 +108,8 @@ theorem grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical
     simpa only [ρ, a, b, completedHilbertBasis_apply] using
       (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum i).symm
   have hfull : HasSum (fun c : Config => b.diagonalTerm a c) ρ.op :=
-    hop ▸ HilbertBasis.hasSum_diagonalTerm b a ha
+    hop ▸ (show HasSum (b.diagonalTerm a) (b.diagonalOp a) from
+      (HilbertBasis.summable_diagonalTerm b a ha).hasSum)
   calc
     ρ.op = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
         b.diagonalTerm a n.val :=
