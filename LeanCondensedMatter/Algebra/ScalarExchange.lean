@@ -6,6 +6,7 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Module
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.Multilinear.Basic
 
 set_option linter.style.header false
 
@@ -61,25 +62,6 @@ theorem zetaCommutator_swap_of_sq_eq_one
   rw [hneg, neg_one_smul]
   module
 
-/-- The self bracket is `(1 - ζ) A²`. -/
-theorem zetaCommutator_self {A : Type*} [Ring A] [Algebra R A]
-    (ζ : R) (a : A) :
-    zetaCommutator ζ a a = (1 - ζ) • (a * a) := by
-  simp [zetaCommutator_eq, sub_smul]
-
-/-- Extract commuting scalar factors from an ordered list product of linear endomorphisms,
-without changing the order of the endomorphisms. -/
-theorem list_prod_map_smul {ι V : Type*} [AddCommGroup V] [Module R V]
-    (l : List ι) (a : ι → R) (f : ι → Module.End R V) :
-    (l.map (fun i => a i • f i)).prod = (l.map a).prod • (l.map f).prod := by
-  induction l with
-  | nil => simp
-  | cons e l ih =>
-      simp only [List.map_cons, List.prod_cons, ih, Module.End.mul_eq_comp,
-        LinearMap.smul_comp, LinearMap.comp_smul, smul_smul]
-      rw [mul_comm (l.map a).prod (a e)]
-
-
 /-- A weighted finite sum in one distinguished slot of a duplicate-free ordered
 product can be expanded without commuting any of the other factors. -/
 theorem list_prod_map_weighted_sum_at {ι Label A : Type*} [Fintype ι]
@@ -90,25 +72,24 @@ theorem list_prod_map_weighted_sum_at {ι Label A : Type*} [Fintype ι]
     (hother : ∀ i e, e ≠ a → F e = f i e) :
     (l.map F).prod = ∑ i, w i • (l.map (f i)).prod := by
   classical
-  induction l with
-  | nil => simp at hm
-  | cons b l ih =>
-      have hN := List.nodup_cons.mp hn
-      by_cases hb : b = a
-      · subst b
-        have ht (i : ι) : (l.map (f i)).prod = (l.map F).prod := by
-          apply congrArg List.prod
-          apply List.map_congr_left
-          intro e he
-          exact (hother i e (fun h => hN.1 (h ▸ he))).symm
-        simp only [List.map_cons, List.prod_cons, hF, Finset.sum_mul,
-          smul_mul_assoc, ht]
-      · have hm' : a ∈ l := (List.mem_cons.mp hm).resolve_left (Ne.symm hb)
-        simp only [List.map_cons, List.prod_cons, ih hm' hN.2,
-          Finset.mul_sum, mul_smul_comm]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [hother i b hb]
+  obtain ⟨j, hj⟩ := List.mem_iff_get.mp hm
+  change l[(j : ℕ)] = a at hj
+  let m : Fin l.length → A := fun k => F l[(k : ℕ)]
+  have hm' : Function.update m j (∑ i, w i • f i a) = m := by
+    apply Function.update_eq_self_iff.mpr
+    simpa only [m, hj] using hF.symm
+  have hupdate (i : ι) : Function.update m j (f i a) =
+      fun k : Fin l.length => f i l[(k : ℕ)] := by
+    funext k
+    by_cases hk : k = j
+    · subst k
+      simp only [Function.update_self, hj]
+    · rw [Function.update_of_ne hk]
+      exact hother i _ (fun he => hk (hn.injective_get (he.trans hj.symm)))
+  have h := (MultilinearMap.mkPiAlgebraFin R l.length A).map_update_sum
+    Finset.univ j (fun i => w i • f i a) m
+  simp only [hm', MultilinearMap.map_update_smul, hupdate] at h
+  simpa only [m, MultilinearMap.mkPiAlgebraFin_apply, List.ofFn_getElem_eq_map] using h
 
 end ScalarExchange
 
@@ -132,6 +113,7 @@ theorem eq_div_mul_of_eq_add_mul_of_eq_mul {F : Type*} [Field F]
 variable {R : Type*} [CommSemiring R]
 
 /-- The exchange terms generated while pushing one labelled algebra element through a finite tail. -/
+@[simp]
 noncomputable def peelSum {Label A : Type*} [Semiring A] [Algebra R A]
     (element : Label → A) (exchangeCoeff : Label → R)
     (ζ : R) : List Label → A
@@ -139,21 +121,6 @@ noncomputable def peelSum {Label A : Type*} [Semiring A] [Algebra R A]
   | D :: t =>
       exchangeCoeff D • (t.map element).prod +
         ζ • (element D * peelSum element exchangeCoeff ζ t)
-
-@[simp]
-theorem peelSum_nil {Label A : Type*} [Semiring A] [Algebra R A]
-    (element : Label → A) (exchangeCoeff : Label → R)
-    (ζ : R) :
-    peelSum element exchangeCoeff ζ [] = 0 := rfl
-
-/-- Computation on a nonempty list of exchange factors. -/
-@[simp]
-theorem peelSum_cons {Label A : Type*} [Semiring A] [Algebra R A]
-    (element : Label → A) (exchangeCoeff : Label → R)
-    (ζ : R) (D : Label) (t : List Label) :
-    peelSum element exchangeCoeff ζ (D :: t) =
-      exchangeCoeff D • (t.map element).prod +
-        ζ • (element D * peelSum element exchangeCoeff ζ t) := rfl
 
 /-- The recursive exchange sum is a finite sum over the removed position. The remaining factors
 retain their original order; no commutativity or exchange relation is required. -/
