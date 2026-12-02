@@ -74,6 +74,65 @@ theorem momentFromCumulant_empty (κ : Finset α → R) :
   rw [← weightedMomentFromCumulant_one κ ∅, weightedMomentFromCumulant_empty]
 
 
+/-- The top partition contributes precisely the connected weight;
+all other partitions involve proper subsets. -/
+theorem weightedMomentFromCumulant_eq_sum_proper_add_top
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (κ : Finset α → R)
+    (S : Finset α) (hS : S ≠ ∅)
+    (hTop : w S ⊤ = 1) :
+    weightedMomentFromCumulant w κ S =
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ π.1) + κ S := by
+  classical
+  let f : Finpartition S → R := fun π => w S π * partitionProduct κ π
+  change (∑ π : Finpartition S, f π) = _
+  have htop : f (⊤ : Finpartition S) = κ S := by
+    change w S ⊤ * partitionProduct κ (⊤ : Finpartition S) = κ S
+    rw [hTop, partitionProduct_top hS, one_mul]
+  rw [Fintype.sum_eq_add_sum_subtype_ne f ⊤, htop, add_comm]
+
+/-- Vanishing on all proper subsets reduces a weighted moment to its top term. -/
+theorem weightedMomentFromCumulant_eq_of_proper_zero
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (κ : Finset α → R)
+    (S : Finset α) (hS : S ≠ ∅)
+    (hTop : w S ⊤ = 1)
+    (hzero : ∀ B : Finset α, B ⊂ S → κ B = 0) :
+    weightedMomentFromCumulant w κ S = κ S := by
+  classical
+  rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS hTop]
+  have hrest :
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ π.1) = 0 := by
+    apply Finset.sum_eq_zero
+    intro π _
+    obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
+    have hproper : B ⊂ S := part_ssubset_of_ne_top π.1 π.2 hB
+    have hprod : partitionProduct κ π.1 = 0 := by
+      unfold partitionProduct
+      exact Finset.prod_eq_zero hB (hzero B hproper)
+    rw [hprod, mul_zero]
+  rw [hrest, zero_add]
+
+/-- Multiplying each connected block by the product of its element weights
+multiplies the entire weighted moment by the product over its support.
+The partition weight is arbitrary; no restriction on the element weights
+(such as nonvanishing) is needed. -/
+theorem weightedMomentFromCumulant_mul_elementWeights
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (a : α → R) (κ : Finset α → R) (S : Finset α) :
+    weightedMomentFromCumulant w
+        (fun B => (∏ x ∈ B, a x) * κ B) S =
+      (∏ x ∈ S, a x) * weightedMomentFromCumulant w κ S := by
+  classical
+  unfold weightedMomentFromCumulant
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro π _
+  simp only [partitionProduct, Finset.prod_mul_distrib, prod_prod_parts]
+  ac_rfl
+
 theorem partitionProduct_distinguishedBlockEquiv_symm
     (κ : Finset α → R) {s : Finset α} {a : α} (ha : a ∈ s)
     (x : Σ B : BlockContaining s a, Finpartition (s \ B.1)) :

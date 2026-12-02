@@ -28,6 +28,23 @@ theorem bind_le (P : Finpartition a) (Q : ∀ i ∈ P.parts, Finpartition i) : P
   obtain ⟨A, hA, hdA⟩ := mem_bind.1 hd
   exact ⟨A, hA, (Q A hA).le hdA⟩
 
+/-- Every block of a non-top partition is a strict subset of its support. -/
+theorem part_ssubset_of_ne_top
+    {S : Finset α} (π : Finpartition S)
+    (hne : π ≠ ⊤) {B : Finset α}
+    (hB : B ∈ π.parts) : B ⊂ S := by
+  have hsubset : B ⊆ S := π.le hB
+  have hproper : B ≠ S := by
+    intro hEq
+    have htopLe : (⊤ : Finpartition S) ≤ π := by
+      intro T hT
+      have hT' : T = S :=
+        Finset.mem_singleton.mp (Finpartition.parts_top_subset S hT)
+      subst T
+      exact ⟨B, hB, by simp [hEq]⟩
+    exact hne (le_antisymm le_top htopLe)
+  exact Finset.ssubset_iff_subset_ne.mpr ⟨hsubset, hproper⟩
+
 /-- Membership in a restricted partition. -/
 theorem mem_restrict_iff {P : Finpartition a} {hb : b ≤ a} {d : Finset α} :
     d ∈ (P.restrict hb).parts ↔ d ≠ ⊥ ∧ ∃ A ∈ P.parts, A ⊓ b = d := by
