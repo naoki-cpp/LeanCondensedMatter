@@ -77,7 +77,7 @@ theorem integer_trace_zero_det_neg_one_fixed_vector
   have hne : A + 1 ≠ 0 := by
     intro h
     have ht := congrArg Matrix.trace h
-    simp [Matrix.trace_add, hTrace, Matrix.trace_fin_two] at ht
+    simp [Matrix.trace_add, hTrace] at ht
   classical
   have hex : ∃ j : Fin 2, (A + 1).mulVec (Pi.single j 1) ≠ 0 := by
     by_contra! h

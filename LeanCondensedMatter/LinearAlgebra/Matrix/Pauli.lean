@@ -232,7 +232,7 @@ theorem pauliVectorCoefficient_eq_half_trace (M : PauliMatrix) (axis : PauliAxis
     pauliVectorCoefficient M axis = (pauliBasis axis * M).trace / 2 := by
   cases axis <;>
     simp [pauliVectorCoefficient, pauliBasis, pauliX, pauliY, pauliZ,
-      Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+      Matrix.trace_fin_two, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two] <;> ring
 
 /-- The Pauli-affine coordinates identify the full matrix space with the direct product
 of the scalar and vector coordinate spaces. -/
@@ -322,33 +322,6 @@ theorem trace_four_pauliAffine
   rw [pauliAffine_mul_pauliAffine, pauliAffine_mul_pauliAffine,
     trace_pauliAffine_mul_pauliAffine]
 
-/-- Antisymmetrizing the first and third Pauli-affine insertions eliminates
-all scalar and bilinear (even-Pauli) trace terms. Only oriented Pauli
-triple products remain; the dot and cross products are complex bilinear. -/
-theorem trace_four_pauliAffine_antisymmetric
-    (a b c d : ℂ) (u v w x : PauliAxis → ℂ) :
-    Matrix.trace
-        ((a • (1 : PauliMatrix) + pauliCombination u) *
-          (b • (1 : PauliMatrix) + pauliCombination v) *
-          (c • (1 : PauliMatrix) + pauliCombination w) *
-          (d • (1 : PauliMatrix) + pauliCombination x)) -
-      Matrix.trace
-        ((c • (1 : PauliMatrix) + pauliCombination w) *
-          (b • (1 : PauliMatrix) + pauliCombination v) *
-          (a • (1 : PauliMatrix) + pauliCombination u) *
-          (d • (1 : PauliMatrix) + pauliCombination x)) =
-      4 * Complex.I *
-        (a * dotProduct v (pauliCross w x) +
-          b * dotProduct u (pauliCross w x) +
-          c * dotProduct (pauliCross u v) x +
-          d * dotProduct (pauliCross u v) w) := by
-  rw [trace_four_pauliAffine, trace_four_pauliAffine]
-  simp [dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent,
-    smul_eq_mul]
-  ring_nf
-  simp only [Complex.I_sq]
-  ring
-
 /-- The antisymmetric four-factor trace of arbitrary complex two-level
 matrices is controlled only by oriented triple products of their canonical
 Pauli coefficients. Symmetric terms cancel before specializing any model. -/
@@ -370,14 +343,17 @@ theorem trace_four_antisymmetric_eq_pauliCoefficients
             dotProduct
               (pauliCross (pauliVectorCoefficient A) (pauliVectorCoefficient B))
               (pauliVectorCoefficient C)) := by
-  simpa only [← eq_pauliAffine_coefficients A,
-    ← eq_pauliAffine_coefficients B, ← eq_pauliAffine_coefficients C,
-    ← eq_pauliAffine_coefficients D] using
-    (trace_four_pauliAffine_antisymmetric
-      (pauliScalarCoefficient A) (pauliScalarCoefficient B)
-      (pauliScalarCoefficient C) (pauliScalarCoefficient D)
-      (pauliVectorCoefficient A) (pauliVectorCoefficient B)
-      (pauliVectorCoefficient C) (pauliVectorCoefficient D))
+  conv_lhs =>
+    congr
+    · rw [eq_pauliAffine_coefficients A, eq_pauliAffine_coefficients B,
+        eq_pauliAffine_coefficients C, eq_pauliAffine_coefficients D]
+    · rw [eq_pauliAffine_coefficients C, eq_pauliAffine_coefficients B,
+        eq_pauliAffine_coefficients A, eq_pauliAffine_coefficients D]
+  rw [trace_four_pauliAffine, trace_four_pauliAffine]
+  simp [dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent, smul_eq_mul]
+  ring_nf
+  simp only [Complex.I_sq]
+  ring
 
 /-- Antisymmetrized Pauli traces with xz-plane middle/final vectors and
 transversely related current vectors factor into three bilinear minors.
