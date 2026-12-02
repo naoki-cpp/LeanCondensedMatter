@@ -18068,55 +18068,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T R : H →L[ℂ] H}, T.IsTraceClass → R.IsTraceClass → (T + R).IsTraceClass",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsTraceClass.add",
-    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-    "externalAxioms": [],
-    "docString": "Trace-class membership is closed under addition. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
-      "ContinuousLinearMap.IsTraceClass.trace_add"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.diagonalExpectationValue_abs_eq_norm_inner_left_of_polar",
-      "ContinuousLinearMap.exists_leftPolarFactor",
-      "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt",
-      "_private.LeanCondensedMatter.Analysis.Operator.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
-      "ContinuousLinearMap.IsTraceClass.trace_add"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H}, T.IsTraceClass → (ContinuousLinearMap.adjoint T).IsTraceClass",
     "standardAxioms": [
       "Classical.choice",
@@ -18887,9 +18838,7 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_complex_diagonal_weights",
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector",
-      "ContinuousLinearMap.IsTraceClass.trace_add",
-      "ContinuousLinearMap.IsTraceClass.trace_smul"
+      "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
@@ -18901,11 +18850,9 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_complex_diagonal_weights",
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector",
-      "ContinuousLinearMap.IsTraceClass.trace_add",
-      "ContinuousLinearMap.IsTraceClass.trace_smul"
+      "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_eigenvector"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19129,46 +19076,6 @@
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "compiledConsumerCount": 16,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H}, T.IsTraceClass → (-T).IsTraceClass",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsTraceClass.neg",
-    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-    "externalAxioms": [],
-    "docString": "Trace-class membership is closed under negation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.smul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19429,57 +19336,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H}, T.IsTraceClass → ∀ (c : ℂ), (c • T).IsTraceClass",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsTraceClass.smul",
-    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-    "externalAxioms": [],
-    "docString": "Trace-class membership is closed under complex scalar multiplication. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.IsTraceClass.neg",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_smul",
-      "ContinuousLinearMap.IsTraceClass.trace_smul",
-      "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.diagonalExpectationValue_abs_smul",
-      "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.neg",
-      "ContinuousLinearMap.IsTraceClass.traceNorm_smul",
-      "ContinuousLinearMap.IsTraceClass.trace_smul",
-      "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) (hpos : T.IsPositive) {ι : Type u_2} {d : ι → H},\n  Orthonormal ℂ d →\n    (Summable fun i => T.diagonalExpectationValue ⋯ (d i)) ∧\n      ∑' (i : ι), T.diagonalExpectationValue ⋯ (d i) ≤ hT.traceNorm",
     "standardAxioms": [
       "Classical.choice",
@@ -19575,7 +19431,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T R : H →L[ℂ] H} (hT : T.IsTraceClass) (hR : R.IsTraceClass), ⋯.traceNorm ≤ hT.traceNorm + hR.traceNorm",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T R : H →L[ℂ] H} (hT : T.IsTraceClass) (hR : R.IsTraceClass),\n  ContinuousLinearMap.IsTraceClass.traceNorm ⋯ ≤ hT.traceNorm + hR.traceNorm",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19595,7 +19451,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.add",
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_tsum_norm_inner_left_of_polar",
       "ContinuousLinearMap.exists_leftPolarFactor",
       "_private.LeanCondensedMatter.Analysis.Operator.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm"
@@ -19951,7 +19806,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) (c : ℂ), ⋯.traceNorm = ‖c‖ * hT.traceNorm",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) (c : ℂ), ContinuousLinearMap.IsTraceClass.traceNorm ⋯ = ‖c‖ * hT.traceNorm",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19972,7 +19827,6 @@
     "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
-      "ContinuousLinearMap.IsTraceClass.smul",
       "ContinuousLinearMap.diagonalExpectationValue_abs_smul"
     ],
     "crossModuleDirectWrapper": false,
@@ -19993,7 +19847,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H],\n  ⋯.traceNorm = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H],\n  ContinuousLinearMap.IsTraceClass.traceNorm ⋯ = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20014,49 +19868,7 @@
     "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
-      "ContinuousLinearMap.diagonalExpectationValue_zero",
-      "ContinuousLinearMap.isTraceClass_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T R : H →L[ℂ] H} (hT : T.IsTraceClass) (hR : R.IsTraceClass), ⋯.trace = hT.trace + hR.trace",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsTraceClass.trace_add",
-    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-    "externalAxioms": [],
-    "docString": "The trace is additive. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.add",
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace"
+      "ContinuousLinearMap.diagonalExpectationValue_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -20299,7 +20111,6 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
-      "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
       "QuantumTheory.DensityOperator.expectation_id",
       "QuantumTheory.DensityOperator.expectation_pure",
@@ -20310,13 +20121,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
-      "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
       "QuantumTheory.DensityOperator.expectation_id",
       "QuantumTheory.DensityOperator.expectation_pure",
       "QuantumTheory.DensityOperator.expectation_star"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20445,8 +20255,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
       "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
       "ContinuousLinearMap.IsTraceClass.trace_im_eq_zero_of_isSelfAdjoint",
-      "ContinuousLinearMap.IsTraceClass.trace_rankOne",
-      "ContinuousLinearMap.IsTraceClass.trace_zero"
+      "ContinuousLinearMap.IsTraceClass.trace_rankOne"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Analysis.Operator.TraceClass.Trace.0.ContinuousLinearMap.trace_tsum_eq"
@@ -20460,10 +20269,9 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
       "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
       "ContinuousLinearMap.IsTraceClass.trace_im_eq_zero_of_isSelfAdjoint",
-      "ContinuousLinearMap.IsTraceClass.trace_rankOne",
-      "ContinuousLinearMap.IsTraceClass.trace_zero"
+      "ContinuousLinearMap.IsTraceClass.trace_rankOne"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20549,92 +20357,6 @@
       "QuantumTheory.DensityOperator.expectation_pure"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) (c : ℂ), ⋯.trace = c * hT.trace",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsTraceClass.trace_smul",
-    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-    "externalAxioms": [],
-    "docString": "The trace is complex-linear under scalar multiplication. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.hasSum_trace",
-      "ContinuousLinearMap.IsTraceClass.smul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H], ⋯.trace = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsTraceClass.trace_zero",
-    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-    "externalAxioms": [],
-    "docString": "The zero operator has trace zero. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.trace_eq_tsum_inner",
-      "ContinuousLinearMap.isTraceClass_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20948,7 +20670,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.add",
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_tsum_norm_inner_left_of_polar",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
     ],
@@ -20959,11 +20680,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.add",
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_tsum_norm_inner_left_of_polar",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21031,7 +20751,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -21043,7 +20763,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.smul",
       "ContinuousLinearMap.IsTraceClass.traceNorm_smul"
     ],
     "dependencies": [
@@ -21052,10 +20771,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.smul",
       "ContinuousLinearMap.IsTraceClass.traceNorm_smul"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21168,7 +20886,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -21180,8 +20898,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_zero",
-      "ContinuousLinearMap.isTraceClass_zero"
+      "ContinuousLinearMap.IsTraceClass.traceNorm_zero"
     ],
     "dependencies": [
       "ContinuousLinearMap.coe_diagonalExpectationValue_right"
@@ -21189,10 +20906,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_zero",
-      "ContinuousLinearMap.isTraceClass_zero"
+      "ContinuousLinearMap.IsTraceClass.traceNorm_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -21605,7 +21321,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.add",
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization",
@@ -21617,13 +21332,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.add",
       "ContinuousLinearMap.IsTraceClass.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_add_le",
       "ContinuousLinearMap.IsTraceClass.traceNorm_le_sqrt_normSq_mul_of_factorization",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22729,13 +22443,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.add",
-      "ContinuousLinearMap.IsTraceClass.smul",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
       "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues",
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "ContinuousLinearMap.isTraceClass_rankOne_self",
-      "ContinuousLinearMap.isTraceClass_zero",
       "HilbertBasis.diagonalOp_isTraceClass"
     ],
     "dependencies": [
@@ -22745,16 +22456,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.add",
-      "ContinuousLinearMap.IsTraceClass.smul",
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
       "ContinuousLinearMap.isTraceClass_iff_hasSummableRealEigenvalues",
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional",
       "ContinuousLinearMap.isTraceClass_rankOne_self",
-      "ContinuousLinearMap.isTraceClass_zero",
       "HilbertBasis.diagonalOp_isTraceClass"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -22894,53 +22602,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H],\n  ContinuousLinearMap.IsTraceClass 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.isTraceClass_zero",
-    "module": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
-    "externalAxioms": [],
-    "docString": "The zero bounded operator is trace class. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_zero",
-      "ContinuousLinearMap.IsTraceClass.trace_zero"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.diagonalExpectationValue_zero",
-      "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.traceNorm_zero",
-      "ContinuousLinearMap.IsTraceClass.trace_zero"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57368,10 +57029,7 @@
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.comp_left",
       "ContinuousLinearMap.IsTraceClass.comp_right",
-      "ContinuousLinearMap.IsTraceClass.smul",
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
-      "ContinuousLinearMap.IsTraceClass.trace_congr",
-      "ContinuousLinearMap.IsTraceClass.trace_smul",
       "QuantumTheory.DensityOperator.expectation_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -179696,7 +179354,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.add",
       "ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_add_le"
     ],
@@ -179708,11 +179365,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.add",
       "ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_add_le"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
