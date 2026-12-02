@@ -21,32 +21,6 @@ namespace ContinuousLinearMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The zero bounded operator is trace class. -/
-theorem isTraceClass_zero : IsTraceClass (0 : H →L[ℂ] H) := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  apply (isTraceClass_iff_isTraceClassWrt d (0 : H →L[ℂ] H)).mpr
-  rw [IsTraceClassWrt]
-  simpa only [CFC.abs_zero] using
-    (summable_zero.congr fun i =>
-      (diagonalExpectationValue_zero
-        (show IsSelfAdjoint (0 : H →L[ℂ] H) by simp) (d i)).symm)
-
-
-/-- Trace-class membership is closed under complex scalar multiplication. -/
-theorem IsTraceClass.smul {T : H →L[ℂ] H} (hT : IsTraceClass T) (c : ℂ) :
-    IsTraceClass (c • T) := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  apply (isTraceClass_iff_isTraceClassWrt d (c • T)).mpr
-  rw [IsTraceClassWrt]
-  have hsum := (isTraceClass_iff_isTraceClassWrt d T).mp hT
-  rw [IsTraceClassWrt] at hsum
-  exact (hsum.mul_left ‖c‖).congr fun i => (diagonalExpectationValue_abs_smul c T (d i)).symm
-
-/-- Trace-class membership is closed under negation. -/
-theorem IsTraceClass.neg {T : H →L[ℂ] H} (hT : IsTraceClass T) :
-    IsTraceClass (-T) := by
-  simpa only [neg_one_smul] using hT.smul (-1 : ℂ)
-
 /-- Taking the adjoint preserves trace-class membership. -/
 theorem IsTraceClass.adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     IsTraceClass (ContinuousLinearMap.adjoint T) := by
@@ -88,45 +62,66 @@ private theorem IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm
   refine ⟨hpair.1, hpair.2.trans_eq ?_⟩
   rw [hAnorm, hBnorm, ← pow_two, Real.sq_sqrt hT.traceNorm_nonneg]
 
-/-- Trace-class membership is closed under addition. -/
-theorem IsTraceClass.add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
-    IsTraceClass (T + R) := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  obtain ⟨U, -, hUright, hUnorm⟩ := exists_leftPolarFactor (T + R)
-  have hTsum := (hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
-  have hRsum := (hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
-  have hsum : Summable (fun i => ‖inner ℂ (U (d i)) ((T + R) (d i))‖) := by
-    refine Summable.of_nonneg_of_le (fun i => norm_nonneg _) (fun i => ?_) (hTsum.add hRsum)
-    simpa only [add_apply, inner_add_right] using
-      norm_add_le (inner ℂ (U (d i)) (T (d i))) (inner ℂ (U (d i)) (R (d i)))
-  apply (isTraceClass_iff_isTraceClassWrt d (T + R)).mpr
-  rw [IsTraceClassWrt]
-  exact hsum.congr fun i =>
-    (diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hUright (d i)).symm
+/-- Trace-class bounded endomorphisms form a complex submodule. -/
+def traceClassSubmodule : Submodule ℂ (H →L[ℂ] H) where
+  carrier := {T | IsTraceClass T}
+  zero_mem' := by
+    change IsTraceClass (0 : H →L[ℂ] H)
+    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+    apply (isTraceClass_iff_isTraceClassWrt d (0 : H →L[ℂ] H)).mpr
+    rw [IsTraceClassWrt]
+    simpa only [CFC.abs_zero] using
+      (summable_zero.congr fun i =>
+        (diagonalExpectationValue_zero
+          (show IsSelfAdjoint (0 : H →L[ℂ] H) by simp) (d i)).symm)
+  add_mem' := by
+    intro T R hT hR
+    change IsTraceClass T at hT
+    change IsTraceClass R at hR
+    change IsTraceClass (T + R)
+    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+    obtain ⟨U, -, hUright, hUnorm⟩ := exists_leftPolarFactor (T + R)
+    have hTsum := (hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
+    have hRsum := (hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
+    have hsum : Summable (fun i => ‖inner ℂ (U (d i)) ((T + R) (d i))‖) := by
+      refine Summable.of_nonneg_of_le (fun i => norm_nonneg _) (fun i => ?_) (hTsum.add hRsum)
+      simpa only [add_apply, inner_add_right] using
+        norm_add_le (inner ℂ (U (d i)) (T (d i))) (inner ℂ (U (d i)) (R (d i)))
+    apply (isTraceClass_iff_isTraceClassWrt d (T + R)).mpr
+    rw [IsTraceClassWrt]
+    exact hsum.congr fun i =>
+      (diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hUright (d i)).symm
+  smul_mem' := by
+    intro c T hT
+    change IsTraceClass T at hT
+    change IsTraceClass (c • T)
+    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+    apply (isTraceClass_iff_isTraceClassWrt d (c • T)).mpr
+    rw [IsTraceClassWrt]
+    have hsum := (isTraceClass_iff_isTraceClassWrt d T).mp hT
+    rw [IsTraceClassWrt] at hsum
+    exact (hsum.mul_left ‖c‖).congr fun i => (diagonalExpectationValue_abs_smul c T (d i)).symm
+
+/-- The canonical trace is a complex-linear functional on the trace-class submodule. -/
+noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ where
+  toFun T := (show IsTraceClass (T : H →L[ℂ] H) from T.property).trace
+  map_add' A B := by
+    let hA : IsTraceClass (A : H →L[ℂ] H) := A.property
+    let hB : IsTraceClass (B : H →L[ℂ] H) := B.property
+    let hAB : IsTraceClass ((A : H →L[ℂ] H) + (B : H →L[ℂ] H)) := (A + B).property
+    change hAB.trace = hA.trace + hB.trace
+    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+    apply (hAB.hasSum_trace d).unique
+    simpa only [add_apply, inner_add_right] using (hA.hasSum_trace d).add (hB.hasSum_trace d)
+  map_smul' c A := by
+    let hA : IsTraceClass (A : H →L[ℂ] H) := A.property
+    let hCA : IsTraceClass (c • (A : H →L[ℂ] H)) := (c • A).property
+    change hCA.trace = c * hA.trace
+    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+    apply (hCA.hasSum_trace d).unique
+    simpa only [smul_apply, inner_smul_right] using (hA.hasSum_trace d).mul_left c
 
 namespace IsTraceClass
-
-/-- The zero operator has trace zero. -/
-@[simp]
-theorem trace_zero :
-    (isTraceClass_zero (H := H)).trace = 0 := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [(isTraceClass_zero (H := H)).trace_eq_tsum_inner d]
-  simp
-
-/-- The trace is complex-linear under scalar multiplication. -/
-theorem trace_smul {T : H →L[ℂ] H} (hT : IsTraceClass T) (c : ℂ) :
-    (hT.smul c).trace = c * hT.trace := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  apply ((hT.smul c).hasSum_trace d).unique
-  simpa only [smul_apply, inner_smul_right] using (hT.hasSum_trace d).mul_left c
-
-/-- The trace is additive. -/
-theorem trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
-    (hT.add hR).trace = hT.trace + hR.trace := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  apply ((hT.add hR).hasSum_trace d).unique
-  simpa only [add_apply, inner_add_right] using (hT.hasSum_trace d).add (hR.hasSum_trace d)
 
 /-- The trace of the adjoint is the complex conjugate of the trace. -/
 theorem trace_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
@@ -222,17 +217,17 @@ namespace IsTraceClass
 /-- The zero operator has trace norm zero. -/
 @[simp]
 theorem traceNorm_zero :
-    (isTraceClass_zero (H := H)).traceNorm = 0 := by
+    ((traceClassSubmodule (H := H)).zero_mem : IsTraceClass (0 : H →L[ℂ] H)).traceNorm = 0 := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [← ((isTraceClass_zero (H := H)).hasSum_abs_diagonalExpectationValue d).tsum_eq]
+  rw [← (((traceClassSubmodule (H := H)).zero_mem : IsTraceClass (0 : H →L[ℂ] H)).hasSum_abs_diagonalExpectationValue d).tsum_eq]
   simp_rw [CFC.abs_zero, diagonalExpectationValue_zero]
   simp
 
 /-- Scalar multiplication scales the trace norm by the scalar norm. -/
 theorem traceNorm_smul {T : H →L[ℂ] H} (hT : IsTraceClass T) (c : ℂ) :
-    (hT.smul c).traceNorm = ‖c‖ * hT.traceNorm := by
+    ((traceClassSubmodule (H := H)).smul_mem c hT : IsTraceClass (c • T)).traceNorm = ‖c‖ * hT.traceNorm := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  apply ((hT.smul c).hasSum_abs_diagonalExpectationValue d).unique
+  apply (((traceClassSubmodule (H := H)).smul_mem c hT : IsTraceClass (c • T)).hasSum_abs_diagonalExpectationValue d).unique
   simpa only [diagonalExpectationValue_abs_smul] using
     (hT.hasSum_abs_diagonalExpectationValue d).mul_left ‖c‖
 
@@ -287,7 +282,7 @@ theorem traceNorm_comp_right_le
 
 /-- The trace norm satisfies the triangle inequality. -/
 theorem traceNorm_add_le {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
-    (hT.add hR).traceNorm ≤ hT.traceNorm + hR.traceNorm := by
+    ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).traceNorm ≤ hT.traceNorm + hR.traceNorm := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
   obtain ⟨U, -, hUright, hUnorm⟩ := exists_leftPolarFactor (T + R)
   have hTpair := hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
@@ -300,8 +295,8 @@ theorem traceNorm_add_le {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTra
     simpa [add_apply, inner_add_right] using
       norm_add_le (inner ℂ (U (d i)) (T (d i)))
         (inner ℂ (U (d i)) (R (d i)))
-  have hsum := ((hT.add hR).summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
-  rw [(hT.add hR).traceNorm_eq_tsum_norm_inner_left_of_polar U hUright d]
+  have hsum := (((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
+  rw [((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).traceNorm_eq_tsum_norm_inner_left_of_polar U hUright d]
   calc
     (∑' i, ‖inner ℂ (U (d i)) ((T + R) (d i))‖) ≤
         ∑' i, (‖inner ℂ (U (d i)) (T (d i))‖ +
@@ -330,17 +325,13 @@ theorem norm_trace_comp_right_le {T : H →L[ℂ] H} (hT : IsTraceClass T)
 /-- Trace pairing with a trace-class operator is a continuous linear functional on bounded operators. -/
 noncomputable def tracePairing {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     (H →L[ℂ] H) →L[ℂ] ℂ :=
-  IsBoundedLinearMap.toContinuousLinearMap
-    (fun A : H →L[ℂ] H => (hT.comp_right A).trace)
-    { map_add := fun A B => by
-        simpa only [mul_add] using (hT.comp_right A).trace_add (hT.comp_right B)
-      map_smul := fun c A => by
-        simpa only [smul_eq_mul, mul_smul_comm] using (hT.comp_right A).trace_smul c
-      bound := ⟨hT.traceNorm + 1, by linarith [hT.traceNorm_nonneg], fun A => by
-        calc
-          ‖(hT.comp_right A).trace‖ ≤ ‖A‖ * hT.traceNorm := hT.norm_trace_comp_right_le A
-          _ ≤ (hT.traceNorm + 1) * ‖A‖ := by
-            nlinarith [norm_nonneg A]⟩ }
+  let L : (H →L[ℂ] H) →ₗ[ℂ] traceClassSubmodule (H := H) :=
+    { toFun := fun A => ⟨T * A, hT.comp_right A⟩
+      map_add' := fun A B => Subtype.ext (mul_add T A B)
+      map_smul' := fun c A => Subtype.ext (mul_smul_comm T c A) }
+  (traceClassTrace.comp L).mkContinuous hT.traceNorm (fun A => by
+    change ‖(hT.comp_right A).trace‖ ≤ hT.traceNorm * ‖A‖
+    simpa only [mul_comm] using hT.norm_trace_comp_right_le A)
 
 end IsTraceClass
 
