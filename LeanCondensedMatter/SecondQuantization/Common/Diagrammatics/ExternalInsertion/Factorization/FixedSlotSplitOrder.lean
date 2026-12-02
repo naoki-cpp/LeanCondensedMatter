@@ -155,66 +155,40 @@ theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero
   classical
   intro S order
   apply Nat.mod_eq_zero_of_dvd
-  refine Finset.dvd_sum fun i _ => ?_
-  let leg := externalInsertionLegEquiv E T i
-  have hi : (externalInsertionLegEquiv E T).symm leg = i := by simp [leg]
-  rw [← hi]
+  rw [← Equiv.sum_comp (externalInsertionLegEquiv E T).symm]
+  refine Finset.dvd_sum fun leg _ => ?_
+  rw [← Equiv.sum_comp (orderedQuarticLegEquiv S.card).symm]
   cases leg with
   | inl e =>
       apply Finset.dvd_sum
-      intro j _
-      let vl := orderedQuarticLegEquiv S.card j
-      have hj : (orderedQuarticLegEquiv S.card).symm vl = j := by simp [vl]
-      rw [← hj]
-      have hzero :
-          (if externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-                (Sum.inr (orderedLegToDiagramLeg S order
-                  ((orderedQuarticLegEquiv S.card).symm vl))) <
-              externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-                (Sum.inl ((externalInsertionLegEquiv E T).symm (Sum.inl e)))
-            then (1 : ℕ) else 0) = 0 := by
-        apply ite_eq_right
-        rw [externalInsertionSlotLegSplitting_fixedRight_apply,
-          externalInsertionSlotLegSplitting_external]
-        exact not_lt_of_ge (le_of_lt
-          (externalInsertionExternalLeg_lt_interactionLeg e
-            (⟨(order vl.1).1, Finset.mem_univ _⟩ :
-              ↥(Finset.univ : Finset (Fin N))) vl.2))
-      rw [hzero]
+      rintro ⟨w, k⟩ _
+      rw [externalInsertionSlotLegSplitting_fixedRight_apply,
+        externalInsertionSlotLegSplitting_external]
+      have hlt : ¬ externalInsertionInteractionLeg (E := E)
+          (⟨(order w).1, Finset.mem_univ _⟩ : ↥(Finset.univ : Finset (Fin N))) k <
+          (externalInsertionLegEquiv E (Finset.univ : Finset (Fin N))).symm (Sum.inl e) :=
+        not_lt_of_ge (le_of_lt (externalInsertionExternalLeg_lt_interactionLeg e
+          (⟨(order w).1, Finset.mem_univ _⟩ : ↥(Finset.univ : Finset (Fin N))) k))
+      rw [ite_eq_right hlt]
       exact dvd_zero 2
   | inr vl =>
       rcases vl with ⟨v, l⟩
       have hdiv := Fintype.dvd_sum_equiv_fst_of_dvd_card
-        (orderedQuarticLegEquiv S.card)
+        (Equiv.refl (Fin S.card × Fin 4))
         (fun w : Fin S.card => if (order w).1 < v.1 then (1 : ℕ) else 0)
         (by decide : 2 ∣ Fintype.card (Fin 4))
       convert hdiv using 1
       apply Finset.sum_congr rfl
-      intro j _
-      let wk := orderedQuarticLegEquiv S.card j
-      have hj : (orderedQuarticLegEquiv S.card).symm wk = j := by simp [wk]
-      rw [← hj]
-      have hiff :=
-        externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_iff
-          (E := E) T v l wk.1 wk.2
-      dsimp only at hiff
-      simp only [Equiv.apply_symm_apply]
-      have hiff' :
-          externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-              (Sum.inr (orderedLegToDiagramLeg S order
-                ((orderedQuarticLegEquiv S.card).symm wk))) <
-            externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-              (Sum.inl ((externalInsertionLegEquiv E T).symm (Sum.inr (v, l)))) ↔
-            (order wk.1).1 < v.1 := by
-        change
-          externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-              (Sum.inr (orderedLegToDiagramLeg S order
-                ((orderedQuarticLegEquiv S.card).symm wk))) <
-            externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-              (Sum.inl ((externalInsertionLegEquiv E T).symm (Sum.inr (v, l)))) ↔
-            (order wk.1).1 < v.1 at hiff
-        exact hiff
-      simp only [hiff']
+      rintro ⟨w, k⟩ _
+      change (if externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
+          (Sum.inr (orderedLegToDiagramLeg S order
+            ((orderedQuarticLegEquiv S.card).symm (w, k)))) <
+        externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
+          (Sum.inl (externalInsertionInteractionLeg (E := E) v l)) then 1 else 0) =
+        (if (order w).1 < v.1 then 1 else 0)
+      exact if_congr
+        (externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_iff (E := E) T v l w k)
+        rfl rfl
 
 
 end Common
