@@ -275,7 +275,7 @@ theorem coeff_sum_smul {ι : Type*} [Fintype ι]
   induction n generalizing τ with
   | zero =>
       letI : Unique (Fin 0 → ι) := Pi.uniqueOfIsEmpty _
-      simp [coeff, mixedCoeff, Fintype.sum_unique]
+      simp [coeff, mixedCoeff]
   | succ n ih =>
       have hcont (i : ι) (w : Fin n → ι) :
           Continuous (fun t : ℝ => (z i * ∏ j, z (w j)) •
@@ -289,6 +289,7 @@ theorem coeff_sum_smul {ι : Type*} [Fintype ι]
           congr 1
           apply intervalIntegral.integral_congr
           intro t _
+          dsimp only
           rw [ih t, Finset.sum_mul]
           apply Finset.sum_congr rfl
           intro i _
@@ -297,7 +298,7 @@ theorem coeff_sum_smul {ι : Type*} [Fintype ι]
           intro w _
           rw [smul_mul_assoc, mul_smul_comm, smul_smul]
         _ = ∑ i : ι, ∑ w : Fin n → ι, (z i * ∏ j, z (w j)) •
-            mixedCoeff (n + 1) (fun j => V (Fin.cons i w j)) τ := by
+            mixedCoeff (n + 1) (fun j => V ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) τ := by
           rw [intervalIntegral.integral_finsetSum
             (fun i _ => (continuous_finsetSum _ fun w _ => hcont i w).intervalIntegrable 0 τ),
             ← Finset.sum_neg_distrib]
@@ -317,8 +318,8 @@ theorem coeff_sum_smul {ι : Type*} [Fintype ι]
           intro i _
           apply Finset.sum_congr rfl
           intro w _
-          change (z i * ∏ j, z (w j)) • mixedCoeff (n + 1) (fun j => V (Fin.cons i w j)) τ =
-            (∏ j, z (Fin.cons i w j)) • mixedCoeff (n + 1) (fun j => V (Fin.cons i w j)) τ
+          change (z i * ∏ j, z (w j)) • mixedCoeff (n + 1) (fun j => V ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) τ =
+            (∏ j, z ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) • mixedCoeff (n + 1) (fun j => V ((Fin.cons (α := fun _ : Fin (n + 1) => ι) i w) j)) τ
           rw [Fin.prod_univ_succ]
           simp only [Fin.cons_zero, Fin.cons_succ]
 
@@ -401,8 +402,13 @@ theorem hasSum_mixedCoeff {ι : Type*} [Fintype ι]
   have hcontinuous : Continuous (fun t => ∑ i, z i • V i t) :=
     continuous_finsetSum _ fun i _ => continuous_const.smul (hV i)
   obtain ⟨M, hBound⟩ := exists_continuousBoundedInteraction _ hτ hcontinuous hOne
-  simpa only [term, one_pow, one_smul, coeff_sum_smul V hV z] using
-    hasSum_evolution_of_bound hBound.toBoundedInteraction 1 ⟨hτ, le_rfl⟩
+  have hs := hasSum_evolution_of_bound hBound.toBoundedInteraction 1 ⟨hτ, le_rfl⟩
+  have heq : term (fun t => ∑ i, z i • V i t) 1 τ =
+      fun n => ∑ w : Fin n → ι, (∏ j, z (w j)) • mixedCoeff n (fun j => V (w j)) τ := by
+    funext n
+    rw [term, one_pow, one_smul, coeff_sum_smul V hV z]
+  rw [heq] at hs
+  exact hs
 
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
