@@ -146,9 +146,9 @@ theorem Pairing.vertexGraph_reachable_partner {Leg Vertex : Type*}
 
 
 /-- Paired legs determine the same connected-component block in the induced vertex graph. -/
-theorem Pairing.vertexGraph_componentBlock_partner {n : ℕ} {Vertex : Type*}
+theorem Pairing.vertexGraph_componentBlock_partner {Leg Vertex : Type*}
     [DecidableEq Vertex] [Fintype Vertex]
-    (pairing : Pairing n) (vertexOfLeg : Fin (2 * n) → Vertex) (leg : Fin (2 * n)) :
+    (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg) :
     (Pairing.vertexGraph pairing vertexOfLeg).componentBlock (vertexOfLeg leg) =
       (Pairing.vertexGraph pairing vertexOfLeg).componentBlock
         (vertexOfLeg (pairing.partner leg)) :=
