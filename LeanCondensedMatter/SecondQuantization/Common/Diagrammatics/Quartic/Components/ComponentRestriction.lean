@@ -91,9 +91,12 @@ theorem QuarticDiagram.componentDiagramLeg_restrictComponent_partner
       eS (D.includeLeg (D.vertexGraph.componentPartitionOn.le hB) q) =
         d.componentDiagramLeg B (eB q) := by
     obtain ⟨v, j⟩ := q
-    change legOfVertexLocal _ j =
-      legOfVertexLocal _ (localLegOfLeg (legOfVertexLocal v j))
-    simp only [localLegOfLeg_legOfVertexLocal, vertexOfLeg_legOfVertexLocal] <;> rfl
+    change legOfVertexLocal ⟨v.1, D.vertexGraph.componentPartitionOn.le hB v.2⟩ j =
+      legOfVertexLocal
+        (d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
+          ⟨B, vertexOfLeg (legOfVertexLocal v j)⟩)
+        (localLegOfLeg (legOfVertexLocal v j))
+    simp only [vertexOfLeg_legOfVertexLocal, localLegOfLeg_legOfVertexLocal] <;> rfl
   rw [hcoord, hcoord, Equiv.apply_symm_apply] at hp
   exact hp.symm
 
