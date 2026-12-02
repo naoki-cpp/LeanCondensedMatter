@@ -17,7 +17,9 @@ namespace Combinatorics
 /-- A labelled finite vertex set equipped with a pairing of its dependent family
 of legs. -/
 structure VertexDiagram {α Label : Type*} (Leg : Label → Type*) (S : Finset α) where
+  /-- The label of each vertex, determining its local leg type. -/
   vertexLabel : ↥S → Label
+  /-- The perfect pairing of all legs in the dependent vertex family. -/
   pairing : PairingOn (Σ v : ↥S, Leg (vertexLabel v))
 
 namespace VertexDiagram
