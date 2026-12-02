@@ -124,7 +124,7 @@ theorem pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [pauliCombination_eq_components, pauliX, pauliY, pauliZ,
-      Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two, smul_eq_mul,
+      Matrix.mul_apply, Fin.sum_univ_two, smul_eq_mul,
       dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent]
   all_goals ring_nf
   all_goals simp only [Complex.I_sq]
@@ -158,21 +158,23 @@ theorem trace_half_one_add_pauliCombination (u : PauliAxis → ℂ) :
   rw [Matrix.trace_smul, Matrix.trace_add, trace_pauliCombination]
   norm_num [Matrix.trace]
 
-/-- The trace pairing of two Pauli syntheses is twice the ordinary bilinear dot product. -/
-theorem trace_pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
-    Matrix.trace (pauliCombination u * pauliCombination v) =
-      2 * dotProduct u v := by
-  rw [pauliCombination_mul_pauliCombination]
-  simp
+/-- Trace of two Pauli-affine matrices in scalar/vector coefficient form. -/
+theorem trace_pauliAffine_mul_pauliAffine
+    (a b : ℂ) (u v : PauliAxis → ℂ) :
+    Matrix.trace
+        ((a • (1 : PauliMatrix) + pauliCombination u) *
+          (b • (1 : PauliMatrix) + pauliCombination v)) =
+      2 * (a * b + dotProduct u v) := by
+  rw [pauliAffine_mul_pauliAffine, Matrix.trace_add, Matrix.trace_smul,
+    trace_pauliCombination]
+  simp [Matrix.trace]
   ring
 
 /-- Tracing one Pauli basis matrix against a synthesized Pauli vector selects that coefficient. -/
 theorem trace_pauliBasis_mul_pauliCombination (axis : PauliAxis) (u : PauliAxis → ℂ) :
     Matrix.trace (pauliBasis axis * pauliCombination u) = 2 * u axis := by
-  have h : pauliCombination (Pi.single axis (1 : ℂ)) = pauliBasis axis := by
-    simp [pauliCombination]
-  rw [← h, trace_pauliCombination_mul_pauliCombination]
-  simp
+  simpa [pauliCombination] using
+    (trace_pauliAffine_mul_pauliAffine 0 0 (Pi.single axis 1) u)
 
 /-- The three Pauli matrices form a linearly independent family over `ℂ`. -/
 theorem pauliBasis_linearIndependent : LinearIndependent ℂ pauliBasis := by
@@ -238,7 +240,7 @@ noncomputable def pauliAffineCoordinates : PauliMatrix ≃ₗ[ℂ] ℂ × (Pauli
       ring
   have hdim : Module.finrank ℂ PauliMatrix = Module.finrank ℂ (ℂ × (PauliAxis → ℂ)) := by
     norm_num [Module.finrank_matrix, Module.finrank_prod, Module.finrank_pi_fintype,
-      sum_pauliAxis]
+      sum_pauliAxis, show Fintype.card PauliAxis = 3 by decide]
   have hi : Function.Injective L :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mpr h.surjective
   exact { __ := L, invFun := S, left_inv := fun M => hi (h (L M)), right_inv := h }
@@ -269,18 +271,6 @@ def pauliZConjugateVector (u : PauliAxis → ℂ) : PauliAxis → ℂ
   funext axis
   cases axis <;> simp [pauliVectorCoefficient_eq_entries, pauliZConjugateVector, pauliZ,
     Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two] <;> ring
-
-/-- Trace of two Pauli-affine matrices in scalar/vector coefficient form. -/
-theorem trace_pauliAffine_mul_pauliAffine
-    (a b : ℂ) (u v : PauliAxis → ℂ) :
-    Matrix.trace
-        ((a • (1 : PauliMatrix) + pauliCombination u) *
-          (b • (1 : PauliMatrix) + pauliCombination v)) =
-      2 * (a * b + dotProduct u v) := by
-  rw [pauliAffine_mul_pauliAffine, Matrix.trace_add, Matrix.trace_smul,
-    trace_pauliCombination]
-  simp [Matrix.trace]
-  ring
 
 /-- Trace of four Pauli-affine matrices as one scalar expression. Pairing the first two and last
 two factors keeps the result compact and exposes only dot and cross products of Pauli coefficients. -/
@@ -449,7 +439,8 @@ theorem pauliShiftMatrix_mul_closedInverse
     rw [Matrix.adjugate_fin_two]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [A, pauliX, pauliY, pauliZ, smul_eq_mul] <;> ring
+      simp [A, pauliX, pauliY, pauliZ, smul_eq_mul]
+    all_goals ring
   have hdet : A.det = a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
     simp [A, Matrix.det_fin_two, pauliX, pauliY, pauliZ, smul_eq_mul]
     ring_nf
