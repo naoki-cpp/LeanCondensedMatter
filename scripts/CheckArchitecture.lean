@@ -246,7 +246,7 @@ private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   let pictureModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
   let freeModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
-  let adjointConjugationModule := `LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
+  let adjointConjugationModule := `LeanCondensedMatter.OperatorTheory.Conjugation.AdjointConjugation
   let traceClassOpsModule :=
     `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
   #[

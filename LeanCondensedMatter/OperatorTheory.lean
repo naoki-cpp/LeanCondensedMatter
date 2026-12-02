@@ -1,3 +1,6 @@
+import LeanCondensedMatter.OperatorTheory.Conjugation
+import LeanCondensedMatter.OperatorTheory.Exponential
+import LeanCondensedMatter.OperatorTheory.Polar
 import LeanCondensedMatter.OperatorTheory.FunctionSpace
 
 set_option linter.style.header false
@@ -5,5 +8,5 @@ set_option linter.style.header false
 /-!
 # Operator theory
 
-Operators on function spaces, including bounded multiplication and Schwartz differentiation.
+Bounded operator conjugation, exponential evolution, polar factors, and operators on function spaces.
 -/

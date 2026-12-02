@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
-import LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary
+import LeanCondensedMatter.OperatorTheory.Conjugation.AdjointConjugation
+import LeanCondensedMatter.OperatorTheory.Conjugation.Antiunitary
 
 set_option linter.style.header false
 

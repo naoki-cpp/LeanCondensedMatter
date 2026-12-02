@@ -80,7 +80,7 @@ have stationary expectations and density operators commuting with `H₀` are fix
 evolution.
 
 Reusable bounded adjoint conjugation and unitary eigenspace transport live in
-`Analysis/Operator/Conjugation/AdjointConjugation.lean`. General trace-class
+`OperatorTheory/Conjugation/AdjointConjugation.lean`. General trace-class
 closure and trace invariance under adjoint conjugation live in
 `Analysis/Operator/TraceClass/Ops.lean`. The physics layer consumes these
 analysis-owned APIs.
