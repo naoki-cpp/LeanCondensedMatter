@@ -121,12 +121,6 @@ theorem trace_smul {T : H →L[ℂ] H} (hT : IsTraceClass T) (c : ℂ) :
   apply ((hT.smul c).hasSum_trace d).unique
   simpa only [smul_apply, inner_smul_right] using (hT.hasSum_trace d).mul_left c
 
-/-- The trace changes sign under negation. -/
-@[simp]
-theorem trace_neg {T : H →L[ℂ] H} (hT : IsTraceClass T) :
-    hT.neg.trace = -hT.trace := by
-  simpa only [neg_one_smul, neg_one_mul] using hT.trace_smul (-1 : ℂ)
-
 /-- The trace is additive. -/
 theorem trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
     (hT.add hR).trace = hT.trace + hR.trace := by
@@ -165,11 +159,17 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
     rw [hAdjAW, mul_assoc, hfactor]
   calc
     (hT.comp_right W).trace = innerHS d A (B * W) :=
-      trace_eq_innerHS_of_factorization (hT.comp_right W) hfactorRight d
+      by
+        rw [(hT.comp_right W).trace_eq_tsum_inner d]
+        simp only [innerHS, ← hfactorRight, mul_apply_eq_comp,
+          ContinuousLinearMap.adjoint_inner_right]
     _ = innerHS d (A * ContinuousLinearMap.adjoint W) B :=
       innerHS_comp_right d hA hB W
     _ = (hT.comp_left W).trace :=
-      (trace_eq_innerHS_of_factorization (hT.comp_left W) hfactorLeft d).symm
+      by
+        rw [(hT.comp_left W).trace_eq_tsum_inner d]
+        simp only [innerHS, ← hfactorLeft, mul_apply_eq_comp,
+          ContinuousLinearMap.adjoint_inner_right]
 
 /-! ## Adjoint-conjugation closure and trace invariance -/
 
@@ -224,7 +224,7 @@ namespace IsTraceClass
 theorem traceNorm_zero :
     (isTraceClass_zero (H := H)).traceNorm = 0 := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [(isTraceClass_zero (H := H)).traceNorm_eq_tsum_diagonalExpectationValue d]
+  rw [← ((isTraceClass_zero (H := H)).hasSum_abs_diagonalExpectationValue d).tsum_eq]
   simp_rw [CFC.abs_zero, diagonalExpectationValue_zero]
   simp
 
@@ -235,13 +235,6 @@ theorem traceNorm_smul {T : H →L[ℂ] H} (hT : IsTraceClass T) (c : ℂ) :
   apply ((hT.smul c).hasSum_abs_diagonalExpectationValue d).unique
   simpa only [diagonalExpectationValue_abs_smul] using
     (hT.hasSum_abs_diagonalExpectationValue d).mul_left ‖c‖
-
-/-- Negation preserves the trace norm. -/
-@[simp]
-theorem traceNorm_neg {T : H →L[ℂ] H} (hT : IsTraceClass T) :
-    hT.neg.traceNorm = hT.traceNorm := by
-  simpa only [neg_one_smul, norm_neg, norm_one, one_mul] using
-    hT.traceNorm_smul (-1 : ℂ)
 
 private theorem traceNorm_adjoint_le {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     hT.adjoint.traceNorm ≤ hT.traceNorm := by
@@ -267,7 +260,7 @@ theorem traceNorm_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     simpa only [ContinuousLinearMap.adjoint_adjoint] using hT.adjoint.adjoint
   have hrev' : hTT.traceNorm ≤ hT.adjoint.traceNorm := by
     simpa only [ContinuousLinearMap.adjoint_adjoint] using hrev
-  exact (hT.traceNorm_proof_irrel hTT).le.trans hrev'
+  exact hrev'
 
 /-- Right multiplication by a bounded operator scales the trace norm by at most its
 operator norm. -/
@@ -291,27 +284,6 @@ theorem traceNorm_comp_right_le
       rw [mul_comm (Real.sqrt hT.traceNorm), Real.sqrt_mul (sq_nonneg _),
         Real.sqrt_sq (norm_nonneg W), mul_assoc, ← pow_two,
         Real.sq_sqrt hT.traceNorm_nonneg]
-
-/-- Left multiplication by a bounded operator scales the trace norm by at most its
-operator norm. -/
-theorem traceNorm_comp_left_le
-    {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[ℂ] H) :
-    (hT.comp_left W).traceNorm ≤ ‖W‖ * hT.traceNorm := by
-  have hprodAdj :
-      ContinuousLinearMap.adjoint (W * T) =
-        ContinuousLinearMap.adjoint T * ContinuousLinearMap.adjoint W := by
-    simp only [← ContinuousLinearMap.star_eq_adjoint, star_mul]
-  calc
-    (hT.comp_left W).traceNorm =
-        (hT.comp_left W).adjoint.traceNorm :=
-      (hT.comp_left W).traceNorm_adjoint.symm
-    _ = (hT.adjoint.comp_right (ContinuousLinearMap.adjoint W)).traceNorm :=
-      traceNorm_congr (hT.comp_left W).adjoint
-        (hT.adjoint.comp_right (ContinuousLinearMap.adjoint W)) hprodAdj
-    _ ≤ ‖ContinuousLinearMap.adjoint W‖ * hT.adjoint.traceNorm :=
-      hT.adjoint.traceNorm_comp_right_le (ContinuousLinearMap.adjoint W)
-    _ = ‖W‖ * hT.traceNorm := by
-      rw [← ContinuousLinearMap.star_eq_adjoint, norm_star, hT.traceNorm_adjoint]
 
 /-- The trace norm satisfies the triangle inequality. -/
 theorem traceNorm_add_le {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :

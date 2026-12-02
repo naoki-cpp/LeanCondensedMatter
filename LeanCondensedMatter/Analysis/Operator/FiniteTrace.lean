@@ -80,19 +80,6 @@ variable [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
 local instance : CompleteSpace H := FiniteDimensional.complete ℂ H
 
-/-- A trace with two rank-one projectors contracts to the ordered pair of matrix elements. -/
-theorem finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul
-    (x y : H) (A B : H →L[ℂ] H) :
-    finiteDimensionalOperatorTrace
-      (InnerProductSpace.rankOne ℂ x x * A * InnerProductSpace.rankOne ℂ y y * B) =
-      inner ℂ x (A y) * inner ℂ y (B x) := by
-  rw [show InnerProductSpace.rankOne ℂ x x * A * InnerProductSpace.rankOne ℂ y y * B =
-      inner ℂ x (A y) • InnerProductSpace.rankOne ℂ x (B.adjoint y) by
-    simp [ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
-      InnerProductSpace.rankOne_comp, ContinuousLinearMap.adjoint_inner_left]]
-  simp [finiteDimensionalOperatorTrace_apply, InnerProductSpace.trace_rankOne,
-    ContinuousLinearMap.adjoint_inner_left]
-
 /-- The ordinary finite trace is bounded by the Hilbert-space dimension times the
 operator norm. The dimension factor is explicit (as opposed to an opaque trace-functional
 norm) and applies to any finite-dimensional complex Hilbert space. -/
@@ -129,16 +116,6 @@ theorem norm_finiteDimensionalOperatorTrace_mul_le
     _ ≤ (Module.finrank ℂ H : ℝ) * (‖left‖ * ‖right‖) :=
       mul_le_mul_of_nonneg_left (norm_mul_le _ _) (Nat.cast_nonneg _)
     _ = _ := (mul_assoc _ _ _).symm
-
-/-- Ordinary finite-dimensional trace is invariant under unitary conjugation by the
-algebraic trace conjugation identity. -/
-theorem finiteDimensionalOperatorTrace_conjStarAlgEquiv
-    (W : H ≃ₗᵢ[ℂ] H) (A : H →L[ℂ] H) :
-    finiteDimensionalOperatorTrace (W.conjStarAlgEquiv A) =
-      finiteDimensionalOperatorTrace A := by
-  change LinearMap.trace ℂ H (W.toLinearEquiv.conj (A : H →ₗ[ℂ] H)) =
-    LinearMap.trace ℂ H (A : H →ₗ[ℂ] H)
-  exact LinearMap.trace_conj' _ _
 
 /-- Ordinary finite-dimensional trace intertwines the operator adjoint with complex conjugation. -/
 theorem finiteDimensionalOperatorTrace_star

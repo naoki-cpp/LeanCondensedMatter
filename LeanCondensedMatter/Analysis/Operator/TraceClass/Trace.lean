@@ -138,7 +138,7 @@ theorem IsTraceClass.summable_trace_diagonal {T : H →L[ℂ] H}
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
   simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
-    hA.summable_inner_apply hB d
+    Summable.of_norm (hA.summable_norm_inner_apply_and_tsum_le hB d).1
 
 /-- The diagonal `tsum` of a trace-class operator is independent of the Hilbert basis. -/
 private theorem trace_tsum_eq {ι κ : Type*} (d : HilbertBasis ι ℂ H)
@@ -175,23 +175,13 @@ theorem trace_rankOne {x y : H}
   simpa only [InnerProductSpace.rankOne_apply, inner_smul_right] using
     d.tsum_inner_mul_inner y x
 
-/-- The trace of a Hilbert--Schmidt factorization `T = A† B` is the
-Hilbert--Schmidt inner product of its factors in any Hilbert basis. -/
-theorem trace_eq_innerHS_of_factorization
-    {T A B : H →L[ℂ] H} (hT : IsTraceClass T)
-    (hfactor : ContinuousLinearMap.adjoint A * B = T)
-    {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    hT.trace = innerHS d A B := by
-  rw [hT.trace_eq_tsum_inner d]
-  simp only [innerHS, ← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
-
 /-- The canonical trace depends only on the underlying operator, not on the supplied
 trace-class witnesses. -/
 theorem trace_congr {T R : H →L[ℂ] H}
     (hT : IsTraceClass T) (hR : IsTraceClass R) (h : T = R) :
     hT.trace = hR.trace := by
   subst R
-  exact congrArg (fun p : IsTraceClass T => p.trace) (Subsingleton.elim hT hR)
+  rfl
 
 /-- The diagonal series sums to the trace in every Hilbert basis. -/
 theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
