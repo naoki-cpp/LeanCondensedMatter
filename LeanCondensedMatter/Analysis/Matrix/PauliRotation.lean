@@ -47,7 +47,7 @@ theorem inPlaneSpinRotation_mul_inverse (angle : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [inPlaneSpinRotation, inPlaneSpinRotationInverse,
       Matrix.mul_apply, Fin.sum_univ_two]
-  simpa using inPlaneSpinRotation_phases_mul angle
+  simpa [sub_eq_add_neg] using inPlaneSpinRotation_phases_mul angle
 
 /-- The inverse spinor can also be placed on the left. -/
 theorem inPlaneSpinRotationInverse_mul (angle : ℝ) :

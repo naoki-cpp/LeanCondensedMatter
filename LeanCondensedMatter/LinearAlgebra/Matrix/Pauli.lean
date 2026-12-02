@@ -2,6 +2,7 @@ import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import Mathlib.LinearAlgebra.Prod
 import Mathlib.Tactic.FinCases
@@ -111,28 +112,20 @@ theorem dotProduct_pauliAxis (u v : PauliAxis → ℂ) :
     dotProduct u v = u .x * v .x + u .y * v .y + u .z * v .z := by
   simp [dotProduct, sum_pauliAxis]
 
-private theorem pauliBasis_mul_pauliBasis (a b : PauliAxis) :
-    pauliBasis a * pauliBasis b =
-      dotProduct (Pi.single a 1) (Pi.single b 1) • (1 : PauliMatrix) +
-        Complex.I •
-          (pauliCross (Pi.single a 1) (Pi.single b 1) .x • pauliBasis .x +
-            pauliCross (Pi.single a 1) (Pi.single b 1) .y • pauliBasis .y +
-            pauliCross (Pi.single a 1) (Pi.single b 1) .z • pauliBasis .z) := by
-  cases a <;> cases b <;>
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [pauliBasis, pauliCross, cross_apply, pauliAxisComponent,
-      Matrix.mul_apply, Fin.sum_univ_two, pauliX, pauliY, pauliZ, Complex.I_mul_I]
-
 /-- Product of two synthesized Pauli vectors:
 `(u·σ)(v·σ) = (u·v) I + i (u×v)·σ`. -/
 theorem pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
     pauliCombination u * pauliCombination v =
       dotProduct u v • (1 : PauliMatrix) +
         Complex.I • pauliCombination (pauliCross u v) := by
-  simp only [pauliCombination, Fintype.linearCombination_apply, sum_pauliAxis]
-  simp [add_mul, mul_add, pauliBasis_mul_pauliBasis, pauliCross,
-    cross_apply, pauliAxisComponent, dotProduct_pauliAxis]
-  module
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [pauliCombination_eq_components, pauliX, pauliY, pauliZ,
+      Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two, smul_eq_mul,
+      dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent]
+  all_goals ring_nf
+  all_goals simp only [Complex.I_sq]
+  all_goals ring
 
 /-- Product of two scalar-plus-Pauli forms. -/
 theorem pauliAffine_mul_pauliAffine (a b : ℂ) (u v : PauliAxis → ℂ) :
@@ -443,17 +436,6 @@ theorem pauliCombination_mul_self (u : PauliAxis → ℂ) :
   rw [hcross]
   simp [pauliCombination, Fintype.linearCombination_apply]
 
-/-- Multiplying opposite-sign Pauli shifts eliminates the Pauli part and leaves the quadratic
-bilinear invariant. -/
-theorem pauliShift_mul_companion (a : ℂ) (u : PauliAxis → ℂ) :
-    (a • (1 : PauliMatrix) - pauliCombination u) *
-        (a • (1 : PauliMatrix) + pauliCombination u) =
-      (a ^ 2 - dotProduct u u) • (1 : PauliMatrix) := by
-  rw [sub_mul, mul_add, mul_add]
-  simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one, smul_smul]
-  rw [pauliCombination_mul_self, pow_two]
-  module
-
 /-- A coordinate Pauli shift `a I - (x σₓ + y σᵧ + z σ_z)` has the inverse-scaled companion as a
 right inverse whenever its quadratic denominator is nonzero. -/
 theorem pauliShiftMatrix_mul_closedInverse
@@ -461,14 +443,20 @@ theorem pauliShiftMatrix_mul_closedInverse
     (a • (1 : PauliMatrix) - (x • pauliX + y • pauliY + z • pauliZ)) *
       ((a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2)⁻¹ •
         (a • (1 : PauliMatrix) + (x • pauliX + y • pauliY + z • pauliZ))) = 1 := by
-  let u : PauliAxis → ℂ := fun axis => pauliAxisComponent axis x y z
-  have hcombination :
-      pauliCombination u = x • pauliX + y • pauliY + z • pauliZ := by
-    simp [pauliCombination_eq_components, u, pauliAxisComponent]
-  have hdenEq : a ^ 2 - dotProduct u u = a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
-    simp [dotProduct_pauliAxis, u, pauliAxisComponent, pow_two]
+  let A : PauliMatrix := a • (1 : PauliMatrix) - (x • pauliX + y • pauliY + z • pauliZ)
+  have hadj : A.adjugate = a • (1 : PauliMatrix) + (x • pauliX + y • pauliY + z • pauliZ) := by
+    rw [Matrix.adjugate_fin_two]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [A, pauliX, pauliY, pauliZ, smul_eq_mul] <;> ring
+  have hdet : A.det = a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
+    simp [A, Matrix.det_fin_two, pauliX, pauliY, pauliZ, smul_eq_mul]
+    ring_nf
+    simp only [Complex.I_sq]
     ring
-  rw [← hcombination, mul_smul_comm, pauliShift_mul_companion, hdenEq, smul_smul]
+  change A * ((a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2)⁻¹ • _) = 1
+  rw [← hadj, mul_smul_comm, Matrix.mul_adjugate, hdet, smul_smul]
   simp [hden]
+
 
 end InternalSpace
