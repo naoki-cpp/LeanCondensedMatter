@@ -19,7 +19,7 @@ namespace Combinatorics
 
 /-- The simple graph induced by a perfect pairing and a map assigning each paired position to its
 incident vertex. -/
-noncomputable def Pairing.vertexGraph {Leg Vertex : Type*} (pairing : PairingOn Leg)
+noncomputable def PairingOn.vertexGraph {Leg Vertex : Type*} (pairing : PairingOn Leg)
     (vertexOfLeg : Leg → Vertex) : SimpleGraph Vertex where
   Adj v w := v ≠ w ∧ ∃ leg : Leg,
     vertexOfLeg leg = v ∧ vertexOfLeg (pairing.partner leg) = w
@@ -34,12 +34,12 @@ noncomputable def Pairing.vertexGraph {Leg Vertex : Type*} (pairing : PairingOn 
 
 /-- Transporting the paired legs and their incident vertices along compatible equivalences
 induces an isomorphism of the pairing vertex graphs. -/
-noncomputable def Pairing.vertexGraphTransportIso
+noncomputable def PairingOn.vertexGraphTransportIso
     {L K V W : Type*}
     (P : PairingOn L) (e : L ≃ K)
     (vertex : L → V) (vertex' : K → W)
     (f : V ≃ W) (h : ∀ i, vertex' (e i) = f (vertex i)) :
-    Pairing.vertexGraph P vertex ≃g Pairing.vertexGraph (P.transport e.symm) vertex' where
+    PairingOn.vertexGraph P vertex ≃g PairingOn.vertexGraph (P.transport e.symm) vertex' where
   toEquiv := f
   map_rel_iff' := by
     intro a b
@@ -61,7 +61,7 @@ noncomputable def Pairing.vertexGraphTransportIso
 
 /-- Splitting the legs of a pairing induces a disjoint sum of vertex graphs when the
 incidence maps identify the two vertex sectors with disjoint summands. -/
-noncomputable def Pairing.vertexGraphOfSplitIso
+noncomputable def PairingOn.vertexGraphOfSplitIso
     {L K J V W U : Type*}
     (e : L ⊕ K ≃ J) (P : PairingOn L) (Q : PairingOn K)
     (leftVertex : L → V) (rightVertex : K → W)
@@ -70,8 +70,8 @@ noncomputable def Pairing.vertexGraphOfSplitIso
       vertexEquiv (Sum.inl (leftVertex i)))
     (hright : ∀ i, vertexOfLeg (e (Sum.inr i)) =
       vertexEquiv (Sum.inr (rightVertex i))) :
-    (Pairing.vertexGraph P leftVertex ⊕g Pairing.vertexGraph Q rightVertex) ≃g
-      Pairing.vertexGraph (PairingOn.ofSplit e P Q) vertexOfLeg where
+    (PairingOn.vertexGraph P leftVertex ⊕g PairingOn.vertexGraph Q rightVertex) ≃g
+      PairingOn.vertexGraph (PairingOn.ofSplit e P Q) vertexOfLeg where
   toEquiv := vertexEquiv
   map_rel_iff' := by
     intro x y
@@ -88,7 +88,7 @@ noncomputable def Pairing.vertexGraphOfSplitIso
             (vertexEquiv.injective hy).symm
           subst x
           subst y
-          change (Pairing.vertexGraph P leftVertex).Adj _ _
+          change (PairingOn.vertexGraph P leftVertex).Adj _ _
           refine ⟨?_, i, rfl, rfl⟩
           intro hxy
           exact hne (congrArg vertexEquiv (congrArg Sum.inl hxy))
@@ -101,7 +101,7 @@ noncomputable def Pairing.vertexGraphOfSplitIso
             (vertexEquiv.injective hy).symm
           subst x
           subst y
-          change (Pairing.vertexGraph Q rightVertex).Adj _ _
+          change (PairingOn.vertexGraph Q rightVertex).Adj _ _
           refine ⟨?_, i, rfl, rfl⟩
           intro hxy
           exact hne (congrArg vertexEquiv (congrArg Sum.inr hxy))
@@ -135,9 +135,9 @@ noncomputable def Pairing.vertexGraphOfSplitIso
 
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
-theorem Pairing.vertexGraph_reachable_partner {Leg Vertex : Type*}
+theorem PairingOn.vertexGraph_reachable_partner {Leg Vertex : Type*}
     (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg) :
-    (Pairing.vertexGraph pairing vertexOfLeg).Reachable
+    (PairingOn.vertexGraph pairing vertexOfLeg).Reachable
       (vertexOfLeg (pairing.partner leg)) (vertexOfLeg leg) := by
   by_cases h : vertexOfLeg (pairing.partner leg) = vertexOfLeg leg
   · rw [h]
@@ -146,24 +146,24 @@ theorem Pairing.vertexGraph_reachable_partner {Leg Vertex : Type*}
 
 
 /-- Paired legs determine the same connected-component block in the induced vertex graph. -/
-theorem Pairing.vertexGraph_componentBlock_partner {Leg Vertex : Type*}
+theorem PairingOn.vertexGraph_componentBlock_partner {Leg Vertex : Type*}
     [DecidableEq Vertex] [Fintype Vertex]
     (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg) :
-    (Pairing.vertexGraph pairing vertexOfLeg).componentBlock (vertexOfLeg leg) =
-      (Pairing.vertexGraph pairing vertexOfLeg).componentBlock
+    (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock (vertexOfLeg leg) =
+      (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock
         (vertexOfLeg (pairing.partner leg)) :=
-  (Pairing.vertexGraph pairing vertexOfLeg).componentBlock_eq_of_reachable
-    (Pairing.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
+  (PairingOn.vertexGraph pairing vertexOfLeg).componentBlock_eq_of_reachable
+    (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
 
 /-- Paired legs determine the same ambient component block when the induced graph is on a finite
 subtype. -/
-theorem Pairing.vertexGraph_componentBlockOn_partner
+theorem PairingOn.vertexGraph_componentBlockOn_partner
     {Leg α : Type*} [DecidableEq α] {s : Finset α}
     (pairing : PairingOn Leg) (vertexOfLeg : Leg → ↥s) (leg : Leg) :
-    (Pairing.vertexGraph pairing vertexOfLeg).componentBlockOn (vertexOfLeg leg) =
-      (Pairing.vertexGraph pairing vertexOfLeg).componentBlockOn
+    (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn (vertexOfLeg leg) =
+      (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn
         (vertexOfLeg (pairing.partner leg)) :=
-  (Pairing.vertexGraph pairing vertexOfLeg).componentBlockOn_eq_of_reachable
-    (Pairing.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
+  (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn_eq_of_reachable
+    (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
 
 end Combinatorics
