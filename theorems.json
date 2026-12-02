@@ -4099,7 +4099,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "CartesianProjectors.outer_add_transverse",
-    "module": "LeanCondensedMatter.Analysis.Matrix.CartesianProjectors",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.CartesianProjectors",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -4141,7 +4141,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "CartesianProjectors.outer_mul_transverse",
-    "module": "LeanCondensedMatter.Analysis.Matrix.CartesianProjectors",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.CartesianProjectors",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -4183,7 +4183,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "CartesianProjectors.transverse_mul_outer",
-    "module": "LeanCondensedMatter.Analysis.Matrix.CartesianProjectors",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.CartesianProjectors",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -4221,7 +4221,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "CartesianProjectors.transverse_mul_self",
-    "module": "LeanCondensedMatter.Analysis.Matrix.CartesianProjectors",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.CartesianProjectors",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -13666,6 +13666,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {F : Type u_1} [inst : CommRing F] (b : ℕ),\n  Polynomial.X ^ b = ∑ k ∈ Finset.range (b + 1), Polynomial.C ↑(b.stirlingSecond k) * descPochhammer F k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer",
+    "module": "LeanCondensedMatter.Combinatorics.StirlingPolynomial",
+    "externalAxioms": [],
+    "docString": "Powers in the falling-factorial basis, with Stirling numbers of the second kind. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.mu_bot_top_eq_factorial",
+      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.replicaPolynomial_eq_sum_stirlingSecond_descPochhammer"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.mu_bot_top_eq_factorial",
+      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.replicaPolynomial_eq_sum_stirlingSecond_descPochhammer"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} {α : Type u_2} (F : ι → Type u_3) {total : ℕ} (size : ι → ℕ) (ambientEquiv : α ≃ (i : ι) × F i)\n  (orders : Combinatorics.FamilyOrdersOf F size) (σ τ : Combinatorics.FamilySlotShuffleTo size total),\n  (σ.ambientRelabel τ).symm.trans (Combinatorics.assembleFamilyOrderOfSize F size ambientEquiv orders σ) =\n    Combinatorics.assembleFamilyOrderOfSize F size ambientEquiv orders τ",
     "standardAxioms": [
       "Classical.choice",
@@ -14420,6 +14464,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Permutation.PairingBridge.0.Combinatorics.exchangeUnitWeight_sign_eq_cycleWeight"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (n : ℕ), (descPochhammer ℤ (n + 1)).coeff 1 = (-1) ^ n * ↑n.factorial",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.descPochhammer_coeff_one_succ",
+    "module": "LeanCondensedMatter.Combinatorics.StirlingPolynomial",
+    "externalAxioms": [],
+    "docString": "The linear coefficient of a nonconstant falling factorial is a signed factorial. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.mu_bot_top_eq_factorial"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.mu_bot_top_eq_factorial"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -25543,16 +25629,20 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp",
-      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction"
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
+      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp",
-      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction"
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
+      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25817,6 +25907,7 @@
       "Dyson.evolution_eq_one_sub_integral_of_bound",
       "Dyson.hasSum_integrand_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_of_bound",
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction"
     ],
     "dependencies": [
@@ -25828,9 +25919,10 @@
       "Dyson.evolution_eq_one_sub_integral_of_bound",
       "Dyson.hasSum_integrand_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_of_bound",
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26489,7 +26581,8 @@
       "Dyson.hasSumUniformlyOn_evolution_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_of_bound",
       "Dyson.norm_integrand_le_of_bound",
-      "Dyson.summable_term_of_bound"
+      "Dyson.summable_term_of_bound",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
     "dependencies": [
       "Dyson.norm_coeff_le_of_bound"
@@ -26500,9 +26593,10 @@
       "Dyson.hasSumUniformlyOn_evolution_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_of_bound",
       "Dyson.norm_integrand_le_of_bound",
-      "Dyson.summable_term_of_bound"
+      "Dyson.summable_term_of_bound",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26586,7 +26680,8 @@
       "Dyson.hasSum_intervalIntegral_integrand_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_sq_mul_of_bound",
-      "Dyson.summable_term_of_bound"
+      "Dyson.summable_term_of_bound",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -26596,9 +26691,10 @@
       "Dyson.hasSum_intervalIntegral_integrand_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_of_bound",
       "Dyson.norm_evolution_sub_one_add_term_one_le_sq_mul_of_bound",
-      "Dyson.summable_term_of_bound"
+      "Dyson.summable_term_of_bound",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27488,7 +27584,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteComponents.internalOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FiniteComponents",
+    "module": "LeanCondensedMatter.LinearAlgebra.FiniteComponents",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -27526,7 +27622,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FiniteComponents.lie_compLeft_internalOperator_eq_zero",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FiniteComponents",
+    "module": "LeanCondensedMatter.LinearAlgebra.FiniteComponents",
     "externalAxioms": [],
     "docString": "Componentwise endomorphisms Lie-commute with internal matrix operators. ",
     "directWrapperTargetModule": null,
@@ -27686,9 +27782,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.card_parts_coarseningsEquivBlockPartitions",
@@ -27698,7 +27794,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.card_coarsenings_parts_eq_stirlingSecond"
+      "Finpartition.card_coarsenings_parts_eq_stirlingSecond",
+      "Finpartition.mu_bot_top_eq_factorial"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.Coarsening.0.Finpartition.flatten_blockFiber_eq"
@@ -27706,9 +27803,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.card_coarsenings_parts_eq_stirlingSecond"
+      "Finpartition.card_coarsenings_parts_eq_stirlingSecond",
+      "Finpartition.mu_bot_top_eq_factorial"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27730,9 +27828,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.card_parts_eq_stirlingSecond",
@@ -27742,7 +27840,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.card_coarsenings_parts_eq_stirlingSecond"
+      "Finpartition.card_coarsenings_parts_eq_stirlingSecond",
+      "Finpartition.sum_partsCard_eq_stirlingSecond"
     ],
     "dependencies": [
       "Finpartition.sum_blockContaining_card",
@@ -27751,9 +27850,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.card_coarsenings_parts_eq_stirlingSecond"
+      "Finpartition.card_coarsenings_parts_eq_stirlingSecond",
+      "Finpartition.sum_partsCard_eq_stirlingSecond"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27959,8 +28059,7 @@
       "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
       "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
-      "Finpartition.mu_bot_top_eq_factorial"
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le"
     ],
     "dependencies": [
       "Finpartition.partitionProduct_top",
@@ -27972,10 +28071,9 @@
       "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
       "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
-      "Finpartition.mu_bot_top_eq_factorial"
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28193,8 +28291,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.momentFromCumulant_eq_of_card_recurrence",
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
+      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
     ],
     "dependencies": [
       "Finpartition.weightedMomentFromCumulant_empty",
@@ -28204,10 +28301,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.momentFromCumulant_eq_of_card_recurrence",
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
+      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28275,7 +28371,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -28287,8 +28383,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
     "dependencies": [
       "Finpartition.partitionProduct_distinguishedBlockEquiv_symm"
@@ -28296,10 +28391,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28337,9 +28431,10 @@
       "Finpartition.mu_to_top_eq_factorial"
     ],
     "dependencies": [
-      "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.cumulantFromMoment_atomMoment_eq_mu",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
+      "Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer",
+      "Combinatorics.descPochhammer_coeff_one_succ",
+      "Finpartition.card_parts_coarseningsEquivBlockPartitions",
+      "Finpartition.sum_partsCard_eq_stirlingSecond"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -29570,18 +29665,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.card_parts_eq_stirlingSecond",
-      "Finpartition.sum_blockContaining_card_mul",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
+      "Finpartition.sum_blockContaining_card_mul"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.card_parts_eq_stirlingSecond",
-      "Finpartition.sum_blockContaining_card_mul",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
+      "Finpartition.sum_blockContaining_card_mul"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29821,6 +29914,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R] (s : Finset α) (f : ℕ → R),\n  ∑ π, f π.parts.card = ∑ k ∈ Finset.range (s.card + 1), ↑(s.card.stirlingSecond k) * f k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.sum_partsCard_eq_stirlingSecond",
+    "module": "LeanCondensedMatter.Combinatorics.SetPartition.Stirling",
+    "externalAxioms": [],
+    "docString": "A sum of a function of the number of blocks groups by Stirling multiplicities. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.mu_bot_top_eq_factorial"
+    ],
+    "dependencies": [
+      "Finpartition.card_parts_eq_stirlingSecond"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.mu_bot_top_eq_factorial"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M : Finset α → R), Finpartition.weightedCumulantFromMoment w M ∅ = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -29841,6 +29978,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_empty"
     ],
     "dependencies": [],
@@ -29848,9 +29986,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_empty"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29865,7 +30004,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M κ : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    M ∅ = 1 →\n      κ ∅ = 0 →\n        (∀ (S : Finset α), M S = Finpartition.weightedMomentFromCumulant w κ S) →\n          Finpartition.weightedCumulantFromMoment w M = κ",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M κ : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    κ ∅ = 0 →\n      (∀ (S : Finset α), M S = Finpartition.weightedMomentFromCumulant w κ S) →\n        Finpartition.weightedCumulantFromMoment w M = κ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29884,21 +30023,22 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_empty",
+      "Finpartition.weightedMomentFromCumulant_empty",
       "Finpartition.weightedMomentFromCumulant_injective",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -29957,6 +30097,53 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (a : α → R) (M : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    M ∅ = 1 →\n      (Finpartition.weightedCumulantFromMoment w fun S => (∏ x ∈ S, a x) * M S) = fun S =>\n        (∏ x ∈ S, a x) * Finpartition.weightedCumulantFromMoment w M S",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
+    "module": "LeanCondensedMatter.Combinatorics.Cumulant.WeightedInversion",
+    "externalAxioms": [],
+    "docString": "The inverse weighted moment transform commutes with multiplication by element weights. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+    ],
+    "dependencies": [
+      "Finpartition.weightedCumulantFromMoment_empty",
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
+      "Finpartition.weightedMomentFromCumulant_mul_elementWeights",
+      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (partitionWeight : (S : Finset α) → Finpartition S → R) (κ : Finset α → R),\n  Finpartition.weightedMomentFromCumulant partitionWeight κ ∅ = partitionWeight ∅ ⊤",
     "standardAxioms": [
       "Classical.choice",
@@ -29978,6 +30165,7 @@
     "dependents": [
       "Finpartition.cumulantFromMoment_empty",
       "Finpartition.momentFromCumulant_empty",
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
@@ -29987,10 +30175,11 @@
     "compiledConsumers": [
       "Finpartition.cumulantFromMoment_empty",
       "Finpartition.momentFromCumulant_empty",
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30149,10 +30338,10 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.weightedMomentFromCumulant_mul_elementWeights",
@@ -30162,7 +30351,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected_of_shifted"
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected"
     ],
     "dependencies": [
       "Finpartition.prod_prod_parts"
@@ -30170,9 +30360,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected_of_shifted"
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30238,7 +30429,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -30250,7 +30441,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights"
     ],
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions",
@@ -30260,9 +30452,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30418,7 +30611,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.add",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "Maps with the same shift are closed under addition. ",
     "directWrapperTargetModule": null,
@@ -30460,7 +30653,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.comp",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "Composition adds support shifts. ",
     "directWrapperTargetModule": null,
@@ -30504,7 +30697,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.diagonal_eq_zero",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "A nonzero shift forces every diagonal coordinate to vanish. ",
     "directWrapperTargetModule": null,
@@ -30546,7 +30739,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.map",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "A fixed support shift transports along an additive homomorphism. ",
     "directWrapperTargetModule": null,
@@ -30588,7 +30781,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.of_single_smul",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "A map sending each basis vector to a multiple of a single basis vector\ncarries a shift when all nonzero multiples have the prescribed target grade. ",
     "directWrapperTargetModule": null,
@@ -30644,7 +30837,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.smul",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "Scalar multiplication preserves the shift. ",
     "directWrapperTargetModule": null,
@@ -30682,7 +30875,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.sum",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "Finite sums of maps with a common shift retain that shift. ",
     "directWrapperTargetModule": null,
@@ -30720,7 +30913,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.CarriesShift.zero",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "The zero map carries every shift. ",
     "directWrapperTargetModule": null,
@@ -30924,7 +31117,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.exists_mem_support_of_apply_ne_zero",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "A nonzero output coordinate has a contributing nonzero input coordinate\nand a nonzero entry in the corresponding matrix column. ",
     "directWrapperTargetModule": null,
@@ -31061,7 +31254,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.linearMap_apply_eq_finsetSum_of_support_subset",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "A linear operator acts coordinatewise by its matrix coefficients on any finite set\ncontaining the input vector's support. ",
     "directWrapperTargetModule": null,
@@ -31193,7 +31386,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.reachableSupport_succ",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -31279,7 +31472,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.support_apply_subset_reachableSupport_succ",
-    "module": "LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift",
+    "module": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
     "externalAxioms": [],
     "docString": "If the matrix columns of `A` are supported in the corresponding columns of `B`,\napplying `A` advances the support bound for `B` by one step. ",
     "directWrapperTargetModule": null,
@@ -45619,7 +45812,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.pow_four_eq_one_of_trace_zero_det_one",
-    "module": "LeanCondensedMatter.Analysis.Matrix.FinTwoCharpoly",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly",
     "externalAxioms": [],
     "docString": "A `2 × 2` matrix over a nontrivial commutative ring with determinant one and trace zero has fourth power one. ",
     "directWrapperTargetModule": null,
@@ -45661,7 +45854,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.pow_six_eq_one_of_trace_one_det_one",
-    "module": "LeanCondensedMatter.Analysis.Matrix.FinTwoCharpoly",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly",
     "externalAxioms": [],
     "docString": "A determinant-one `2 × 2` matrix over a commutative ring with trace `1` has sixth power one. ",
     "directWrapperTargetModule": null,
@@ -45705,7 +45898,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.pow_three_eq_one_of_trace_neg_one_det_one",
-    "module": "LeanCondensedMatter.Analysis.Matrix.FinTwoCharpoly",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly",
     "externalAxioms": [],
     "docString": "A determinant-one `2 × 2` matrix over a commutative ring with trace `-1` has cube one. ",
     "directWrapperTargetModule": null,
@@ -45749,7 +45942,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one",
-    "module": "LeanCondensedMatter.Analysis.Matrix.FinTwoCharpoly",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly",
     "externalAxioms": [],
     "docString": "A transpose-orthogonal `2 × 2` matrix with determinant `-1` is an involution. ",
     "directWrapperTargetModule": null,
@@ -45794,7 +45987,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.sq_eq_one_of_trace_zero_det_neg_one",
-    "module": "LeanCondensedMatter.Analysis.Matrix.FinTwoCharpoly",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly",
     "externalAxioms": [],
     "docString": "A two-by-two matrix with zero trace and determinant minus one is an involution. ",
     "directWrapperTargetModule": null,
@@ -45836,7 +46029,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Matrix.trace_eq_zero_of_mul_transpose_eq_one_det_neg_one",
-    "module": "LeanCondensedMatter.Analysis.Matrix.FinTwoCharpoly",
+    "module": "LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly",
     "externalAxioms": [],
     "docString": "A `2 × 2` matrix satisfying `M * Mᵀ = 1` and `det M = -1` has trace zero. ",
     "directWrapperTargetModule": null,
@@ -139392,7 +139585,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -139404,7 +139597,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.analyticDysonPartitionFunction_eq_trace_dysonEvolution"
+      "SecondQuantization.Common.analyticDysonPartitionFunction_eq_trace_dysonEvolution",
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff"
     ],
     "dependencies": [
       "SecondQuantization.Common.continuousDiagonalEvolution_eq_exp",
@@ -139414,9 +139608,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.analyticDysonPartitionFunction_eq_trace_dysonEvolution"
+      "SecondQuantization.Common.analyticDysonPartitionFunction_eq_trace_dysonEvolution",
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139700,7 +139895,9 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp",
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential.0.SecondQuantization.Common.dysonExponentialCandidate_eq_one_sub_integral"
     ],
     "dependencies": [
@@ -139711,10 +139908,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.dysonEvolution_eq_ordered_exp",
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential.0.SecondQuantization.Common.dysonExponentialCandidate_eq_one_sub_integral"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143143,9 +143342,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff",
@@ -143155,7 +143354,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction"
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
+      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
     "dependencies": [
       "Dyson.coeff_succ",
@@ -143173,9 +143374,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction"
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
+      "SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145296,6 +145499,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) {t : ℝ},\n  0 ≤ t →\n    ∀ (lam : ℂ),\n      HasSum (fun n => lam ^ n • SecondQuantization.Common.dysonPropagatorCoeff energy V t n)\n        (NormedSpace.exp (-t • SecondQuantization.Common.continuousInteractingHamiltonian energy V lam))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "externalAxioms": [],
+    "docString": "The interacting imaginary-time propagator is the sum of its Dyson\ncoefficients, absolutely convergent at every complex coupling. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "dependencies": [
+      "Dyson.exists_continuousBoundedInteraction",
+      "Dyson.hasSum_evolution_of_bound",
+      "SecondQuantization.Common.continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp",
+      "SecondQuantization.Common.continuous_continuousInteractionPicture",
+      "SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) {β : ℝ},\n  0 ≤ β →\n    ∀ (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n      (lam : ℂ),\n      HasSum (fun n => lam ^ n * SecondQuantization.Common.dysonTraceCoeff energy β V n)\n        (SecondQuantization.Common.analyticDysonPartitionFunction energy β V lam)",
     "standardAxioms": [
       "Classical.choice",
@@ -145334,6 +145585,48 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction.0.SecondQuantization.Common.radius_dysonTraceFPowerSeries_eq_top"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (A B : SecondQuantization.Common.FiniteContinuousOperator Config) {a b c : ℝ},\n  0 ≤ a →\n    0 ≤ b →\n      0 ≤ c →\n        ∀ (lam : ℂ),\n          HasSum\n            (fun n =>\n              lam ^ n *\n                ContinuousLinearMap.finiteDimensionalOperatorTrace\n                  (∑ k ∈ Finset.range (n + 1),\n                    (∑ j ∈ Finset.range (k + 1),\n                        SecondQuantization.Common.dysonPropagatorCoeff energy V a j * A *\n                          (SecondQuantization.Common.dysonPropagatorCoeff energy V b (k - j) * B)) *\n                      SecondQuantization.Common.dysonPropagatorCoeff energy V c (n - k)))\n            (ContinuousLinearMap.finiteDimensionalOperatorTrace\n              (NormedSpace.exp (-a • SecondQuantization.Common.continuousInteractingHamiltonian energy V lam) * A *\n                  (NormedSpace.exp (-b • SecondQuantization.Common.continuousInteractingHamiltonian energy V lam) * B) *\n                NormedSpace.exp (-c • SecondQuantization.Common.continuousInteractingHamiltonian energy V lam)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "externalAxioms": [],
+    "docString": "The unnormalized trace with two fixed operators between three thermal\nintervals is the sum of the convolution of the three propagator coefficient\nfamilies. The operator order is preserved; no commutation of the observables\nwith the Hamiltonian is assumed. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
+      "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.hasSum_weightedCauchy"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149985,6 +150278,54 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) {t : ℝ},\n  0 ≤ t → ∀ (lam : ℂ), Summable fun n => ‖lam ^ n • SecondQuantization.Common.dysonPropagatorCoeff energy V t n‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.summable_norm_dysonPropagatorCoeff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "externalAxioms": [],
+    "docString": "The propagator coefficients are absolutely summable with the coupling\nweights, including at the zero-length interval. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "dependencies": [
+      "Dyson.exists_continuousBoundedInteraction",
+      "Dyson.norm_term_le_of_bound",
+      "Dyson.summable_majorant",
+      "SecondQuantization.Common.continuous_continuousInteractionPicture",
+      "SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169473,18 +169814,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169519,8 +169858,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
     ],
     "dependencies": [],
@@ -169528,11 +169865,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169568,8 +169903,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.Transport.vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_nonempty_even",
@@ -169580,10 +169914,9 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Transport.vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169745,7 +170078,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -169757,8 +170090,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "dependencies": [
       "Finpartition.weightedMomentFromCumulant_eq_of_proper_zero",
@@ -169770,10 +170102,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169962,7 +170293,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (times : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n          (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) =\n        SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times",
     "standardAxioms": [
       "Classical.choice",
@@ -169970,7 +170301,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -169981,18 +170312,21 @@
     "docString": "The source cumulant of physical vacuum-normalized Dyson moments\nequals the fully externally connected diagram series for any finite\nnumber of external insertions.\n\nThe proof applies signed moment reconstruction and injectivity to the\nphysical Koszul-signed partition identity. Vacuum normalization alone\ndoes not require all external insertions to be connected. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
+    ],
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
       "SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries_empty",
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": true,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -170006,7 +170340,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin 2 → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (times : Fin 2 → ℝ),\n  SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n      (SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times) =\n    SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times",
     "standardAxioms": [
       "Classical.choice",
@@ -170014,7 +170348,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -170025,18 +170359,21 @@
     "docString": "For two external insertions, the source cumulant equals the\nconnected physical Dyson series without a sign restriction on β. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
+    ],
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
       "SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries_empty",
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_two"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171286,8 +171623,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected_of_shifted"
+      "Finpartition.weightedMomentFromCumulant_mul_elementWeights",
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
@@ -171368,7 +171705,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
     ],
     "crossModuleDirectWrapper": false,
@@ -171411,7 +171748,7 @@
       "SecondQuantization.Fermionic.connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_two",
+      "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
     ],
     "crossModuleDirectWrapper": false,
@@ -183329,92 +183666,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {F : Type u_3} [inst : CommRing F] (b : ℕ),\n  Polynomial.X ^ b = ∑ k ∈ Finset.range (b + 1), Polynomial.C ↑(b.stirlingSecond k) * descPochhammer F k",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.X_pow_eq_sum_stirlingSecond_descPochhammer",
-    "module": "LeanCondensedMatter.Combinatorics.Cumulant.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.replicaPolynomial_eq_sum_stirlingSecond_descPochhammer"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.descPochhammer_mul_X"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.replicaPolynomial_eq_sum_stirlingSecond_descPochhammer"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {F : Type u_3} [inst : CommRing F] (k : ℕ),\n  descPochhammer F k * Polynomial.X = Polynomial.C ↑k * descPochhammer F k + descPochhammer F (k + 1)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.descPochhammer_mul_X",
-    "module": "LeanCondensedMatter.Combinatorics.Cumulant.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.X_pow_eq_sum_stirlingSecond_descPochhammer"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.X_pow_eq_sum_stirlingSecond_descPochhammer"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {F : Type u_3} [inst : CommRing F] {α : Type u_4} [inst_1 : DecidableEq α] (κ : Finset α → F) (S : Finset α),\n  Finpartition.replicaPolynomial κ S =\n    ∑ π,\n      ∑ k ∈ Finset.range (π.parts.card + 1),\n        Polynomial.C (↑(π.parts.card.stirlingSecond k) * Finpartition.partitionProduct κ π) * descPochhammer F k",
     "standardAxioms": [
       "Classical.choice",
@@ -183437,7 +183688,7 @@
       "Finpartition.replicaPolynomial_eq_sum_descPochhammer_stirling"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Replica.0.Finpartition.X_pow_eq_sum_stirlingSecond_descPochhammer"
+      "Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -184443,7 +184694,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (π : Finpartition a) (Q : Finpartition π.parts)\n  {C : Finset (Finset α)}, C ∈ Q.parts → Finpartition.blockFiber✝ π (Finpartition.flattenBlock✝ C) = C",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (π : Finpartition a) {C : Finset (Finset α)},\n  C ⊆ π.parts → Finpartition.blockFiber✝ π (Finpartition.flattenBlock✝ C) = C",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184458,7 +184709,7 @@
     "name": "_private.LeanCondensedMatter.Combinatorics.SetPartition.Coarsening.0.Finpartition.blockFiber_flatten_eq",
     "module": "LeanCondensedMatter.Combinatorics.SetPartition.Coarsening",
     "externalAxioms": [],
-    "docString": null,
+    "docString": "Taking the union of any subfamily of partition blocks and recovering the blocks\ncontained in that union are inverse operations. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -184871,224 +185122,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SimpleGraph.mem_componentBlockOn"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (n : ℕ),\n  ∑ k ∈ Finset.range (n + 1),\n      ↑(n.choose k) * Finpartition.atomCumulantCard✝ (k + 1) * Finpartition.atomMomentCard✝ (n - k) =\n    Finpartition.atomMomentCard✝ (n + 1)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.atomCumulantCard_sum",
-    "module": "LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] (S : Finset α),\n  Finpartition.cumulantFromMoment Finpartition.atomMoment✝ S = (IncidenceAlgebra.mu ℤ) ⊥ ⊤",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.cumulantFromMoment_atomMoment_eq_mu",
-    "module": "LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Finpartition.mu_bot_top_eq_factorial"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.partitionProduct_atomMoment_bot",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.partitionProduct_atomMoment_ne_bot"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Finpartition.mu_bot_top_eq_factorial"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] (S : Finset α),\n  Finpartition.momentFromCumulant Finpartition.atomCumulant✝ S = Finpartition.atomMoment✝ S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment",
-    "module": "LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Finpartition.mu_bot_top_eq_factorial"
-    ],
-    "dependencies": [
-      "Finpartition.momentFromCumulant_empty",
-      "Finpartition.momentFromCumulant_eq_sum_blockContaining",
-      "Finpartition.sum_blockContaining_card",
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.atomCumulantCard_sum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Finpartition.mu_bot_top_eq_factorial"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] (S : Finset α), Finpartition.partitionProduct Finpartition.atomMoment✝ ⊥ = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.partitionProduct_atomMoment_bot",
-    "module": "LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.cumulantFromMoment_atomMoment_eq_mu"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.cumulantFromMoment_atomMoment_eq_mu"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {S : Finset α} (π : Finpartition S),\n  π ≠ ⊥ → Finpartition.partitionProduct Finpartition.atomMoment✝ π = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.partitionProduct_atomMoment_ne_bot",
-    "module": "LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.cumulantFromMoment_atomMoment_eq_mu"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.cumulantFromMoment_atomMoment_eq_mu"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -201169,6 +201202,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] {f g : ℕ → SecondQuantization.Common.FiniteContinuousOperator Config}\n  {F G : SecondQuantization.Common.FiniteContinuousOperator Config} (lam : ℂ),\n  HasSum (fun n => lam ^ n • f n) F →\n    HasSum (fun n => lam ^ n • g n) G →\n      (Summable fun n => ‖lam ^ n • f n‖) →\n        (Summable fun n => ‖lam ^ n • g n‖) →\n          HasSum (fun n => lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)) (F * G) ∧\n            Summable fun n => ‖lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.hasSum_weightedCauchy",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Config : Type u_1} [Finite Config] (energy : Config → ℝ) {β : ℝ},\n  0 ≤ β →\n    ∀ (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n      (SecondQuantization.Common.dysonTraceFPowerSeries energy β V).radius = ⊤",
     "standardAxioms": [
       "Classical.choice",
@@ -203494,53 +203569,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  (∀ (S : Finset (Fin (2 * E))),\n      SecondQuantization.Fermionic.externalSubsetMomentSeries (fun k => ε k - μ) β g labels times S =\n        SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries (fun k => ε k - μ) β g labels times S) →\n    ∀ (S : Finset (Fin (2 * E))),\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =\n        Finpartition.weightedMomentFromCumulant\n          (fun x π => PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π))\n          (SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected_of_shifted",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
-    "externalAxioms": [],
-    "docString": "Transport the physical signed moment theorem by the product of the\nexternal field factors. This preserves the fermionic partition signs exactly. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
-    ],
-    "dependencies": [
-      "Finpartition.weightedMomentFromCumulant_mul_elementWeights"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  (∀ (S : Finset (Fin (2 * E))),\n      SecondQuantization.Fermionic.externalSubsetMomentSeries (fun k => ε k - μ) β g labels times S =\n        SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries (fun k => ε k - μ) β g labels times S) →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) =\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Fermionic.ExternalFieldLabel Mode) (times : Fin (2 * E) → ℝ),\n  SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.externalSubsetMomentSeries (fun k => ε k - μ) β g labels times) =\n      SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries (fun k => ε k - μ) β g labels times →\n    SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries\n        (SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times) =\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -203555,7 +203584,7 @@
     "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
     "externalAxioms": [],
-    "docString": "The arbitrary-μ connected source cumulant follows from the transported\nphysical signed moment identity by the existing weighted inversion. ",
+    "docString": "Transport the effective-dispersion cumulant identity by external element weights. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -203563,11 +203592,9 @@
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "dependencies": [
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
+      "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
-      "SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries_empty",
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_eq_signedConnected_of_shifted"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
