@@ -43,17 +43,20 @@ private theorem coeff_mul_mul_pow (f g : R⟦X⟧) (x : R) (n : ℕ) :
   ring
 
 /-- Absolutely convergent formal coefficient series multiply by the Cauchy-product law.
-The sum witness includes both the value and convergence. -/
-theorem hasSum_coefficientSum_mul [CompleteSpace R] (f g : R⟦X⟧) (x : R)
+The sum witnesses give actual convergence, so completeness of the coefficient field
+is not required. -/
+theorem hasSum_coefficientSum_mul (f g : R⟦X⟧) (x : R)
     {a b : R}
     (hf : HasSum (fun n : ℕ => PowerSeries.coeff n f * x ^ n) a)
     (hg : HasSum (fun n : ℕ => PowerSeries.coeff n g * x ^ n) b)
     (hfn : Summable (fun n : ℕ => ‖PowerSeries.coeff n f * x ^ n‖))
     (hgn : Summable (fun n : ℕ => ‖PowerSeries.coeff n g * x ^ n‖)) :
     HasSum (fun n : ℕ => PowerSeries.coeff n (f * g) * x ^ n) (a * b) := by
-  have hs := (summable_norm_sum_mul_antidiagonal_of_summable_norm hfn hgn).of_norm
+  have hs := summable_sum_mul_antidiagonal_of_summable_norm'
+    hfn hf.summable hgn hg.summable
   rw [← hf.tsum_eq, ← hg.tsum_eq,
-    tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hfn hgn]
+    tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm'
+      hfn hf.summable hgn hg.summable]
   simpa only [← coeff_mul_mul_pow f g x] using hs.hasSum
 
 /-- Addition of convergent formal coefficient series. -/
