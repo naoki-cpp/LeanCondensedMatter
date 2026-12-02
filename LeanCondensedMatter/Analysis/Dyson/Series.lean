@@ -389,6 +389,21 @@ theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
     HasSum (term V lam τ) (evolution V lam τ) := by
   exact (summable_term_of_bound h lam hτ).hasSum
 
+/-- The finite-source ordered-word expansion sums to the ordinary Dyson
+evolution of the combined interaction. Convergence is by total degree,
+using the existing bounded Dyson estimate for the combined family. -/
+theorem hasSum_mixedCoeff {ι : Type*} [Fintype ι]
+    (V : ι → ℝ → A) (hV : ∀ i, Continuous (V i)) (z : ι → ℂ)
+    {τ : ℝ} (hτ : 0 ≤ τ) (hOne : ‖(1 : A)‖ ≤ 1) :
+    HasSum (fun n : ℕ => ∑ w : Fin n → ι,
+      (∏ j, z (w j)) • mixedCoeff n (fun j => V (w j)) τ)
+      (evolution (fun t => ∑ i, z i • V i t) 1 τ) := by
+  have hcontinuous : Continuous (fun t => ∑ i, z i • V i t) :=
+    continuous_finsetSum _ fun i _ => continuous_const.smul (hV i)
+  obtain ⟨M, hBound⟩ := exists_continuousBoundedInteraction _ hτ hcontinuous hOne
+  simpa only [term, one_pow, one_smul, coeff_sum_smul V hV z] using
+    hasSum_evolution_of_bound hBound.toBoundedInteraction 1 ⟨hτ, le_rfl⟩
+
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
     (h : BoundedInteraction V β M) (lam : ℂ) :
