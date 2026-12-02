@@ -119,21 +119,15 @@ theorem PairingOn.prod_pairs_ofSplit
     (∏ pr ∈ (PairingOn.ofSplit e P Q).pairs, value pr.1 pr.2) =
       (∏ pr ∈ P.pairs, leftValue pr.1 pr.2) *
       ∏ pr ∈ Q.pairs, rightValue pr.1 pr.2 := by
-  classical
-  calc
-    _ = ∏ pr : P.NormalizedPair ⊕ Q.NormalizedPair,
-        Sum.elim (fun p => leftValue p.1.1 p.1.2)
-          (fun q => rightValue q.1.1 q.1.2) pr := by
-      apply (PairingOn.ofSplit e P Q).prod_pairs_eq_prod_of_equiv
-        (PairingOn.ofSplitNormalizedPairEquiv e P Q) value
-      intro pr
-      cases pr with
+  have h := (PairingOn.ofSplit e P Q).prod_pairs_eq_prod_of_equiv
+    (PairingOn.ofSplitNormalizedPairEquiv e P Q) value
+    (Sum.elim (fun p => leftValue p.1.1 p.1.2) (fun q => rightValue q.1.1 q.1.2))
+    (fun pr => by cases pr with
       | inl p => exact hleft p
-      | inr q => exact hright q
-    _ = _ := by
-      rw [Fintype.prod_sum_type]
-      exact congrArg₂ (· * ·)
-        (P.prod_normalizedPair_eq_prod_pairs leftValue)
-        (Q.prod_normalizedPair_eq_prod_pairs rightValue)
+      | inr q => exact hright q)
+  rw [Fintype.prod_sum_type] at h
+  exact h.trans (congrArg₂ (· * ·)
+    (P.prod_normalizedPair_eq_prod_pairs leftValue)
+    (Q.prod_normalizedPair_eq_prod_pairs rightValue))
 
 end Combinatorics
