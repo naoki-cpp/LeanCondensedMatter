@@ -6,6 +6,8 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import Mathlib.LinearAlgebra.Prod
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -216,30 +218,30 @@ theorem pauliVectorCoefficient_eq_entries (M : PauliMatrix) (axis : PauliAxis) :
 
 /-- The Pauli-affine coordinates identify the full matrix space with the direct product
 of the scalar and vector coordinate spaces. -/
-noncomputable def pauliAffineCoordinates : PauliMatrix ≃ₗ[ℂ] ℂ × (PauliAxis → ℂ) where
-  toFun M := (pauliScalarCoefficient M, pauliVectorCoefficient M)
-  invFun p := p.1 • (1 : PauliMatrix) + pauliCombination p.2
-  left_inv M := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [pauliScalarCoefficient_eq_entries, pauliVectorCoefficient_eq_entries, pauliCombination_eq_components,
-        pauliX, pauliY, pauliZ]
-    all_goals ring_nf
-    all_goals simp only [Complex.I_sq]
-    all_goals ring
-  right_inv := by
+noncomputable def pauliAffineCoordinates : PauliMatrix ≃ₗ[ℂ] ℂ × (PauliAxis → ℂ) := by
+  let L := pauliScalarCoefficient.prod pauliVectorCoefficient
+  let S : ℂ × (PauliAxis → ℂ) → PauliMatrix :=
+    fun p => p.1 • (1 : PauliMatrix) + pauliCombination p.2
+  have h : Function.RightInverse S L := by
     rintro ⟨a, u⟩
     apply Prod.ext
-    · simp [pauliScalarCoefficient_eq_entries, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
-      ring
+    · change pauliScalarCoefficient (S (a, u)) = a
+      dsimp only [S]
+      rw [pauliScalarCoefficient_eq_half_trace, Matrix.trace_add, Matrix.trace_smul,
+        trace_pauliCombination, add_zero]
+      norm_num [Matrix.trace_fin_two, smul_eq_mul]
     · funext axis
-      cases axis <;>
-        simp [pauliVectorCoefficient_eq_entries, pauliCombination_eq_components, pauliX, pauliY, pauliZ]
-      all_goals ring_nf
-      all_goals simp only [Complex.I_sq]
-      all_goals ring
-  map_add' M N := by simp
-  map_smul' c M := by simp
+      change pauliVectorCoefficient (S (a, u)) axis = u axis
+      rw [pauliVectorCoefficient_eq_half_trace]
+      simp only [S, mul_add, mul_smul_comm, mul_one, Matrix.trace_add, Matrix.trace_smul,
+        trace_pauliBasis, trace_pauliBasis_mul_pauliCombination, smul_zero, zero_add]
+      ring
+  have hdim : Module.finrank ℂ PauliMatrix = Module.finrank ℂ (ℂ × (PauliAxis → ℂ)) := by
+    norm_num [Module.finrank_matrix, Module.finrank_prod, Module.finrank_pi_fintype,
+      sum_pauliAxis]
+  have hi : Function.Injective L :=
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mpr h.surjective
+  exact { __ := L, invFun := S, left_inv := fun M => hi (h (L M)), right_inv := h }
 
 /-- Reconstruction in the Pauli-affine basis. -/
 theorem eq_pauliAffine_coefficients (M : PauliMatrix) :
