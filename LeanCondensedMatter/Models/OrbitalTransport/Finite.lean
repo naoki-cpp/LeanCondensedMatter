@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Combinatorics.FintypeProduct
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

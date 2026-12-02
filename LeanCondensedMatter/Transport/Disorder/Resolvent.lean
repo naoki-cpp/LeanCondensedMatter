@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
+import LeanCondensedMatter.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy

@@ -28,14 +28,10 @@ homomorphic normalization rules:
 - `Dyson.evolution_zero_coupling`
 - `Dyson.majorant_zero`
 - `ScalarExchange.peelSum_nil`, `ScalarExchange.peelSum_cons`
-- `InternalSpace.pauliCombination_add`
-- `InternalSpace.pauliCombination_smul`
 - `InternalSpace.trace_pauliBasis`
 - `InternalSpace.trace_pauliCombination`
 - `InternalSpace.pauliScalarCoefficient_pauliZ_conjugate`
 - `InternalSpace.pauliVectorCoefficient_pauliZ_conjugate`
-- `InternalSpace.pauliScalarCoefficient_neg`
-- `InternalSpace.pauliVectorCoefficient_neg`
 - `PowerSeries.coeff_normalizeByConstantCoeff`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_transport`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_source`
@@ -147,8 +143,6 @@ The following declaration families are deliberate API normalization boundaries:
 
 - `QuantumTheory.isPureDensity_pure`
 - all current simp rules in `LinearResponse/Dynamics/Free`
-- `heisenbergEvolution_zero`, `heisenbergEvolution_heisenbergEvolution`, and
-  `norm_heisenbergEvolution` in `Analysis/Algebra/UnitaryEvolution`
 - `LinearPMap.stoneEvolutionUnitaryGroup_apply`
 - `DensityOperator.normalizePositive_op`
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`
@@ -192,7 +186,6 @@ The following declaration families are deliberate API normalization boundaries:
 - `DensityOperator.toNormalizedExpectation_apply`
 - `norm_eigenbasisTransitionPhase`
 - `timeDependentPerturbedNormalizedExpectation_apply`
-- `norm_heisenbergEvolution`
 
 ## Green: SecondQuantization
 

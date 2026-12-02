@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
 import LeanCondensedMatter.Transport.Disorder.Finite
-import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
+import LeanCondensedMatter.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 

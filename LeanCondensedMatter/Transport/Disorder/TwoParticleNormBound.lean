@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
+import LeanCondensedMatter.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.TwoParticle
 import LeanCondensedMatter.Transport.Disorder.BornNormBound
 import Mathlib.Analysis.Normed.Ring.Basic

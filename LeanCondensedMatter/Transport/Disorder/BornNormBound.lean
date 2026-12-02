@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
+import LeanCondensedMatter.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Born
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import Mathlib.Order.Prod.Lex.Basic
 

@@ -40,9 +40,10 @@ theorem commute_freePropagator_of_commute_hamiltonian
 theorem heisenbergEvolution_eq_self_of_commute_hamiltonian
     (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     heisenbergEvolution (freePropagatorGroup system) t A = A := by
-  exact UnitaryEvolution.conjugation_eq_self_of_commute
-    (G := ℝ) (R := H →L[ℂ] H) (freePropagatorGroup system) t A
-    (commute_freePropagator_of_commute_hamiltonian system A hA t)
+  rw [heisenbergEvolution_apply]
+  exact (commute_unitary_iff_star_left_conjugate
+    ((freePropagatorGroup system) (Multiplicative.ofAdd t)).property).mp
+      (commute_freePropagator_of_commute_hamiltonian system A hA t)
 
 /-- An observable commuting with the Hamiltonian is fixed as a bundled Heisenberg observable. -/
 theorem heisenbergObservable_eq_self_of_commute_hamiltonian
@@ -72,7 +73,8 @@ conjugation. -/
 theorem adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian
     (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     adjointConjugate (freePropagator system t) A = A := by
-  simpa [adjointConjugate, heisenbergEvolution_freePropagatorGroup_apply, star_freePropagator] using
+  simpa only [adjointConjugate, heisenbergEvolution_freePropagatorGroup_apply,
+    star_freePropagator, neg_neg] using
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA (-t)
 
 /-- A density operator commuting with the Hamiltonian is stationary under Schrödinger evolution. -/
