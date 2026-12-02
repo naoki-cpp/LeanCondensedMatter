@@ -324,11 +324,10 @@ It preserves the order of the remaining factors after deleting one position and 
 exchange factor. The exchange-product theorem derives the recursive step locally. Common finite Gibbs, bosonic free Gibbs, and completed
 fermionic Gibbs proofs use these algebraic identities directly. CCR/CAR relations, KMS rotation,
 trace identities, and summability remain in the respective thermal implementations.
-The same module owns the field identity that solves the scalar equations left by exchange and
-rotation. Bosonic and completed fermionic first-pair reductions apply it with remainder coefficients
-`1` and `-1` respectively. Their KMS proofs, denominator nonvanishing, and fermionic odd-tail
-sign proof remain in the representation-specific consumers. The algebraic identity assumes only
-a field and the two scalar equalities, and introduces no thermal-state contract.
+Bosonic and completed fermionic first-pair reductions solve the scalar exchange and rotation
+equations directly using Mathlib's field equality and linear combination rules, with remainder
+coefficients `1` and `-1` respectively. Their KMS proofs, denominator nonvanishing, and fermionic
+odd-tail sign proof remain in the representation-specific consumers.
 
 `Common/Thermal/BlochDeDominicis/ExpectationRecursion.lean` also owns
 `indexedPeel_sum_eq_firstPair`: it distributes the scalar KMS ratio through a finite indexed

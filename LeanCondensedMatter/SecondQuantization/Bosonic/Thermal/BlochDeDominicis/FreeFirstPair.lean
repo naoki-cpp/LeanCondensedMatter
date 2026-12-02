@@ -5,6 +5,7 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.O
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Tactic.Module
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel
+import Mathlib.Tactic.LinearCombination
 
 set_option linter.style.header false
 set_option linter.unusedFintypeInType false
@@ -140,9 +141,10 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
         have hre := Complex.re_eq_re_of_cexp_eq_cexp
           (heq.trans Complex.exp_zero.symm)
         exact (neg_ne_zero.mpr (ne_of_gt (hpos i))) (by simpa using hre)
-  exact ScalarExchange.eq_div_mul_of_eq_add_mul_of_eq_mul E P R 1 (C.kmsFactor (fun i => ε i - μ) β)
-    (by simpa only [one_mul] using hpeel) hkms
-    hden
+  change E = (C.kmsFactor (fun i => ε i - μ) β /
+    (C.kmsFactor (fun i => ε i - μ) β - 1)) * P
+  rw [div_mul_eq_mul_div, eq_div_iff hden]
+  linear_combination (C.kmsFactor (fun i => ε i - μ) β) * hpeel - hkms
 
 /-- The KMS solution factor times the bare CCR exchange coefficient is exactly the grand-canonical
 normalized two-field free thermal kernel. -/

@@ -5,7 +5,6 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Module
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.LinearCombination
 import Mathlib.LinearAlgebra.Multilinear.Basic
 
 set_option linter.style.header false
@@ -49,19 +48,6 @@ theorem zetaCommutator_apply {V : Type*} [AddCommGroup V] [Module R V]
     zetaCommutator ζ A B v = A (B v) - ζ • B (A v) := by
   simp [zetaCommutator_eq, Module.End.mul_eq_comp]
 
-/-- Reversal for an involutive exchange scalar. -/
-theorem zetaCommutator_swap_of_sq_eq_one
-    {A : Type*} [Ring A] [Algebra R A]
-    (ζ : R) (hζ : ζ * ζ = 1) (a b : A) :
-    zetaCommutator ζ b a = (-ζ) • zetaCommutator ζ a b := by
-  have hneg : (-ζ) * ζ = -1 := by
-    calc
-      (-ζ) * ζ = -(ζ * ζ) := by ring
-      _ = -1 := by rw [hζ]
-  simp only [zetaCommutator_eq, smul_sub, smul_smul]
-  rw [hneg, neg_one_smul]
-  module
-
 /-- A weighted finite sum in one distinguished slot of a duplicate-free ordered
 product can be expanded without commuting any of the other factors. -/
 theorem list_prod_map_weighted_sum_at {ι Label A : Type*} [Fintype ι]
@@ -96,19 +82,6 @@ end ScalarExchange
 /-! ## Finite-product peeling -/
 
 namespace ScalarExchange
-
-/-- Solve the scalar equation left after exchange and rotation: the exchange remainder has
-coefficient `s`, and the rotated value has coefficient `q`. No operator or thermal assumptions
-enter this field identity. -/
-theorem eq_div_mul_of_eq_add_mul_of_eq_mul {F : Type*} [Field F]
-    (E P R s q : F) (hExchange : E = P + s * R) (hRotate : E = q * R)
-    (hne : q - s ≠ 0) : E = (q / (q - s)) * P := by
-  have h : (q - s) * E = q * P := by
-    linear_combination q * hExchange - s * hRotate
-  calc
-    E = (q * P) / (q - s) :=
-      (eq_div_iff hne).2 (by simpa only [mul_comm] using h)
-    _ = (q / (q - s)) * P := by ring
 
 variable {R : Type*} [CommSemiring R]
 
