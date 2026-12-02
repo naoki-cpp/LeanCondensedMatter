@@ -243,10 +243,23 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
             (fun i j =>
               finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
                 source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis) := by
-      cases axis <;>
-        simp only [InternalSpace.pauliVectorCoefficient_eq_entries] <;> fun_prop
-    simpa only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient]
-      using hcoeff.intervalIntegrable 0 pMax
+      have heq (p : ℝ) := InternalSpace.pauliVectorCoefficient_eq_entries
+        (fun i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+          source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis
+      rw [show (fun p : ℝ => InternalSpace.pauliVectorCoefficient
+        (fun i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+          source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis) =
+          _ from funext heq]
+      cases axis <;> simp only [] <;> fun_prop
+    have heq : (fun p : ℝ =>
+        InternalSpace.pauliVectorCoefficient
+          (fun i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+            source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis) =
+        _ := funext fun p =>
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient
+        axis source v m probeEnergy broadening disorderStrength hbar pMax radius p
+    rw [← heq]
+    exact hcoeff.intervalIntegrable 0 pMax
   have hxx := hkernel .x 0
   have hyy := hkernel .y 1
   have hxxEq :=
