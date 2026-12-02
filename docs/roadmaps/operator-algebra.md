@@ -121,7 +121,7 @@ domains, with a dense algebraic core and algebraic/completed compatibility.
 These results do not amount to a general unbounded spectral theory. Mathlib's
 `LinearPMap.comp` requires the full inner domain to map into the outer domain;
 the project-local `LinearPMap.compOnDomain` instead restricts to the natural
-operator-product domain in `Analysis/Operator/Unbounded/Composition.lean`.
+operator-product domain in `LinearAlgebra/LinearPMap/Composition.lean`.
 The current project has not established a general unbounded functional calculus,
 spectral-measure calculus, semibounded quadratic-form framework, or positive
 heat-semigroup construction from arbitrary self-adjoint unbounded generators.

@@ -5,7 +5,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Positive
 
-import LeanCondensedMatter.Analysis.Operator.HilbertBasis
+import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 
 public section
 

@@ -2,7 +2,7 @@ import LeanCondensedMatter.Analysis.Operator.TraceClass.General
 import LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt
 import LeanCondensedMatter.OperatorAlgebra.Polar
 import Mathlib.Analysis.InnerProductSpace.Trace
-import LeanCondensedMatter.Analysis.Operator.HilbertBasis
+import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Analysis.Operator.Diagonal
 
 set_option linter.style.header false

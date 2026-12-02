@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.RingTheory.Idempotents
+import LeanCondensedMatter.RingTheory.Idempotents.WeightedSum
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Analysis.CStarAlgebra.Spectrum
@@ -242,32 +243,6 @@ theorem resolvent_eq_of_spectralShift_mul_eq_one_of_not_mem
     resolvent operator z = candidate := by
   exact left_inv_eq_right_inv (resolvent_mul_spectralShift_of_not_mem operator z hz) hleft
 
-/-- A finite family of diagonal action identities gives a right inverse when the
-corresponding projectors resolve the identity and all eigenvalues are nonzero. -/
-theorem mul_sum_inv_smul_eq_one_of_diagonal_action
-    {A ι : Type*} [Semiring A] [Algebra ℂ A] [Fintype ι]
-    (S : A) (P : ι → A) (d : ι → ℂ)
-    (hcomplete : ∑ i, P i = 1)
-    (haction : ∀ i, S * P i = d i • P i)
-    (hne : ∀ i, d i ≠ 0) :
-    S * (∑ i, (d i)⁻¹ • P i) = 1 := by
-  calc
-    S * (∑ i, (d i)⁻¹ • P i) = ∑ i, P i := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [mul_smul_comm, haction i, smul_smul]
-      simp [hne i]
-    _ = 1 := hcomplete
-
-/-- Squaring a finite linear combination of orthogonal idempotents squares its coefficients. -/
-theorem sum_smul_sq_of_orthogonalIdempotents
-    {A ι : Type*} [Semiring A] [Algebra ℂ A] [Fintype ι]
-    (P : ι → A) (hP : OrthogonalIdempotents P) (c : ι → ℂ) :
-    (∑ i, c i • P i) ^ 2 = ∑ i, c i ^ 2 • P i := by
-  classical
-  simp [pow_two, Finset.sum_mul, Finset.mul_sum, smul_smul, hP.mul_eq]
-
 omit [CompleteSpace H] in
 /-- A finite resolution of the identity by eigenoperators gives the canonical resolvent.
 Orthogonality is not needed: completeness and the diagonal action suffice. -/
@@ -280,7 +255,7 @@ theorem resolvent_eq_sum_inv_smul_of_diagonal_action
     (hne : ∀ i, z - eigenvalue i ≠ 0) :
     resolvent operator z = ∑ i, (z - eigenvalue i)⁻¹ • P i := by
   apply resolvent_eq_of_spectralShift_mul_eq_one_of_not_mem operator _ z hz
-  apply mul_sum_inv_smul_eq_one_of_diagonal_action
+  apply Algebra.mul_sum_inv_smul_eq_one_of_diagonal_action
       (algebraMap ℂ (H →L[ℂ] H) z - operator) P
       (fun i => z - eigenvalue i) hcomplete
   · intro i

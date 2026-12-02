@@ -1,6 +1,6 @@
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.MeanInequalities
-import LeanCondensedMatter.Analysis.Operator.HilbertBasis
+import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import LeanCondensedMatter.Analysis.Operator.Ideals.Compact
 import Mathlib.Analysis.Normed.Group.FunctionSeries

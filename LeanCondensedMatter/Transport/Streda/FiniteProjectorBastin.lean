@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Analysis.Operator.Spectral.Resolvent
+import LeanCondensedMatter.RingTheory.Idempotents.WeightedSum
 import LeanCondensedMatter.Transport.Resolvent.Spectral
 
 set_option linter.style.header false
@@ -80,8 +81,8 @@ theorem finiteProjectorBastinTrace_eq_band_sum
         ∑ t, (r t - a t) • P t := by
     rw [← Finset.sum_sub_distrib]
     simp only [sub_smul]
-  rw [QuantumTheory.sum_smul_sq_of_orthogonalIdempotents P hP r,
-    QuantumTheory.sum_smul_sq_of_orthogonalIdempotents P hP a, hdiff]
+  rw [Algebra.sum_smul_sq_of_orthogonalIdempotents P hP r,
+    Algebra.sum_smul_sq_of_orthogonalIdempotents P hP a, hdiff]
   rw [sub_mul, map_sub]
   rw [finiteProjectorTraceDoubleSum P (fun s => r s ^ 2) (fun t => r t - a t) J K,
     finiteProjectorTraceDoubleSum P (fun s => a s ^ 2) (fun t => r t - a t) K J]
