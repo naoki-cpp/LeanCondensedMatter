@@ -3,6 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
 import LeanCondensedMatter.Algebra.ConnectedCorrelation
+import Mathlib.LinearAlgebra.Multilinear.Basic
 
 set_option linter.style.header false
 
@@ -321,33 +322,31 @@ theorem bilinearCurrentTimedEventProduct_eq_four_fields {n : ℕ}
     simp only [X, bilinearCurrentInsertion, Fintype.sum_prod_type, wx, x]
   have hy : Y = ∑ p : Mode × Mode, wy p • y p := by
     simp only [Y, bilinearCurrentInsertion, Fintype.sum_prod_type, wy, y]
-  have hfirst : (L.map (op X Y)).prod =
-      ∑ p : Mode × Mode, wx p • (L.map (op (x p) Y)).prod := by
-    refine ScalarExchange.list_prod_map_weighted_sum_at L (.inl 0) (hm _) hn wx
-      (op X Y) (fun p => op (x p) Y) ?_ ?_
-    · exact hx
-    · intro p e he
-      cases e with
-      | inl e =>
-          fin_cases e
-          · exact (he rfl).elim
-          · rfl
-      | inr v => rfl
-  have hsecond (p : Mode × Mode) : (L.map (op (x p) Y)).prod =
-      ∑ r : Mode × Mode, wy r • (L.map (op (x p) (y r))).prod := by
-    refine ScalarExchange.list_prod_map_weighted_sum_at L (.inl 1) (hm _) hn wy
-      (op (x p) Y) (fun r => op (x p) (y r)) ?_ ?_
-    · exact hy
-    · intro r e he
-      cases e with
-      | inl e =>
-          fin_cases e
-          · rfl
-          · exact (he rfl).elim
-      | inr v => rfl
+  let e : Fin L.length ≃ Common.ExternalInsertionTimedEvent 1 n :=
+    Equiv.ofBijective L.get ⟨hn.injective_get, fun a => List.mem_iff_get.mp (hm a)⟩
+  let P := MultilinearMap.domDomCongr e
+    (MultilinearMap.mkPiAlgebraFin ℂ L.length (Module.End ℂ (OccupationFock Mode)))
+  have hprod (F : Common.ExternalInsertionTimedEvent 1 n → Module.End ℂ (OccupationFock Mode)) :
+      P F = (L.map F).prod := by
+    change (List.ofFn (fun k : Fin L.length => F L[(k : ℕ)])).prod = _
+    rw [List.ofFn_getElem_eq_map]
+  have hupdate (U V W : Module.End ℂ (OccupationFock Mode)) (a : Fin 2) :
+      Function.update (op U V) (.inl a) W = if a = 0 then op W V else op U W := by
+    funext t
+    cases t with
+    | inl t => fin_cases a <;> fin_cases t <;> simp [op]
+    | inr v => fin_cases a <;> simp [op]
+  have hfirst : P (op X Y) = ∑ p : Mode × Mode, wx p • P (op (x p) Y) := by
+    simpa [← hx, hupdate] using
+      P.map_update_sum Finset.univ (.inl 0) (fun p => wx p • x p) (op X Y)
+  have hsecond (p : Mode × Mode) :
+      P (op (x p) Y) = ∑ r : Mode × Mode, wy r • P (op (x p) (y r)) := by
+    simpa [← hy, hupdate] using
+      P.map_update_sum Finset.univ (.inl 1) (fun r => wy r • y r) (op (x p) Y)
   have hexp : (L.map (op X Y)).prod =
       ∑ p : Mode × Mode, ∑ r : Mode × Mode,
         (wx p * wy r) • (L.map (op (x p) (y r))).prod := by
+    simp_rw [← hprod]
     rw [hfirst]
     simp_rw [hsecond, Finset.smul_sum, smul_smul]
   have hfull : op X Y = bilinearCurrentTimedEventOperator ε τ τ' jx jy q σ := by

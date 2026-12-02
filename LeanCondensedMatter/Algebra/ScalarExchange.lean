@@ -5,7 +5,6 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Module
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.LinearAlgebra.Multilinear.Basic
 
 set_option linter.style.header false
 
@@ -47,35 +46,6 @@ theorem zetaCommutator_apply {V : Type*} [AddCommGroup V] [Module R V]
     (ζ : R) (A B : V →ₗ[R] V) (v : V) :
     zetaCommutator ζ A B v = A (B v) - ζ • B (A v) := by
   simp [zetaCommutator_eq, Module.End.mul_eq_comp]
-
-/-- A weighted finite sum in one distinguished slot of a duplicate-free ordered
-product can be expanded without commuting any of the other factors. -/
-theorem list_prod_map_weighted_sum_at {ι Label A : Type*} [Fintype ι]
-    [Semiring A] [Algebra R A] (l : List Label) (a : Label)
-    (hm : a ∈ l) (hn : l.Nodup) (w : ι → R)
-    (F : Label → A) (f : ι → Label → A)
-    (hF : F a = ∑ i, w i • f i a)
-    (hother : ∀ i e, e ≠ a → F e = f i e) :
-    (l.map F).prod = ∑ i, w i • (l.map (f i)).prod := by
-  classical
-  obtain ⟨j, hj⟩ := List.mem_iff_get.mp hm
-  change l[(j : ℕ)] = a at hj
-  let m : Fin l.length → A := fun k => F l[(k : ℕ)]
-  have hm' : Function.update m j (∑ i, w i • f i a) = m := by
-    apply Function.update_eq_self_iff.mpr
-    simpa only [m, hj] using hF.symm
-  have hupdate (i : ι) : Function.update m j (f i a) =
-      fun k : Fin l.length => f i l[(k : ℕ)] := by
-    funext k
-    by_cases hk : k = j
-    · subst k
-      simp only [Function.update_self, hj]
-    · rw [Function.update_of_ne hk]
-      exact hother i _ (fun he => hk (hn.injective_get (he.trans hj.symm)))
-  have h := (MultilinearMap.mkPiAlgebraFin R l.length A).map_update_sum
-    Finset.univ j (fun i => w i • f i a) m
-  simp only [hm', MultilinearMap.map_update_smul, hupdate] at h
-  simpa only [m, MultilinearMap.mkPiAlgebraFin_apply, List.ofFn_getElem_eq_map] using h
 
 end ScalarExchange
 
