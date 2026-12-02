@@ -86,10 +86,12 @@ noncomputable def normalizePositive
   exact {
     op := (r : ℂ) • T
     pos := hpos.smul_of_nonneg (RCLike.ofReal_nonneg.mpr (inv_nonneg.mpr hZpos.le))
-    isTraceClass := htrace.smul (r : ℂ)
+    isTraceClass := (traceClassSubmodule (H := H)).smul_mem (r : ℂ) htrace
     trace_eq_one := by
-      rw [htrace.trace_smul,
-        ← htrace.coe_realTrace hpos.isSelfAdjoint]
+      change traceClassTrace ((r : ℂ) • (⟨T, htrace⟩ : traceClassSubmodule (H := H))) = 1
+      rw [map_smul]
+      change (r : ℂ) * htrace.trace = 1
+      rw [← htrace.coe_realTrace hpos.isSelfAdjoint]
       dsimp [r]
       exact_mod_cast inv_mul_cancel₀ (ne_of_gt hZpos)
   }

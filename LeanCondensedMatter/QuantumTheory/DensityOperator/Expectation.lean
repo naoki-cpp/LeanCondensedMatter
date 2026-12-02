@@ -37,13 +37,18 @@ theorem DensityOperator.expectation_comp_rotate_of_intertwine
     ρ.expectation (C.comp A) = q * ρ.expectation (A.comp C) := by
   change ρ.op * C = q • (C * ρ.op) at hcomm
   rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
+  let X : traceClassSubmodule (H := H) :=
+    ⟨C * (ρ.op * A), (ρ.isTraceClass.comp_right A).comp_left C⟩
   calc
-    _ = (((ρ.isTraceClass.comp_right A).comp_left C).smul q).trace := by
-      apply IsTraceClass.trace_congr
+    _ = traceClassTrace (q • X) := by
+      change traceClassTrace (⟨ρ.op * (C * A), ρ.isTraceClass.comp_right (C.comp A)⟩ :
+        traceClassSubmodule (H := H)) = traceClassTrace (q • X)
+      apply congrArg (traceClassTrace (H := H))
+      apply Subtype.ext
       change ρ.op * (C * A) = q • (C * (ρ.op * A))
       rw [← mul_assoc, hcomm, smul_mul_assoc, mul_assoc]
     _ = q * ((ρ.isTraceClass.comp_right A).comp_left C).trace :=
-      ((ρ.isTraceClass.comp_right A).comp_left C).trace_smul q
+      map_smul (traceClassTrace (H := H)) q X
     _ = _ := by
       simpa only [← ContinuousLinearMap.mul_def, mul_assoc] using
         congrArg (fun z : ℂ => q * z) ((ρ.isTraceClass.comp_right A).trace_comp_comm C).symm
