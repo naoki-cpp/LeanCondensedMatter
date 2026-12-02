@@ -326,16 +326,16 @@ theorem coeff_sum_smul {ι : Type*} [Fintype ι]
         funext j t
         change ContinuousMap.evalCLM ℂ t (∑ i, z i • W i) = _
         rw [map_sum]
-        simp only [map_smul, ContinuousMap.evalCLM_apply]
+        apply Finset.sum_congr rfl
+        intro i _
         rfl
-      rw [heq]
-      rfl
+      rw [heq] <;> rfl
     _ = ∑ w : Fin n → ι, D (fun j => z (w j) • W (w j)) :=
       D.map_sum (fun _ i => z i • W i)
     _ = _ := by
       apply Finset.sum_congr rfl
       intro w _
-      rw [D.map_smul_univ, hD]
+      rw [D.map_smul_univ, hD] <;> rfl
 
 /-- Perturbatively weighted Dyson coefficients are continuous in time. -/
 theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
