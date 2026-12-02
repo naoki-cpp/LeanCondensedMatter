@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction
+import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
 
 set_option linter.style.header false
 
@@ -245,6 +246,145 @@ theorem componentPartition_reassemble (π : Finpartition S)
     have hxS := π.le (π.part_mem.2 hv) hx
     exact ⟨hxS, (hreach ⟨x, hxS⟩ ⟨v, hv⟩).2
       (Subtype.ext ((π.mem_part_iff_part_eq_part hxS hv).1 hx))⟩
+
+/-- Equality of label functions induces the canonical identification of legs. -/
+private def labelLegEquiv {d e : VertexDiagram Leg S}
+    (h : d.vertexLabel = e.vertexLabel) :
+    (Σ v : ↥S, Leg (d.vertexLabel v)) ≃ (Σ v : ↥S, Leg (e.vertexLabel v)) :=
+  Equiv.sigmaCongrRight fun v => Equiv.cast (congrArg Leg (congrFun h v))
+
+private theorem labelLegEquiv_snd {d e : VertexDiagram Leg S}
+    (h : d.vertexLabel = e.vertexLabel) (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
+    HEq (labelLegEquiv h p).2 p.2 := by
+  change HEq (cast (congrArg Leg (congrFun h p.1)) p.2) p.2
+  exact cast_heq _ _
+
+private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
+    (h : d.vertexLabel = e.vertexLabel)
+    (hp : ∀ p, labelLegEquiv h (d.pairing.partner p) =
+      e.pairing.partner (labelLegEquiv h p)) : d = e := by
+  cases d with
+  | mk q P =>
+    cases e with
+    | mk r Q =>
+      change q = r at h
+      subst r
+      have heq : P = Q := by
+        apply PairingOn.ext
+        apply Equiv.ext
+        intro p
+        simpa [labelLegEquiv, Equiv.cast] using hp p
+      cases heq
+      rfl
+
+private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
+    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
+    HEq ((assemblyLegEquiv π F).symm ⟨B, p⟩).2 p.2 := by
+  change HEq ((π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm ▸ p.2) p.2
+  exact eqRec_heq _ _
+
+private theorem reassemble_partner (π : Finpartition S)
+    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
+    (reassemble π F).pairing.partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
+      (assemblyLegEquiv π F).symm ⟨B, (F B).pairing.partner p⟩ := by
+  simp [reassemble]
+
+/-- Reassembly of a diagram's own component restrictions recovers the diagram. -/
+theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
+    reassemble d.vertexGraph.componentPartitionOn
+      (fun B => d.restrictComponent B.2) = d := by
+  let π := d.vertexGraph.componentPartitionOn
+  let F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α) :=
+    fun B => d.restrictComponent B.2
+  let e := assemblyLegEquiv π F
+  have hlabel : (reassemble π F).vertexLabel = d.vertexLabel := by
+    funext v
+    rfl
+  have hleg (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
+      labelLegEquiv hlabel (e.symm ⟨B, p⟩) =
+        d.includeLeg (π.le B.2) p := by
+    apply Sigma.ext
+    · exact assemblyLegEquiv_symm_vertex π F B p
+    · exact (labelLegEquiv_snd hlabel (e.symm ⟨B, p⟩)).trans
+        (assemblyLegEquiv_symm_snd π F B p)
+  apply eq_of_label_partner hlabel
+  intro p
+  obtain ⟨⟨B, q⟩, rfl⟩ := e.symm.surjective p
+  rw [reassemble_partner, hleg, hleg]
+  exact (d.restrictComponent_partner B.2 q).symm
+
+/-- Restriction of a reassembled diagram to an input block recovers that block. -/
+theorem restrictComponent_reassemble (π : Finpartition S)
+    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+    (B : π.parts)
+    (hB : (B : Finset α) ∈ (reassemble π F).vertexGraph.componentPartitionOn.parts) :
+    (reassemble π F).restrictComponent hB = F B := by
+  let d := reassemble π F
+  let h := d.vertexGraph.componentPartitionOn.le hB
+  let R := d.restrictComponent hB
+  let e := assemblyLegEquiv π F
+  have hlabel : R.vertexLabel = (F B).vertexLabel := by
+    funext v
+    change (F (π.equivSigmaParts (π.equivSigmaParts.symm ⟨B, v⟩)).1).vertexLabel
+      (π.equivSigmaParts (π.equivSigmaParts.symm ⟨B, v⟩)).2 = _
+    rw [Equiv.apply_symm_apply]
+  have hleg (p : Σ v : ↥(B : Finset α), Leg (R.vertexLabel v)) :
+      d.includeLeg h p = e.symm ⟨B, labelLegEquiv hlabel p⟩ := by
+    apply Sigma.ext
+    · rw [assemblyLegEquiv_symm_vertex]
+      rfl
+    · exact ((assemblyLegEquiv_symm_snd π F B (labelLegEquiv hlabel p)).trans
+        (labelLegEquiv_snd hlabel p)).symm
+  apply eq_of_label_partner hlabel
+  intro p
+  have hp := d.restrictComponent_partner hB p
+  change d.pairing.partner (d.includeLeg h p) =
+    d.includeLeg h (R.pairing.partner p) at hp
+  rw [hleg, hleg, reassemble_partner] at hp
+  have hh := e.symm.injective hp
+  exact (by
+    simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh.symm)
+
+/-- The connected components of a labelled vertex diagram determine it uniquely. -/
+noncomputable def componentDecompositionEquiv :
+    VertexDiagram Leg S ≃
+      (Σ π : Finpartition S, ∀ B : π.parts,
+        {d : VertexDiagram Leg (B : Finset α) // d.IsConnected}) where
+  toFun d := ⟨d.vertexGraph.componentPartitionOn, fun B =>
+    ⟨d.restrictComponent B.2, d.restrictComponent_isConnected B.2⟩⟩
+  invFun x := reassemble x.1 (fun B => (x.2 B).1)
+  left_inv := reassemble_componentPartition
+  right_inv := by
+    rintro ⟨π, F⟩
+    let d := reassemble π (fun B => (F B).1)
+    have hπ : d.vertexGraph.componentPartitionOn = π :=
+      componentPartition_reassemble π _ (fun B => (F B).2)
+    apply Sigma.ext hπ
+    have hF : ∀ (B : Finset α) (hBπ : B ∈ π.parts)
+        (hBd : B ∈ d.vertexGraph.componentPartitionOn.parts),
+        (⟨d.restrictComponent hBd, d.restrictComponent_isConnected hBd⟩ :
+          {e : VertexDiagram Leg B // e.IsConnected}) = F ⟨B, hBπ⟩ := by
+      intro B hBπ hBd
+      apply Subtype.ext
+      exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
+    -- Abstract the partition equality before transporting its dependent family.
+    generalize hd : d.vertexGraph.componentPartitionOn = σ at hπ hF ⊢
+    subst σ
+    apply heq_of_eq
+    funext B
+    exact hF B.1 B.2 (hd.symm ▸ B.2)
+
+/-- The existing connected-decomposition interface for arbitrary finite
+labelled leg types. -/
+noncomputable def connectedDecomposition (Leg : Label → Type*)
+    [Fintype Label] [∀ a, Fintype (Leg a)] : ConnectedDecomposition α where
+  Object S := VertexDiagram Leg S
+  ConnectedObject S := {d : VertexDiagram Leg S // d.IsConnected}
+  fintypeObject _ := inferInstance
+  fintypeConnectedObject _ := Fintype.ofFinite _
+  decompose _ := componentDecompositionEquiv
 
 end VertexDiagram
 end Combinatorics
