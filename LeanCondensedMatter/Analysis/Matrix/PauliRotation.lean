@@ -22,10 +22,9 @@ def inPlaneSpinRotation (angle : ℝ) : PauliMatrix :=
   !![1, 0;
      0, (((Real.cos angle : ℝ) : ℂ) + Complex.I * ((Real.sin angle : ℝ) : ℂ))]
 
-/-- Explicit inverse spinor rotation. -/
-def inPlaneSpinRotationInverse (angle : ℝ) : PauliMatrix :=
-  !![1, 0;
-     0, (((Real.cos angle : ℝ) : ℂ) - Complex.I * ((Real.sin angle : ℝ) : ℂ))]
+/-- Inverse spinor rotation, obtained by reversing the angle. -/
+abbrev inPlaneSpinRotationInverse (angle : ℝ) : PauliMatrix :=
+  inPlaneSpinRotation (-angle)
 
 private theorem inPlaneSpinRotation_phases_mul (angle : ℝ) :
     ((((Real.cos angle : ℝ) : ℂ) + Complex.I * ((Real.sin angle : ℝ) : ℂ)) *
@@ -50,21 +49,10 @@ theorem inPlaneSpinRotation_mul_inverse (angle : ℝ) :
       Matrix.mul_apply, Fin.sum_univ_two]
   simpa using inPlaneSpinRotation_phases_mul angle
 
-/-- Reversing the rotation angle exchanges the diagonal spinor and its inverse. -/
-private theorem inPlaneSpinRotation_neg (angle : ℝ) :
-    inPlaneSpinRotation (-angle) = inPlaneSpinRotationInverse angle := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, sub_eq_add_neg]
-
-private theorem inPlaneSpinRotationInverse_neg (angle : ℝ) :
-    inPlaneSpinRotationInverse (-angle) = inPlaneSpinRotation angle := by
-  simpa only [neg_neg] using (inPlaneSpinRotation_neg (-angle)).symm
-
 /-- The inverse spinor can also be placed on the left. -/
 theorem inPlaneSpinRotationInverse_mul (angle : ℝ) :
     inPlaneSpinRotationInverse angle * inPlaneSpinRotation angle = 1 := by
-  simpa only [inPlaneSpinRotation_neg, inPlaneSpinRotationInverse_neg] using
+  simpa only [inPlaneSpinRotationInverse, neg_neg] using
     inPlaneSpinRotation_mul_inverse (-angle)
 
 /-- Entrywise conjugation by the diagonal in-plane spinor multiplies each
@@ -134,14 +122,11 @@ theorem inPlaneSpinRotationInverse_pauliBasis (axis : PauliAxis) (angle : ℝ) :
           (((Real.cos angle : ℝ) : ℂ)) • pauliY)
         pauliZ := by
   cases axis
-  · simpa [pauliBasis, pauliAxisComponent, inPlaneSpinRotation_neg,
-      inPlaneSpinRotationInverse_neg, Real.cos_neg, Real.sin_neg, sub_eq_add_neg] using
+  · simpa [pauliBasis, pauliAxisComponent, inPlaneSpinRotationInverse, neg_neg, Real.cos_neg, Real.sin_neg, sub_eq_add_neg] using
       (inPlaneSpinRotation_pauliX (-angle))
-  · simpa [pauliBasis, pauliAxisComponent, inPlaneSpinRotation_neg,
-      inPlaneSpinRotationInverse_neg, Real.cos_neg, Real.sin_neg] using
+  · simpa [pauliBasis, pauliAxisComponent, inPlaneSpinRotationInverse, neg_neg, Real.cos_neg, Real.sin_neg] using
       (inPlaneSpinRotation_pauliY (-angle))
-  · simpa [pauliBasis, pauliAxisComponent, inPlaneSpinRotation_neg,
-      inPlaneSpinRotationInverse_neg] using inPlaneSpinRotation_pauliZ (-angle)
+  · simpa [pauliBasis, pauliAxisComponent, inPlaneSpinRotationInverse, neg_neg] using inPlaneSpinRotation_pauliZ (-angle)
 
 /-- Polar Pauli matrix with a single radial in-plane coefficient. -/
 def polarPauliMatrix (a b d : ℂ) (θ : ℝ) : PauliMatrix :=

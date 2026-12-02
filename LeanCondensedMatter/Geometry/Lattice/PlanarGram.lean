@@ -28,29 +28,17 @@ theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
       (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 1];
         A.transpose * G * A = G)) ↔
       G 0 0 = G 1 1 ∧ 2 * |G 0 1| = G 0 0 := by
-  constructor
-  · rintro (hInv | hInv)
-    · obtain ⟨hDiag, hOff⟩ := (gram_sixthTurn_iff G hSymm).mp hInv
-      have hNonneg : 0 ≤ G 0 1 := by linarith
-      refine ⟨hDiag, ?_⟩
-      rw [abs_of_nonneg hNonneg]
-      exact hOff
-    · obtain ⟨hDiag, hOff⟩ := (gram_sixthTurn_opposite_iff G hSymm).mp hInv
-      have hNonpos : G 0 1 ≤ 0 := by linarith
-      refine ⟨hDiag, ?_⟩
-      rw [abs_of_nonpos hNonpos]
-      linarith
-  · rintro ⟨hDiag, hAbs⟩
-    rcases le_total (0 : ℝ) (G 0 1) with hNonneg | hNonpos
-    · left
-      apply (gram_sixthTurn_iff G hSymm).mpr
-      refine ⟨hDiag, ?_⟩
-      rwa [abs_of_nonneg hNonneg] at hAbs
-    · right
-      apply (gram_sixthTurn_opposite_iff G hSymm).mpr
-      refine ⟨hDiag, ?_⟩
-      rw [abs_of_nonpos hNonpos] at hAbs
-      linarith
+  rw [gram_sixthTurn_iff G hSymm, gram_sixthTurn_opposite_iff G hSymm]
+  by_cases h : 0 ≤ G 0 1
+  · rw [abs_of_nonneg h]
+    constructor
+    · rintro (h' | h') <;> exact ⟨h'.1, by linarith [h'.2]⟩
+    · exact Or.inl
+  · rw [abs_of_neg (lt_of_not_ge h)]
+    constructor
+    · rintro (h' | h') <;> exact ⟨h'.1, by linarith [h'.2]⟩
+    · rintro ⟨hd, ho⟩
+      exact Or.inr ⟨hd, by linarith⟩
 
 /-- On the Gauss-reduced metric region, a sixth-turn integral symmetry exists
 in one of the two orientations exactly on the boundary where the shorter
@@ -85,25 +73,18 @@ theorem gram_shearReflection_either_iff
       (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, -1];
         A.transpose * G * A = G)) ↔
       2 * |G 0 1| = G 0 0 := by
-  constructor
-  · rintro (hInv | hInv)
-    · have hOff := (gram_shearReflection_positive_iff G hSymm).mp hInv
-      have hNonneg : 0 ≤ G 0 1 := by linarith
-      rw [abs_of_nonneg hNonneg]
-      exact hOff
-    · have hOff := (gram_shearReflection_negative_iff G hSymm).mp hInv
-      have hNonpos : G 0 1 ≤ 0 := by linarith
-      rw [abs_of_nonpos hNonpos]
-      linarith
-  · intro hAbs
-    rcases le_total (0 : ℝ) (G 0 1) with hNonneg | hNonpos
-    · left
-      apply (gram_shearReflection_positive_iff G hSymm).mpr
-      rwa [abs_of_nonneg hNonneg] at hAbs
-    · right
-      apply (gram_shearReflection_negative_iff G hSymm).mpr
-      rw [abs_of_nonpos hNonpos] at hAbs
-      linarith
+  rw [gram_shearReflection_iff G hSymm 1, gram_shearReflection_iff G hSymm (-1)]
+  simp only [one_mul, neg_one_mul]
+  by_cases h : 0 ≤ G 0 1
+  · rw [abs_of_nonneg h]
+    constructor
+    · rintro (h' | h') <;> linarith
+    · exact Or.inl
+  · rw [abs_of_neg (lt_of_not_ge h)]
+    constructor
+    · rintro (h' | h') <;> linarith
+    · intro h'
+      exact Or.inr (by linarith)
 
 /-- Three explicitly exhibited kinds of integral reflection witness pick out
 the three walls of the planar Gauss-reduced metric region: an orthogonal
@@ -124,8 +105,9 @@ theorem gram_standard_reflection_walls_iff
         (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, -1];
           A.transpose * G * A = G))) ↔
       G 0 1 = 0 ∨ G 0 0 = G 1 1 ∨ 2 * |G 0 1| = G 0 0 := by
-  rw [gram_axisReflection_iff G hSymm, gram_basisSwap_iff G hSymm,
+  rw [gram_shearReflection_iff G hSymm 0, gram_basisSwap_iff G hSymm,
     gram_shearReflection_either_iff G hSymm hPos]
+  simp [mul_eq_zero]
 
 /-- On the positive Gauss size-reduction edge, the index-two conventional
 cell with columns `e₁` and `2 e₂ - e₁` is orthogonal. Conversely,

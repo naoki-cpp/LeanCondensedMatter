@@ -46,14 +46,6 @@ theorem gram_shearReflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] <;> nlinarith [hk]
 
-/-- An axis reflection preserves a symmetric planar form exactly when its
-off-diagonal entry vanishes. -/
-theorem gram_axisReflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, -1];
-      A.transpose * G * A = G) ↔ G 0 1 = 0 := by
-  simpa [mul_eq_zero] using gram_shearReflection_iff G hSymm 0
-
 /-- For a symmetric planar metric, the quarter-turn acts isometrically exactly
 when the two primitive vectors are orthogonal and have equal squared lengths. -/
 theorem gram_quarterTurn_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
@@ -142,20 +134,6 @@ theorem gram_basisSwap_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
-
-/-- Positive unit shear-reflection invariance. -/
-theorem gram_shearReflection_positive_iff
-    (G : Matrix (Fin 2) (Fin 2) ℝ) (hSymm : G 0 1 = G 1 0) :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, -1];
-      A.transpose * G * A = G) ↔ 2 * G 0 1 = G 0 0 := by
-  simpa using gram_shearReflection_iff G hSymm 1
-
-/-- Negative unit shear-reflection invariance. -/
-theorem gram_shearReflection_negative_iff
-    (G : Matrix (Fin 2) (Fin 2) ℝ) (hSymm : G 0 1 = G 1 0) :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, -1];
-      A.transpose * G * A = G) ↔ 2 * G 0 1 = -G 0 0 := by
-  simpa using gram_shearReflection_iff G hSymm (-1)
 
 /-- For an integral reflection fixing the first primitive vector,
 Gram preservation forces twice the off-diagonal coefficient to be an
