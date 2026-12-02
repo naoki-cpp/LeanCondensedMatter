@@ -337,12 +337,14 @@ theorem bilinearCurrentTimedEventProduct_eq_four_fields {n : ℕ}
     | inl t => fin_cases a <;> fin_cases t <;> simp [op]
     | inr v => fin_cases a <;> simp [op]
   have hfirst : P (op X Y) = ∑ p : Mode × Mode, wx p • P (op (x p) Y) := by
-    simpa [← hx, hupdate] using
-      P.map_update_sum Finset.univ (.inl 0) (fun p => wx p • x p) (op X Y)
+    have h := P.map_update_sum Finset.univ (.inl 0) (fun p => wx p • x p) (op X Y)
+    simp only [MultilinearMap.map_update_smul] at h
+    simpa [← hx, hupdate] using h
   have hsecond (p : Mode × Mode) :
       P (op (x p) Y) = ∑ r : Mode × Mode, wy r • P (op (x p) (y r)) := by
-    simpa [← hy, hupdate] using
-      P.map_update_sum Finset.univ (.inl 1) (fun r => wy r • y r) (op (x p) Y)
+    have h := P.map_update_sum Finset.univ (.inl 1) (fun r => wy r • y r) (op (x p) Y)
+    simp only [MultilinearMap.map_update_smul] at h
+    simpa [← hy, hupdate] using h
   have hexp : (L.map (op X Y)).prod =
       ∑ p : Mode × Mode, ∑ r : Mode × Mode,
         (wx p * wy r) • (L.map (op (x p) (y r))).prod := by
