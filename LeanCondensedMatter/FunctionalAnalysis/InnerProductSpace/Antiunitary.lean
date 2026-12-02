@@ -20,11 +20,11 @@ theorem inner_map_star (e : H ≃ₗᵢ⋆[ℂ] H) (x y : H) :
   have hp : e x + Complex.I • e y = e (x - Complex.I • y) := by simp [map_sub, hI, neg_smul]
   have hm : e x - Complex.I • e y = e (x + Complex.I • y) := by simp [map_add, hI, sub_eq_add_neg, neg_smul]
   apply Complex.ext
-  · change (inner ℂ (e x) (e y)).re = (inner ℂ x y).re
+  · change RCLike.re (inner ℂ (e x) (e y)) = RCLike.re (inner ℂ x y)
     rw [re_inner_eq_norm_add_mul_self_sub_norm_sub_mul_self_div_four (𝕜 := ℂ),
       re_inner_eq_norm_add_mul_self_sub_norm_sub_mul_self_div_four (𝕜 := ℂ)]
     simp only [← map_add, ← map_sub, norm_map]
-  · change (inner ℂ (e x) (e y)).im = -(inner ℂ x y).im
+  · change RCLike.im (inner ℂ (e x) (e y)) = -RCLike.im (inner ℂ x y)
     rw [im_inner_eq_norm_sub_i_smul_mul_self_sub_norm_add_i_smul_mul_self_div_four (𝕜 := ℂ),
       im_inner_eq_norm_sub_i_smul_mul_self_sub_norm_add_i_smul_mul_self_div_four (𝕜 := ℂ)]
     change (‖e x - Complex.I • e y‖ * ‖e x - Complex.I • e y‖ -
