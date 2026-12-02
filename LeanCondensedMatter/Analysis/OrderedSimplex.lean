@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Analysis.OrderedSimplex.BinarySlotShuffle
+import LeanCondensedMatter.Analysis.OrderedSimplex.Cut
 import LeanCondensedMatter.Analysis.OrderedSimplex.FamilyShuffle
 import LeanCondensedMatter.Analysis.OrderedSimplex.Integral
 
