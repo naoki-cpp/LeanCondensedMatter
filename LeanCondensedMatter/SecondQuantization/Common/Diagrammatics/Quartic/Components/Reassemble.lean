@@ -139,19 +139,7 @@ theorem QuarticDiagram.componentPartition_reassemble {S : Finset (Fin N)}
       (fun _ _ h => Subtype.ext (QuarticDiagram.reassemble_vertexGraph_adj_same_part π F h))
       (fun B u v => ((F B).2.1 u v).map (QuarticDiagram.reassembleComponentHom π F B))
       u v
-  apply Finpartition.eq_of_part_eq_on
-  intro v hv
-  change G.componentBlockOn ⟨v, hv⟩ = π.part v
-  ext x
-  rw [G.mem_componentBlockOn]
-  constructor
-  · rintro ⟨hx, h⟩
-    exact (π.mem_part_iff_part_eq_part hx hv).2
-      (congrArg Subtype.val ((hreach ⟨x, hx⟩ ⟨v, hv⟩).1 h))
-  · intro h
-    have hx := π.le (π.part_mem.2 hv) h
-    exact ⟨hx, (hreach ⟨x, hx⟩ ⟨v, hv⟩).2
-      (Subtype.ext ((π.mem_part_iff_part_eq_part hx hv).1 h))⟩
+  exact G.componentPartitionOn_eq_of_reachable_iff_same_part π hreach
 
 private theorem QuarticDiagram.restrictComponent_reassemble_vertexLabel
     {S : Finset (Fin N)} (π : Finpartition S)
