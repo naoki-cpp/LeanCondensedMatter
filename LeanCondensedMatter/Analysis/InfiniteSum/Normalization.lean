@@ -45,11 +45,7 @@ normalized values, regardless of whether the original total is zero. -/
 theorem normalizedWeight_mul_left (a : ι → ℝ) (c : ℝ) (hc : c ≠ 0) (i : ι) :
     normalizedWeight (fun j => c * a j) i = normalizedWeight a i := by
   unfold normalizedWeight
-  rw [tsum_mul_left, mul_inv_rev]
-  calc
-    (∑' j, a j)⁻¹ * c⁻¹ * (c * a i) =
-        (∑' j, a j)⁻¹ * ((c⁻¹ * c) * a i) := by ring
-    _ = (∑' j, a j)⁻¹ * a i := by rw [inv_mul_cancel₀ hc, one_mul]
+  rw [tsum_mul_left, mul_inv_rev, mul_assoc, ← mul_assoc c⁻¹ c, inv_mul_cancel₀ hc, one_mul]
 
 
 /-- Each nonnegative weight is bounded above by the sum of the family. -/
