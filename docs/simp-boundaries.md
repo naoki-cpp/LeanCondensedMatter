@@ -99,7 +99,6 @@ rules, or empty/zero cases. In particular this covers the current simp API in:
 - `PerfectPairing/EraseZero`
 - `PerfectPairing/PairEndpoints`
 - `PerfectPairing/InsertFirstPair`
-- `PerfectPairing/Examples/Four`
 
 ## Green: Crystal
 
@@ -288,8 +287,14 @@ The following current simp boundaries are Green:
 ## Explicit-only reviewed boundaries
 
 These declarations are intentionally ordinary theorems rather than global simp rules. Their use is
-a substantive proof step, a coordinate/representation expansion, or a nontrivial analytic fact.
+a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
+or a concrete example computation.
 
+- `Combinatorics.crossingCount_pairingAdjacent`, `Combinatorics.crossingCount_pairingCrossing`,
+  `Combinatorics.crossingCount_pairingNested` — concrete four-position examples, not general pairing normalization rules.
+- `QuantumTheory.Models.RashbaExchange.berryCurvature_exchange_zero`,
+  `QuantumTheory.Models.RashbaExchange.berryCurvature_rashba_zero`,
+  `QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand` — model-specific parameter limits and band symmetry of the totalized curvature formula; use explicitly.
 - `SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteAnalyticBasis` — occupation-basis coordinate expansion; the generic trace evaluation remains the global normal form.
 
 - `InternalSpace.dotProduct_pauliAxis` — explicit x/y/z coordinate expansion.

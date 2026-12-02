@@ -23,15 +23,12 @@ def pairingCrossing : Pairing 2 :=
 def pairingNested : Pairing 2 :=
   PairingOn.ofPartner (Equiv.swap 0 3 * Equiv.swap 1 2) (by decide)
 
-@[simp]
 theorem crossingCount_pairingAdjacent : pairingAdjacent.crossingCount = 0 := by
   decide
 
-@[simp]
 theorem crossingCount_pairingCrossing : pairingCrossing.crossingCount = 1 := by
   decide
 
-@[simp]
 theorem crossingCount_pairingNested : pairingNested.crossingCount = 0 := by
   decide
 
