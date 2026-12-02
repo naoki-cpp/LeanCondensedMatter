@@ -96,7 +96,7 @@ theorem QuarticDiagram.componentDiagramLeg_restrictComponent_partner
         (d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
           ⟨B, vertexOfLeg (legOfVertexLocal v j)⟩)
         (localLegOfLeg (legOfVertexLocal v j))
-    simp only [vertexOfLeg_legOfVertexLocal, localLegOfLeg_legOfVertexLocal] <;> rfl
+    simp only [vertexOfLeg_legOfVertexLocal, localLegOfLeg_legOfVertexLocal]
   rw [hcoord, hcoord, Equiv.apply_symm_apply] at hp
   exact hp.symm
 
@@ -104,10 +104,14 @@ theorem QuarticDiagram.componentDiagramLeg_restrictComponent_partner
 noncomputable def QuarticDiagram.restrictComponentConnected {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) {B : Finset (Fin N)}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) : ConnectedQuarticDiagram Label N B :=
-  (connectedQuarticDiagramEquivVertexDiagram B).symm
-    ⟨(quarticDiagramEquivVertexDiagram S d).restrictComponent
-      (by rwa [quarticDiagramEquivVertexDiagram_vertexGraph]),
-      Combinatorics.VertexDiagram.restrictComponent_isConnected _ _⟩
+  ⟨d.restrictComponent hB, by
+    let D := quarticDiagramEquivVertexDiagram S d
+    have hB' : B ∈ D.vertexGraph.componentPartitionOn.parts := by
+      simpa only [D, quarticDiagramEquivVertexDiagram_vertexGraph] using hB
+    change (d.restrictComponent hB).vertexGraph.Preconnected ∧ B.Nonempty
+    rw [← quarticDiagramEquivVertexDiagram_vertexGraph (d.restrictComponent hB),
+      quarticDiagramEquivVertexDiagram_restrictComponent d hB hB']
+    exact D.restrictComponent_isConnected hB'⟩
 
 end Common
 end SecondQuantization
