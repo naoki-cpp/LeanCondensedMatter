@@ -7,6 +7,7 @@ import LeanCondensedMatter.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Combinatorics.PerfectPairing.SplitNormalizedPairs
 import LeanCondensedMatter.Combinatorics.PerfectPairing.SplitCrossing
 import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph
+import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Combinatorics.PerfectPairing.FirstPair
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Crossing
