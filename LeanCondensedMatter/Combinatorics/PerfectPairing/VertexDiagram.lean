@@ -177,7 +177,7 @@ private noncomputable def assemblyLegEquiv (π : Finpartition S)
     (Σ v : ↥S, Leg ((F (π.equivSigmaParts v).1).vertexLabel (π.equivSigmaParts v).2)) ≃
       (Σ B : π.parts, Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :=
   (Equiv.sigmaCongrLeft (β := fun x : Σ B : π.parts, ↥(B : Finset α) =>
-    Leg ((F x.1).vertexLabel x.2)) π.equivSigmaParts).trans (Equiv.sigmaAssoc (fun B (v : ↥(B : Finset α)) => Leg ((F B).vertexLabel v)))
+    Leg ((F x.1).vertexLabel x.2)) π.equivSigmaParts).trans (Equiv.sigmaAssoc (fun (B : π.parts) (v : ↥(B : Finset α)) => Leg ((F B).vertexLabel v)))
 
 /-- Assemble independent diagrams on the parts of a vertex partition. -/
 noncomputable def reassemble (π : Finpartition S)
