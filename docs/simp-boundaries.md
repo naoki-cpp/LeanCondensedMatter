@@ -27,7 +27,7 @@ homomorphic normalization rules:
 - `Dyson.evolution_zero`
 - `Dyson.evolution_zero_coupling`
 - `Dyson.majorant_zero`
-- `ScalarExchange.peelSum_nil`, `ScalarExchange.peelSum_cons`
+- `ScalarExchange.peelSum`
 - `InternalSpace.trace_pauliBasis`
 - `InternalSpace.trace_pauliCombination`
 - `InternalSpace.pauliScalarCoefficient_pauliZ_conjugate`

@@ -86,7 +86,8 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : 
     simp [a, externalFieldFamilyChemicalPotentialFactor]
   unfold externalInsertionMixedTimeOrderedVertexComp
   rw [funext hevent]
-  rw [ScalarExchange.list_prod_map_smul, hscalar,
+  rw [List.prod_hom₂ _ (fun (c : ℂ) (T : Module.End ℂ (OccupationFock Mode)) => c • T)
+    mul_smul_mul_comm (one_smul _ _) a _, hscalar,
     smul_comm (externalInsertionMixedAtomicOrderSign externalTime σ)]
 
 /-- Fermionic operator represented by one Common mixed event: an external field for a distinguished
