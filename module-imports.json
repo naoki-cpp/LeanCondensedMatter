@@ -10,7 +10,7 @@
       "name": "LeanCondensedMatter.Algebra.ScalarExchange",
       "sourceFile": "LeanCondensedMatter/Algebra/ScalarExchange.lean",
       "imports": [],
-      "externalImportCount": 8
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Algebra",
@@ -6657,8 +6657,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ComponentAmplitude.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentPairingValue"
       ],

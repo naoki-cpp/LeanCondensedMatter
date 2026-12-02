@@ -31795,7 +31795,7 @@
     "dependents": [
       "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -31803,7 +31803,7 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -115024,46 +115024,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] {ι : Type u_2} {V : Type u_3} [inst_1 : AddCommGroup V]\n  [inst_2 : _root_.Module R V] (l : List ι) (a : ι → R) (f : ι → Module.End R V),\n  (List.map (fun i => a i • f i) l).prod = (List.map a l).prod • (List.map f l).prod",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.list_prod_map_smul",
-    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": "Extract commuting scalar factors from an ordered list product of linear endomorphisms,\nwithout changing the order of the endomorphisms. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] {ι : Type u_2} {Label : Type u_3} {A : Type u_4} [inst_1 : Fintype ι]\n  [inst_2 : Semiring A] [inst_3 : Algebra R A] (l : List Label),\n  ∀ a ∈ l,\n    l.Nodup →\n      ∀ (w : ι → R) (F : Label → A) (f : ι → Label → A),\n        F a = ∑ i, w i • f i a →\n          (∀ (i : ι) (e : Label), e ≠ a → F e = f i e) → (List.map F l).prod = ∑ i, w i • (List.map (f i) l).prod",
     "standardAxioms": [
       "Classical.choice",
@@ -115149,36 +115109,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R) (D : Label) (t : List Label),\n  ScalarExchange.peelSum element exchangeCoeff ζ (D :: t) =\n    exchangeCoeff D • (List.map element t).prod + ζ • (element D * ScalarExchange.peelSum element exchangeCoeff ζ t)",
-    "standardAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.peelSum_cons",
-    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": "Computation on a nonempty list of exchange factors. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R) (l : List Label),\n  ScalarExchange.peelSum element exchangeCoeff ζ l =\n    ∑ j, (ζ ^ ↑j * exchangeCoeff l[↑j]) • (List.map element (l.eraseIdx ↑j)).prod",
     "standardAxioms": [
@@ -115219,36 +115149,6 @@
       "Quot.sound",
       "propext"
     ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R), ScalarExchange.peelSum element exchangeCoeff ζ [] = 0",
-    "standardAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.peelSum_nil",
-    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
     "replacementCandidateCount": 0,
@@ -115347,48 +115247,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra R A] (ζ : R) (a : A),\n  ((ScalarExchange.zetaCommutator ζ) a) a = (1 - ζ) • (a * a)",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.zetaCommutator_self",
-    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": "The self bracket is `(1 - ζ) A²`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.annihilate_comp_self",
-      "SecondQuantization.Fermionic.create_comp_self"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.annihilate_comp_self",
-      "SecondQuantization.Fermionic.create_comp_self"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -127428,8 +127286,8 @@
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_eq_sum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_blockInversionCount_eq_sum"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_blockInversionCount_eq_sum",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129793,7 +129651,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
       "SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude"
     ],
@@ -129801,7 +129659,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components",
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injective",
       "SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude"
     ],
@@ -130063,6 +129921,51 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ} {M : Type u_3} [inst : CommMonoid M]\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E n Finset.univ)\n  (w : InternalLabel → M), d.vertexWeight w = ∏ B, (d.componentOrderedDiagram B).vertexWeight w",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData",
+    "externalAxioms": [],
+    "docString": "Vertex weights factor over the standardized connected components in any commutative monoid. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_vertexWeight",
+      "SecondQuantization.Common.prod_eq_prod_interactionSectors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -140823,7 +140726,7 @@
       "SecondQuantization.Common.externalInsertionLegMap_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionExternalLeg_val",
@@ -140835,7 +140738,7 @@
       "SecondQuantization.Common.externalInsertionLegMap_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -149613,7 +149516,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram"
     ],
     "dependencies": [
       "SecondQuantization.Common.interactionSectorComponentEquiv_symm_val",
@@ -149622,7 +149525,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -155960,8 +155863,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_vertexWeight",
-      "SecondQuantization.Common.prod_eq_prod_interactionSectors",
+      "SecondQuantization.Common.ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components"
     ],
     "crossModuleDirectWrapper": false,
@@ -164020,7 +163922,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_self",
       "SecondQuantization.Fermionic.anticomm_annihilate_annihilate"
     ],
     "crossModuleDirectWrapper": false,
@@ -167522,7 +167423,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_self",
       "SecondQuantization.Fermionic.anticomm_create_create"
     ],
     "crossModuleDirectWrapper": false,
@@ -168796,7 +168696,6 @@
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_eq_shiftedDispersion"
     ],
     "dependencies": [
-      "ScalarExchange.list_prod_map_smul",
       "SecondQuantization.Common.prod_orderedExternalInsertionTimedEvents",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
@@ -197661,7 +197560,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionInteractionLeg_lt_iff",
@@ -197671,7 +197570,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -197735,54 +197634,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B C : ↥d.vertexGraph.componentPartition.parts),\n  B ≠ C →\n    ∀ (v : ↥(SecondQuantization.Common.interactionSector ↑B)) (l : Fin 4),\n      SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner✝ d B C (Sum.inr (v, l)) % 2 = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external"
-    ],
-    "dependencies": [
-      "Fintype.dvd_sum_equiv_fst_of_dvd_card",
-      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionLeg_lt_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_interaction"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (e : Fin (2 * d.externalPairCount B)),\n  SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition✝ d B (Sum.inl e) =\n    SecondQuantization.Common.externalInsertionExternalLeg E S ↑((d.externalSectorOrderIso B) e)",
     "standardAxioms": [
       "Classical.choice",
@@ -197803,7 +197654,7 @@
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "dependencies": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external"
@@ -197812,7 +197663,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -197850,7 +197701,7 @@
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionLeg_lt_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "dependencies": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction"
@@ -197860,7 +197711,7 @@
     "compiledConsumers": [
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionLeg_lt_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_external",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner_interaction_mod_two"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -197900,6 +197751,54 @@
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B C : ↥d.vertexGraph.componentPartition.parts),\n  B ≠ C →\n    ∀ (v : ↥(SecondQuantization.Common.interactionSector ↑B)) (l : Fin 4),\n      2 ∣ SecondQuantization.Common.ExternalInsertionDiagram.componentLegInversionInner✝ d B C (Sum.inr (v, l))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external"
+    ],
+    "dependencies": [
+      "Fintype.dvd_sum_equiv_fst_of_dvd_card",
+      "SecondQuantization.Common.externalInsertionExternalLeg_lt_interactionLeg",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionLeg_lt_iff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_external",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity.0.SecondQuantization.Common.ExternalInsertionDiagram.componentLegPosition_interaction"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
