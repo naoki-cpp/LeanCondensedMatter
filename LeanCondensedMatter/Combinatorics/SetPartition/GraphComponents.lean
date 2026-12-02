@@ -252,6 +252,27 @@ theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}
   exact (G.componentPartitionOn.mem_part_iff_part_eq_part v.2 w.2).1
     ((G.mem_componentBlockOn w).2 ⟨v.2, h⟩)
 
+/-- A graph has the given component partition if reachability is exactly
+membership in the same part. -/
+theorem componentPartitionOn_eq_of_reachable_iff_same_part
+    (G : SimpleGraph ↥s) (π : Finpartition s)
+    (hreach : ∀ u v : ↥s, G.Reachable u v ↔
+      (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1) :
+    G.componentPartitionOn = π := by
+  apply Finpartition.eq_of_part_eq_on
+  intro v hv
+  change G.componentBlockOn ⟨v, hv⟩ = π.part v
+  ext x
+  rw [G.mem_componentBlockOn]
+  constructor
+  · rintro ⟨hx, hr⟩
+    exact (π.mem_part_iff_part_eq_part hx hv).2
+      (congrArg Subtype.val ((hreach ⟨x, hx⟩ ⟨v, hv⟩).1 hr))
+  · intro hx
+    have hxS := π.le (π.part_mem.2 hv) hx
+    exact ⟨hxS, (hreach ⟨x, hxS⟩ ⟨v, hv⟩).2
+      (Subtype.ext ((π.mem_part_iff_part_eq_part hxS hv).1 hx))⟩
+
 end AmbientFinset
 
 end SimpleGraph
