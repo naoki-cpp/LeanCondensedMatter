@@ -71,70 +71,13 @@ theorem card_parts_eq_stirlingSecond (s : Finset α) (k : ℕ) :
     Fintype.card {P : Finpartition s // P.parts.card = k} =
       Nat.stirlingSecond s.card k := by
   classical
-  revert k
-  refine Finset.strongInductionOn s ?_
-  intro s ih k
-  by_cases hs : s = ∅
-  · subst s
-    cases k with
-    | zero =>
-        letI : Unique (Finpartition (∅ : Finset α)) :=
-          inferInstanceAs (Unique (Finpartition (⊥ : Finset α)))
-        letI : Unique {P : Finpartition (∅ : Finset α) // P.parts.card = 0} := {
-          default := ⟨default, by simp⟩
-          uniq := by
-            intro P
-            apply Subtype.ext
-            exact Subsingleton.elim _ _
-        }
-        simp
-    | succ k =>
-        change Fintype.card {P : Finpartition (∅ : Finset α) // P.parts.card = k + 1} = 0
-        rw [Fintype.card_eq_zero_iff]
-        exact ⟨fun P => by
-          have hparts : P.1.parts = ∅ :=
-            (Finpartition.parts_eq_empty_iff (P := P.1)).2 rfl
-          have hpartsCard : P.1.parts.card = 0 := by
-            rw [hparts, Finset.card_empty]
-          have hk : k + 1 = 0 := P.2.symm.trans hpartsCard
-          exact Nat.ne_of_gt (Nat.zero_lt_succ k) hk⟩
-  · cases k with
-    | zero =>
-        have hpos : 0 < s.card :=
-          Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
-        have hcard : s.card = (s.card - 1) + 1 := by omega
-        rw [hcard, Nat.stirlingSecond_succ_zero, Fintype.card_eq_zero_iff]
-        exact ⟨fun P => by
-          have hne : P.1.parts.Nonempty := P.1.parts_nonempty hs
-          exact (Finset.card_ne_zero.mpr hne) P.2⟩
-    | succ k =>
-        obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hs
-        rw [Fintype.card_congr (partsCardSuccEquiv ha k), Fintype.card_sigma]
-        have hsmall : ∀ B : BlockContaining s a,
-            Fintype.card
-                {Q : Finpartition (s \ B.1) // Q.parts.card = k} =
-              Nat.stirlingSecond (s \ B.1).card k := by
-          intro B
-          exact ih (s \ B.1) (Finset.sdiff_ssubset B.2.1 ⟨a, B.2.2⟩) k
-        simp_rw [hsmall]
-        calc
-          (∑ B : BlockContaining s a, Nat.stirlingSecond (s \ B.1).card k) =
-              ∑ B : BlockContaining s a,
-                Nat.stirlingSecond (s.card - B.1.card) k := by
-                apply Fintype.sum_congr
-                intro B
-                rw [Finset.card_sdiff, Finset.inter_eq_left.mpr B.2.1]
-          _ = ∑ j ∈ Finset.range s.card,
-                (s.card - 1).choose j *
-                  Nat.stirlingSecond (s.card - (j + 1)) k := by
-                exact sum_blockContaining_card s a ha
-                  (fun b => Nat.stirlingSecond (s.card - b) k)
-          _ = Nat.stirlingSecond s.card (k + 1) := by
-                have hpos : 0 < s.card := Finset.card_pos.mpr ⟨a, ha⟩
-                have hcard : s.card = (s.card - 1) + 1 := by omega
-                rw [hcard]
-                simpa [Nat.add_sub_add_right] using
-                  sum_choose_mul_stirlingSecond_complement (s.card - 1) k
+  simpa [partitionProduct] using
+    (sum_partitionProduct_partsCard_eq_of_recurrence
+      (R := ℕ) (fun _ => 1) Nat.stirlingSecond Nat.stirlingSecond_zero
+      Nat.stirlingSecond_zero_succ Nat.stirlingSecond_succ_zero
+      (fun n k => by
+        simpa only [Nat.cast_id, mul_one] using
+          (sum_choose_mul_stirlingSecond_complement n k).symm) s k).symm
 
 
 /-- A sum of a function of the number of blocks groups by Stirling multiplicities. -/
