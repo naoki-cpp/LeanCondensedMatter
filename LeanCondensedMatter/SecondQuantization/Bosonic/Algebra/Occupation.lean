@@ -49,11 +49,6 @@ theorem particleNumber_zero : particleNumber (0 : Occupation Mode) = 0 := by
   rw [particleNumber_eq_finsupp_sum]
   simp
 
-@[simp]
-theorem particleNumber_vacuum : particleNumber (vacuum : Occupation Mode) = 0 := by
-  simpa [vacuum] using (Common.particleNumber_vacuum
-    (Mode := Mode) (Config := Occupation Mode))
-
 theorem particleNumber_add (m n : Occupation Mode) :
     particleNumber (m + n) = particleNumber m + particleNumber n := by
   rw [particleNumber_eq_finsupp_sum, particleNumber_eq_finsupp_sum,
@@ -118,14 +113,6 @@ instance nonemptyParticleNumberSector [Nonempty Mode] (N : ℕ) :
 
 /-- The occupation state with one particle in mode `i`. -/
 noncomputable def singleOccupation (i : Mode) : Occupation Mode := Finsupp.single i 1
-
-@[simp]
-theorem singleOccupation_apply_same (i : Mode) : singleOccupation i i = 1 :=
-  Finsupp.single_eq_same
-
-@[simp]
-theorem singleOccupation_apply_ne {i j : Mode} (h : j ≠ i) : singleOccupation i j = 0 :=
-  Finsupp.single_eq_of_ne h
 
 @[simp]
 theorem particleNumber_singleOccupation (i : Mode) :
