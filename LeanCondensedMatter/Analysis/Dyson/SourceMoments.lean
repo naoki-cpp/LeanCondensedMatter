@@ -51,6 +51,7 @@ theorem eval_sourcePolynomial (V : ι → ℝ → A) (hV : ∀ i, Continuous (V 
   simp only [map_mul, MvPolynomial.eval_C, map_prod, MvPolynomial.eval_X,
     map_smul, smul_eq_mul, mul_comm]
 
+omit [Fintype ι] in
 private theorem prod_X_eq_monomial_sum {κ : Type*} (s : Finset κ) (w : κ → ι) :
     (∏ j ∈ s, MvPolynomial.X (w j) : MvPolynomial ι ℂ) =
       MvPolynomial.monomial (∑ j ∈ s, Finsupp.single (w j) (1 : ℕ)) 1 := by
@@ -61,6 +62,7 @@ private theorem prod_X_eq_monomial_sum {κ : Type*} (s : Finset κ) (w : κ → 
       rw [Finset.prod_insert hj, Finset.sum_insert hj, ih, MvPolynomial.X,
         MvPolynomial.monomial_mul_monomial, one_mul]
 
+open Classical in
 /-- Extracting a monomial retains precisely the source words with that
 multiplicity vector. In particular the source labels remain distinct even
 when their operator families coincide. -/
@@ -112,7 +114,7 @@ theorem constantCoeff_sourceMomentSeries_empty
     PowerSeries.constantCoeff (sourceMomentSeries V φ τ ∅) = φ 1 := by
   classical
   letI : Unique (Fin 0 → Option ι) := Pi.uniqueOfIsEmpty _
-  simp [sourceMomentSeries, PowerSeries.constantCoeff_mk, coeff_sourcePolynomial,
+  simp [sourceMomentSeries, PowerSeries.constantCoeff_mk, sourcePolynomial,
     mixedCoeff]
 
 /-- Partition-normalized formal source moments, in the existing finite-set
