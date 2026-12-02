@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram
-import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph
+import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Fintype.EquivFin
 
@@ -34,6 +34,32 @@ def ConnectedQuarticDiagram (Label : Type*) (N : ℕ) (S : Finset (Fin N)) : Typ
 noncomputable instance ConnectedQuarticDiagram.instFintype [Fintype Label]
     {S : Finset (Fin N)} : Fintype (ConnectedQuarticDiagram Label N S) :=
   Fintype.ofFinite {d : QuarticDiagram Label N S // d.IsConnected}
+
+/-- The constant four-leg family identifies the existing flattened diagram with
+a dependent-leg vertex diagram. -/
+noncomputable def quarticDiagramEquivVertexDiagram (S : Finset (Fin N)) :
+    QuarticDiagram Label N S ≃ Combinatorics.VertexDiagram (fun _ : Label => Fin 4) S := by
+  let e : (Σ _ : ↥S, Fin 4) ≃ Fin (2 * (2 * S.card)) :=
+    (Equiv.sigmaEquivProd ↥S (Fin 4)).trans (quarticLegEquiv S).symm
+  exact {
+    toFun := fun d => ⟨d.vertexLabel, d.pairing.transport e⟩
+    invFun := fun d => ⟨d.vertexLabel, d.pairing.transport e.symm⟩
+    left_inv := by
+      rintro ⟨q, p⟩
+      simp
+    right_inv := by
+      rintro ⟨q, p⟩
+      simp }
+
+/-- The equivalence preserves the vertex incidence graph, not merely the
+number of legs. -/
+noncomputable def quarticDiagramEquivVertexDiagram_graphIso
+    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) :
+    d.vertexGraph ≃g (quarticDiagramEquivVertexDiagram S d).vertexGraph := by
+  let e : Fin (2 * (2 * S.card)) ≃ (Σ _ : ↥S, Fin 4) :=
+    (quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm
+  exact Combinatorics.Pairing.vertexGraphTransportIso d.pairing e
+    vertexOfLeg Sigma.fst (Equiv.refl _) (fun _ => rfl)
 
 end Common
 end SecondQuantization
