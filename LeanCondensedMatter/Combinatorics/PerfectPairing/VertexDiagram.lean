@@ -273,7 +273,9 @@ private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
     HEq ((assemblyLegEquiv π F).symm ⟨B, p⟩).2 p.2 := by
   change HEq (Eq.recOn (motive := fun x _ => Leg ((F x.1).vertexLabel x.2))
     (π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm p.2) p.2
-  exact eqRec_heq _ _
+  exact eqRec_heq (φ := fun x : Σ C : π.parts, ↥(C : Finset α) =>
+    Leg ((F x.1).vertexLabel x.2))
+    (π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm p.2
 
 private theorem reassemble_partner (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
