@@ -1055,224 +1055,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : AntiunitaryMap H) (A : H →L[ℂ] H)\n  (x : H), (Θ.conjugateOperator A) x = Θ.equiv (A (Θ.equiv.symm x))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AntiunitaryMap.conjugateOperator_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : AntiunitaryMap H) [CompleteSpace H]\n  (A : H →L[ℂ] H), Θ.conjugateOperator (NormedSpace.exp A) = NormedSpace.exp (Θ.conjugateOperator A)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AntiunitaryMap.conjugateOperator_exp",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
-    "externalAxioms": [],
-    "docString": "Antiunitary conjugation commutes with bounded-operator exponentiation\non any complete complex inner-product space. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
-    ],
-    "dependencies": [
-      "AntiunitaryMap.conjugateOperator_mul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : AntiunitaryMap H)\n  (A B : H →L[ℂ] H), Θ.conjugateOperator (A * B) = Θ.conjugateOperator A * Θ.conjugateOperator B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AntiunitaryMap.conjugateOperator_mul",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "AntiunitaryMap.conjugateOperator_exp",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
-      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse",
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "AntiunitaryMap.conjugateOperator_exp",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
-      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse",
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : AntiunitaryMap H) (c : ℂ)\n  (A : H →L[ℂ] H), Θ.conjugateOperator (c • A) = (starRingEnd ℂ) c • Θ.conjugateOperator A",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AntiunitaryMap.conjugateOperator_smul",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_schrodingerGenerator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_schrodingerGenerator"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (Θ : AntiunitaryMap H) (A : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace (Θ.conjugateOperator A) =\n    star (ContinuousLinearMap.finiteDimensionalOperatorTrace A)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "AntiunitaryMap.conjugateOperator_trace",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
-    "externalAxioms": [],
-    "docString": "The ordinary finite-dimensional trace is conjugated by the induced\noperator action of any antiunitary on the Hilbert space. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ)\n  (n : ι), (data.berryConnection μ n n).im = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -21166,7 +20948,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.adjointConjugate_rankOne",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
     "externalAxioms": [],
     "docString": "Adjoint conjugation transports a rank-one operator by applying the conjugating operator to both\nvectors. ",
     "directWrapperTargetModule": null,
@@ -21888,48 +21670,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝕜 : Type u_1} {H : Type u_2} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace 𝕜 H]\n  [inst_3 : CompleteSpace H] (U T : H →L[𝕜] H) (hleft : star U * U = 1) (hright : U * star U = 1) (μ : 𝕜),\n  Module.End.eigenspace (↑(U.adjointConjugate T)) μ =\n    Submodule.map (↑(Unitary.linearIsometryEquiv (U.unitaryOfAdjointInverse hleft hright)).toLinearEquiv)\n      (Module.End.eigenspace (↑T) μ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.eigenspace_adjointConjugate",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
-    "externalAxioms": [],
-    "docString": "Unitary conjugation maps each eigenspace to the corresponding eigenspace with the same\neigenvalue. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.finrank_eigenspace_adjointConjugate"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.finrank_eigenspace_adjointConjugate"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {T : H →L[ℂ] H},\n  T.IsPositive → ∀ (a : T.EigenvectorIndex), 0 ≤ ↑a.fst",
     "standardAxioms": [
       "Classical.choice",
@@ -22145,7 +21885,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.exists_leftPolarFactor",
-    "module": "LeanCondensedMatter.Analysis.Operator.Polar",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Polar",
     "externalAxioms": [],
     "docString": "A bounded operator has a contractive left polar factor `U` satisfying\n`U |T| = T` and `U† T = |T|`. ",
     "directWrapperTargetModule": null,
@@ -22158,7 +21898,7 @@
       "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.Operator.Polar.0.ContinuousLinearMap.norm_cfcAbs_apply_eq"
+      "_private.LeanCondensedMatter.OperatorAlgebra.Polar.0.ContinuousLinearMap.norm_cfcAbs_apply_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -22203,12 +21943,12 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "AntiunitaryMap.conjugateOperator_trace",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_star",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM",
       "ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_le_finrank_mul",
+      "LinearIsometryEquiv.conjugateOperator_trace",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvatureComplex_isSelfAdjoint",
@@ -22224,12 +21964,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "AntiunitaryMap.conjugateOperator_trace",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_star",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM",
       "ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_le_finrank_mul",
+      "LinearIsometryEquiv.conjugateOperator_trace",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvatureComplex_isSelfAdjoint",
@@ -22541,46 +22281,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {𝕜 : Type u_1} {H : Type u_2} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace 𝕜 H]\n  [inst_3 : CompleteSpace H] (U T : H →L[𝕜] H),\n  star U * U = 1 →\n    U * star U = 1 →\n      ∀ (μ : 𝕜),\n        Module.finrank 𝕜 ↥(Module.End.eigenspace (↑(U.adjointConjugate T)) μ) =\n          Module.finrank 𝕜 ↥(Module.End.eigenspace (↑T) μ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.finrank_eigenspace_adjointConjugate",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
-    "externalAxioms": [],
-    "docString": "Corresponding eigenspaces have the same finite dimension under unitary conjugation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "ContinuousLinearMap.eigenspace_adjointConjugate"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {U : ℝ → H →L[ℂ] H} {U' : H →L[ℂ] H} {x : ℝ},\n  HasDerivAt U U' x →\n    ∀ (T : H →L[ℂ] H), HasDerivAt (fun s => (U s).adjointConjugate T) (U' * T * star (U x) + U x * T * star U') x",
     "standardAxioms": [
@@ -22595,7 +22295,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.hasDerivAt_adjointConjugate",
-    "module": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
     "externalAxioms": [],
     "docString": "For a differentiable path of bounded operators `U`, the adjoint conjugate of a fixed `T` has\nthe stated derivative. No unitarity assumption on `U` is needed. ",
     "directWrapperTargetModule": null,
@@ -38166,6 +37866,223 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H) (A : H →L[ℂ] H)\n  (x : H), (Θ.conjugateOperator A) x = Θ (A (Θ.symm x))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearIsometryEquiv.conjugateOperator_apply",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H) [CompleteSpace H]\n  (A : H →L[ℂ] H), Θ.conjugateOperator (NormedSpace.exp A) = NormedSpace.exp (Θ.conjugateOperator A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearIsometryEquiv.conjugateOperator_exp",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary",
+    "externalAxioms": [],
+    "docString": "Antiunitary conjugation commutes with bounded-operator exponentiation\non any complete complex inner-product space. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
+    ],
+    "dependencies": [
+      "LinearIsometryEquiv.conjugateOperator_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H) (A B : H →L[ℂ] H),\n  Θ.conjugateOperator (A * B) = Θ.conjugateOperator A * Θ.conjugateOperator B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearIsometryEquiv.conjugateOperator_mul",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearIsometryEquiv.conjugateOperator_exp",
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
+      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse",
+      "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearIsometryEquiv.conjugateOperator_exp",
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
+      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse",
+      "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (Θ : H ≃ₗᵢ⋆[ℂ] H)\n  [inst_2 : FiniteDimensional ℂ H] (A : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace (Θ.conjugateOperator A) =\n    star (ContinuousLinearMap.finiteDimensionalOperatorTrace A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearIsometryEquiv.conjugateOperator_trace",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary",
+    "externalAxioms": [],
+    "docString": "The ordinary finite-dimensional trace is conjugated by the induced\noperator action of any antiunitary on the Hilbert space. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply",
+      "LinearIsometryEquiv.inner_map_star"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (e : H ≃ₗᵢ⋆[ℂ] H) (x y : H),\n  inner ℂ (e x) (e y) = star (inner ℂ x y)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearIsometryEquiv.inner_map_star",
+    "module": "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary",
+    "externalAxioms": [],
+    "docString": "A conjugate-linear isometry conjugates the complex inner product. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearIsometryEquiv.conjugateOperator_trace"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearIsometryEquiv.conjugateOperator_trace"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {S : H →ₗ[ℂ] H},\n  S.IsSymmetric → ⨆ z, Module.End.eigenspace S ↑z = ⨆ μ, Module.End.eigenspace S ↑↑μ",
     "standardAxioms": [
@@ -39548,7 +39465,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_add",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "Exponentials of scalar multiples of one bounded operator form a one-parameter group. ",
     "directWrapperTargetModule": null,
@@ -39590,7 +39507,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_add_generator_of_commute",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "Evolutions generated by commuting bounded operators factor through the sum of generators. ",
     "directWrapperTargetModule": null,
@@ -39632,7 +39549,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "The bounded-generator differential equation after evaluating the propagator on a vector. ",
     "directWrapperTargetModule": null,
@@ -39676,7 +39593,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_apply_norm",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "A bounded self-adjoint exponential preserves the norm of every vector. ",
     "directWrapperTargetModule": null,
@@ -39726,7 +39643,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_continuous",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "The bounded exponential group is continuous in operator norm, hence in particular strongly\ncontinuous on every vector. ",
     "directWrapperTargetModule": null,
@@ -39739,48 +39656,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.continuous_freePropagator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (B : H →L[ℂ] H) (t : ℝ),\n  LinearPMap.boundedUnitaryEvolution B t = NormedSpace.exp (-(↑t * Complex.I) • B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_eq_exp",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
-    "externalAxioms": [],
-    "docString": "Unfold the bounded evolution to the explicit Schrödinger exponential. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.freePropagator_eq_exp"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.freePropagator_eq_exp"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -39810,7 +39685,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_mem_unitary",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "The exponential of a bounded self-adjoint generator is unitary. ",
     "directWrapperTargetModule": null,
@@ -39852,7 +39727,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_star",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "For self-adjoint `B`, the adjoint evolution is evolution at negative time. ",
     "directWrapperTargetModule": null,
@@ -39894,7 +39769,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.boundedUnitaryEvolution_zero",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -41361,7 +41236,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "externalAxioms": [],
     "docString": "The displacement under bounded self-adjoint evolution is controlled by the generator on the\ninitial vector. ",
     "directWrapperTargetModule": null,
@@ -41646,7 +41521,7 @@
     "module": "LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution",
     "externalAxioms": [],
     "docString": "The resolvent-approximating evolution satisfies its bounded-generator equation vectorwise. ",
-    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "directWrapperTargetModule": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "directWrapperOf": "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt",
     "dependents": [
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
@@ -41690,7 +41565,7 @@
     "module": "LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution",
     "externalAxioms": [],
     "docString": null,
-    "directWrapperTargetModule": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "directWrapperTargetModule": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
     "directWrapperOf": "LinearPMap.boundedUnitaryEvolution_zero",
     "dependents": [
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
@@ -47625,6 +47500,88 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {K : Type u_1} {V : Type u_2} {W : Type u_3} [inst : Field K] [inst_1 : AddCommGroup V] [inst_2 : _root_.Module K V]\n  [inst_3 : AddCommGroup W] [inst_4 : _root_.Module K W] (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K),\n  (e.conj T).eigenspace μ = Submodule.map (↑e) (T.eigenspace μ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Module.End.eigenspace_conj",
+    "module": "LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation",
+    "externalAxioms": [],
+    "docString": "Conjugation by a linear equivalence transports eigenspaces. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Module.End.finrank_eigenspace_conj"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Module.End.finrank_eigenspace_conj"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {K : Type u_1} {V : Type u_2} {W : Type u_3} [inst : Field K] [inst_1 : AddCommGroup V] [inst_2 : _root_.Module K V]\n  [inst_3 : AddCommGroup W] [inst_4 : _root_.Module K W] (e : V ≃ₗ[K] W) (T : Module.End K V) (μ : K),\n  Module.finrank K ↥((e.conj T).eigenspace μ) = Module.finrank K ↥(T.eigenspace μ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Module.End.finrank_eigenspace_conj",
+    "module": "LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation",
+    "externalAxioms": [],
+    "docString": "Conjugate endomorphisms have eigenspaces of equal dimension. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Module.End.eigenspace_conj"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} {H : Type u_2} [inst : NontriviallyNormedField 𝕜] [inst_1 : CharZero 𝕜] [ContinuousSMul ℚ 𝕜]\n  [CompleteSpace 𝕜] [inst_4 : NormedAddCommGroup H] [inst_5 : NormedSpace 𝕜 H] [CompleteSpace H] (T : H →L[𝕜] H) (v : H)\n  (c : 𝕜), T v = c • v → (NormedSpace.exp T) v = NormedSpace.exp c • v",
     "standardAxioms": [
       "Classical.choice",
@@ -47638,7 +47595,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "NormedSpace.exp_apply_of_eigenvector",
-    "module": "LeanCondensedMatter.Analysis.Operator.Exponential",
+    "module": "LeanCondensedMatter.OperatorTheory.Exponential",
     "externalAxioms": [],
     "docString": "Evaluate the exponential of a bounded linear operator on an eigenvector over a complete\nnormed field with continuous rational scalar multiplication. ",
     "directWrapperTargetModule": null,
@@ -63360,9 +63317,7 @@
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_eq_exp"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -101562,7 +101517,7 @@
       "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
     ],
     "dependencies": [
-      "AntiunitaryMap.conjugateOperator_mul",
+      "LinearIsometryEquiv.conjugateOperator_mul",
       "QuantumTheory.DensityOperator.expectation_star",
       "QuantumTheory.LinearResponse.IsStationary.expectation_mul_heisenbergEvolution_neg",
       "QuantumTheory.LinearResponse.isStationary_toNormalizedExpectation_of_commute_hamiltonian",
@@ -101659,8 +101614,8 @@
       "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
     ],
     "dependencies": [
-      "AntiunitaryMap.conjugateOperator_mul",
-      "AntiunitaryMap.conjugateOperator_trace",
+      "LinearIsometryEquiv.conjugateOperator_mul",
+      "LinearIsometryEquiv.conjugateOperator_trace",
       "QuantumTheory.DensityOperator.expectation_eq_linearMap_trace"
     ],
     "crossModuleDirectWrapper": false,
@@ -101706,8 +101661,7 @@
       "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution"
     ],
     "dependencies": [
-      "AntiunitaryMap.conjugateOperator_exp",
-      "AntiunitaryMap.conjugateOperator_smul",
+      "LinearIsometryEquiv.conjugateOperator_exp",
       "QuantumTheory.LinearResponse.freePropagator_eq_exp",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_schrodingerGenerator"
     ],
@@ -101753,7 +101707,7 @@
       "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
     ],
     "dependencies": [
-      "AntiunitaryMap.conjugateOperator_mul",
+      "LinearIsometryEquiv.conjugateOperator_mul",
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
     ],
@@ -101798,9 +101752,7 @@
     "dependents": [
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
     ],
-    "dependencies": [
-      "AntiunitaryMap.conjugateOperator_smul"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -179885,48 +179837,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (T : H →L[ℂ] H) (x : H), ‖(CFC.abs T) x‖ = ‖T x‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Operator.Polar.0.ContinuousLinearMap.norm_cfcAbs_apply_eq",
-    "module": "LeanCondensedMatter.Analysis.Operator.Polar",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.exists_leftPolarFactor"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.exists_leftPolarFactor"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {X : Type u_2} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [inst_3 : CompactSpace X] {μ ν : MeasureTheory.Measure X} [inst_4 : MeasureTheory.IsFiniteMeasure μ]\n  [inst_5 : MeasureTheory.IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)),\n  (ContinuousLinearMap.restrictL2✝ h) ((ContinuousMap.toLp 2 ν ℝ) f) = (ContinuousMap.toLp 2 μ ℝ) f",
     "standardAxioms": [
       "Classical.choice",
@@ -190613,6 +190523,48 @@
       "QuantumTheory.Models.OrbitalRelaxation.octahedral_momentumRate_eq_transport"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (T : H →L[ℂ] H) (x : H), ‖(CFC.abs T) x‖ = ‖T x‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.OperatorAlgebra.Polar.0.ContinuousLinearMap.norm_cfcAbs_apply_eq",
+    "module": "LeanCondensedMatter.OperatorAlgebra.Polar",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.exists_leftPolarFactor"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.exists_leftPolarFactor"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

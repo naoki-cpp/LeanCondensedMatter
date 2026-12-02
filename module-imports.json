@@ -389,29 +389,6 @@
       "externalImportCount": 10
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Conjugation/AdjointConjugation.lean",
-      "imports": [],
-      "externalImportCount": 6
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Conjugation/Antiunitary.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Operator.FiniteTrace"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Operator.Conjugation",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Conjugation.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Operator.Diagonal",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Diagonal.lean",
       "imports": [
@@ -425,12 +402,6 @@
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/DiagonalExpectation.lean",
       "imports": [],
       "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Operator.Exponential",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Exponential.lean",
-      "imports": [],
-      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.FiniteTrace",
@@ -523,12 +494,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Operator.Polar",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Polar.lean",
-      "imports": [],
-      "externalImportCount": 6
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Operator.Spectral.CyclicSpectral",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Spectral/CyclicSpectral.lean",
       "imports": [
@@ -583,8 +548,8 @@
       "name": "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/TraceClass/Ops.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
-        "LeanCondensedMatter.Analysis.Operator.TraceClass.Trace"
+        "LeanCondensedMatter.Analysis.Operator.TraceClass.Trace",
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation"
       ],
       "externalImportCount": 0
     },
@@ -607,8 +572,8 @@
         "LeanCondensedMatter.Analysis.Operator.Diagonal",
         "LeanCondensedMatter.Analysis.Operator.HilbertBasis",
         "LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt",
-        "LeanCondensedMatter.Analysis.Operator.Polar",
-        "LeanCondensedMatter.Analysis.Operator.TraceClass.General"
+        "LeanCondensedMatter.Analysis.Operator.TraceClass.General",
+        "LeanCondensedMatter.OperatorAlgebra.Polar"
       ],
       "externalImportCount": 1
     },
@@ -653,9 +618,9 @@
       "name": "LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Unbounded/ResolventEvolution.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Exponential",
         "LeanCondensedMatter.Analysis.Operator.Unbounded.BoundedResolvent",
-        "LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventApproximation"
+        "LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventApproximation",
+        "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution"
       ],
       "externalImportCount": 15
     },
@@ -675,16 +640,13 @@
       "name": "LeanCondensedMatter.Analysis.Operator",
       "sourceFile": "LeanCondensedMatter/Analysis/Operator.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation",
         "LeanCondensedMatter.Analysis.Operator.Diagonal",
         "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
-        "LeanCondensedMatter.Analysis.Operator.Exponential",
         "LeanCondensedMatter.Analysis.Operator.FiniteTrace",
         "LeanCondensedMatter.Analysis.Operator.Fredholm",
         "LeanCondensedMatter.Analysis.Operator.HilbertBasis",
         "LeanCondensedMatter.Analysis.Operator.Ideals",
         "LeanCondensedMatter.Analysis.Operator.POVM",
-        "LeanCondensedMatter.Analysis.Operator.Polar",
         "LeanCondensedMatter.Analysis.Operator.Spectral",
         "LeanCondensedMatter.Analysis.Operator.TraceClass",
         "LeanCondensedMatter.Analysis.Operator.Unbounded"
@@ -1461,6 +1423,20 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary",
+      "sourceFile": "LeanCondensedMatter/FunctionalAnalysis/InnerProductSpace/Antiunitary.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.FunctionalAnalysis",
+      "sourceFile": "LeanCondensedMatter/FunctionalAnalysis.lean",
+      "imports": [
+        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Geometry.Berry.Pointwise",
       "sourceFile": "LeanCondensedMatter/Geometry/Berry/Pointwise.lean",
       "imports": [
@@ -1485,6 +1461,12 @@
         "LeanCondensedMatter.Geometry.Lattice.PlanarGram"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation",
+      "sourceFile": "LeanCondensedMatter/LinearAlgebra/Eigenspace/Conjugation.lean",
+      "imports": [],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.LinearAlgebra.FiniteAverage",
@@ -1543,6 +1525,7 @@
       "name": "LeanCondensedMatter.LinearAlgebra",
       "sourceFile": "LeanCondensedMatter/LinearAlgebra.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation",
         "LeanCondensedMatter.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.LinearAlgebra.FiniteComponents",
         "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
@@ -3256,6 +3239,58 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
+      "sourceFile": "LeanCondensedMatter/OperatorAlgebra/Conjugation/AdjointConjugation.lean",
+      "imports": [],
+      "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary",
+      "sourceFile": "LeanCondensedMatter/OperatorAlgebra/Conjugation/Antiunitary.lean",
+      "imports": [
+        "LeanCondensedMatter.Analysis.Operator.FiniteTrace",
+        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorAlgebra.Conjugation",
+      "sourceFile": "LeanCondensedMatter/OperatorAlgebra/Conjugation.lean",
+      "imports": [
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorAlgebra.Polar",
+      "sourceFile": "LeanCondensedMatter/OperatorAlgebra/Polar.lean",
+      "imports": [],
+      "externalImportCount": 6
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
+      "sourceFile": "LeanCondensedMatter/OperatorAlgebra/UnitaryEvolution.lean",
+      "imports": [],
+      "externalImportCount": 10
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorAlgebra",
+      "sourceFile": "LeanCondensedMatter/OperatorAlgebra.lean",
+      "imports": [
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation",
+        "LeanCondensedMatter.OperatorAlgebra.Polar",
+        "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorTheory.Exponential",
+      "sourceFile": "LeanCondensedMatter/OperatorTheory/Exponential.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.OperatorTheory.FunctionSpace.L2Multiplication",
       "sourceFile": "LeanCondensedMatter/OperatorTheory/FunctionSpace/L2Multiplication.lean",
       "imports": [],
@@ -3282,6 +3317,7 @@
       "name": "LeanCondensedMatter.OperatorTheory",
       "sourceFile": "LeanCondensedMatter/OperatorTheory.lean",
       "imports": [
+        "LeanCondensedMatter.OperatorTheory.Exponential",
         "LeanCondensedMatter.OperatorTheory.FunctionSpace"
       ],
       "externalImportCount": 0
@@ -3967,7 +4003,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Eigenstate.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Exponential",
+        "LeanCondensedMatter.OperatorTheory.Exponential",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free"
       ],
       "externalImportCount": 0
@@ -3985,7 +4021,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Exponential",
+        "LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
         "LeanCondensedMatter.QuantumTheory.Postulates"
       ],
@@ -3995,8 +4031,8 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/PictureEquivalence.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free"
@@ -4181,7 +4217,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/DensityFirstVariation.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent"
       ],
@@ -4255,7 +4291,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/KuboFormula.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent"
@@ -4266,7 +4302,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.ObservableVariation",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/ObservableVariation.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation",
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling"
       ],
@@ -5978,7 +6014,7 @@
       "imports": [
         "LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal",
         "LeanCondensedMatter.Analysis.Dyson.Volterra",
-        "LeanCondensedMatter.Analysis.Operator.Exponential",
+        "LeanCondensedMatter.OperatorTheory.Exponential",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson"
       ],
       "externalImportCount": 1
@@ -8106,8 +8142,8 @@
       "name": "LeanCondensedMatter.Transport.Reciprocity.Data",
       "sourceFile": "LeanCondensedMatter/Transport/Reciprocity/Data.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary",
         "LeanCondensedMatter.Analysis.Operator.FiniteTrace",
+        "LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws"
       ],
@@ -8341,9 +8377,11 @@
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics",
         "LeanCondensedMatter.Crystal",
+        "LeanCondensedMatter.FunctionalAnalysis",
         "LeanCondensedMatter.Geometry",
         "LeanCondensedMatter.LinearAlgebra",
         "LeanCondensedMatter.Models",
+        "LeanCondensedMatter.OperatorAlgebra",
         "LeanCondensedMatter.OperatorTheory",
         "LeanCondensedMatter.Permutation",
         "LeanCondensedMatter.QuantumMechanics",
