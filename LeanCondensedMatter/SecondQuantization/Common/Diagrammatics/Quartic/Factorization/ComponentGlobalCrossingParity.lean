@@ -72,11 +72,11 @@ private theorem QuarticDiagram.componentGeometricCrossingCount_mod_two_eq_zero
     (d.componentPairEquiv orders shuffle)
     (fun D => ((d.restrictComponent D.2).pairingInOrder (orders D)).pairEndpointEquiv)
     (fun D p => d.componentOrderedLeg shuffle D p)
-    (fun D p k => by
-      fin_cases k <;>
+    (fun D p => Or.inl (by
+      apply Prod.ext <;>
         simp [Combinatorics.PairingOn.pairEndpointEquiv_apply,
           Combinatorics.pairEndpointAt,
-          d.componentPairEquiv_apply])
+          d.componentPairEquiv_apply]))
     B C hBC
     fiber (fun v => fiber.symm (v, 0))
     (fun p q => by

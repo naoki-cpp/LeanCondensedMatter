@@ -2,7 +2,7 @@ import LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.ComponentMixedPairEquiv
-import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing
+import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentShuffleParity
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.TimedField
 
@@ -68,11 +68,11 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mu
           (d.componentExternalTime externalTime B)
           (d.componentInteractionTime σ B)).pairEndpointEquiv)
       (d.componentMixedPositionShuffle externalTime σ)
-      (fun B p k => by
-        fin_cases k <;>
+      (fun B p => Or.inl (by
+        apply Prod.ext <;>
           simp [ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
             PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
-            d.componentMixedPairEquiv_apply externalTime σ])
+            d.componentMixedPairEquiv_apply externalTime σ]))
       blockOrder
   rw [pow_eq_of_mod_two_eq (show ((-1 : ℂ) * -1) = 1 by norm_num) hfixed]
   rw [pow_eq_of_mod_two_eq (show ((-1 : ℂ) * -1) = 1 by norm_num) hmixed.symm]
