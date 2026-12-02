@@ -126,9 +126,9 @@ theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ
           p.2 • (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
       intro p hp
       fin_cases hp
-      · simpa [ScalarExchange.zetaCommutator, Module.End.mul_eq_comp] using hcomm12
-      · simpa [ScalarExchange.zetaCommutator, Module.End.mul_eq_comp] using hcomm13
-      · simpa [ScalarExchange.zetaCommutator, Module.End.mul_eq_comp] using hcomm14
+      · simpa [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp] using hcomm12
+      · simpa [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp] using hcomm13
+      · simpa [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp] using hcomm14
     have hpeel := finiteGibbsExpectation_peel_indexed energy β q1 ζ C1
       [(C2, c12), (C3, c13), (C4, c14)] hC1 hmem
       (by simpa [hζ3] using hne)

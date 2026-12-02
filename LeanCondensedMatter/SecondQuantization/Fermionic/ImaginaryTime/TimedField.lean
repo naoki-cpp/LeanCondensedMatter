@@ -113,7 +113,7 @@ theorem zetaCommutator_timedFieldOperator (ε : Mode → ℝ)
       timedFieldCommutatorCoeff ε A B •
         (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
   rw [timedFieldOperator_eq_smul, timedFieldOperator_eq_smul,
-    ScalarExchange.zetaCommutator_smul_smul, zetaCommutator_bareExternalFieldOperator, smul_smul,
+    LinearMap.map_smul₂, map_smul, smul_smul, zetaCommutator_bareExternalFieldOperator, smul_smul,
     timedFieldCommutatorCoeff]
 
 /-- A field evolved with physical dispersion `ε` remains an eigenoperator of the

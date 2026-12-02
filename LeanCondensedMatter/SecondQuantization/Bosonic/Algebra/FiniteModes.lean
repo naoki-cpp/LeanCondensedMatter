@@ -37,22 +37,23 @@ theorem comm_annihilateVector_createVector (v w : EuclideanSpace ℂ Mode) :
   classical
   change ScalarExchange.zetaCommutator (1 : ℂ)
     (∑ i, star (v i) • annihilate i) (∑ j, w j • create j) = _
-  rw [ScalarExchange.zetaCommutator_sum_sum]
-  simp_rw [ScalarExchange.zetaCommutator_smul_smul, comm_annihilate_create]
+  simp_rw [LinearMap.map_sum₂, map_sum]
+  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_create]
   simp [PiLp.inner_apply, RCLike.inner_apply, mul_comm, Finset.sum_smul]
 
 theorem comm_createVector_createVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.zetaCommutator (1 : ℂ) (createVector v) (createVector w) = 0 := by
   change ScalarExchange.zetaCommutator (1 : ℂ)
     (∑ i, v i • create i) (∑ j, w j • create j) = 0
-  rw [ScalarExchange.zetaCommutator_sum_sum]
-  simp_rw [ScalarExchange.zetaCommutator_smul_smul, comm_create_create]
+  simp_rw [LinearMap.map_sum₂, map_sum]
+  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_create_create]
   simp
 
 theorem comm_annihilateVector_annihilateVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.zetaCommutator (1 : ℂ) (annihilateVector v) (annihilateVector w) = 0 := by
-  rw [annihilateVector, annihilateVector, ScalarExchange.zetaCommutator_sum_sum]
-  simp_rw [ScalarExchange.zetaCommutator_smul_smul, comm_annihilate_annihilate]
+  rw [annihilateVector, annihilateVector]
+  simp_rw [LinearMap.map_sum₂, map_sum]
+  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_annihilate]
   simp
 
 /-- Finite-mode, number-conserving second quantization of a one-particle endomorphism. -/
