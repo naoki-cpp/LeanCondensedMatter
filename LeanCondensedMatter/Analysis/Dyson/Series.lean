@@ -33,10 +33,17 @@ noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
-/-- The recursively defined bounded Dyson coefficient in a complete complex normed algebra. -/
-noncomputable def coeff (V : ℝ → A) : ℕ → ℝ → A
-  | 0, _ => 1
-  | n + 1, τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ
+/-- The signed ordered Dyson coefficient for an arbitrary finite sequence of
+time-dependent operator families. Coordinate zero is the latest time. -/
+noncomputable def mixedCoeff : (n : ℕ) → (Fin n → ℝ → A) → ℝ → A
+  | 0, _, _ => 1
+  | n + 1, F, τ => - ∫ σ in (0 : ℝ)..τ, F 0 σ *
+      mixedCoeff n (fun i => F i.succ) σ
+
+/-- The ordinary Dyson coefficient is the diagonal specialization of the
+mixed ordered coefficient. -/
+noncomputable def coeff (V : ℝ → A) (n : ℕ) (τ : ℝ) : A :=
+  mixedCoeff n (fun _ => V) τ
 
 omit [CompleteSpace A] in
 @[simp]
@@ -229,28 +236,91 @@ noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
-/-- Continuous interaction families have continuous generic Dyson coefficients. -/
-theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
-    Continuous (coeff V n) := by
+/-- Continuous operator families have continuous mixed ordered coefficients. -/
+theorem continuous_mixedCoeff (n : ℕ) (F : Fin n → ℝ → A)
+    (hF : ∀ i, Continuous (F i)) : Continuous (mixedCoeff n F) := by
   induction n with
   | zero =>
       change Continuous (fun _ : ℝ => (1 : A))
-      fun_prop
+      exact continuous_const
   | succ n ih =>
       rw [continuous_iff_continuousAt]
       intro τ
-      have hIntegrand : Continuous (fun σ : ℝ => V σ * coeff V n σ) := hV.mul ih
-      have hPrimitive :
-          HasDerivAt
-            (fun t : ℝ => ∫ σ in (0 : ℝ)..t, V σ * coeff V n σ)
-            (V τ * coeff V n τ) τ :=
+      have hIntegrand : Continuous (fun σ : ℝ => F 0 σ *
+          mixedCoeff n (fun i => F i.succ) σ) :=
+        (hF 0).mul (ih (fun i => F i.succ) (fun i => hF i.succ))
+      have hPrimitive :=
         intervalIntegral.integral_hasDerivAt_right
           (hIntegrand.intervalIntegrable 0 τ)
           hIntegrand.stronglyMeasurable.stronglyMeasurableAtFilter
           hIntegrand.continuousAt
-      change ContinuousAt
-        (fun t : ℝ => -∫ σ in (0 : ℝ)..t, V σ * coeff V n σ) τ
       exact hPrimitive.continuousAt.neg
+
+/-- Continuous interaction families have continuous generic Dyson coefficients. -/
+theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
+    Continuous (coeff V n) :=
+  continuous_mixedCoeff n (fun _ => V) (fun _ => hV)
+
+/-- The homogeneous Dyson coefficient of a finite linear combination of
+continuous operator families is the sum of its ordered source words.
+Each word has its own scalar monomial and preserves the operator order.
+This is the finite-source expansion at the coefficient level; no
+commutation of the source operators is required. -/
+theorem coeff_sum_smul {ι : Type*} [Fintype ι]
+    (V : ι → ℝ → A) (hV : ∀ i, Continuous (V i))
+    (z : ι → ℂ) (n : ℕ) (τ : ℝ) :
+    coeff (fun t => ∑ i, z i • V i t) n τ =
+      ∑ w : Fin n → ι, (∏ j, z (w j)) • mixedCoeff n (fun j => V (w j)) τ := by
+  classical
+  induction n generalizing τ with
+  | zero =>
+      letI : Unique (Fin 0 → ι) := Pi.uniqueOfIsEmpty _
+      simp [coeff, mixedCoeff, Fintype.sum_unique]
+  | succ n ih =>
+      have hcont (i : ι) (w : Fin n → ι) :
+          Continuous (fun t : ℝ => (z i * ∏ j, z (w j)) •
+            (V i t * mixedCoeff n (fun j => V (w j)) t)) :=
+        continuous_const.smul ((hV i).mul
+          (continuous_mixedCoeff n _ (fun j => hV (w j))))
+      calc
+        _ = -∫ t in (0 : ℝ)..τ, ∑ i : ι, ∑ w : Fin n → ι,
+            (z i * ∏ j, z (w j)) • (V i t * mixedCoeff n (fun j => V (w j)) t) := by
+          rw [coeff_succ]
+          congr 1
+          apply intervalIntegral.integral_congr
+          intro t _
+          rw [ih t, Finset.sum_mul]
+          apply Finset.sum_congr rfl
+          intro i _
+          rw [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro w _
+          rw [smul_mul_assoc, mul_smul_comm, smul_smul]
+        _ = ∑ i : ι, ∑ w : Fin n → ι, (z i * ∏ j, z (w j)) •
+            mixedCoeff (n + 1) (fun j => V (Fin.cons i w j)) τ := by
+          rw [intervalIntegral.integral_finsetSum
+            (fun i _ => (continuous_finsetSum _ fun w _ => hcont i w).intervalIntegrable 0 τ),
+            ← Finset.sum_neg_distrib]
+          apply Finset.sum_congr rfl
+          intro i _
+          rw [intervalIntegral.integral_finsetSum
+            (fun w _ => (hcont i w).intervalIntegrable 0 τ), ← Finset.sum_neg_distrib]
+          apply Finset.sum_congr rfl
+          intro w _
+          rw [intervalIntegral.integral_smul]
+          simp only [mixedCoeff, Fin.cons_zero, Fin.cons_succ, smul_neg]
+        _ = _ := by
+          rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
+            (fun w => (∏ j, z (w j)) • mixedCoeff (n + 1) (fun j => V (w j)) τ),
+            Fintype.sum_prod_type]
+          apply Finset.sum_congr rfl
+          intro i _
+          apply Finset.sum_congr rfl
+          intro w _
+          change (z i * ∏ j, z (w j)) • mixedCoeff (n + 1) (fun j => V (Fin.cons i w j)) τ =
+            (∏ j, z (Fin.cons i w j)) • mixedCoeff (n + 1) (fun j => V (Fin.cons i w j)) τ
+          rw [Fin.prod_univ_succ]
+          simp only [Fin.cons_zero, Fin.cons_succ]
 
 /-- Perturbatively weighted Dyson coefficients are continuous in time. -/
 theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
