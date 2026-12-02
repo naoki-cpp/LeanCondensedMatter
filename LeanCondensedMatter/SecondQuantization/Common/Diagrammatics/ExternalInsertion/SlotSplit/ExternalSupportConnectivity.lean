@@ -82,7 +82,7 @@ and vacuum vertex graphs. -/
 noncomputable def supportSlotVertexGraphIso :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
       (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph :=
-  Pairing.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
+  PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
     ext.pairing vac.pairing
     (externalInsertionVertexOfLeg (E := E) (S := T)) (vertexOfLeg (S := S \ T))
     (supportSlotVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
