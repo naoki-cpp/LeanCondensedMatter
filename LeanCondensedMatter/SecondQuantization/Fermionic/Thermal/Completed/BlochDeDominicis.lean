@@ -7,6 +7,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanon
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
+import Mathlib.Tactic.LinearCombination
 
 set_option linter.style.header false
 
@@ -278,11 +279,11 @@ theorem grandCanonicalGibbsExpectation_cons_eq_gibbsRatio_mul_peel
   have hsign : ((-1 : ℂ) ^ l.length) = -1 := by
     rw [hlen, pow_add, pow_mul]
     norm_num
-  simpa only [sub_neg_eq_add, add_comm] using
-    ScalarExchange.eq_div_mul_of_eq_add_mul_of_eq_mul E P R (-1) (C.gibbsFactor (fun i => ε i - μ) β)
-      (by simpa only [hsign] using hpeel) hkms
-      (by simpa only [sub_neg_eq_add, add_comm] using
-        (one_add_gibbsFactor_ne_zero (fun i => ε i - μ) β C))
+  rw [hsign] at hpeel
+  change E = (C.gibbsFactor (fun i => ε i - μ) β /
+    (1 + C.gibbsFactor (fun i => ε i - μ) β)) * P
+  rw [div_mul_eq_mul_div, eq_div_iff (one_add_gibbsFactor_ne_zero (fun i => ε i - μ) β C)]
+  linear_combination (C.gibbsFactor (fun i => ε i - μ) β) * hpeel + hkms
 
 /-- The normalized two-point completed Gibbs expectation is the scalar CAR coefficient multiplied
 by the same Gibbs ratio that solves the odd-tail KMS equation. -/

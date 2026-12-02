@@ -197,19 +197,12 @@ theorem anticomm_annihilate_create (i j : Mode) :
         (0 : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (basisState n)
       rw [anticomm_annihilate_create_basisState, ite_eq_right hij, LinearMap.zero_apply]
 
-/-- **`{cᵢ†, cⱼ} = δᵢⱼ`**: the creation-first mirror of `anticomm_annihilate_create`, obtained
-from the generic `ζ = -1` swap rule. -/
+/-- **`{cᵢ†, cⱼ} = δᵢⱼ`**: the creation-first mirror of `anticomm_annihilate_create`. -/
 theorem anticomm_create_annihilate (i j : Mode) :
     ScalarExchange.zetaCommutator (-1 : ℂ) (create i) (annihilate j) =
       if i = j then LinearMap.id else 0 := by
-  calc
-    ScalarExchange.zetaCommutator (-1 : ℂ) (create i) (annihilate j) =
-        ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate j) (create i) := by
-      simpa using
-        (ScalarExchange.zetaCommutator_swap_of_sq_eq_one
-          (-1 : ℂ) (by norm_num) (annihilate j) (create i))
-    _ = if j = i then LinearMap.id else 0 := anticomm_annihilate_create j i
-    _ = if i = j then LinearMap.id else 0 := by simp only [eq_comm]
+  simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add,
+    add_comm, eq_comm] using anticomm_annihilate_create j i
 
 end Fermionic
 end SecondQuantization

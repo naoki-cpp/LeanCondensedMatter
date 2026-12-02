@@ -99,10 +99,8 @@ theorem completedAnticomm_annihilate_create (i j : Mode) :
 theorem completedAnticomm_create_annihilate (i j : Mode) :
     ScalarExchange.zetaCommutator (-1 : ℂ) (completedCreate i) (completedAnnihilate j) =
       if i = j then ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) else 0 := by
-  rw [ScalarExchange.zetaCommutator_swap_of_sq_eq_one
-      (-1 : ℂ) (by norm_num) (completedAnnihilate j) (completedCreate i),
-    completedAnticomm_annihilate_create]
-  simp only [neg_neg, one_smul, eq_comm]
+  simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add,
+    add_comm, eq_comm] using completedAnticomm_annihilate_create j i
 
 
 /-- The bounded one-mode occupation projection is exactly the completed

@@ -128,8 +128,7 @@ theorem comm_create_annihilate (i j : Mode) :
   calc
     ScalarExchange.zetaCommutator (1 : ℂ) (create i) (annihilate j) =
         (-1 : ℂ) • ScalarExchange.zetaCommutator (1 : ℂ) (annihilate j) (create i) := by
-      exact ScalarExchange.zetaCommutator_swap_of_sq_eq_one (1 : ℂ) (by norm_num)
-        (annihilate j) (create i)
+      simp only [ScalarExchange.zetaCommutator_eq, one_smul, neg_one_smul, neg_sub]
     _ = if i = j then -(LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) else 0 := by
       rw [comm_annihilate_create]
       by_cases h : i = j
