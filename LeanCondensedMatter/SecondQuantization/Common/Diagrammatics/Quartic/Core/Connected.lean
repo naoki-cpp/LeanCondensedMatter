@@ -53,7 +53,7 @@ noncomputable def quarticDiagramEquivVertexDiagram (S : Finset (Fin N)) :
 
 /-- The equivalence preserves the vertex incidence graph, not merely the
 number of legs. -/
-noncomputable def quarticDiagramEquivVertexDiagram_graphIso
+noncomputable def quarticDiagramEquivVertexDiagramGraphIso
     {S : Finset (Fin N)} (d : QuarticDiagram Label N S) :
     d.vertexGraph ≃g (quarticDiagramEquivVertexDiagram S d).vertexGraph := by
   let e : Fin (2 * (2 * S.card)) ≃ (Σ _ : ↥S, Fin 4) :=
@@ -66,7 +66,7 @@ theorem quarticDiagramEquivVertexDiagram_vertexGraph {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) :
     (quarticDiagramEquivVertexDiagram S d).vertexGraph = d.vertexGraph := by
   ext u v
-  exact (quarticDiagramEquivVertexDiagram_graphIso d).map_rel_iff'
+  exact (quarticDiagramEquivVertexDiagramGraphIso d).map_rel_iff'
 
 /-- The constant four-leg equivalence restricts to connected diagrams. -/
 noncomputable def connectedQuarticDiagramEquivVertexDiagram (S : Finset (Fin N)) :
