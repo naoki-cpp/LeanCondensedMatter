@@ -58,7 +58,7 @@ noncomputable def quarticDiagramEquivVertexDiagram_graphIso
     d.vertexGraph ≃g (quarticDiagramEquivVertexDiagram S d).vertexGraph := by
   let e : Fin (2 * (2 * S.card)) ≃ (Σ _ : ↥S, Fin 4) :=
     (quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm
-  exact Combinatorics.Pairing.vertexGraphTransportIso d.pairing e
+  exact Combinatorics.PairingOn.vertexGraphTransportIso d.pairing e
     vertexOfLeg Sigma.fst (Equiv.refl _) (fun _ => rfl)
 
 end Common
