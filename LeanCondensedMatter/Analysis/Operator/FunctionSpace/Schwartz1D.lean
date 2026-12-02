@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import LeanCondensedMatter.Analysis.Algebra.FiniteComponents
+public import LeanCondensedMatter.LinearAlgebra.FiniteComponents
 import Mathlib.Tactic.Module
 
 public section
