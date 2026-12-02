@@ -232,8 +232,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `ContinuousLinearMap.adjointConjugate_rankOne` — canonical rank-one covariance identity under
   bounded adjoint conjugation. The current single consumer is a density-operator specialization,
   while the statement itself is general operator infrastructure.
-- `ContinuousLinearMap.eigenspace_adjointConjugate` — canonical eigenspace transport theorem under
-  unitary conjugation. It identifies the full eigenspace submodule, not merely the finite-dimensional
+- `Module.End.eigenspace_conj` — canonical eigenspace transport theorem under
+  linear equivalence. It identifies the full eigenspace submodule, not merely the finite-dimensional
   rank consequence used downstream.
 - `ContinuousLinearMap.IsTraceClass.adjointConjugate` — canonical closure of general
   trace-class membership under bounded adjoint conjugation `T ↦ U T U†`.

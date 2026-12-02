@@ -61,7 +61,7 @@ private def boundedDimensionIndependentModules : Array Name := #[
   `LeanCondensedMatter.QuantumTheory.Postulates,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence,
-  `LeanCondensedMatter.OperatorTheory.Conjugation.AdjointConjugation,
+  `LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation,
   `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops,
   `LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral.Unitary,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion,

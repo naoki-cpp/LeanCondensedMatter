@@ -1,4 +1,4 @@
-import LeanCondensedMatter.OperatorTheory.Conjugation.AdjointConjugation
+import LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import Mathlib.Analysis.Complex.RealDeriv

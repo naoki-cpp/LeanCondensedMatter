@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
@@ -7,27 +8,12 @@ import Mathlib.Topology.Algebra.Module.Star
 set_option linter.style.header false
 
 /-!
-# Antiunitary maps and operator conjugation
-
-An antiunitary is a continuous conjugate-linear equivalence of Hilbert-space
-vectors that conjugates the complex inner product. Additivity, semilinearity,
-bijectivity, continuity and the inverse map are inherited from Mathlib rather
-than repeated as independent structure fields.
+# Antiunitary conjugation of bounded operators
 
 The induced conjugation on bounded operators preserves multiplication and exponentiation,
 is conjugate-linear, and conjugates the ordinary finite-dimensional trace.
 -/
 
-/-- A continuous conjugate-linear equivalence conjugating the Hilbert-space
-inner product. No condition on its square is imposed, so Kramers time reversal
-with square minus identity is permitted. -/
-structure AntiunitaryMap (H : Type*)
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] where
-  /-- The bijective continuous conjugate-linear action on state vectors. -/
-  equiv : H ≃L⋆[ℂ] H
-  /-- Antiunitarity: inner products are complex conjugated. -/
-  inner_map : ∀ x y,
-    inner ℂ (equiv x) (equiv y) = (starRingEnd ℂ) (inner ℂ x y)
 
 noncomputable section
 

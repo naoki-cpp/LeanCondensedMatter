@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Analysis.Operator.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
-import LeanCondensedMatter.OperatorTheory.Conjugation.Antiunitary
+import LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary
 
 set_option linter.style.header false
 
