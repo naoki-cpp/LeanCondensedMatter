@@ -69,8 +69,7 @@ theorem externalInsertionSlotLegSplitting_orderedRight_strictMono
     StrictMono (fun p : Fin (2 * (2 * S.card)) =>
       externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
         (Sum.inr (orderedLegToDiagramLeg S order p))) := by
-  intro S order
-  intro p q hpq
+  intro S order p q hpq
   obtain ⟨⟨v, l⟩, rfl⟩ := (orderedQuarticLegEquiv S.card).symm.surjective p
   obtain ⟨⟨w, k⟩, rfl⟩ := (orderedQuarticLegEquiv S.card).symm.surjective q
   have hlex : v < w ∨ (v = w ∧ l < k) := by
