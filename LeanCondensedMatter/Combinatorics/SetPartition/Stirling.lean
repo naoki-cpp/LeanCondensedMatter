@@ -137,6 +137,23 @@ theorem card_parts_eq_stirlingSecond (s : Finset α) (k : ℕ) :
                   sum_choose_mul_stirlingSecond_complement (s.card - 1) k
 
 
+/-- A sum of a function of the number of blocks groups by Stirling multiplicities. -/
+theorem sum_partsCard_eq_stirlingSecond {R : Type*} [CommSemiring R]
+    (s : Finset α) (f : ℕ → R) :
+    (∑ π : Finpartition s, f π.parts.card) =
+      ∑ k ∈ Finset.range (s.card + 1), (Nat.stirlingSecond s.card k : R) * f k := by
+  classical
+  rw [← Finset.sum_fiberwise_of_maps_to'
+    (s := (Finset.univ : Finset (Finpartition s))) (t := Finset.range (s.card + 1))
+    (g := fun π => π.parts.card) (fun π _ => Finset.mem_range.mpr
+      (Nat.lt_succ_of_le π.card_parts_le_card)) f]
+  apply Finset.sum_congr rfl
+  intro k _
+  calc
+    _ = ∑ _ : {π : Finpartition s // π.parts.card = k}, f k :=
+      Finset.sum_subtype _ (fun π : Finpartition s => by simp) (fun _ => f k)
+    _ = _ := by simp [card_parts_eq_stirlingSecond, nsmul_eq_mul]
+
 /-- Coarsenings of `π` with exactly `k` blocks are counted by the Stirling number of the second
 kind on the block set of `π`. -/
 theorem card_coarsenings_parts_eq_stirlingSecond {s : Finset α}
