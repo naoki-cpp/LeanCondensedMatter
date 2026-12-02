@@ -92,13 +92,6 @@ theorem hasSum_abs_diagonalExpectationValue {T : H →L[ℂ] H}
   simpa only [traceNorm, diagonalExpectationValue_abs_eq_norm_sq_sqrt_abs] using
     IsHilbertSchmidt.hasSum_norm_sq_apply hT d
 
-/-- The trace norm is the diagonal series of `|T|` in every Hilbert basis. -/
-theorem traceNorm_eq_tsum_diagonalExpectationValue {T : H →L[ℂ] H}
-    (hT : IsTraceClass T) {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    hT.traceNorm =
-      ∑' i, diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint (d i) :=
-  (hT.hasSum_abs_diagonalExpectationValue d).tsum_eq.symm
-
 end IsTraceClass
 
 /-- The diagonal of the operator absolute value is the absolute pairing with a left polar factor. -/
@@ -125,16 +118,8 @@ theorem traceNorm_eq_tsum_norm_inner_left_of_polar {T : H →L[ℂ] H}
     (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
     hT.traceNorm = ∑' i, ‖inner ℂ (U (d i)) (T (d i))‖ := by
-  rw [hT.traceNorm_eq_tsum_diagonalExpectationValue d]
+  rw [← (hT.hasSum_abs_diagonalExpectationValue d).tsum_eq]
   exact tsum_congr fun i => diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hU (d i)
-
-/-- Equal trace-class operators have equal trace norms, independently of the
-chosen proofs of trace-class membership. -/
-theorem traceNorm_congr
-    {S R : H →L[ℂ] H} (hS : IsTraceClass S) (hR : IsTraceClass R) (hSR : S = R) :
-    hS.traceNorm = hR.traceNorm := by
-  subst R
-  rfl
 
 /-- The trace norm is nonnegative. -/
 theorem traceNorm_nonneg {T : H →L[ℂ] H} (hT : IsTraceClass T) :

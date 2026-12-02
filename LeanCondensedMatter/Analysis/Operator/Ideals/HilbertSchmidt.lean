@@ -198,7 +198,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- **The Hilbert–Schmidt inner product, for a fixed basis.** `Σᵢ ⟪S dᵢ, T dᵢ⟫`.
 Convergence for basis-independent Hilbert--Schmidt operators is exposed by
-`IsHilbertSchmidt.summable_inner_apply`, and independence of the choice of `d` is
+`IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le`, and independence of the choice of `d` is
 `innerHS_eq_of_isHilbertSchmidt`. -/
 noncomputable def innerHS {ι : Type*} (d : HilbertBasis ι ℂ H) (S T : H →L[ℂ] H) : ℂ :=
   ∑' i, (inner ℂ (S (d i)) (T (d i)) : ℂ)
@@ -273,12 +273,6 @@ theorem hasSum_norm_sq_apply {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T)
   unfold normSq
   exact hasSum_norm_sq_apply_of_hasSum _ d T (hT.summable_norm_sq_apply _).hasSum
 
-/-- The squared Hilbert--Schmidt norm is the square-norm sum in every Hilbert basis. -/
-theorem normSq_eq_tsum_norm_sq_apply {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T)
-    {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    hT.normSq = ∑' i, ‖T (d i)‖ ^ 2 :=
-  (hT.hasSum_norm_sq_apply d).tsum_eq.symm
-
 omit [CompleteSpace H] in
 /-- The squared Hilbert--Schmidt norm is nonnegative. -/
 theorem normSq_nonneg {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
@@ -294,7 +288,7 @@ theorem normSq_pos {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) (hne : T ≠ 0)
   have hb (i : w) : T (b i) = 0 := by
     by_contra hi
     apply (not_lt_of_ge hle)
-    rw [hT.normSq_eq_tsum_norm_sq_apply b]
+    rw [← (hT.hasSum_norm_sq_apply b).tsum_eq]
     exact (hT.summable_norm_sq_apply b).tsum_pos (fun _ => sq_nonneg _) i
       (pow_pos (norm_pos_iff.mpr hi) 2)
   apply hne
@@ -366,12 +360,6 @@ theorem summable_norm_inner_apply_and_tsum_le {S T : H →L[ℂ] H}
   refine ⟨hinner, (hinner.tsum_le_tsum hle hsum).trans ?_⟩
   simpa only [Real.rpow_two, (hS.hasSum_norm_sq_apply d).tsum_eq,
     (hT.hasSum_norm_sq_apply d).tsum_eq, ← Real.sqrt_eq_rpow] using hC
-
-/-- The Hilbert--Schmidt diagonal pairing is summable in every Hilbert basis. -/
-theorem summable_inner_apply {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
-    (hT : IsHilbertSchmidt T) {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    Summable (fun i => (inner ℂ (S (d i)) (T (d i)) : ℂ)) :=
-  Summable.of_norm (hS.summable_norm_inner_apply_and_tsum_le hT d).1
 
 end IsHilbertSchmidt
 
