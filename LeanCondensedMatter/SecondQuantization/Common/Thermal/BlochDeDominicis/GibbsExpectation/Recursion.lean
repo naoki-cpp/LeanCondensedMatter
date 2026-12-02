@@ -84,7 +84,7 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
     x / (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)))
   change (finiteGibbsExpectationLinearMap energy β)
     (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) = _
-  rw [ScalarExchange.peelSum_eq_sum, map_sum]
+  rw [ScalarExchange.peelSum, map_sum]
   apply Finset.sum_congr rfl
   intro j _
   simpa only [finiteGibbsExpectation, smul_smul, smul_eq_mul, mul_assoc] using

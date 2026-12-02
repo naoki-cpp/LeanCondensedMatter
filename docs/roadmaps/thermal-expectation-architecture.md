@@ -318,12 +318,10 @@ remain separate targets.
 
 ## Scalar exchange expansion
 
-The finite position-indexed expansion of a recursive exchange sum is owned by
-`Algebra/ScalarExchange.lean`. `ScalarExchange.peelSum_eq_sum` gives the position-indexed expansion for both labelled
-factors and factors paired with their
-scalar coefficients. The coefficient-paired form specializes the labelled recursion instead
-of maintaining a second implementation. Both preserve ordered products after deleting one position
-and accept an arbitrary complex exchange factor. Common finite Gibbs, bosonic free Gibbs, and completed
+`ScalarExchange.peelSum` in `Algebra/ScalarExchange.lean` directly defines the finite
+position-indexed exchange sum, for both labelled factors and factors paired with scalar coefficients.
+It preserves the order of the remaining factors after deleting one position and accepts an arbitrary
+exchange factor. The exchange-product theorem derives the recursive step locally. Common finite Gibbs, bosonic free Gibbs, and completed
 fermionic Gibbs proofs use these algebraic identities directly. CCR/CAR relations, KMS rotation,
 trace identities, and summability remain in the respective thermal implementations.
 The same module owns the field identity that solves the scalar equations left by exchange and

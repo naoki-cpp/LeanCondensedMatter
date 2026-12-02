@@ -33,18 +33,19 @@ theorem normalizedTsumTrace_comp_eq_div_of_zetaCommutator
     Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (C₁.comp C₂)) /
         Finsupp.tsumTrace (diagonalEvolution energy (-β)) =
       c / (1 - ζ * Complex.exp ((q * β : ℝ) : ℂ)) := by
+  have hsingle : ScalarExchange.peelSum Prod.fst Prod.snd ζ [(C₂, c)] =
+      c • (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
+    simp [ScalarExchange.peelSum, Module.End.one_eq_id]
   have hpeel := hpartition.mul_left c
   have h := tsumTrace_diagonalEvolution_comp_peel energy β q ζ C₁ [(C₂, c)] hC₁
     (by simpa using hcomm)
-    (by simpa only [ScalarExchange.peelSum, List.map_nil, List.prod_nil,
-      mul_zero, smul_zero, add_zero, Module.End.one_eq_id, LinearMap.comp_smul,
+    (by simpa only [hsingle, LinearMap.comp_smul,
       LinearMap.comp_id, ← matrixCoeffLinear_apply, map_smul, smul_eq_mul] using hpeel)
     (by simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
       using hrotate)
   simp only [List.length_cons, List.length_nil, List.map_cons, List.map_nil,
     List.prod_cons, List.prod_nil,
-    ScalarExchange.peelSum, mul_zero, smul_zero, add_zero,
-    Module.End.one_eq_id, LinearMap.comp_smul, LinearMap.comp_id, Finsupp.tsumTrace_smul] at h
+    hsingle, LinearMap.comp_smul, LinearMap.comp_id, Finsupp.tsumTrace_smul] at h
   apply (div_eq_div_iff hZ hden).2
   linear_combination h
 
