@@ -1,10 +1,25 @@
 {
   "modules": [
     {
-      "name": "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation",
-      "sourceFile": "LeanCondensedMatter/Analysis/Algebra/ConnectedCorrelation.lean",
+      "name": "LeanCondensedMatter.Algebra.ConnectedCorrelation",
+      "sourceFile": "LeanCondensedMatter/Algebra/ConnectedCorrelation.lean",
       "imports": [],
       "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Algebra.ScalarExchange",
+      "sourceFile": "LeanCondensedMatter/Algebra/ScalarExchange.lean",
+      "imports": [],
+      "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.Algebra",
+      "sourceFile": "LeanCondensedMatter/Algebra.lean",
+      "imports": [
+        "LeanCondensedMatter.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.Algebra.ScalarExchange"
+      ],
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
@@ -40,22 +55,10 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
-      "sourceFile": "LeanCondensedMatter/Analysis/Algebra/QuadraticNormalization.lean",
-      "imports": [],
-      "externalImportCount": 4
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Algebra.Restriction",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra/Restriction.lean",
       "imports": [],
       "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
-      "sourceFile": "LeanCondensedMatter/Analysis/Algebra/ScalarExchange.lean",
-      "imports": [],
-      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Analysis.Algebra.SymmetrizedProduct",
@@ -73,12 +76,9 @@
       "name": "LeanCondensedMatter.Analysis.Algebra",
       "sourceFile": "LeanCondensedMatter/Analysis/Algebra.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.Analysis.Algebra.FiniteAverage",
         "LeanCondensedMatter.Analysis.Algebra.FiniteComponents",
-        "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
         "LeanCondensedMatter.Analysis.Algebra.Restriction",
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
         "LeanCondensedMatter.Analysis.Algebra.SymmetrizedProduct",
         "LeanCondensedMatter.Analysis.Algebra.UnitaryEvolution"
       ],
@@ -798,7 +798,8 @@
       "name": "LeanCondensedMatter.Analysis.PowerSeries.AnalyticLog",
       "sourceFile": "LeanCondensedMatter/Analysis/PowerSeries/AnalyticLog.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Moment"
+        "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Moment"
       ],
       "externalImportCount": 4
     },
@@ -809,59 +810,11 @@
       "externalImportCount": 5
     },
     {
-      "name": "LeanCondensedMatter.Analysis.PowerSeries.Cumulant",
-      "sourceFile": "LeanCondensedMatter/Analysis/PowerSeries/Cumulant.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Moment",
-        "LeanCondensedMatter.Combinatorics.Cumulant.Moment",
-        "LeanCondensedMatter.Combinatorics.Cumulant.Normalized",
-        "LeanCondensedMatter.Combinatorics.SetPartition.DistinguishedBlock"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.PowerSeries.FrobeniusWronskian",
-      "sourceFile": "LeanCondensedMatter/Analysis/PowerSeries/FrobeniusWronskian.lean",
-      "imports": [],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.PowerSeries.Moment",
-      "sourceFile": "LeanCondensedMatter/Analysis/PowerSeries/Moment.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
-        "LeanCondensedMatter.Combinatorics.Cumulant.NormalizedCore"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
-      "sourceFile": "LeanCondensedMatter/Analysis/PowerSeries/Normalization.lean",
-      "imports": [],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-      "sourceFile": "LeanCondensedMatter/Analysis/PowerSeries/Replica.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Moment",
-        "LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.Combinatorics.Cumulant.Replica",
-        "LeanCondensedMatter.Combinatorics.SetPartition.DistinguishedBlock"
-      ],
-      "externalImportCount": 7
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.PowerSeries",
       "sourceFile": "LeanCondensedMatter/Analysis/PowerSeries.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.PowerSeries.AnalyticLog",
-        "LeanCondensedMatter.Analysis.PowerSeries.CoefficientSum",
-        "LeanCondensedMatter.Analysis.PowerSeries.Cumulant",
-        "LeanCondensedMatter.Analysis.PowerSeries.FrobeniusWronskian",
-        "LeanCondensedMatter.Analysis.PowerSeries.Moment",
-        "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
-        "LeanCondensedMatter.Analysis.PowerSeries.Replica"
+        "LeanCondensedMatter.Analysis.PowerSeries.CoefficientSum"
       ],
       "externalImportCount": 0
     },
@@ -870,10 +823,11 @@
       "sourceFile": "LeanCondensedMatter/Analysis/SpecialFunctions/Bessel/AnalyticWronskian.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.PowerSeries.CoefficientSum",
-        "LeanCondensedMatter.Analysis.PowerSeries.FrobeniusWronskian",
-        "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series"
+        "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series",
+        "LeanCondensedMatter.RingTheory.Derivation.FrobeniusWronskian",
+        "LeanCondensedMatter.RingTheory.PowerSeries.FrobeniusWronskian"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.RadialMoments",
@@ -2485,9 +2439,9 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Spectral.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
+        "LeanCondensedMatter.QuantumTheory.TwoBand",
+        "LeanCondensedMatter.RingTheory.Idempotents.Involution"
       ],
       "externalImportCount": 0
     },
@@ -3127,9 +3081,9 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Model/Spectral.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
+        "LeanCondensedMatter.QuantumTheory.TwoBand",
+        "LeanCondensedMatter.RingTheory.Idempotents.Involution"
       ],
       "externalImportCount": 4
     },
@@ -3991,7 +3945,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Expectation/Basic.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation"
+        "LeanCondensedMatter.Algebra.ConnectedCorrelation"
       ],
       "externalImportCount": 1
     },
@@ -4435,7 +4389,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.TwoBand",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/TwoBand.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization"
+        "LeanCondensedMatter.RingTheory.Idempotents.Involution"
       ],
       "externalImportCount": 5
     },
@@ -4466,10 +4420,96 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.RingTheory.Derivation.FrobeniusWronskian",
+      "sourceFile": "LeanCondensedMatter/RingTheory/Derivation/FrobeniusWronskian.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
+      "sourceFile": "LeanCondensedMatter/RingTheory/Idempotents/Involution.lean",
+      "imports": [],
+      "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant",
+      "sourceFile": "LeanCondensedMatter/RingTheory/PowerSeries/Cumulant.lean",
+      "imports": [
+        "LeanCondensedMatter.Combinatorics.Cumulant.Moment",
+        "LeanCondensedMatter.Combinatorics.Cumulant.Normalized",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Moment"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+      "sourceFile": "LeanCondensedMatter/RingTheory/PowerSeries/ExponentialGeneratingFunction.lean",
+      "imports": [],
+      "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.PowerSeries.FrobeniusWronskian",
+      "sourceFile": "LeanCondensedMatter/RingTheory/PowerSeries/FrobeniusWronskian.lean",
+      "imports": [
+        "LeanCondensedMatter.RingTheory.Derivation.FrobeniusWronskian"
+      ],
+      "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.PowerSeries.Moment",
+      "sourceFile": "LeanCondensedMatter/RingTheory/PowerSeries/Moment.lean",
+      "imports": [
+        "LeanCondensedMatter.Combinatorics.Cumulant.NormalizedCore",
+        "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Normalization"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
+      "sourceFile": "LeanCondensedMatter/RingTheory/PowerSeries/Normalization.lean",
+      "imports": [],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
+      "sourceFile": "LeanCondensedMatter/RingTheory/PowerSeries/Replica.lean",
+      "imports": [
+        "LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition",
+        "LeanCondensedMatter.Combinatorics.Cumulant.Moment",
+        "LeanCondensedMatter.Combinatorics.Cumulant.Replica",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Moment"
+      ],
+      "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory.PowerSeries",
+      "sourceFile": "LeanCondensedMatter/RingTheory/PowerSeries.lean",
+      "imports": [
+        "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant",
+        "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+        "LeanCondensedMatter.RingTheory.PowerSeries.FrobeniusWronskian",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Moment",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Replica"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.RingTheory",
+      "sourceFile": "LeanCondensedMatter/RingTheory.lean",
+      "imports": [
+        "LeanCondensedMatter.RingTheory.Derivation.FrobeniusWronskian",
+        "LeanCondensedMatter.RingTheory.Idempotents.Involution",
+        "LeanCondensedMatter.RingTheory.PowerSeries"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation"
       ],
       "externalImportCount": 0
@@ -4693,7 +4733,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonLinkedCluster",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/Quartic/Thermal/DysonLinkedCluster.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Cumulant",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant",
+        "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Factorization",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Pairing",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries",
@@ -4860,7 +4901,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/OperatorPeel.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable"
       ],
       "externalImportCount": 0
@@ -5008,7 +5049,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
@@ -5861,7 +5902,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/DysonTraceSeries.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate"
       ],
@@ -5967,8 +6008,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/Unnormalized/PeelFirstTrace.lean",
       "imports": [
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.Analysis.Algebra.FinsuppTrace",
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation"
       ],
       "externalImportCount": 0
@@ -6245,7 +6286,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/CanonicalAnticommutationRelations.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation"
       ],
       "externalImportCount": 0
@@ -6467,6 +6508,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/OrderedVacuum.lean",
       "imports": [
+        "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing"
@@ -6477,7 +6519,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/Pairing.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Moment",
+        "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Moment",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LegFamily",
@@ -6489,6 +6532,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/Reindexing.lean",
       "imports": [
+        "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.AmplitudeFactorization"
@@ -6597,7 +6641,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DysonSeries",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/DysonSeries.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction",
@@ -6815,7 +6859,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Cumulant",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing"
       ],
       "externalImportCount": 0
@@ -6824,8 +6868,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Theorem.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Moment",
-        "LeanCondensedMatter.Analysis.PowerSeries.Replica",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Moment",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing"
       ],
       "externalImportCount": 0
@@ -7064,7 +7108,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.Combinatorics.Order.Stable",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder",
@@ -7078,7 +7122,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/TimedField.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField"
       ],
       "externalImportCount": 0
@@ -7218,7 +7262,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Completed/BlochDeDominicis.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Algebra.ScalarExchange",
         "LeanCondensedMatter.Analysis.Operator.TraceClass.Ops",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
@@ -7384,7 +7428,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/CurrentInsertions.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.Combinatorics.Order.Finite",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
@@ -8208,6 +8252,7 @@
       "name": "LeanCondensedMatter",
       "sourceFile": "LeanCondensedMatter.lean",
       "imports": [
+        "LeanCondensedMatter.Algebra",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics",
         "LeanCondensedMatter.Crystal",
@@ -8215,6 +8260,7 @@
         "LeanCondensedMatter.Permutation",
         "LeanCondensedMatter.QuantumMechanics",
         "LeanCondensedMatter.QuantumTheory",
+        "LeanCondensedMatter.RingTheory",
         "LeanCondensedMatter.SecondQuantization",
         "LeanCondensedMatter.Transport"
       ],

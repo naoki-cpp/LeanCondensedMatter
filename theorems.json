@@ -205,49 +205,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Semiring A] [inst_2 : Algebra K A] (H : A) (E : K),\n  E ≠ 0 → H * H = E ^ 2 • 1 → E⁻¹ • H * E⁻¹ • H = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Algebra.inv_smul_mul_self_eq_one",
-    "module": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
-    "externalAxioms": [],
-    "docString": "If `H² = E² • 1` and `E ≠ 0`, then the normalized element\n`E⁻¹ • H` is an involution. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Algebra.quadratic_shift_mul_projector"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Algebra.quadratic_shift_mul_projector"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [CharZero K] (H : A)\n  (E s : K), (1 / 2) • (1 + (s / E) • H) + (1 / 2) • (1 + (-s / E) • H) = 1",
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [NeZero 2] (Q : A),\n  (1 / 2) • (1 + Q) + (1 / 2) • (1 + -Q) = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -259,21 +217,23 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Algebra.quadratic_projector_add_neg",
-    "module": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
+    "name": "Algebra.half_sum_add_neg",
+    "module": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
     "externalAxioms": [],
-    "docString": "Signed quadratic projectors with opposite signs add to the identity, even when\nthe scalar normalization is zero (with totalized division). ",
+    "docString": "The complementary half-sums resolve the identity for any algebra element. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
+      "Algebra.involution_half_sums_completeOrthogonalIdempotents",
       "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.RingTheory.Idempotents.Involution.0.Algebra.half_add_half_eq_one"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
+      "Algebra.involution_half_sums_completeOrthogonalIdempotents",
       "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
     "compiledConsumerCount": 2,
@@ -291,7 +251,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [CharZero K] (H : A)\n  (E s : K), E ≠ 0 → H * H = E ^ 2 • 1 → s ^ 2 = 1 → IsIdempotentElem ((1 / 2) • (1 + (s / E) • H))",
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [NeZero 2] (Q : A),\n  Q * Q = 1 → IsIdempotentElem ((1 / 2) • (1 + Q))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -303,22 +263,22 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Algebra.quadratic_projector_isIdempotent",
-    "module": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
+    "name": "Algebra.involution_half_sum_isIdempotent",
+    "module": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
     "externalAxioms": [],
-    "docString": "The signed projector of an element with `H² = E² • 1` is idempotent. ",
+    "docString": "The half-sum of an involution and the identity is idempotent. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Algebra.quadratic_projectors_completeOrthogonalIdempotents"
+      "Algebra.involution_half_sums_completeOrthogonalIdempotents"
     ],
     "dependencies": [
-      "Algebra.quadratic_shift_mul_projector"
+      "_private.LeanCondensedMatter.RingTheory.Idempotents.Involution.0.Algebra.half_add_half_eq_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Algebra.quadratic_projectors_completeOrthogonalIdempotents"
+      "Algebra.involution_half_sums_completeOrthogonalIdempotents"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -335,7 +295,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [CharZero K] {ι : Type u_3}\n  [inst_4 : Fintype ι] (H : A) (E : K) (s : ι → K),\n  E ≠ 0 →\n    H * H = E ^ 2 • 1 →\n      (∀ (i : ι), s i ^ 2 = 1) →\n        (∀ (i j : ι), i ≠ j → s j = -s i) →\n          ∑ i, (1 / 2) • (1 + (s i / E) • H) = 1 → CompleteOrthogonalIdempotents fun i => (1 / 2) • (1 + (s i / E) • H)",
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [NeZero 2] {ι : Type u_3}\n  [inst_4 : Fintype ι] (Q : ι → A),\n  (∀ (i : ι), Q i * Q i = 1) →\n    (∀ (i j : ι), i ≠ j → Q j = -Q i) →\n      ∑ i, (1 / 2) • (1 + Q i) = 1 → CompleteOrthogonalIdempotents fun i => (1 / 2) • (1 + Q i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -347,18 +307,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
-    "module": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
+    "name": "Algebra.involution_half_sums_completeOrthogonalIdempotents",
+    "module": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
     "externalAxioms": [],
-    "docString": "A complete family of signed quadratic projectors is orthogonal if distinct\nindices have opposite signs and every sign squares to one. ",
+    "docString": "Half-sums of pairwise opposite involutions form a complete orthogonal family\nwhenever they resolve the identity. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
     "dependencies": [
-      "Algebra.quadratic_projector_add_neg",
-      "Algebra.quadratic_projector_isIdempotent"
+      "Algebra.half_sum_add_neg",
+      "Algebra.involution_half_sum_isIdempotent"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -393,28 +353,70 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Algebra.quadratic_shift_mul_projector",
-    "module": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
+    "module": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
     "externalAxioms": [],
     "docString": "The signed projector of a quadratic algebra element is an eigenprojector even\nafter adding a scalar shift. This requires only `H² = E² I`, `E ≠ 0`, and `s² = 1`. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Algebra.quadratic_projector_isIdempotent",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
     ],
     "dependencies": [
-      "Algebra.inv_smul_mul_self_eq_one",
-      "_private.LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization.0.Algebra.involution_mul_one_add"
+      "Algebra.signed_normalization_mul_self",
+      "_private.LeanCondensedMatter.RingTheory.Idempotents.Involution.0.Algebra.involution_mul_one_add"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Algebra.quadratic_projector_isIdempotent",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Semiring A] [inst_2 : Algebra K A] (H : A) (E s : K),\n  E ≠ 0 → H * H = E ^ 2 • 1 → s ^ 2 = 1 → (s / E) • H * (s / E) • H = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Algebra.signed_normalization_mul_self",
+    "module": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
+    "externalAxioms": [],
+    "docString": "A signed normalization of a quadratic element is an involution. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Algebra.quadratic_shift_mul_projector",
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Algebra.quadratic_shift_mul_projector",
+      "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -2003,7 +2005,7 @@
   },
   {
     "terminal": false,
-    "statement": "FrobeniusWronskian.invariant BesselFormal.besselFormalJ0 BesselFormal.besselFormalH0 = 1",
+    "statement": "FrobeniusWronskian.invariant PowerSeries.derivative PowerSeries.X BesselFormal.besselFormalJ0\n    BesselFormal.besselFormalH0 =\n  1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14535,7 +14537,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Cumulant",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant",
     "externalAxioms": [],
     "docString": "If the factorial-normalized moments of a unit-constant formal power series are the normalized\nobject moments of a multiplicative connected decomposition, its formal-log coefficients are exactly\nthe connected-object contributions. ",
     "directWrapperTargetModule": null,
@@ -14580,7 +14582,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
     "externalAxioms": [],
     "docString": "Replica-method form of the generic formal linked-cluster theorem.  If the\nfactorial-normalized coefficients of a unit-constant formal power series are the object moments of\na multiplicative connected decomposition, then the factorial-normalized formal-log coefficient is\nthe connected contribution.  The proof factors through the equality of the two replica\npolynomials, not through cumulant inversion. ",
     "directWrapperTargetModule": null,
@@ -14628,7 +14630,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Cumulant",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant",
     "externalAxioms": [],
     "docString": "Factorial-normalized coefficients of `logOf Z` are the finite-set cumulants of the\nfactorial-normalized coefficients of `Z`. ",
     "directWrapperTargetModule": null,
@@ -14638,7 +14640,7 @@
     ],
     "dependencies": [
       "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff"
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -15709,7 +15711,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (n : ℕ),\n      Combinatorics.powerSeriesMomentCoeff Z (n + 1) =\n        ∑ k ∈ Finset.range (n + 1),\n          ↑(n.choose k) * Combinatorics.powerSeriesCumulantCoeff Z (k + 1) *\n            Combinatorics.powerSeriesMomentCoeff Z (n - k)",
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (n : ℕ),\n      Z.egfCoeff (n + 1) = ∑ k ∈ Finset.range (n + 1), ↑(n.choose k) * Z.logOf.egfCoeff (k + 1) * Z.egfCoeff (n - k)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15722,23 +15724,25 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Moment",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Moment",
     "externalAxioms": [],
     "docString": "The factorial-normalized moment and formal-log coefficients satisfy the triangular\nmoment-cumulant recurrence. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff"
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
     ],
     "dependencies": [
-      "PowerSeries.derivative_logOf_mul"
+      "PowerSeries.derivative_logOf_mul",
+      "PowerSeries.egfCoeff_derivative",
+      "PowerSeries.egfCoeff_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff"
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -15755,7 +15759,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : Semiring R] (Z : PowerSeries R) (hZ : PowerSeries.constantCoeff Z = 1)\n  (M : Combinatorics.NormalizedSetFunction α R),\n  Combinatorics.powerSeriesMomentSetFunction Z hZ = M ↔\n    ∀ (S : Finset α), Combinatorics.powerSeriesMomentCoeff Z S.card = M.toFun S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : Semiring R] (Z : PowerSeries R) (hZ : PowerSeries.constantCoeff Z = 1)\n  (M : Combinatorics.NormalizedSetFunction α R),\n  Combinatorics.powerSeriesMomentSetFunction Z hZ = M ↔ ∀ (S : Finset α), Z.egfCoeff S.card = M.toFun S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15768,7 +15772,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.powerSeriesMomentSetFunction_eq_iff",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Moment",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Moment",
     "externalAxioms": [],
     "docString": "Equality of the bundled power-series moment function with normalized finite-set moment data is\nequivalent to equality of the factorial-normalized coefficients on every finite set. ",
     "directWrapperTargetModule": null,
@@ -15803,50 +15807,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (s : Finset α) (k : ℕ),\n      ↑s.card.factorial / ↑k.factorial * (PowerSeries.coeff s.card) ((Z - 1) ^ k) =\n        ∑ π, Finpartition.partitionProduct (fun T => ↑T.card.factorial * (PowerSeries.coeff T.card) Z) ↑π",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": "The falling-factorial coefficient in the power-series replica polynomial is the sum of\nproducts of factorial-normalized moments over set partitions with the corresponding number of\nblocks. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (κ : Finset α → R) (s : Finset α),\n      (∀ (T : Finset α), ↑T.card.factorial * (PowerSeries.coeff T.card) Z = Finpartition.momentFromCumulant κ T) →\n        Z.replicaCoeffPolynomial s.card = Finpartition.replicaPolynomial κ s",
     "standardAxioms": [
       "Classical.choice",
@@ -15860,7 +15820,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
     "externalAxioms": [],
     "docString": "Under the forward finite-set moment relation, the fixed-order power-series replica polynomial\nis exactly the finite-set replica polynomial.  This is the algebraic bridge between the two replica\nconstructions and uses no moment-cumulant inversion. ",
     "directWrapperTargetModule": null,
@@ -15869,9 +15829,9 @@
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica"
     ],
     "dependencies": [
-      "Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum",
       "Finpartition.replicaPolynomial_eq_sum_descPochhammer_stirling",
-      "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq"
+      "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq",
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -28232,6 +28192,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
       "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
     ],
@@ -28242,10 +28203,57 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
       "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R] (f g : ℕ → R),\n  g 0 = 1 →\n    (∀ (n : ℕ), g (n + 1) = ∑ j ∈ Finset.range (n + 1), ↑(n.choose j) * f (j + 1) * g (n - j)) →\n      ∀ (s : Finset α), Finpartition.momentFromCumulant (fun T => f T.card) s = g s.card",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.momentFromCumulant_eq_of_card_recurrence",
+    "module": "LeanCondensedMatter.Combinatorics.Cumulant.Moment",
+    "externalAxioms": [],
+    "docString": "A cardinality-indexed sequence satisfying the distinguished-block recurrence is the\nfinite-set moment transform of its block weights. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
+    ],
+    "dependencies": [
+      "Finpartition.momentFromCumulant_empty",
+      "Finpartition.momentFromCumulant_eq_sum_blockContaining",
+      "Finpartition.sum_blockContaining_card_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28279,7 +28287,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff",
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
     ],
     "dependencies": [
@@ -28288,7 +28296,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff",
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
     ],
     "compiledConsumerCount": 2,
@@ -28638,14 +28646,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.momentFromCumulant_eq_sum_blockContaining",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.partitionProduct_partsCardSuccEquiv_symm"
+      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Moment.0.Finpartition.partitionProduct_partsCardSuccEquiv_symm"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.momentFromCumulant_eq_sum_blockContaining",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.partitionProduct_partsCardSuccEquiv_symm"
+      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Moment.0.Finpartition.partitionProduct_partsCardSuccEquiv_symm"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -29562,8 +29570,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.card_parts_eq_stirlingSecond",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum",
+      "Finpartition.sum_blockContaining_card_mul",
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
     ],
     "dependencies": [],
@@ -29571,11 +29578,56 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.card_parts_eq_stirlingSecond",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum",
+      "Finpartition.sum_blockContaining_card_mul",
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula.0.Finpartition.momentFromAtomCumulant_eq_atomMoment"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R] {s : Finset α} {a : α},\n  a ∈ s →\n    ∀ (f g : ℕ → R),\n      ∑ B, f (↑B).card * g (s \\ ↑B).card =\n        ∑ j ∈ Finset.range s.card, ↑((s.card - 1).choose j) * f (j + 1) * g (s.card - (j + 1))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.sum_blockContaining_card_mul",
+    "module": "LeanCondensedMatter.Combinatorics.Cumulant.Moment",
+    "externalAxioms": [],
+    "docString": "A cardinality-dependent weighted sum over distinguished blocks, with the complement\nentering only through its cardinality. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
+      "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence"
+    ],
+    "dependencies": [
+      "Finpartition.sum_blockContaining_card"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
+      "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29708,6 +29760,51 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R] (f : ℕ → R) (g : ℕ → ℕ → R),\n  g 0 0 = 1 →\n    (∀ (k : ℕ), g 0 (k + 1) = 0) →\n      (∀ (n : ℕ), g (n + 1) 0 = 0) →\n        (∀ (n k : ℕ), g (n + 1) (k + 1) = ∑ j ∈ Finset.range (n + 1), ↑(n.choose j) * f (j + 1) * g (n - j) k) →\n          ∀ (s : Finset α) (k : ℕ), g s.card k = ∑ π, Finpartition.partitionProduct (fun T => f T.card) ↑π",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence",
+    "module": "LeanCondensedMatter.Combinatorics.Cumulant.Moment",
+    "externalAxioms": [],
+    "docString": "A cardinality-indexed family satisfying the fixed-block recurrence equals the\nsum of products of block weights over partitions of the prescribed block count. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
+    ],
+    "dependencies": [
+      "Finpartition.sum_blockContaining_card_mul",
+      "_private.LeanCondensedMatter.Combinatorics.Cumulant.Moment.0.Finpartition.partitionProduct_partsCardSuccEquiv_symm"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -31738,7 +31835,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FrobeniusWronskian.coeff_derivative_X_mul_derivative",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.FrobeniusWronskian",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.FrobeniusWronskian",
     "externalAxioms": [],
     "docString": "Coefficients of the formal Frobenius differential operator. ",
     "directWrapperTargetModule": null,
@@ -31769,7 +31866,49 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [Algebra ℚ R] (A B : PowerSeries R),\n  PowerSeries.X * PowerSeries.derivative (PowerSeries.derivative A) + PowerSeries.derivative A = A →\n    PowerSeries.X * PowerSeries.derivative (PowerSeries.derivative B) + PowerSeries.derivative B =\n        B + PowerSeries.derivative A →\n      FrobeniusWronskian.invariant A B = PowerSeries.C (PowerSeries.constantCoeff A ^ 2)",
+    "statement": "∀ {R : Type u_1} {A : Type u_2} [inst : CommSemiring R] [inst_1 : CommRing A] [inst_2 : Algebra R A]\n  (D : Derivation R A A) (x a b : A),\n  D (x * D a) = a → D (x * D b) = b + D a → D (FrobeniusWronskian.invariant D x a b) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "FrobeniusWronskian.derivation_invariant_eq_zero",
+    "module": "LeanCondensedMatter.RingTheory.Derivation.FrobeniusWronskian",
+    "externalAxioms": [],
+    "docString": "The first integral lies in the kernel of the derivation. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "FrobeniusWronskian.invariant_eq_C_square"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "FrobeniusWronskian.invariant_eq_C_square"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] [Algebra ℚ R] (A B : PowerSeries R),\n  PowerSeries.derivative (PowerSeries.X * PowerSeries.derivative A) = A →\n    PowerSeries.derivative (PowerSeries.X * PowerSeries.derivative B) = B + PowerSeries.derivative A →\n      FrobeniusWronskian.invariant PowerSeries.derivative PowerSeries.X A B =\n        PowerSeries.C (PowerSeries.constantCoeff A ^ 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31782,15 +31921,17 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "FrobeniusWronskian.invariant_eq_C_square",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.FrobeniusWronskian",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.FrobeniusWronskian",
     "externalAxioms": [],
-    "docString": "The formal first integral equals the square of the initial constant coefficient.\nOnly commutative rational-algebra structure is needed, not complex analysis or convergence. ",
+    "docString": "The first integral of the formal equations equals the square of the initial constant\ncoefficient. Here the kernel of the formal derivative consists of constant series. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "BesselFormal.besselFormalJ0H0_wronskian"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "FrobeniusWronskian.derivation_invariant_eq_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -50872,7 +51013,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "PowerSeries.coeff_normalizeByConstantCoeff",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
     "externalAxioms": [],
     "docString": "Coefficients of a normalized series are scaled by the inverse constant coefficient. ",
     "directWrapperTargetModule": null,
@@ -50916,7 +51057,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "PowerSeries.coeff_one_logOf",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
     "externalAxioms": [],
     "docString": "The order-one coefficient of the formal logarithm of a normalized series is unchanged. ",
     "directWrapperTargetModule": null,
@@ -51074,7 +51215,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "PowerSeries.constantCoeff_normalizeByConstantCoeff",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
     "externalAxioms": [],
     "docString": "A power series normalized by a nonzero constant coefficient has constant coefficient `1`. ",
     "directWrapperTargetModule": null,
@@ -51132,7 +51273,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "PowerSeries.derivative_logOf_mul",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Normalization",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Normalization",
     "externalAxioms": [],
     "docString": "Logarithmic derivative identity for a normalized power series over a rational algebra. ",
     "directWrapperTargetModule": null,
@@ -51147,6 +51288,136 @@
     "compiledConsumers": [
       "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
       "PowerSeries.coeff_one_logOf"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] (a : R) (f : PowerSeries R) (n : ℕ),\n  (PowerSeries.C a * f).egfCoeff n = a * f.egfCoeff n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PowerSeries.egfCoeff_C_mul",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] (f : PowerSeries R) (n : ℕ),\n  (PowerSeries.derivative f).egfCoeff n = f.egfCoeff (n + 1)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PowerSeries.egfCoeff_derivative",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] (f g : PowerSeries R) (n : ℕ),\n  (f * g).egfCoeff n = ∑ k ∈ Finset.range (n + 1), ↑(n.choose k) * f.egfCoeff k * g.egfCoeff (n - k)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PowerSeries.egfCoeff_mul",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -51432,7 +51703,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "PowerSeries.replicaCoeffPolynomial_coeff_one",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
     "externalAxioms": [],
     "docString": "The coefficient linear in the formal replica count is the factorial-normalized coefficient\nof the formal logarithm. This is the algebraic replica identity, with no analytic continuation in\nthe replica number. ",
     "directWrapperTargetModule": null,
@@ -51441,8 +51712,8 @@
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.coeff_sub_one_pow_eq_zero_of_lt",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer"
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.coeff_sub_one_pow_eq_zero_of_lt",
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -51477,14 +51748,14 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "PowerSeries.replicaCoeffPolynomial_eval_nat",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
     "externalAxioms": [],
     "docString": "Evaluating the fixed-order replica polynomial at a natural replica number gives the\nfactorial-normalized coefficient of the corresponding power of the series. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.coeff_sub_one_pow_eq_zero_of_lt"
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.coeff_sub_one_pow_eq_zero_of_lt"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -108414,7 +108685,8 @@
       "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents"
     ],
     "dependencies": [
-      "Algebra.quadratic_projectors_completeOrthogonalIdempotents",
+      "Algebra.involution_half_sums_completeOrthogonalIdempotents",
+      "Algebra.signed_normalization_mul_self",
       "QuantumTheory.TwoBand.bandSign_sq",
       "QuantumTheory.TwoBand.sum_quadraticProjector_eq_one"
     ],
@@ -108701,7 +108973,7 @@
       "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
     "dependencies": [
-      "Algebra.quadratic_projector_add_neg",
+      "Algebra.half_sum_add_neg",
       "QuantumTheory.TwoBand.sum_band"
     ],
     "crossModuleDirectWrapper": false,
@@ -114478,7 +114750,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.eq_div_mul_of_eq_add_mul_of_eq_mul",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Solve the scalar equation left after exchange and rotation: the exchange remainder has\ncoefficient `s`, and the rotated value has coefficient `q`. No operator or thermal assumptions\nenter this field identity. ",
     "directWrapperTargetModule": null,
@@ -114521,7 +114793,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.list_prod_map_smul",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Extract commuting scalar factors from an ordered list product of linear endomorphisms,\nwithout changing the order of the endomorphisms. ",
     "directWrapperTargetModule": null,
@@ -114562,7 +114834,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.list_prod_map_weighted_sum_at",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "A weighted finite sum in one distinguished slot of a duplicate-free ordered\nproduct can be expanded without commuting any of the other factors. ",
     "directWrapperTargetModule": null,
@@ -114591,7 +114863,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → Label → R) (ζ : R),\n  (∀ (C D : Label), element C * element D = exchangeCoeff C D • 1 + ζ • (element D * element C)) →\n    ∀ (C : Label) (l : List Label),\n      element C * (List.map element l).prod =\n        ScalarExchange.peelSum element exchangeCoeff ζ C l + ζ ^ l.length • ((List.map element l).prod * element C)",
+    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R) (C : A) (l : List Label),\n  (∀ D ∈ l, C * element D = exchangeCoeff D • 1 + ζ • (element D * C)) →\n    C * (List.map element l).prod =\n      ScalarExchange.peelSum element exchangeCoeff ζ l + ζ ^ l.length • ((List.map element l).prod * C)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -114603,110 +114875,25 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.mul_prod_eq_peelSum",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": "Repeatedly apply a globally valid scalar exchange relation while pushing one algebra\nelement through a finite ordered product. This is the global-hypothesis specialization of\n`mul_prod_eq_peelSum_of_mem`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis.0.SecondQuantization.Fermionic.CompletedThermalLadder.operator_comp_operatorProduct_eq_peelSum"
-    ],
-    "dependencies": [
-      "ScalarExchange.mul_prod_eq_peelSum_of_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis.0.SecondQuantization.Fermionic.CompletedThermalLadder.operator_comp_operatorProduct_eq_peelSum"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {A : Type u_2} [inst_1 : Semiring A] [inst_2 : Algebra R A] (ζ : R) (C : A)\n  (l : List (A × R)),\n  (∀ p ∈ l, C * p.1 = p.2 • 1 + ζ • (p.1 * C)) →\n    C * (List.map Prod.fst l).prod =\n      ScalarExchange.peelSumWithCoefficients ζ l + ζ ^ l.length • ((List.map Prod.fst l).prod * C)",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.mul_prod_eq_peelSumWithCoefficients",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": "Repeatedly apply a scalar exchange relation between one fixed element and the factors of a\ncoefficient-paired list. This form is useful when the exchange coefficients depend on the fixed\nelement, so no relations between the factors themselves are required. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel"
-    ],
-    "dependencies": [
-      "ScalarExchange.mul_prod_eq_peelSum_of_mem",
-      "_private.LeanCondensedMatter.Analysis.Algebra.ScalarExchange.0.ScalarExchange.peelSumWithCoefficients_eq_peelSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → Label → R) (ζ : R) (C : Label) (l : List Label),\n  (∀ D ∈ l, element C * element D = exchangeCoeff C D • 1 + ζ • (element D * element C)) →\n    element C * (List.map element l).prod =\n      ScalarExchange.peelSum element exchangeCoeff ζ C l + ζ ^ l.length • ((List.map element l).prod * element C)",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.mul_prod_eq_peelSum_of_mem",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Peel a fixed element through a finite product when the exchange relation holds only\nfor factors appearing in the given list. No relations between the tail factors are needed. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ScalarExchange.mul_prod_eq_peelSum",
-      "ScalarExchange.mul_prod_eq_peelSumWithCoefficients"
+      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
+      "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis.0.SecondQuantization.Fermionic.CompletedThermalLadder.operator_comp_operatorProduct_eq_peelSum"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ScalarExchange.mul_prod_eq_peelSum",
-      "ScalarExchange.mul_prod_eq_peelSumWithCoefficients"
+      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
+      "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis.0.SecondQuantization.Fermionic.CompletedThermalLadder.operator_comp_operatorProduct_eq_peelSum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -114720,7 +114907,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {A : Type u_2} [inst_1 : Semiring A] [inst_2 : Algebra R A] (ζ : R) (B : A)\n  (c : R) (t : List (A × R)),\n  ScalarExchange.peelSumWithCoefficients ζ ((B, c) :: t) =\n    c • (List.map Prod.fst t).prod + ζ • (B * ScalarExchange.peelSumWithCoefficients ζ t)",
+    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R) (D : Label) (t : List Label),\n  ScalarExchange.peelSum element exchangeCoeff ζ (D :: t) =\n    exchangeCoeff D • (List.map element t).prod + ζ • (element D * ScalarExchange.peelSum element exchangeCoeff ζ t)",
     "standardAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
@@ -114728,10 +114915,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "ScalarExchange.peelSumWithCoefficients_cons",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "name": "ScalarExchange.peelSum_cons",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
-    "docString": "Computation on a nonempty coefficient-paired list, derived from the canonical peel recursion. ",
+    "docString": "Computation on a nonempty list of exchange factors. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -114750,82 +114937,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {A : Type u_2} [inst_1 : Semiring A] [inst_2 : Algebra R A] (ζ : R)\n  (l : List (A × R)),\n  ScalarExchange.peelSumWithCoefficients ζ l = ∑ j, (ζ ^ ↑j * l[↑j].2) • (List.map Prod.fst (l.eraseIdx ↑j)).prod",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.peelSumWithCoefficients_eq_sum",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": "Position-indexed expansion when each factor carries its exchange coefficient. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
-    ],
-    "dependencies": [
-      "ScalarExchange.peelSum_eq_sum",
-      "_private.LeanCondensedMatter.Analysis.Algebra.ScalarExchange.0.ScalarExchange.peelSumWithCoefficients_eq_peelSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {A : Type u_2} [inst_1 : Semiring A] [inst_2 : Algebra R A] (ζ : R),\n  ScalarExchange.peelSumWithCoefficients ζ [] = 0",
-    "standardAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ScalarExchange.peelSumWithCoefficients_nil",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → Label → R) (ζ : R) (C : Label) (l : List Label),\n  ScalarExchange.peelSum element exchangeCoeff ζ C l =\n    ∑ j, (ζ ^ ↑j * exchangeCoeff C l[↑j]) • (List.map element (l.eraseIdx ↑j)).prod",
+    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R) (l : List Label),\n  ScalarExchange.peelSum element exchangeCoeff ζ l =\n    ∑ j, (ζ ^ ↑j * exchangeCoeff l[↑j]) • (List.map element (l.eraseIdx ↑j)).prod",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114838,24 +114950,24 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.peelSum_eq_sum",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "The recursive exchange sum is a finite sum over the removed position. The remaining factors\nretain their original order; no commutativity or exchange relation is required. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ScalarExchange.peelSumWithCoefficients_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.operatorPeelSum_mem_grandCanonicalGibbsDomain",
+      "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis.0.SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_peelSum_eq_sum"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ScalarExchange.peelSumWithCoefficients_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.operatorPeelSum_mem_grandCanonicalGibbsDomain",
+      "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis.0.SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_peelSum_eq_sum"
     ],
     "compiledConsumerCount": 4,
@@ -114873,7 +114985,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → Label → R) (ζ : R) (C : Label),\n  ScalarExchange.peelSum element exchangeCoeff ζ C [] = 0",
+    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R), ScalarExchange.peelSum element exchangeCoeff ζ [] = 0",
     "standardAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
@@ -114882,7 +114994,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.peelSum_nil",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -114915,7 +115027,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_add_left",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Additivity in the left argument. ",
     "directWrapperTargetModule": null,
@@ -114951,7 +115063,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_add_right",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Additivity in the right argument. ",
     "directWrapperTargetModule": null,
@@ -114987,7 +115099,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_apply",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Evaluation of the generic fixed-sign bracket on R-linear endomorphisms. ",
     "directWrapperTargetModule": null,
@@ -115053,7 +115165,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_mul_left",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Mixed-sign product rule in the left argument. ",
     "directWrapperTargetModule": null,
@@ -115089,7 +115201,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_mul_right",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Mixed-sign product rule in the right argument. ",
     "directWrapperTargetModule": null,
@@ -115125,7 +115237,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_self",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "The self bracket is `(1 - ζ) A²`. ",
     "directWrapperTargetModule": null,
@@ -115167,7 +115279,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_smul_smul",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Scalar multiples factor out of both arguments. ",
     "directWrapperTargetModule": null,
@@ -115218,7 +115330,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_sum_sum",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Finite sums expand bilinearly in both arguments of the fixed-sign bracket. ",
     "directWrapperTargetModule": null,
@@ -115267,7 +115379,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ScalarExchange.zetaCommutator_swap_of_sq_eq_one",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
+    "module": "LeanCondensedMatter.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "Reversal for an involutive exchange scalar. ",
     "directWrapperTargetModule": null,
@@ -143649,7 +143761,7 @@
       "SecondQuantization.Common.finiteGibbsExpectation_four_point"
     ],
     "dependencies": [
-      "ScalarExchange.peelSumWithCoefficients_eq_sum",
+      "ScalarExchange.peelSum_eq_sum",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_trace_div",
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel",
@@ -150484,7 +150596,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ScalarExchange.zetaCommutator ζ C1 p.1 = p.2 • LinearMap.id) →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff\n            (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ ScalarExchange.peelSumWithCoefficients ζ l) n\n            n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff\n                  (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ (List.map Prod.fst l).prod) n k *\n                SecondQuantization.Common.matrixCoeff C1 k n) →\n          (1 - ζ ^ l.length * Complex.exp ↑(q1 * β)) *\n              Finsupp.tsumTrace\n                (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ C1 ∘ₗ (List.map Prod.fst l).prod) =\n            Finsupp.tsumTrace\n              (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ ScalarExchange.peelSumWithCoefficients ζ l)",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ScalarExchange.zetaCommutator ζ C1 p.1 = p.2 • LinearMap.id) →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff\n            (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ ScalarExchange.peelSum Prod.fst Prod.snd ζ l) n\n            n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff\n                  (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ (List.map Prod.fst l).prod) n k *\n                SecondQuantization.Common.matrixCoeff C1 k n) →\n          (1 - ζ ^ l.length * Complex.exp ↑(q1 * β)) *\n              Finsupp.tsumTrace\n                (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ C1 ∘ₗ (List.map Prod.fst l).prod) =\n            Finsupp.tsumTrace\n              (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ ScalarExchange.peelSum Prod.fst Prod.snd ζ l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150510,7 +150622,7 @@
       "Finsupp.summable_diagonal_comp_of_summable_uncurry",
       "Finsupp.tsumTrace_add",
       "Finsupp.tsumTrace_smul",
-      "ScalarExchange.mul_prod_eq_peelSumWithCoefficients",
+      "ScalarExchange.mul_prod_eq_peelSum",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_rotate"
     ],
     "crossModuleDirectWrapper": false,
@@ -154396,7 +154508,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  l.length = 2 * n + 1 →\n    SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =\n      SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C /\n          (1 + SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C) *\n        (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n          (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n            SecondQuantization.Fermionic.CompletedThermalLadder.anticommutatorValue (-1) C l)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  l.length = 2 * n + 1 →\n    SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =\n      SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C /\n          (1 + SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C) *\n        (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n          (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C.anticommutatorValue\n            (-1) l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154443,7 +154555,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C₁ :: l) =\n    (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n        (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n          SecondQuantization.Fermionic.CompletedThermalLadder.anticommutatorValue (-1) C₁ l) +\n      (-1) ^ l.length *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C₁])",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C₁ :: l) =\n    (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n        (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁.anticommutatorValue (-1)\n          l) +\n      (-1) ^ l.length *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C₁])",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167389,7 +167501,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {N : ℕ} (S : Finset (Fin N)),\n  Combinatorics.powerSeriesMomentCoeff\n      (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n          (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff\n      S.card =\n    ∑ d, SecondQuantization.Fermionic.quarticWickDiagramAmplitude ε β g d",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {N : ℕ} (S : Finset (Fin N)),\n  (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n            (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff.egfCoeff\n      S.card =\n    ∑ d, SecondQuantization.Fermionic.quarticWickDiagramAmplitude ε β g d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167435,7 +167547,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {α : Type u_2} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (S : Finset α),\n  Combinatorics.powerSeriesMomentCoeff\n      (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n          (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff\n      S.card =\n    ↑S.card.factorial * (-1) ^ S.card *\n      ∑ q,\n        (∏ i, g (q i)) *\n          ∑ pairing,\n            intervalIntegral.orderedSimplexIntegral S.card β fun τ =>\n              SecondQuantization.Fermionic.flatVertexLegPairingEvaluation ε β q τ pairing",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {α : Type u_2} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (S : Finset α),\n  (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n            (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff.egfCoeff\n      S.card =\n    ↑S.card.factorial * (-1) ^ S.card *\n      ∑ q,\n        (∏ i, g (q i)) *\n          ∑ pairing,\n            intervalIntegral.orderedSimplexIntegral S.card β fun τ =>\n              SecondQuantization.Fermionic.flatVertexLegPairingEvaluation ε β q τ pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -177658,86 +177770,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] (Q : A),\n  Q * Q = 1 → ∀ (s : K), s ^ 2 = 1 → Q * (1 + s • Q) = s • (1 + s • Q)",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization.0.Algebra.involution_mul_one_add",
-    "module": "LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization",
-    "externalAxioms": [],
-    "docString": "An involution acts on the signed projector numerator by its sign. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Algebra.quadratic_shift_mul_projector"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Algebra.quadratic_shift_mul_projector"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {A : Type u_2} [inst_1 : Semiring A] [inst_2 : Algebra R A] (ζ : R) (C : A)\n  (l : List (A × R)),\n  ScalarExchange.peelSumWithCoefficients ζ l = ScalarExchange.peelSum Prod.fst (fun x p => p.2) ζ (C, 0) l",
-    "standardAxioms": [
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.Algebra.ScalarExchange.0.ScalarExchange.peelSumWithCoefficients_eq_peelSum",
-    "module": "LeanCondensedMatter.Analysis.Algebra.ScalarExchange",
-    "externalAxioms": [],
-    "docString": "Both peel sums encode the same recursion; the first label is only used to select\nits coefficients, which the paired representation already stores in each list element. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ScalarExchange.mul_prod_eq_peelSumWithCoefficients",
-      "ScalarExchange.peelSumWithCoefficients_eq_sum"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ScalarExchange.mul_prod_eq_peelSumWithCoefficients",
-      "ScalarExchange.peelSumWithCoefficients_eq_sum"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] (V : ℝ → A) (n : ℕ) (τ : ℝ),\n  Dyson.coeff (fun σ => -V σ) n τ = (-1) ^ n • Dyson.coeff V n τ",
     "standardAxioms": [
       "Classical.choice",
@@ -182936,314 +182968,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {α : Type u_2} [inst_2 : DecidableEq α] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (s : Finset α),\n      Finpartition.momentFromCumulant (fun T => Combinatorics.powerSeriesCumulantCoeff Z T.card) s =\n        Combinatorics.powerSeriesMomentCoeff Z s.card",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_powerSeriesCumulantCoeff",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Cumulant",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
-    ],
-    "dependencies": [
-      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
-      "Finpartition.momentFromCumulant_eq_sum_blockContaining",
-      "Finpartition.sum_blockContaining_card"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (s : Finset α) (k : ℕ),\n      Combinatorics.egfBlockCoeff✝ Z s.card k =\n        ∑ π, Finpartition.partitionProduct (fun T => ↑T.card.factorial * (PowerSeries.coeff T.card) Z) ↑π",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
-    ],
-    "dependencies": [
-      "Finpartition.sum_blockContaining_card",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ",
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.partitionProduct_partsCardSuccEquiv_symm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_2} [inst : Field R] [CharZero R] (Z : PowerSeries R) (n k : ℕ),\n  Combinatorics.egfBlockCoeff✝ Z (n + 1) (k + 1) =\n    ∑ j ∈ Finset.range (n + 1),\n      ↑(n.choose j) * (↑(j + 1).factorial * (PowerSeries.coeff (j + 1)) Z) * Combinatorics.egfBlockCoeff✝ Z (n - j) k",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] (m : Finset α → R) {s : Finset α} {a : α}\n  (ha : a ∈ s) (k : ℕ) (x : (B : Finpartition.BlockContaining s a) × { Q // Q.parts.card = k }),\n  Finpartition.partitionProduct m ↑((Finpartition.partsCardSuccEquiv ha k).symm x) =\n    m ↑x.fst * Finpartition.partitionProduct m ↑x.snd",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.partitionProduct_partsCardSuccEquiv_symm",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum"
-    ],
-    "dependencies": [
-      "Finpartition.partitionProduct_distinguishedBlockEquiv_symm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_eq_fixedBlockMomentSum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Field R] (k : ℕ), (descPochhammer R (k + 1)).coeff 1 = (-1) ^ k * ↑k.factorial",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.coeff_one_descPochhammer_succ",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Field R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 → ∀ {m k : ℕ}, m < k → (PowerSeries.coeff m) ((Z - 1) ^ k) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.coeff_sub_one_pow_eq_zero_of_lt",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PowerSeries.replicaCoeffPolynomial_coeff_one",
-      "PowerSeries.replicaCoeffPolynomial_eval_nat"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PowerSeries.replicaCoeffPolynomial_coeff_one",
-      "PowerSeries.replicaCoeffPolynomial_eval_nat"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Field R] [inst_1 : CharZero R] (k : ℕ),\n  (↑k.factorial)⁻¹ * (descPochhammer R k).coeff 1 = (PowerSeries.coeff k) (PowerSeries.log R)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer",
-    "module": "LeanCondensedMatter.Analysis.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "PowerSeries.replicaCoeffPolynomial_coeff_one"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Analysis.PowerSeries.Replica.0.PowerSeries.coeff_one_descPochhammer_succ"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "PowerSeries.replicaCoeffPolynomial_coeff_one"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (n : ℕ), ↑(harmonic (n + 1)) = ↑(harmonic n) + (↑(n + 1))⁻¹",
     "standardAxioms": [
       "Classical.choice",
@@ -183545,6 +183269,50 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R] (m : Finset α → R) {s : Finset α}\n  {a : α} (ha : a ∈ s) (k : ℕ) (x : (B : Finpartition.BlockContaining s a) × { Q // Q.parts.card = k }),\n  Finpartition.partitionProduct m ↑((Finpartition.partsCardSuccEquiv ha k).symm x) =\n    m ↑x.fst * Finpartition.partitionProduct m ↑x.snd",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.Cumulant.Moment.0.Finpartition.partitionProduct_partsCardSuccEquiv_symm",
+    "module": "LeanCondensedMatter.Combinatorics.Cumulant.Moment",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence"
+    ],
+    "dependencies": [
+      "Finpartition.partitionProduct_distinguishedBlockEquiv_symm"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -195510,6 +195278,356 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2], 1 / 2 + 1 / 2 = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.Idempotents.Involution.0.Algebra.half_add_half_eq_one",
+    "module": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Algebra.half_sum_add_neg",
+      "Algebra.involution_half_sum_isIdempotent"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Algebra.half_sum_add_neg",
+      "Algebra.involution_half_sum_isIdempotent"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] (Q : A),\n  Q * Q = 1 → ∀ (s : K), s ^ 2 = 1 → Q * (1 + s • Q) = s • (1 + s • Q)",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.Idempotents.Involution.0.Algebra.involution_mul_one_add",
+    "module": "LeanCondensedMatter.RingTheory.Idempotents.Involution",
+    "externalAxioms": [],
+    "docString": "An involution acts on the signed projector numerator by its sign. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Algebra.quadratic_shift_mul_projector"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Algebra.quadratic_shift_mul_projector"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {α : Type u_2} [inst_2 : DecidableEq α] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (s : Finset α), Finpartition.momentFromCumulant (fun T => Z.logOf.egfCoeff T.card) s = Z.egfCoeff s.card",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
+    ],
+    "dependencies": [
+      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_2} [inst : Field R] [CharZero R] (Z : PowerSeries R) (n k : ℕ),\n  Combinatorics.egfBlockCoeff✝ Z (n + 1) (k + 1) =\n    ∑ j ∈ Finset.range (n + 1),\n      ↑(n.choose j) * (↑(j + 1).factorial * (PowerSeries.coeff (j + 1)) Z) * Combinatorics.egfBlockCoeff✝ Z (n - j) k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
+    ],
+    "dependencies": [
+      "PowerSeries.egfCoeff_C_mul",
+      "PowerSeries.egfCoeff_derivative",
+      "PowerSeries.egfCoeff_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (s : Finset α) (k : ℕ),\n      ↑s.card.factorial / ↑k.factorial * (PowerSeries.coeff s.card) ((Z - 1) ^ k) =\n        ∑ π, Finpartition.partitionProduct (fun T => ↑T.card.factorial * (PowerSeries.coeff T.card) Z) ↑π",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
+    "externalAxioms": [],
+    "docString": "The falling-factorial coefficient in the power-series replica polynomial is the sum of\nproducts of factorial-normalized moments over set partitions with the corresponding number of\nblocks. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial"
+    ],
+    "dependencies": [
+      "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence",
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : Field R] (k : ℕ), (descPochhammer R (k + 1)).coeff 1 = (-1) ^ k * ↑k.factorial",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.coeff_one_descPochhammer_succ",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : Field R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 → ∀ {m k : ℕ}, m < k → (PowerSeries.coeff m) ((Z - 1) ^ k) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.coeff_sub_one_pow_eq_zero_of_lt",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PowerSeries.replicaCoeffPolynomial_coeff_one",
+      "PowerSeries.replicaCoeffPolynomial_eval_nat"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PowerSeries.replicaCoeffPolynomial_coeff_one",
+      "PowerSeries.replicaCoeffPolynomial_eval_nat"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : Field R] [inst_1 : CharZero R] (k : ℕ),\n  (↑k.factorial)⁻¹ * (descPochhammer R k).coeff 1 = (PowerSeries.coeff k) (PowerSeries.log R)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.inv_factorial_mul_coeff_one_descPochhammer",
+    "module": "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "PowerSeries.replicaCoeffPolynomial_coeff_one"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.RingTheory.PowerSeries.Replica.0.PowerSeries.coeff_one_descPochhammer_succ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "PowerSeries.replicaCoeffPolynomial_coeff_one"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (ScalarExchange.zetaCommutator 1 (SecondQuantization.Bosonic.annihilate i) (SecondQuantization.Bosonic.annihilate j))\n      (SecondQuantization.Bosonic.basisState n) =\n    0",
     "standardAxioms": [
       "Classical.choice",
@@ -204273,7 +204391,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n      (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n        SecondQuantization.Fermionic.CompletedThermalLadder.anticommutatorValue (-1) C₁ l) =\n    ∑ j,\n      (-1) ^ ↑j * C₁.anticommutatorValue l[↑j] *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l.eraseIdx ↑j)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n      (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁.anticommutatorValue (-1)\n        l) =\n    ∑ j,\n      (-1) ^ ↑j * C₁.anticommutatorValue l[↑j] *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l.eraseIdx ↑j)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -204313,7 +204431,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  C₁.operator ∘SL SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l =\n    ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n        SecondQuantization.Fermionic.CompletedThermalLadder.anticommutatorValue (-1) C₁ l +\n      (-1) ^ l.length • SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l ∘SL C₁.operator",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  C₁.operator ∘SL SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l =\n    ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁.anticommutatorValue (-1) l +\n      (-1) ^ l.length • SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l ∘SL C₁.operator",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
