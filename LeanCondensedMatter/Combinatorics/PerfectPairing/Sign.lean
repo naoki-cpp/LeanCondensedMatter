@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Combinatorics.ExchangeSign
 import LeanCondensedMatter.Combinatorics.FiniteIndex.Block
+import LeanCondensedMatter.Combinatorics.Order.PermutationSign
 import LeanCondensedMatter.Combinatorics.PerfectPairing.CrossingParity
 
 set_option linter.style.header false
@@ -24,51 +25,12 @@ variable {n : ℕ}
 private def pairSlotIndexEquiv (n : ℕ) : Fin (2 * n) ≃ Fin n × Fin 2 :=
   FiniteIndex.blockEquiv (by ring)
 
-private theorem sign_eq_prod_prod_blockSlots (σ : Equiv.Perm (Fin (2 * n))) :
-    Equiv.Perm.sign σ =
-      ∏ x : Fin n × Fin 2, ∏ y : Fin n × Fin 2,
-        (if (pairSlotIndexEquiv n).symm x < (pairSlotIndexEquiv n).symm y then
-            (if σ ((pairSlotIndexEquiv n).symm x) < σ ((pairSlotIndexEquiv n).symm y)
-              then (1 : ℤˣ) else -1)
-          else 1) := by
-  classical
-  calc
-    Equiv.Perm.sign σ =
-        ∏ i : Fin (2 * n), ∏ j ∈ Finset.Ioi i, (if σ i < σ j then (1 : ℤˣ) else -1) :=
-      Equiv.Perm.sign_eq_prod_prod_Ioi σ
-    _ = ∏ i : Fin (2 * n), ∏ j : Fin (2 * n),
-          (if i < j then (if σ i < σ j then (1 : ℤˣ) else -1) else 1) :=
-      Finset.prod_congr rfl fun i _ => by
-        rw [← Finset.prod_filter]
-        congr 1
-        ext j
-        simp
-    _ = ∏ x : Fin n × Fin 2, ∏ j : Fin (2 * n),
-          (if (pairSlotIndexEquiv n).symm x < j then
-              (if σ ((pairSlotIndexEquiv n).symm x) < σ j then (1 : ℤˣ) else -1)
-            else 1) :=
-      (Equiv.prod_comp (pairSlotIndexEquiv n).symm _).symm
-    _ = ∏ x : Fin n × Fin 2, ∏ y : Fin n × Fin 2,
-          (if (pairSlotIndexEquiv n).symm x < (pairSlotIndexEquiv n).symm y then
-              (if σ ((pairSlotIndexEquiv n).symm x) < σ ((pairSlotIndexEquiv n).symm y)
-                then (1 : ℤˣ) else -1)
-            else 1) :=
-      Finset.prod_congr rfl fun x _ =>
-        (Equiv.prod_comp (pairSlotIndexEquiv n).symm _).symm
-
 private theorem pairSlotIndexEquiv_symm_lt_iff (n : ℕ) (x y : Fin n × Fin 2) :
     (pairSlotIndexEquiv n).symm x < (pairSlotIndexEquiv n).symm y ↔
       x.1 < y.1 ∨ (x.1 = y.1 ∧ x.2 < y.2) := by
   simpa [pairSlotIndexEquiv] using
     (FiniteIndex.blockEquiv_lt_iff (by ring : 2 * n = n * 2)
       ((pairSlotIndexEquiv n).symm x) ((pairSlotIndexEquiv n).symm y))
-
-private theorem ite_lt_eq_neg_one_pow {α : Type*} [LinearOrder α] (a b : α) (hab : a ≠ b) :
-    (if a < b then (1 : ℤˣ) else -1) = (-1) ^ (if b < a then 1 else 0) := by
-  rcases lt_trichotomy a b with h | h | h
-  · rw [ite_eq_left h, ite_eq_right (asymm h), pow_zero]
-  · exact absurd h hab
-  · rw [ite_eq_right (asymm h), ite_eq_left h, pow_one]
 
 private def blockPos (τ : Equiv.Perm (Fin (2 * n))) (x : Fin n × Fin 2) : Fin (2 * n) :=
   τ ((pairSlotIndexEquiv n).symm x)
@@ -85,47 +47,26 @@ theorem blockPair_apply (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) :
         τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 1))) :=
   rfl
 
-private theorem blockPos_ne (τ : Equiv.Perm (Fin (2 * n))) {x y : Fin n × Fin 2} (h : x ≠ y) :
-    blockPos τ x ≠ blockPos τ y := fun heq =>
-  h ((pairSlotIndexEquiv n).symm.injective (τ.injective heq))
+private noncomputable def blockInversionCount (τ : Equiv.Perm (Fin (2 * n)))
+    (k l : Fin n) : ℕ :=
+  ∑ s : Fin 2, ∑ t : Fin 2,
+    if (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t) then
+      if blockPos τ (l, t) < blockPos τ (k, s) then 1 else 0
+    else 0
 
-private noncomputable def slotFactor (τ : Equiv.Perm (Fin (2 * n))) (x y : Fin n × Fin 2) : ℤˣ :=
-  if (pairSlotIndexEquiv n).symm x < (pairSlotIndexEquiv n).symm y then
-      (if blockPos τ x < blockPos τ y then (1 : ℤˣ) else -1)
-    else 1
-
-private noncomputable def blockFactor (τ : Equiv.Perm (Fin (2 * n))) (k l : Fin n) : ℤˣ :=
-  ∏ s : Fin 2, ∏ t : Fin 2, slotFactor τ (k, s) (l, t)
-
-private theorem sign_eq_prod_blockFactor (τ : Equiv.Perm (Fin (2 * n))) :
-    Equiv.Perm.sign τ = ∏ k : Fin n, ∏ l : Fin n, blockFactor τ k l := by
-  classical
-  have hslot : Equiv.Perm.sign τ =
-      ∏ x : Fin n × Fin 2, ∏ y : Fin n × Fin 2, slotFactor τ x y :=
-    sign_eq_prod_prod_blockSlots τ
-  rw [hslot, Fintype.prod_prod_type]
-  refine Finset.prod_congr rfl fun k _ => ?_
-  calc
-    (∏ s : Fin 2, ∏ y : Fin n × Fin 2, slotFactor τ (k, s) y) =
-        ∏ s : Fin 2, ∏ l : Fin n, ∏ t : Fin 2, slotFactor τ (k, s) (l, t) :=
-      Finset.prod_congr rfl fun s _ => Fintype.prod_prod_type _
-    _ = ∏ l : Fin n, ∏ s : Fin 2, ∏ t : Fin 2, slotFactor τ (k, s) (l, t) :=
-      Finset.prod_comm
-    _ = ∏ l : Fin n, blockFactor τ k l := rfl
-
-private theorem blockFactor_of_gt (τ : Equiv.Perm (Fin (2 * n))) {k l : Fin n} (h : l < k) :
-    blockFactor τ k l = 1 := by
-  refine Finset.prod_eq_one fun s _ => Finset.prod_eq_one fun t _ => ?_
-  rw [slotFactor]
+private theorem blockInversionCount_of_gt (τ : Equiv.Perm (Fin (2 * n)))
+    {k l : Fin n} (h : l < k) : blockInversionCount τ k l = 0 := by
+  unfold blockInversionCount
+  refine Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun t _ => ?_
   apply ite_eq_right
   rw [pairSlotIndexEquiv_symm_lt_iff]
   rintro (hlt | ⟨heq, -⟩)
   · exact absurd hlt (asymm h)
   · exact absurd heq (Ne.symm (ne_of_lt h))
 
-private theorem blockFactor_self (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) :
-    blockFactor τ k k =
-      (-1) ^ (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) := by
+private theorem blockInversionCount_self (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) :
+    blockInversionCount τ k k =
+      (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) := by
   have hnotlt : ∀ s t : Fin 2, ¬ (s < t) →
       ¬ ((pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (k, t)) := by
     intro s t hst hlt
@@ -135,40 +76,19 @@ private theorem blockFactor_self (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) :
   have hlt01 : (pairSlotIndexEquiv n).symm (k, 0) < (pairSlotIndexEquiv n).symm (k, 1) :=
     (pairSlotIndexEquiv_symm_lt_iff n (k, 0) (k, 1)).2
       (Or.inr ⟨rfl, (by decide : (0 : Fin 2) < 1)⟩)
-  have hne : blockPos τ (k, 0) ≠ blockPos τ (k, 1) := by
-    refine blockPos_ne τ ?_
-    intro hxy
-    have hslot : (0 : Fin 2) = 1 := congrArg Prod.snd hxy
-    exact absurd hslot (by decide)
-  rw [blockFactor]
-  simp only [Fin.prod_univ_two, slotFactor]
-  rw [ite_eq_right (hnotlt 0 0 (by decide)), ite_eq_left hlt01,
+  simp only [blockInversionCount, Fin.sum_univ_two,
+    ite_eq_right (hnotlt 0 0 (by decide)), ite_eq_left hlt01,
     ite_eq_right (hnotlt 1 0 (by decide)), ite_eq_right (hnotlt 1 1 (by decide)),
-    ite_lt_eq_neg_one_pow _ _ hne]
-  simp only [one_mul, mul_one, blockPair]
-  rfl
+    zero_add, add_zero, blockPair]
 
-private theorem blockFactor_of_lt (τ : Equiv.Perm (Fin (2 * n))) {k l : Fin n} (h : k < l) :
-    blockFactor τ k l =
-      (-1) ^ pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
-  have hpos : ∀ s t : Fin 2,
+private theorem blockInversionCount_of_lt (τ : Equiv.Perm (Fin (2 * n)))
+    {k l : Fin n} (h : k < l) :
+    blockInversionCount τ k l = pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
+  have hpos (s t : Fin 2) :
       (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t) :=
-    fun s t => (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
-  have hne : ∀ s t : Fin 2, blockPos τ (k, s) ≠ blockPos τ (l, t) := by
-    intro s t
-    refine blockPos_ne τ ?_
-    intro hxy
-    exact absurd (congrArg Prod.fst hxy) (ne_of_lt h)
-  rw [blockFactor]
-  simp only [Fin.prod_univ_two, slotFactor]
-  rw [ite_eq_left (hpos 0 0), ite_eq_left (hpos 0 1), ite_eq_left (hpos 1 0), ite_eq_left (hpos 1 1),
-    ite_lt_eq_neg_one_pow _ _ (hne 0 0),
-    ite_lt_eq_neg_one_pow _ _ (hne 0 1),
-    ite_lt_eq_neg_one_pow _ _ (hne 1 0),
-    ite_lt_eq_neg_one_pow _ _ (hne 1 1),
-    ← pow_add, ← pow_add, ← pow_add]
-  congr 1
-  simp only [pairEndpointInversionCount, blockPair]
+    (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
+  simp only [blockInversionCount, Fin.sum_univ_two, hpos, if_true,
+    pairEndpointInversionCount, blockPair]
   ac_rfl
 
 private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
@@ -177,38 +97,27 @@ private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
         (-1) ^ (∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
           pairEndpointInversionCount (blockPair τ k) (blockPair τ l)) := by
   classical
-  rw [sign_eq_prod_blockFactor]
-  have hsplit : ∀ k : Fin n,
-      (∏ l : Fin n, blockFactor τ k l) =
-        blockFactor τ k k * ∏ l ∈ Finset.Ioi k, blockFactor τ k l := by
-    intro k
-    have hIci : (∏ l ∈ Finset.Ici k, blockFactor τ k l) = ∏ l : Fin n, blockFactor τ k l := by
-      refine Finset.prod_subset (Finset.subset_univ _) ?_
+  have hsign : Equiv.Perm.sign τ =
+      (-1 : ℤˣ) ^ (∑ k : Fin n, ∑ l : Fin n, blockInversionCount τ k l) :=
+    sign_eq_neg_one_pow_sum_familyInversions
+      ((Equiv.sigmaEquivProd (Fin n) (Fin 2)).trans (pairSlotIndexEquiv n).symm) τ
+  have hsplit (k : Fin n) :
+      (∑ l : Fin n, blockInversionCount τ k l) =
+        blockInversionCount τ k k + ∑ l ∈ Finset.Ioi k, blockInversionCount τ k l := by
+    have hIci : (∑ l ∈ Finset.Ici k, blockInversionCount τ k l) =
+        ∑ l : Fin n, blockInversionCount τ k l := by
+      refine Finset.sum_subset (Finset.subset_univ _) ?_
       intro l _ hl
-      refine blockFactor_of_gt τ ?_
-      simpa [Finset.mem_Ici, not_le] using hl
-    rw [← hIci, ← Finset.Ioi_insert, Finset.prod_insert (by simp)]
-  calc
-    (∏ k : Fin n, ∏ l : Fin n, blockFactor τ k l) =
-        ∏ k : Fin n, (blockFactor τ k k * ∏ l ∈ Finset.Ioi k, blockFactor τ k l) :=
-      Finset.prod_congr rfl fun k _ => hsplit k
-    _ = (∏ k : Fin n, blockFactor τ k k) *
-          ∏ k : Fin n, ∏ l ∈ Finset.Ioi k, blockFactor τ k l :=
-      Finset.prod_mul_distrib
-    _ = (∏ k : Fin n, (-1 : ℤˣ) ^
-            (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0)) *
-          ∏ k : Fin n, ∏ l ∈ Finset.Ioi k,
-            (-1 : ℤˣ) ^ pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
-      refine congrArg₂ (· * ·) ?_ ?_
-      · exact Finset.prod_congr rfl fun k _ => blockFactor_self τ k
-      · exact Finset.prod_congr rfl fun k _ => Finset.prod_congr rfl fun l hl =>
-          blockFactor_of_lt τ (Finset.mem_Ioi.1 hl)
-    _ = (-1 : ℤˣ) ^ (∑ k : Fin n, if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) *
-          (-1 : ℤˣ) ^ (∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
-            pairEndpointInversionCount (blockPair τ k) (blockPair τ l)) := by
-      refine congrArg₂ (· * ·) (Finset.prod_pow_eq_pow_sum _ _ _) ?_
-      rw [← Finset.prod_pow_eq_pow_sum]
-      exact Finset.prod_congr rfl fun k _ => Finset.prod_pow_eq_pow_sum _ _ _
+      exact blockInversionCount_of_gt τ (by simpa [Finset.mem_Ici, not_le] using hl)
+    rw [← hIci, ← Finset.Ioi_insert, Finset.sum_insert (by simp)]
+  have hcross : (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, blockInversionCount τ k l) =
+      ∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
+        pairEndpointInversionCount (blockPair τ k) (blockPair τ l) :=
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l hl =>
+      blockInversionCount_of_lt τ (Finset.mem_Ioi.1 hl)
+  rw [hsign]
+  simp_rw [hsplit, Finset.sum_add_distrib, blockInversionCount_self]
+  rw [hcross, pow_add]
 
 /-- A permutation of ambient positions **presents** a pairing when its two-element blocks are
 exactly the normalized pairs of `pairing`, each in either endpoint order. -/
