@@ -61,5 +61,21 @@ noncomputable def quarticDiagramEquivVertexDiagram_graphIso
   exact Combinatorics.PairingOn.vertexGraphTransportIso d.pairing e
     vertexOfLeg Sigma.fst (Equiv.refl _) (fun _ => rfl)
 
+/-- Both leg coordinates induce the same graph on the same vertex type. -/
+theorem quarticDiagramEquivVertexDiagram_vertexGraph {S : Finset (Fin N)}
+    (d : QuarticDiagram Label N S) :
+    (quarticDiagramEquivVertexDiagram S d).vertexGraph = d.vertexGraph := by
+  ext u v
+  exact (quarticDiagramEquivVertexDiagram_graphIso d).map_rel_iff'
+
+/-- The constant four-leg equivalence restricts to connected diagrams. -/
+noncomputable def connectedQuarticDiagramEquivVertexDiagram (S : Finset (Fin N)) :
+    ConnectedQuarticDiagram Label N S ≃
+      {d : Combinatorics.VertexDiagram (fun _ : Label => Fin 4) S // d.IsConnected} :=
+  (quarticDiagramEquivVertexDiagram S).subtypeEquiv (fun d => by
+    change (d.vertexGraph.Preconnected ∧ S.Nonempty) ↔
+      ((quarticDiagramEquivVertexDiagram S d).vertexGraph.Preconnected ∧ S.Nonempty)
+    rw [quarticDiagramEquivVertexDiagram_vertexGraph])
+
 end Common
 end SecondQuantization
