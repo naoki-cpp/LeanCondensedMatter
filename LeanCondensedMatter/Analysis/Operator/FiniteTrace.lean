@@ -80,19 +80,6 @@ variable [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
 local instance : CompleteSpace H := FiniteDimensional.complete ℂ H
 
-/-- A trace with two rank-one operators contracts to the ordered pair of matrix elements. -/
-theorem finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul
-    (x y z w : H) (A B : H →L[ℂ] H) :
-    finiteDimensionalOperatorTrace
-      (InnerProductSpace.rankOne ℂ x y * A * InnerProductSpace.rankOne ℂ z w * B) =
-      inner ℂ y (A z) * inner ℂ w (B x) := by
-  rw [show InnerProductSpace.rankOne ℂ x y * A * InnerProductSpace.rankOne ℂ z w * B =
-      inner ℂ y (A z) • InnerProductSpace.rankOne ℂ x (B.adjoint w) by
-    simp [ContinuousLinearMap.mul_def, InnerProductSpace.comp_rankOne,
-      InnerProductSpace.rankOne_comp, ContinuousLinearMap.adjoint_inner_left]]
-  simp [finiteDimensionalOperatorTrace_apply, InnerProductSpace.trace_rankOne,
-    ContinuousLinearMap.adjoint_inner_left]
-
 /-- The ordinary finite trace is bounded by the Hilbert-space dimension times the
 operator norm. The dimension factor is explicit (as opposed to an opaque trace-functional
 norm) and applies to any finite-dimensional complex Hilbert space. -/

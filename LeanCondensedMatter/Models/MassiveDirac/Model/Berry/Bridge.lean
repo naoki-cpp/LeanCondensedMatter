@@ -63,8 +63,9 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
           InnerProductSpace.rankOne ℂ current current * velocityOperator ν v) =
       inner ℂ opposite (velocityOperator μ v current) *
         inner ℂ current (velocityOperator ν v opposite)
-  exact finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul
-    opposite opposite current current (velocityOperator μ v) (velocityOperator ν v)
+  simp [finiteDimensionalOperatorTrace_apply, ContinuousLinearMap.mul_def,
+    InnerProductSpace.comp_rankOne, InnerProductSpace.rankOne_comp,
+    InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left]
 
 /-- The real two-band force-matrix Berry-curvature expression obtained from the Hall component of
 the generic formula `2 Im(Fˣ_mn Fʸ_nm)/(E_n-E_m)²` after using that the energy denominator is real. -/
