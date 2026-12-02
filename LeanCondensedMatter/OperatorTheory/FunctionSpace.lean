@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication
-import LeanCondensedMatter.Analysis.Operator.FunctionSpace.Schwartz1D
+import LeanCondensedMatter.OperatorTheory.FunctionSpace.L2Multiplication
+import LeanCondensedMatter.OperatorTheory.FunctionSpace.Schwartz1D
 
 set_option linter.style.header false
 

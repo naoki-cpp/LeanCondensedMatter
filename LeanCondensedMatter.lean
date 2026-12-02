@@ -3,6 +3,7 @@ import LeanCondensedMatter.RingTheory
 import LeanCondensedMatter.LinearAlgebra
 import LeanCondensedMatter.Geometry
 import LeanCondensedMatter.Analysis
+import LeanCondensedMatter.OperatorTheory
 import LeanCondensedMatter.Combinatorics
 import LeanCondensedMatter.Crystal
 import LeanCondensedMatter.Permutation
@@ -17,7 +18,7 @@ set_option linter.style.header false
 /-!
 # LeanCondensedMatter
 
-The public API for the LeanCondensedMatter project, covering general algebra, ring theory, linear algebra, geometry, analysis, and combinatorics,
+The public API for the LeanCondensedMatter project, covering general algebra, ring theory, linear algebra, geometry, analysis, operator theory, and combinatorics,
 crystal structure, weighted permutation theory, quantum theory and first-quantized mechanics,
 transport, concrete physical models, and second quantization.
 -/
