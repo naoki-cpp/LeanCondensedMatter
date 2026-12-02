@@ -44,17 +44,12 @@ Analytic results about its action and compactness state absolute summability exp
 def diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℂ) : H →L[ℂ] H :=
   ∑' i, diagonalTerm b a i
 
-/-- The defining diagonal rank-one series converges to `diagonalOp`. -/
-theorem hasSum_diagonalTerm (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
-    (ha : Summable fun i => ‖a i‖) : HasSum (diagonalTerm b a) (diagonalOp b a) :=
-  (summable_diagonalTerm b a ha).hasSum
-
 /-- The diagonal operator acts on each basis vector by its corresponding coefficient. -/
 theorem diagonalOp_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
     (ha : Summable fun i => ‖a i‖) (j : ι) :
     diagonalOp b a (b j) = a j • b j := by
   classical
-  have hmap := (hasSum_diagonalTerm b a ha).mapL
+  have hmap := (summable_diagonalTerm b a ha).hasSum.mapL
     (ContinuousLinearMap.apply ℂ H (b j))
   have htsum : (∑' i, diagonalTerm b a i (b j)) = a j • b j := by
     rw [tsum_eq_single j]
@@ -69,7 +64,7 @@ theorem diagonalOp_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
 /-- A diagonal operator with absolutely summable coefficients is compact. -/
 theorem diagonalOp_isCompact (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
     (ha : Summable fun i => ‖a i‖) : IsCompactOperator (diagonalOp b a) := by
-  refine isCompactOperator_of_tendsto (hasSum_diagonalTerm b a ha)
+  refine isCompactOperator_of_tendsto (summable_diagonalTerm b a ha).hasSum
     (Filter.Eventually.of_forall fun s : Finset ι => ?_)
   change (∑ i ∈ s, diagonalTerm b a i) ∈ compactOperator (RingHom.id ℂ) H H
   exact Submodule.sum_mem _ fun i _ =>
@@ -83,7 +78,7 @@ theorem diagonalOp_isPositive (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
   have hac : Summable fun i => ‖(a i : ℂ)‖ := by simpa using ha
   refine hasSum_le (fun i => ?_)
     (hasSum_zero : HasSum (fun _ : ι => (0 : H →L[ℂ] H)) 0)
-    (hasSum_diagonalTerm b (fun i => (a i : ℂ)) hac)
+    (summable_diagonalTerm b (fun i => (a i : ℂ)) hac).hasSum
   apply ContinuousLinearMap.nonneg_iff_isPositive.mpr
   have hcoeff : 0 ≤ (a i : ℂ) :=
     (RCLike.ofReal_nonneg (K := ℂ)).mpr (ha_nonneg i)
