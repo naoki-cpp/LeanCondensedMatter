@@ -225,8 +225,8 @@ using a zero-consumer signal as grounds for changing its retention.
   generic complex-multiplier proof does not make the real-potential endpoint redundant.
 - `SecondQuantization.Bosonic.annihilate_fockVacuum` — canonical `[simp]` vacuum identity stating that
   every bosonic annihilation operator kills the Fock vacuum.
-- `SecondQuantization.Bosonic.particleNumber_vacuum` — canonical `[simp]` statement that the bosonic
-  vacuum has zero total occupation number.
+- `SecondQuantization.Common.particleNumber_vacuum` — statistics-independent canonical `[simp]`
+  statement that the occupation vacuum has zero total particle number.
 - `SecondQuantization.Fermionic.annihilate_fockVacuum` — canonical `[simp]` CAR vacuum identity that
   every fermionic annihilation operator kills the Fock vacuum.
 - `ContinuousLinearMap.adjointConjugate_rankOne` — canonical rank-one covariance identity under
