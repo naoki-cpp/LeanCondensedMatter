@@ -53,25 +53,13 @@ private theorem externalInsertionMixedSplit_relativePerm_sign_eq_local_mul_globa
     Equiv.sumCongr localFixed (Equiv.refl _)
   let globalPerm : Equiv.Perm (Fin (2 * (2 * n + E))) :=
     externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ
-  have hsplit : split = fixedSplit.trans globalPerm := by
-    apply Equiv.ext
-    intro p
-    rfl
   have hrelative :
       fixedSplit.symm.trans mixedSplit =
-        (fixedSplit.symm.trans (localPerm.trans fixedSplit)).trans globalPerm := by
-    rw [show mixedSplit = localPerm.trans split from rfl, hsplit]
+        ((fixedSplit.symm.trans localPerm).trans fixedSplit).trans globalPerm := by
     apply Equiv.ext
     intro p
     rfl
-  have hassoc :
-      fixedSplit.symm.trans (localPerm.trans fixedSplit) =
-        (fixedSplit.symm.trans localPerm).trans fixedSplit := by
-    apply Equiv.ext
-    intro p
-    rfl
-  rw [hrelative, Equiv.Perm.sign_trans, hassoc,
-    Equiv.Perm.sign_symm_trans_trans]
+  rw [hrelative, Equiv.Perm.sign_trans, Equiv.Perm.sign_symm_trans_trans]
   exact mul_comm _ _
 
 /-- The relative fixed/mixed support split sign is determined by the two
@@ -219,11 +207,7 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
       Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) fixedCount, hfixed]
     simp
   change globalSign * (-1 : ℤˣ) ^ inversions = localSign
-  calc
-    globalSign * (-1 : ℤˣ) ^ inversions =
-        globalSign * (localSign * globalSign) := by rw [hsign]
-    _ = localSign * (globalSign * globalSign) := by ac_rfl
-    _ = localSign := by rw [Int.units_mul_self, mul_one]
+  rw [← hsign, mul_left_comm globalSign localSign globalSign, Int.units_mul_self, mul_one]
 
 
 end Common
