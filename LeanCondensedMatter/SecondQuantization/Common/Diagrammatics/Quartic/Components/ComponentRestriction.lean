@@ -150,5 +150,49 @@ theorem QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts
   apply Subtype.ext
   rfl
 
+/-- Restriction is independent of the choice of flattened or dependent leg
+coordinates. -/
+theorem quarticDiagramEquivVertexDiagram_restrictComponent {S : Finset (Fin N)}
+    (d : QuarticDiagram Label N S) {B : Finset (Fin N)}
+    (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
+    (hB' : B ∈ (quarticDiagramEquivVertexDiagram S d).vertexGraph.componentPartitionOn.parts) :
+    quarticDiagramEquivVertexDiagram B (d.restrictComponent hB) =
+      (quarticDiagramEquivVertexDiagram S d).restrictComponent hB' := by
+  let D := quarticDiagramEquivVertexDiagram S d
+  let eS : (Σ _ : ↥S, Fin 4) ≃ Fin (2 * (2 * S.card)) :=
+    (Equiv.sigmaEquivProd ↥S (Fin 4)).trans (quarticLegEquiv S).symm
+  let eB : (Σ _ : ↥B, Fin 4) ≃ Fin (2 * (2 * B.card)) :=
+    (Equiv.sigmaEquivProd ↥B (Fin 4)).trans (quarticLegEquiv B).symm
+  let h := D.vertexGraph.componentPartitionOn.le hB'
+  have hcoord (p : Σ _ : ↥B, Fin 4) :
+      eS (D.includeLeg h p) = ((d.blockLegEquiv hB).symm (eB p)).1 := by
+    obtain ⟨v, j⟩ := p
+    change legOfVertexLocal ⟨v.1, h v.2⟩ j =
+      legOfVertexLocal _ (localLegOfLeg (legOfVertexLocal v j))
+    simp only [localLegOfLeg_legOfVertexLocal, vertexOfLeg_legOfVertexLocal]
+    rfl
+  apply Combinatorics.VertexDiagram.equivSigma.injective
+  apply Sigma.ext
+  · funext v
+    rfl
+  · apply heq_of_eq
+    change (d.restrictedPairing hB).transport eB = (D.restrictComponent hB').pairing
+    apply PairingOn.ext
+    apply Equiv.ext
+    intro p
+    have hp := D.restrictComponent_partner hB' p
+    change (d.pairing.transport eS).partner (D.includeLeg h p) =
+      D.includeLeg h ((D.restrictComponent hB').pairing.partner p) at hp
+    have hval := congrArg eS hp
+    simp only [PairingOn.transport_partner, Equiv.apply_symm_apply] at hval
+    rw [hcoord, hcoord] at hval
+    rw [PairingOn.transport_partner]
+    apply eB.injective
+    rw [Equiv.apply_symm_apply]
+    apply (d.blockLegEquiv hB).symm.injective
+    apply Subtype.ext
+    exact (d.pairing.restrictAlongEquiv_partner_symm_val _
+      (fun i => d.legInBlock_partner_iff i) (d.blockLegEquiv hB) (eB p)).trans hval
+
 end Common
 end SecondQuantization
