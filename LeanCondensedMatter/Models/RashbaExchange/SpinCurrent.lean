@@ -126,7 +126,7 @@ theorem rashbaSpinChargePointChannel_z_origin_retardedKernel
     rashbaSpinChargePointChannel_z_origin_measured]
   by_cases h : s ≤ t
   · simp [retardedSusceptibility, commutatorSusceptibility,
-      heisenbergEvolution_apply, LieRing.of_associative_ring_bracket, h]
+      LieRing.of_associative_ring_bracket, h]
   · simp [retardedSusceptibility, h]
 
 end

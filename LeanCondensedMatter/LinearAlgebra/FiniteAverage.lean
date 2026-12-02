@@ -95,8 +95,8 @@ theorem finiteWeightedAverage_const {E : Type*} [AddCommMonoid E] [Module ℂ E]
     (hsum : ∑ ω, w ω = 1) (value : E) :
     finiteWeightedAverage w (fun _ => value) = value :=
   finiteWeightedSum_const _ (by
-    simpa only [map_sum, map_one] using
-      congrArg (Complex.ofRealHom : ℝ →+* ℂ) hsum) value
+    change ∑ ω, Complex.ofRealHom (w ω) = 1
+    rw [← map_sum, hsum, map_one]) value
 
 /-- A finite real-weighted average commutes with a compatible star operation. -/
 theorem finiteWeightedAverage_star {E : Type*}

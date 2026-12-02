@@ -83,15 +83,10 @@ theorem inPlaneSpinRotation_conjugate_apply
 theorem inPlaneSpinRotation_conjugate_diagonal
     (angle : ℝ) (M : PauliMatrix) (i : Fin 2) :
     (inPlaneSpinRotation angle * M * inPlaneSpinRotationInverse angle) i i = M i i := by
-  rw [inPlaneSpinRotation_conjugate_apply]
-  fin_cases i
-  · simp [inPlaneSpinRotation, inPlaneSpinRotationInverse]
-  · change
-      ((((Real.cos angle : ℝ) : ℂ) + Complex.I * ((Real.sin angle : ℝ) : ℂ))) *
-          M 1 1 *
-          ((((Real.cos angle : ℝ) : ℂ) - Complex.I * ((Real.sin angle : ℝ) : ℂ))) =
-        M 1 1
-    rw [mul_right_comm, inPlaneSpinRotation_phases_mul, one_mul]
+  have h := inPlaneSpinRotation_conjugate_apply angle (1 : PauliMatrix) i i
+  rw [mul_one, inPlaneSpinRotation_mul_inverse] at h
+  simp only [Matrix.one_apply_eq, mul_one] at h
+  rw [inPlaneSpinRotation_conjugate_apply, mul_right_comm, ← h, one_mul]
 
 /-- Rotating the Pauli-x axis produces the polar in-plane Pauli direction. -/
 theorem inPlaneSpinRotation_pauliX (angle : ℝ) :
@@ -120,13 +115,14 @@ theorem inPlaneSpinRotation_pauliY (angle : ℝ) :
 /-- The third Pauli axis is invariant under in-plane spinor rotation. -/
 theorem inPlaneSpinRotation_pauliZ (angle : ℝ) :
     inPlaneSpinRotation angle * pauliZ * inPlaneSpinRotationInverse angle = pauliZ := by
-  have hcomm :
-      inPlaneSpinRotation angle * pauliZ = pauliZ * inPlaneSpinRotation angle := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [inPlaneSpinRotation, pauliZ,
-        Matrix.mul_apply, Fin.sum_univ_two]
-  rw [hcomm, mul_assoc, inPlaneSpinRotation_mul_inverse, mul_one]
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    exact inPlaneSpinRotation_conjugate_diagonal angle pauliZ i
+  · rw [inPlaneSpinRotation_conjugate_apply]
+    have hz : pauliZ i j = 0 := by
+      fin_cases i <;> fin_cases j <;> simp_all [pauliZ]
+    rw [hz, mul_zero, zero_mul]
 
 /-- Inverse rotation on the semantic Pauli axes, including the invariant z axis. -/
 theorem inPlaneSpinRotationInverse_pauliBasis (axis : PauliAxis) (angle : ℝ) :

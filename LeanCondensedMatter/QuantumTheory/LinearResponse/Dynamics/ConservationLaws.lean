@@ -73,7 +73,8 @@ conjugation. -/
 theorem adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian
     (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     adjointConjugate (freePropagator system t) A = A := by
-  simpa [adjointConjugate, heisenbergEvolution_freePropagatorGroup_apply, star_freePropagator] using
+  simpa only [adjointConjugate, heisenbergEvolution_freePropagatorGroup_apply,
+    star_freePropagator, neg_neg] using
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA (-t)
 
 /-- A density operator commuting with the Hamiltonian is stationary under Schrödinger evolution. -/

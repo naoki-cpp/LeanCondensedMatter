@@ -67,50 +67,27 @@ theorem integer_fixedFirst_reflection_parity_normalform (k : ℤ) :
 
 /-- A trace-zero determinant-minus-one integral matrix has a nonzero
 integer vector fixed by its action. The eigenvector is constructed
-directly from the entries, without extending scalars to the reals. -/
+from a nonzero column of `A + 1`, using the involution identity. -/
 theorem integer_trace_zero_det_neg_one_fixed_vector
     (A : Matrix (Fin 2) (Fin 2) ℤ)
     (hTrace : A.trace = 0) (hDet : A.det = -1) :
     ∃ v : Fin 2 → ℤ, v ≠ 0 ∧ A.mulVec v = v := by
-  have ht : A 0 0 + A 1 1 = 0 := by
-    simpa [Matrix.trace_fin_two] using hTrace
-  have hd : A 1 1 = -(A 0 0) := by omega
-  have hdet : A 0 0 * A 1 1 - A 0 1 * A 1 0 = -1 := by
-    simpa [Matrix.det_fin_two] using hDet
-  have hquad : A 0 0 * A 0 0 + A 0 1 * A 1 0 = 1 := by
-    rw [hd] at hdet
-    nlinarith
-  by_cases ha : A 0 0 = -1
-  · let v : Fin 2 → ℤ := ![A 0 1, 1 - A 0 0]
-    refine ⟨v, ?_, ?_⟩
-    · intro hv
-      have hv1 := congrArg (fun w : Fin 2 → ℤ => w 1) hv
-      change 1 - A 0 0 = 0 at hv1
-      omega
-    · funext i
-      fin_cases i
-      · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-        change A 0 0 * A 0 1 + A 0 1 * (1 - A 0 0) = A 0 1
-        ring
-      · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-        change A 1 0 * A 0 1 + A 1 1 * (1 - A 0 0) = 1 - A 0 0
-        rw [hd]
-        nlinarith [hquad]
-  · let v : Fin 2 → ℤ := ![A 0 0 + 1, A 1 0]
-    refine ⟨v, ?_, ?_⟩
-    · intro hv
-      have hv0 := congrArg (fun w : Fin 2 → ℤ => w 0) hv
-      change A 0 0 + 1 = 0 at hv0
-      omega
-    · funext i
-      fin_cases i
-      · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-        change A 0 0 * (A 0 0 + 1) + A 0 1 * A 1 0 = A 0 0 + 1
-        nlinarith [hquad]
-      · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-        change A 1 0 * (A 0 0 + 1) + A 1 1 * A 1 0 = A 1 0
-        rw [hd]
-        ring
+  have hsq : A * A = 1 := by
+    simpa only [pow_two] using A.sq_eq_one_of_trace_zero_det_neg_one hTrace hDet
+  have hne : A + 1 ≠ 0 := by
+    intro h
+    have ht := congrArg Matrix.trace h
+    simp [Matrix.trace_add, hTrace, Matrix.trace_fin_two] at ht
+  classical
+  have hex : ∃ j : Fin 2, (A + 1).mulVec (Pi.single j 1) ≠ 0 := by
+    by_contra! h
+    apply hne
+    ext i j
+    have hj := congrFun (h j) i
+    simpa [Matrix.mulVec_single_one] using hj
+  obtain ⟨j, hj⟩ := hex
+  refine ⟨(A + 1).mulVec (Pi.single j 1), hj, ?_⟩
+  rw [Matrix.mulVec_mulVec, mul_add, hsq, mul_one, add_comm (1 : Matrix (Fin 2) (Fin 2) ℤ)]
 
 /-- The same integral reflection also has a nonzero integer vector
 reversed by its action. The two eigendirections provide the arithmetic
