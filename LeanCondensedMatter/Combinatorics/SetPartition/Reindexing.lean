@@ -106,7 +106,8 @@ noncomputable def reindexUnivEquiv
     obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hx
     exact (e i).2
   · intro hx
-    exact Finset.mem_map.mpr ⟨e.symm ⟨x, hx⟩, Finset.mem_univ _, by simp [emb]⟩
+    refine Finset.mem_map.mpr ⟨e.symm ⟨x, hx⟩, Finset.mem_univ _, ?_⟩
+    exact congrArg Subtype.val (e.apply_symm_apply ⟨x, hx⟩)
 
 /-- The induced equivalence between the individual block families. -/
 noncomputable def reindexUnivPartsEquiv
