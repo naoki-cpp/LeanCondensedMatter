@@ -97,6 +97,9 @@ theorem QuarticDiagram.componentDiagramLeg_restrictComponent_partner
           ⟨B, vertexOfLeg (legOfVertexLocal v j)⟩)
         (localLegOfLeg (legOfVertexLocal v j))
     simp only [vertexOfLeg_legOfVertexLocal, localLegOfLeg_legOfVertexLocal]
+    apply congrArg (fun u : ↥S => legOfVertexLocal u j)
+    apply Subtype.ext
+    rfl
   rw [hcoord, hcoord, Equiv.apply_symm_apply] at hp
   exact hp.symm
 
