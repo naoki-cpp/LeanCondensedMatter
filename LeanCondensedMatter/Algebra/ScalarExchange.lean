@@ -78,7 +78,8 @@ theorem list_prod_map_weighted_sum_at {ι Label A : Type*} [Fintype ι]
   have hm' : Function.update m j (∑ i, w i • f i a) = m := by
     apply Function.update_eq_self_iff.mpr
     simpa only [m, hj] using hF.symm
-  have hupdate (i : ι) : Function.update m j (f i a) = fun k => f i l[(k : ℕ)] := by
+  have hupdate (i : ι) : Function.update m j (f i a) =
+      fun k : Fin l.length => f i l[(k : ℕ)] := by
     funext k
     by_cases hk : k = j
     · subst k
