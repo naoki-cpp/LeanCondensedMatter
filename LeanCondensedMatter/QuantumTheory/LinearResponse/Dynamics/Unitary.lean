@@ -29,12 +29,10 @@ theorem heisenbergEvolution_apply (t : ℝ) (A : H →L[ℂ] H) :
         (U (Multiplicative.ofAdd t) : H →L[ℂ] H) :=
   Unitary.conjStarAlgAut_star_apply (U (Multiplicative.ofAdd t)) A
 
-@[simp]
 theorem heisenbergEvolution_zero (A : H →L[ℂ] H) :
     heisenbergEvolution U 0 A = A := by
   simp [heisenbergEvolution]
 
-@[simp]
 theorem heisenbergEvolution_heisenbergEvolution (A : H →L[ℂ] H) (t s : ℝ) :
     heisenbergEvolution U s (heisenbergEvolution U t A) =
       heisenbergEvolution U (t + s) A := by
@@ -50,7 +48,6 @@ theorem lie_heisenbergEvolution_eq_relativeTime (A B : H →L[ℂ] H) (t s : ℝ
   simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul,
     heisenbergEvolution_heisenbergEvolution, sub_add_cancel]
 
-@[simp]
 theorem norm_heisenbergEvolution (A : H →L[ℂ] H) (t : ℝ) :
     ‖heisenbergEvolution U t A‖ = ‖A‖ := by
   rw [heisenbergEvolution_apply, ← Unitary.coe_star,
