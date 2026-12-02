@@ -78,23 +78,22 @@ theorem pauliBasis_isHermitian (axis : PauliAxis) :
     fin_cases i <;> fin_cases j <;>
     simp [pauliBasis, pauliX, pauliY, pauliZ]
 
-/-- Bilinear Pauli synthesis `u · σ`. The coefficient family is kept as the canonical indexed
-function rather than wrapped in a parallel vector type. -/
-def pauliCombination (u : PauliAxis → ℂ) : PauliMatrix :=
-  ∑ axis : PauliAxis, u axis • pauliBasis axis
+/-- Pauli synthesis as the linear combination of the three basis matrices. -/
+abbrev pauliCombination : (PauliAxis → ℂ) →ₗ[ℂ] PauliMatrix :=
+  Fintype.linearCombination ℂ pauliBasis
 
 /-- Coordinate expansion of the canonical axis-indexed Pauli synthesis. Use this only when a
 consumer genuinely needs explicit x/y/z components. -/
 theorem pauliCombination_eq_components (u : PauliAxis → ℂ) :
     pauliCombination u =
       u .x • pauliX + u .y • pauliY + u .z • pauliZ := by
-  simp [pauliCombination, sum_pauliAxis, pauliBasis]
+  simp [pauliCombination, Fintype.linearCombination_apply, sum_pauliAxis, pauliBasis]
 
 /-- A Pauli synthesis with real axis coefficients is Hermitian. -/
 theorem pauliCombination_ofReal_isHermitian (u : PauliAxis → ℝ) :
     (pauliCombination (fun axis => (u axis : ℂ))).IsHermitian := by
   apply Matrix.isHermitian_iff_isSelfAdjoint.mpr
-  unfold pauliCombination
+  rw [pauliCombination, Fintype.linearCombination_apply]
   apply isSelfAdjoint_sum
   intro axis _
   exact ((pauliBasis_isHermitian axis).smul (by simp [isSelfAdjoint_iff])).isSelfAdjoint
@@ -124,23 +123,13 @@ private theorem pauliBasis_mul_pauliBasis (a b : PauliAxis) :
     simp [pauliBasis, pauliCross, cross_apply, pauliAxisComponent,
       Matrix.mul_apply, Fin.sum_univ_two, pauliX, pauliY, pauliZ, Complex.I_mul_I]
 
-/-- Pauli synthesis commutes with addition of indexed coefficient families. -/
-@[simp] theorem pauliCombination_add (u v : PauliAxis → ℂ) :
-    pauliCombination (u + v) = pauliCombination u + pauliCombination v :=
-  (Fintype.linearCombination ℂ pauliBasis).map_add u v
-
-/-- Pauli synthesis commutes with scalar multiplication of the indexed coefficient family. -/
-@[simp] theorem pauliCombination_smul (c : ℂ) (u : PauliAxis → ℂ) :
-    pauliCombination (c • u) = c • pauliCombination u :=
-  (Fintype.linearCombination ℂ pauliBasis).map_smul c u
-
 /-- Product of two synthesized Pauli vectors:
 `(u·σ)(v·σ) = (u·v) I + i (u×v)·σ`. -/
 theorem pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
     pauliCombination u * pauliCombination v =
       dotProduct u v • (1 : PauliMatrix) +
         Complex.I • pauliCombination (pauliCross u v) := by
-  simp only [pauliCombination, sum_pauliAxis]
+  simp only [pauliCombination, Fintype.linearCombination_apply, sum_pauliAxis]
   simp [add_mul, mul_add, pauliBasis_mul_pauliBasis, pauliCross,
     cross_apply, pauliAxisComponent, dotProduct_pauliAxis]
   module
@@ -153,7 +142,7 @@ theorem pauliAffine_mul_pauliAffine (a b : ℂ) (u v : PauliAxis → ℂ) :
         pauliCombination (a • v + b • u + Complex.I • pauliCross u v) := by
   rw [add_mul, mul_add, mul_add, pauliCombination_mul_pauliCombination]
   simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one, smul_smul]
-  simp only [pauliCombination_add, pauliCombination_smul]
+  simp only [map_add, map_smul]
   module
 
 /-- Every matrix in the Pauli basis is traceless. -/
@@ -165,7 +154,7 @@ theorem pauliAffine_mul_pauliAffine (a b : ℂ) (u v : PauliAxis → ℂ) :
 /-- Every Pauli synthesis is traceless. -/
 @[simp] theorem trace_pauliCombination (u : PauliAxis → ℂ) :
     Matrix.trace (pauliCombination u) = 0 := by
-  simp [pauliCombination]
+  simp [pauliCombination, Fintype.linearCombination_apply]
 
 /-- A half-sum of the identity and any Pauli synthesis has trace one. -/
 theorem trace_half_one_add_pauliCombination (u : PauliAxis → ℂ) :
@@ -185,8 +174,7 @@ theorem trace_pauliCombination_mul_pauliCombination (u v : PauliAxis → ℂ) :
 theorem trace_pauliBasis_mul_pauliCombination (axis : PauliAxis) (u : PauliAxis → ℂ) :
     Matrix.trace (pauliBasis axis * pauliCombination u) = 2 * u axis := by
   have h : pauliCombination (Pi.single axis (1 : ℂ)) = pauliBasis axis := by
-    change Fintype.linearCombination ℂ pauliBasis (Pi.single axis 1) = pauliBasis axis
-    rw [Fintype.linearCombination_apply_single, one_smul]
+    simp [pauliCombination]
   rw [← h, trace_pauliCombination_mul_pauliCombination]
   simp
 
@@ -432,7 +420,7 @@ theorem trace_oppositePauliProjectors
         Complex.I * dotProduct u (pauliCross v w) := by
   have hminus : (1 : PauliMatrix) - pauliCombination u =
       (1 : ℂ) • (1 : PauliMatrix) + pauliCombination ((-1 : ℂ) • u) := by
-    rw [pauliCombination_smul, neg_one_smul, one_smul, sub_eq_add_neg]
+    rw [map_smul, neg_one_smul, one_smul, sub_eq_add_neg]
   have hplus : (1 : PauliMatrix) + pauliCombination u =
       (1 : ℂ) • (1 : PauliMatrix) + pauliCombination u := by
     simp
@@ -453,7 +441,7 @@ theorem pauliCombination_mul_self (u : PauliAxis → ℂ) :
     funext axis
     cases axis <;> simp [pauliCross, pauliAxisComponent]
   rw [hcross]
-  simp [pauliCombination]
+  simp [pauliCombination, Fintype.linearCombination_apply]
 
 /-- Multiplying opposite-sign Pauli shifts eliminates the Pauli part and leaves the quadratic
 bilinear invariant. -/
