@@ -80,6 +80,7 @@ private theorem blockInversionCount_self (τ : Equiv.Perm (Fin (2 * n))) (k : Fi
     ite_eq_right (hnotlt 0 0 (by decide)), ite_eq_left hlt01,
     ite_eq_right (hnotlt 1 0 (by decide)), ite_eq_right (hnotlt 1 1 (by decide)),
     zero_add, add_zero, blockPair]
+  rfl
 
 private theorem blockInversionCount_of_lt (τ : Equiv.Perm (Fin (2 * n)))
     {k l : Fin n} (h : k < l) :
@@ -87,7 +88,7 @@ private theorem blockInversionCount_of_lt (τ : Equiv.Perm (Fin (2 * n)))
   have hpos (s t : Fin 2) :
       (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t) :=
     (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
-  simp only [blockInversionCount, Fin.sum_univ_two, hpos, if_true,
+  simp only [blockInversionCount, Fin.sum_univ_two, hpos, ite_true,
     pairEndpointInversionCount, blockPair]
   ac_rfl
 
