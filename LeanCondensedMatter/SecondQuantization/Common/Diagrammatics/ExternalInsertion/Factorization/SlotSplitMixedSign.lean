@@ -99,27 +99,11 @@ private theorem externalInsertionMixedSplit_relativePerm_sign_eq_inversionCounts
   have hfixedLeft : StrictMono
       (fun i : Fin (2 * (2 * T.card + E)) => fixedSplit (Sum.inl i)) := by
     intro a b hab
-    have hleft :=
-      externalInsertionSlotLegSplitting_left_strictMono (E := E) T hab
-    change (Fin.cast (by simp)
-      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inl a))).val <
-      (Fin.cast (by simp)
-      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inl b))).val
-    simpa only [Fin.val_cast, Fin.lt_def] using hleft
+    exact externalInsertionSlotLegSplitting_left_strictMono (E := E) T hab
   have hfixedRight : StrictMono
       (fun j : Fin (2 * (2 * S.card)) => fixedSplit (Sum.inr j)) := by
     intro a b hab
-    have hright :=
-      externalInsertionSlotLegSplitting_orderedRight_strictMono (E := E) T hab
-    change (Fin.cast (by simp)
-      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inr (orderedLegToDiagramLeg S order a)))).val <
-      (Fin.cast (by simp)
-      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inr (orderedLegToDiagramLeg S order b)))).val
-    simpa only [Fin.val_cast, Fin.lt_def] using hright
+    exact externalInsertionSlotLegSplitting_orderedRight_strictMono (E := E) T hab
   have hmixedLeft : StrictMono
       (fun i : Fin (2 * (2 * T.card + E)) => mixedSplit (Sum.inl i)) :=
     externalInsertionLeftMixedPosition_split_strictMono T externalTime σ
@@ -183,18 +167,8 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
     ∑ i : Fin (2 * (2 * T.card + E)),
       ∑ j : Fin (2 * (2 * S.card)),
         if fixedSplit (Sum.inr j) < fixedSplit (Sum.inl i) then 1 else 0
-  have hfixed : fixedCount % 2 = 0 := by
-    change (∑ i : Fin (2 * (2 * T.card + E)),
-      ∑ j : Fin (2 * (2 * S.card)),
-        if (Fin.cast (by simp)
-              (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-                (Sum.inr (orderedLegToDiagramLeg S order j)))).val <
-            (Fin.cast (by simp)
-              (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-                (Sum.inl i))).val
-        then 1 else 0) % 2 = 0
-    simpa only [Fin.lt_def, Fin.val_cast] using
-      (externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero (E := E) T)
+  have hfixed : fixedCount % 2 = 0 :=
+    externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero (E := E) T
   have hcounts : Equiv.Perm.sign (fixedSplit.symm.trans mixedSplit) =
       (-1 : ℤˣ) ^ (fixedCount + inversions) :=
     externalInsertionMixedSplit_relativePerm_sign_eq_inversionCounts
