@@ -97,7 +97,7 @@ theorem bloch_de_dominicis (data : ExpectationPairingRecursion Operator s) :
     data.pairValue data.admissible
     (fun C => by simpa only [List.ofFn_zero] using data.expectation_nil)
     data.admissible_erase data.expectation_succ n C hC
-  simpa only [Pairing.weight] using h
+  simpa only [PairingOn.weight] using h
 
 end ExpectationPairingRecursion
 
