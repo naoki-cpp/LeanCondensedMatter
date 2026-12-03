@@ -90,8 +90,7 @@ noncomputable def supportSlotVertexGraphIso :
       vertexOfLeg (Equiv.refl _) (fun p => by
         change (quarticLegEquiv (S \ T) (e.symm p)).1 = p.1
         simp [e])).map_rel_iff'
-  rw [← hvac]
-  exact PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
+  let iso := PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
     ext.pairing vac.flatPairing
     (externalInsertionVertexOfLeg (E := E) (S := T)) (vertexOfLeg (S := S \ T))
     (supportSlotVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
@@ -101,6 +100,13 @@ noncomputable def supportSlotVertexGraphIso :
     (by
       intro i
       exact supportSlotVertex_of_right_leg h i)
+  refine { toEquiv := supportSlotVertexEquiv h, map_rel_iff' := ?_ }
+  intro x y
+  change (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.Adj
+      (supportSlotVertexEquiv h x) (supportSlotVertexEquiv h y) ↔
+    (ext.vertexGraph ⊕g vac.vertexGraph).Adj x y
+  rw [← hvac]
+  exact iso.map_rel_iff'
 
 /-- Reachability in the external-bearing piece is reflected by the disjoint graph sum. -/
 private theorem supportSlotVertex_reachable_iff (x y : ExternalInsertionVertex E T) :

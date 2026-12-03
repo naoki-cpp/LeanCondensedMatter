@@ -60,7 +60,7 @@ theorem QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv
   apply congrArg d.pairing.transport
   apply Equiv.ext
   intro p
-  rfl
+  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv] <;> rfl
 
 /-- Slot-indexed labels together with a pairing in the same slot enumeration. -/
 abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
