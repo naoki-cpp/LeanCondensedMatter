@@ -25,16 +25,10 @@ noncomputable section
 
 variable {Mode : Type*}
 
-/-- Interpret one bosonic quartic local leg as the corresponding free thermal field label. -/
-def quarticFreeThermalField (q : QuarticVertexLabel Mode) (l : Fin 4) : FreeThermalField Mode :=
-  match Common.quarticLocalLeg q l with
-  | .create i => .create i
-  | .annihilate i => .annihilate i
-
 /-- Flatten `n` ordered quartic vertices into their `4 n` free thermal field labels. -/
 noncomputable def quarticFreeThermalFieldFamily {n : ℕ}
     (q : Fin n → QuarticVertexLabel Mode) : Fin (2 * (2 * n)) → FreeThermalField Mode :=
-  Common.orderedQuarticLegFamily fun i l => quarticFreeThermalField (q i) l
+  Common.orderedQuarticLegFamily fun i l => Common.quarticLocalLeg (q i) l
 
 /-- Ordered algebraic product of all local legs of a finite list of quartic vertices. -/
 noncomputable def quarticFreeThermalOrderedProduct {n : ℕ}
@@ -53,14 +47,14 @@ theorem quarticFreeThermalOrderedProduct_eq_quarticVertexSequenceOperator {n : �
   change
     (List.ofFn (Common.orderedQuarticLegFamily
       (fun i : Fin n => fun l : Fin 4 =>
-        FreeThermalField.operator (quarticFreeThermalField (q i) l)))).prod =
+        FreeThermalField.operator (Common.quarticLocalLeg (q i) l)))).prod =
       (List.ofFn (fun i : Fin n =>
         Common.quarticVertexOperator Bosonic.create Bosonic.annihilate (q i))).prod
   rw [Common.prod_orderedQuarticLegFamily_eq_vertexProducts]
   apply congrArg List.prod
   apply congrArg List.ofFn
   funext i
-  simp [quarticFreeThermalField, FreeThermalField.operator, Common.quarticLocalLeg,
+  simp [FreeThermalField.operator, Common.quarticLocalLeg,
     Common.quarticVertexOperator, List.ofFn_succ, Module.End.mul_eq_comp]
 
 end

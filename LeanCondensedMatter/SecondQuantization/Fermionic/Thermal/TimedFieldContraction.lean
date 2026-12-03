@@ -31,8 +31,8 @@ noncomputable def grandCanonicalTimedFieldPairContraction
 theorem grandCanonicalTimedFieldPairContraction_eq
     (ε : Mode → ℝ) (β μ : ℝ) (A B : TimedField Mode) :
     grandCanonicalTimedFieldPairContraction ε β μ A B =
-      Complex.exp (((A.time * externalFieldLabelEnergyShift ε A.label : ℝ) : ℂ)) *
-        Complex.exp (((B.time * externalFieldLabelEnergyShift ε B.label : ℝ) : ℂ)) *
+      Complex.exp (((A.time * Common.FieldLabel.energyShift ε A.label : ℝ) : ℂ)) *
+        Complex.exp (((B.time * Common.FieldLabel.energyShift ε B.label : ℝ) : ℂ)) *
           Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
             ((bareExternalFieldOperator A.label).comp
               (bareExternalFieldOperator B.label)) := by
@@ -47,7 +47,7 @@ This applies to arbitrary finite families of timed fields, not just quartic vert
 theorem continuous_grandCanonicalTimedFieldPairingEvaluation
     {X α : Type*} [TopologicalSpace X] [Fintype α] [LinearOrder α]
     (ε : Mode → ℝ) (β μ : ℝ) (pairing : PairingOn α) (weight : ℂ)
-    (label : α → ExternalFieldLabel Mode) (time : α → X → ℝ)
+    (label : α → Common.FieldLabel Mode) (time : α → X → ℝ)
     (htime : ∀ p, Continuous (time p)) :
     Continuous (fun x : X => pairing.evaluation weight
       (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
@@ -75,14 +75,14 @@ theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairing
     Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pairing
       Common.Statistics.fermion (fermionEnergy (fun i => ε i - μ)) β n
       (fun p => timedFieldOperator ε (fields p))
-      (fun p => externalFieldLabelEnergyShift (fun i => ε i - μ) (fields p).label)
+      (fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields p).label)
       (fun a b => timedFieldCommutatorCoeff ε (fields a) (fields b))
       (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields p))
       (fun a b _ => zetaCommutator_timedFieldOperator ε (fields a) (fields b))
       (fun p => by
         simpa [Common.Statistics.zetaInt_fermion] using
           Complex.one_add_exp_ofReal_ne_zero
-            (externalFieldLabelEnergyShift (fun i => ε i - μ) (fields p).label * β))
+            (Common.FieldLabel.energyShift (fun i => ε i - μ) (fields p).label * β))
   simpa only [Combinatorics.PairingOn.evaluation] using hgen
 
 end Fermionic

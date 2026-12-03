@@ -29,7 +29,7 @@ uses its increasing slot order and correctly oriented pairing evaluation. -/
 theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_local_mul_vacuum
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) n
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -112,7 +112,7 @@ to express the local fermionic sign. -/
 theorem externalInsertionSupport_dysonFactor_eq_standardizedAmplitude
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
@@ -172,7 +172,7 @@ The vacuum-time chamber hypothesis is the same as in the local split theorem. -/
 theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) n
       ((Finset.univ : Finset (Fin n)) \ T))

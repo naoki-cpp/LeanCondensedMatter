@@ -36,7 +36,7 @@ with explicit μ; physical imaginary-time evolution remains at ε. The Dyson (-1
 factor is distinct from the fermionic mixed-time ordering sign. -/
 noncomputable def externalInsertionVertexDysonCoefficient {E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
     (fun σ => (-1 : ℂ) ^ n *
@@ -50,7 +50,7 @@ noncomputable def externalInsertionVertexDysonCoefficient {E : ℕ}
 dispersion with a scalar independent of the integration coordinates and order. -/
 theorem externalInsertionVertexDysonCoefficient_eq_shiftedDispersion {E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     externalInsertionVertexDysonCoefficient ε β μ g externalLabel externalTime n =
       externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime *
@@ -78,7 +78,7 @@ mixed-time reordering sign. Its physical time evolution uses ε, and its
 thermal occupation weight uses ε - μ. -/
 noncomputable def externalInsertionMixedAtomicDysonCoefficient {E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ :=
   intervalIntegral.orderedSimplexIntegral n β
     (fun σ =>
@@ -100,7 +100,7 @@ chamberwise regularity of each diagram's Dyson integrand. -/
 theorem externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     externalInsertionMixedAtomicDysonCoefficient
         ε β 0 g externalLabel externalTime n =

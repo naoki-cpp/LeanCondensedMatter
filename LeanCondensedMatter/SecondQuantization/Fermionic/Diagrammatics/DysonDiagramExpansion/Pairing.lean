@@ -82,8 +82,7 @@ theorem continuous_flatVertexLegPairingEvaluation {n : ℕ}
     (continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
       pairing
       (pairing.weight Common.Statistics.fermion)
-      (fun p => quarticLocalLegExternalFieldLabel
-        (Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv n p).1)
+      (fun p => (Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv n p).1)
           (Common.orderedQuarticLegEquiv n p).2))
       (fun p (τ : Fin n → ℝ) => τ (Common.orderedQuarticLegEquiv n p).1)
       (fun p => continuous_apply _))
@@ -126,8 +125,7 @@ theorem finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_expl
     simpa only [quarticLegFieldForSequence] using
       (continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
         (pairing.weight Common.Statistics.fermion)
-        (fun p => quarticLocalLegExternalFieldLabel
-          (Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv S.card p).1)
+        (fun p => (Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv S.card p).1)
             (Common.orderedQuarticLegEquiv S.card p).2))
         (fun p (τ : Fin S.card → ℝ) => τ (Common.orderedQuarticLegEquiv S.card p).1)
         (fun p => continuous_apply _))

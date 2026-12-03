@@ -131,12 +131,12 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   have hden : C.kmsFactor (fun i => ε i - μ) β - 1 ≠ 0 := by
     apply sub_ne_zero.mpr
     cases C with
-    | annihilate i =>
+    | annihilation i =>
         intro heq
         have hre := Complex.re_eq_re_of_cexp_eq_cexp
           (heq.trans Complex.exp_zero.symm)
         exact (ne_of_gt (hpos i)) (by simpa using hre)
-    | create i =>
+    | creation i =>
         intro heq
         have hre := Complex.re_eq_re_of_cexp_eq_cexp
           (heq.trans Complex.exp_zero.symm)

@@ -29,7 +29,7 @@ omit [LinearOrder Mode] in
 when the target type is mentioned in a theorem statement rather than inside
 a `by classical` proof. -/
 private noncomputable instance vacuumFreeFixedExternalInsertionWickDiagramFintype
-    {K n : ℕ} (labels : Fin (2 * K) → ExternalFieldLabel Mode) :
+    {K n : ℕ} (labels : Fin (2 * K) → Common.FieldLabel Mode) :
     Fintype (VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels) := by
   classical
   exact Fintype.ofFinite _
@@ -43,7 +43,7 @@ This identity only partitions the sum into physical diagram fibers;
 it makes no amplitude factorization assumption. -/
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_externalPartitionFibers
     {K : ℕ} (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) (n : ℕ) :
     vacuumFreeExternalInsertionDysonCoefficient ε β g labels times n =
       ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
@@ -64,7 +64,7 @@ theorem fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
     {K n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (B : π.parts) (hodd : ¬ Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
@@ -84,7 +84,7 @@ shuffle reindexing; arbitrary odd-block partitions are not silently
 discarded. -/
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionFibers
     {K : ℕ} (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) (n : ℕ) :
     vacuumFreeExternalInsertionDysonCoefficient ε β g labels times n =
       ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
@@ -108,7 +108,7 @@ before transporting it to the unrestricted vacuum-free diagram domain. -/
 private theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_partition
     {K n : ℕ} {M : Type*} [AddCommMonoid M]
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (weight : ExternalInsertionWickDiagram Mode K n → M) :
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
@@ -136,7 +136,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
@@ -158,7 +158,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
   let Q : V → Prop := fun d => externalComponentPartition d.1.vertexGraph = π
   let P := {d : V // Q d}
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
-    (E := K) (N := n) (ExternalLabel := ExternalFieldLabel Mode)
+    (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
     (InternalLabel := QuarticVertexLabel Mode) anchor π heven
   let sizeOf : P → π.parts → ℕ := fun d => (e d).1.1
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
@@ -203,7 +203,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
@@ -255,7 +255,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
 integrated signed Wick diagram amplitude, with all labels and times fixed. -/
 noncomputable def connectedExternalInsertionDysonCoefficient {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
@@ -270,7 +270,7 @@ subtype reindexing, not an additional diagram model. -/
 theorem sum_preconnectedDyson_eq_connectedCoefficient
     {K n : ℕ} (hK : 0 < K)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : {d : ExternalInsertionWickDiagram Mode K n //
         d.vertexGraph.Preconnected},
@@ -312,7 +312,7 @@ connectivity is identified with the genuine graph-induced external partition
 of each Wick pairing. -/
 theorem connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber
     {K : ℕ} (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) (n : ℕ)
     (anchor : Fin (2 * K)) :
     connectedExternalInsertionDysonCoefficient ε β g labels times n =
@@ -329,7 +329,7 @@ theorem connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber
 defined from its physical connected-diagram coefficients. -/
 noncomputable def connectedExternalInsertionDysonSeries {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (connectedExternalInsertionDysonCoefficient ε β g labels times)
 
@@ -343,7 +343,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
@@ -399,7 +399,7 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnecte
     {K n : ℕ} (anchor : Fin (2 * K))
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     vacuumFreeExternalInsertionDysonCoefficient ε β g labels times n =
       ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
@@ -427,7 +427,7 @@ This identity concerns the arbitrary-external-insertion representation specializ
 external legs; transport to the separate two-point representation is a distinct statement. -/
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_connected_two
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin 2 → ExternalFieldLabel Mode)
+    (labels : Fin 2 → Common.FieldLabel Mode)
     (times : Fin 2 → ℝ) (n : ℕ) :
     vacuumFreeExternalInsertionDysonCoefficient (E := 1) ε β g labels times n =
       connectedExternalInsertionDysonCoefficient (K := 1) ε β g labels times n := by
@@ -443,7 +443,7 @@ and the fully externally connected diagram series agree without a signed
 partition-moment hypothesis, at every perturbative order. -/
 theorem vacuumFreeExternalInsertionDysonSeries_eq_connected_two
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin 2 → ExternalFieldLabel Mode)
+    (labels : Fin 2 → Common.FieldLabel Mode)
     (times : Fin 2 → ℝ) :
     vacuumFreeExternalInsertionDysonSeries (E := 1) ε β g labels times =
       connectedExternalInsertionDysonSeries (K := 1) ε β g labels times := by
@@ -461,7 +461,7 @@ theorem vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeri
     {K : ℕ} (anchor : Fin (2 * K))
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → ExternalFieldLabel Mode)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
     (times : Fin (2 * K) → ℝ) :
     vacuumFreeExternalInsertionDysonSeries ε β g labels times =
       ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),

@@ -73,8 +73,7 @@ theorem continuous_contractionIntegrand (ε : Mode → ℝ) (β : ℝ) {S : Fins
     (continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
       (d.pairingInOrder order)
       ((d.pairingInOrder order).weight Common.Statistics.fermion)
-      (fun p => quarticLocalLegExternalFieldLabel
-        (Common.quarticLocalLeg (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card p).1))
+      (fun p => (Common.quarticLocalLeg (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card p).1))
           (Common.orderedQuarticLegEquiv S.card p).2))
       (fun p (τ : Fin S.card → ℝ) => τ (Common.orderedQuarticLegEquiv S.card p).1)
       (fun p => continuous_apply _))

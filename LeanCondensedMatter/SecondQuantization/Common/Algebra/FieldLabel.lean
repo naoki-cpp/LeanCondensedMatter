@@ -1,0 +1,76 @@
+import Mathlib.Data.Fintype.Sum
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
+
+set_option linter.style.header false
+
+/-!
+# Ladder field labels
+
+Statistics-independent creation and annihilation labels, finite enumeration, signed energy shifts,
+and realization by supplied ladder operators. The same labels describe external and interaction legs.
+-/
+
+namespace SecondQuantization
+namespace Common
+
+variable {Mode : Type*}
+
+/-- A labelled ladder field, carrying either an annihilation or creation mode. -/
+inductive FieldLabel (Mode : Type*) where
+  | annihilation (mode : Mode)
+  | creation (mode : Mode)
+  deriving DecidableEq
+
+/-- Field labels are equivalent to two tagged copies of the mode type. -/
+def FieldLabel.equivSum : FieldLabel Mode ≃ Mode ⊕ Mode where
+  toFun
+    | .annihilation i => Sum.inl i
+    | .creation i => Sum.inr i
+  invFun
+    | Sum.inl i => .annihilation i
+    | Sum.inr i => .creation i
+  left_inv x := by cases x <;> rfl
+  right_inv x := by cases x <;> rfl
+
+noncomputable instance FieldLabel.instFintype [Fintype Mode] :
+    Fintype (FieldLabel Mode) :=
+  Fintype.ofEquiv (Mode ⊕ Mode) FieldLabel.equivSum.symm
+
+variable {Config : Type*}
+
+namespace FieldLabel
+
+/-- The signed free-energy shift carried by a ladder field. -/
+@[simp]
+def energyShift (ε : Mode → ℝ) : FieldLabel Mode → ℝ
+  | .creation i => ε i
+  | .annihilation i => -ε i
+
+/-- Realize a ladder field using arbitrary creation and annihilation maps. -/
+@[simp]
+def ladderOperator (leg : FieldLabel Mode)
+    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
+    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  match leg with
+  | .creation i => create i
+  | .annihilation i => annihilate i
+
+end FieldLabel
+
+/-- The canonical external labels for `T c_i(τ) c_j†(τ')`: external slot `0` is annihilation
+mode `i`, and external slot `1` is creation mode `j`. -/
+def twoPointExternalLabels (i j : Mode) : Fin 2 → FieldLabel Mode :=
+  fun e => if e = 0 then .annihilation i else .creation j
+
+@[simp]
+theorem twoPointExternalLabels_zero (i j : Mode) :
+    twoPointExternalLabels i j 0 = FieldLabel.annihilation i := by
+  simp [twoPointExternalLabels]
+
+@[simp]
+theorem twoPointExternalLabels_one (i j : Mode) :
+    twoPointExternalLabels i j 1 = FieldLabel.creation j := by
+  simp [twoPointExternalLabels]
+
+end Common
+end SecondQuantization

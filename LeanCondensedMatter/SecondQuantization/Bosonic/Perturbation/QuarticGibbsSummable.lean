@@ -36,8 +36,8 @@ theorem quarticInteractionOn_mem_grandCanonicalGibbsDomain
         FreeThermalField.operator, LinearMap.comp_id,
         quarticVertexOperator, Common.quarticVertexOperator] using
         (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
-          [.create q.create₁, .create q.create₂, .annihilate q.annihilate₂,
-            .annihilate q.annihilate₁]))
+          [.creation q.create₁, .creation q.create₂, .annihilation q.annihilate₂,
+            .annihilation q.annihilate₁]))
 
 end
 end Bosonic

@@ -81,7 +81,7 @@ theorem finiteGibbsExpectation_mixedTimeOrderedVertexComp_eq_sum_pairingValue
           exact congrArg List.ofFn (funext fun l => by
             simpa [Function.comp_def, quarticLocalLegOperator,
               Common.quarticLocalLegOperator] using
-              timedFieldOperator_quarticLocalLeg ε (σ v) (Common.quarticLocalLeg (q v) l))
+              timedFieldOperator_eq_imaginaryTimeEvolve ε (σ v) (Common.quarticLocalLeg (q v) l))
     simp_rw [hmap]
   rw [hoperators] at hwick
   simp only [Common.finiteGibbsExpectation] at hwick
@@ -107,7 +107,7 @@ theorem twoPointDysonCoefficient_eq_externalInsertionVertexDysonCoefficient
     (i j : Mode) (τ τ' : ℝ) :
     twoPointDysonCoefficient (n := n) ε β μ g i j τ τ' =
       externalInsertionVertexDysonCoefficient (E := 1) ε β μ g
-        (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n := by
+        (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n := by
   unfold twoPointDysonCoefficient externalInsertionVertexDysonCoefficient
   rw [← intervalIntegral.orderedSimplexIntegral_smul]
   apply intervalIntegral.orderedSimplexIntegral_congr
