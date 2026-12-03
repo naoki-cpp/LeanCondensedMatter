@@ -577,7 +577,13 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
     Finset.evenOrderIso (α := Fin 4) Finset.univ heven
   have hidx (e : Fin 4) : (o e).1 = e :=
     Combinatorics.evenOrderIso_univ_apply heven (by decide) e
-  simp only [Finset.restrictEvenOrder, hidx]
+  have hl : Finset.restrictEvenOrder labels Finset.univ heven = labels := by
+    funext e
+    exact congrArg labels (hidx e)
+  have ht : Finset.restrictEvenOrder times Finset.univ heven = times := by
+    funext e
+    exact congrArg times (hidx e)
+  exact congrArg₂ (vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g) hl ht
 
 /-- Fixed-index normalized single-current moment, in the effective-dispersion
 two-external-leg diagram series. For two external legs, vacuum-free and
@@ -610,7 +616,7 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
     (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
   have hodd : ∀ B : Finset (Fin 4), ¬ Even B.card → κ B = 0 := by
     intro B hB
-    exact (externalSubsetSeries_eq_zero_of_odd ε β g
+    exact (externalSubsetSeries_eq_zero_of_odd (E := 2) ε β g
       (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') B hB).2
   rw [← Finpartition.sum_sub_pair_partition_eq_sum_filter_not_le currentPairPartition κ
     (fun π => PowerSeries.C (externalPartitionSourceSign (E := 2) π)) currentPairPartition_card hodd,
@@ -624,10 +630,10 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
   rw [Finset.prod_insert (by decide :
     ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
   simp only [Finset.prod_singleton, κ]
-  rw [externalSubsetConnectedDiagramSeries_pair ε β g
+  rw [externalSubsetConnectedDiagramSeries_pair (E := 2) ε β g
       (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
       (by decide : (0 : Fin 4) < 1),
-    externalSubsetConnectedDiagramSeries_pair ε β g
+    externalSubsetConnectedDiagramSeries_pair (E := 2) ε β g
       (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
       (by decide : (2 : Fin 4) < 3)]
   unfold singleCurrentDiagramSeries
@@ -681,8 +687,9 @@ noncomputable def connectedBilinearCurrentDysonSeries
     normalizedSingleCurrentDysonSeries ε β μ τ g jx *
       normalizedSingleCurrentDysonSeries ε β μ τ' g jy
 
+open Classical in
 /-- The connected composite-current series is the weighted sum of the
-vacuum-free four-field series with the separated current partition removed. -/
+vacuum-free four-field series excluding partitions refining the current grouping. -/
 theorem connectedBilinearCurrentDysonSeries_eq_partitionSum
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) :
