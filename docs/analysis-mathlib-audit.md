@@ -62,7 +62,7 @@ directly. No new generic infinite-product theorem was needed for the current ver
 ## Project-specific compact spectral packaging
 
 Mathlib supplies eigenspaces and compact-operator primitives but not the complete package required by
-the repository. `Analysis/Operator/Spectral/` provides:
+the repository. `OperatorTheory/Spectral/` provides:
 
 - the nonzero real eigenvalue index with multiplicity;
 - a countable orthonormal eigenvector family;

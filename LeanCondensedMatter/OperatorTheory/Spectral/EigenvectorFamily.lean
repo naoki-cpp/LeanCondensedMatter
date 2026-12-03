@@ -128,7 +128,7 @@ eigenvector `eigenvectorFamily hT a` lies in a *nonzero*-eigenvalue eigenspace, 
 orthogonal to the eigenvalue-`0` eigenspace `ker T` (`IsSymmetric.orthogonalFamily_eigenspaces`),
 so their span is too. The first of the two structural facts combined by
 `orthogonal_closure_span_eigenvectorFamily`. -/
-theorem span_eigenvectorFamily_le_kernel_orthogonal (hT : IsCompactOperator T)
+private theorem span_eigenvectorFamily_le_kernel_orthogonal (hT : IsCompactOperator T)
     (hT' : T.IsSymmetric) :
     Submodule.span ℂ (Set.range (eigenvectorFamily hT)) ≤
       (Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ))ᗮ := by
@@ -147,7 +147,7 @@ equals the sum of *all* eigenspaces of `T` (over `ℂ`), which is dense by
 always real, no eigenspace outside `ℝ` (hence outside the kernel-or-nonzero-real split) is ever
 missed. The second of the two structural facts combined by
 `orthogonal_closure_span_eigenvectorFamily`. -/
-theorem kernel_sup_span_eigenvectorFamily_dense (hT : IsCompactOperator T)
+private theorem kernel_sup_span_eigenvectorFamily_dense (hT : IsCompactOperator T)
     (hT' : T.IsSymmetric) :
     ((Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ)) ⊔
       Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure = ⊤ := by

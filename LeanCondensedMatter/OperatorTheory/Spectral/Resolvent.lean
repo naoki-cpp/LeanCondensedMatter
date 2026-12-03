@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.RingTheory.Idempotents
-import LeanCondensedMatter.RingTheory.Idempotents.WeightedSum
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Analysis.CStarAlgebra.Spectrum
@@ -217,53 +216,6 @@ theorem not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
     (A := H →L[ℂ] H) hself hmem)
 
 omit [CompleteSpace H] in
-/-- Outside the spectrum, the shifted operator multiplied by the resolvent is the identity. -/
-theorem spectralShift_mul_resolvent_of_not_mem
-    (operator : H →L[ℂ] H) (z : ℂ) (hz : z ∉ spectrum ℂ operator) :
-    (algebraMap ℂ (H →L[ℂ] H) z - operator) * resolvent operator z = 1 := by
-  have hres : z ∈ resolventSet ℂ operator := spectrum.notMem_iff.mp hz
-  rw [spectrum.resolvent_eq hres]
-  exact hres.mul_val_inv
-
-omit [CompleteSpace H] in
-/-- Outside the spectrum, the resolvent multiplied by the shifted operator is the identity. -/
-theorem resolvent_mul_spectralShift_of_not_mem
-    (operator : H →L[ℂ] H) (z : ℂ) (hz : z ∉ spectrum ℂ operator) :
-    resolvent operator z * (algebraMap ℂ (H →L[ℂ] H) z - operator) = 1 := by
-  have hres : z ∈ resolventSet ℂ operator := spectrum.notMem_iff.mp hz
-  rw [spectrum.resolvent_eq hres]
-  exact hres.val_inv_mul
-
-omit [CompleteSpace H] in
-/-- Outside the spectrum, any right inverse of the spectral shift equals the canonical resolvent. -/
-theorem resolvent_eq_of_spectralShift_mul_eq_one_of_not_mem
-    (operator candidate : H →L[ℂ] H) (z : ℂ)
-    (hz : z ∉ spectrum ℂ operator)
-    (hleft : (algebraMap ℂ (H →L[ℂ] H) z - operator) * candidate = 1) :
-    resolvent operator z = candidate := by
-  exact left_inv_eq_right_inv (resolvent_mul_spectralShift_of_not_mem operator z hz) hleft
-
-omit [CompleteSpace H] in
-/-- A finite resolution of the identity by eigenoperators gives the canonical resolvent.
-Orthogonality is not needed: completeness and the diagonal action suffice. -/
-theorem resolvent_eq_sum_inv_smul_of_diagonal_action
-    {ι : Type*} [Fintype ι]
-    (operator : H →L[ℂ] H) (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℂ)
-    (hcomplete : ∑ i, P i = 1)
-    (haction : ∀ i, operator * P i = eigenvalue i • P i)
-    (z : ℂ) (hz : z ∉ spectrum ℂ operator)
-    (hne : ∀ i, z - eigenvalue i ≠ 0) :
-    resolvent operator z = ∑ i, (z - eigenvalue i)⁻¹ • P i := by
-  apply resolvent_eq_of_spectralShift_mul_eq_one_of_not_mem operator _ z hz
-  apply Algebra.mul_sum_inv_smul_eq_one_of_diagonal_action
-      (algebraMap ℂ (H →L[ℂ] H) z - operator) P
-      (fun i => z - eigenvalue i) hcomplete
-  · intro i
-    rw [sub_mul, haction i]
-    simp [Algebra.algebraMap_eq_smul_one, sub_smul]
-  · exact hne
-
-omit [CompleteSpace H] in
 /-- A resolvent acts on an eigenvector by the scalar resolvent factor. No self-adjointness is needed;
 only exclusion of the spectral parameter from the spectrum and the corresponding nonzero scalar
 shift. -/
@@ -275,7 +227,10 @@ theorem resolvent_apply_eigenvector
   let S : H →L[ℂ] H := algebraMap ℂ (H →L[ℂ] H) z - operator
   let G : H →L[ℂ] H := resolvent operator z
   have hGS : G * S = 1 := by
-    simpa [S, G] using resolvent_mul_spectralShift_of_not_mem operator z hz
+    have hres : z ∈ resolventSet ℂ operator := spectrum.notMem_iff.mp hz
+    dsimp [G, S]
+    rw [spectrum.resolvent_eq hres]
+    exact hres.val_inv_mul
   have hS_v : S v = (z - eigenvalue) • v := by
     change z • v - operator v = _
     rw [hv]
