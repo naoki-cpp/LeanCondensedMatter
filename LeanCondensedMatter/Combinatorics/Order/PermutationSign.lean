@@ -12,6 +12,16 @@ Neither the local slots nor the family index need an order.
 
 namespace Combinatorics
 
+/-- Changing the source and target coordinates of an equivalence multiplies the signs of
+the two coordinate permutations in the relative permutation. -/
+theorem sign_relative_equiv_trans {α β : Type*}
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    (fixed : α ≃ β) (localPerm : Equiv.Perm α) (globalPerm : Equiv.Perm β) :
+    Equiv.Perm.sign (fixed.symm.trans (localPerm.trans (fixed.trans globalPerm))) =
+      Equiv.Perm.sign globalPerm * Equiv.Perm.sign localPerm := by
+  change Equiv.Perm.sign (((fixed.symm.trans localPerm).trans fixed).trans globalPerm) = _
+  rw [Equiv.Perm.sign_trans, Equiv.Perm.sign_symm_trans_trans]
+
 private theorem ite_lt_eq_neg_one_pow {m : ℕ} (a b : Fin m) (hab : a ≠ b) :
     (if a < b then (1 : ℤˣ) else -1) = (-1) ^ (if b < a then 1 else 0) := by
   rcases lt_trichotomy a b with h | h | h
