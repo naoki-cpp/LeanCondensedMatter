@@ -358,22 +358,6 @@ theorem restrictComponent_reassemble (π : Finpartition S)
   exact (by
     simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh.symm)
 
-private theorem componentFamily_heq_of_partition_eq (d : VertexDiagram Leg S)
-    (π : Finpartition S)
-    (F : ∀ B : π.parts, {e : VertexDiagram Leg (B : Finset α) // e.IsConnected})
-    (hπ : d.vertexGraph.componentPartitionOn = π)
-    (hF : ∀ (B : Finset α) (hBπ : B ∈ π.parts)
-      (hBd : B ∈ d.vertexGraph.componentPartitionOn.parts),
-      (⟨d.restrictComponent hBd, d.restrictComponent_isConnected hBd⟩ :
-        {e : VertexDiagram Leg B // e.IsConnected}) = F ⟨B, hBπ⟩) :
-    HEq (fun B : d.vertexGraph.componentPartitionOn.parts =>
-      (⟨d.restrictComponent B.2, d.restrictComponent_isConnected B.2⟩ :
-        {e : VertexDiagram Leg (B : Finset α) // e.IsConnected})) F := by
-  subst π
-  apply heq_of_eq
-  funext B
-  exact hF B.1 B.2 B.2
-
 /-- The connected components of a labelled vertex diagram determine it uniquely. -/
 noncomputable def componentDecompositionEquiv :
     VertexDiagram Leg S ≃
@@ -389,8 +373,9 @@ noncomputable def componentDecompositionEquiv :
     have hπ : d.vertexGraph.componentPartitionOn = π :=
       componentPartition_reassemble π _ (fun B => (F B).2)
     apply Sigma.ext hπ
-    apply componentFamily_heq_of_partition_eq d π F hπ
-    intro B hBπ hBd
+    apply Finpartition.partFamily_heq_of_eq
+      (T := fun B => {e : VertexDiagram Leg B // e.IsConnected}) _ _ hπ
+    intro B hBd hBπ
     apply Subtype.ext
     exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
 
