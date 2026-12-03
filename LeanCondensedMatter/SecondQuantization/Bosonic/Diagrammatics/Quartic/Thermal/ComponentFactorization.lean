@@ -79,7 +79,6 @@ theorem QuarticDiagram.orderedThermalAmplitude_eq_prod_components
   classical
   unfold QuarticDiagram.orderedThermalAmplitude
   rw [Common.QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components d g]
-  simp only [Common.QuarticDiagram.restrictComponentConnected]
   rw [QuarticDiagram.orderedThermalPairingValue_eq_prod_components ε β μ d orders shuffle]
   rw [← Finset.prod_mul_distrib]
 

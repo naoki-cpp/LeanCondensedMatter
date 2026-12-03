@@ -1,13 +1,14 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
-import LeanCondensedMatter.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram
 
 set_option linter.style.header false
 
 /-!
 # Labelled quartic diagrams
 
-A `QuarticDiagram Label N S` assigns an arbitrary label to each vertex of `S` and perfectly pairs
-its four legs. The structure contains no operator algebra, exchange sign, or particle statistics.
+A quartic diagram is the constant four-leg specialization of a labelled vertex
+diagram. Flattened pairings are used only at interfaces with finite-position
+Wick and external-insertion constructions.
 -/
 
 namespace SecondQuantization
@@ -15,48 +16,14 @@ namespace Common
 
 open Combinatorics
 
-variable {Label : Type*} {N : ℕ}
+/-- The constant four-leg specialization of a dependent-leg vertex diagram. -/
+abbrev QuarticDiagram (Label : Type*) (N : ℕ) (S : Finset (Fin N)) :=
+  VertexDiagram (fun _ : Label => Fin 4) S
 
-/-- A labelled four-legged diagram on a finite vertex set. -/
-structure QuarticDiagram (Label : Type*) (N : ℕ) (S : Finset (Fin N)) where
-  /-- Label attached to each diagram vertex. -/
-  vertexLabel : ↥S → Label
-  /-- Perfect pairing of all quartic legs. -/
-  pairing : Pairing (2 * S.card)
-
-/-- Product of a commutative vertex-local weight over all vertices of a quartic diagram. -/
-noncomputable def QuarticDiagram.vertexWeight {M : Type*} [CommMonoid M]
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) (w : Label → M) : M :=
-  ∏ v : ↥S, w (d.vertexLabel v)
-
-@[ext]
-theorem QuarticDiagram.ext {S : Finset (Fin N)}
-    {d₁ d₂ : QuarticDiagram Label N S} (hv : d₁.vertexLabel = d₂.vertexLabel)
-    (hp : d₁.pairing = d₂.pairing) : d₁ = d₂ := by
-  cases d₁
-  cases d₂
-  cases hv
-  cases hp
-  rfl
-
-/-- A quartic diagram as its vertex-label function and pairing. -/
-def QuarticDiagram.equivPair {S : Finset (Fin N)} :
-    QuarticDiagram Label N S ≃
-      (↥S → Label) × Pairing (2 * S.card) where
-  toFun d := (d.vertexLabel, d.pairing)
-  invFun p := ⟨p.1, p.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-/-- Labelled quartic diagrams have decidable equality when their labels do. -/
-instance QuarticDiagram.instDecidableEq [DecidableEq Label]
-    {S : Finset (Fin N)} : DecidableEq (QuarticDiagram Label N S) :=
-  QuarticDiagram.equivPair.decidableEq
-
-/-- Labelled quartic diagrams form a finite type when their labels do. -/
-noncomputable instance QuarticDiagram.instFintype [Fintype Label]
-    {S : Finset (Fin N)} : Fintype (QuarticDiagram Label N S) :=
-  Fintype.ofEquiv _ QuarticDiagram.equivPair.symm
+/-- Flatten the diagram's incident-vertex leg coordinates for finite-position interfaces. -/
+noncomputable def QuarticDiagram.flatPairing {Label : Type*} {N : ℕ}
+    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) : Pairing (2 * S.card) :=
+  d.pairing.transport ((quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)
 
 end Common
 end SecondQuantization

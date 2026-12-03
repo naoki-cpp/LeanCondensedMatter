@@ -50,7 +50,7 @@ global pairing in the fixed vertex order, through the canonical component-pair e
 noncomputable def QuarticDiagram.fixedOrderComponentPairEmbedding
     {N : ℕ} {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
     (order : QuarticVertexOrder S) (C : d.vertexGraph.componentPartitionOn.parts) :
-    d.LocalOrderedPair (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C ↪
+    QuarticDiagram.LocalOrderedPair d (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C ↪
       (d.pairingInOrder order).NormalizedPair := by
   let orders := d.vertexGraph.componentPartitionOn.partOrdersOfOrder order
   let shuffle := d.fixedOrderComponentShuffle order
@@ -75,7 +75,7 @@ noncomputable def QuarticDiagram.fixedOrderComponentPairEmbedding
 private theorem QuarticDiagram.fixedOrderComponentPairEmbedding_apply
     {N : ℕ} {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
     (order : QuarticVertexOrder S) (C : d.vertexGraph.componentPartitionOn.parts)
-    (pr : d.LocalOrderedPair (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C) :
+    (pr : QuarticDiagram.LocalOrderedPair d (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C) :
     (d.fixedOrderComponentPairEmbedding order C pr).1 =
       (d.componentOrderedLeg (d.fixedOrderComponentShuffle order) C pr.1.1,
         d.componentOrderedLeg (d.fixedOrderComponentShuffle order) C pr.1.2) := by
@@ -91,7 +91,7 @@ private theorem QuarticDiagram.fixedOrderComponentPairEmbedding_apply
 theorem QuarticDiagram.fixedOrderComponentPairEmbedding_crosses_iff
     {N : ℕ} {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
     (order : QuarticVertexOrder S) (C : d.vertexGraph.componentPartitionOn.parts)
-    (p q : d.LocalOrderedPair (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C) :
+    (p q : QuarticDiagram.LocalOrderedPair d (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C) :
     Crosses (d.fixedOrderComponentPairEmbedding order C p).1
         (d.fixedOrderComponentPairEmbedding order C q).1 ↔
       Crosses p.1 q.1 := by
@@ -107,7 +107,7 @@ fixed global quartic order. -/
 theorem QuarticDiagram.fixedOrderPairComponent_fixedOrderComponentPairEmbedding
     {N : ℕ} {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
     (order : QuarticVertexOrder S) (C : d.vertexGraph.componentPartitionOn.parts)
-    (pr : d.LocalOrderedPair (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C) :
+    (pr : QuarticDiagram.LocalOrderedPair d (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) C) :
     d.fixedOrderPairComponent order (d.fixedOrderComponentPairEmbedding order C pr) = C := by
   apply Subtype.ext
   change d.vertexGraph.componentBlockOn
@@ -116,20 +116,22 @@ theorem QuarticDiagram.fixedOrderPairComponent_fixedOrderComponentPairEmbedding
     (C : Finset (Fin N))
   unfold SimpleGraph.componentBlockOn
   apply (d.vertexGraph.componentPartitionOn.part_eq_iff_mem C.2).2
-  let shuffle := d.fixedOrderComponentShuffle order
-  let localLeg := orderedLegToDiagramLeg (C : Finset (Fin N))
-    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order C) pr.1.1
-  have hleg := d.orderedLegToDiagramLeg_componentOrderedLeg
-    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) shuffle C pr.1.1
-  rw [d.assembleVertexOrder_fixedOrderComponentShuffle order] at hleg
-  change ((vertexOfLeg
-      (orderedLegToDiagramLeg S order
-        (d.fixedOrderComponentPairEmbedding order C pr).1.1) : ↥S) : Fin N) ∈
-    (C : Finset (Fin N))
-  rw [d.fixedOrderComponentPairEmbedding_apply, hleg]
-  have hv := d.vertexOfLeg_componentDiagramLeg_val C localLeg
-  rw [hv]
-  exact (vertexOfLeg localLeg).2
+  rw [d.fixedOrderComponentPairEmbedding_apply]
+  change ((quarticLegEquiv S) (orderedLegToDiagramLeg S order
+    (d.componentOrderedLeg (d.fixedOrderComponentShuffle order) C pr.1.1))).1.1 ∈
+      (C : Finset (Fin N))
+  simp only [orderedLegToDiagramLeg, Equiv.trans_apply, Equiv.apply_symm_apply,
+    Equiv.prodCongr_apply, d.orderedQuarticLegEquiv_componentOrderedLeg]
+  change (order ((d.fixedOrderComponentShuffle order).slotEquiv
+    ⟨C, (orderedQuarticLegEquiv _ pr.1.1).1⟩)).1 ∈ (C : Finset (Fin N))
+  have h := Finpartition.assembleOrder_apply_slot d.vertexGraph.componentPartitionOn
+    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order)
+    (d.fixedOrderComponentShuffle order) C (orderedQuarticLegEquiv _ pr.1.1).1
+  change d.assembleVertexOrder _ _ _ = _ at h
+  rw [d.assembleVertexOrder_fixedOrderComponentShuffle] at h
+  rw [h]
+  exact ((d.vertexGraph.componentPartitionOn.partOrdersOfOrder order C)
+    (orderedQuarticLegEquiv _ pr.1.1).1).2
 
 end Common
 end SecondQuantization
