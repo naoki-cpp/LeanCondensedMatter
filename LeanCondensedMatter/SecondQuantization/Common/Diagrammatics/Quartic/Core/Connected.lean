@@ -15,7 +15,7 @@ namespace Common
 abbrev ConnectedQuarticDiagram (Label : Type*) (N : ℕ) (S : Finset (Fin N)) :=
   {d : QuarticDiagram Label N S // d.IsConnected}
 
-noncomputable instance ConnectedQuarticDiagram.instFintype [Fintype Label]
+noncomputable instance ConnectedQuarticDiagram.instFintype {Label : Type*} [Fintype Label]
     {N : ℕ} {S : Finset (Fin N)} : Fintype (ConnectedQuarticDiagram Label N S) :=
   Fintype.ofFinite _
 
