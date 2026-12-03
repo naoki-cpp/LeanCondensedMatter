@@ -119,14 +119,14 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orde
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac).pairingInMixedOrder
         externalTime σ =
-      PairingOn.ofSplit splitting ext.pairing (vac.flatPairingInOrder order) := by
+      PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder order) := by
   intro S order splitting
   let slot := externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
   let fixed := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
   let leg := orderedLegToDiagramLeg S order
   let ambient := slot.trans fixed.symm
   change (PairingOn.ofSplit slot ext.pairing vac.flatPairing).transport fixed =
-    PairingOn.ofSplit splitting ext.pairing (vac.flatPairingInOrder order)
+    PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder order)
   calc
     _ = PairingOn.ofSplit ambient ext.pairing vac.flatPairing := by
       rw [PairingOn.ofSplit, PairingOn.transport_trans]
@@ -211,14 +211,14 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
         externalTime σ =
       PairingOn.ofSplit
         ((Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans split)
-        (ext.pairing.transport localFixed) (vac.flatPairingInOrder order) := by
+        (ext.pairing.transport localFixed) (vac.pairingInOrder order) := by
   intro S order localFixed split
   calc
-    _ = PairingOn.ofSplit split ext.pairing (vac.flatPairingInOrder order) :=
+    _ = PairingOn.ofSplit split ext.pairing (vac.pairingInOrder order) :=
       ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orderedVacuum
         T ext vac externalTime σ
     _ = _ := (PairingOn.ofSplit_reindex split ext.pairing
-      (vac.flatPairingInOrder order) localFixed
+      (vac.pairingInOrder order) localFixed
       (Equiv.refl (Fin (2 * (2 * S.card))))).symm
 
 /-- The external half of the reindexed mixed-time slot splitting is strictly
