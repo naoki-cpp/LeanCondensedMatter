@@ -73,8 +73,8 @@ theorem FamilySlotShuffleTo.legEquiv_lt_iff_slot_lt_of_ne
       σ.slotEquiv ⟨C, (ofLex q).1⟩ :=
     fun h => hBC (congrArg Sigma.fst (σ.slotEquiv.injective h))
   rw [Sigma.Lex.lt_def]
-  change (_ < _ ∨ ∃ h : σ.slotEquiv ⟨B, (ofLex p).1⟩ =
-    σ.slotEquiv ⟨C, (ofLex q).1⟩, _) ↔ _
+  change (σ.slotEquiv ⟨B, (ofLex p).1⟩ < σ.slotEquiv ⟨C, (ofLex q).1⟩ ∨
+    ∃ h : σ.slotEquiv ⟨B, (ofLex p).1⟩ = σ.slotEquiv ⟨C, (ofLex q).1⟩, _) ↔ _
   simp [hne]
 
 @[ext]
