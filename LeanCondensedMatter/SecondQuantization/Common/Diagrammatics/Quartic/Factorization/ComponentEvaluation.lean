@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Analysis.OrderedSimplex.FamilyShuffle
 import LeanCondensedMatter.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing
 import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
@@ -100,7 +99,7 @@ theorem QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components
         ∏ B : d.vertexGraph.componentPartitionOn.parts,
           ((d.restrictComponent B.2)).vertexWeight w := by
     simpa only [VertexDiagram.vertexWeight,
-      QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts, Fintype.prod_sigma] using
+      VertexDiagram.restrictComponent_vertexLabel_equivSigmaParts, Fintype.prod_sigma] using
       (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
         (fun v => w (d.vertexLabel v))).symm
   rw [hsign, hweight, Finset.prod_mul_distrib]

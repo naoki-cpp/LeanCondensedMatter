@@ -23,14 +23,6 @@ variable {Label : Type*} {N : ℕ}
 /-- A bijection between ordered slots and vertices of a finite vertex set. -/
 abbrev QuarticVertexOrder (S : Finset (Fin N)) := Fin S.card ≃ ↥S
 
-/-- A diagram's commutative vertex weight reindexed along a chosen vertex order. -/
-theorem QuarticDiagram.vertexWeight_eq_prod_vertexLabel_order {M : Type*} [CommMonoid M]
-    {S : Finset (Fin N)} {k : ℕ} (d : QuarticDiagram Label N S) (w : Label → M)
-    (order : Fin k ≃ ↥S) :
-    d.vertexWeight w = ∏ i : Fin k, w (d.vertexLabel (order i)) := by
-  rw [VertexDiagram.vertexWeight]
-  exact (Equiv.prod_comp order (fun v => w (d.vertexLabel v))).symm
-
 /-- The flattened-leg equivalence induced by a vertex order. -/
 noncomputable def orderedLegToDiagramLeg (S : Finset (Fin N)) {k : ℕ}
     (order : Fin k ≃ ↥S) :

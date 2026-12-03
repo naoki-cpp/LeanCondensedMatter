@@ -2,7 +2,6 @@ import LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentDecomposition
 import LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction
 
 set_option linter.style.header false
 
@@ -95,17 +94,6 @@ theorem QuarticDiagram.componentOrderedLeg_strictMono {S : Finset (Fin N)}
     (by ring : 2 * (2 * (B : Finset (Fin N)).card) = (B : Finset (Fin N)).card * 4)
     (by ring : 2 * (2 * S.card) = S.card * 4)
     (fun i => shuffle.slotEquiv ⟨B, i⟩) (shuffle.strictMono B)
-
-/-- Vertex labels agree between the assembled global diagram and a restricted component. -/
-theorem QuarticDiagram.restrictComponent_vertexLabel_componentOrder
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
-    (B : d.vertexGraph.componentPartitionOn.parts) (i : Fin (B : Finset (Fin N)).card) :
-    (d.restrictComponent B.2).vertexLabel (orders B i) =
-      d.vertexLabel (d.assembleVertexOrder orders shuffle (shuffle.slotEquiv ⟨B, i⟩)) := by
-  rw [d.restrictComponent_vertexLabel_equivSigmaParts]
-  exact congrArg d.vertexLabel
-    (Finpartition.assembleOrder_apply_slot _ orders shuffle B i).symm
 
 /-- The assembled global ordered pairing partner is the component ordered-leg embedding of the
 component-local ordered pairing partner. -/
