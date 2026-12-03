@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal
-import LeanCondensedMatter.Analysis.Operator.Diagonal
+import LeanCondensedMatter.OperatorTheory.Diagonal
 import Mathlib.Order.Filter.Finite
 
 set_option linter.style.header false

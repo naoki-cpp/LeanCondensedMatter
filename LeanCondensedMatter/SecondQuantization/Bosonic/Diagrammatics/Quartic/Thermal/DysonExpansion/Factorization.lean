@@ -96,7 +96,7 @@ theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
             QuarticDiagram.dysonThermalIntegrand ε β μ g (d.restrictComponent B.2) (orders B))
       funext τ
       dsimp only [QuarticDiagram.dysonThermalIntegrand]
-      rw [Common.QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components d g,
+      rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g,
         QuarticDiagram.orderedThermalPairingValue_eq_prod_components ε β μ d orders shuffle,
         QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrder ε d orders shuffle τ]
       simp only [FamilySlotShuffleTo.ambientIntegrand, QuarticDiagram.dysonThermalIntegrand,

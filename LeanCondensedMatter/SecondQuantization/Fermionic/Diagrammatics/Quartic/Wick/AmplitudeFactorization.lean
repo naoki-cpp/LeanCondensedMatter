@@ -68,7 +68,7 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
     quarticWickDiagramAmplitude ε β g d =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         quarticWickDiagramAmplitude ε β g (d.restrictComponent B.2) := by
-  exact Common.QuarticDiagram.integratedAmplitude_eq_prod_components β g
+  exact Common.vertexDiagram_integratedAmplitude_eq_prod_components β g
     (fun {_} d order => QuarticWickDiagram.contractionIntegrand ε β d order) d
     (fun orders shuffle τ =>
       d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle τ)

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.OperatorTheory.DiagonalExpectation
 import LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap

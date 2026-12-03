@@ -82,50 +82,29 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
       exact hvalue B pr.1.1 pr.1.2)
 
 
-/-- The statistics-independent complex Dyson sign times vertex weight factors over connected
-components. -/
-theorem QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) (w : Label → ℂ) :
-    (-1 : ℂ) ^ S.card * d.vertexWeight w =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        ((-1 : ℂ) ^ (B : Finset (Fin N)).card *
-          ((d.restrictComponent B.2)).vertexWeight w) := by
-  have hsign :
-      (-1 : ℂ) ^ S.card =
-        ∏ B : d.vertexGraph.componentPartitionOn.parts, (-1 : ℂ) ^ (B : Finset (Fin N)).card := by
-    simpa using (Finpartition.pow_card_eq_prod_parts d.vertexGraph.componentPartitionOn (-1 : ℂ))
-  have hweight :
-      d.vertexWeight w =
-        ∏ B : d.vertexGraph.componentPartitionOn.parts,
-          ((d.restrictComponent B.2)).vertexWeight w := by
-    simpa only [VertexDiagram.vertexWeight,
-      VertexDiagram.restrictComponent_vertexLabel_equivSigmaParts, Fintype.prod_sigma] using
-      (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
-        (fun v => w (d.vertexLabel v))).symm
-  rw [hsign, hweight, Finset.prod_mul_distrib]
-
 /-- Vertex-order integration preserves multiplicativity of a component-local integrand,
 including the Dyson sign and vertex weights. -/
-theorem QuarticDiagram.integratedAmplitude_eq_prod_components
+theorem vertexDiagram_integratedAmplitude_eq_prod_components
+    {α : Type*} [DecidableEq α] {Leg : Label → Type*}
     (β : ℝ) (g : Label → ℂ)
-    (I : ∀ {T : Finset (Fin N)}, QuarticDiagram Label N T →
-      QuarticVertexOrder T → (Fin T.card → ℝ) → ℂ)
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (hshuffle : ∀ (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
+    (I : ∀ {T : Finset α}, VertexDiagram Leg T →
+      (Fin T.card ≃ ↥T) → (Fin T.card → ℝ) → ℂ)
+    {S : Finset α} (d : VertexDiagram Leg S)
+    (hshuffle : ∀ (orders : d.vertexGraph.componentPartitionOn.PartOrders) (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
         (τ : Fin S.card → ℝ),
-      I d (d.assembleVertexOrder orders shuffle) τ =
+      I d (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =
         ∏ B : d.vertexGraph.componentPartitionOn.parts,
           I (d.restrictComponent B.2) (orders B) (shuffle.timeAssignment τ B))
     (hlocal : ∀ B : d.vertexGraph.componentPartitionOn.parts,
-      ∀ order : QuarticVertexOrder (B : Finset (Fin N)),
+      ∀ order : (Fin (B : Finset α).card ≃ ↥(B : Finset α)),
         intervalIntegral.MeasurableLocallyBounded (I (d.restrictComponent B.2) order)) :
     (-1 : ℂ) ^ S.card * d.vertexWeight g *
-      (∑ order : QuarticVertexOrder S, intervalIntegral.orderedSimplexIntegral S.card β (I d order)) =
+      (∑ order : (Fin S.card ≃ ↥S), intervalIntegral.orderedSimplexIntegral S.card β (I d order)) =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        ((-1 : ℂ) ^ (B : Finset (Fin N)).card *
+        ((-1 : ℂ) ^ (B : Finset α).card *
           (d.restrictComponent B.2).vertexWeight g *
-          ∑ order : QuarticVertexOrder (B : Finset (Fin N)),
-            intervalIntegral.orderedSimplexIntegral (B : Finset (Fin N)).card β
+          ∑ order : (Fin (B : Finset α).card ≃ ↥(B : Finset α)),
+            intervalIntegral.orderedSimplexIntegral (B : Finset α).card β
               (I (d.restrictComponent B.2) order)) := by
   classical
   have hsum :=
@@ -135,7 +114,7 @@ theorem QuarticDiagram.integratedAmplitude_eq_prod_components
       (fun B order => I (d.restrictComponent B.2) order)
       (fun orders shuffle => funext (hshuffle orders shuffle))
       hlocal
-  rw [d.dysonSign_mul_vertexWeight_eq_prod_components g, hsum, ← Finset.prod_mul_distrib]
+  rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
 end Common
 end SecondQuantization

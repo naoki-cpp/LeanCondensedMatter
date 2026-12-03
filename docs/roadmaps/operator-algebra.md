@@ -48,7 +48,7 @@ chosen Hilbert basis. Basis choices remain witnesses rather than mathematical da
 operator property.
 
 The self-adjoint spectral formulas use `IsTraceClass T` and explicit self-adjointness. The real-valued `spectralTrace` supplies eigenvalue-sum formulas, not a second bundled trace value. The neutral Hilbert-basis diagonal operator construction is owned by
-`Analysis/Operator/Diagonal.lean`.
+`OperatorTheory/Diagonal.lean`.
 
 For `hT : IsTraceClass T`, `hT.traceNorm` is the basis-independent trace norm, defined from the
 canonical squared Hilbert--Schmidt norm of `sqrt(|T|)`. Its Hilbert-basis diagonal formula is

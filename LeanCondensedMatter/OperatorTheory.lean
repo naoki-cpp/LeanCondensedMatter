@@ -4,6 +4,8 @@ import LeanCondensedMatter.OperatorTheory.Evolution.Bounded
 import LeanCondensedMatter.OperatorTheory.Unbounded
 import LeanCondensedMatter.OperatorTheory.Spectral
 import LeanCondensedMatter.OperatorTheory.POVM
+import LeanCondensedMatter.OperatorTheory.Diagonal
+import LeanCondensedMatter.OperatorTheory.DiagonalExpectation
 
 set_option linter.style.header false
 
@@ -12,5 +14,5 @@ set_option linter.style.header false
 
 Exponentials acting on eigenvectors, function-space operators, bounded unitary evolution,
 unbounded operator theory including resolvents and Stone evolution, spectral theory,
-and positive and projection-valued measures.
+positive and projection-valued measures, diagonal operators and their real expectations.
 -/

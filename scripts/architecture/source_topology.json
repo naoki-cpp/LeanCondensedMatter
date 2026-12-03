@@ -108,7 +108,7 @@
     {
       "id": "finiteDisorderClosures",
       "sourceRoots": [
-        "LeanCondensedMatter/Analysis/Operator",
+        "LeanCondensedMatter/OperatorAlgebra",
         "LeanCondensedMatter/Transport"
       ],
       "layers": [

@@ -79,7 +79,7 @@ theorem QuarticDiagram.orderedThermalAmplitude_eq_prod_components
         QuarticDiagram.orderedThermalAmplitude ε β μ g (d.restrictComponent B.2) (orders B) := by
   classical
   unfold QuarticDiagram.orderedThermalAmplitude
-  rw [Common.QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components d g]
+  rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g]
   rw [QuarticDiagram.orderedThermalPairingValue_eq_prod_components ε β μ d orders shuffle]
   rw [← Finset.prod_mul_distrib]
 
