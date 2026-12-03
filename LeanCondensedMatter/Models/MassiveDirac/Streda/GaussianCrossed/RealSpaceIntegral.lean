@@ -517,7 +517,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
     hbroadening hdisorder hpMax
 
 /-- The finite-radius `Psi` integral remains real because its pointwise trace kernel is real. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
+theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
     (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) :
     (finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
@@ -527,7 +527,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   intro radius
   apply intervalIntegral_im_eq_zero_of_forall
   intro angle
-  simp [Complex.mul_im]
+  simp [Complex.mul_im, finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel]
 
 /-- Crossed real-space trace integral with the two Gaussian disorder correlators attached.
 
@@ -541,16 +541,6 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpace
   (((disorderStrength ^ 2 : ℝ) : ℂ)) *
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       diagram v m probeEnergy broadening disorderStrength hbar pMax rMax
-
-/-- The explicit real disorder-pair weight preserves the reality of the regulated `Psi` integral. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_psi_im
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) :
-    (finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
-      .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
-  rw [Complex.mul_im,
-    finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im]
-  simp only [Complex.ofReal_im, mul_zero, zero_mul, add_zero]
 
 /-- With the two crossed disorder correlators explicit, the regulated crossed contribution vanishes
 identically at zero disorder strength. -/
