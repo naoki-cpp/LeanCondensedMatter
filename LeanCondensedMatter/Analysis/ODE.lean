@@ -1,8 +1,10 @@
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -14,33 +16,42 @@ set_option linter.style.header false
 /-!
 # Ordinary differential equations
 
-Explicit solutions of scalar linear equations and a Lyapunov energy estimate
+Explicit solutions of scalar linear equations on normed vector spaces and a Lyapunov energy estimate
 for the two-component radial first-order system.
 -/
 
-namespace Real
+namespace NormedSpace
 
-/-- A globally differentiable real function satisfying the scalar decay equation
-is determined by its initial value. The coefficient need not be positive. -/
-theorem eq_initial_mul_exp_neg_of_hasDerivAt (rate : ℝ) (f : ℝ → ℝ)
-    (hderiv : ∀ t, HasDerivAt f (-(rate * f t)) t) (t : ℝ) :
-    f t = f 0 * Real.exp (-(rate * t)) := by
-  let g : ℝ → ℝ := fun s => f s * Real.exp (rate * s)
-  have hgzero (s : ℝ) : HasDerivAt g 0 s := by
-    have he : HasDerivAt (fun u : ℝ => Real.exp (rate * u))
-        (Real.exp (rate * s) * rate) s := by
-      simpa only [id_eq, mul_one] using
-        (((hasDerivAt_id s).const_mul rate).exp)
-    change HasDerivAt (fun u : ℝ => f u * Real.exp (rate * u)) 0 s
-    convert (hderiv s).mul he using 1
-    ring
-  have h := is_const_of_deriv_eq_zero
-    (fun s => (hgzero s).differentiableAt)
-    (fun s => (hgzero s).deriv) t 0
-  simpa [g, mul_assoc, ← Real.exp_add] using
-    congrArg (fun x : ℝ => x * Real.exp (-(rate * t))) h
+/-- Solutions of a constant scalar linear ODE in a real or complex normed vector space
+are obtained by multiplying the initial value by the scalar exponential. -/
+theorem eq_exp_smul_initial_of_hasDerivAt {𝕜 E : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 𝕜 E]
+    [IsScalarTower ℝ 𝕜 E] (c : 𝕜) (f : ℝ → E)
+    (hf : ∀ t, HasDerivAt f (c • f t) t) (t : ℝ) :
+    f t = NormedSpace.exp (t • c) • f 0 := by
+  let g (s : ℝ) := NormedSpace.exp (s • (-c)) • f s
+  have hg (s : ℝ) : HasDerivAt g 0 s := by
+    have hp : HasDerivAt (fun r : ℝ => NormedSpace.exp (r • (-c)))
+        ((-c) * NormedSpace.exp (s • (-c))) s :=
+      hasDerivAt_exp_smul_const' (-c) s
+    have h := hp.smul (hf s)
+    have hz : NormedSpace.exp (s • (-c)) • (c • f s) +
+        ((-c) * NormedSpace.exp (s • (-c))) • f s = 0 := by
+      rw [smul_smul, ← add_smul]
+      have hscalar : NormedSpace.exp (s • (-c)) * c +
+          (-c) * NormedSpace.exp (s • (-c)) = 0 := by ring
+      rw [hscalar, zero_smul]
+    exact h.congr_deriv hz
+  have hconst := is_const_of_deriv_eq_zero
+    (fun s => (hg s).differentiableAt) (fun s => (hg s).deriv) t 0
+  have heq : NormedSpace.exp (-(t • c)) • f t = f 0 := by
+    simpa only [g, smul_neg, zero_smul, neg_zero, NormedSpace.exp_zero, one_smul] using hconst
+  let +nondep : NormedAlgebra ℚ 𝕜 := .restrictScalars ℚ ℝ 𝕜
+  have hunit : NormedSpace.exp (t • c) * NormedSpace.exp (-(t • c)) = 1 := by
+    rw [← NormedSpace.exp_add, add_neg_cancel, NormedSpace.exp_zero]
+  rw [← heq, smul_smul, hunit, one_smul]
 
-end Real
+end NormedSpace
 
 namespace RadialODE
 
