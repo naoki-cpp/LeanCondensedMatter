@@ -642,7 +642,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
 
 /-- Reversing the radial coordinate changes the crossed current block by `σ_z`
 conjugation together with the sign of the in-plane current insertion. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius
+theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius
     (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
