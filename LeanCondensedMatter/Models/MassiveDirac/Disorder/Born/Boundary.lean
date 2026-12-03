@@ -55,7 +55,7 @@ private theorem tendsto_arg_pauliGreenDenominator_zero_radial_broadening_zero
     rw [pauliGreenDenominator_radial_re]
     nlinarith [mass_sq_lt_probe_sq m probeEnergy hmetal]
   have him : (pauliGreenDenominator side v m 0 0 probeEnergy 0).im = 0 := by
-    simp
+    simp [pauliGreenDenominator_radial_im]
   have hslit : pauliGreenDenominator side v m 0 0 probeEnergy 0 ∈ Complex.slitPlane := by
     rw [Complex.mem_slitPlane_iff]
     exact Or.inl hre
@@ -80,7 +80,7 @@ private theorem tendsto_arg_pauliGreenDenominator_cutoff_broadening_zero
     rw [pauliGreenDenominator_radial_re]
     nlinarith
   have him : (pauliGreenDenominator side v m pMax 0 probeEnergy 0).im = 0 := by
-    simp
+    simp [pauliGreenDenominator_radial_im]
   have hden := tendsto_pauliGreenDenominator_radial_broadening_zero
     side v m probeEnergy pMax
   cases side with
