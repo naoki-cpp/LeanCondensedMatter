@@ -44,7 +44,8 @@ theorem quarticFreeThermalOrderedProduct_eq_quarticVertexSequenceOperator {n : â
       Common.quarticVertexSequenceOperator Bosonic.create Bosonic.annihilate q := by
   simp only [quarticFreeThermalOrderedProduct, FreeThermalField.orderedProduct, List.map_ofFn,
     quarticFreeThermalFieldFamily, Common.quarticVertexSequenceOperator]
-  exact Common.prod_orderedQuarticLegFamily_eq_vertexProducts
+  exact Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
+    (show 2 * (2 * n) = n * 4 by ring)
     (fun i l => (Common.quarticLocalLeg (q i) l).ladderOperator Bosonic.create Bosonic.annihilate)
 
 end
