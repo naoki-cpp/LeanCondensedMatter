@@ -54,7 +54,7 @@ theorem RepresentsFirstMoment.comp_map {N : Type*} [MeasurableSpace N]
 /-- POVMs with regular scalar measures agree on those measures if compactly supported
 continuous test functions have common first-moment representations. -/
 theorem vectorMeasure_eq_of_common_firstMoments
-    [TopologicalSpace Ω] [T2Space Ω] [LocallyCompactSpace Ω]
+    [TopologicalSpace Ω] [T2Space Ω] [LocallyCompactSpace Ω] [BorelSpace Ω]
     (P Q : POVM H Ω)
     (hP : ∀ x, (P.vectorMeasure x).Regular)
     (hQ : ∀ x, (Q.vectorMeasure x).Regular)
