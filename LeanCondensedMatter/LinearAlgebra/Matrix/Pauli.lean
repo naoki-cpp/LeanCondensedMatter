@@ -202,6 +202,21 @@ theorem pauliVectorCoefficient_eq_half_trace (M : PauliMatrix) (axis : PauliAxis
     pauliVectorCoefficient M axis = (pauliBasis axis * M).trace / 2 :=
   pauliScalarCoefficient_eq_half_trace (pauliBasis axis * M)
 
+/-- The vector coordinate functional vanishes on the scalar basis matrix. -/
+theorem pauliVectorCoefficient_one (axis : PauliAxis) :
+    pauliVectorCoefficient (1 : PauliMatrix) axis = 0 := by
+  rw [pauliVectorCoefficient_eq_half_trace, mul_one, trace_pauliBasis, zero_div]
+
+/-- The vector coordinate functionals are dual to the Pauli basis. -/
+theorem pauliVectorCoefficient_pauliBasis (basis axis : PauliAxis) :
+    pauliVectorCoefficient (pauliBasis basis) axis = Pi.single basis (1 : ℂ) axis := by
+  rw [pauliVectorCoefficient_eq_half_trace]
+  have h := trace_pauliBasis_mul_pauliCombination axis (Pi.single basis (1 : ℂ))
+  rw [show pauliCombination (Pi.single basis (1 : ℂ)) = pauliBasis basis by
+    cases basis <;> simp [pauliCombination_eq_components, pauliBasis, Pi.single_apply]] at h
+  rw [h]
+  ring
+
 /-- Scalar coordinate in matrix entries. -/
 theorem pauliScalarCoefficient_eq_entries (M : PauliMatrix) :
     pauliScalarCoefficient M = (M 0 0 + M 1 1) / 2 := by
