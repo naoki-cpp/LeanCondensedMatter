@@ -27,7 +27,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 /-- Arbitrary external-insertion Wick diagrams with the external field labels fixed. -/
 abbrev FixedExternalInsertionWickDiagram
     (Mode : Type*) (E n : ℕ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode) : Type _ :=
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
   {d : ExternalInsertionWickDiagram Mode E n // d.externalLabel = externalLabel}
 
 /-- Fixed-external diagrams with no purely vacuum connected component.
@@ -35,14 +35,14 @@ abbrev FixedExternalInsertionWickDiagram
 Several disconnected components meeting the external sector remain allowed. -/
 abbrev VacuumFreeFixedExternalInsertionWickDiagram
     (Mode : Type*) (E n : ℕ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode) : Type _ :=
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode) : Type _ :=
   {d : FixedExternalInsertionWickDiagram Mode E n externalLabel //
     HasNoVacuumComponent d.1.vertexGraph}
 
 /-- Order-`n` integrated diagram coefficient for fixed arbitrary external insertions. -/
 noncomputable def externalInsertionDysonCoefficient {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
@@ -51,7 +51,7 @@ noncomputable def externalInsertionDysonCoefficient {E : ℕ}
 /-- Order-`n` coefficient after discarding diagrams with pure vacuum components. -/
 noncomputable def vacuumFreeExternalInsertionDysonCoefficient {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E n externalLabel,
@@ -60,14 +60,14 @@ noncomputable def vacuumFreeExternalInsertionDysonCoefficient {E : ℕ}
 /-- Formal Dyson series for fixed arbitrary external insertions. -/
 noncomputable def externalInsertionDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (externalInsertionDysonCoefficient ε β g externalLabel externalTime)
 
 /-- Formal Dyson series restricted to diagrams with no pure vacuum connected component. -/
 noncomputable def vacuumFreeExternalInsertionDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (vacuumFreeExternalInsertionDysonCoefficient
     ε β g externalLabel externalTime)
@@ -81,7 +81,7 @@ The partition series is normalized to constant coefficient one because the diagr
 free Gibbs expectations, exactly as in the two-point expansion. -/
 noncomputable def partitionFunctionNormalizedExternalInsertionDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   externalInsertionDysonSeries ε β g externalLabel externalTime *
     (PowerSeries.normalizeByConstantCoeff

@@ -29,7 +29,7 @@ slot split equals the contraction of its standalone external half. This compares
 endpoints, before normalized pair orientation and crossing signs are transported. -/
 private theorem externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) n
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -84,7 +84,7 @@ ambient diagram. The arguments retain their given order; normalization of ambien
 pairs after reassembly is a separate assertion. -/
 theorem externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) n
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -133,7 +133,7 @@ a strictly antitone chamber. Neither kernel is assumed symmetric under
 reversal of the pair endpoints. -/
 theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) n
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -239,7 +239,7 @@ exactly the genuine external-support local reordering sign; the two standalone
 pairing evaluations keep their normalized endpoint orientations. -/
 theorem externalInsertionOfSlotSplit_globalSign_mul_mixedPairingEvaluation_eq_localSign_mul
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) n
       ((Finset.univ : Finset (Fin n)) \ T))

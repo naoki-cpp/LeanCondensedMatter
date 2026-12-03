@@ -25,9 +25,9 @@ variable {Mode : Type*} [LinearOrder Mode]
 noncomputable def twoPointTimedEventAtomicFields {n : ℕ} (i j : Mode)
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     TwoPointTimedEvent n → List (TimedField Mode)
-  | .inl e => [⟨twoPointExternalTimes τ τ' e, twoPointExternalLabels i j e⟩]
+  | .inl e => [⟨twoPointExternalTimes τ τ' e, Common.twoPointExternalLabels i j e⟩]
   | .inr v => List.ofFn fun l : Fin 4 =>
-      ⟨σ v, quarticLocalLegExternalFieldLabel (Common.quarticLocalLeg (q v) l)⟩
+      ⟨σ v, (Common.quarticLocalLeg (q v) l)⟩
 
 omit [LinearOrder Mode] in
 private theorem twoPointTimedEventAtomicFields_length {n : ℕ} (i j : Mode)

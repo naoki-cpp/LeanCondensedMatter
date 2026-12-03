@@ -30,8 +30,8 @@ variable {Mode : Type*}
 /-- The KMS factor of a free thermal field. -/
 noncomputable def FreeThermalField.kmsFactor (ε : Mode → ℝ) (β : ℝ) :
     FreeThermalField Mode → ℂ
-  | .annihilate i => Complex.exp ((β : ℂ) * (ε i : ℂ))
-  | .create i => Complex.exp (-(β : ℂ) * (ε i : ℂ))
+  | .annihilation i => Complex.exp ((β : ℂ) * (ε i : ℂ))
+  | .creation i => Complex.exp (-(β : ℂ) * (ε i : ℂ))
 
 /-- Thermal KMS rotation for a free bosonic field and an arbitrary supplied
 one-particle dispersion `ε` at explicit chemical potential `μ`.
@@ -48,18 +48,18 @@ theorem FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate
       (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp C.operator =
         C.kmsFactor (fun i => ε i - μ) β • (C.operator.comp (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) := by
     cases C with
-    | annihilate i =>
+    | annihilation i =>
         simpa only [FreeThermalField.operator, FreeThermalField.kmsFactor,
           Complex.ofReal_neg, neg_neg] using imaginaryTimeEvolveFree_comp_annihilate (fun i => ε i - μ) (-β) i
-    | create i =>
+    | creation i =>
         simpa only [FreeThermalField.operator, FreeThermalField.kmsFactor,
           Complex.ofReal_neg] using imaginaryTimeEvolveFree_comp_create (fun i => ε i - μ) (-β) i
   have hcyclic :
       Finsupp.tsumTrace (C.operator.comp ((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A)) =
         Finsupp.tsumTrace (((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A).comp C.operator) := by
     cases C with
-    | annihilate i => exact tsumTrace_annihilate_comp i _
-    | create i => exact tsumTrace_create_comp i _
+    | annihilation i => exact tsumTrace_annihilate_comp i _
+    | creation i => exact tsumTrace_create_comp i _
   unfold grandCanonicalGibbsExpectation
   rw [← LinearMap.comp_assoc, hmove, LinearMap.smul_comp,
     Finsupp.tsumTrace_smul, LinearMap.comp_assoc, hcyclic,

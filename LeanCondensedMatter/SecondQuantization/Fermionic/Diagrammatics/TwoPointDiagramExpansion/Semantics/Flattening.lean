@@ -28,7 +28,7 @@ noncomputable def twoPointTimedEventAtomicOperators {n : ℕ} (ε : Mode → ℝ
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     TwoPointTimedEvent n → List (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode)
   | .inl e =>
-      [externalFieldOperator ε (twoPointExternalTimes τ τ' e) (twoPointExternalLabels i j e)]
+      [externalFieldOperator ε (twoPointExternalTimes τ τ' e) (Common.twoPointExternalLabels i j e)]
   | .inr v =>
       List.ofFn fun l : Fin 4 =>
         imaginaryTimeEvolve ε (σ v) (quarticLocalLegOperator (q v) l)
@@ -36,7 +36,7 @@ noncomputable def twoPointTimedEventAtomicOperators {n : ℕ} (ε : Mode → ℝ
 private theorem twoPointTimedEventAtomicOperators_external {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) (e : Fin 2) :
     twoPointTimedEventAtomicOperators ε i j τ τ' q σ (Sum.inl e) =
-      [externalFieldOperator ε (twoPointExternalTimes τ τ' e) (twoPointExternalLabels i j e)] :=
+      [externalFieldOperator ε (twoPointExternalTimes τ τ' e) (Common.twoPointExternalLabels i j e)] :=
   rfl
 
 @[simp]

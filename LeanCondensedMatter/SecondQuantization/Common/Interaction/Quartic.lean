@@ -1,6 +1,6 @@
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.DeriveFintype
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 
 set_option linter.style.header false
 
@@ -36,34 +36,9 @@ structure QuarticVertexLabel (Mode : Type*) where
   annihilate₂ : Mode
   deriving DecidableEq, Fintype
 
-/-- One local leg of a quartic vertex, carrying both its ladder kind and mode. -/
-inductive QuarticLocalLeg (Mode : Type*) where
-  | create (mode : Mode)
-  | annihilate (mode : Mode)
-  deriving DecidableEq
-
-namespace QuarticLocalLeg
-
-/-- The signed free-energy shift carried by a quartic local leg. -/
-@[simp]
-def energyShift (ε : Mode → ℝ) : QuarticLocalLeg Mode → ℝ
-  | .create i => ε i
-  | .annihilate i => -ε i
-
-/-- Realize a quartic local leg using arbitrary creation and annihilation maps. -/
-@[simp]
-def operator (leg : QuarticLocalLeg Mode)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  match leg with
-  | .create i => create i
-  | .annihilate i => annihilate i
-
-end QuarticLocalLeg
-
 /-- The four semantic local legs of a quartic vertex, in fixed operator-composition order. -/
-abbrev quarticLocalLeg (q : QuarticVertexLabel Mode) : Fin 4 → QuarticLocalLeg Mode :=
-  ![.create q.create₁, .create q.create₂, .annihilate q.annihilate₂, .annihilate q.annihilate₁]
+abbrev quarticLocalLeg (q : QuarticVertexLabel Mode) : Fin 4 → FieldLabel Mode :=
+  ![.creation q.create₁, .creation q.create₂, .annihilation q.annihilate₂, .annihilation q.annihilate₁]
 
 /-- The free-energy shift of each local quartic leg. -/
 abbrev quarticLocalLegEnergyShift (ε : Mode → ℝ) (q : QuarticVertexLabel Mode) (l : Fin 4) : ℝ :=
@@ -77,7 +52,7 @@ def quarticVertexEnergyShift (ε : Mode → ℝ) (q : QuarticVertexLabel Mode) :
 abbrev quarticLocalLegOperator
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (q : QuarticVertexLabel Mode) (l : Fin 4) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  (quarticLocalLeg q l).operator create annihilate
+  (quarticLocalLeg q l).ladderOperator create annihilate
 
 /-- The fixed ordered quartic vertex operator constructed from arbitrary ladder maps. -/
 abbrev quarticVertexOperator

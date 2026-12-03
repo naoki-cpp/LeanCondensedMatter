@@ -118,7 +118,7 @@ The components on the right are indexed by the connected components of the assem
 theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleOrbit
     {E n : ℕ} (layout : ExternalInsertionBlockLayout E n)
     (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram (ExternalFieldLabel Mode) (QuarticVertexLabel Mode)
+      ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
         ((B : Finset (Fin (2 * E))).card / 2) n
         (layout.interactionBlock (Finset.univ : Finset (Fin n)) B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
