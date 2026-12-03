@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 import Mathlib.Tactic.Module
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Algebra.Star.Unitary
 
 set_option linter.style.header false
 
@@ -103,7 +104,7 @@ theorem IsFormalAdjoint.abs_im_mul_norm_le_norm_sub_smul
 variable [CompleteSpace H]
 
 /-- Self-adjoint specialization of the nonreal-shift lower bound. -/
-theorem isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul
+private theorem isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul
     (hA : IsSelfAdjoint A) (z : ℂ) (x : A.domain) :
     |z.im| * ‖(x : H)‖ ≤ ‖A x - z • (x : H)‖ := by
   have hadj : A.adjoint = A := LinearPMap.isSelfAdjoint_def.mp hA
@@ -112,7 +113,7 @@ theorem isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul
   exact hformal.abs_im_mul_norm_le_norm_sub_smul z x
 
 /-- A nonreal shift of a self-adjoint operator has trivial kernel on its domain. -/
-theorem isSelfAdjoint_sub_smul_eq_zero_iff
+private theorem isSelfAdjoint_sub_smul_eq_zero_iff
     (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) (x : A.domain) :
     A x - z • (x : H) = 0 ↔ x = 0 := by
   constructor
@@ -126,7 +127,7 @@ theorem isSelfAdjoint_sub_smul_eq_zero_iff
     simp
 
 /-- The domain-level nonreal shift of a self-adjoint operator is injective. -/
-theorem isSelfAdjoint_shiftDomainMap_injective
+private theorem isSelfAdjoint_shiftDomainMap_injective
     (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
     Function.Injective (shiftDomainMap A z) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -139,7 +140,7 @@ theorem isSelfAdjoint_shiftDomainMap_injective
 If `(A - z) xₙ` converges, the nonreal-shift lower bound makes `xₙ` a Cauchy sequence. Completeness
 provides a limit `x`, and the closed graph of the self-adjoint operator recovers `x ∈ D(A)` together
 with the limiting value of `A x`. -/
-theorem isSelfAdjoint_shiftDomainMap_range_isClosed
+private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
     (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
     _root_.IsClosed (Set.range (shiftDomainMap A z)) := by
   rw [← isSeqClosed_iff_isClosed]
@@ -196,7 +197,7 @@ theorem isSelfAdjoint_shiftDomainMap_range_isClosed
   abel
 
 /-- The orthogonal complement of the range of a nonreal self-adjoint shift is trivial. -/
-theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
+private theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
     (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
     (LinearMap.range (shiftDomainMap A z))ᗮ = ⊥ := by
   rw [eq_bot_iff]
@@ -238,29 +239,17 @@ theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
   change w = 0
   simpa [wdom] using congrArg Subtype.val hwzero
 
-/-- The range of a nonreal shift of a self-adjoint operator is dense. -/
-theorem isSelfAdjoint_shiftDomainMap_range_dense
-    (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
-    Dense (Set.range (shiftDomainMap A z)) := by
-  change Dense ((LinearMap.range (shiftDomainMap A z) : Submodule ℂ H) : Set H)
-  rw [dense_iff_closure_eq, ← Submodule.topologicalClosure_coe]
-  rw [(Submodule.topologicalClosure_eq_top_iff).2
-    (isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot hA hz)]
-  rfl
-
-/-- Every nonreal shift of a self-adjoint operator is surjective. -/
-theorem isSelfAdjoint_shiftDomainMap_surjective
-    (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
-    Function.Surjective (shiftDomainMap A z) := by
-  rw [← Set.range_eq_univ, ← (isSelfAdjoint_shiftDomainMap_range_isClosed hA hz).closure_eq]
-  exact dense_iff_closure_eq.mp (isSelfAdjoint_shiftDomainMap_range_dense hA hz)
-
 /-- Every nonreal shift of a self-adjoint operator is bijective on its operator domain. -/
 theorem isSelfAdjoint_shiftDomainMap_bijective
     (hA : IsSelfAdjoint A) {z : ℂ} (hz : z.im ≠ 0) :
-    Function.Bijective (shiftDomainMap A z) :=
-  ⟨isSelfAdjoint_shiftDomainMap_injective hA hz,
-    isSelfAdjoint_shiftDomainMap_surjective hA hz⟩
+    Function.Bijective (shiftDomainMap A z) := by
+  refine ⟨isSelfAdjoint_shiftDomainMap_injective hA hz, ?_⟩
+  rw [← Set.range_eq_univ, ← (isSelfAdjoint_shiftDomainMap_range_isClosed hA hz).closure_eq]
+  change closure ((LinearMap.range (shiftDomainMap A z) : Submodule ℂ H) : Set H) = Set.univ
+  rw [← Submodule.topologicalClosure_coe,
+    (Submodule.topologicalClosure_eq_top_iff).2
+      (isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot hA hz)]
+  rfl
 
 end
 
@@ -330,7 +319,7 @@ theorem shiftDomainMap_nonrealShiftInverseDomain
   exact (nonrealShiftLinearEquiv A hA z hz).apply_symm_apply y
 
 /-- The bounded inverse obeys the standard nonreal resolvent estimate pointwise. -/
-theorem norm_nonrealShiftInverseDomain_le
+private theorem norm_nonrealShiftInverseDomain_le
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
     ‖nonrealShiftInverseDomain A hA z hz y‖ ≤ |z.im|⁻¹ * ‖y‖ := by
   simpa only [nonrealShiftInverseDomain_apply] using
@@ -422,11 +411,12 @@ theorem nonrealResolvent_sub_nonrealResolvent_apply
       module
 
 /-- Bounded nonreal resolvents of one self-adjoint operator commute pairwise. -/
-theorem nonrealResolvent_mul_comm
+theorem nonrealResolvent_commute
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
     (z w : ℂ) (hz : z.im ≠ 0) (hw : w.im ≠ 0) :
-    nonrealResolvent A hA z hz * nonrealResolvent A hA w hw =
-      nonrealResolvent A hA w hw * nonrealResolvent A hA z hz := by
+    Commute (nonrealResolvent A hA z hz) (nonrealResolvent A hA w hw) := by
+  change nonrealResolvent A hA z hz * nonrealResolvent A hA w hw =
+    nonrealResolvent A hA w hw * nonrealResolvent A hA z hz
   ext y
   by_cases hzw : z = w
   · subst w
@@ -449,13 +439,6 @@ theorem nonrealResolvent_mul_comm
     have hne : z - w ≠ 0 := sub_ne_zero.mpr hzw
     have hcancel := congrArg (fun v : H => (z - w)⁻¹ • v) hscaled
     simpa [smul_smul, hne] using hcancel
-
-/-- `Commute`-packaged form of pairwise nonreal resolvent commutation. -/
-theorem nonrealResolvent_commute
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
-    (z w : ℂ) (hz : z.im ≠ 0) (hw : w.im ≠ 0) :
-    Commute (nonrealResolvent A hA z hz) (nonrealResolvent A hA w hw) := by
-  exact nonrealResolvent_mul_comm A hA z w hz hw
 
 private theorem star_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : (star z).im ≠ 0 := by
   simpa using neg_ne_zero.mpr hz
@@ -530,7 +513,7 @@ theorem cayleyTransform_adjoint
     ContinuousLinearMap.star_eq_adjoint, nonrealResolvent_adjoint, star_sub, star_star]
 
 /-- The Cayley transforms at `z` and `star z` are mutual inverses in this order. -/
-theorem cayleyTransform_conj_comp
+private theorem cayleyTransform_conj_comp
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
     cayleyTransform A hA (star z) (star_im_ne_zero hz) ∘L
         cayleyTransform A hA z hz = 1 := by
@@ -553,28 +536,18 @@ theorem cayleyTransform_conj_comp
     _ = y := hy
     _ = (1 : H →L[ℂ] H) y := by rfl
 
-/-- The Cayley transforms at `z` and `star z` are mutual inverses in the other order. -/
-theorem cayleyTransform_comp_conj
+/-- The Cayley transform at a nonreal spectral parameter is unitary. -/
+theorem cayleyTransform_mem_unitary
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
+    cayleyTransform A hA z hz ∈ unitary (H →L[ℂ] H) := by
+  rw [Unitary.mem_iff]
+  change ContinuousLinearMap.adjoint (cayleyTransform A hA z hz) ∘L
+      cayleyTransform A hA z hz = 1 ∧
     cayleyTransform A hA z hz ∘L
-        cayleyTransform A hA (star z) (star_im_ne_zero hz) = 1 := by
-  simpa using cayleyTransform_conj_comp A hA (star z) (star_im_ne_zero hz)
-
-/-- The Cayley transform is unitary: its adjoint is a left inverse. -/
-theorem cayleyTransform_adjoint_comp
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
-    ContinuousLinearMap.adjoint (cayleyTransform A hA z hz) ∘L
-        cayleyTransform A hA z hz = 1 := by
+      ContinuousLinearMap.adjoint (cayleyTransform A hA z hz) = 1
   rw [cayleyTransform_adjoint]
-  exact cayleyTransform_conj_comp A hA z hz
-
-/-- The Cayley transform is unitary: its adjoint is a right inverse. -/
-theorem cayleyTransform_comp_adjoint
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
-    cayleyTransform A hA z hz ∘L
-        ContinuousLinearMap.adjoint (cayleyTransform A hA z hz) = 1 := by
-  rw [cayleyTransform_adjoint]
-  exact cayleyTransform_comp_conj A hA z hz
+  exact ⟨cayleyTransform_conj_comp A hA z hz,
+    by simpa using cayleyTransform_conj_comp A hA (star z) (star_im_ne_zero hz)⟩
 
 end
 
