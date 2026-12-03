@@ -23,17 +23,6 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-! ## Reindexing into a sum over `QuarticWickDiagram`s -/
 
-/-- A diagram's fixed-order ordered-simplex contribution is the integral of its canonical pairing
-evaluation after transport to the chosen vertex order. -/
-theorem orderedSimplexContribution_eq_pairingEvaluation {N : ℕ} {S : Finset (Fin N)}
-    (ε : Mode → ℝ) (β : ℝ) (d : QuarticWickDiagram Mode N S)
-    (order : Common.QuarticVertexOrder S) :
-    d.orderedSimplexContribution ε β order =
-      intervalIntegral.orderedSimplexIntegral S.card β
-        (fun τ => flatVertexLegPairingEvaluation ε β
-          (fun i => d.vertexLabel (order i)) τ (d.pairingInOrder order)) := by
-  rfl
-
 /-- Summing fixed-order diagram contributions gives the vertex-label/pairing double sum in canonical
 evaluator form. -/
 theorem sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation
@@ -57,8 +46,7 @@ theorem sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation
           (Common.quarticDiagramEquivOrderedData order d) :=
         Finset.sum_congr rfl fun d _ => by
           simp only [Common.quarticDiagramEquivOrderedData]
-          rw [Common.QuarticDiagram.vertexWeight_eq_prod_vertexLabel_order d g order,
-            orderedSimplexContribution_eq_pairingEvaluation]
+          rw [Common.QuarticDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
           rfl
     _ = ∑ x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card,
         (∏ i, g (x.1 i)) *

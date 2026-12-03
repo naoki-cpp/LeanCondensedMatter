@@ -40,10 +40,6 @@ structure QuarticVertexLabel (Mode : Type*) where
 abbrev quarticLocalLeg (q : QuarticVertexLabel Mode) : Fin 4 → FieldLabel Mode :=
   ![.creation q.create₁, .creation q.create₂, .annihilation q.annihilate₂, .annihilation q.annihilate₁]
 
-/-- The free-energy shift of each local quartic leg. -/
-abbrev quarticLocalLegEnergyShift (ε : Mode → ℝ) (q : QuarticVertexLabel Mode) (l : Fin 4) : ℝ :=
-  (quarticLocalLeg q l).energyShift ε
-
 /-- The total free-energy shift of a quartic vertex. -/
 def quarticVertexEnergyShift (ε : Mode → ℝ) (q : QuarticVertexLabel Mode) : ℝ :=
   ε q.create₁ + ε q.create₂ - ε q.annihilate₁ - ε q.annihilate₂

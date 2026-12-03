@@ -194,6 +194,17 @@ noncomputable def interactionPicture (energy : Config → ℝ)
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   heisenbergEvolve energy τ V
 
+/-- Scalar factors can be extracted from an arbitrary ordered finite product of endomorphisms.
+No commutativity of the operators or restriction on the number of factors is required. -/
+theorem prod_ofFn_smul_end {n : ℕ} (c : Fin n → ℂ)
+    (A : Fin n → (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) :
+    (List.ofFn (fun i => c i • A i)).prod = (∏ i, c i) • (List.ofFn A).prod := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      simp only [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, ih,
+        Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul]
+
 /-- At zero imaginary time, the interaction picture is the original operator. -/
 @[simp]
 theorem interactionPicture_zero (energy : Config → ℝ)
