@@ -168,13 +168,12 @@ theorem spectralShift_mul_resolvent_spectralParameterOfRegulator
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) *
         resolvent hamiltonian (spectralParameterOfRegulator energy regulator) = 1 := by
-  exact QuantumTheory.spectralShift_mul_resolvent_of_not_mem
-    hamiltonian (spectralParameterOfRegulator energy regulator)
-    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
+  have hres : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
+    spectrum.notMem_iff.mp (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
       hamiltonian hself (spectralParameterOfRegulator energy regulator)
-      (by
-        rw [spectralParameterOfRegulator_im]
-        exact hregulator))
+      (by rw [spectralParameterOfRegulator_im]; exact hregulator))
+  rw [spectrum.resolvent_eq hres]
+  exact hres.mul_val_inv
 
 /-- For an arbitrary nonzero signed regulator, its resolvent multiplied by the spectral shift is
 the identity. -/
@@ -184,13 +183,12 @@ theorem resolvent_spectralParameterOfRegulator_mul_spectralShift
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) *
         (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) =
       1 := by
-  exact QuantumTheory.resolvent_mul_spectralShift_of_not_mem
-    hamiltonian (spectralParameterOfRegulator energy regulator)
-    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
+  have hres : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
+    spectrum.notMem_iff.mp (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
       hamiltonian hself (spectralParameterOfRegulator energy regulator)
-      (by
-        rw [spectralParameterOfRegulator_im]
-        exact hregulator))
+      (by rw [spectralParameterOfRegulator_im]; exact hregulator))
+  rw [spectrum.resolvent_eq hres]
+  exact hres.val_inv_mul
 
 /-- The resolvent quadratic form has the signed-regulator Herglotz identity in the orientation
 `⟪Gv,v⟫`. -/
