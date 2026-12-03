@@ -502,9 +502,7 @@ theorem realSpaceRashbaSpinDisplacement_conductivity_eq_finiteLehmannTable
   rw [QuantumTheory.LinearResponse.finiteLehmannTableResponse_ofEigenbasis
       system data D channel.source ω η,
     QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-      system data D channel.source ω η hη
-      (QuantumTheory.LinearResponse.eigenbasisTimeDomainSummable_of_finite
-        system data D channel.source)]
+      system data D channel.source ω η hη]
 
 
 /-! ## Single-electron spectral reduction in real space -/

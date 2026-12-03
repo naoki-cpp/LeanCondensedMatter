@@ -85,7 +85,7 @@ theorem infiniteTimeAdiabaticDirectionalConductivity_eq_finiteKuboGreenwood
   unfold ResponseChannel.infiniteTimeAdiabaticResponse
   rw [infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-    system data _ _ ω η hη (eigenbasisTimeDomainSummable_of_finite system data _ _)]
+    system data _ _ ω η hη]
 end
 end Transport
 end Fermionic
