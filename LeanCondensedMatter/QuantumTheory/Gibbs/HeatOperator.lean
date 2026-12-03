@@ -58,7 +58,8 @@ theorem spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction [FiniteDimensional 
   have h := heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (gibbsOp hamiltonian β) htrace b E β (fun i => by
       simpa only [eigenbasisBoltzmannWeight] using gibbsOp_apply_eigenvector hamiltonian β (hE i))
-  rw [htrace.trace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint] at h
+  rw [← htrace.coe_realTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint,
+    htrace.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint] at h
   exact Complex.ofReal_injective h
 
 /-- The bounded-Hamiltonian Gibbs state and the energy-eigenbasis construction give the same

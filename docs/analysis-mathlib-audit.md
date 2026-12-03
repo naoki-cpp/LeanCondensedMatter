@@ -99,8 +99,8 @@ The basis-independent general complex trace is `IsTraceClass.trace`. For self-ad
 trace-class operators, `IsTraceClass.realTrace` transports that proved-real scalar losslessly to
 `ℝ` through `Complex.selfAdjointEquiv`. The real-valued `spectralTrace` remains the
 eigenvalue-sum representation for compact self-adjoint operators rather than the canonical trace API.
-On the overlap, `IsTraceClass.trace_eq_spectralTrace` identifies the general complex trace with the
-coercion of that spectral sum to `ℂ`.
+On the overlap, `IsTraceClass.realTrace_eq_spectralTrace` and `IsTraceClass.coe_realTrace`
+identify the general complex trace with the coercion of the spectral sum to `ℂ`.
 
 ## Hilbert–Schmidt API
 

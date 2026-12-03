@@ -1,5 +1,6 @@
 import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.Analysis.Operator.Diagonal
 import LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
@@ -76,6 +77,15 @@ theorem isTraceClass_iff_isTraceClassWrt {ι : Type*} (d : HilbertBasis ι ℂ H
     (isHilbertSchmidt_iff_isHilbertSchmidtWrt d (CFC.sqrt (CFC.abs T)))
 
 
+/-- A bounded operator diagonal in a Hilbert basis is trace class exactly when its
+complex diagonal weights are absolutely summable. -/
+theorem isTraceClass_iff_summable_diagonal_weights {T : H →L[ℂ] H}
+    {ι : Type*} (b : HilbertBasis ι ℂ H) (w : ι → ℂ)
+    (hdiag : ∀ i, T (b i) = w i • b i) :
+    IsTraceClass T ↔ Summable (fun i => ‖w i‖) := by
+  rw [isTraceClass_iff_isTraceClassWrt b T, IsTraceClassWrt]
+  simp only [b.diagonalExpectationValue_abs_of_diagonal w hdiag]
+
 /-! ## Trace norm -/
 
 namespace IsTraceClass
@@ -91,6 +101,15 @@ theorem hasSum_abs_diagonalExpectationValue {T : H →L[ℂ] H}
       (CFC.abs_nonneg T).isSelfAdjoint (d i)) hT.traceNorm := by
   simpa only [traceNorm, diagonalExpectationValue_abs_eq_norm_sq_sqrt_abs] using
     IsHilbertSchmidt.hasSum_norm_sq_apply hT d
+
+
+/-- The absolute diagonal weights sum to the trace norm. -/
+theorem hasSum_norm_diagonal_weights {T : H →L[ℂ] H} (hT : IsTraceClass T)
+    {ι : Type*} (b : HilbertBasis ι ℂ H) (w : ι → ℂ)
+    (hdiag : ∀ i, T (b i) = w i • b i) :
+    HasSum (fun i => ‖w i‖) hT.traceNorm := by
+  simpa only [b.diagonalExpectationValue_abs_of_diagonal w hdiag] using
+    hT.hasSum_abs_diagonalExpectationValue b
 
 end IsTraceClass
 
@@ -215,3 +234,16 @@ theorem orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
 end IsTraceClass
 
 end ContinuousLinearMap
+
+namespace HilbertBasis
+
+open ContinuousLinearMap
+
+variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- A diagonal operator with absolutely summable complex coefficients is trace class. -/
+theorem diagonalOp_isTraceClass (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
+    (ha : Summable fun i => ‖a i‖) : IsTraceClass (diagonalOp b a) :=
+  (isTraceClass_iff_summable_diagonal_weights b a (diagonalOp_apply_basis b a ha)).2 ha
+
+end HilbertBasis
