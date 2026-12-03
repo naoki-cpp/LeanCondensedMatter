@@ -123,10 +123,10 @@ theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Ob
         (eigenvectorFamily ρ.isTraceClass.isCompact a))
       (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
         ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
-  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
-    (by simpa only [DensityOperator.expectation_apply] using
-      (Complex.coe_selfAdjointEquiv
-        ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
+  apply Complex.hasSum_ofReal.mp
+  rw [Complex.coe_selfAdjointEquiv]
+  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
+    ρ.hasSum_expectation_term A.1
 
 /-- Schrödinger and Heisenberg trace pairings agree for every unitary. -/
 theorem DensityOperator.expectation_unitaryConjugate (ρ : DensityOperator H)

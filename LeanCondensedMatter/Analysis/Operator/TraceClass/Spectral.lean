@@ -189,17 +189,6 @@ theorem IsTraceClass.realTrace_eq_spectralTrace
     hself (fun c => c) rfl (fun _ _ hv => hv)
   exact ((hb _).mp (hT.hasSum_realTrace hself b)).tsum_eq.symm
 
-/-- `spectralTrace` can be computed against any Hilbert basis using lossless diagonal expectation
-values. -/
-theorem hasSum_diagonalExpectationValue_eq_spectralTrace
-    (hT : IsCompactOperator T) (hTself : IsSelfAdjoint T)
-    (h : HasSummableRealEigenvalues T) {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    HasSum (fun i => diagonalExpectationValue T hTself (d i)) (spectralTrace T) := by
-  have htrace : IsTraceClass T :=
-    (isTraceClass_iff_hasSummableRealEigenvalues hT hTself).mpr h
-  rw [← htrace.realTrace_eq_spectralTrace hTself]
-  exact htrace.hasSum_realTrace hTself d
-
 /-- On self-adjoint trace-class operators, the general complex trace agrees with the real spectral
 trace after coercion to `ℂ`. -/
 theorem IsTraceClass.trace_eq_spectralTrace
@@ -239,19 +228,6 @@ theorem IsTraceClass.hasSum_trace_comp_right_diagonal
   exact HasSum.congr_fun ((hT.comp_left A).hasSum_trace b) fun i => by
     rw [mul_apply_eq_comp, hdiag i, map_smul, inner_smul_right]
 
-/-- For real diagonal weights and a self-adjoint bounded factor, the trace pairing
-has the corresponding lossless real series. -/
-theorem IsTraceClass.hasSum_real_trace_comp_right_diagonal
-    (hT : IsTraceClass T) (A : H →L[ℂ] H) (hA : IsSelfAdjoint A) {ι : Type*}
-    (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
-    (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i)
-    {r : ℝ} (hr : (hT.comp_right A).trace = (r : ℂ)) :
-    HasSum (fun i => w i * diagonalExpectationValue A hA (b i)) r := by
-  apply Complex.hasSum_ofReal.mp
-  rw [← hr]
-  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
-    hT.hasSum_trace_comp_right_diagonal A b (fun i => (w i : ℂ)) hdiag
-
 /-- The complex trace of a trace-class operator diagonal in a Hilbert basis is the sum
 of its diagonal weights. -/
 theorem IsTraceClass.hasSum_complex_diagonal_weights
@@ -287,33 +263,28 @@ theorem IsTraceClass.hasSum_diagonal_weights
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) {ι : Type*}
     (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
     (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i) :
-    HasSum w (hT.realTrace hself) :=
-  HasSum.congr_fun (hT.hasSum_realTrace hself b) fun i => by
-    symm
-    apply Complex.ofReal_injective
-    rw [coe_diagonalExpectationValue_right, hdiag i, inner_smul_right,
-      inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
-    simp
+    HasSum w (hT.realTrace hself) := by
+  apply Complex.hasSum_ofReal.mp
+  rw [hT.coe_realTrace hself]
+  exact hT.hasSum_complex_diagonal_weights b (fun i => (w i : ℂ)) hdiag
 
-/-- A positive trace-class factor has continuous trace pairings with uniformly bounded
+/-- A diagonal trace-class factor has continuous trace pairings with uniformly bounded
 operator families whose diagonal matrix coefficients in its diagonalizing basis are continuous.
-Operator-norm continuity of the family is not required. -/
+Neither positivity of the factor nor operator-norm continuity of the family is required. -/
 theorem IsTraceClass.continuous_trace_comp_right_of_diagonal
-    (hT : IsTraceClass T) (hpos : T.IsPositive)
-    {X ι : Type*} [TopologicalSpace X] (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
-    (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i)
+    (hT : IsTraceClass T)
+    {X ι : Type*} [TopologicalSpace X] (b : HilbertBasis ι ℂ H) (w : ι → ℂ)
+    (hdiag : ∀ i, T (b i) = w i • b i)
     (F : X → (H →L[ℂ] H)) (C : ℝ) (hbound : ∀ t, ‖F t‖ ≤ C)
     (hcoeff : ∀ i, Continuous (fun t => inner ℂ (b i) (F t (b i)))) :
     Continuous (fun t => (hT.comp_right (F t)).trace) := by
   have heq : (fun t => (hT.comp_right (F t)).trace) =
-      (fun t => ∑' i, (w i : ℂ) * inner ℂ (b i) (F t (b i))) :=
-    funext fun t => (hT.hasSum_trace_comp_right_diagonal (F t) b
-      (fun i => (w i : ℂ)) hdiag).tsum_eq.symm
+      (fun t => ∑' i, w i * inner ℂ (b i) (F t (b i))) :=
+    funext fun t => (hT.hasSum_trace_comp_right_diagonal (F t) b w hdiag).tsum_eq.symm
   rw [heq]
   apply continuous_tsum (fun i => continuous_const.mul (hcoeff i))
-    ((hT.hasSum_diagonal_weights hpos.isSelfAdjoint b w hdiag).summable.mul_right C)
+    ((hT.hasSum_complex_diagonal_weights b w hdiag).summable.norm.mul_right C)
   intro i t
-  have hw := diagonal_weight_nonneg hpos b w hdiag i
   have hnorm : ‖b i‖ = 1 := b.orthonormal.1 i
   have hdiag' : ‖inner ℂ (b i) (F t (b i))‖ ≤ C := by
     calc
@@ -321,8 +292,8 @@ theorem IsTraceClass.continuous_trace_comp_right_of_diagonal
       _ ≤ ‖b i‖ * (‖F t‖ * ‖b i‖) :=
         mul_le_mul_of_nonneg_left ((F t).le_opNorm _) (norm_nonneg _)
       _ ≤ C := by simpa only [hnorm, one_mul, mul_one] using hbound t
-  simpa only [Pi.mul_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hw] using
-    mul_le_mul_of_nonneg_left hdiag' hw
+  simpa only [Pi.mul_apply, norm_mul] using
+    mul_le_mul_of_nonneg_left hdiag' (norm_nonneg (w i))
 
 /-- The trace pairing with any bounded operator is the convergent eigenvector-weighted
 diagonal series of a self-adjoint trace-class operator. Neither positivity nor normalization
@@ -333,65 +304,26 @@ theorem IsTraceClass.hasSum_trace_comp_right_eigenvector
       (inner ℂ (eigenvectorFamily hT.isCompact a)
         (A (eigenvectorFamily hT.isCompact a)) : ℂ)) (hT.comp_right A).trace := by
   classical
-  rw [hT.trace_comp_comm A]
   obtain ⟨u, b, j, hj, hb_j, hker⟩ :=
     exists_hilbertBasis_extension_eigenvectorFamily hT.isCompact hself.isSymmetric
-  let g : u → ℂ := fun i => inner ℂ (b i) ((A * T) (b i))
-  have hpoint (a : EigenvectorIndex T) :
-      g (j a) = (a.1.1 : ℂ) *
-        inner ℂ (eigenvectorFamily hT.isCompact a) (A (eigenvectorFamily hT.isCompact a)) := by
-    change inner ℂ (b (j a)) ((A * T) (b (j a))) = _
-    have hev : T (eigenvectorFamily hT.isCompact a) =
-        (a.1.1 : ℂ) • eigenvectorFamily hT.isCompact a :=
-      apply_eigenvectorFamily hT.isCompact a
-    rw [hb_j, mul_apply_eq_comp, hev, map_smul, inner_smul_right]
-  have hzero (x : u) (hx : x ∉ Set.range j) : g x = 0 := by
-    change inner ℂ (b x) ((A * T) (b x)) = 0
-    simp [mul_apply_eq_comp, hker x hx]
-  have hfull : HasSum g (hT.comp_left A).trace := (hT.comp_left A).hasSum_trace b
-  simpa only [Function.comp_apply] using
-    HasSum.congr_fun ((hj.hasSum_iff hzero).mpr hfull) fun a => (hpoint a).symm
-
-/-- The spectral trace pairing with a self-adjoint bounded operator is a lossless real series.
-The real sum value is identified by its exact complex embedding. -/
-theorem IsTraceClass.hasSum_real_trace_comp_right_eigenvector
-    (hT : IsTraceClass T) (hself : IsSelfAdjoint T) (A : H →L[ℂ] H)
-    (hA : IsSelfAdjoint A) {r : ℝ} (hr : (hT.comp_right A).trace = (r : ℂ)) :
-    HasSum (fun a : EigenvectorIndex T => a.1.1 *
-      diagonalExpectationValue A hA (eigenvectorFamily hT.isCompact a)) r := by
-  apply Complex.hasSum_ofReal.mp
-  rw [← hr]
-  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
-    hT.hasSum_trace_comp_right_eigenvector hself A
+  let w : u → ℂ := fun i => if h : i ∈ Set.range j then
+    ((Classical.choose h).1.1 : ℂ) else 0
+  have hw (a : EigenvectorIndex T) : w (j a) = (a.1.1 : ℂ) := by
+    have h : j a ∈ Set.range j := ⟨a, rfl⟩
+    have he : Classical.choose h = a := hj (Classical.choose_spec h)
+    simp only [w, dif_pos h, he]
+  have hdiag (i : u) : T (b i) = w i • b i := by
+    by_cases hi : i ∈ Set.range j
+    · obtain ⟨a, rfl⟩ := hi
+      rw [hw, hb_j]
+      exact apply_eigenvectorFamily hT.isCompact a
+    · simp [w, hi, hker i hi]
+  let g : u → ℂ := fun i => w i * inner ℂ (b i) (A (b i))
+  have hzero (i : u) (hi : i ∉ Set.range j) : g i = 0 := by
+    simp [g, w, hi]
+  have hfull : HasSum g (hT.comp_right A).trace :=
+    hT.hasSum_trace_comp_right_diagonal A b w hdiag
+  simpa only [Function.comp_apply, g, hw, hb_j] using (hj.hasSum_iff hzero).mpr hfull
 
 end ContinuousLinearMap
 
-/-! ## Spectral trace for positive diagonal operators -/
-
-noncomputable section
-
-namespace HilbertBasis
-
-open ContinuousLinearMap
-
-variable {ι : Type*}
-
-/-- The spectral trace of a diagonal operator with nonnegative weights is their sum. -/
-theorem spectralTrace_diagonalOp_eq_tsum (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
-    (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i) :
-    spectralTrace (diagonalOp b (fun i => (a i : ℂ))) = ∑' i, a i := by
-  let T := diagonalOp b (fun i => (a i : ℂ))
-  let hpos := diagonalOp_isPositive b a ha ha_nonneg
-  let hstc := diagonalOp_isTraceClass b a ha ha_nonneg
-  have htrace := hstc.hasSum_realTrace hpos.isSelfAdjoint b
-  rw [hstc.realTrace_eq_spectralTrace hpos.isSelfAdjoint] at htrace
-  have hpoint :
-      (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i)) = a := by
-    funext i
-    simpa [T] using diagonalExpectationValue_diagonalOp b a ha ha_nonneg i
-  change HasSum (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i))
-    (spectralTrace T) at htrace
-  rw [hpoint] at htrace
-  exact htrace.tsum_eq.symm
-
-end HilbertBasis
