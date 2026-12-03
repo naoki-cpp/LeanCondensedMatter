@@ -245,7 +245,7 @@ theorem isSelfAdjoint_shiftDomainMap_bijective
     Function.Bijective (shiftDomainMap A z) := by
   refine ⟨isSelfAdjoint_shiftDomainMap_injective hA hz, ?_⟩
   rw [← Set.range_eq_univ, ← (isSelfAdjoint_shiftDomainMap_range_isClosed hA hz).closure_eq]
-  change closure ((LinearMap.range (shiftDomainMap A z) : Submodule ℂ H) : Set H) = Set.univ
+  change _root_.closure ((LinearMap.range (shiftDomainMap A z) : Submodule ℂ H) : Set H) = Set.univ
   rw [← Submodule.topologicalClosure_coe,
     (Submodule.topologicalClosure_eq_top_iff).2
       (isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot hA hz)]
