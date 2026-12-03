@@ -111,11 +111,14 @@ theorem summable_norm_eigenbasisForwardWeight
     Summable (fun mn : ι × ι => ‖eigenbasisForwardWeight system data A B mn‖) := by
   have hbound (T : H →L[ℂ] H) (i : ι) : ‖T (data.basis i)‖ ≤ ‖T‖ := by
     simpa only [data.basis.orthonormal.1 i, mul_one] using T.le_opNorm (data.basis i)
-  simpa only [eigenbasisForwardWeight, ContinuousLinearMap.adjoint_inner_left] using
-    data.basis.summable_norm_weighted_inner_mul_inner data.probability
-      data.probability_hasSum.summable data.probability_nonneg
-      (fun i => (ContinuousLinearMap.adjoint A) (data.basis i)) (fun i => B (data.basis i))
-      ‖ContinuousLinearMap.adjoint A‖ ‖B‖ (hbound (ContinuousLinearMap.adjoint A)) (hbound B)
+  refine (data.basis.summable_norm_weighted_inner_mul_inner data.probability
+    data.probability_hasSum.summable data.probability_nonneg
+    (fun i => (ContinuousLinearMap.adjoint A) (data.basis i)) (fun i => B (data.basis i))
+    ‖ContinuousLinearMap.adjoint A‖ ‖B‖ (hbound (ContinuousLinearMap.adjoint A))
+    (hbound B)).congr ?_
+  intro mn
+  simp only [eigenbasisForwardWeight, ContinuousLinearMap.adjoint_inner_left,
+    RCLike.ofReal_eq_complex_ofReal]
 
 /-- The canonical Lehmann transition weights are absolutely summable without a finite-index
 hypothesis. -/
