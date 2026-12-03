@@ -44,9 +44,10 @@ private theorem prod_timedFieldOperator_quarticLegFieldForSequence
       (List.ofFn (fun i : Fin n =>
         Common.heisenbergEvolve (fermionEnergy ε) (τ i)
           (Common.quarticVertexOperator create annihilate (q i)))).prod
-  simp only [Common.orderedQuarticLegFamily, Common.orderedQuarticLegEquiv]
-  rw [Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
-    (show 2 * (2 * n) = n * 4 by ring)]
+  refine (Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
+    (show 2 * (2 * n) = n * 4 by ring)
+    (fun i l => Common.heisenbergEvolve (fermionEnergy ε) (τ i)
+      (Common.quarticLocalLegOperator create annihilate (q i) l))).trans ?_
   apply congrArg List.prod
   apply congrArg List.ofFn
   funext i
