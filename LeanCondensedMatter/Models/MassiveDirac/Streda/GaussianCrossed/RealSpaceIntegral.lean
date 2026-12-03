@@ -436,9 +436,24 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         exact gaussianCrossedTraceKernel_spinRotation_conjugate
           diagram greenR greenA rotated radius angle
     _ = _ := by
+      have ht (a b : Fin 2) :
+          finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+              diagram v m probeEnergy broadening disorderStrength hbar pMax radius a b =
+            gaussianCrossedTraceKernel diagram greenR greenA
+              (fun axis ρ => if axis = 0 then current a ρ else current b ρ) radius := by
+        change gaussianCrossedTraceKernel diagram greenR greenA
+          (fun axis ρ => current (if axis = 0 then a else b) ρ) radius = _
+        apply congrArg (fun J : Fin 2 → ℝ → Matrix2 =>
+          gaussianCrossedTraceKernel diagram greenR greenA J radius)
+        funext axis ρ
+        split_ifs <;> rfl
+      have h01 : (fun (axis : Fin 2) (ρ : ℝ) =>
+          if axis = 0 then current 0 ρ else current 1 ρ) = current := by
+        funext axis ρ
+        fin_cases axis <;> rfl
       rw [gaussianCrossedTraceKernel_rotated_sources
         diagram greenR greenA current radius (Real.cos angle) (Real.sin angle)]
-      rfl
+      simp only [ht, if_same, h01]
 
 /-- If the full angular crossed trace transforms as the `xy` component of
 its canonical radial source-pair trace tensor under SO(2), the *complete*
