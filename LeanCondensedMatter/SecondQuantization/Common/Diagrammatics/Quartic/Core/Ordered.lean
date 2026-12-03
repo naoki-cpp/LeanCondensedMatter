@@ -55,9 +55,9 @@ theorem QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv
           ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex)) := by
   rw [pairingInOrder, flatPairing, PairingOn.transport_trans]
   change d.pairing.transport _ =
-    (d.pairing.transport (VertexDiagram.orderedLegEquiv d.vertexLabel order)).transport _
+    (d.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4) d.vertexLabel order)).transport _
   rw [PairingOn.transport_trans]
-  congr 1
+  apply congrArg d.pairing.transport
   apply Equiv.ext
   intro p
   rfl
