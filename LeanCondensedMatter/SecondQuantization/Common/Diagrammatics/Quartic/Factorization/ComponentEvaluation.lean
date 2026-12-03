@@ -2,7 +2,6 @@ import LeanCondensedMatter.Analysis.OrderedSimplex.FamilyShuffle
 import LeanCondensedMatter.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing
-import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 
 set_option linter.style.header false
@@ -58,26 +57,32 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
       rw [one_mul]
       exact BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq s
         _ (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
-        (PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
-          (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))
-          (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
-          (d.componentPairEquiv orders shuffle)
-          (d.componentOrderedLeg shuffle) (d.componentOrderedLeg_strictMono shuffle)
-          (d.componentPairEquiv_apply orders shuffle)
-          (fun B => (orderedQuarticLegEquiv (B : Finset (Fin N)).card).trans
-            (Equiv.sigmaEquivProd (Fin (B : Finset (Fin N)).card) (Fin 4)).symm)
-          (fun B C hBC p q r hqr => by
-            have hcmp (x : Fin (2 * (2 * (C : Finset (Fin N)).card))) :
-                d.componentOrderedLeg shuffle C x < d.componentOrderedLeg shuffle B p ↔
-                  shuffle.slotEquiv ⟨C, (orderedQuarticLegEquiv _ x).1⟩ <
-                    shuffle.slotEquiv ⟨B, (orderedQuarticLegEquiv _ p).1⟩ :=
-              FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne
-                (by ring : 2 * (2 * S.card) = S.card * 4) _ _ _ _
-                (fun h => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h)).symm)
-            rw [hcmp q, hcmp r]
-            change (orderedQuarticLegEquiv _ q).1 = (orderedQuarticLegEquiv _ r).1 at hqr
-            rw [hqr])
-          (fun _ _ => by decide)))
+        (by
+          have hcross {T : Finset (Fin N)} (q : QuarticDiagram Label N T)
+              (order : QuarticVertexOrder T) :
+              (q.pairingInOrder order).crossingCount =
+                ((VertexDiagram.orderedDataEquiv order) q).2.crossingCount := by
+            let e : Fin (2 * (2 * T.card)) ≃ Lex (Σ _ : Fin T.card, Fin 4) :=
+              (orderedQuarticLegEquiv T.card).trans
+                ((Equiv.sigmaEquivProd (Fin T.card) (Fin 4)).symm.trans toLex)
+            rw [q.pairingInOrder_eq_transport_orderedDataEquiv]
+            apply PairingOn.crossingCount_eq_of_partnerEquiv_strictMono _ _ e
+            · intro p
+              simp only [PairingOn.transport_partner, Equiv.apply_symm_apply]
+            · intro p q hpq
+              change Sigma.Lex (· < ·) (fun _ : Fin T.card => (· < ·))
+                ⟨(orderedQuarticLegEquiv T.card p).1, (orderedQuarticLegEquiv T.card p).2⟩
+                ⟨(orderedQuarticLegEquiv T.card q).1, (orderedQuarticLegEquiv T.card q).2⟩
+              rcases (FiniteIndex.blockEquiv_lt_iff
+                (by ring : 2 * (2 * T.card) = T.card * 4) p q).1 hpq with h | ⟨h, hl⟩
+              · exact Sigma.Lex.left _ _ h
+              · change (orderedQuarticLegEquiv T.card p).1 =
+                  (orderedQuarticLegEquiv T.card q).1 at h
+                rw [h]
+                exact Sigma.Lex.right _ _ hl
+          simp_rw [hcross]
+          exact d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle
+            (fun _ => by decide)))
     (fun B pr => by
       rw [d.componentPairEquiv_apply orders shuffle B pr]
       exact hvalue B pr.1.1 pr.1.2)
