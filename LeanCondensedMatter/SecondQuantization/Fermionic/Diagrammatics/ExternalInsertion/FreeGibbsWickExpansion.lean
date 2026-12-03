@@ -28,7 +28,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 /-- Reindex a fixed-external diagram by its interaction-label sequence and its
 pairing in the actual mixed-time atomic field order. -/
 private noncomputable def fixedExternalInsertionWickDiagramEquivMixedData
-    {E n : ℕ} (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    {E n : ℕ} (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     FixedExternalInsertionWickDiagram Mode E n externalLabel ≃
       (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E) where
@@ -67,7 +67,7 @@ permutation sign restoring the canonical external/interaction leg order. -/
 theorem sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicExpectation
     {E n : ℕ} (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     (∑ d : FixedExternalInsertionWickDiagram Mode E n externalLabel,
       d.1.fixedTimeAmplitude ε β g externalTime σ) =

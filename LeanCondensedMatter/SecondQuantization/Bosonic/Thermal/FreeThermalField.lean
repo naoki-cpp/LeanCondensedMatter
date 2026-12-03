@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Analysis.Complex.Exponential
 
@@ -21,20 +22,16 @@ open Common
 
 noncomputable section
 
-/-- A local free-boson thermal field: either an annihilator or a creator in one mode. -/
-inductive FreeThermalField (Mode : Type*)
-  | annihilate (mode : Mode)
-  | create (mode : Mode)
-  deriving DecidableEq
+/-- Free thermal fields use the common ladder label; only their realization is bosonic. -/
+abbrev FreeThermalField (Mode : Type*) := Common.FieldLabel Mode
 
 namespace FreeThermalField
 
 variable {Mode : Type*}
 
 /-- Algebraic-Fock realization of a free thermal field label. -/
-def operator : FreeThermalField Mode → (FockSpace Mode →ₗ[ℂ] FockSpace Mode)
-  | .annihilate i => Bosonic.annihilate i
-  | .create i => Bosonic.create i
+def operator : FreeThermalField Mode → (FockSpace Mode →ₗ[ℂ] FockSpace Mode) :=
+  fun field => field.ladderOperator Bosonic.create Bosonic.annihilate
 
 /-- Ordered composition of free thermal fields, with the leftmost list entry acting last. -/
 def orderedProduct (fields : List (FreeThermalField Mode)) :
@@ -61,13 +58,13 @@ The `annihilate/create` entry is the two-point value proved in `ConcreteMixedTwo
 entry is its KMS-rotated Bose occupation value.  Equal-type entries vanish. -/
 def freeThermalPairValue (ε : Mode → ℝ) (β : ℝ) :
     FreeThermalField Mode → FreeThermalField Mode → ℂ
-  | .annihilate i, .create j =>
+  | .annihilation i, .creation j =>
       if i = j then (1 - Complex.exp ((-(ε i) * β : ℝ) : ℂ))⁻¹ else 0
-  | .create i, .annihilate j =>
+  | .creation i, .annihilation j =>
       if i = j then Complex.exp ((-(ε j) * β : ℝ) : ℂ) *
         (1 - Complex.exp ((-(ε j) * β : ℝ) : ℂ))⁻¹ else 0
-  | .annihilate _, .annihilate _ => 0
-  | .create _, .create _ => 0
+  | .annihilation _, .annihilation _ => 0
+  | .creation _, .creation _ => 0
 
 end
 end Bosonic

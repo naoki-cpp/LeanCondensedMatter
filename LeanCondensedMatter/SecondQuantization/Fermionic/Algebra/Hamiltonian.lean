@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.NumberOperator
 
 set_option linter.style.header false

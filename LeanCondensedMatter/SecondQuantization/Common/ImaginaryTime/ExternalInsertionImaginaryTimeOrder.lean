@@ -376,22 +376,8 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of
     fun i j => Sum.inr (⟨i, Finset.mem_univ _⟩, j)
   change (List.ofFn (fun i : Fin n => List.ofFn (g i))).flatten =
     List.ofFn (orderedQuarticLegFamily g)
-  have hcard : 2 * (2 * n) = n * 4 := by omega
-  rw [List.ofFn_congr hcard (orderedQuarticLegFamily g), List.ofFn_mul]
-  apply congrArg List.flatten
-  apply congrArg List.ofFn
-  funext i
-  apply congrArg List.ofFn
-  funext j
-  change g i j =
-    g (orderedQuarticLegEquiv n
-      (Fin.cast hcard.symm
-        ⟨(i : ℕ) * 4 + (j : ℕ), Combinatorics.FiniteIndex.blockCoordinate_lt i j⟩)).1
-      (orderedQuarticLegEquiv n
-        (Fin.cast hcard.symm
-          ⟨(i : ℕ) * 4 + (j : ℕ), Combinatorics.FiniteIndex.blockCoordinate_lt i j⟩)).2
-  exact (congrArg (fun p : Fin n × Fin 4 => g p.1 p.2)
-    (Combinatorics.FiniteIndex.blockEquiv_cast_mul_add hcard i j)).symm
+  exact (Combinatorics.FiniteIndex.ofFn_blockEquiv
+    (show 2 * (2 * n) = n * 4 by omega) g).symm
 
 /-- The general mixed atomic-leg order has no duplicate identities. -/
 theorem externalInsertionMixedTimeOrderedAtomicLegs_nodup {E n : ℕ}

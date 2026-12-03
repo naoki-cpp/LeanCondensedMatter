@@ -12,7 +12,7 @@ coeff : ι → ℂ
 Summable (fun i => ‖coeff i‖),
 ```
 
-`Analysis/Operator/Fredholm.lean` defines
+`OperatorAlgebra/Fredholm.lean` defines
 
 ```text
 Fredholm.diagonalDet coeff = ∏' i, (1 + coeff i).
@@ -28,7 +28,7 @@ Fredholm.diagonalDet coeff = 0 ↔ ∃ i, coeff i = -1.
 For a diagonal operator, determinant zero therefore produces a nonzero basis vector in the kernel of
 `1 + diagonalOp b coeff`.
 
-`Analysis/Operator/Fredholm.lean` also proves agreement with Mathlib's ordinary
+`OperatorAlgebra/Fredholm.lean` also proves agreement with Mathlib's ordinary
 determinant on finite diagonal specializations. `ContinuousLinearMap.det` is not used as an
 infinite-dimensional definition.
 

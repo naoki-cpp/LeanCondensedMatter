@@ -1,12 +1,13 @@
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
+import Mathlib.Tactic.LinearCombination
 
 set_option linter.style.header false
 
@@ -167,17 +168,17 @@ private theorem operator_mul_operator_eq_exchange
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
   rw [hone]
   have h := completedAnticomm_operator_operator C D
-  unfold ScalarExchange.zetaCommutator at h
+  simp only [ScalarExchange.zetaCommutator_eq] at h
   exact sub_eq_iff_eq_add.mp h
 
 private theorem operator_comp_operatorProduct_eq_peelSum
     (C₁ : CompletedThermalLadder Mode) (l : List (CompletedThermalLadder Mode)) :
     C₁.operator.comp (operatorProduct l) =
-      ScalarExchange.peelSum operator anticommutatorValue (-1 : ℂ) C₁ l +
+      ScalarExchange.peelSum operator (anticommutatorValue C₁) (-1 : ℂ) l +
         ((-1 : ℂ) ^ l.length) • ((operatorProduct l).comp C₁.operator) := by
   have h := ScalarExchange.mul_prod_eq_peelSum
-    operator anticommutatorValue (-1 : ℂ)
-    operator_mul_operator_eq_exchange C₁ l
+    operator (anticommutatorValue C₁) (-1 : ℂ) C₁.operator l
+    (fun D _ => operator_mul_operator_eq_exchange C₁ D)
   simpa [operatorProduct, ContinuousLinearMap.mul_def] using h
 
 /-- Canonical completed free-Gibbs expectation of an ordered thermal-ladder list. -/
@@ -200,7 +201,7 @@ theorem grandCanonicalGibbsExpectation_cons_eq_peel_add_rotated
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
     (C₁ : CompletedThermalLadder Mode) (l : List (CompletedThermalLadder Mode)) :
     grandCanonicalGibbsExpectation ε β μ hsum (C₁ :: l) =
-      (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator anticommutatorValue (-1 : ℂ) C₁ l) +
+      (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator (anticommutatorValue C₁) (-1 : ℂ) l) +
         ((-1 : ℂ) ^ l.length) * grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C₁]) := by
   rw [grandCanonicalGibbsExpectation, operatorProduct_cons,
     operator_comp_operatorProduct_eq_peelSum C₁ l]
@@ -215,11 +216,11 @@ private theorem grandCanonicalGibbsExpectation_peelSum_eq_sum
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
     (C₁ : CompletedThermalLadder Mode) (l : List (CompletedThermalLadder Mode)) :
-    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator anticommutatorValue (-1 : ℂ) C₁ l) =
+    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator (anticommutatorValue C₁) (-1 : ℂ) l) =
       ∑ j : Fin l.length,
         ((-1 : ℂ) ^ (j : ℕ)) * C₁.anticommutatorValue (l[(j : ℕ)]'j.isLt) *
           grandCanonicalGibbsExpectation ε β μ hsum (l.eraseIdx j) := by
-  rw [ScalarExchange.peelSum_eq_sum, map_sum]
+  rw [ScalarExchange.peelSum, map_sum]
   apply Finset.sum_congr rfl
   intro j _
   rw [map_smul]
@@ -264,10 +265,10 @@ theorem grandCanonicalGibbsExpectation_cons_eq_gibbsRatio_mul_peel
     (hlen : l.length = 2 * n + 1) :
     grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =
       (C.gibbsFactor (fun i => ε i - μ) β / ((1 : ℂ) + C.gibbsFactor (fun i => ε i - μ) β)) *
-        (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator anticommutatorValue (-1 : ℂ) C l) := by
+        (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator (anticommutatorValue C) (-1 : ℂ) l) := by
   set E : ℂ := grandCanonicalGibbsExpectation ε β μ hsum (C :: l)
   set P : ℂ :=
-    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator anticommutatorValue (-1 : ℂ) C l)
+    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator (anticommutatorValue C) (-1 : ℂ) l)
   set R : ℂ := grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C])
   have hpeel : E = P + ((-1 : ℂ) ^ l.length) * R := by
     simpa [E, P, R] using
@@ -278,11 +279,11 @@ theorem grandCanonicalGibbsExpectation_cons_eq_gibbsRatio_mul_peel
   have hsign : ((-1 : ℂ) ^ l.length) = -1 := by
     rw [hlen, pow_add, pow_mul]
     norm_num
-  simpa only [sub_neg_eq_add, add_comm] using
-    ScalarExchange.eq_div_mul_of_eq_add_mul_of_eq_mul E P R (-1) (C.gibbsFactor (fun i => ε i - μ) β)
-      (by simpa only [hsign] using hpeel) hkms
-      (by simpa only [sub_neg_eq_add, add_comm] using
-        (one_add_gibbsFactor_ne_zero (fun i => ε i - μ) β C))
+  rw [hsign] at hpeel
+  change E = (C.gibbsFactor (fun i => ε i - μ) β /
+    (1 + C.gibbsFactor (fun i => ε i - μ) β)) * P
+  rw [div_mul_eq_mul_div, eq_div_iff (one_add_gibbsFactor_ne_zero (fun i => ε i - μ) β C)]
+  linear_combination (C.gibbsFactor (fun i => ε i - μ) β) * hpeel + hkms
 
 /-- The normalized two-point completed Gibbs expectation is the scalar CAR coefficient multiplied
 by the same Gibbs ratio that solves the odd-tail KMS equation. -/
@@ -297,7 +298,7 @@ theorem grandCanonicalGibbsExpectation_pair_eq
     ε β μ hsum 0 C [D] (by simp)
   have hpeel :
       (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation
-          (ScalarExchange.peelSum operator anticommutatorValue (-1 : ℂ) C [D]) =
+          (ScalarExchange.peelSum operator (anticommutatorValue C) (-1 : ℂ) [D]) =
         C.anticommutatorValue D := by
     have hone :
         (1 : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) =
@@ -332,7 +333,7 @@ noncomputable def grandCanonicalGibbsExpectationRecursion
       grandCanonicalGibbsExpectation ε β μ hsum (C 0 :: l) =
         ((C 0).gibbsFactor (fun i => ε i - μ) β / ((1 : ℂ) + (C 0).gibbsFactor (fun i => ε i - μ) β)) *
           (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation
-            (ScalarExchange.peelSum operator anticommutatorValue (-1 : ℂ) (C 0) l) :=
+            (ScalarExchange.peelSum operator (anticommutatorValue (C 0)) (-1 : ℂ) l) :=
         grandCanonicalGibbsExpectation_cons_eq_gibbsRatio_mul_peel
           ε β μ hsum n (C 0) l hlen
       _ = ∑ j : Fin (2 * n + 1),

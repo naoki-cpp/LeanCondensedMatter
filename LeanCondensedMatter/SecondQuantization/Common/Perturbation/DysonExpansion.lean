@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
+import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.Analysis.Calculus.FinsuppIntegral
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 

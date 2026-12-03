@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Analysis.InfiniteSum.Normalization
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 
 /-!
@@ -22,14 +22,15 @@ def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (hZ : 0 < ∑' i, a i) : DensityOperator H := by
   let T := HilbertBasis.diagonalOp b (fun i => (a i : ℂ))
   let hpos := HilbertBasis.diagonalOp_isPositive b a ha ha_nonneg
-  let htrace := HilbertBasis.diagonalOp_isTraceClass b a ha ha_nonneg
+  let htrace := HilbertBasis.diagonalOp_isTraceClass b (fun i => (a i : ℂ)) (by simpa using ha)
   have hsum : htrace.realTrace hpos.isSelfAdjoint = ∑' i, a i :=
-    (htrace.realTrace_eq_spectralTrace hpos.isSelfAdjoint).trans
-      (HilbertBasis.spectralTrace_diagonalOp_eq_tsum b a ha ha_nonneg)
+    (htrace.hasSum_diagonal_weights hpos.isSelfAdjoint b a
+      (HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha))).tsum_eq.symm
   have hne : T ≠ 0 := by
     intro hz
-    have h := htrace.trace_congr (isTraceClass_zero (H := H)) hz
-    rw [IsTraceClass.trace_zero, ← htrace.coe_realTrace hpos.isSelfAdjoint, hsum] at h
+    have h := htrace.trace_congr ((traceClassSubmodule (H := H)).zero_mem) hz
+    change htrace.trace = traceClassTrace (0 : traceClassSubmodule (H := H)) at h
+    rw [map_zero, ← htrace.coe_realTrace hpos.isSelfAdjoint, hsum] at h
     exact hZ.ne' (by exact_mod_cast h)
   exact DensityOperator.normalizePositive T hpos htrace hne
 
@@ -56,10 +57,10 @@ theorem DensityOperator.hasSum_real_expectation_diagonal (ρ : DensityOperator H
     HasSum (fun i => w i * diagonalExpectationValue A.1 A.2 (b i))
       (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
         ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
-  exact ρ.isTraceClass.hasSum_real_trace_comp_right_diagonal A.1 A.2 b w hρ
-    (by simpa only [DensityOperator.expectation_apply] using
-      (Complex.coe_selfAdjointEquiv
-        ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
+  apply Complex.hasSum_ofReal.mp
+  rw [Complex.coe_selfAdjointEquiv]
+  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
+    ρ.hasSum_expectation_diagonal A.1 b w hρ
 
 /-- The normalized diagonal density operator acts by its normalized weight. -/
 theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
@@ -67,11 +68,13 @@ theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι 
     (hZ : 0 < ∑' i, a i) (i : ι) :
     (diagonalDensityOperator b a ha ha_nonneg hZ).op (b i) =
       (Real.normalizedWeight a i : ℂ) • b i := by
+  have htrace := HilbertBasis.diagonalOp_isTraceClass b (fun i => (a i : ℂ)) (by simpa using ha)
+  have hsum := (htrace.hasSum_diagonal_weights
+    (HilbertBasis.diagonalOp_isPositive b a ha ha_nonneg).isSelfAdjoint b a
+    (HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha))).tsum_eq.symm
   unfold diagonalDensityOperator
   rw [DensityOperator.normalizePositive_op, smul_apply,
-    HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha),
-    IsTraceClass.realTrace_eq_spectralTrace,
-    HilbertBasis.spectralTrace_diagonalOp_eq_tsum b a ha ha_nonneg,
+    HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha), hsum,
     RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul]
   simp [Real.normalizedWeight]
 

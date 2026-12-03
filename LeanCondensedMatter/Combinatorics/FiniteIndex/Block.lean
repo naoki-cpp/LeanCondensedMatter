@@ -1,4 +1,6 @@
 import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Data.List.OfFn
+import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 set_option linter.style.header false
 
@@ -35,6 +37,23 @@ theorem blockEquiv_cast_mul_add {total n k : ℕ} (h : total = n * k)
   apply Fin.ext
   simp only [finProdFinEquiv, Equiv.coe_fn_mk]
   ac_rfl
+
+/-- Enumerating a fixed-width block family in row-major order concatenates its block lists. -/
+theorem ofFn_blockEquiv {α : Type*} {total n k : ℕ} (h : total = n * k)
+    (f : Fin n → Fin k → α) :
+    List.ofFn (fun p => f (blockEquiv h p).1 (blockEquiv h p).2) =
+      (List.ofFn fun i => List.ofFn (f i)).flatten := by
+  rw [List.ofFn_congr h, List.ofFn_mul]
+  simp only [blockEquiv_cast_mul_add h]
+
+/-- Row-major flattening preserves the ordered product of the block products, without
+commutativity of the factors. -/
+theorem prod_ofFn_blockEquiv {α : Type*} [Monoid α] {total n k : ℕ}
+    (h : total = n * k) (f : Fin n → Fin k → α) :
+    (List.ofFn fun p => f (blockEquiv h p).1 (blockEquiv h p).2).prod =
+      (List.ofFn fun i => (List.ofFn (f i)).prod).prod := by
+  rw [ofFn_blockEquiv h, List.prod_flatten, List.map_ofFn]
+  rfl
 
 /-- Every flat finite index is the block coordinate obtained from its block/local projections. -/
 theorem eq_cast_mul_add_blockEquiv {total n k : ℕ} (h : total = n * k) (p : Fin total) :

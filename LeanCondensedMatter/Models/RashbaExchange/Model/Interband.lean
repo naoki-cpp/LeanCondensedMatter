@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
-import LeanCondensedMatter.Analysis.Operator.BerryGeometry
+import LeanCondensedMatter.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -70,7 +70,7 @@ theorem forceMatrixTraceNumerator_xy_eq
         (1 / 2 : ℂ) •
           ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u) := by
     simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
-      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+      Complex.ofReal_neg, map_smul, sub_eq_add_neg, u]
     simp only [neg_smul]
   have hEc : (((spinOrbitEnergy params px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE

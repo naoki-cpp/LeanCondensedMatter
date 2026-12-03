@@ -50,7 +50,7 @@ variable (data : KuboTimeReversalData M d H)
 theorem transform_schrodingerGenerator (m : M) :
     data.timeReversal.conjugateOperator (schrodingerGenerator (data.system m)) =
       -(schrodingerGenerator (data.system (data.reverse m))) := by
-  simp only [schrodingerGenerator, data.timeReversal.conjugateOperator_smul,
+  simp only [schrodingerGenerator, data.timeReversal.conjugateOperator.map_smulₛₗ,
     data.hamiltonian_reverse, data.system_hbar]
   have hcoeff :
       (starRingEnd ℂ) (-(Complex.I / (data.hbar : ℂ))) =
@@ -73,7 +73,7 @@ theorem transform_freePropagator (m : M) (t : ℝ) :
     data.timeReversal.conjugateOperator (freePropagator (data.system m) t) =
       freePropagator (data.system (data.reverse m)) (-t) := by
   rw [freePropagator_eq_exp, freePropagator_eq_exp, data.timeReversal.conjugateOperator_exp,
-    data.timeReversal.conjugateOperator_smul, data.transform_schrodingerGenerator m]
+    data.timeReversal.conjugateOperator.map_smulₛₗ, data.transform_schrodingerGenerator m]
   simp
 
 /-- Antiunitarity reverses the time argument of Heisenberg evolution. -/

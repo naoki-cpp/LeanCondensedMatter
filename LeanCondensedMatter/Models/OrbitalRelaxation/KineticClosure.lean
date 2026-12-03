@@ -104,10 +104,17 @@ on the closure holding at every real time, not an unconditional material law. -/
 theorem polarization_eq_exp (t : ℝ) :
     closure.polarization t =
       closure.polarization 0 *
-        Real.exp (-(orbitalRate axis ℏ (degreeTwoTime data.degreeTwoRate) c₁ c₂ r * t)) :=
-  Real.eq_initial_mul_exp_neg_of_hasDerivAt
-    (orbitalRate axis ℏ (degreeTwoTime data.degreeTwoRate) c₁ c₂ r)
-    closure.polarization closure.hasDerivAt_polarization t
+        Real.exp (-(orbitalRate axis ℏ (degreeTwoTime data.degreeTwoRate) c₁ c₂ r * t)) := by
+  let rate := orbitalRate axis ℏ (degreeTwoTime data.degreeTwoRate) c₁ c₂ r
+  have h := NormedSpace.eq_exp_smul_initial_of_hasDerivAt (-rate)
+    closure.polarization (fun s => by
+      simpa only [neg_smul, smul_eq_mul, neg_mul, rate] using closure.hasDerivAt_polarization s) t
+  calc
+    closure.polarization t = NormedSpace.exp (t • (-rate)) • closure.polarization 0 := h
+    _ = closure.polarization 0 * Real.exp (-(rate * t)) := by
+      rw [← Real.exp_eq_exp_ℝ]
+      simp only [smul_eq_mul, mul_neg]
+      rw [mul_comm t rate, mul_comm (Real.exp _)]
 
 end QuasistationaryOrbitalKineticClosure
 

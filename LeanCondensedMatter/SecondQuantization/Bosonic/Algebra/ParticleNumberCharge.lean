@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
-import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
+import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
 
 set_option linter.style.header false
 

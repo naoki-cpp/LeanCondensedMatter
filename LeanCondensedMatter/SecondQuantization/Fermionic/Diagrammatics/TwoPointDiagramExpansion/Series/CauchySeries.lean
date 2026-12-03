@@ -27,7 +27,7 @@ theorem twoPointDysonSeries_eq_externalInsertionVertexDysonSeries
     (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) :
     twoPointDysonSeries ε β μ g i j τ τ' =
       externalInsertionVertexDysonSeries (E := 1) ε β μ g
-        (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
+        (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
   ext n
   simp only [twoPointDysonSeries, externalInsertionVertexDysonSeries, PowerSeries.coeff_mk]
   exact twoPointDysonCoefficient_eq_externalInsertionVertexDysonCoefficient
@@ -43,7 +43,7 @@ theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_shiftedVacuumFree
     partitionFunctionNormalizedTwoPointDysonSeries ε β μ g i j τ τ' =
       PowerSeries.C (twoPointChemicalPotentialFactor μ τ τ') *
         vacuumFreeExternalInsertionDysonSeries (E := 1) (fun k => ε k - μ) β g
-          (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
+          (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
   rw [partitionFunctionNormalizedTwoPointDysonSeries,
     twoPointDysonSeries_eq_externalInsertionVertexDysonSeries]
   refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
@@ -64,14 +64,14 @@ theorem connectedTwoPointDysonCoefficient_eq_shiftedConnectedExternalInsertion
     connectedTwoPointDysonCoefficient ε β μ g i j τ τ' n =
       twoPointChemicalPotentialFactor μ τ τ' *
         connectedExternalInsertionDysonCoefficient (K := 1) (fun k => ε k - μ) β g
-          (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n := by
+          (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n := by
   classical
   let S : Finset (Fin n) := Finset.univ
   let e : FixedExternalTwoPointWickDiagram Mode n i j ≃
-      FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j) :=
+      FixedExternalInsertionWickDiagram Mode 1 n (Common.twoPointExternalLabels i j) :=
     (twoPointDiagramExternalInsertionEquiv S).subtypeEquiv (fun d => Iff.rfl)
   let f : {d : FixedExternalTwoPointWickDiagram Mode n i j // d.1.IsExternallyConnected} ≃
-      VacuumFreeFixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j) :=
+      VacuumFreeFixedExternalInsertionWickDiagram Mode 1 n (Common.twoPointExternalLabels i j) :=
     e.subtypeEquiv (fun d => by
       rw [TwoPointDiagram.isExternallyConnected_iff_hasNoVacuumComponent]
       exact (hasNoVacuumComponent_congr_iff
@@ -94,7 +94,7 @@ theorem connectedTwoPointDysonCoefficient_eq_shiftedConnectedExternalInsertion
     _ = _ := by
       have h := Equiv.sum_comp f
         (fun d : VacuumFreeFixedExternalInsertionWickDiagram Mode 1 n
-            (twoPointExternalLabels i j) =>
+            (Common.twoPointExternalLabels i j) =>
           d.1.1.dysonAmplitude (fun k => ε k - μ) β g (twoPointExternalTimes τ τ'))
       refine h.trans ?_
       exact Finset.sum_congr (by ext d; simp) (fun _ _ => rfl)
@@ -108,7 +108,7 @@ theorem connectedTwoPointDysonSeries_eq_shiftedConnectedExternalInsertion
     connectedTwoPointDysonSeries ε β μ g i j τ τ' =
       PowerSeries.C (twoPointChemicalPotentialFactor μ τ τ') *
         connectedExternalInsertionDysonSeries (K := 1) (fun k => ε k - μ) β g
-          (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
+          (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
   ext n
   simp only [connectedTwoPointDysonSeries, connectedExternalInsertionDysonSeries,
     PowerSeries.coeff_mk, PowerSeries.coeff_C_mul]
@@ -175,7 +175,7 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     connectedTwoPointDysonSeries ε β μ g i j τ τ' =
       externalSubsetSourceCumulantSeries (E := 1)
         (grandCanonicalExternalSubsetMomentSeries (E := 1) ε β μ g
-          (twoPointExternalLabels i j) (twoPointExternalTimes τ τ'))
+          (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ'))
         Finset.univ := by
   rw [grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two,
     connectedTwoPointDysonSeries_eq_shiftedConnectedExternalInsertion ε β μ,

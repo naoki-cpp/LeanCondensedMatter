@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 
 set_option linter.style.header false
@@ -9,7 +9,7 @@ set_option linter.style.header false
 
 `ExchangeAlgebra` packages the all-index CAR/CCR relations through the statistics-selected
 `exchangeCommutator`, which specializes the representation-independent scalar bracket in
-`Analysis.Algebra.ScalarExchange`. Concrete fermionic and bosonic instances remain in their own layers.
+`Algebra.ScalarExchange`. Concrete fermionic and bosonic instances remain in their own layers.
 -/
 
 namespace SecondQuantization
@@ -44,7 +44,7 @@ theorem annihilate_comp_create_self (i : Mode) :
         (s.zetaInt : ℂ) • ((ExchangeAlgebra.create (s := s) (Config := Config) i).comp
           (ExchangeAlgebra.annihilate (s := s) (Config := Config) i)) := by
   have hcomm := ExchangeAlgebra.annihilate_create (s := s) (Config := Config) i i
-  simp only [exchangeCommutator, ScalarExchange.zetaCommutator] at hcomm
+  simp only [exchangeCommutator, ScalarExchange.zetaCommutator_eq] at hcomm
   simpa [Module.End.mul_eq_comp] using (sub_eq_iff_eq_add.mp hcomm)
 
 end Common

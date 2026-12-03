@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.Ring
 
@@ -82,20 +82,20 @@ def berryCurvature (params : HamiltonianParameters) (band : TwoBand) (px py : �
   -(bandSign band * params.exchangeSplitting * params.rashbaVelocity ^ 2) /
     (2 * spinOrbitEnergy params px py ^ 3)
 
-@[simp] theorem berryCurvature_exchange_zero
+theorem berryCurvature_exchange_zero
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hDelta : params.exchangeSplitting = 0) :
     berryCurvature params band px py = 0 := by
   simp [berryCurvature, hDelta]
 
-@[simp] theorem berryCurvature_rashba_zero
+theorem berryCurvature_rashba_zero
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hAlpha : params.rashbaVelocity = 0) :
     berryCurvature params band px py = 0 := by
   simp [berryCurvature, hAlpha]
 
 /-- Opposite bands carry opposite Berry curvature wherever the totalized closed formula is used. -/
-@[simp] theorem berryCurvature_oppositeBand
+theorem berryCurvature_oppositeBand
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     berryCurvature params (oppositeBand band) px py =
       -berryCurvature params band px py := by

@@ -42,12 +42,7 @@ matrix element exactly. -/
 theorem coe_diagonalExpectationValue
     (T : H →L[ℂ] H) (hT : IsSelfAdjoint T) (x : H) :
     (diagonalExpectationValue T hT x : ℂ) = inner ℂ (T x) x := by
-  have hsym : (T : H →ₗ[ℂ] H).IsSymmetric :=
-    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hT
-  apply Complex.ext
-  · rfl
-  · simpa [diagonalExpectationValue, diagonalExpectationSelfAdjoint,
-      Complex.selfAdjointEquiv] using (hsym.im_inner_apply_self x).symm
+  exact Complex.coe_selfAdjointEquiv (diagonalExpectationSelfAdjoint T hT x)
 
 /-- The same lossless coercion identity in the physicists' inner-product orientation. -/
 @[simp]

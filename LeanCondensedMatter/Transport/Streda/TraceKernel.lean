@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -11,7 +11,7 @@ set_option linter.style.header false
 
 The operator-valued kernels in `Streda.OperatorKernel` become the scalar energy kernels used by a
 finite Kubo–Bastin formula only after applying the ordinary finite-dimensional trace owned by
-`Analysis.Operator.FiniteTrace`. This module applies that generic trace primitive to the Středa
+`OperatorAlgebra.FiniteTrace`. This module applies that generic trace primitive to the Středa
 operator kernels and proves that:
 
 * differentiation of the real-energy Středa operator path descends through the trace;

@@ -24,7 +24,7 @@ Hamiltonians, convergence assumptions, physical specializations, and final physi
 A declaration should not remain in a statistics-specific layer merely because that is where its proof
 was first developed.
 
-Ordinary finite-dimensional operator trace is owned by `Analysis.Operator.FiniteTrace`
+Ordinary finite-dimensional operator trace is owned by `OperatorAlgebra.FiniteTrace`
 for normed spaces; its adjoint law retains the inner-product-space assumption. Common's
 finite analytic Fock adapter owns the occupation-basis formula and algebraic-trace transport,
 while the analytic Dyson partition function uses the Analysis trace directly.
@@ -432,11 +432,11 @@ one-body observable boundary.
 
 `SecondQuantization.Common.Algebra.AlgebraicFock` owns the reusable occupation-basis coordinate API.
 The scalar-generic support selection rule `Finsupp.CarriesShift` is owned by
-`Analysis.Algebra.FinsuppSupportShift`; particle-number and energy shifts specialize it.
+`LinearAlgebra.Finsupp.SupportShift`; particle-number and energy shifts specialize it.
 For fixed basis labels, `matrixCoeffLinear m n` is the canonical complex-linear functional on
 algebraic-Fock endomorphisms; composition formulas belong there rather than in the trace layer.
 The underlying finite-support coordinate expansion is the scalar-generic theorem in
-`Analysis.Algebra.FinsuppSupportShift`; basis expansion and extensionality use Mathlib's
+`LinearAlgebra.Finsupp.SupportShift`; basis expansion and extensionality use Mathlib's
 `Finsupp` and `Basis` APIs.
 Basis-diagonal operators are represented by the algebra homomorphism
 `Finsupp.diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.

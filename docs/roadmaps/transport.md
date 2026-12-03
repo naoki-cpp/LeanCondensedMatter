@@ -52,12 +52,12 @@ current correlation; the contact expectation is reciprocal by operator
 covariance and Hermiticity. The finite-time, exponentially switched Kubo
 response with canonical electric-field normalization thus satisfies
 `ConductivityTensor.IsOnsagerReciprocal`. This is a finite-time statement,
-not the earlier infinite-time Lehmann evaluation. The `Analysis.Operator.Conjugation.Antiunitary`
+not the earlier infinite-time Lehmann evaluation. The `OperatorAlgebra.Conjugation.Antiunitary`
 module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
-a Mathlib continuous star-linear equivalence and proves the algebraic,
+a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
 and finite-dimensional exponential transformation laws without imposing a
 constraint on the square of the state-space antiunitary.
-The `Analysis.Operator.Conjugation.Antiunitary` module
+The `OperatorAlgebra.Conjugation.Antiunitary` module
 proves finite-dimensional trace conjugation. `KuboTimeReversalData` now uses
 these derived laws directly, retaining only the model-dependent operator
 covariance and equilibrium assumptions.
@@ -123,7 +123,7 @@ finite-dimensional operator trace and connects the exact two-Green insertion to 
 identity, not a full conductivity formula. Contact/same-side/sea response, physical normalization,
 and controlled limits remain separate.
 
-The `Analysis.Operator.FiniteTrace` estimate `‖Tr(A)‖ ≤ (finrank ℂ H) ‖A‖`
+The `OperatorAlgebra.FiniteTrace` estimate `‖Tr(A)‖ ≤ (finrank ℂ H) ‖A‖`
 propagates the exact connected two-Green operator-norm bound into a finite-dimensional
 scalar trace comparison:
 `|E[Tr(Jx Gᴸ Jy Gᴿ)] - Tr(Jx E[Gᴸ] Jy E[Gᴿ])| ≤ 4 d M² ‖Jx‖ ‖Jy‖ / (|γᴸ|² |γᴿ|²)`.

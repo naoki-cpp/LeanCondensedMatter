@@ -112,7 +112,7 @@
         "LeanCondensedMatter/Transport"
       ],
       "layers": [
-        {"id": "finiteTrace", "modulePrefixes": ["LeanCondensedMatter.Analysis.Operator.FiniteTrace"]},
+        {"id": "finiteTrace", "modulePrefixes": ["LeanCondensedMatter.OperatorAlgebra.FiniteTrace"]},
         {"id": "stredaTraceKernel", "modulePrefixes": ["LeanCondensedMatter.Transport.Streda.TraceKernel"]},
         {"id": "resolvent", "modulePrefixes": ["LeanCondensedMatter.Transport.Resolvent.Basic"]},
         {"id": "finiteDisorderCore", "modulePrefixes": ["LeanCondensedMatter.Transport.Disorder.Finite", "LeanCondensedMatter.Transport.Disorder.Moments", "LeanCondensedMatter.Transport.Disorder.Resolvent"]},
@@ -176,13 +176,13 @@
     {
       "id": "replicaLinkedClusterIndependence",
       "roots": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Replica",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem"
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Combinatorics.Cumulant.Normalized",
-        "LeanCondensedMatter.Analysis.PowerSeries.Cumulant"
+        "LeanCondensedMatter.RingTheory.PowerSeries.Cumulant"
       ]
     },
     {
@@ -191,7 +191,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion"
       ],
       "forbiddenPrefixes": [
-        "LeanCondensedMatter.Analysis.PowerSeries.Replica",
+        "LeanCondensedMatter.RingTheory.PowerSeries.Replica",
         "LeanCondensedMatter.Combinatorics.Cumulant.Replica"
       ]
     }

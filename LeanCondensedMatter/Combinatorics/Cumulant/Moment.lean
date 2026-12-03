@@ -74,19 +74,64 @@ theorem momentFromCumulant_empty (κ : Finset α → R) :
   rw [← weightedMomentFromCumulant_one κ ∅, weightedMomentFromCumulant_empty]
 
 
-theorem partitionProduct_distinguishedBlockEquiv_symm
-    (κ : Finset α → R) {s : Finset α} {a : α} (ha : a ∈ s)
-    (x : Σ B : BlockContaining s a, Finpartition (s \ B.1)) :
-    partitionProduct κ ((distinguishedBlockEquiv s a ha).symm x) =
-      κ x.1.1 * partitionProduct κ x.2 := by
+/-- The top partition contributes precisely the connected weight;
+all other partitions involve proper subsets. -/
+theorem weightedMomentFromCumulant_eq_sum_proper_add_top
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (κ : Finset α → R)
+    (S : Finset α) (hS : S ≠ ∅)
+    (hTop : w S ⊤ = 1) :
+    weightedMomentFromCumulant w κ S =
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ π.1) + κ S := by
   classical
-  rcases x with ⟨B, Q⟩
-  change (∏ C ∈ insert B.1 Q.parts, κ C) =
-    κ B.1 * ∏ C ∈ Q.parts, κ C
-  rw [Finset.prod_insert]
-  intro hB
-  have haDiff : a ∈ s \ B.1 := Q.le hB B.2.2
-  exact (Finset.mem_sdiff.mp haDiff).2 B.2.2
+  let f : Finpartition S → R := fun π => w S π * partitionProduct κ π
+  change (∑ π : Finpartition S, f π) = _
+  have htop : f (⊤ : Finpartition S) = κ S := by
+    change w S ⊤ * partitionProduct κ (⊤ : Finpartition S) = κ S
+    rw [hTop, partitionProduct_top hS, one_mul]
+  rw [Fintype.sum_eq_add_sum_subtype_ne f ⊤, htop, add_comm]
+
+/-- Vanishing on all proper subsets reduces a weighted moment to its top term. -/
+theorem weightedMomentFromCumulant_eq_of_proper_zero
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (κ : Finset α → R)
+    (S : Finset α) (hS : S ≠ ∅)
+    (hTop : w S ⊤ = 1)
+    (hzero : ∀ B : Finset α, B ⊂ S → κ B = 0) :
+    weightedMomentFromCumulant w κ S = κ S := by
+  classical
+  rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS hTop]
+  have hrest :
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ π.1) = 0 := by
+    apply Finset.sum_eq_zero
+    intro π _
+    obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
+    have hproper : B ⊂ S := part_ssubset_of_ne_top π.1 π.2 hB
+    have hprod : partitionProduct κ π.1 = 0 := by
+      unfold partitionProduct
+      exact Finset.prod_eq_zero hB (hzero B hproper)
+    rw [hprod, mul_zero]
+  rw [hrest, zero_add]
+
+/-- Multiplying each connected block by the product of its element weights
+multiplies the entire weighted moment by the product over its support.
+The partition weight is arbitrary; no restriction on the element weights
+(such as nonvanishing) is needed. -/
+theorem weightedMomentFromCumulant_mul_elementWeights
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (a : α → R) (κ : Finset α → R) (S : Finset α) :
+    weightedMomentFromCumulant w
+        (fun B => (∏ x ∈ B, a x) * κ B) S =
+      (∏ x ∈ S, a x) * weightedMomentFromCumulant w κ S := by
+  classical
+  unfold weightedMomentFromCumulant
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro π _
+  simp only [partitionProduct, Finset.prod_mul_distrib, prod_prod_parts]
+  ac_rfl
 
 /-- The moment sum splits by the block containing a distinguished element. -/
 theorem momentFromCumulant_eq_sum_blockContaining (κ : Finset α → R)
@@ -115,5 +160,36 @@ theorem sum_Iic_partitionProduct_eq (κ : Finset α → R) {S : Finset α} (π :
       intro Q
       rw [partitionProduct_bind, ← Finset.univ_eq_attach]
     _ = _ := Finset.prod_coe_sort π.parts (momentFromCumulant κ)
+
+/-- A cardinality-indexed sequence satisfying the distinguished-block recurrence is the
+finite-set moment transform of its block weights. -/
+theorem momentFromCumulant_eq_of_card_recurrence
+    (f g : ℕ → R) (hzero : g 0 = 1)
+    (hstep : ∀ n, g (n + 1) =
+      ∑ j ∈ Finset.range (n + 1),
+        (n.choose j : R) * f (j + 1) * g (n - j)) (s : Finset α) :
+    momentFromCumulant (fun T : Finset α => f T.card) s = g s.card := by
+  classical
+  refine Finset.strongInductionOn s ?_
+  intro s ih
+  by_cases hs : s = ∅
+  · subst s
+    simp [hzero]
+  · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hs
+    rw [momentFromCumulant_eq_sum_blockContaining _ ha]
+    have hsmall (B : BlockContaining s a) :
+        momentFromCumulant (fun T : Finset α => f T.card) (s \ B.1) =
+          g (s \ B.1).card :=
+      ih _ (Finset.sdiff_ssubset B.2.1 ⟨a, B.2.2⟩)
+    simp_rw [hsmall]
+    rw [sum_blockContaining_card_mul ha f g]
+    let n := s.card - 1
+    have hcard : s.card = n + 1 := by
+      have := Finset.card_pos.mpr ⟨a, ha⟩
+      dsimp [n]
+      omega
+    rw [hcard]
+    simpa only [Nat.add_sub_cancel, Nat.add_sub_add_right] using (hstep n).symm
+
 
 end Finpartition

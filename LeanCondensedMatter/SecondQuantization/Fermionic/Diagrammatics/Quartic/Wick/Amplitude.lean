@@ -32,101 +32,19 @@ abbrev ConnectedQuarticWickDiagram (Mode : Type*) (N : ℕ) (S : Finset (Fin N))
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {N : ℕ}
 
-/-! ## Time-assigned operators, per vertex order -/
-
-/-- The time-evolved operator at a flattened leg position for a fixed vertex order. -/
-noncomputable def orderedQuarticLegOperator (ε : Mode → ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) (τ : Fin S.card → ℝ) :
-    Fin (2 * (2 * S.card)) → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  quarticLegOperatorForSequence ε (fun i => d.vertexLabel (order i)) τ
-
-/-! ## Pair contraction values -/
-
-/-- The μ = 0 grand-canonical pair value of two flattened leg positions. -/
-noncomputable def orderedQuarticPairValue (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) (τ : Fin S.card → ℝ)
-    (a b : Fin (2 * (2 * S.card))) : ℂ :=
-  grandCanonicalTimedFieldPairContraction ε β 0
-    (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ a)
-    (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ b)
-
-/-- The Wick pair value is the finite Gibbs expectation of the transported
-operator product. -/
-theorem orderedQuarticPairValue_eq_finiteGibbsExpectation
-    (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) (τ : Fin S.card → ℝ)
-    (a b : Fin (2 * (2 * S.card))) :
-    orderedQuarticPairValue ε β d order τ a b =
-      Common.finiteGibbsExpectation (fermionEnergy ε) β
-        ((orderedQuarticLegOperator ε d order τ a).comp
-          (orderedQuarticLegOperator ε d order τ b)) := by
-  rw [orderedQuarticPairValue, grandCanonicalTimedFieldPairContraction,
-    timedFieldOperator_quarticLegFieldForSequence,
-    timedFieldOperator_quarticLegFieldForSequence]
-  simp only [sub_zero, orderedQuarticLegOperator]
-
 /-! ## Fixed-order Wick integrand and ordered-simplex contribution -/
 
 /-- The fixed-order Wick contraction integrand. -/
 noncomputable def QuarticWickDiagram.contractionIntegrand (ε : Mode → ℝ) (β : ℝ)
     {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S)
     (τ : Fin S.card → ℝ) : ℂ :=
-  (d.pairingInOrder order).evaluation
-    ((d.pairingInOrder order).weight Common.Statistics.fermion)
-    (orderedQuarticPairValue ε β d order τ)
+  flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
+    (d.pairingInOrder order)
 
 /-- The fixed-order contribution integrated over the ordered simplex. -/
 noncomputable def QuarticWickDiagram.orderedSimplexContribution (ε : Mode → ℝ) (β : ℝ)
     {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) : ℂ :=
   intervalIntegral.orderedSimplexIntegral S.card β (d.contractionIntegrand ε β order)
-
-/-! ## Continuity in the time assignment -/
-
-/-- Closed form of a pair value after extracting the imaginary-time exponential factors. -/
-theorem orderedQuarticPairValue_eq (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) (τ : Fin S.card → ℝ)
-    (a b : Fin (2 * (2 * S.card))) :
-    orderedQuarticPairValue ε β d order τ a b =
-      Complex.exp
-          ((τ (Common.orderedQuarticLegEquiv S.card a).1 *
-              quarticLocalLegEnergyShift ε
-                (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card a).1))
-                (Common.orderedQuarticLegEquiv S.card a).2 : ℝ) : ℂ) *
-        Complex.exp
-          ((τ (Common.orderedQuarticLegEquiv S.card b).1 *
-              quarticLocalLegEnergyShift ε
-                (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card b).1))
-                (Common.orderedQuarticLegEquiv S.card b).2 : ℝ) : ℂ) *
-        Common.finiteGibbsExpectation (fermionEnergy ε) β
-          ((quarticLocalLegOperator
-                (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card a).1))
-                (Common.orderedQuarticLegEquiv S.card a).2).comp
-              (quarticLocalLegOperator
-                (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card b).1))
-                (Common.orderedQuarticLegEquiv S.card b).2)) := by
-  simpa [orderedQuarticPairValue, grandCanonicalTimedFieldPairContraction_eq,
-    quarticLegFieldForSequence, quarticLocalLegEnergyShift, sub_zero,
-    quarticLocalLegOperator, Common.quarticLocalLegOperator]
-
-/-- A pair value is continuous in the time assignment. -/
-theorem continuous_orderedQuarticPairValue (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S)
-    (a b : Fin (2 * (2 * S.card))) :
-    Continuous (fun τ : Fin S.card → ℝ => orderedQuarticPairValue ε β d order τ a b) := by
-  simp only [orderedQuarticPairValue_eq]
-  fun_prop
-
-/-- The fixed-order contraction integrand is continuous. -/
-theorem continuous_contractionIntegrand (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) :
-    Continuous (d.contractionIntegrand ε β order) := by
-  have heq : d.contractionIntegrand ε β order = fun τ =>
-      (d.pairingInOrder order).weight Common.Statistics.fermion *
-        ∏ pr ∈ (d.pairingInOrder order).pairs, orderedQuarticPairValue ε β d order τ pr.1 pr.2 :=
-    rfl
-  rw [heq]
-  exact continuous_const.mul
-    (continuous_finsetProd _ fun pr _ => continuous_orderedQuarticPairValue ε β d order pr.1 pr.2)
 
 /-! ## The diagram amplitude -/
 
@@ -135,57 +53,6 @@ noncomputable def quarticWickDiagramAmplitude (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ) {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S) : ℂ :=
   (-1 : ℂ) ^ S.card * d.vertexWeight g *
     ∑ order : Common.QuarticVertexOrder S, d.orderedSimplexContribution ε β order
-
-/-! ## Basic lemmas -/
-
-/-- There is exactly one vertex order on the empty vertex set. -/
-instance quarticVertexOrderUniqueEmpty : Unique (Common.QuarticVertexOrder (∅ : Finset (Fin N))) where
-  default := by
-    haveI : IsEmpty (↥(∅ : Finset (Fin N))) := Finset.isEmpty_coe_sort.2 rfl
-    haveI : IsEmpty (Fin (Finset.card (∅ : Finset (Fin N)))) := by
-      rw [Finset.card_empty]; infer_instance
-    exact Equiv.equivOfIsEmpty (Fin (Finset.card (∅ : Finset (Fin N)))) _
-  uniq _ := Subsingleton.elim _ _
-
-/-- The empty-vertex-set amplitude is one. -/
-@[simp]
-theorem quarticWickDiagramAmplitude_empty (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (d : QuarticWickDiagram Mode N (∅ : Finset (Fin N))) :
-    quarticWickDiagramAmplitude ε β g d = 1 := by
-  have hcard : (∅ : Finset (Fin N)).card = 0 := Finset.card_empty
-  have hcontrib : ∀ order : Common.QuarticVertexOrder (∅ : Finset (Fin N)),
-      d.orderedSimplexContribution ε β order = 1 := by
-    intro order
-    have hpairs : (d.pairingInOrder order).pairs = ∅ := by
-      ext pr
-      exact Fin.elim0 pr.1
-    have hcrossing : (d.pairingInOrder order).crossingCount = 0 := by
-      rw [Combinatorics.PairingOn.crossingCount, hpairs]
-      apply Finset.card_eq_zero.mpr
-      ext pairPair
-      exact Fin.elim0 pairPair.1.1
-    have hweight : (d.pairingInOrder order).weight Common.Statistics.fermion = 1 := by
-      rw [Combinatorics.Pairing.weight, hcrossing, pow_zero]
-    rw [QuarticWickDiagram.orderedSimplexContribution,
-      intervalIntegral.orderedSimplexIntegral_cast hcard,
-      intervalIntegral.orderedSimplexIntegral_zero]
-    change
-      (d.pairingInOrder order).weight Common.Statistics.fermion *
-          ∏ pr ∈ (d.pairingInOrder order).pairs,
-            orderedQuarticPairValue ε β d order (fun i => i.elim0) pr.1 pr.2 = 1
-    rw [hweight, hpairs, one_mul]
-    change
-      (∅ : Finset (Fin 0 × Fin 0)).prod
-          (fun pr => orderedQuarticPairValue ε β d order (fun i => i.elim0) pr.1 pr.2) = (1 : ℂ)
-    exact Finset.prod_empty
-  simp only [quarticWickDiagramAmplitude, Common.QuarticDiagram.vertexWeight,
-    hcard, pow_zero, one_mul]
-  have hcoupling : ∏ v : (↥(∅ : Finset (Fin N))), g (d.vertexLabel v) = 1 := by
-    have : IsEmpty (↥(∅ : Finset (Fin N))) := Finset.isEmpty_coe_sort.2 rfl
-    exact Finset.prod_of_isEmpty _
-  rw [hcoupling, one_mul, Finset.sum_congr rfl (fun order _ => hcontrib order),
-    Finset.sum_const, Finset.card_univ, Fintype.card_unique]
-  simp
 
 end Fermionic
 end SecondQuantization

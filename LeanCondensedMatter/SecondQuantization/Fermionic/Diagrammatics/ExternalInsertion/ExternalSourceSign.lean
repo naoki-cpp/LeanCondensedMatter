@@ -38,36 +38,9 @@ theorem externalPartitionSourceSign_top
   classical
   haveI : Subsingleton (↥(⊤ : Finpartition S).parts) :=
     ⟨fun B C => Subtype.ext (Finpartition.parts_top_subsingleton S B.2 C.2)⟩
-  have hzero :
-      (externalPartitionShuffle (⊤ : Finpartition S)).orderedBlockInversionCount
-          (Fintype.equivFin (⊤ : Finpartition S).parts) = 0 := by
-    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
-    apply Finset.sum_eq_zero
-    intro BC hBC
-    have hne := (Finset.mem_offDiag.mp hBC).2.2
-    exact (hne (Subsingleton.elim BC.1 BC.2)).elim
   unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [hzero]
-  simp
-
-/-- On a diagram whose external insertions are mutually connected,
-the source-partition sign and the actual graph-component regrouping sign
-agree: both are one. Pure-vacuum components may be present.
-
-This is the top-partition case of the still-needed general signed
-diagram/partition correspondence. -/
-theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_connected
-    {n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (anchor : Fin (2 * E))
-    (hconnected : AllExternalVerticesConnected d.vertexGraph)
-    (blockOrder : d.vertexGraph.componentPartition.parts ≃
-      Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    externalPartitionSourceSign (externalComponentPartition d.vertexGraph) =
-      componentExternalOrderSign d blockOrder := by
-  rw [(allExternalVerticesConnected_iff_externalComponentPartition_eq_top d.vertexGraph anchor).mp
-    hconnected, externalPartitionSourceSign_top,
-    componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
-      d anchor hconnected blockOrder]
+  rw [Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton]
+  exact pow_zero _
 
 /-- For every vacuum-free physical Wick diagram, its source external-partition
 shuffle sign equals the sign obtained from the actual full-graph connected
@@ -95,9 +68,8 @@ theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
     (e.trans sourceOrder).trans (Fin.castOrderIso hcard.symm).toEquiv
   have hset (B : d.vertexGraph.componentPartition.parts) :
       d.componentExternalShuffle.blockSlotSet B =
-        (externalPartitionShuffleFull π).blockSlotSet (e B) := by
-    rw [d.componentExternalShuffle_blockSlotSet, externalPartitionShuffleFull,
-      externalPartitionShuffle, π.shuffleOfIncreasingOrderFull_blockSlotSet]
+        π.shuffleOfIncreasingOrderFull.blockSlotSet (e B) := by
+    rw [d.componentExternalShuffle_blockSlotSet, π.shuffleOfIncreasingOrderFull_blockSlotSet]
     exact (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac B).symm
   have horder (B C : d.vertexGraph.componentPartition.parts) :
       compOrder B < compOrder C ↔
@@ -106,10 +78,10 @@ theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
   change externalPartitionOrderSign π sourceOrder = componentExternalOrderSign d blockOrder
   rw [← componentExternalOrderSign_eq_of_blockOrder d compOrder blockOrder]
   unfold externalPartitionOrderSign componentExternalOrderSign
-  rw [← externalPartitionShuffleFull_orderedBlockInversionCount]
+  rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
   exact congrArg (fun n : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ n)
     (d.componentExternalShuffle.orderedBlockInversionCount_eq_of_blockSlotSet
-      (externalPartitionShuffleFull π) e hset compOrder sourceOrder horder).symm
+      π.shuffleOfIncreasingOrderFull e hset compOrder sourceOrder horder).symm
 
 
 end Fermionic

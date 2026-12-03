@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.Combinatorics.ExchangeSign
 import LeanCondensedMatter.Combinatorics.FiniteSumModEq
-import Mathlib.GroupTheory.Perm.Fin
+import LeanCondensedMatter.Combinatorics.Order.PermutationSign
 import Mathlib.GroupTheory.Perm.Sign
 
 set_option linter.style.header false
@@ -18,29 +18,6 @@ namespace Combinatorics
 
 open scoped BigOperators
 
-private def permInversionCount {n : ℕ} (π : Equiv.Perm (Fin n)) : ℕ :=
-  ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, if π j < π i then 1 else 0
-
-private theorem ite_lt_eq_neg_one_pow {m : ℕ} (a b : Fin m) (hab : a ≠ b) :
-    (if a < b then (1 : ℤˣ) else -1) = (-1) ^ (if b < a then 1 else 0) := by
-  rcases lt_trichotomy a b with h | h | h
-  · rw [ite_eq_left h, ite_eq_right (asymm h), pow_zero]
-  · exact absurd h hab
-  · rw [ite_eq_right (asymm h), ite_eq_left h, pow_one]
-
-private theorem sign_eq_neg_one_pow_permInversionCount {n : ℕ}
-    (π : Equiv.Perm (Fin n)) :
-    Equiv.Perm.sign π = (-1 : ℤˣ) ^ permInversionCount π := by
-  classical
-  rw [Equiv.Perm.sign_eq_prod_prod_Ioi]
-  unfold permInversionCount
-  rw [← Finset.prod_pow_eq_pow_sum]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← Finset.prod_pow_eq_pow_sum]
-  refine Finset.prod_congr rfl fun j hj => ?_
-  have hij : i ≠ j := ne_of_lt (Finset.mem_Ioi.mp hj)
-  exact ite_lt_eq_neg_one_pow (π i) (π j) (π.injective.ne hij)
-
 private noncomputable def familyBlockDisagreementCount
     {ι : Type*} {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total) (i j : ι) : ℕ :=
@@ -49,34 +26,14 @@ private noncomputable def familyBlockDisagreementCount
       if τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩ then 1 else 0
     else 0
 
-private theorem sum_Ioi_eq_sum_ite {m : ℕ} (i : Fin m) (g : Fin m → ℕ) :
-    (∑ j ∈ Finset.Ioi i, g j) = ∑ j : Fin m, if i < j then g j else 0 := by
-  rw [← Finset.sum_filter]
-  congr 1
-  ext j
-  simp
-
-private theorem ambientRelabel_inversionCount_eq_sum_blockDisagreementCount
+private theorem ambientRelabel_sign_eq_sum_blockDisagreementCount
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total) :
-    permInversionCount (σ.ambientRelabel τ) =
-      ∑ i : ι, ∑ j : ι, familyBlockDisagreementCount σ τ i j := by
-  classical
-  unfold permInversionCount
-  simp_rw [sum_Ioi_eq_sum_ite]
-  rw [← Equiv.sum_comp σ.slotEquiv, Fintype.sum_sigma]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp_rw [← Equiv.sum_comp σ.slotEquiv, Fintype.sum_sigma]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  unfold familyBlockDisagreementCount
-  apply Finset.sum_congr rfl
-  intro p _
-  apply Finset.sum_congr rfl
-  intro q _
-  simp only [FamilySlotShuffleTo.ambientRelabel, Equiv.trans_apply, Equiv.symm_apply_apply]
+    Equiv.Perm.sign (σ.ambientRelabel τ) =
+      (-1 : ℤˣ) ^ (∑ i : ι, ∑ j : ι, familyBlockDisagreementCount σ τ i j) := by
+  simpa only [familyBlockDisagreementCount, FamilySlotShuffleTo.ambientRelabel,
+    Equiv.trans_apply, Equiv.symm_apply_apply] using
+    sign_eq_neg_one_pow_sum_familyInversions σ.slotEquiv (σ.ambientRelabel τ)
 
 private theorem familyBlockDisagreementCount_self
     {ι : Type*} {size : ι → ℕ} {total : ℕ}
@@ -110,8 +67,7 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
       (-1 : ℤˣ) ^ (∑ i : ι, ∑ j : ι,
         if r i < r j ∧ s j < s i then (size i % 2) * (size j % 2) else 0) := by
   classical
-  rw [sign_eq_neg_one_pow_permInversionCount,
-    ambientRelabel_inversionCount_eq_sum_blockDisagreementCount]
+  rw [ambientRelabel_sign_eq_sum_blockDisagreementCount]
   apply pow_eq_of_mod_two_eq (by decide)
   change Nat.ModEq 2 _ _
   refine Nat.ModEq.sum ?_
@@ -176,16 +132,15 @@ private theorem familyBlockDisagreementCount_add_swap_mod_two
       simp [hσ, hτ, asymm hσ, asymm hτ, Nat.ModEq]
   simpa only [Finset.sum_add_distrib] using hsum
 
-private theorem ambientRelabel_inversionCount_mod_two
+private theorem sum_blockDisagreementCount_mod_two
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total)
     (blockOrder : ι ≃ Fin (Fintype.card ι)) :
     Nat.ModEq 2
-      (permInversionCount (σ.ambientRelabel τ))
+      (∑ i : ι, ∑ j : ι, familyBlockDisagreementCount σ τ i j)
       (σ.orderedBlockInversionCount blockOrder +
         τ.orderedBlockInversionCount blockOrder) := by
   classical
-  rw [ambientRelabel_inversionCount_eq_sum_blockDisagreementCount]
   let rel := familyBlockDisagreementCount σ τ
   let selected := fun i j : ι =>
     if blockOrder i < blockOrder j then
@@ -203,21 +158,13 @@ private theorem ambientRelabel_inversionCount_mod_two
         simp [rel, familyBlockDisagreementCount_self]
   rw [hfull]
   have hsum :=
-    finset_sum_offDiag_modEq_of_pair_add_modEq
-      2 (Finset.univ : Finset ι) rel selected
-      (fun i _ j _ hij => by
-        by_cases hlt : blockOrder i < blockOrder j
-        · have hnot : ¬ blockOrder j < blockOrder i := asymm hlt
-          simpa [selected, hlt, hnot, add_zero] using
-            familyBlockDisagreementCount_add_swap_mod_two σ τ i j hij
-        · have hgt : blockOrder j < blockOrder i := by
-            have hne : blockOrder i ≠ blockOrder j := by
-              intro h
-              exact hij (blockOrder.injective h)
-            exact lt_of_le_of_ne (le_of_not_gt hlt) hne.symm
-          have hnot : ¬ blockOrder i < blockOrder j := hlt
-          simpa [selected, hnot, hgt, zero_add, add_comm] using
-            familyBlockDisagreementCount_add_swap_mod_two σ τ j i hij.symm)
+    finset_sum_offDiag_modEq_of_pair_add_modEq_of_order
+      2 (Finset.univ : Finset ι) blockOrder
+      (fun _ _ _ _ h => blockOrder.injective h) rel
+      (fun i j => σ.blockInversionCount i j + τ.blockInversionCount i j)
+      (fun i _ j _ hij => familyBlockDisagreementCount_add_swap_mod_two σ τ i j hij)
+  change Nat.ModEq 2 (∑ p ∈ (Finset.univ : Finset ι).offDiag, rel p.1 p.2)
+    (∑ p ∈ (Finset.univ : Finset ι).offDiag, selected p.1 p.2) at hsum
   have hselected :
       (∑ p ∈ (Finset.univ : Finset ι).offDiag, selected p.1 p.2) =
         σ.orderedBlockInversionCount blockOrder +
@@ -239,9 +186,9 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_ad
       (-1 : ℤˣ) ^
         (σ.orderedBlockInversionCount blockOrder +
           τ.orderedBlockInversionCount blockOrder) := by
-  rw [sign_eq_neg_one_pow_permInversionCount]
+  rw [ambientRelabel_sign_eq_sum_blockDisagreementCount]
   exact pow_eq_of_mod_two_eq (by decide)
-    (ambientRelabel_inversionCount_mod_two σ τ blockOrder)
+    (sum_blockDisagreementCount_mod_two σ τ blockOrder)
 
 private def binaryBlockTagEquiv (m n : ℕ) :
     (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n where

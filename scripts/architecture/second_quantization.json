@@ -3,6 +3,13 @@
     {
       "id": "math",
       "modulePrefixes": [
+        "LeanCondensedMatter.Algebra",
+        "LeanCondensedMatter.RingTheory",
+        "LeanCondensedMatter.LinearAlgebra",
+        "LeanCondensedMatter.Geometry",
+        "LeanCondensedMatter.FunctionalAnalysis",
+        "LeanCondensedMatter.OperatorAlgebra",
+        "LeanCondensedMatter.OperatorTheory",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics"
       ],
@@ -189,7 +196,7 @@
   "namespaceExceptions": [
     {
       "modulePrefix": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
-      "declarationPrefix": "Combinatorics.Pairing.weight"
+      "declarationPrefix": "Combinatorics.PairingOn.weight"
     }
   ]
 }

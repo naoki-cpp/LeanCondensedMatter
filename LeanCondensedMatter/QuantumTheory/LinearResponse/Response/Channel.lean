@@ -85,7 +85,7 @@ theorem fixed_contactExpectation
     (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (expectation : NormalizedExpectation H)
     (measured source : H →L[ℂ] H) (t : ℝ) :
     (fixed measured source).contactExpectation U expectation t = 0 := by
-  simp [contactExpectation, fixed, heisenbergEvolution_apply]
+  simp [contactExpectation, fixed]
 
 /-- A fixed-observable channel reduces to the ordinary causal retarded convolution. -/
 theorem fixed_causalResponse_eq
@@ -94,8 +94,7 @@ theorem fixed_causalResponse_eq
     (fixed measured source).causalResponse U hbar expectation f t =
       ∫ s in (0 : ℝ)..t,
         (f s : ℂ) * retardedSusceptibility U hbar expectation measured source t s := by
-  simp [causalResponse, retardedKernel, contactExpectation, fixed,
-    heisenbergEvolution_apply]
+  simp [causalResponse, retardedKernel, contactExpectation, fixed]
 
 end ResponseChannel
 

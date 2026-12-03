@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication
+import LeanCondensedMatter.OperatorTheory.FunctionSpace.L2Multiplication
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 set_option linter.style.header false
@@ -7,7 +7,7 @@ set_option linter.style.header false
 # Bounded multiplication operators on one-dimensional continuum `L²`
 
 This module specializes the measure-space-independent multiplication-operator infrastructure from
-`Analysis.Operator.FunctionSpace.L2Multiplication` to Lebesgue measure on `ℝ`. The names here retain the
+`OperatorTheory.FunctionSpace.L2Multiplication` to Lebesgue measure on `ℝ`. The names here retain the
 continuum quantum-mechanics vocabulary used by the Hamiltonian and probability layers.
 -/
 

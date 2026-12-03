@@ -3,6 +3,13 @@
     {
       "id": "rootPublicUmbrellas",
       "paths": [
+        "LeanCondensedMatter/Algebra.lean",
+        "LeanCondensedMatter/RingTheory.lean",
+        "LeanCondensedMatter/LinearAlgebra.lean",
+        "LeanCondensedMatter/Geometry.lean",
+        "LeanCondensedMatter/FunctionalAnalysis.lean",
+        "LeanCondensedMatter/OperatorAlgebra.lean",
+        "LeanCondensedMatter/OperatorTheory.lean",
         "LeanCondensedMatter/Analysis.lean",
         "LeanCondensedMatter/Combinatorics.lean",
         "LeanCondensedMatter/Crystal.lean",
@@ -147,7 +154,7 @@
       "id": "quantumPovmPublicUmbrella",
       "path": "LeanCondensedMatter/QuantumTheory/POVM.lean",
       "modules": [
-        "LeanCondensedMatter.Analysis.Operator.POVM",
+        "LeanCondensedMatter.OperatorTheory.POVM",
         "LeanCondensedMatter.QuantumTheory.POVM.Discrete"
       ]
     },
@@ -185,6 +192,13 @@
       "id": "rootPublicTrack",
       "path": "LeanCondensedMatter.lean",
       "modules": [
+        "LeanCondensedMatter.Algebra",
+        "LeanCondensedMatter.RingTheory",
+        "LeanCondensedMatter.LinearAlgebra",
+        "LeanCondensedMatter.Geometry",
+        "LeanCondensedMatter.FunctionalAnalysis",
+        "LeanCondensedMatter.OperatorAlgebra",
+        "LeanCondensedMatter.OperatorTheory",
         "LeanCondensedMatter.Analysis",
         "LeanCondensedMatter.Combinatorics",
         "LeanCondensedMatter.Crystal",

@@ -15,7 +15,7 @@ Use the reciprocal pairing `(2π)⁻¹⟨G,R⟩` and Brillouin quotient for the 
 Lattice geometry and atomic-configuration classification have separate owners.
 [Gram matrices and lattice automorphisms](../../LeanCondensedMatter/Crystal/LatticePointGroup/Gram.lean),
 and [planar basis reduction](../../LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean)
-describe the lattice itself. The coordinate-only [planar Gram constraints](../../LeanCondensedMatter/Analysis/Matrix/PlanarGram.lean)
+describe the lattice itself. The coordinate-only [planar Gram constraints](../../LeanCondensedMatter/Geometry/Lattice/PlanarGram.lean)
 belong to Analysis: they concern symmetric matrices and integral changes of coordinates independently
 of an atomic configuration or lattice point-group realization. [Classification](../../LeanCondensedMatter/Crystal/Classification.lean)
 owns the configuration point group's integral representation and crystallographic restriction.

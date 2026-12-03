@@ -125,14 +125,14 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orde
   let fixed := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
   let leg := orderedLegToDiagramLeg S order
   let ambient := slot.trans fixed.symm
-  change (PairingOn.ofSplit slot ext.pairing vac.pairing).transport fixed =
+  change (PairingOn.ofSplit slot ext.pairing vac.flatPairing).transport fixed =
     PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder order)
   calc
-    _ = PairingOn.ofSplit ambient ext.pairing vac.pairing := by
+    _ = PairingOn.ofSplit ambient ext.pairing vac.flatPairing := by
       rw [PairingOn.ofSplit, PairingOn.transport_trans]
       rfl
     _ = _ :=
-      (PairingOn.ofSplit_reindex ambient ext.pairing vac.pairing
+      (PairingOn.ofSplit_reindex ambient ext.pairing vac.flatPairing
         (Equiv.refl (Fin (2 * (2 * T.card + E)))) leg).symm
 
 /-- The external-half mixed-position embedding preserves mixed time order, because

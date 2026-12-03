@@ -28,8 +28,8 @@ with unitarity, norm preservation, Schrödinger-picture state evolution, Heisenb
 evolution, density-operator evolution, density-state expectation equivalence between pictures,
 and preservation of the pure-density predicate.
 
-`LinearResponse/Dynamics/Unitary` owns Heisenberg evolution and its algebraic laws for a
-one-parameter unitary group `U : Multiplicative ℝ →* unitary (H →L[ℂ] H)`.
+`QuantumTheory/LinearResponse/Dynamics/Unitary` specializes Mathlib's `Unitary.conjStarAlgAut`
+to a one-parameter unitary group `U : Multiplicative ℝ →* unitary (H →L[ℂ] H)`.
 `heisenbergEvolution U t` is the star-algebra automorphism `A ↦ U(t)† A U(t)`.
 Composition, relative-time commutators, norm preservation, and `IsStationary` do not assume a
 bounded generator or operator-norm continuity. The group uses Mathlib's monoid homomorphism and
@@ -79,10 +79,10 @@ operator/norm differentiable form. Conservation results show that observables co
 have stationary expectations and density operators commuting with `H₀` are fixed by the free
 evolution.
 
-Reusable bounded adjoint conjugation and unitary eigenspace transport live in
-`Analysis/Operator/Conjugation/AdjointConjugation.lean`. General trace-class
+Reusable bounded adjoint conjugation lives in
+`OperatorAlgebra/Conjugation/AdjointConjugation.lean`; general eigenspace transport under a linear equivalence lives in `LinearAlgebra/Eigenspace/Conjugation.lean`. General trace-class
 closure and trace invariance under adjoint conjugation live in
-`Analysis/Operator/TraceClass/Ops.lean`. The physics layer consumes these
+`OperatorAlgebra/TraceClass/Ops.lean`. The physics layer consumes these
 analysis-owned APIs.
 
 The reusable Hilbert-basis diagonal operator construction lives under

@@ -27,12 +27,11 @@ variable {Mode : Type*} [LinearOrder Mode]
 
 /-- Field label carried by one canonical external-insertion leg. -/
 def orderedExternalInsertionLegFieldLabel {E n : ℕ}
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (q : Fin n → QuarticVertexLabel Mode) :
-    OrderedExternalInsertionLeg E n → ExternalFieldLabel Mode
+    OrderedExternalInsertionLeg E n → Common.FieldLabel Mode
   | .inl e => externalLabel e
-  | .inr leg => quarticLocalLegExternalFieldLabel
-      (Common.quarticLocalLeg (q leg.1.1) leg.2)
+  | .inr leg => (Common.quarticLocalLeg (q leg.1.1) leg.2)
 
 /-- Imaginary time carried by one canonical external-insertion leg. -/
 def orderedExternalInsertionLegTime {E n : ℕ}
@@ -43,7 +42,7 @@ def orderedExternalInsertionLegTime {E n : ℕ}
 
 /-- Time-labelled field carried by one canonical external-insertion leg. -/
 def orderedExternalInsertionLegField {E n : ℕ}
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (leg : OrderedExternalInsertionLeg E n) : TimedField Mode :=
@@ -53,7 +52,7 @@ def orderedExternalInsertionLegField {E n : ℕ}
 /-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
 position. -/
 noncomputable def externalInsertionMixedTimeOrderedAtomicFieldFamily {E n : ℕ}
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) → TimedField Mode :=
@@ -64,7 +63,7 @@ noncomputable def externalInsertionMixedTimeOrderedAtomicFieldFamily {E n : ℕ}
 noncomputable def externalInsertionMixedTimeOrderedAtomicPairValue
     [Fintype Mode] {E n : ℕ}
     (ε : Mode → ℝ) (β : ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (a b : Fin (2 * (2 * n + E))) : ℂ :=
@@ -81,7 +80,7 @@ theorem orderedExternalInsertionLegField_map
     {E₁ E₂ m n : ℕ}
     (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
     (fInteraction : Fin m → Fin n)
-    (externalLabel : Fin (2 * E₂) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (leg : OrderedExternalInsertionLeg E₁ m) :
@@ -101,7 +100,7 @@ theorem externalInsertionMixedTimeOrderedAtomicPairValue_map
     (ε : Mode → ℝ) (β : ℝ)
     (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
     (fInteraction : Fin m → Fin n)
-    (externalLabel : Fin (2 * E₂) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (a b : OrderedExternalInsertionLeg E₁ m) :

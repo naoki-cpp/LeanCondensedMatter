@@ -62,7 +62,7 @@ directly. No new generic infinite-product theorem was needed for the current ver
 ## Project-specific compact spectral packaging
 
 Mathlib supplies eigenspaces and compact-operator primitives but not the complete package required by
-the repository. `Analysis/Operator/Spectral/` provides:
+the repository. `OperatorTheory/Spectral/` provides:
 
 - the nonzero real eigenvalue index with multiplicity;
 - a countable orthonormal eigenvector family;
@@ -79,16 +79,16 @@ nonnegative diagonal of `|T|`.
 
 The spectral specialization uses `IsTraceClass T` with explicit self-adjointness. Compactness and absolute spectral summability are derived, and `spectralTrace` is the real eigenvalue sum.
 
-`Analysis/Operator/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
+`OperatorAlgebra/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
 the canonical trace norm, and its diagonal and polar-factor formulas.
-`Analysis/Operator/TraceClass/Trace.lean` owns the characterization `T = A† B`,
+`OperatorAlgebra/TraceClass/Trace.lean` owns the characterization `T = A† B`,
 the bound `‖T‖₁ ≤ (‖A‖²_HS + ‖B‖²_HS) / 2`, the sharp factorization with both squared
 Hilbert--Schmidt norms equal to the trace norm, and compactness, together with the direct diagonal
 `Summable`/`HasSum`/`tsum` API, basis independence, and the canonical complex trace.
-`Analysis/Operator/TraceClass/Ops.lean` owns additive/scalar/adjoint closure, bounded left/right
+`OperatorAlgebra/TraceClass/Ops.lean` owns additive/scalar/adjoint closure, bounded left/right
 ideal closure, complex-trace linearity and cyclicity, adjoint-conjugation invariance, and the
 corresponding trace-norm identities, ideal bounds, triangle inequality, and trace modulus bound.
-`Analysis/Operator/TraceClass/Spectral.lean` owns spectral summability, the bundled
+`OperatorAlgebra/TraceClass/Spectral.lean` owns spectral summability, the bundled
 self-adjoint specialization, spectral trace identities, and the compact self-adjoint characterizations
 of general trace-class membership, trace norm, and complex trace.
 
@@ -99,12 +99,12 @@ The basis-independent general complex trace is `IsTraceClass.trace`. For self-ad
 trace-class operators, `IsTraceClass.realTrace` transports that proved-real scalar losslessly to
 `ℝ` through `Complex.selfAdjointEquiv`. The real-valued `spectralTrace` remains the
 eigenvalue-sum representation for compact self-adjoint operators rather than the canonical trace API.
-On the overlap, `IsTraceClass.trace_eq_spectralTrace` identifies the general complex trace with the
-coercion of that spectral sum to `ℂ`.
+On the overlap, `IsTraceClass.realTrace_eq_spectralTrace` and `IsTraceClass.coe_realTrace`
+identify the general complex trace with the coercion of the spectral sum to `ℂ`.
 
 ## Hilbert–Schmidt API
 
-`Analysis/Operator/Ideals/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
+`OperatorAlgebra/Ideals/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
 basis-independence results, adjoint and bounded-composition closure, compactness, inner product, and
 trace reconciliation used by current proofs. No pinned-Mathlib replacement covers the same package.
 
@@ -116,7 +116,7 @@ complex trace; completeness remains a separate downstream result.
 
 ## Diagonal Fredholm determinant API
 
-`Analysis/Operator/Fredholm.lean` provides the project-specific interpretation of Mathlib's
+`OperatorAlgebra/Fredholm.lean` provides the project-specific interpretation of Mathlib's
 infinite product as a Fredholm determinant for explicit diagonal data:
 
 ```lean
@@ -153,9 +153,10 @@ equation for either sign of the endpoint, independently of the nonnegative-inter
 
 ## Special functions and formal Wronskians
 
-`Analysis/PowerSeries/FrobeniusWronskian.lean` owns the algebraic invariant of the paired
-formal Frobenius equations over a commutative rational algebra; no convergence hypothesis is
-needed. `Analysis/SpecialFunctions/Bessel.lean` exports the four special-function owners:
+`RingTheory/Derivation/FrobeniusWronskian.lean` owns the first integral of the paired equations
+for an arbitrary derivation on a commutative ring. `RingTheory/PowerSeries/FrobeniusWronskian.lean`
+identifies its constant value for formal series over a commutative rational algebra; neither
+result requires convergence. `Analysis/SpecialFunctions/Bessel.lean` exports the four special-function owners:
 
 - `HypergeometricSeries.lean`: Mathlib's `Complex.besselJ` and regularized hypergeometric
   coefficients, with recurrence and derivative identities for natural-number orders.
@@ -265,7 +266,7 @@ These are future analysis targets rather than gaps to be hidden by compatibility
 
 ## Matrix characteristic polynomials and interval support
 
-- `Analysis/Matrix/FinTwoCharpoly` already uses Mathlib's `Matrix.charpoly_fin_two` and `Matrix.aeval_self_charpoly` for the crystallographic finite-order identities. Keep the specialized conclusions used by the crystal classification; the fourth-power step can use a squared negative identity directly.
+- `LinearAlgebra/Matrix/FinTwoCharpoly` already uses Mathlib's `Matrix.charpoly_fin_two` and `Matrix.aeval_self_charpoly` for the crystallographic finite-order identities. Keep the specialized conclusions used by the crystal classification; the fourth-power step can use a squared negative identity directly.
 - `Analysis/Calculus/CompactSupportInterval` uses `Function.support_mul_subset_left` and `tsupport_deriv_subset` rather than reconstructing pointwise support arguments. The oriented full-line indicator construction and its integral laws are no longer complex-specific. Equality of total integrals does not itself imply integrability.
 
 ## Finite Fourier character orthogonality

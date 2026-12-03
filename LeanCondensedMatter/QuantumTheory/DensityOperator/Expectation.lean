@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 
 /-!
@@ -37,13 +37,18 @@ theorem DensityOperator.expectation_comp_rotate_of_intertwine
     ρ.expectation (C.comp A) = q * ρ.expectation (A.comp C) := by
   change ρ.op * C = q • (C * ρ.op) at hcomm
   rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
+  let X : traceClassSubmodule (H := H) :=
+    ⟨C * (ρ.op * A), (ρ.isTraceClass.comp_right A).comp_left C⟩
   calc
-    _ = (((ρ.isTraceClass.comp_right A).comp_left C).smul q).trace := by
-      apply IsTraceClass.trace_congr
+    _ = traceClassTrace (q • X) := by
+      change traceClassTrace (⟨ρ.op * (C * A), ρ.isTraceClass.comp_right (C.comp A)⟩ :
+        traceClassSubmodule (H := H)) = traceClassTrace (q • X)
+      apply congrArg (traceClassTrace (H := H))
+      apply Subtype.ext
       change ρ.op * (C * A) = q • (C * (ρ.op * A))
       rw [← mul_assoc, hcomm, smul_mul_assoc, mul_assoc]
     _ = q * ((ρ.isTraceClass.comp_right A).comp_left C).trace :=
-      ((ρ.isTraceClass.comp_right A).comp_left C).trace_smul q
+      map_smul (traceClassTrace (H := H)) q X
     _ = _ := by
       simpa only [← ContinuousLinearMap.mul_def, mul_assoc] using
         congrArg (fun z : ℂ => q * z) ((ρ.isTraceClass.comp_right A).trace_comp_comm C).symm
@@ -118,10 +123,10 @@ theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Ob
         (eigenvectorFamily ρ.isTraceClass.isCompact a))
       (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
         ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
-  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
-    (by simpa only [DensityOperator.expectation_apply] using
-      (Complex.coe_selfAdjointEquiv
-        ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
+  apply Complex.hasSum_ofReal.mp
+  rw [Complex.coe_selfAdjointEquiv]
+  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
+    ρ.hasSum_expectation_term A.1
 
 /-- Schrödinger and Heisenberg trace pairings agree for every unitary. -/
 theorem DensityOperator.expectation_unitaryConjugate (ρ : DensityOperator H)

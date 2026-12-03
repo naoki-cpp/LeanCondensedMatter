@@ -27,7 +27,7 @@ LeanCondensedMatter.Models
 `LeanCondensedMatter.Transport` does not import concrete `Models` or the opt-in
 `Transport.Analysis` package. Representation-independent analysis such as finite-dimensional trace,
 generic spectral resolvent algebra, and Lorentzian analysis stays under `LeanCondensedMatter.Analysis`.
-`Analysis.Operator.FiniteTrace` owns the continuous ordinary trace, cyclicity, matrix/operator
+`OperatorAlgebra.FiniteTrace` owns the continuous ordinary trace, cyclicity, matrix/operator
 transport, and differentiation laws. Transport consumers attach response meaning and normalization
 separately; the trace module has no disorder or conductivity semantics.
 
@@ -129,7 +129,7 @@ owns the reusable constant/first/second harmonic
 coefficient decomposition and ordinary full-angle cancellation laws. `Transport.Analysis.PolarFourier`
 consumes the same coefficient data for phase-weighted radial-axis reduction while keeping the
 zeroth, first-cosine, and second-cosine kernels explicit. Model layers supply coefficient values;
-Model-independent Pauli algebra belongs to `Analysis.Matrix.Pauli`; propagator data and
+Model-independent Pauli algebra belongs to `LinearAlgebra.Matrix.Pauli`; propagator data and
 physical radial normalizations remain model-owned. The opt-in mathematical
 modules `LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative`, `Primitive`, and
 `ImproperLimit` own uniform angular bounds, finite radial differentiation, integration by parts,
@@ -153,7 +153,7 @@ its `side.sign * η` representation. `spectralParameter` and `spectralResolvent`
 side-indexed physical owners, while conventional retarded/advanced names are retained as consumed
 specializations.
 
-Generic bounded-resolvent facts belong upstream in `Analysis.Operator.Spectral.Resolvent`.
+Generic bounded-resolvent facts belong upstream in `OperatorTheory.Spectral.Resolvent`.
 `Resolvent.Spectral` specializes those facts to the arbitrary signed-regulator transport parameter
 without importing response data. `Spectral.Eigenbasis` is the neutral adapter that combines this
 generic resolvent action with `EnergyEigenbasisLehmannData`; Kubo–Bastin and Středa both consume that
@@ -241,8 +241,9 @@ Dyson expansions are owned at arbitrary nonzero `γ`; physical consumers special
 locally when branch semantics are required.
 
 `FiniteDisorderEnsemble.average` specializes the mathematical weighted-sum map
-`LinearMap.finiteWeightedAverage` (`Analysis/Algebra/FiniteAverage.lean`) to the ensemble's
-normalized real weights. The general map and bilinear centering laws apply to arbitrary complex
+`LinearMap.finiteWeightedAverage` (`LinearAlgebra/FiniteAverage.lean`) to the ensemble's
+normalized real weights. Norm estimates belong to `Analysis/Inequalities/FiniteAverage.lean`.
+The general map and bilinear centering laws apply to arbitrary complex
 modules; trace and fixed-operator multiplication use the same linear-map law. Real ensemble weights also
 make operator adjunction commute with averaging. Averaging does not factor products of two
 configuration-dependent observables. The ensemble-independent connected two-point subtraction belongs to
@@ -258,7 +259,7 @@ must be supplied explicitly.
 The module needs neither a Fock-space realization nor spectral data or a conductivity definition;
 an eigenbasis density state can be supplied by a physical consumer.
 
-`Analysis.Algebra.FiniteAverage` owns the scalar and commuting-element identities for
+`LinearAlgebra.FiniteAverage` owns the scalar and commuting-element identities for
 weighted algebra sandwiches. `Disorder.Moments` owns the exact second-moment action `C₂(X) = E[Vω X Vω]` and centered-disorder
 data.
 
@@ -416,11 +417,11 @@ K0/K1/K2 momentum moments. Intermediate harmonic reductions stay private in that
 the explicit moments to attach physical current and trace prefactors. Ordered radial
 kernels remain distinct from the antisymmetric trace used for Hall conductivity.
 
-`Analysis.Matrix.Pauli` owns the model-independent two-level matrix algebra and
-`pauliScalarCoefficient_prefactor_intervalIntegral` /
-`pauliVectorCoefficient_prefactor_intervalIntegral`, which extract Pauli coefficients through
-entrywise interval integrals with a complex prefactor. The identities use Mathlib's
-integral linearity with explicit integrability; physical spin normalization belongs downstream. `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`
+`LinearAlgebra.Matrix.Pauli` owns the model-independent two-level matrix algebra.
+`Analysis.Matrix.PauliRotation` supplies planar spinor rotations, while
+`Analysis.Calculus.EntrywiseIntegral` supplies the general finite-entry linear functional
+law for interval integrals, specialized to Pauli coordinates by the model consumers. The law uses
+Mathlib's integral linearity with explicit entrywise integrability; physical spin normalization belongs downstream. `Disorder.Propagator.BornDyson.RealSpace.RadialGreen`
 owns the radial Green coefficient integration laws, while
 `Streda.GaussianCrossed.RealSpace` owns the crossed-current coefficient integration laws
 alongside their pointwise kernels. Both radial Green and crossed-current constructions consume the same model-independent

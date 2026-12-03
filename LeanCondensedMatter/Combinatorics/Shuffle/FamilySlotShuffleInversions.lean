@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Combinatorics.FiniteSumModEq
+import LeanCondensedMatter.Combinatorics.ExchangeSign
+import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.BigOperators.ModEq
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring
@@ -140,6 +142,41 @@ noncomputable def FamilySlotShuffleTo.orderedBlockInversionCount [Fintype ι]
   ∑ ij ∈ (Finset.univ : Finset ι).offDiag,
     if blockOrder ij.1 < blockOrder ij.2
     then shuffle.blockInversionCount ij.1 ij.2 else 0
+
+/-- Blocks with zero size can be omitted from the ordered inversion sum. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag
+    [Fintype ι] {size : ι → ℕ} {total : ℕ}
+    (shuffle : FamilySlotShuffleTo size total)
+    (order : ι ≃ Fin (Fintype.card ι)) (support : Finset ι)
+    (hzero : ∀ i ∉ support, size i = 0) :
+    shuffle.orderedBlockInversionCount order =
+      ∑ ij ∈ support.offDiag,
+        if order ij.1 < order ij.2 then shuffle.blockInversionCount ij.1 ij.2 else 0 := by
+  classical
+  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  symm
+  apply Finset.sum_subset
+  · intro ij hij
+    exact Finset.mem_offDiag.mpr
+      ⟨Finset.mem_univ _, Finset.mem_univ _, (Finset.mem_offDiag.mp hij).2.2⟩
+  · intro ij hij hn
+    have hz : size ij.1 = 0 ∨ size ij.2 = 0 := by
+      by_cases hi : ij.1 ∈ support
+      · exact Or.inr (hzero _ (fun hj => hn (Finset.mem_offDiag.mpr
+          ⟨hi, hj, (Finset.mem_offDiag.mp hij).2.2⟩)))
+      · exact Or.inl (hzero _ hi)
+    simp [shuffle.blockInversionCount_eq_zero_of_size_zero _ _ hz]
+
+/-- A family with at most one block has no inter-block inversions. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton
+    [Fintype ι] [Subsingleton ι] {size : ι → ℕ} {total : ℕ}
+    (shuffle : FamilySlotShuffleTo size total)
+    (order : ι ≃ Fin (Fintype.card ι)) :
+    shuffle.orderedBlockInversionCount order = 0 := by
+  classical
+  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  exact Finset.sum_eq_zero fun ij hij =>
+    ((Finset.mem_offDiag.mp hij).2.2 (Subsingleton.elim ij.1 ij.2)).elim
 
 /-- Ambient-size casts also preserve the total ordered inter-block
 inversion count, for every explicit order of the blocks. -/
@@ -291,10 +328,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
       Nat.ModEq 2 (shuffle.blockInversionCount i j)
         (shuffle.blockInversionCount j i) := by
     have hsum := shuffle.blockInversionCount_add_swap i j hij
-    obtain ⟨r, hr⟩ := heven i
-    have hprod : size i * size j = 2 * (r * size j) := by
-      rw [hr]
-      ring
+    have hprod := Nat.even_iff.mp ((heven i).mul_right (size j))
     change shuffle.blockInversionCount i j % 2 =
       shuffle.blockInversionCount j i % 2
     omega
@@ -312,5 +346,16 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
   · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using (hflip i j hij).symm
   · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using
       (Nat.ModEq.refl (n := 2) (shuffle.blockInversionCount j i))
+
+/-- The regrouping weight of even-sized blocks is independent of block order
+for any involutive exchange scalar. -/
+theorem FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_sizes
+    {R : Type*} [Monoid R] [Fintype ι] {size : ι → ℕ} {total : ℕ}
+    (shuffle : FamilySlotShuffleTo size total) {ζ : R} (hζ : ζ * ζ = 1)
+    (order₁ order₂ : ι ≃ Fin (Fintype.card ι)) (heven : ∀ i, Even (size i)) :
+    ζ ^ shuffle.orderedBlockInversionCount order₁ =
+      ζ ^ shuffle.orderedBlockInversionCount order₂ :=
+  pow_eq_of_mod_two_eq hζ
+    (shuffle.orderedBlockInversionCount_modEq_of_even_sizes order₁ order₂ heven)
 
 end Combinatorics

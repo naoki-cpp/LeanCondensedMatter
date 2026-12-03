@@ -27,15 +27,10 @@ homomorphic normalization rules:
 - `Dyson.evolution_zero`
 - `Dyson.evolution_zero_coupling`
 - `Dyson.majorant_zero`
-- `ScalarExchange.peelSum_nil`
-- `InternalSpace.pauliCombination_add`
-- `InternalSpace.pauliCombination_smul`
 - `InternalSpace.trace_pauliBasis`
 - `InternalSpace.trace_pauliCombination`
 - `InternalSpace.pauliScalarCoefficient_pauliZ_conjugate`
 - `InternalSpace.pauliVectorCoefficient_pauliZ_conjugate`
-- `InternalSpace.pauliScalarCoefficient_neg`
-- `InternalSpace.pauliVectorCoefficient_neg`
 - `PowerSeries.coeff_normalizeByConstantCoeff`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_transport`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_source`
@@ -104,7 +99,6 @@ rules, or empty/zero cases. In particular this covers the current simp API in:
 - `PerfectPairing/EraseZero`
 - `PerfectPairing/PairEndpoints`
 - `PerfectPairing/InsertFirstPair`
-- `PerfectPairing/Examples/Four`
 
 ## Green: Crystal
 
@@ -147,8 +141,6 @@ The following declaration families are deliberate API normalization boundaries:
 
 - `QuantumTheory.isPureDensity_pure`
 - all current simp rules in `LinearResponse/Dynamics/Free`
-- `heisenbergEvolution_zero`, `heisenbergEvolution_heisenbergEvolution`, and
-  `norm_heisenbergEvolution` in `LinearResponse/Dynamics/Unitary`
 - `LinearPMap.stoneEvolutionUnitaryGroup_apply`
 - `DensityOperator.normalizePositive_op`
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`
@@ -192,7 +184,6 @@ The following declaration families are deliberate API normalization boundaries:
 - `DensityOperator.toNormalizedExpectation_apply`
 - `norm_eigenbasisTransitionPhase`
 - `timeDependentPerturbedNormalizedExpectation_apply`
-- `norm_heisenbergEvolution`
 
 ## Green: SecondQuantization
 
@@ -296,8 +287,14 @@ The following current simp boundaries are Green:
 ## Explicit-only reviewed boundaries
 
 These declarations are intentionally ordinary theorems rather than global simp rules. Their use is
-a substantive proof step, a coordinate/representation expansion, or a nontrivial analytic fact.
+a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
+or a concrete example computation.
 
+- `Combinatorics.crossingCount_pairingAdjacent`, `Combinatorics.crossingCount_pairingCrossing`,
+  `Combinatorics.crossingCount_pairingNested` — concrete four-position examples, not general pairing normalization rules.
+- `QuantumTheory.Models.RashbaExchange.berryCurvature_exchange_zero`,
+  `QuantumTheory.Models.RashbaExchange.berryCurvature_rashba_zero`,
+  `QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand` — model-specific parameter limits and band symmetry of the totalized curvature formula; use explicitly.
 - `SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteAnalyticBasis` — occupation-basis coordinate expansion; the generic trace evaluation remains the global normal form.
 
 - `InternalSpace.dotProduct_pauliAxis` — explicit x/y/z coordinate expansion.

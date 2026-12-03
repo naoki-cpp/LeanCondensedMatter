@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Analysis.ConservationLaw.FluxBalanceLaw
 
 set_option linter.style.header false

@@ -677,7 +677,10 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_externalLabel_eq_iff
     (layout.assembleDiagram S F).externalLabel = labels ↔
       ∀ B : layout.partition.parts,
         (F B).externalLabel =
-          fun i => labels (layout.sourceEquiv.symm ⟨B, i⟩) := by
+          Finset.restrictEvenOrder labels B.1 (layout.evenBlocks B) := by
+  change (layout.assembleDiagram S F).externalLabel = labels ↔
+    ∀ B : layout.partition.parts, (F B).externalLabel =
+      fun i => labels (layout.sourceEquiv.symm ⟨B, i⟩)
   constructor
   · intro h B
     funext i

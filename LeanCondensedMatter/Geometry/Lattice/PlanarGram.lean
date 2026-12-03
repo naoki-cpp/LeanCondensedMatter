@@ -1,0 +1,223 @@
+/-
+Copyright (c) 2026 Naoki Yano. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naoki Yano
+-/
+import LeanCondensedMatter.LinearAlgebra.Matrix.PlanarGram
+import Mathlib.Algebra.Order.Floor.Ring
+
+/-!
+# Reduced planar lattice metrics
+
+Gauss-reduction boundaries, integral reflection witnesses and conventional-cell metric identities.
+-/
+
+namespace Matrix
+
+noncomputable section
+
+/-- For a positive symmetric planar Gram metric, one of the two sixth-turn
+integer matrices preserves the metric if and only if its two diagonal entries
+agree and the absolute off-diagonal entry is half their common value.
+The disjunction makes the hexagonal condition independent of the sign of
+the primitive-basis angle. -/
+theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0) :
+    ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 1];
+        A.transpose * G * A = G) ∨
+      (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 1];
+        A.transpose * G * A = G)) ↔
+      G 0 0 = G 1 1 ∧ 2 * |G 0 1| = G 0 0 := by
+  rw [gram_sixthTurn_iff G hSymm, gram_sixthTurn_opposite_iff G hSymm]
+  by_cases h : 0 ≤ G 0 1
+  · rw [abs_of_nonneg h]
+    constructor
+    · rintro (h' | h') <;> exact ⟨h'.1, by linarith [h'.2]⟩
+    · exact Or.inl
+  · rw [abs_of_neg (lt_of_not_ge h)]
+    constructor
+    · rintro (h' | h') <;> exact ⟨h'.1, by linarith [h'.2]⟩
+    · rintro ⟨hd, ho⟩
+      exact Or.inr ⟨hd, by linarith⟩
+
+/-- On the Gauss-reduced metric region, a sixth-turn integral symmetry exists
+in one of the two orientations exactly on the boundary where the shorter
+primitive vector is tied in squared length with one of the sum/difference
+vectors. Indeed their smaller squared length is
+`G₀₀ + G₁₁ - 2 * |G₀₁|`. -/
+theorem gram_reduced_sixthTurn_iff_boundary
+    (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (hSymm : G 0 1 = G 1 0)
+    (hPos : 0 < G 0 0)
+    (hDiag : G 0 0 ≤ G 1 1)
+    (hOff : 2 * |G 0 1| ≤ G 0 0) :
+    ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 1];
+        A.transpose * G * A = G) ∨
+      (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 1];
+        A.transpose * G * A = G)) ↔
+      G 0 0 + G 1 1 - 2 * |G 0 1| = G 0 0 := by
+  rw [gram_sixthTurn_either_iff G hSymm hPos]
+  constructor
+  · rintro ⟨hEq, hAbs⟩
+    linarith
+  · intro hBoundary
+    constructor <;> linarith
+
+/-- The two integral shear-reflections jointly characterize the
+sign-independent edge `2 |G₀₁| = G₀₀` for positive primitive metrics. -/
+theorem gram_shearReflection_either_iff
+    (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0) :
+    ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, -1];
+        A.transpose * G * A = G) ∨
+      (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, -1];
+        A.transpose * G * A = G)) ↔
+      2 * |G 0 1| = G 0 0 := by
+  rw [gram_shearReflection_iff G hSymm 1, gram_shearReflection_iff G hSymm (-1)]
+  simp only [one_mul, neg_one_mul]
+  by_cases h : 0 ≤ G 0 1
+  · rw [abs_of_nonneg h]
+    constructor
+    · rintro (h' | h') <;> linarith
+    · exact Or.inl
+  · rw [abs_of_neg (lt_of_not_ge h)]
+    constructor
+    · rintro (h' | h') <;> linarith
+    · intro h'
+      exact Or.inr (by linarith)
+
+/-- Three explicitly exhibited kinds of integral reflection witness pick out
+the three walls of the planar Gauss-reduced metric region: an orthogonal
+primitive basis, equal primitive lengths, or the size-reduction edge.
+
+The result classifies these *standard witnesses*, not all possible reflection
+matrices up to integral conjugacy. That completeness statement requires an
+additional arithmetic argument. -/
+theorem gram_standard_reflection_walls_iff
+    (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0) :
+    ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, -1];
+        A.transpose * G * A = G) ∨
+      (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0];
+        A.transpose * G * A = G) ∨
+      ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, -1];
+          A.transpose * G * A = G) ∨
+        (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, -1];
+          A.transpose * G * A = G))) ↔
+      G 0 1 = 0 ∨ G 0 0 = G 1 1 ∨ 2 * |G 0 1| = G 0 0 := by
+  rw [gram_shearReflection_iff G hSymm 0, gram_basisSwap_iff G hSymm,
+    gram_shearReflection_either_iff G hSymm hPos]
+  simp [mul_eq_zero]
+
+/-- On the positive Gauss size-reduction edge, the index-two conventional
+cell with columns `e₁` and `2 e₂ - e₁` is orthogonal. Conversely,
+orthogonality of this conventional cell forces that edge condition.
+Unlike an integral primitive basis change, this matrix has determinant `2`. -/
+theorem gram_shiftedConventionalCell_diagonal_iff
+    (G : Matrix (Fin 2) (Fin 2) ℝ) (hSymm : G 0 1 = G 1 0) :
+    (let S : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, 2];
+     S.transpose * G * S =
+       !![G 0 0, 0; 0, 4 * G 1 1 - G 0 0]) ↔
+      2 * G 0 1 = G 0 0 := by
+  constructor
+  · intro h
+    dsimp at h
+    have h01 := congrArg
+      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
+    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
+    linarith
+  · intro hEdge
+    dsimp
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+
+/-- Every determinant-minus-one integral Gram symmetry fixing the first
+primitive vector of a Gauss-reduced basis is one of the three standard
+reflections: axis reflection or a positive/negative unit shear-reflection.
+
+This is an exhaustive statement within the *fixed-first-vector* class;
+an arbitrary reflection need not fix that particular primitive vector. -/
+theorem gram_reduced_fixedFirst_reflection_cases
+    (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (A : Matrix (Fin 2) (Fin 2) ℤ)
+    (hPos : 0 < G 0 0)
+    (hOff : 2 * |G 0 1| ≤ G 0 0)
+    (hFirst : A 0 0 = 1 ∧ A 1 0 = 0)
+    (hDet : A.det = -1)
+    (hInv :
+      (A.map (Int.cast : ℤ → ℝ)).transpose * G *
+        (A.map (Int.cast : ℤ → ℝ)) = G) :
+    (A 0 1 = -1 ∧ 2 * G 0 1 = -G 0 0) ∨
+      (A 0 1 = 0 ∧ G 0 1 = 0) ∨
+      (A 0 1 = 1 ∧ 2 * G 0 1 = G 0 0) := by
+  have hRelation :=
+    gram_fixedFirst_reflection_relation G A hFirst hDet hInv
+  have hBound : |G 0 1| ≤ G 0 0 / 2 := by linarith
+  have hAbs := abs_le.mp hBound
+  have hLower : -(G 0 0) ≤ (A 0 1 : ℝ) * G 0 0 := by
+    rw [← hRelation]
+    linarith [hAbs.1]
+  have hUpper : (A 0 1 : ℝ) * G 0 0 ≤ G 0 0 := by
+    rw [← hRelation]
+    linarith [hAbs.2]
+  have hIntBound : (-1 : ℝ) ≤ (A 0 1 : ℝ) ∧ (A 0 1 : ℝ) ≤ 1 := by
+    constructor
+    · apply (mul_le_mul_iff_of_pos_right hPos).mp
+      nlinarith [hLower]
+    · apply (mul_le_mul_iff_of_pos_right hPos).mp
+      nlinarith [hUpper]
+  have hZBound : (-1 : ℤ) ≤ A 0 1 ∧ A 0 1 ≤ 1 := by
+    exact_mod_cast hIntBound
+  have hCases : A 0 1 = -1 ∨ A 0 1 = 0 ∨ A 0 1 = 1 := by
+    omega
+  rcases hCases with hNeg | hZero | hOne
+  · left
+    constructor
+    · exact hNeg
+    · simpa [hNeg] using hRelation
+  · right
+    left
+    constructor
+    · exact hZero
+    · have h := hRelation
+      rw [hZero] at h
+      norm_num at h ⊢
+      linarith
+  · right
+    right
+    constructor
+    · exact hOne
+    · simpa [hOne] using hRelation
+
+/-- The sum and difference of two primitive lattice vectors form an orthogonal
+conventional cell exactly when the vectors have equal squared lengths.
+
+For a symmetric Gram metric `G`, the columns of `S = !![1, 1; 1, -1]`
+are the sum and difference of the primitive basis vectors. When `G₀₀ = G₁₁`,
+the conventional squared lengths are `2 * (G₀₀ + G₀₁)` and
+`2 * (G₀₀ - G₀₁)`. This is the metric relation underlying the
+centered-rectangular Bravais class. The matrix `S` has determinant `-2`,
+so this conventional cell is not an integral primitive basis change. -/
+theorem gram_sumDiff_diagonal_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (hSymm : G 0 1 = G 1 0) :
+    (let S : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, -1];
+     S.transpose * G * S =
+       !![2 * (G 0 0 + G 0 1), 0;
+          0, 2 * (G 0 0 - G 0 1)]) ↔ G 0 0 = G 1 1 := by
+  constructor
+  · intro h
+    dsimp at h
+    have h01 := congrArg
+      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
+    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
+    linarith
+  · intro hDiag
+    dsimp
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+
+end
+
+end Matrix

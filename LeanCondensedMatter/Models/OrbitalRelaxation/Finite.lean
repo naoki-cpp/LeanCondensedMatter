@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Matrix.CartesianProjectors
+import LeanCondensedMatter.LinearAlgebra.Matrix.CartesianProjectors
 import Mathlib.Tactic.Module
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation

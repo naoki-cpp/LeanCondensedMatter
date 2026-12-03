@@ -32,12 +32,11 @@ theorem quarticInteractionOn_mem_grandCanonicalGibbsDomain
   change (∑ q ∈ support, g q • quarticVertexOperator q) ∈ grandCanonicalGibbsDomain ε β μ
   exact Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun q hq =>
     (grandCanonicalGibbsDomain ε β μ).smul_mem (g q) (by
-      simpa only [FreeThermalField.orderedProduct_cons, FreeThermalField.orderedProduct_nil,
-        FreeThermalField.operator, LinearMap.comp_id,
-        quarticVertexOperator, Common.quarticVertexOperator] using
+      simpa only [FreeThermalField.orderedProduct, List.map_ofFn, Function.comp_def,
+        FreeThermalField.operator, quarticVertexOperator, Common.quarticVertexOperator,
+        Common.FieldLabel.orderedProduct] using
         (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
-          [.create q.create₁, .create q.create₂, .annihilate q.annihilate₂,
-            .annihilate q.annihilate₁]))
+          (List.ofFn (Common.quarticLocalLeg q))))
 
 end
 end Bosonic

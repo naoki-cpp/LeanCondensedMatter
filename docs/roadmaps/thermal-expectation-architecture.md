@@ -62,7 +62,7 @@ The reusable finite coordinate layer is split by responsibility:
 | `Common/Thermal/GibbsExpectation.lean` | Summability-aware Gibbs expectation on bounded completed operators, independent of finite configuration types. |
 | `Common/Thermal/FiniteGibbsExpectationBridge.lean` | Finite algebraic Gibbs adapter and finite probability formula. |
 | `Common/Thermal/FiniteGibbsCoordinate.lean` | Complex Boltzmann weights, diagonal-evolution traces, and trace-ratio formulas. |
-| `Analysis/Algebra/FinsuppTrace.lean` | Summability-aware diagonal trace infrastructure. |
+| `Analysis/InfiniteSum/FinsuppTrace.lean` | Summability-aware diagonal trace infrastructure. |
 | `Common/Algebra/FiniteTrace.lean` | Canonical finite algebraic Fock trace and unnormalized scalar weight sums. |
 | `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean` | Statistics-independent normalized two-point diagonal trace identity with explicit summability and nonzero denominators. |
 | `Common/Thermal/BlochDeDominicis/GibbsExpectation/` | Finite Gibbs-state specializations: two-point, peel, four-point, recursion, and its finite Gibbs pairing theorem. |
@@ -278,7 +278,7 @@ or trace ensemble-independent: the chosen state is a separate input.
 | Layer | Existing owner | Ensemble dependence |
 |---|---|---|
 | Algebraic operator products, imaginary-time Dyson coefficients, coefficientwise integration | `Common.Perturbation.DysonExpansion`, `Common.Perturbation.FiniteOperatorIntegral` | No Gibbs state, fixed particle number, or chemical potential is assumed. |
-| Formal series normalization and connected/moment/cumulant combinatorics | `Analysis.PowerSeries.Normalization`, `Analysis.PowerSeries.Moment`, `Combinatorics.Cumulant` | Purely algebraic; state-dependent moment identities are *inputs* to the connected-diagram proof. |
+| Formal series normalization and connected/moment/cumulant combinatorics | `RingTheory.PowerSeries.Normalization`, `RingTheory.PowerSeries.Moment`, `Combinatorics.Cumulant` | Purely algebraic; state-dependent moment identities are *inputs* to the connected-diagram proof. |
 | Normalized two-point subtraction and composite-current field expansions | `connectedCorrelation`, `Fermionic.Transport.CurrentInsertions` | The subtraction and finite-sum expansion do not require Gibbs; physical second-cumulant interpretation requires normalization. |
 | Abstract thermal pairing induction | `Common.Thermal.BlochDeDominicis.ExpectationRecursion` | The induction is generic, but each concrete state must prove its first-pair recurrence; fixed-`N` Wick factorization is **not** automatic. |
 | Finite trace ratios and normalized Dyson trace-series coefficients | `Common.Thermal.FiniteGibbsCoordinate`, `Common.Perturbation.DysonTraceSeries` | Concrete Gibbs specialization on the supplied finite configuration type. That type may be a selected sector or all configurations; the trace ratio alone does not select an ensemble. |
@@ -318,19 +318,16 @@ remain separate targets.
 
 ## Scalar exchange expansion
 
-The finite position-indexed expansion of a recursive exchange sum is owned by
-`Analysis/Algebra/ScalarExchange.lean`. `ScalarExchange.peelSum_eq_sum` applies to labelled
-factors; `ScalarExchange.peelSumWithCoefficients_eq_sum` applies to factors paired with their
-scalar coefficients. The coefficient-paired form specializes the labelled recursion instead
-of maintaining a second implementation. Both preserve ordered products after deleting one position
-and accept an arbitrary complex exchange factor. Common finite Gibbs, bosonic free Gibbs, and completed
+`ScalarExchange.peelSum` in `Algebra/ScalarExchange.lean` directly defines the finite
+position-indexed exchange sum, for both labelled factors and factors paired with scalar coefficients.
+It preserves the order of the remaining factors after deleting one position and accepts an arbitrary
+exchange factor. The exchange-product theorem derives the recursive step locally. Common finite Gibbs, bosonic free Gibbs, and completed
 fermionic Gibbs proofs use these algebraic identities directly. CCR/CAR relations, KMS rotation,
 trace identities, and summability remain in the respective thermal implementations.
-The same module owns the field identity that solves the scalar equations left by exchange and
-rotation. Bosonic and completed fermionic first-pair reductions apply it with remainder coefficients
-`1` and `-1` respectively. Their KMS proofs, denominator nonvanishing, and fermionic odd-tail
-sign proof remain in the representation-specific consumers. The algebraic identity assumes only
-a field and the two scalar equalities, and introduces no thermal-state contract.
+Bosonic and completed fermionic first-pair reductions solve the scalar exchange and rotation
+equations directly using Mathlib's field equality and linear combination rules, with remainder
+coefficients `1` and `-1` respectively. Their KMS proofs, denominator nonvanishing, and fermionic
+odd-tail sign proof remain in the representation-specific consumers.
 
 `Common/Thermal/BlochDeDominicis/ExpectationRecursion.lean` also owns
 `indexedPeel_sum_eq_firstPair`: it distributes the scalar KMS ratio through a finite indexed

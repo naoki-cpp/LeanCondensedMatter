@@ -174,6 +174,13 @@ theorem PairingOn.transport_transport_symm {α β : Type*} (P : PairingOn α)
   ext i
   simp
 
+/-- Transport is an equivalence between perfect pairings on equivalent position types. -/
+def PairingOn.transportEquiv {α β : Type*} (e : α ≃ β) : PairingOn β ≃ PairingOn α where
+  toFun P := P.transport e
+  invFun P := P.transport e.symm
+  left_inv P := P.transport_symm_transport e
+  right_inv P := P.transport_transport_symm e
+
 theorem PairingOn.transport_trans {α β γ : Type*} (P : PairingOn γ)
     (e : β ≃ γ) (f : α ≃ β) :
     (P.transport e).transport f = P.transport (f.trans e) := by

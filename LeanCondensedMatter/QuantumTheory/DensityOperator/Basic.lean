@@ -1,7 +1,7 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
 import Mathlib.Analysis.InnerProductSpace.StarOrder
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.Postulates
 import Mathlib.Analysis.InnerProductSpace.Positive
 
@@ -67,11 +67,9 @@ theorem DensityOperator.traceNorm_eq_one (ρ : DensityOperator H) :
 /-- The nonzero spectral eigenvalues of a density operator sum to one. -/
 theorem DensityOperator.hasSum_eigenvalues_eq_one (ρ : DensityOperator H) :
     HasSum (fun a : EigenvectorIndex ρ.op => a.1.1) 1 := by
-  have hsummable : Summable (fun a : EigenvectorIndex ρ.op => a.1.1) :=
-    (ρ.isTraceClass.hasSummableRealEigenvalues ρ.isSelfAdjoint).congr
-      (fun a => abs_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a))
-  rw [← ρ.spectralTrace_op_eq_one]
-  simpa [spectralTrace] using hsummable.hasSum
+  rw [← ρ.traceNorm_eq_one]
+  exact (ρ.isTraceClass.hasSum_abs_eigenvalues ρ.isSelfAdjoint).congr_fun
+    (fun a => (abs_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)).symm)
 
 /-! ## Normalization of positive trace-class operators -/
 
@@ -86,10 +84,12 @@ noncomputable def normalizePositive
   exact {
     op := (r : ℂ) • T
     pos := hpos.smul_of_nonneg (RCLike.ofReal_nonneg.mpr (inv_nonneg.mpr hZpos.le))
-    isTraceClass := htrace.smul (r : ℂ)
+    isTraceClass := (traceClassSubmodule (H := H)).smul_mem (r : ℂ) htrace
     trace_eq_one := by
-      rw [htrace.trace_smul,
-        ← htrace.coe_realTrace hpos.isSelfAdjoint]
+      change traceClassTrace ((r : ℂ) • (⟨T, htrace⟩ : traceClassSubmodule (H := H))) = 1
+      rw [map_smul]
+      change (r : ℂ) * htrace.trace = 1
+      rw [← htrace.coe_realTrace hpos.isSelfAdjoint]
       dsimp [r]
       exact_mod_cast inv_mul_cancel₀ (ne_of_gt hZpos)
   }

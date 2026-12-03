@@ -34,7 +34,7 @@ theorem externalInsertionOfSlotSplit_dysonAmplitude_eq_integral_standalone_mul_v
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) n
       ((Finset.univ : Finset (Fin n)) \ T))
@@ -132,7 +132,7 @@ standalone Dyson amplitude or its inherited time coordinates. -/
 private theorem externalSupportDysonFactor_orderIsoOfFin
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E N m : ℕ} (T : Finset (Fin N)) (h : T.card = m)
-    (ext : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E N T)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
     let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
@@ -155,7 +155,7 @@ uses precisely the left coordinates of a binary slot shuffle. -/
 theorem externalInsertionSupportDysonFactor_eq_shuffleStandardizedData
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E m k : ℕ} (shuffle : SlotShuffle m k)
-    (ext : {d : ExternalInsertionDiagram (ExternalFieldLabel Mode)
+    (ext : {d : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E (m + k) shuffle.leftSlots //
         HasNoVacuumComponent d.vertexGraph})
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin (m + k) → ℝ) :
@@ -191,7 +191,7 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
     (g : QuarticVertexLabel Mode → ℂ)
     {E m k : ℕ} (shuffle : SlotShuffle m k)
     (q : {ext : ExternalInsertionDiagram
-          (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) E m
+          (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
           (Finset.univ : Finset (Fin m)) //
           HasNoVacuumComponent ext.vertexGraph} ×
         OrderedQuarticDiagramData (QuarticVertexLabel Mode) k)

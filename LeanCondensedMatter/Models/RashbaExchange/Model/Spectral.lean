@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
+import LeanCondensedMatter.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import Mathlib.Tactic.Linarith
@@ -84,8 +84,7 @@ theorem bandProjector_eq_pauliCombination
           InternalSpace.pauliCombination
             ((((bandSign band / spinOrbitEnergy params px py : ℝ) : ℂ)) •
               rashbaPauliCoefficients params px py)) := by
-  simp [bandProjector, spinHamiltonian,
-    InternalSpace.pauliCombination_smul]
+  simp [bandProjector, spinHamiltonian]
 
 /-- Every band projector has trace one. -/
 @[simp] theorem trace_bandProjector

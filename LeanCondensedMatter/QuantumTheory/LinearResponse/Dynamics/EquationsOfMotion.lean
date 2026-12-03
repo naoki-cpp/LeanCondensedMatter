@@ -96,8 +96,8 @@ theorem vonNeumannEquation (ρ : DensityOperator H) (t : ℝ) :
   have h := (heisenbergEquation system ρ.op (-t)).scomp t (hasDerivAt_neg t)
   have hevolved (s : ℝ) :
       heisenbergEvolution (freePropagatorGroup system) (-s) ρ.op = (evolveDensityOperator system ρ s).op := by
-    simp [evolveDensityOperator_op, adjointConjugate, heisenbergEvolution_freePropagatorGroup_apply,
-      star_freePropagator]
+    simp only [evolveDensityOperator_op, adjointConjugate,
+      heisenbergEvolution_freePropagatorGroup_apply, star_freePropagator, neg_neg]
   rw [show ((fun t => heisenbergEvolution (freePropagatorGroup system) t ρ.op) ∘ Neg.neg) =
       fun s : ℝ => (evolveDensityOperator system ρ s).op by
         funext s

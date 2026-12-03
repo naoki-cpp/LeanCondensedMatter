@@ -41,7 +41,7 @@ No source-functional wrapper is required for this formal partition-function endp
 
 The finite-configuration Dyson trace coefficients and series are owned by
 `Common.Perturbation.DysonTraceSeries`. Their normalized coefficients and labelled vertex moments
-use `PowerSeries.normalizeByConstantCoeff` and `Combinatorics.powerSeriesMomentCoeff` directly;
+use `PowerSeries.normalizeByConstantCoeff` and `PowerSeries.egfCoeff` directly;
 there are no parallel Dyson-specific normalization or moment definitions. The Common trace-series owner proves the normalized coefficient's finite Gibbs-expectation
 identity. Fermionic connected-diagram statements use the specialized
 `Common.dysonTraceSeries (fermionEnergy ε) β V` and its `PowerSeries.normalizeByConstantCoeff`/
@@ -121,7 +121,7 @@ insertions and higher-point source consumers give it independent semantics.
 
 The order-`1`, order-`2`, and order-`3` formal-log formulas follow from
 `PowerSeries.coeff_one_logOf` and the generic
-`Combinatorics.powerSeriesMomentCoeff_succ_recurrence` in `Analysis/PowerSeries/`.
+`Combinatorics.powerSeriesMomentCoeff_succ_recurrence` in `RingTheory/PowerSeries/`.
 Their specializations to the normalized fermionic Dyson trace series are illustrated in
 [the low-order example](../examples/fermionic-lct-low-order.md); no dedicated low-order theorem
 or module is maintained.
@@ -157,7 +157,7 @@ is proved through this replica endpoint while retaining its existing public API.
 The import boundaries are enforced in both directions by source-topology rules.
 `replicaLinkedClusterIndependence` prevents the generic replica bridge and canonical fermionic
 specialization from reaching `Combinatorics.Cumulant.Inversion`,
-`Combinatorics.Cumulant.Normalized`, or `Analysis.PowerSeries.Cumulant`.
+`Combinatorics.Cumulant.Normalized`, or `RingTheory.PowerSeries.Cumulant`.
 `inversionLinkedClusterIndependence` prevents the concrete inversion specialization from reaching
 the power-series or finite-set replica modules. Thus neither concrete proof route can silently
 depend on the other.

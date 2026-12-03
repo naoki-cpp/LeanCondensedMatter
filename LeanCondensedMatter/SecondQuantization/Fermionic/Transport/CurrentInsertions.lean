@@ -2,7 +2,8 @@ import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
-import LeanCondensedMatter.Analysis.Algebra.ConnectedCorrelation
+import LeanCondensedMatter.Algebra.ConnectedCorrelation
+import Mathlib.LinearAlgebra.Multilinear.Basic
 
 set_option linter.style.header false
 
@@ -205,7 +206,7 @@ theorem connectedCorrelation_bilinearCurrentInsertion_eq_four_fields
 
 /-- The fixed elementary field labels of two number-conserving bilinears.
 The order is creation, annihilation, creation, annihilation. -/
-def pairedCurrentExternalLabels (i j k l : Mode) : Fin 4 → ExternalFieldLabel Mode :=
+def pairedCurrentExternalLabels (i j k l : Mode) : Fin 4 → Common.FieldLabel Mode :=
   fun e => if e = 0 then .creation i else if e = 1 then .annihilation j
     else if e = 2 then .creation k else .annihilation l
 
@@ -321,33 +322,33 @@ theorem bilinearCurrentTimedEventProduct_eq_four_fields {n : ℕ}
     simp only [X, bilinearCurrentInsertion, Fintype.sum_prod_type, wx, x]
   have hy : Y = ∑ p : Mode × Mode, wy p • y p := by
     simp only [Y, bilinearCurrentInsertion, Fintype.sum_prod_type, wy, y]
-  have hfirst : (L.map (op X Y)).prod =
-      ∑ p : Mode × Mode, wx p • (L.map (op (x p) Y)).prod := by
-    refine ScalarExchange.list_prod_map_weighted_sum_at L (.inl 0) (hm _) hn wx
-      (op X Y) (fun p => op (x p) Y) ?_ ?_
-    · exact hx
-    · intro p e he
-      cases e with
-      | inl e =>
-          fin_cases e
-          · exact (he rfl).elim
-          · rfl
-      | inr v => rfl
-  have hsecond (p : Mode × Mode) : (L.map (op (x p) Y)).prod =
-      ∑ r : Mode × Mode, wy r • (L.map (op (x p) (y r))).prod := by
-    refine ScalarExchange.list_prod_map_weighted_sum_at L (.inl 1) (hm _) hn wy
-      (op (x p) Y) (fun r => op (x p) (y r)) ?_ ?_
-    · exact hy
-    · intro r e he
-      cases e with
-      | inl e =>
-          fin_cases e
-          · rfl
-          · exact (he rfl).elim
-      | inr v => rfl
+  let e : Fin L.length ≃ Common.ExternalInsertionTimedEvent 1 n :=
+    Equiv.ofBijective L.get ⟨hn.injective_get, fun a => List.mem_iff_get.mp (hm a)⟩
+  let P := MultilinearMap.domDomCongr e
+    (MultilinearMap.mkPiAlgebraFin ℂ L.length (Module.End ℂ (OccupationFock Mode)))
+  have hprod (F : Common.ExternalInsertionTimedEvent 1 n → Module.End ℂ (OccupationFock Mode)) :
+      P F = (L.map F).prod := by
+    change (List.ofFn (fun k : Fin L.length => F L[(k : ℕ)])).prod = _
+    rw [List.ofFn_getElem_eq_map]
+  have hupdate (U V W : Module.End ℂ (OccupationFock Mode)) (a : Fin 2) :
+      Function.update (op U V) (.inl a) W = if a = 0 then op W V else op U W := by
+    funext t
+    cases t with
+    | inl t => fin_cases a <;> fin_cases t <;> simp [op]
+    | inr v => fin_cases a <;> simp [op]
+  have hfirst : P (op X Y) = ∑ p : Mode × Mode, wx p • P (op (x p) Y) := by
+    have h := P.map_update_sum Finset.univ (.inl 0) (fun p => wx p • x p) (op X Y)
+    simp only [MultilinearMap.map_update_smul] at h
+    simpa [← hx, hupdate] using h
+  have hsecond (p : Mode × Mode) :
+      P (op (x p) Y) = ∑ r : Mode × Mode, wy r • P (op (x p) (y r)) := by
+    have h := P.map_update_sum Finset.univ (.inl 1) (fun r => wy r • y r) (op (x p) Y)
+    simp only [MultilinearMap.map_update_smul] at h
+    simpa [← hy, hupdate] using h
   have hexp : (L.map (op X Y)).prod =
       ∑ p : Mode × Mode, ∑ r : Mode × Mode,
         (wx p * wy r) • (L.map (op (x p) (y r))).prod := by
+    simp_rw [← hprod]
     rw [hfirst]
     simp_rw [hsecond, Finset.smul_sum, smul_smul]
   have hfull : op X Y = bilinearCurrentTimedEventOperator ε τ τ' jx jy q σ := by
@@ -551,7 +552,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
     externalPartitionSourceSign (E := 2) currentPairPartition = 1 := by
   classical
   let π := currentPairPartition
-  let shuffle := externalPartitionShuffleFull (E := 2) π
+  let shuffle := π.shuffleOfIncreasingOrderFull
   have hslot (B : π.parts) : shuffle.blockSlotSet B = B.1 := by
     exact π.shuffleOfIncreasingOrderFull_blockSlotSet B
   have hInv (B C : π.parts) (hne : B ≠ C) :
@@ -578,7 +579,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
     · rw [ite_eq_right h]
       decide
   unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [← externalPartitionShuffleFull_orderedBlockInversionCount]
+  rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
   change (Common.Statistics.fermion.zetaInt : ℂ) ^
     shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
   rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
@@ -588,7 +589,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
 subset-moment API. -/
 private theorem currentFullSubsetMoment_eq_vacuumFree
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin 4 → ExternalFieldLabel Mode) (times : Fin 4 → ℝ) :
+    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ) :
     externalSubsetMomentSeries (E := 2) ε β g labels times Finset.univ =
       vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g labels times := by
   have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
@@ -596,13 +597,8 @@ private theorem currentFullSubsetMoment_eq_vacuumFree
   simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
   let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
     Finset.evenOrderIso (α := Fin 4) Finset.univ heven
-  have hval (v : ↥(Finset.univ : Finset (Fin 4))) :
-      (o.symm v).val = v.val.val := by
-    change (((Finset.univ : Finset (Fin 4)).orderIsoOfFin _).symm v).val = v.val.val
-    exact Combinatorics.univ_orderIsoOfFin_symm_val _ v
-  have hidx (e : Fin 4) : (o e).1 = e := by
-    apply Fin.ext
-    exact (hval (o e)).symm.trans (congrArg Fin.val (o.symm_apply_apply e))
+  have hidx (e : Fin 4) : (o e).1 = e :=
+    Combinatorics.evenOrderIso_univ_apply heven (by decide) e
   have hl : Finset.restrictEvenOrder labels Finset.univ heven = labels := by
     funext e
     exact congrArg labels (hidx e)
@@ -755,7 +751,7 @@ theorem normalizedSingleCurrentDysonSeries_eq_normalizedVertexSeries
     rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
       (E := 1) ε β μ hβ]
     have hfactor : externalFieldFamilyChemicalPotentialFactor μ
-        (fun e : Fin 2 => if e = 0 then ExternalFieldLabel.creation i else .annihilation k)
+        (fun e : Fin 2 => if e = 0 then Common.FieldLabel.creation i else .annihilation k)
         (fun _ => τ) = 1 := by
       simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
         externalFieldChemicalPotentialFactor, ← Complex.exp_add]
