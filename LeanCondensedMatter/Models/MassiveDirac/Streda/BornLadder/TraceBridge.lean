@@ -60,7 +60,6 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTr
 /-- At zero disorder and positive external broadening, the pair-indexed RA-dressed/bare-same-side
 bridge reduces exactly to the clean massive-Dirac Středa surface primitive for the same measured and
 source directions. -/
-@[simp]
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder
     (measured source : Fin 2)
     (e v m px py probeEnergy broadening hbar pMax : ℝ)
