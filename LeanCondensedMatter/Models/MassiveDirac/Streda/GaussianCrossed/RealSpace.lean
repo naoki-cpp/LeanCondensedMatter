@@ -79,12 +79,11 @@ private theorem gaussianCrossedCurrentCoefficientVector_vertex
     simp [gaussianCrossedCurrentCoefficientVector, directionPauli,
       inPlanePauliAxis, InternalSpace.pauliBasis]
 
-/-- Scalar radial momentum kernel for one Gaussian-crossed current-block entry. The angular
-harmonics have already been reduced to the finite-cutoff `K0` / `K1` / `K2` radial kernels. -/
+/-- Matrix-valued radial momentum kernel of the Gaussian-crossed current block, with
+angular harmonics reduced to the finite-cutoff `K0` / `K1` / `K2` radial kernels. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
     (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ)
-    (i j : Fin 2) : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) : Matrix2 :=
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
   let coefficients := gaussianCrossedCurrentCoefficientVector source factor
@@ -94,11 +93,10 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let harmonics :=
     polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
-  (p : ℂ) *
-    (polarFourierZerothAngularKernel (p * radius / hbar) * harmonics.constant i j +
-      polarFourierFirstCosineAngularKernel (p * radius / hbar) * harmonics.firstCosine i j +
-      polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-        harmonics.secondCosine i j)
+  (p : ℂ) •
+    (polarFourierZerothAngularKernel (p * radius / hbar) • harmonics.constant +
+      polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.firstCosine +
+      polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.secondCosine)
 
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current
 entry kernel is continuous in radial momentum. -/
@@ -184,28 +182,11 @@ positive real-space radial axis. Only the zeroth, first-cosine, and second-cosin
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
     (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) : Matrix2 :=
-  let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-    v m probeEnergy broadening disorderStrength hbar pMax
-  let coefficients := gaussianCrossedCurrentCoefficientVector source factor
-  let advanced := fun p : ℝ =>
-    finiteCutoffContinuumBornDysonRadialPauliData
-      .advanced v m p probeEnergy broadening disorderStrength hbar pMax
-  let retarded := fun p : ℝ =>
-    finiteCutoffContinuumBornDysonRadialPauliData
-      .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-  let harmonics : ℝ → AngularHarmonicCoefficients Matrix2 := fun p =>
-    polarPauliInPlaneHarmonics
-      (advanced p).scalar (advanced p).x (advanced p).z
-      (retarded p).scalar (retarded p).x (retarded p).z coefficients
   fun i j =>
     (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
       ∫ p in (0 : ℝ)..pMax,
-        (p : ℂ) *
-          (polarFourierZerothAngularKernel (p * radius / hbar) * (harmonics p).constant i j +
-            polarFourierFirstCosineAngularKernel (p * radius / hbar) *
-              (harmonics p).firstCosine i j +
-            polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-              (harmonics p).secondCosine i j)
+        finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+          source v m probeEnergy broadening disorderStrength hbar pMax radius p i j
 
 /-- Scalar Pauli coefficient of a positive-radius Gaussian-crossed current block. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
@@ -342,7 +323,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel,
       gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
       sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
-      InternalSpace.pauliZ]
+      InternalSpace.pauliZ, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
   all_goals ring
 
 /-- The pointwise Gaussian-crossed radial current entry kernel has the explicit source-indexed
@@ -356,31 +337,19 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
             source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis =
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
         axis source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
-  let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-    v m probeEnergy broadening disorderStrength hbar pMax
-  let advanced := finiteCutoffContinuumBornDysonRadialPauliData
-    .advanced v m p probeEnergy broadening disorderStrength hbar pMax
-  let retarded := finiteCutoffContinuumBornDysonRadialPauliData
-    .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-  let H := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z
-    retarded.scalar retarded.x retarded.z (gaussianCrossedCurrentCoefficientVector source factor)
-  let t := p * radius / hbar
-  have hkernel :
-      (fun i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-        source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) =
-      (p : ℂ) • (polarFourierZerothAngularKernel t • H.constant +
-        polarFourierFirstCosineAngularKernel t • H.firstCosine +
-        polarFourierSecondCosineAngularKernel t • H.secondCosine) := rfl
+  change InternalSpace.pauliVectorCoefficient
+    (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius p) axis = _
   have hx : sigmaX = InternalSpace.pauliBasis .x := rfl
   have hy : sigmaY = InternalSpace.pauliBasis .y := rfl
   have hz : sigmaZ = InternalSpace.pauliBasis .z := rfl
-  rw [hkernel]
-  simp only [H, polarPauliInPlaneHarmonics, map_add, map_sub, map_smul,
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
+    polarPauliInPlaneHarmonics, map_add, map_sub, map_smul,
     Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hx, hy, hz,
     InternalSpace.pauliVectorCoefficient_one, InternalSpace.pauliVectorCoefficient_pauliBasis]
   fin_cases source <;> cases axis <;>
     simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-      gaussianCrossedCurrentCoefficientVector, factor, advanced, retarded, t]
+      gaussianCrossedCurrentCoefficientVector]
   all_goals ring_nf
   all_goals simp
 
@@ -578,7 +547,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
   apply intervalIntegral.integral_congr
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel]
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
+    Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
 
 /-- The exact finite-cutoff Gaussian-crossed real-space current is covariant
 under SO(2), including the oriented rotation of its Cartesian source index.
@@ -681,7 +651,8 @@ conjugation together with the sign of the in-plane current insertion. -/
     simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.neg_apply,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral,
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel, harg] <;>
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
+      Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, harg] <;>
     simp [gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
       sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
       InternalSpace.pauliZ]
