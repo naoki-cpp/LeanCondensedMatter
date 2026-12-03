@@ -687,16 +687,6 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
         source v m probeEnergy broadening disorderStrength hbar pMax)
     r
 
-/-- The model-specific finite-cutoff `Psi` trace kernel remains real by the same trace-level
-Hermitian-conjugate construction as the abstract crossed boundary. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_psi_im
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
-    (r : Fin 2 → ℝ) :
-    (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-      .psi v m probeEnergy broadening disorderStrength hbar pMax r).im = 0 := by
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-  exact gaussianCrossedTraceKernel_psi_im _ _ _ r
-
 
 /-- In the finite-broadening finite-cutoff regime, the radial Gaussian-crossed current scalar
 coefficient is the momentum-measure prefactor times the integral of its explicit pointwise

@@ -238,8 +238,6 @@ The following current simp boundaries are Green:
 - `energy_polar_eq_radial`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_psi_im`
 - `finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_zero_disorder`
 - all current simp parity rules in `Analysis/PolarFourier`
 - `trace_bandProjector`
@@ -259,8 +257,6 @@ The following current simp boundaries are Green:
 - `finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient_y_massless`
 - `finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor_zero_disorder`
 - `finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius`
-- `finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel_psi_im`
 - `finiteCutoffContinuumBornDysonDenominator_zero_disorder`
 - `finiteCutoffContinuumBornDysonGreenOperator_zero_disorder`
 - `finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius`
@@ -286,6 +282,7 @@ These declarations are intentionally ordinary theorems rather than global simp r
 a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
 or a concrete example computation.
 
+- `finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im` — reality preserved by real-space integration; apply explicitly at the physical conductivity boundary.
 - `pauliGreenDenominator_radial_re`, `pauliGreenDenominator_radial_im` — explicit polynomial coordinate expansions of the radial Green denominator.
 - `pauliGreenDenominatorOfRegulator_polar`, `pauliGreenScalarCoefficientOfRegulator_polar` — explicit polar-to-radial reduction in the MassiveDirac model.
 - `Combinatorics.crossingCount_pairingAdjacent`, `Combinatorics.crossingCount_pairingCrossing`,

@@ -376,9 +376,9 @@ partner is included upstream and the remaining physical normalization is real. -
     (finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
   unfold finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
-  rw [Complex.mul_im,
-    finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_psi_im]
-  simp only [Complex.ofReal_im, mul_zero, zero_mul, add_zero]
+    finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
+  simp only [Complex.mul_im, finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im,
+    Complex.ofReal_im, mul_zero, zero_mul, add_zero]
 
 end
 
