@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.OperatorTheory.DiagonalExpectation
 import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2

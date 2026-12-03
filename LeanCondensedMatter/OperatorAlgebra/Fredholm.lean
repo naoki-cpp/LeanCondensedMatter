@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.Diagonal
+import LeanCondensedMatter.OperatorTheory.Diagonal
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Topology.Algebra.Module.Determinant
 
