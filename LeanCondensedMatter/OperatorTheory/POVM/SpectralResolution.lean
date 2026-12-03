@@ -185,9 +185,11 @@ theorem eigenbasisPVM_map_effect (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) 
     ((eigenbasisPVM A).map (spectralPoint A) Measurable.of_discrete).effect s =
       (spectralPVM A).effect s := by
   apply POVM.effect_eq_of_vectorMeasure_eq
-  apply POVM.vectorMeasure_eq_of_common_firstMoments _ _ (fun _ => inferInstance)
+  intro x
+  refine POVM.vectorMeasure_eq_of_common_firstMoments _ _ (fun _ => inferInstance)
     (fun _ => inferInstance)
     (fun f => ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩)
+    ?_ ?_ x
   · intro f x
     let B : { T : H →L[ℂ] H // IsSelfAdjoint T } := ⟨cfcHom A.2 f.toContinuousMap,
       cfcHom_predicate A.2 f.toContinuousMap⟩
