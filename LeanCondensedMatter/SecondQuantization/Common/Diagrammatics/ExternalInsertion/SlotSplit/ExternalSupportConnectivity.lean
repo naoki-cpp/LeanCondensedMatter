@@ -81,9 +81,18 @@ variable (h : T ⊆ S)
 and vacuum vertex graphs. -/
 noncomputable def supportSlotVertexGraphIso :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
-      (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph :=
-  PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
-    ext.pairing vac.pairing
+      (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph := by
+  have hvac : vac.flatPairing.vertexGraph (vertexOfLeg (S := S \ T)) = vac.vertexGraph := by
+    let e := (quarticLegEquiv (S \ T)).trans
+      (Equiv.sigmaEquivProd ↥(S \ T) (Fin 4)).symm
+    ext u v
+    exact (PairingOn.vertexGraphTransportIso vac.pairing e.symm Sigma.fst
+      vertexOfLeg (Equiv.refl _) (fun p => by
+        change (quarticLegEquiv (S \ T) (e.symm p)).1 = p.1
+        simp [e])).map_rel_iff'.symm
+  rw [← hvac]
+  exact PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
+    ext.pairing vac.flatPairing
     (externalInsertionVertexOfLeg (E := E) (S := T)) (vertexOfLeg (S := S \ T))
     (supportSlotVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
     (by
