@@ -44,8 +44,15 @@ theorem heisenbergEvolve_quarticVertexOperator
   exact heisenbergEvolve_prod_ofFn_eq_smul energy τ
     (fun l : Fin 4 => quarticLocalLegOperator create annihilate q l)
     (fun l => (quarticLocalLeg q l).energyShift ε) (fun l => by
+      change heisenbergEvolve energy τ ((quarticLocalLeg q l).ladderOperator create annihilate) =
+        Complex.exp ((τ : ℂ) * ((quarticLocalLeg q l).energyShift ε : ℂ)) •
+          (quarticLocalLeg q l).ladderOperator create annihilate
       generalize quarticLocalLeg q l = field
-      cases field <;> simp [hcreate, hannihilate, mul_neg, neg_mul])
+      cases field with
+      | creation i => exact hcreate i
+      | annihilation i =>
+          simpa only [FieldLabel.ladderOperator, FieldLabel.energyShift,
+            Complex.ofReal_neg, mul_neg, neg_mul] using hannihilate i)
 
 /-- Ordered interaction-picture product of a finite quartic-vertex sequence. Coordinate zero is
 the outermost/latest operator, matching the ordered-simplex convention used by Dyson expansion. -/
