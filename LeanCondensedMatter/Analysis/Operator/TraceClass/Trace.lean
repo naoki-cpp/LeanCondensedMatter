@@ -131,17 +131,6 @@ end IsTraceClass
 
 /-! ## Basis-independent trace -/
 
-/-- The complex diagonal series of a trace-class operator is absolutely summable in every Hilbert
-basis. -/
-theorem IsTraceClass.summable_trace_diagonal {T : H →L[ℂ] H}
-    (hT : IsTraceClass T) {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    Summable (fun i => inner ℂ (d i) (T (d i))) := by
-  obtain ⟨A, B, hA, hB, hfactor⟩ :=
-    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
-    Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
-      (hA.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)).1
-
 /-- The diagonal `tsum` of a trace-class operator is independent of the Hilbert basis. -/
 private theorem trace_tsum_eq {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) (hT : IsTraceClass T) :
@@ -161,19 +150,28 @@ noncomputable def trace {T : H →L[ℂ] H} (hT : IsTraceClass T) : ℂ :=
   let d : HilbertBasis w ℂ H := Classical.choose hw
   ∑' i, inner ℂ (d i) (T (d i))
 
-/-- The trace is the diagonal `tsum` in every Hilbert basis. -/
-theorem trace_eq_tsum_inner {T : H →L[ℂ] H} (hT : IsTraceClass T)
+/-- The absolutely convergent diagonal series sums to the trace in every Hilbert basis. -/
+theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
-  unfold trace
-  exact trace_tsum_eq _ d T hT
+    HasSum (fun i => inner ℂ (d i) (T (d i))) hT.trace := by
+  have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
+    unfold trace
+    exact trace_tsum_eq _ d T hT
+  rw [heq]
+  obtain ⟨A, B, hA, hB, hfactor⟩ :=
+    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
+  have hs : Summable (fun i => inner ℂ (d i) (T (d i))) := by
+    simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
+      Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+        (hA.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)).1
+  exact hs.hasSum
 
 /-- The trace of a rank-one operator is the inner product of its defining vectors. -/
 theorem trace_rankOne {x y : H}
     (hT : IsTraceClass (InnerProductSpace.rankOne ℂ x y)) :
     hT.trace = inner ℂ y x := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [hT.trace_eq_tsum_inner d]
+  rw [← (hT.hasSum_trace d).tsum_eq]
   simpa only [InnerProductSpace.rankOne_apply, inner_smul_right] using
     d.tsum_inner_mul_inner y x
 
@@ -185,44 +183,31 @@ theorem trace_congr {T R : H →L[ℂ] H}
   subst R
   rfl
 
-/-- The diagonal series sums to the trace in every Hilbert basis. -/
-theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
-    {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    HasSum (fun i => inner ℂ (d i) (T (d i))) hT.trace := by
-  rw [hT.trace_eq_tsum_inner d]
-  exact (hT.summable_trace_diagonal d).hasSum
-
 /-- The trace of a self-adjoint trace-class operator has zero imaginary part. -/
 theorem trace_im_eq_zero_of_isSelfAdjoint {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) :
     hT.trace.im = 0 := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [hT.trace_eq_tsum_inner d, Complex.im_tsum (hT.summable_trace_diagonal d)]
+  rw [← (hT.hasSum_trace d).tsum_eq, Complex.im_tsum ((hT.hasSum_trace d).summable)]
   calc
     (∑' i, (inner ℂ (d i) (T (d i)) : ℂ).im) = ∑' _i, (0 : ℝ) :=
       tsum_congr fun i =>
         (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply (d i)
     _ = 0 := tsum_zero
 
-/-- The trace of a self-adjoint trace-class operator, bundled as a self-adjoint complex scalar. -/
-noncomputable def traceSelfAdjoint {T : H →L[ℂ] H}
-    (hT : IsTraceClass T) (hself : IsSelfAdjoint T) : selfAdjoint ℂ :=
-  ⟨hT.trace,
-    (Complex.im_eq_zero_iff_isSelfAdjoint _).mp
-      (hT.trace_im_eq_zero_of_isSelfAdjoint hself)⟩
-
 /-- The lossless real trace of a self-adjoint trace-class operator. -/
 noncomputable def realTrace {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) : ℝ :=
-  Complex.selfAdjointEquiv (hT.traceSelfAdjoint hself)
+  Complex.selfAdjointEquiv ⟨hT.trace,
+    (Complex.im_eq_zero_iff_isSelfAdjoint _).mp
+      (hT.trace_im_eq_zero_of_isSelfAdjoint hself)⟩
 
 /-- Coercing the lossless real trace back to `ℂ` recovers the canonical complex trace. -/
 @[simp]
 theorem coe_realTrace {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) :
     (hT.realTrace hself : ℂ) = hT.trace := by
-  simpa [realTrace, traceSelfAdjoint] using
-    Complex.coe_selfAdjointEquiv (hT.traceSelfAdjoint hself)
+  exact Complex.coe_selfAdjointEquiv _
 
 /-- The lossless real diagonal series of a self-adjoint trace-class operator sums to its real
 trace in every Hilbert basis. -/
@@ -303,7 +288,7 @@ theorem isTraceClass_of_finiteDimensional (T : H →L[ℂ] H) : IsTraceClass T :
 /-- In finite dimensions, the canonical trace agrees with the ordinary linear-map trace. -/
 theorem IsTraceClass.trace_eq_linearMap_trace {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     hT.trace = LinearMap.trace ℂ H (T : H →ₗ[ℂ] H) := by
-  rw [hT.trace_eq_tsum_inner (stdOrthonormalBasis ℂ H).toHilbertBasis, tsum_fintype]
+  rw [← (hT.hasSum_trace (stdOrthonormalBasis ℂ H).toHilbertBasis).tsum_eq, tsum_fintype]
   simp only [OrthonormalBasis.coe_toHilbertBasis]
   exact (LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℂ H)).symm
 

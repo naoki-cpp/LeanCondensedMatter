@@ -25,7 +25,10 @@ theorem DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagona
     (happly : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) {S : ℝ}
     (hsum : HasSum (fun i => Real.negMulLog (w i)) S) :
     vonNeumannEntropy ρ ≠ ⊤ ∧ (vonNeumannEntropy ρ).toReal = S := by
-  have hw_nonneg : ∀ i, 0 ≤ w i := diagonal_weight_nonneg ρ.pos b w happly
+  have hw_nonneg (i : ι) : 0 ≤ w i := by
+    have h := ρ.pos.re_inner_nonneg_right (b i)
+    rw [happly i, inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i] at h
+    simpa using h
   have hs : HasSum w 1 := by
     simpa only [ρ.realTrace_op_eq_one] using
       ρ.isTraceClass.hasSum_diagonal_weights ρ.isSelfAdjoint b w happly

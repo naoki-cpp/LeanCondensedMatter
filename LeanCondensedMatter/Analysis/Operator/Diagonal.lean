@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
-import LeanCondensedMatter.Analysis.Operator.Ideals.Compact
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -62,15 +61,6 @@ theorem diagonalOp_apply_basis (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
   calc
     diagonalOp b a (b j) = ∑' i, diagonalTerm b a i (b j) := hmap.tsum_eq.symm
     _ = a j • b j := htsum
-
-/-- A diagonal operator with absolutely summable coefficients is compact. -/
-theorem diagonalOp_isCompact (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
-    (ha : Summable fun i => ‖a i‖) : IsCompactOperator (diagonalOp b a) := by
-  refine isCompactOperator_of_tendsto (summable_diagonalTerm b a ha).hasSum
-    (Filter.Eventually.of_forall fun s : Finset ι => ?_)
-  change (∑ i ∈ s, diagonalTerm b a i) ∈ compactOperator (RingHom.id ℂ) H H
-  exact Submodule.sum_mem _ fun i _ =>
-    (InnerProductSpace.isCompactOperator_rankOne (b i) (b i)).smul (a i)
 
 /-- A diagonal operator with summable real nonnegative coefficients is positive. -/
 theorem diagonalOp_isPositive (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
