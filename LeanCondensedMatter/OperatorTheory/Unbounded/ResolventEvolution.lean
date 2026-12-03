@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Analysis.Operator.Unbounded.BoundedResolvent
-import LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventApproximation
-import LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution
+import LeanCondensedMatter.OperatorTheory.Unbounded.BoundedResolvent
+import LeanCondensedMatter.OperatorTheory.Unbounded.ResolventApproximation
+import LeanCondensedMatter.OperatorTheory.Evolution.Bounded
 import Mathlib.Analysis.Normed.Operator.Completeness
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
