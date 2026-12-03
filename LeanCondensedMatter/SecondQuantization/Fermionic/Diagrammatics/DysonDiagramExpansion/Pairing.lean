@@ -27,7 +27,7 @@ variable {Mode : Type*} [LinearOrder Mode]
 
 /-- The ordered product of the flattened evolved quartic legs is exactly the Common
 interaction-picture quartic-vertex sequence. The row-major `4n` product decomposition is owned by
-`Common.prod_orderedQuarticLegFamily_eq_vertexProducts`; this theorem supplies only the fermionic
+`Combinatorics.FiniteIndex.prod_ofFn_blockEquiv`; this theorem supplies only the fermionic
 imaginary-time specialization. -/
 private theorem prod_timedFieldOperator_quarticLegFieldForSequence
     (ε : Mode → ℝ) :
@@ -44,7 +44,10 @@ private theorem prod_timedFieldOperator_quarticLegFieldForSequence
       (List.ofFn (fun i : Fin n =>
         Common.heisenbergEvolve (fermionEnergy ε) (τ i)
           (Common.quarticVertexOperator create annihilate (q i)))).prod
-  rw [Common.prod_orderedQuarticLegFamily_eq_vertexProducts]
+  refine (Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
+    (show 2 * (2 * n) = n * 4 by ring)
+    (fun i l => Common.heisenbergEvolve (fermionEnergy ε) (τ i)
+      (Common.quarticLocalLegOperator create annihilate (q i) l))).trans ?_
   apply congrArg List.prod
   apply congrArg List.ofFn
   funext i

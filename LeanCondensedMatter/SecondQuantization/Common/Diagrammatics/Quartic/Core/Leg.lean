@@ -27,26 +27,6 @@ noncomputable def orderedQuarticLegFamily {α : Type*} {n : ℕ}
     let vl := orderedQuarticLegEquiv n p
     f vl.1 vl.2
 
-/-- The product of the canonical row-major flattened quartic-leg family is the ordered product
-of the four-leg product at each vertex. -/
-theorem prod_orderedQuarticLegFamily_eq_vertexProducts {α : Type*} [Monoid α]
-    {n : ℕ} (f : Fin n → Fin 4 → α) :
-    (List.ofFn (orderedQuarticLegFamily f)).prod =
-      (List.ofFn (fun i => (List.ofFn (f i)).prod)).prod := by
-  have h : 2 * (2 * n) = n * 4 := by ring
-  rw [List.ofFn_congr h, List.ofFn_mul]
-  simp only [orderedQuarticLegFamily, orderedQuarticLegEquiv,
-    Combinatorics.FiniteIndex.blockEquiv_cast_mul_add h,
-    List.prod_flatten, List.map_ofFn, Function.comp_def]
-
-/-- The vertex slot containing an ordered flattened quartic leg. -/
-noncomputable def flatVertexIndex (n : ℕ) (p : Fin (2 * (2 * n))) : Fin n :=
-  (orderedQuarticLegEquiv n p).1
-
-/-- The local leg index of an ordered flattened quartic leg. -/
-noncomputable def flatLocalLeg (n : ℕ) (p : Fin (2 * (2 * n))) : Fin 4 :=
-  (orderedQuarticLegEquiv n p).2
-
 /-- Equivalence between ordered vertex slots and vertices of a finite vertex set. -/
 noncomputable def quarticVertexEquiv (S : Finset (Fin N)) : Fin S.card ≃ (↥S) :=
   (finCongr (Fintype.card_coe S)).symm.trans (Fintype.equivFin (↥S)).symm
