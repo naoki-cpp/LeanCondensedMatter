@@ -90,7 +90,7 @@ theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
     {β : Type*} {γ : β → Type*} [Finite β] [∀ v, Fintype (γ v)]
     (fiber : P C ≃ Σ v : β, γ v)
     (huniform : ∀ (p : P B) (q r : P C), (fiber q).1 = (fiber r).1 →
-      (position C q < position B p) ↔ (position C r < position B p))
+      ((position C q < position B p) ↔ (position C r < position B p)))
     (hcard : ∀ v, 2 ∣ Fintype.card (γ v)) :
     pairing.componentGeometricCrossingCount e B C % 2 = 0 := by
   classical
