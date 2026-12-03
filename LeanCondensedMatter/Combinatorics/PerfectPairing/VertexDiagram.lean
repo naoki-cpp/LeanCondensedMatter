@@ -4,6 +4,7 @@ import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentDecomposition
 import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing
+import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
 import Mathlib.Order.Sigma
 
 set_option linter.style.header false
@@ -125,6 +126,22 @@ noncomputable def restrictComponent (d : VertexDiagram Leg S) {B : Finset α}
     (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB))
     (d.includeLeg_injective (d.vertexGraph.componentPartitionOn.le hB))
     (d.includeLeg_closed hB)
+
+/-- A constant factor per vertex and the vertex-local weights multiply over components. -/
+theorem pow_card_mul_vertexWeight_eq_prod_components {M : Type*} [CommMonoid M]
+    (d : VertexDiagram Leg S) (c : M) (w : Label → M) :
+    c ^ S.card * d.vertexWeight w =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        (c ^ (B : Finset α).card * (d.restrictComponent B.2).vertexWeight w) := by
+  classical
+  have hweight : d.vertexWeight w =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        (d.restrictComponent B.2).vertexWeight w := by
+    simpa only [vertexWeight, Fintype.prod_sigma] using
+      (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
+        (fun v => w (d.vertexLabel v))).symm
+  rw [Finpartition.pow_card_eq_prod_parts d.vertexGraph.componentPartitionOn c,
+    hweight, Finset.prod_mul_distrib]
 
 theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)

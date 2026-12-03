@@ -4,7 +4,7 @@ Use the current declarations directly. The linked-cluster roadmap states their a
 
 | Conclusion | Canonical declaration |
 |---|---|
-| Quartic diagram sign/vertex factorization | `SecondQuantization.Common.QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components` |
+| Vertex diagram constant factor/vertex factorization | `Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components` |
 | Fermionic quartic Wick-amplitude factorization | `SecondQuantization.Fermionic.quarticWickDiagramAmplitude_eq_prod_components` |
 | Analytic Dyson partition-function summation | `SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction` |
 | Formal-log connected quartic amplitude sum | `SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedQuarticWickDiagramAmplitude` |
