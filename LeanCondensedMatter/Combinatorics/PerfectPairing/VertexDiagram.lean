@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
+import Mathlib.Order.Sigma
 
 set_option linter.style.header false
 
@@ -33,6 +34,22 @@ def equivSigma : VertexDiagram Leg S ≃
   invFun d := ⟨d.1, d.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
+/-- Reindex a diagram by an arbitrary vertex order. The ordered pairing uses the
+lexicographic dependent sum of the local leg types, so vertices may have
+different arities (including zero). With linear orders on the local leg types,
+Mathlib supplies the linear order on the resulting positions. -/
+def orderedDataEquiv {k : ℕ} (order : Fin k ≃ ↥S) :
+    VertexDiagram Leg S ≃
+      (Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))) :=
+  equivSigma.trans
+    (Equiv.sigmaCongr (Equiv.arrowCongr order.symm (Equiv.refl Label)) fun q =>
+      let e : Lex (Σ i : Fin k, Leg (q (order i))) ≃ (Σ v : ↥S, Leg (q v)) :=
+        ofLex.trans (Equiv.sigmaCongrLeft (β := fun v => Leg (q v)) order)
+      { toFun := fun P => P.transport e
+        invFun := fun P => P.transport e.symm
+        left_inv := fun P => P.transport_symm_transport e
+        right_inv := fun P => P.transport_transport_symm e })
 
 /-- Finite label and leg types give a finite family of diagrams. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
