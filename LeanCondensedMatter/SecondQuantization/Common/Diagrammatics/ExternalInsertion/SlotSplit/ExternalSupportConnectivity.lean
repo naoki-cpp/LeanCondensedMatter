@@ -89,7 +89,7 @@ noncomputable def supportSlotVertexGraphIso :
     exact (PairingOn.vertexGraphTransportIso vac.pairing e.symm Sigma.fst
       vertexOfLeg (Equiv.refl _) (fun p => by
         change (quarticLegEquiv (S \ T) (e.symm p)).1 = p.1
-        simp [e])).map_rel_iff'.symm
+        simp [e])).map_rel_iff'
   rw [← hvac]
   exact PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
     ext.pairing vac.flatPairing
