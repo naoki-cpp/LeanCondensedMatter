@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.Analysis.Dyson.Volterra
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
 import LeanCondensedMatter.OperatorTheory.Exponential
