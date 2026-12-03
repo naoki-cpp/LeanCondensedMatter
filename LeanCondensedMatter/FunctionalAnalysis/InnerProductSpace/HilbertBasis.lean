@@ -78,10 +78,6 @@ theorem summable_norm_weighted_inner_mul_inner {κ : Type*}
   refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun ij => ?_) hs
   rw [norm_mul, norm_mul, RCLike.norm_ofReal, abs_of_nonneg (hn ij.1),
     norm_inner_symm (𝕜 := 𝕜) (x ij.1) (b ij.2)]
-  change p ij.1 * ‖inner 𝕜 (b ij.2) (x ij.1)‖ *
-      ‖inner 𝕜 (b ij.2) (y ij.1)‖ ≤
-    p ij.1 * ‖inner 𝕜 (b ij.2) (x ij.1)‖ ^ 2 +
-      p ij.1 * ‖inner 𝕜 (b ij.2) (y ij.1)‖ ^ 2
   rw [mul_assoc, ← mul_add]
   exact mul_le_mul_of_nonneg_left
     (by
