@@ -35,7 +35,8 @@ theorem DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagona
   have hdiag (i : ι) : entropyOp ρ (b i) = (Real.negMulLog (w i) : ℂ) • b i :=
     entropyOp_apply_eigenvector ρ (happly i)
   have htrace : IsTraceClass (entropyOp ρ) :=
-    (isTraceClass_iff_summable_diagonal_weights b _ hdiag hn).2 hsum.summable.norm
+    (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 (by
+      simpa using hsum.summable.norm)
   have hEntropySum := htrace.hasSum_diagonal_weights (entropyOp_isSelfAdjoint ρ) b _ hdiag
   have htrace_eq : htrace.realTrace (entropyOp_isSelfAdjoint ρ) = S :=
     hEntropySum.unique hsum

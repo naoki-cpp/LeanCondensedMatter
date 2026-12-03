@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import LeanCondensedMatter.Analysis.Operator.Ideals.Compact
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -85,17 +87,36 @@ theorem diagonalOp_isPositive (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
   simpa [diagonalTerm] using
     (InnerProductSpace.isPositive_rankOne_self (𝕜 := ℂ) (b i)).smul_of_nonneg hcoeff
 
-/-- The lossless diagonal expectation of a positive diagonal operator is its real coefficient. -/
-theorem diagonalExpectationValue_diagonalOp (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
-    (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i) (i : ι) :
-    ContinuousLinearMap.diagonalExpectationValue
-      (diagonalOp b (fun j => (a j : ℂ)))
-      (diagonalOp_isPositive b a ha ha_nonneg).isSelfAdjoint (b i) = a i := by
+/-- The diagonal expectation of the operator absolute value of a diagonal operator
+is the norm of its corresponding complex weight. No summability is needed. -/
+theorem diagonalExpectationValue_abs_of_diagonal (b : HilbertBasis ι ℂ H)
+    {T : H →L[ℂ] H} (w : ι → ℂ) (hdiag : ∀ i, T (b i) = w i • b i) (i : ι) :
+    ContinuousLinearMap.diagonalExpectationValue (CFC.abs T)
+      (CFC.abs_nonneg T).isSelfAdjoint (b i) = ‖w i‖ := by
+  have hadj : T.adjoint (b i) = (starRingEnd ℂ (w i)) • b i := by
+    apply b.repr.injective
+    ext j
+    rw [b.repr_apply_apply, b.repr_apply_apply, ContinuousLinearMap.adjoint_inner_right,
+      hdiag j, inner_smul_left, inner_smul_right]
+    by_cases h : j = i
+    · subst j
+      rfl
+    · rw [b.orthonormal.2 h, mul_zero, mul_zero]
+  have hsq : ((star T * T : H →L[ℂ] H) : H →ₗ[ℂ] H) (b i) =
+      ((‖w i‖ ^ 2 : ℝ) : ℂ) • b i := by
+    change (star T * T) (b i) = _
+    rw [ContinuousLinearMap.mul_apply_eq_comp, Function.comp_apply, hdiag i,
+      ContinuousLinearMap.star_eq_adjoint, map_smul, hadj, smul_smul,
+      Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have hnonneg : 0 ≤ star T * T := star_mul_self_nonneg T
+  have habs : CFC.abs T (b i) = (‖w i‖ : ℂ) • b i := by
+    rw [CFC.abs, CFC.sqrt_eq_real_sqrt _ hnonneg,
+      cfcₙ_eq_cfc Real.continuous_sqrt.continuousOn Real.sqrt_zero]
+    simpa only [Real.sqrt_sq (norm_nonneg (w i))] using
+      (cfc_apply_eigenvector hnonneg.isSelfAdjoint hsq Real.continuous_sqrt)
   apply Complex.ofReal_injective
-  rw [ContinuousLinearMap.coe_diagonalExpectationValue_right]
-  have hac : Summable fun j => ‖(a j : ℂ)‖ := by simpa using ha
-  rw [diagonalOp_apply_basis b (fun j => (a j : ℂ)) hac i]
-  rw [inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
+  rw [ContinuousLinearMap.coe_diagonalExpectationValue_right, habs,
+    inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
   simp
 
 end HilbertBasis

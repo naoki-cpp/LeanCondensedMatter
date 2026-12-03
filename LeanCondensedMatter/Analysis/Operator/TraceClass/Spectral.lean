@@ -237,26 +237,6 @@ theorem IsTraceClass.hasSum_complex_diagonal_weights
     rw [hdiag i, inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
     simp
 
-/-- A bounded operator with nonnegative real weights in a diagonalizing Hilbert basis is
-trace class exactly when the weights are absolutely summable. -/
-theorem isTraceClass_iff_summable_diagonal_weights
-    {ι : Type*} (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
-    (hdiag : ∀ i, T (b i) = (w i : ℂ) • b i) (hn : ∀ i, 0 ≤ w i) :
-    IsTraceClass T ↔ Summable (fun i => ‖w i‖) := by
-  constructor
-  · intro ht
-    have hs := (ht.hasSum_complex_diagonal_weights b (fun i => (w i : ℂ)) hdiag).summable.norm
-    simpa [Complex.norm_real, Real.norm_eq_abs] using hs
-  · intro hs
-    have hc : Summable (fun i => ‖(w i : ℂ)‖) := by simpa using hs
-    have heq : T = HilbertBasis.diagonalOp b (fun i => (w i : ℂ)) := by
-      apply ContinuousLinearMap.ext_on
-        (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
-      rintro _ ⟨i, rfl⟩
-      rw [hdiag i, HilbertBasis.diagonalOp_apply_basis b _ hc i]
-    rw [heq]
-    exact HilbertBasis.diagonalOp_isTraceClass b w hs hn
-
 /-- The real trace of a self-adjoint trace-class operator is the sum of its
 real diagonal weights in a diagonalizing Hilbert basis. -/
 theorem IsTraceClass.hasSum_diagonal_weights
@@ -283,7 +263,7 @@ theorem IsTraceClass.continuous_trace_comp_right_of_diagonal
     funext fun t => (hT.hasSum_trace_comp_right_diagonal (F t) b w hdiag).tsum_eq.symm
   rw [heq]
   apply continuous_tsum (fun i => continuous_const.mul (hcoeff i))
-    ((hT.hasSum_complex_diagonal_weights b w hdiag).summable.norm.mul_right C)
+    ((hT.hasSum_norm_diagonal_weights b w hdiag).summable.mul_right C)
   intro i t
   have hnorm : ‖b i‖ = 1 := b.orthonormal.1 i
   have hdiag' : ‖inner ℂ (b i) (F t (b i))‖ ≤ C := by

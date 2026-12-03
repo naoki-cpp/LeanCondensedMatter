@@ -311,25 +311,3 @@ end FiniteDimensional
 
 end ContinuousLinearMap
 
-/-! ## Positive diagonal operators -/
-
-namespace HilbertBasis
-
-open ContinuousLinearMap
-
-variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- A diagonal operator with absolutely summable nonnegative real coefficients is trace class. -/
-theorem diagonalOp_isTraceClass (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
-    (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i) :
-    IsTraceClass (diagonalOp b (fun i => (a i : ℂ))) := by
-  let T : H →L[ℂ] H := diagonalOp b (fun i => (a i : ℂ))
-  let hpos : T.IsPositive := diagonalOp_isPositive b a ha ha_nonneg
-  have hdiag : Summable (fun i => diagonalExpectationValue T hpos.isSelfAdjoint (b i)) :=
-    (Summable.of_norm ha).congr fun i => (diagonalExpectationValue_diagonalOp b a ha ha_nonneg i).symm
-  apply (isTraceClass_iff_isTraceClassWrt b T).mpr
-  have hnonneg : 0 ≤ T := nonneg_iff_isPositive.mpr hpos
-  have habs : CFC.abs T = T := CFC.abs_of_nonneg T hnonneg
-  simpa [IsTraceClassWrt, habs] using hdiag
-
-end HilbertBasis
