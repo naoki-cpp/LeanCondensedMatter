@@ -23,11 +23,15 @@ private theorem quarticLegField_componentOrderedLeg {S : Finset (Fin N)} (d : Qu
     (τ : Fin S.card → ℝ) (B : d.vertexGraph.componentPartitionOn.parts)
     (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
     quarticLegFieldForSequence (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ
-        (d.componentOrderedLeg shuffle B p) =
+        (Combinatorics.FiniteIndex.blockMap
+          (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
+          (by ring : 2 * (2 * S.card) = S.card * 4)
+          (fun i => shuffle.slotEquiv ⟨B, i⟩) p) =
       quarticLegFieldForSequence (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
         (shuffle.timeAssignment τ B) p := by
   unfold quarticLegFieldForSequence
-  simp only [d.orderedQuarticLegEquiv_componentOrderedLeg,
+  simp only [SecondQuantization.Common.orderedQuarticLegEquiv,
+    Combinatorics.FiniteIndex.blockEquiv_blockMap,
     Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
   rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
 

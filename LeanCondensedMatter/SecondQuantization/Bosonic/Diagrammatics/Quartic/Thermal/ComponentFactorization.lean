@@ -36,11 +36,15 @@ private theorem QuarticDiagram.orderedFreeThermalFieldFamily_componentOrderedLeg
     (B : d.vertexGraph.componentPartitionOn.parts)
     (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
     QuarticDiagram.orderedFreeThermalFieldFamily d (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
-        (d.componentOrderedLeg shuffle B p) =
+        (FiniteIndex.blockMap
+          (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
+          (by ring : 2 * (2 * S.card) = S.card * 4)
+          (fun i => shuffle.slotEquiv ⟨B, i⟩) p) =
       QuarticDiagram.orderedFreeThermalFieldFamily (d.restrictComponent B.2) (orders B) p := by
   unfold QuarticDiagram.orderedFreeThermalFieldFamily quarticFreeThermalFieldFamily
     Common.orderedQuarticLegFamily
-  simp only [d.orderedQuarticLegEquiv_componentOrderedLeg]
+  simp only [Common.orderedQuarticLegEquiv,
+    FiniteIndex.blockEquiv_blockMap]
   rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
 
 /-- The bosonic thermal contraction value of an assembled pairing is the product of the thermal
