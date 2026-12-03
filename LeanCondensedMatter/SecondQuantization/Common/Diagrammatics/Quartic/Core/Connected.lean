@@ -45,7 +45,8 @@ noncomputable def quarticDiagramEquivVertexDiagram (S : Finset (Fin N)) :
     ((Equiv.prodCongr (Equiv.refl _) (Combinatorics.PairingOn.transportEquiv e)).trans
       ((Equiv.sigmaEquivProd (↥S → Label)
         (Combinatorics.PairingOn (Σ _ : ↥S, Fin 4))).symm.trans
-          Combinatorics.VertexDiagram.equivSigma.symm))
+          (Combinatorics.VertexDiagram.equivSigma (Leg := fun _ : Label => Fin 4)
+            (S := S)).symm))
 
 /-- Both leg coordinates induce the same graph on the same vertex type. -/
 theorem quarticDiagramEquivVertexDiagram_vertexGraph {S : Finset (Fin N)}
