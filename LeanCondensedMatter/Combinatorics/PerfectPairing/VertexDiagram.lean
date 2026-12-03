@@ -205,15 +205,37 @@ theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg
         (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
       d.componentOrderedLegEquiv orders shuffle
         ⟨B, ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.partner p⟩ := by
-  apply (orderedLegEquiv (Leg := Leg) d.vertexLabel
-    (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).injective
-  change _ = _
-  simp only [orderedDataEquiv, equivSigma, Equiv.trans_apply, Equiv.sigmaCongr,
-    Equiv.sigmaCongrRight_apply, Equiv.sigmaCongrLeft_apply, PairingOn.transportEquiv,
-    PairingOn.transport_partner, Equiv.apply_symm_apply]
-  rw [d.orderedLegEquiv_componentOrderedLegEquiv,
-    d.orderedLegEquiv_componentOrderedLegEquiv, Equiv.apply_symm_apply]
-  exact d.restrictComponent_partner B.2 _
+  let eG := orderedLegEquiv (Leg := Leg) d.vertexLabel
+    (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
+  let eB := orderedLegEquiv (Leg := Leg) (d.restrictComponent B.2).vertexLabel (orders B)
+  change (d.pairing.transport eG).partner (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
+    d.componentOrderedLegEquiv orders shuffle ⟨B, ((d.restrictComponent B.2).pairing.transport eB).partner p⟩
+  apply eG.injective
+  simp only [PairingOn.transport_partner, Equiv.apply_symm_apply]
+  change d.pairing.partner (orderedLegEquiv (Leg := Leg) d.vertexLabel
+      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
+      (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩)) =
+    orderedLegEquiv (Leg := Leg) d.vertexLabel
+      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
+      (d.componentOrderedLegEquiv orders shuffle ⟨B, eB.symm ((d.restrictComponent B.2).pairing.partner (eB p))⟩)
+  rw [d.orderedLegEquiv_componentOrderedLegEquiv, d.orderedLegEquiv_componentOrderedLegEquiv]
+  change d.pairing.partner (d.includeLeg _ (eB p)) =
+    d.includeLeg _ (eB (eB.symm ((d.restrictComponent B.2).pairing.partner (eB p))))
+  rw [Equiv.apply_symm_apply]
+  exact d.restrictComponent_partner B.2 (eB p)
+
+/-- Decompose normalized ordered pairs into the corresponding component-local pairs. -/
+noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
+    [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
+    (Σ B : d.vertexGraph.componentPartitionOn.parts,
+      ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.NormalizedPair) ≃
+      ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.NormalizedPair :=
+  ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.normalizedPairSigmaEquiv
+    (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
+    (d.componentOrderedLegEquiv orders shuffle)
+    (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
 
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
