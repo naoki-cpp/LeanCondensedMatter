@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.QuantumTheory.PeierlsLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertIsometry
@@ -156,7 +157,7 @@ theorem bounded_discrete_continuity (ℏ q : ℂ)
 second-quantized matrix units. -/
 theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteHopping Site) :
     boundedHoppingHamiltonian K =
-      ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (matrixUnit x y) := by
+      ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
   change boundedOneBodyOperator K.operator = _
   rw [K.operator_eq_sum_matrixUnit]
   simp only [map_sum, map_smul]
@@ -168,8 +169,8 @@ theorem boundedHoppingHamiltonian_siteCovariance
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
-    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (matrixUnit x y)) =
-      boundedOneBodyOperator (matrixUnit (p x) (p y))) :
+    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
+      boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y))) :
     Φ (boundedHoppingHamiltonian K) = boundedHoppingHamiltonian K := by
   rw [boundedHoppingHamiltonian_eq_sum_matrixUnit]
   simp only [map_sum, map_smul, hUnit]
@@ -187,8 +188,8 @@ ordering signs are included rather than replaced by a bare occupation permutatio
 theorem exists_unitary_sitePermutation
     (p : Equiv.Perm Site) :
     ∃ W : FiniteLatticeHilbertFock Site ≃ₗᵢ[ℂ] FiniteLatticeHilbertFock Site,
-      ∀ x y : Site, W.conjStarAlgEquiv (boundedOneBodyOperator (matrixUnit x y)) =
-        boundedOneBodyOperator (matrixUnit (p x) (p y)) := by
+      ∀ x y : Site, W.conjStarAlgEquiv (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
+        boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y)) := by
   let b₀ : Module.Basis Site ℂ (Site →₀ ℂ) := Finsupp.basisSingleOne
   let b := Common.finiteHilbertOrthonormalBasis (Config := Site)
   let j : (Site →₀ ℂ) ≃ₗ[ℂ] Common.FiniteHilbertFock Site :=
@@ -210,24 +211,24 @@ theorem exists_unitary_sitePermutation
     rw [hj i, hi, hj (p i)]
     exact b.equiv_apply_basis b p i
   have hmatrix (x y : Site) :
-      f.comp (matrixUnit x y) = (matrixUnit (p x) (p y)).comp f := by
+      f.comp (Finsupp.matrixUnit x y) = (Finsupp.matrixUnit (p x) (p y)).comp f := by
     apply b₀.ext
     intro z
-    change f (matrixUnit x y (latticeKet z)) =
-      matrixUnit (p x) (p y) (f (latticeKet z))
+    change f (Finsupp.matrixUnit x y (latticeKet z)) =
+      Finsupp.matrixUnit (p x) (p y) (f (latticeKet z))
     rw [hket z]
     by_cases h : z = y
     · subst z
-      simp only [matrixUnit_apply, latticeKet, Finsupp.single_eq_same]
+      simp only [Finsupp.matrixUnit_apply, latticeKet, Finsupp.single_eq_same]
       exact hket x
     · have hyz : y ≠ z := Ne.symm h
       have hp : p y ≠ p z := fun heq => hyz (p.injective heq)
-      simp [matrixUnit_apply, latticeKet, Finsupp.single_eq_of_ne hyz,
+      simp [Finsupp.matrixUnit_apply, latticeKet, Finsupp.single_eq_of_ne hyz,
         Finsupp.single_eq_of_ne hp]
   refine ⟨AlgebraicFock.finiteHilbertMap b b e, ?_⟩
   intro x y
   exact AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis b₀ b j.toLinearMap hj
-    e f hf (matrixUnit x y) (matrixUnit (p x) (p y))
+    e f hf (Finsupp.matrixUnit x y) (Finsupp.matrixUnit (p x) (p y))
     (fun w => DFunLike.congr_fun (hmatrix x y) w)
 
 

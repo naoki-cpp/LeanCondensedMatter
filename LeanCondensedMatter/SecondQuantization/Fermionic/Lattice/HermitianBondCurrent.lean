@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 
@@ -50,16 +51,16 @@ theorem boundedBondOperator_eq (K : LocallyFiniteHopping Site) (x y : Site) :
   unfold boundedBondOperator LocallyFiniteHopping.bondOperator
   have hdGamma :
       AlgebraicFock.dGamma ((Site →₀ ℂ))
-          (K.amplitude x y • matrixUnit x y -
-            K.amplitude y x • matrixUnit y x) =
+          (K.amplitude x y • Finsupp.matrixUnit x y -
+            K.amplitude y x • Finsupp.matrixUnit y x) =
         K.amplitude x y •
-            AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit x y) -
+            AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y) -
           K.amplitude y x •
-            AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit y x) := by
+            AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit y x) := by
     change
       AlgebraicFock.dGammaLinear ((Site →₀ ℂ))
-          (K.amplitude x y • matrixUnit x y -
-            K.amplitude y x • matrixUnit y x) = _
+          (K.amplitude x y • Finsupp.matrixUnit x y -
+            K.amplitude y x • Finsupp.matrixUnit y x) = _
     rw [map_sub, map_smul, map_smul]
     rfl
   rw [hdGamma]

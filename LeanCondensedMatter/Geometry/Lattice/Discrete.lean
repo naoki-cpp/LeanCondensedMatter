@@ -1,4 +1,5 @@
 import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Lie.OfAssociative
@@ -28,26 +29,15 @@ variable {Site : Type*}
 noncomputable def latticeKet (x : Site) : (Site →₀ ℂ) :=
   Finsupp.single x 1
 
-/-- The matrix unit `|x⟩⟨y|` on the algebraic lattice one-particle space. -/
-noncomputable def matrixUnit (x y : Site) :
-    (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  (Finsupp.lapply y : Module.Dual ℂ (Site →₀ ℂ)).smulRight (latticeKet x)
-
-@[simp]
-theorem matrixUnit_apply (x y : Site) (ψ : (Site →₀ ℂ)) :
-    matrixUnit x y ψ = Finsupp.single x (ψ y) := by
-  change (ψ y) • (Finsupp.single x 1 : Site →₀ ℂ) = Finsupp.single x (ψ y)
-  exact Finsupp.smul_single_one x (ψ y)
-
 /-- The one-particle projector `|x⟩⟨x|` onto a lattice site. -/
 noncomputable def siteProjector (x : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  matrixUnit x x
+  Finsupp.matrixUnit x x
 
 @[simp]
 theorem siteProjector_apply (x : Site) (ψ : (Site →₀ ℂ)) :
     siteProjector x ψ = Finsupp.single x (ψ x) := by
-  exact matrixUnit_apply x x ψ
+  exact Finsupp.matrixUnit_apply x x ψ
 
 variable [DecidableEq Site]
 
@@ -121,14 +111,9 @@ theorem ofFiniteAmplitudes_column_apply [Fintype Site] (A : Site → Site → �
 /-- A finite one-body operator is reconstructed by its canonical site-basis
 matrix coefficients. -/
 theorem operator_eq_sum_matrixUnit [Fintype Site] (K : LocallyFiniteHopping Site) :
-    K.operator = ∑ x : Site, ∑ y : Site, K.amplitude x y • matrixUnit x y := by
-  classical
-  apply Finsupp.basisSingleOne.ext
-  intro y
-  simp only [Finsupp.coe_basisSingleOne]
-  ext x
-  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, matrixUnit_apply,
-    Finsupp.single_apply]
+    K.operator = ∑ x : Site, ∑ y : Site, K.amplitude x y • Finsupp.matrixUnit x y := by
+  simpa only [operator_single, one_smul, amplitude_eq] using
+    Finsupp.eq_sum_matrixUnit K.operator
 
 /-- Coefficient-level Hermiticity of a lattice hopping model. -/
 def HasHermitianAmplitudes (K : LocallyFiniteHopping Site) : Prop :=
@@ -152,7 +137,7 @@ theorem amplitude_swap_eq_zero_of_not_mem (K : LocallyFiniteHopping Site)
 -/
 noncomputable def bondOperator (K : LocallyFiniteHopping Site) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  K.amplitude x y • matrixUnit x y - K.amplitude y x • matrixUnit y x
+  K.amplitude x y • Finsupp.matrixUnit x y - K.amplitude y x • Finsupp.matrixUnit y x
 
 /-- Reversing the bond orientation negates the one-particle bond operator. -/
 theorem bondOperator_swap (K : LocallyFiniteHopping Site) (x y : Site) :
@@ -178,19 +163,19 @@ theorem lie_siteProjector (K : LocallyFiniteHopping Site) (x : Site) :
       _ = _ := Finsupp.sum_of_support_subset _ hs _ (fun z _ => Finsupp.single_zero z)
   have hopP :
       K.operator.comp (siteProjector x) =
-        ∑ y ∈ K.incident x, K.amplitude y x • matrixUnit y x := by
+        ∑ y ∈ K.incident x, K.amplitude y x • Finsupp.matrixUnit y x := by
     apply Finsupp.basisSingleOne.ext
     intro z
     simp only [Finsupp.coe_basisSingleOne]
     change K.operator.comp (siteProjector x) (Finsupp.single z 1) =
-      (∑ y ∈ K.incident x, K.amplitude y x • matrixUnit y x) (Finsupp.single z 1)
+      (∑ y ∈ K.incident x, K.amplitude y x • Finsupp.matrixUnit y x) (Finsupp.single z 1)
     by_cases hzx : z = x
     · subst z
       simp only [LinearMap.comp_apply, siteProjector_apply, Finsupp.single_eq_same]
       rw [LinearMap.sum_apply]
       change K.operator (Finsupp.single x 1) =
         ∑ y ∈ K.incident x,
-          (K.amplitude y x • matrixUnit y x) (Finsupp.single x 1)
+          (K.amplitude y x • Finsupp.matrixUnit y x) (Finsupp.single x 1)
       rw [K.operator_single, hcolumn x]
       simp only [Finset.smul_sum]
       apply Finset.sum_congr rfl
@@ -200,17 +185,17 @@ theorem lie_siteProjector (K : LocallyFiniteHopping Site) (x : Site) :
       simp [LinearMap.comp_apply, hxz, LinearMap.sum_apply]
   have hPop :
       (siteProjector x).comp K.operator =
-        ∑ y ∈ K.incident x, K.amplitude x y • matrixUnit x y := by
+        ∑ y ∈ K.incident x, K.amplitude x y • Finsupp.matrixUnit x y := by
     apply Finsupp.basisSingleOne.ext
     intro z
     simp only [Finsupp.coe_basisSingleOne]
     change (siteProjector x).comp K.operator (Finsupp.single z 1) =
-      (∑ y ∈ K.incident x, K.amplitude x y • matrixUnit x y) (Finsupp.single z 1)
+      (∑ y ∈ K.incident x, K.amplitude x y • Finsupp.matrixUnit x y) (Finsupp.single z 1)
     simp only [LinearMap.comp_apply, operator_single, siteProjector_apply, Finsupp.smul_apply]
     rw [LinearMap.sum_apply]
     change Finsupp.single x ((1 : ℂ) • K.column z x) =
       ∑ y ∈ K.incident x,
-        (K.amplitude x y • matrixUnit x y) (Finsupp.single z 1)
+        (K.amplitude x y • Finsupp.matrixUnit x y) (Finsupp.single z 1)
     by_cases hz : z ∈ K.incident x
     · rw [Finset.sum_eq_single z]
       · simp [amplitude, smul_eq_mul, mul_comm]
@@ -302,12 +287,7 @@ theorem directionalPosition_eq_sum (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) :
     geometry.directionalPosition direction =
       ∑ x : Site, (direction (geometry.position x) : ℂ) • siteProjector x := by
-  classical
-  apply LinearMap.ext
-  intro ψ
-  apply Finsupp.ext
-  intro x
-  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, mul_ite]
+  exact Finsupp.diagonalOperator_eq_sum_matrixUnit _
 
 /-- The position commutator equals the displacement-weighted sum of oriented
 bond operators. The half removes the double counting of opposite orientations. -/

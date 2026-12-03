@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Geometry.Lattice.Discrete
 import LeanCondensedMatter.QuantumTheory.PeierlsPhase
@@ -30,16 +31,16 @@ noncomputable def peierlsBondHamiltonian (K : LocallyFiniteHopping Site)
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   peierlsForwardPhase ℏ q A •
-      (K.amplitude x y • matrixUnit x y) +
+      (K.amplitude x y • Finsupp.matrixUnit x y) +
     peierlsReversePhase ℏ q A •
-      (K.amplitude y x • matrixUnit y x)
+      (K.amplitude y x • Finsupp.matrixUnit y x)
 
 @[simp]
 theorem peierlsBondHamiltonian_zero (K : LocallyFiniteHopping Site)
     (ℏ q : ℂ) (x y : Site) :
     K.peierlsBondHamiltonian ℏ q x y 0 =
-      K.amplitude x y • matrixUnit x y +
-        K.amplitude y x • matrixUnit y x := by
+      K.amplitude x y • Finsupp.matrixUnit x y +
+        K.amplitude y x • Finsupp.matrixUnit y x := by
   simp [peierlsBondHamiltonian]
 
 /-- The one-particle continuity-derived current on an oriented bond. -/
@@ -55,10 +56,10 @@ theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
       (-K.oneParticleBondCurrent ℏ q x y) 0 := by
   have hforward := hasAlgebraicDerivAt_smul_const
     (hasDerivAt_peierlsForwardPhase_zero ℏ q)
-    (K.amplitude x y • matrixUnit x y)
+    (K.amplitude x y • Finsupp.matrixUnit x y)
   have hreverse := hasAlgebraicDerivAt_smul_const
     (hasDerivAt_peierlsReversePhase_zero ℏ q)
-    (K.amplitude y x • matrixUnit y x)
+    (K.amplitude y x • Finsupp.matrixUnit y x)
   have hsum := hforward.add hreverse
   unfold peierlsBondHamiltonian oneParticleBondCurrent bondOperator
   convert hsum using 1
@@ -72,9 +73,9 @@ noncomputable def peierlsBondCurrentOperator (K : LocallyFiniteHopping Site)
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   (peierlsCoupling ℏ q * peierlsForwardPhase ℏ q A) •
-      (K.amplitude x y • matrixUnit x y) +
+      (K.amplitude x y • Finsupp.matrixUnit x y) +
     ((-peierlsCoupling ℏ q) * peierlsReversePhase ℏ q A) •
-      (K.amplitude y x • matrixUnit y x)
+      (K.amplitude y x • Finsupp.matrixUnit y x)
 
 /-- The first source derivative of the Peierls current. Both hopping orientations carry the
 coefficient `-(i q / ℏ)²`; it is kept in factorized form to match the derivative construction. -/
@@ -82,9 +83,9 @@ noncomputable def oneParticleBondContact (K : LocallyFiniteHopping Site)
     (ℏ q : ℂ) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   (peierlsCoupling ℏ q * (-peierlsCoupling ℏ q)) •
-      (K.amplitude x y • matrixUnit x y) +
+      (K.amplitude x y • Finsupp.matrixUnit x y) +
     ((-peierlsCoupling ℏ q) * peierlsCoupling ℏ q) •
-      (K.amplitude y x • matrixUnit y x)
+      (K.amplitude y x • Finsupp.matrixUnit y x)
 
 /-- The bond contact is the zero-source Peierls bond Hamiltonian multiplied by
 `-(i q / ℏ)²`. This is the bond-level diamagnetic identity behind the contact term. -/
@@ -114,11 +115,11 @@ theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
   have hforward := hasAlgebraicDerivAt_smul_const
     ((hasDerivAt_peierlsForwardPhase_zero ℏ q).const_mul
       (peierlsCoupling ℏ q))
-    (K.amplitude x y • matrixUnit x y)
+    (K.amplitude x y • Finsupp.matrixUnit x y)
   have hreverse := hasAlgebraicDerivAt_smul_const
     ((hasDerivAt_peierlsReversePhase_zero ℏ q).const_mul
       (-peierlsCoupling ℏ q))
-    (K.amplitude y x • matrixUnit y x)
+    (K.amplitude y x • Finsupp.matrixUnit y x)
   unfold peierlsBondCurrentOperator oneParticleBondContact
   exact hforward.add hreverse
 
