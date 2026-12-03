@@ -1,4 +1,5 @@
 import LeanCondensedMatter.OperatorTheory.Spectral.Resolvent
+import LeanCondensedMatter.RingTheory.Idempotents.WeightedSum
 import LeanCondensedMatter.Transport.Resolvent.Basic
 
 set_option linter.style.header false
@@ -92,7 +93,7 @@ theorem resolvent_spectralParameterOfRegulator_eq_sum
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) =
       ∑ i, scalarResolventCoefficient
         (spectralParameterOfRegulator energy regulator) (eigenvalue i) • P i := by
-  apply QuantumTheory.resolvent_eq_sum_inv_smul_of_diagonal_action
+  apply Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action
     hamiltonian P (fun i => (eigenvalue i : ℂ)) hcomplete haction
   · apply QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
       hamiltonian hself
