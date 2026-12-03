@@ -17,10 +17,6 @@ namespace Fermionic
 
 variable {Mode : Type*} {N : ℕ}
 
-section ComponentPairValue
-
-variable [LinearOrder Mode]
-
 /-- The time-labelled field of a component-embedded leg agrees with its local field. -/
 private theorem quarticLegField_componentOrderedLeg {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S)
     (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
@@ -34,8 +30,6 @@ private theorem quarticLegField_componentOrderedLeg {S : Finset (Fin N)} (d : Qu
   simp only [d.orderedQuarticLegEquiv_componentOrderedLeg,
     Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
   rw [d.restrictComponent_vertexLabel_componentOrder orders shuffle B]
-
-end ComponentPairValue
 
 variable [LinearOrder Mode] [Fintype Mode]
 
