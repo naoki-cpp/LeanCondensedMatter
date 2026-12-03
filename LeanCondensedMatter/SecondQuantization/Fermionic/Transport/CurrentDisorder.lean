@@ -33,7 +33,7 @@ variable [Fintype Ω] [LinearOrder Mode] [Fintype Mode]
 open Classical in
 /-- At every perturbative order the quenched connected-current coefficient
 is the finite ensemble average of the signed external-component sum with
-the separated current partition removed. Both partition-function
+partitions refining the separated current grouping excluded. Both partition-function
 normalization and the disconnected-current subtraction occur within each
 configuration. The current kernels may themselves depend on the configuration. -/
 theorem coeff_averagedConnectedBilinearCurrentDysonSeries_eq_partitionSum
@@ -46,8 +46,8 @@ theorem coeff_averagedConnectedBilinearCurrentDysonSeries_eq_partitionSum
       ensemble.average (fun ω =>
         ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
           (jx ω i j * jy ω k l) *
-            (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
-              currentPairPartition,
+            (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).filter
+              (fun π => ¬ π ≤ currentPairPartition),
               externalPartitionSourceSign (E := 2) π *
                 PowerSeries.coeff n (Finpartition.partitionProduct
                   (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε ω m - μ) β (g ω)

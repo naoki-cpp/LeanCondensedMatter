@@ -603,17 +603,17 @@ noncomputable def singleCurrentDiagramSeries
 
 open Classical in
 /-- For fixed current indices, subtracting the product of the two
-single-current moments deletes exactly the external partition separating
-the current blocks. Other partitions, including inter-current pairings
-with two fermion-connected components, are retained with their signs. -/
+single-current moments excludes all elementary partitions refining the current grouping.
+Odd blocks vanish, so the separated pair partition is the only potentially nonzero
+excluded term. Inter-current pairings are retained with their signs. -/
 theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
     (τ τ' : ℝ) (i j k l : Mode) :
     vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g
         (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') -
       singleCurrentDiagramSeries ε β g τ i j * singleCurrentDiagramSeries ε β g τ' k l =
-      ∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
-        currentPairPartition,
+      ∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).filter
+        (fun π => ¬ π ≤ currentPairPartition),
         PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
           Finpartition.partitionProduct
             (externalSubsetConnectedDiagramSeries (E := 2) ε β g
@@ -623,6 +623,17 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
     (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
   let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
     PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
+  have hpair : ∀ B ∈ currentPairPartition.parts, B.card = 2 := by
+    intro B hB
+    have h : B = ({0, 1} : Finset (Fin 4)) ∨ B = {2, 3} := by
+      simpa only [currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using hB
+    rcases h with h | h <;> rw [h] <;> decide
+  have hodd : ∀ B : Finset (Fin 4), ¬ Even B.card → κ B = 0 := by
+    intro B hB
+    exact (externalSubsetSeries_eq_zero_of_odd ε β g
+      (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') B hB).2
+  rw [Finpartition.sum_filter_not_le_eq_sum_erase_of_pair_blocks currentPairPartition κ
+    (fun π => PowerSeries.C (externalPartitionSourceSign (E := 2) π)) hpair hodd]
   rw [← currentFullSubsetMoment_eq_vacuumFree,
     externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
     externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
@@ -646,33 +657,6 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
     congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
   rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ currentPairPartition),
     hsplit, add_sub_cancel_right]
-
-open Classical in
-/-- For two current pairs the connected contribution is equivalently the sum over
-elementary partitions not refining the current grouping. Odd blocks vanish, so the
-only potentially nonzero refining term is the separated current partition. -/
-theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_groupedSum
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
-    (τ τ' : ℝ) (i j k l : Mode) :
-    vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g
-        (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') -
-      singleCurrentDiagramSeries ε β g τ i j * singleCurrentDiagramSeries ε β g τ' k l =
-      ∑ π ∈ Finset.univ.filter (fun π => ¬ π ≤ currentPairPartition),
-        PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
-          Finpartition.partitionProduct
-            (externalSubsetConnectedDiagramSeries (E := 2) ε β g
-              (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π := by
-  rw [vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum ε β hβ g]
-  symm
-  apply Finpartition.sum_filter_not_le_eq_sum_erase_of_pair_blocks
-  · intro B hB
-    have h : B = ({0, 1} : Finset (Fin 4)) ∨ B = {2, 3} := by
-      simpa only [currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using hB
-    rcases h with h | h <;> rw [h] <;> decide
-  · intro B hodd
-    exact (externalSubsetSeries_eq_zero_of_odd ε β g
-      (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') B hodd).2
-
 
 /-- Current-kernel-weighted single-current normalized diagram moment. -/
 noncomputable def normalizedSingleCurrentDysonSeries
@@ -730,8 +714,8 @@ theorem connectedBilinearCurrentDysonSeries_eq_partitionSum
     connectedBilinearCurrentDysonSeries ε β μ τ τ' g jx jy =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         PowerSeries.C (jx i j * jy k l) *
-          (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
-            currentPairPartition,
+          (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).filter
+            (fun π => ¬ π ≤ currentPairPartition),
             PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
               Finpartition.partitionProduct
                 (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε m - μ) β g

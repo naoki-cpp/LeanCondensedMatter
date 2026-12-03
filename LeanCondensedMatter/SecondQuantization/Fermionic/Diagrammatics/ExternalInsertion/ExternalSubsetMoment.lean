@@ -197,10 +197,12 @@ theorem externalSubsetConnectedDiagramSeries_pair
   have hj : (S.evenOrderIso he i).1 = (e j).1 := by
     simp [e, j]
   rw [hj]
-  change (e j).1 = if j = 0 then a else b
-  fin_cases j
-  · simpa using hend.1
-  · simpa using hend.2
+  have hfun : ∀ k : Fin 2, (e k).1 = if k = 0 then a else b := by
+    intro k
+    fin_cases k
+    · simpa using hend.1
+    · simpa using hend.2
+  exact hfun j
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
