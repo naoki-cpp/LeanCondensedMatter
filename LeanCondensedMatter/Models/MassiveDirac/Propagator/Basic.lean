@@ -204,14 +204,18 @@ theorem resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
     resolvent (hamiltonianOperator v m px py)
         (spectralParameterOfRegulator probeEnergy regulator) =
       pauliGreenOperatorOfRegulator v m px py probeEnergy regulator := by
-  apply QuantumTheory.resolvent_eq_of_spectralShift_mul_eq_one_of_not_mem
-  · apply QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
+  have hres : spectralParameterOfRegulator probeEnergy regulator ∈
+      resolventSet ℂ (hamiltonianOperator v m px py) := by
+    apply spectrum.notMem_iff.mp
+    apply QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
       (hamiltonianOperator v m px py)
       (hamiltonianOperator_isSelfAdjoint v m px py)
     rw [spectralParameterOfRegulator_im]
     exact hregulator
-  · exact spectralShift_mul_pauliGreenOperatorOfRegulator
-      v m px py probeEnergy regulator hregulator
+  rw [spectrum.resolvent_eq hres]
+  exact left_inv_eq_right_inv hres.val_inv_mul
+    (spectralShift_mul_pauliGreenOperatorOfRegulator
+      v m px py probeEnergy regulator hregulator)
 
 /-- Adjointing the explicit Pauli Green operator reverses the signed regulator. -/
 theorem star_pauliGreenOperatorOfRegulator
