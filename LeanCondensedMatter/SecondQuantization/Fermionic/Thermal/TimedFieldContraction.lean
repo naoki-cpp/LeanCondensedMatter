@@ -42,6 +42,23 @@ theorem grandCanonicalTimedFieldPairContraction_eq
     Common.finiteGibbsExpectation, map_smul, smul_eq_mul]
   rfl
 
+/-- Pairing evaluation is continuous for fixed field labels and continuously varying times.
+This applies to arbitrary finite families of timed fields, not just quartic vertices. -/
+theorem continuous_grandCanonicalTimedFieldPairingEvaluation
+    {X α : Type*} [TopologicalSpace X] [Fintype α] [LinearOrder α]
+    (ε : Mode → ℝ) (β μ : ℝ) (pairing : PairingOn α) (weight : ℂ)
+    (label : α → ExternalFieldLabel Mode) (time : α → X → ℝ)
+    (htime : ∀ p, Continuous (time p)) :
+    Continuous (fun x : X => pairing.evaluation weight
+      (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+        ⟨time a x, label a⟩ ⟨time b x, label b⟩)) := by
+  simp only [PairingOn.evaluation]
+  exact continuous_const.mul (continuous_finsetProd _ fun pr _ => by
+    simp only [grandCanonicalTimedFieldPairContraction_eq]
+    have ha := htime pr.1
+    have hb := htime pr.2
+    fun_prop)
+
 /-- Grand-canonical finite free-fermion Wick expansion for physical-time fields.
 The time evolution uses `ε`, while the Gibbs distribution and KMS rotation use `ε - μ`.
 This is not a fixed-particle-number canonical Wick theorem. -/
