@@ -80,7 +80,6 @@ private theorem pauliGreenDenominatorOfRegulator_radial_norm_eq_sqrt
   rw [← hsq, Real.sqrt_sq (norm_nonneg _)]
 
 /-- Physical-side radial real part, retained for broadening-limit consumers. -/
-@[simp]
 theorem pauliGreenDenominator_radial_re
     (side : SpectralSide) (v m probeEnergy broadening p : ℝ) :
     (pauliGreenDenominator side v m p 0 probeEnergy broadening).re =
@@ -93,7 +92,6 @@ theorem pauliGreenDenominator_radial_re
     ring
 
 /-- Physical-side radial imaginary part, retained for broadening-limit consumers. -/
-@[simp]
 theorem pauliGreenDenominator_radial_im
     (side : SpectralSide) (v m probeEnergy broadening p : ℝ) :
     (pauliGreenDenominator side v m p 0 probeEnergy broadening).im =
