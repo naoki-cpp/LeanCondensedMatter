@@ -143,7 +143,6 @@ theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     (d.includeLeg_closed hB) p
 
 /-- A restricted vertex retains its ambient label. -/
-@[simp]
 theorem restrictComponent_vertexLabel_equivSigmaParts
     (d : VertexDiagram Leg S) (B : d.vertexGraph.componentPartitionOn.parts)
     (v : ↥(B : Finset α)) :
@@ -590,7 +589,7 @@ noncomputable def multiplicativeWeight [Fintype Label] [∀ a, Fintype (Leg a)]
     (hfactor : ∀ {S : Finset α} (d : VertexDiagram Leg S),
       weight d = ∏ B : d.vertexGraph.componentPartitionOn.parts,
         weight (d.restrictComponent B.2)) :
-    MultiplicativeWeight (connectedDecomposition Leg) R where
+    MultiplicativeWeight (connectedDecomposition (α := α) Leg) R where
   objectWeight d := weight d
   connectedWeight d := weight d.1
   weight_decompose d := hfactor d
