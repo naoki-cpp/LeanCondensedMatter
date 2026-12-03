@@ -54,21 +54,26 @@ structure CatalogEntry where
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "LeanCondensedMatter"
 
-private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
-  let moduleIdx ← env.const2ModIdx.get? declName
-  env.header.moduleNames[moduleIdx]?
+-- Cache the imported module-name array and ownership map outside declaration loops.
+private def declarationModuleLookup (env : Environment) : Name → Option Name :=
+  let moduleNames := env.allImportedModuleNames
+  let owners := env.const2ModIdx
+  fun declName => do
+    let moduleIdx ← owners.get? declName
+    moduleNames[moduleIdx.toNat]?
 
 /-- Collect source-backed audit inputs in one environment scan. Theorem-valued
 projections are consumers, not independently proved audit targets. -/
 private def collectInputs :
     CommandElabM (Array Candidate × NameSet × NameSet × Array (Name × Expr)) := do
   let env ← getEnv
+  let moduleOf := declarationModuleLookup env
   let mut candidates := #[]
   let mut theoremNames := NameSet.empty
   let mut projectAxioms := NameSet.empty
   let mut otherConsumers := #[]
   for (declName, info) in env.constants.toList do
-    let some moduleName := declarationModule? env declName | continue
+    let some moduleName := moduleOf declName | continue
     unless projectModule? moduleName do continue
     unless (← findDeclarationRanges? declName).isSome do continue
     match info with
@@ -186,6 +191,7 @@ private def collectEntries
     (candidates : Array Candidate) (projectTheorems projectAxioms : NameSet) :
     CommandElabM (Array Entry × NameMap (Array String)) := do
   let env ← getEnv
+  let moduleOf := declarationModuleLookup env
   let simpTheorems := simpExtension.getState env
   let mut entries := #[]
   let mut theoremDependents : NameMap (Array String) := {}
@@ -200,7 +206,7 @@ private def collectEntries
     let directWrapperOf := directWrapperTarget.map fun name => name.toString
     let directWrapperTargetModule :=
       directWrapperTarget.bind fun name =>
-        (declarationModule? env name).map fun moduleName => moduleName.toString
+        (moduleOf name).map fun moduleName => moduleName.toString
     let crossModuleDirectWrapper :=
       match directWrapperTargetModule with
       | some targetModule => targetModule != candidate.moduleName.toString
@@ -787,8 +793,13 @@ directly: Lean's convenience range lookup inherits ranges for generated recursor
 private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.mkObj []) :
     CommandElabM Json := do
   let env ← getEnv
+  let start ← IO.monoMsNow
+  let moduleOf := declarationModuleLookup env
   let constants := env.constants.toList.filter fun (name, _) =>
-    ((declarationModule? env name).map projectModule?).getD false
+    ((moduleOf name).map projectModule?).getD false
+  let count := constants.length
+  let collected ← IO.monoMsNow
+  logInfo m!"Declaration graph: collected {count} constants in {collected - start} ms."
   let names := constants.foldl (init := NameSet.empty) fun names (name, _) => names.insert name
   let mut rows : Array (Name × Json) := #[]
   let mut consumers : NameMap (Array String) := {}
@@ -798,7 +809,7 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
     | some name => result.insert name.toName row
     | none => result
   for (name, info) in constants do
-    let moduleName := (declarationModule? env name).get!
+    let moduleName := (moduleOf name).get!
     let ranges ← findDeclarationRangesCore? name
     let kind := match info with
       | .thmInfo _ => "theorem"
@@ -879,8 +890,12 @@ run_cmd do
     liftIO <| IO.FS.writeFile (outputDir / "declarations.json") declarations.pretty
     logInfo m!"Generated declaration graph with {(declarations.getArr?.toOption.getD #[]).size} declarations"
     return
+  let start ← IO.monoMsNow
   let (candidates, projectTheorems, projectAxioms, otherConsumers) ← collectInputs
+  let collected ← IO.monoMsNow
   let (entries, theoremDependents) ← collectEntries candidates projectTheorems projectAxioms
+  let analyzed ← IO.monoMsNow
+  logInfo m!"Theorem catalog: collection {collected - start} ms; entry analysis {analyzed - collected} ms."
   let compiledConsumers := collectCompiledConsumers projectTheorems theoremDependents otherConsumers
   let completed ← liftIO <| IO.FS.readFile ("docs" / "completed.md")
   let retained ← liftIO <| IO.FS.readFile ("docs" / "theorem-catalog-retained.md")

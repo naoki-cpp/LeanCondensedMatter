@@ -19,16 +19,21 @@ structure Candidate where
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.getRoot == Name.mkSimple "LeanCondensedMatter"
 
-private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
-  let moduleIdx ← env.const2ModIdx.get? declName
-  env.header.moduleNames[moduleIdx]?
+-- Cache the imported module-name array and ownership map outside declaration loops.
+private def declarationModuleLookup (env : Environment) : Name → Option Name :=
+  let moduleNames := env.allImportedModuleNames
+  let owners := env.const2ModIdx
+  fun declName => do
+    let moduleIdx ← owners.get? declName
+    moduleNames[moduleIdx.toNat]?
 
 private def collectTheorems : CommandElabM (Array TheoremEntry) := do
   let env ← getEnv
+  let moduleOf := declarationModuleLookup env
   let mut entries := #[]
   for (declName, info) in env.constants.toList do
     let .thmInfo theoremInfo := info | continue
-    let some moduleName := declarationModule? env declName | continue
+    let some moduleName := moduleOf declName | continue
     unless projectModule? moduleName do continue
     if ← liftCoreM <| isAutoDeclOrPrivate_Internal declName then continue
     unless (← findDeclarationRanges? declName).isSome do continue
@@ -104,7 +109,9 @@ private def renderMarkdown
   return String.intercalate "\n" lines.toList ++ "\n"
 
 elab "audit_project_unused_hypotheses" : command => do
+  let start ← IO.monoMsNow
   let theorems ← collectTheorems
+  let collected ← IO.monoMsNow
   let mut candidates := #[]
   let mut conservativeProofCount := 0
   for theoremEntry in theorems do
@@ -114,6 +121,8 @@ elab "audit_project_unused_hypotheses" : command => do
     for candidate in theoremCandidates do
       candidates := candidates.push candidate
 
+  let analyzed ← IO.monoMsNow
+  logInfo m!"Unused hypotheses: collection {collected - start} ms; analysis {analyzed - collected} ms."
   let sortedCandidates := candidates.qsort candidateLess
   let markdown := renderMarkdown theorems.size conservativeProofCount sortedCandidates
   liftIO <| IO.FS.writeFile "unused-hypotheses.md" markdown
