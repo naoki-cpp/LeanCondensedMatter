@@ -21,17 +21,6 @@ namespace ContinuousLinearMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Taking the adjoint preserves trace-class membership. -/
-theorem IsTraceClass.adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
-    IsTraceClass (ContinuousLinearMap.adjoint T) := by
-  obtain ⟨A, B, hA, hB, hfactor⟩ :=
-    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  apply (isTraceClass_iff_exists_hilbertSchmidt_factorization
-    (T := ContinuousLinearMap.adjoint T)).mpr
-  refine ⟨B, A, hB, hA, ?_⟩
-  simpa only [star_mul, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_adjoint] using congrArg star hfactor
-
 /-- Right composition by a bounded operator preserves trace-class membership. -/
 theorem IsTraceClass.comp_right {T : H →L[ℂ] H} (hT : IsTraceClass T)
     (W : H →L[ℂ] H) :
@@ -122,19 +111,6 @@ noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ
     simpa only [smul_apply, inner_smul_right] using (hA.hasSum_trace d).mul_left c
 
 namespace IsTraceClass
-
-/-- The trace of the adjoint is the complex conjugate of the trace. -/
-theorem trace_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
-    hT.adjoint.trace = star hT.trace := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [← (hT.adjoint.hasSum_trace d).tsum_eq, ← (hT.hasSum_trace d).tsum_eq]
-  change (∑' i, inner ℂ (d i) (T.adjoint (d i))) =
-    starRingEnd ℂ (∑' i, inner ℂ (d i) (T (d i)))
-  rw [Complex.conj_tsum]
-  apply tsum_congr
-  intro i
-  rw [ContinuousLinearMap.adjoint_inner_right]
-  exact (inner_conj_symm _ _).symm
 
 /-- If `T` is trace class and `W` is bounded, then `Tr(TW) = Tr(WT)`. -/
 theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[ℂ] H) :
@@ -287,25 +263,17 @@ theorem traceNorm_add_le {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTra
   obtain ⟨U, -, hUright, hUnorm⟩ := exists_leftPolarFactor (T + R)
   have hTpair := hT.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
   have hRpair := hR.summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d
-  have hrhsSum := hTpair.1.add hRpair.1
+  have hTR : IsTraceClass (T + R) :=
+    (traceClassSubmodule (H := H)).add_mem hT hR
   have hpoint_le (i : w) :
       ‖inner ℂ (U (d i)) ((T + R) (d i))‖ ≤
         ‖inner ℂ (U (d i)) (T (d i))‖ +
           ‖inner ℂ (U (d i)) (R (d i))‖ := by
-    simpa [add_apply, inner_add_right] using
+    simpa only [add_apply, inner_add_right] using
       norm_add_le (inner ℂ (U (d i)) (T (d i)))
         (inner ℂ (U (d i)) (R (d i)))
-  have hsum := (((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).summable_norm_inner_left_and_tsum_le_traceNorm U hUnorm d).1
-  rw [((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).traceNorm_eq_tsum_norm_inner_left_of_polar U hUright d]
-  calc
-    (∑' i, ‖inner ℂ (U (d i)) ((T + R) (d i))‖) ≤
-        ∑' i, (‖inner ℂ (U (d i)) (T (d i))‖ +
-          ‖inner ℂ (U (d i)) (R (d i))‖) :=
-      hsum.tsum_le_tsum hpoint_le hrhsSum
-    _ = (∑' i, ‖inner ℂ (U (d i)) (T (d i))‖) +
-        ∑' i, ‖inner ℂ (U (d i)) (R (d i))‖ :=
-      hTpair.1.tsum_add hRpair.1
-    _ ≤ hT.traceNorm + hR.traceNorm := add_le_add hTpair.2 hRpair.2
+  exact (hasSum_le hpoint_le (hTR.hasSum_norm_inner_left_of_polar U hUright d)
+    (hTpair.1.hasSum.add hRpair.1.hasSum)).trans (add_le_add hTpair.2 hRpair.2)
 
 /-- The trace norm dominates the modulus of the trace. -/
 theorem norm_trace_le_traceNorm {T : H →L[ℂ] H} (hT : IsTraceClass T) :

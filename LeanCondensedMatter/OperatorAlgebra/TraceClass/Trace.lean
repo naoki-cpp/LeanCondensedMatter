@@ -52,7 +52,7 @@ theorem traceNorm_le_sqrt_normSq_mul_of_factorization
     hT.traceNorm ≤ Real.sqrt hA.normSq * Real.sqrt hB.normSq := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
   obtain ⟨U, -, hUright, hUnorm⟩ := exists_leftPolarFactor T
-  rw [hT.traceNorm_eq_tsum_norm_inner_left_of_polar U hUright d]
+  rw [← (hT.hasSum_norm_inner_left_of_polar U hUright d).tsum_eq]
   exact (summable_norm_inner_left_and_tsum_le_of_factorization hA hB hfactor U hUnorm d).2
 
 /-- Every trace-class operator admits a Hilbert--Schmidt factorization whose two squared
@@ -114,6 +114,17 @@ theorem isTraceClass_iff_exists_hilbertSchmidt_factorization {T : H →L[ℂ] H}
     exact hsum.congr fun i =>
       (diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hUright (d i)).symm
 
+/-- Taking the adjoint preserves trace-class membership. -/
+theorem IsTraceClass.adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
+    IsTraceClass (ContinuousLinearMap.adjoint T) := by
+  obtain ⟨A, B, hA, hB, hfactor⟩ :=
+    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
+  apply (isTraceClass_iff_exists_hilbertSchmidt_factorization
+    (T := ContinuousLinearMap.adjoint T)).mpr
+  refine ⟨B, A, hB, hA, ?_⟩
+  simpa only [star_mul, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_adjoint] using congrArg star hfactor
+
 namespace IsTraceClass
 
 /-- Every trace-class operator is compact. -/
@@ -131,15 +142,6 @@ end IsTraceClass
 
 /-! ## Basis-independent trace -/
 
-/-- The diagonal `tsum` of a trace-class operator is independent of the Hilbert basis. -/
-private theorem trace_tsum_eq {ι κ : Type*} (d : HilbertBasis ι ℂ H)
-    (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) (hT : IsTraceClass T) :
-    (∑' i, inner ℂ (d i) (T (d i))) = ∑' j, inner ℂ (f j) (T (f j)) := by
-  obtain ⟨A, B, hA, hB, hfactor⟩ :=
-    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
-  exact innerHS_eq_of_isHilbertSchmidt d f hA hB
-
 namespace IsTraceClass
 
 /-- The basis-independent complex trace of a trace-class operator. -/
@@ -154,12 +156,13 @@ noncomputable def trace {T : H →L[ℂ] H} (hT : IsTraceClass T) : ℂ :=
 theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
     HasSum (fun i => inner ℂ (d i) (T (d i))) hT.trace := by
-  have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
-    unfold trace
-    exact trace_tsum_eq _ d T hT
-  rw [heq]
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
+  have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
+    unfold trace
+    simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
+    exact innerHS_eq_of_isHilbertSchmidt _ d hA hB
+  rw [heq]
   have hs : Summable (fun i => inner ℂ (d i) (T (d i))) := by
     simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
       Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
@@ -183,17 +186,25 @@ theorem trace_congr {T R : H →L[ℂ] H}
   subst R
   rfl
 
+/-- The trace of the adjoint is the complex conjugate of the trace. -/
+theorem trace_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
+    hT.adjoint.trace = star hT.trace := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  rw [← (hT.adjoint.hasSum_trace d).tsum_eq, ← (hT.hasSum_trace d).tsum_eq]
+  change (∑' i, inner ℂ (d i) (T.adjoint (d i))) =
+    starRingEnd ℂ (∑' i, inner ℂ (d i) (T (d i)))
+  rw [Complex.conj_tsum]
+  apply tsum_congr
+  intro i
+  rw [ContinuousLinearMap.adjoint_inner_right]
+  exact (inner_conj_symm _ _).symm
+
 /-- The trace of a self-adjoint trace-class operator has zero imaginary part. -/
 theorem trace_im_eq_zero_of_isSelfAdjoint {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) :
-    hT.trace.im = 0 := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [← (hT.hasSum_trace d).tsum_eq, Complex.im_tsum ((hT.hasSum_trace d).summable)]
-  calc
-    (∑' i, (inner ℂ (d i) (T (d i)) : ℂ).im) = ∑' _i, (0 : ℝ) :=
-      tsum_congr fun i =>
-        (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hself).im_inner_self_apply (d i)
-    _ = 0 := tsum_zero
+    hT.trace.im = 0 :=
+  (Complex.im_eq_zero_iff_isSelfAdjoint _).mpr
+    (hT.trace_adjoint.symm.trans (hT.adjoint.trace_congr hT hself.adjoint_eq))
 
 /-- The lossless real trace of a self-adjoint trace-class operator. -/
 noncomputable def realTrace {T : H →L[ℂ] H}
