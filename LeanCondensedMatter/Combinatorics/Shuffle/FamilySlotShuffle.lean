@@ -57,6 +57,26 @@ theorem FamilySlotShuffleTo.legEquiv_strictMono {size : ι → ℕ} {total : ℕ
   · exact Sigma.Lex.left _ _ (σ.strictMono B hij)
   · exact Sigma.Lex.right _ _ (he B i hxy)
 
+/-- Between different blocks, the comparison of shuffled legs depends only
+on their vertex slots, not on their local leg coordinates. -/
+theorem FamilySlotShuffleTo.legEquiv_lt_iff_slot_lt_of_ne
+    {size : ι → ℕ} {total : ℕ} (σ : FamilySlotShuffleTo size total)
+    {K : Fin total → Type*} {L : ∀ B, Fin (size B) → Type*}
+    [∀ i, LinearOrder (K i)]
+    (e : ∀ B i, L B i ≃ K (σ.slotEquiv ⟨B, i⟩))
+    (B C : ι) (hBC : B ≠ C)
+    (p : Lex (Σ i : Fin (size B), L B i))
+    (q : Lex (Σ i : Fin (size C), L C i)) :
+    σ.legEquiv e ⟨B, p⟩ < σ.legEquiv e ⟨C, q⟩ ↔
+      σ.slotEquiv ⟨B, (ofLex p).1⟩ < σ.slotEquiv ⟨C, (ofLex q).1⟩ := by
+  have hne : σ.slotEquiv ⟨B, (ofLex p).1⟩ ≠
+      σ.slotEquiv ⟨C, (ofLex q).1⟩ :=
+    fun h => hBC (congrArg Sigma.fst (σ.slotEquiv.injective h))
+  rw [Sigma.Lex.lt_def]
+  change (_ < _ ∨ ∃ h : σ.slotEquiv ⟨B, (ofLex p).1⟩ =
+    σ.slotEquiv ⟨C, (ofLex q).1⟩, _) ↔ _
+  simp [hne]
+
 @[ext]
 theorem FamilySlotShuffleTo.ext {size : ι → ℕ} {total : ℕ}
     {σ τ : FamilySlotShuffleTo size total}
