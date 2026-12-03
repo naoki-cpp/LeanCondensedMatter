@@ -215,42 +215,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Analysis.Geometry.AffineTranslation",
-      "sourceFile": "LeanCondensedMatter/Analysis/Geometry/AffineTranslation.lean",
-      "imports": [],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
-      "sourceFile": "LeanCondensedMatter/Analysis/Geometry/DiscreteLattice.lean",
-      "imports": [
-        "LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal"
-      ],
-      "externalImportCount": 7
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
-      "sourceFile": "LeanCondensedMatter/Analysis/Geometry/FiniteAngularKernel.lean",
-      "imports": [],
-      "externalImportCount": 8
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Geometry.SphericalMoments",
-      "sourceFile": "LeanCondensedMatter/Analysis/Geometry/SphericalMoments.lean",
-      "imports": [],
-      "externalImportCount": 7
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Geometry",
-      "sourceFile": "LeanCondensedMatter/Analysis/Geometry.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.AffineTranslation",
-        "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
-        "LeanCondensedMatter.Analysis.Geometry.SphericalMoments"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Analysis.Inequalities.FiniteAverage",
       "sourceFile": "LeanCondensedMatter/Analysis/Inequalities/FiniteAverage.lean",
       "imports": [
@@ -484,7 +448,6 @@
         "LeanCondensedMatter.Analysis.ConservationLaw",
         "LeanCondensedMatter.Analysis.Dyson",
         "LeanCondensedMatter.Analysis.Fourier",
-        "LeanCondensedMatter.Analysis.Geometry",
         "LeanCondensedMatter.Analysis.Inequalities",
         "LeanCondensedMatter.Analysis.InfiniteSum",
         "LeanCondensedMatter.Analysis.Lorentzian",
@@ -1129,8 +1092,8 @@
       "name": "LeanCondensedMatter.Crystal.PointGroup",
       "sourceFile": "LeanCondensedMatter/Crystal/PointGroup.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.AffineTranslation",
-        "LeanCondensedMatter.Crystal.Translation"
+        "LeanCondensedMatter.Crystal.Translation",
+        "LeanCondensedMatter.LinearAlgebra.AffineSpace.Translation"
       ],
       "externalImportCount": 2
     },
@@ -1206,6 +1169,21 @@
       "externalImportCount": 6
     },
     {
+      "name": "LeanCondensedMatter.Geometry.FiniteAngularKernel",
+      "sourceFile": "LeanCondensedMatter/Geometry/FiniteAngularKernel.lean",
+      "imports": [],
+      "externalImportCount": 8
+    },
+    {
+      "name": "LeanCondensedMatter.Geometry.Lattice.Discrete",
+      "sourceFile": "LeanCondensedMatter/Geometry/Lattice/Discrete.lean",
+      "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal",
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit"
+      ],
+      "externalImportCount": 7
+    },
+    {
       "name": "LeanCondensedMatter.Geometry.Lattice.PlanarGram",
       "sourceFile": "LeanCondensedMatter/Geometry/Lattice/PlanarGram.lean",
       "imports": [
@@ -1214,13 +1192,27 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Geometry.SphericalMoments",
+      "sourceFile": "LeanCondensedMatter/Geometry/SphericalMoments.lean",
+      "imports": [],
+      "externalImportCount": 7
+    },
+    {
       "name": "LeanCondensedMatter.Geometry",
       "sourceFile": "LeanCondensedMatter/Geometry.lean",
       "imports": [
         "LeanCondensedMatter.Geometry.Berry.Pointwise",
-        "LeanCondensedMatter.Geometry.Lattice.PlanarGram"
+        "LeanCondensedMatter.Geometry.Lattice.Discrete",
+        "LeanCondensedMatter.Geometry.Lattice.PlanarGram",
+        "LeanCondensedMatter.Geometry.SphericalMoments"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.LinearAlgebra.AffineSpace.Translation",
+      "sourceFile": "LeanCondensedMatter/LinearAlgebra/AffineSpace/Translation.lean",
+      "imports": [],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation",
@@ -1243,8 +1235,16 @@
     {
       "name": "LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal",
       "sourceFile": "LeanCondensedMatter/LinearAlgebra/Finsupp/Diagonal.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit"
+      ],
       "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
+      "sourceFile": "LeanCondensedMatter/LinearAlgebra/Finsupp/MatrixUnit.lean",
+      "imports": [],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
@@ -1297,10 +1297,12 @@
       "name": "LeanCondensedMatter.LinearAlgebra",
       "sourceFile": "LeanCondensedMatter/LinearAlgebra.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.AffineSpace.Translation",
         "LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation",
         "LeanCondensedMatter.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.LinearAlgebra.FiniteComponents",
         "LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal",
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.LinearAlgebra.LinearPMap.Composition",
         "LeanCondensedMatter.LinearAlgebra.Matrix.CartesianProjectors",
@@ -2718,8 +2720,8 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/KineticClosure.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
         "LeanCondensedMatter.Analysis.ODE",
+        "LeanCondensedMatter.Geometry.FiniteAngularKernel",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
       ],
       "externalImportCount": 3
@@ -2728,7 +2730,7 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel",
+        "LeanCondensedMatter.Geometry.FiniteAngularKernel",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure"
       ],
       "externalImportCount": 4
@@ -2737,7 +2739,7 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/SphereMoments.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.SphericalMoments",
+        "LeanCondensedMatter.Geometry.SphericalMoments",
         "LeanCondensedMatter.Models.OrbitalRelaxation.Finite"
       ],
       "externalImportCount": 2
@@ -2854,6 +2856,7 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/FiniteMomentumSpinResponse.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint",
@@ -4468,7 +4471,8 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/PeierlsLattice.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Calculus.AlgebraicDerivative",
-        "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
+        "LeanCondensedMatter.Geometry.Lattice.Discrete",
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.QuantumTheory.PeierlsPhase"
       ],
       "externalImportCount": 1
@@ -4522,7 +4526,8 @@
       "name": "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/SpinfulLattice.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
+        "LeanCondensedMatter.Geometry.Lattice.Discrete",
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.QuantumTheory.SpinHalf"
       ],
@@ -7242,6 +7247,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/Bounded.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertIsometry",
@@ -7262,6 +7268,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/BoundedMatrixUnitAdjoint.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization"
@@ -7272,7 +7279,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/DiscreteLattice.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
+        "LeanCondensedMatter.Geometry.Lattice.Discrete",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator"
       ],
       "externalImportCount": 1
@@ -7281,7 +7288,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/GeometricCurrent.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Geometry.DiscreteLattice",
+        "LeanCondensedMatter.Geometry.Lattice.Discrete",
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent"
       ],
       "externalImportCount": 0
@@ -7290,6 +7298,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/GeometricPeierls.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent"
       ],
       "externalImportCount": 0
@@ -7298,6 +7307,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/HermitianBondCurrent.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
@@ -7307,6 +7317,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/PeierlsContact.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
       "externalImportCount": 0
@@ -7316,6 +7327,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/RankOneSecondQuantization.lean",
       "imports": [
         "LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal",
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.NumberOperator",
@@ -7446,6 +7458,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/OneBodyExpectation.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization",
@@ -7692,6 +7705,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean",
       "imports": [
+        "LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit",
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
