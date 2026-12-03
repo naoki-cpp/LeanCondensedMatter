@@ -85,6 +85,28 @@ theorem PairingOn.weight_eq_of_partnerEquiv_strictMono
   unfold PairingOn.weight
   rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono]
 
+/-- An order-preserving equivalence of paired positions transports the signed evaluation,
+with the oriented pair kernel pulled back along the inverse equivalence. -/
+theorem PairingOn.evaluation_eq_of_partnerEquiv_strictMono
+    (s : Statistics) {α β : Type*} [Fintype α] [LinearOrder α]
+    [Fintype β] [LinearOrder β]
+    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
+    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
+    (hmono : StrictMono e) (value : α → α → ℂ) :
+    source.evaluation (source.weight s) value =
+      target.evaluation (target.weight s) (fun a b => value (e.symm a) (e.symm b)) := by
+  classical
+  have hprod := target.prod_pairs_eq_prod_of_equiv
+    (source.normalizedPairEquivOfPartnerEquiv target e hpartner)
+    (fun a b => value (e.symm a) (e.symm b))
+    (fun pr : source.NormalizedPair => value pr.1.1 pr.1.2)
+    (fun pr => by
+      rw [source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono target e hpartner hmono pr]
+      simp only [Equiv.symm_apply_apply])
+  rw [source.prod_normalizedPair_eq_prod_pairs] at hprod
+  simp only [PairingOn.evaluation]
+  rw [PairingOn.weight_eq_of_partnerEquiv_strictMono s source target e hpartner hmono, hprod]
+
 /-- The exchange-statistics weight of a binary assembled pairing is the product
 of the two local weights, multiplied by the parity sign of right-before-left
 ambient position inversions. The two embeddings preserve local endpoint order;
