@@ -23,16 +23,6 @@ variable {Site : Type*}
 noncomputable def latticeKet (x : Site) : (Site →₀ ℂ) :=
   Finsupp.single x 1
 
-/-- The one-particle projector `|x⟩⟨x|` onto a lattice site. -/
-noncomputable def siteProjector (x : Site) :
-    (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  Finsupp.matrixUnit x x
-
-@[simp]
-theorem siteProjector_apply (x : Site) (ψ : (Site →₀ ℂ)) :
-    siteProjector x ψ = Finsupp.single x (ψ x) := by
-  exact Finsupp.matrixUnit_apply x x ψ
-
 /-! ## Site geometry and bond coordinates -/
 
 /-- Positions of lattice sites in a real vector space. -/
@@ -61,21 +51,6 @@ noncomputable def directionalPosition (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   Finsupp.diagonalOperator (fun x => (direction (geometry.position x) : ℂ))
-
-/-- Position multiplies each site amplitude by its real spatial coordinate. -/
-@[simp]
-theorem directionalPosition_apply (geometry : LatticeGeometry Site E)
-    (direction : E →ₗ[ℝ] ℝ) (ψ : Site →₀ ℂ) (x : Site) :
-    geometry.directionalPosition direction ψ x =
-      (direction (geometry.position x) : ℂ) * ψ x :=
-  Finsupp.diagonalOperator_apply _ _ _
-
-/-- Every localized site ket is an eigenvector of the position operator. -/
-theorem directionalPosition_latticeKet (geometry : LatticeGeometry Site E)
-    (direction : E →ₗ[ℝ] ℝ) (y : Site) :
-    geometry.directionalPosition direction (latticeKet y) =
-      (direction (geometry.position y) : ℂ) • latticeKet y :=
-  Finsupp.diagonalOperator_single _ _
 
 /-- The position commutator of the actual hopping operator has the oriented
 bond displacement as its matrix-element multiplier:
@@ -132,6 +107,5 @@ theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
   rw [show (∑ x : Site, ∑ y : Site, A y x) = ∑ x : Site, ∑ y : Site, A x y
     from Finset.sum_comm, ← two_smul ℂ, smul_smul]
   norm_num
-
 
 end LatticeGeometry

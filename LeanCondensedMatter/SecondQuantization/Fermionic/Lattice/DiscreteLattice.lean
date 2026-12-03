@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.Geometry.Lattice.Discrete
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator
 import Mathlib.Tactic.Abel
@@ -33,7 +34,7 @@ noncomputable def hoppingHamiltonian (K : LocallyFiniteOperator ℂ Site) :
 noncomputable def siteChargeDensity (q : ℂ) (x : Site) :
     AlgebraicFock ((Site →₀ ℂ)) →ₗ[ℂ]
       AlgebraicFock ((Site →₀ ℂ)) :=
-  q • AlgebraicFock.dGamma ((Site →₀ ℂ)) (siteProjector x)
+  q • AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit (R := ℂ) x x)
 
 /-- The oriented many-particle bond current. The convention is
 
@@ -72,7 +73,7 @@ theorem discrete_continuity (ℏ q : ℂ)
     unfold hoppingHamiltonian siteChargeDensity
     rw [lie_smul]
     rw [AlgebraicFock.dGamma_lie]
-    rw [siteProjector, K.lie_matrixUnit_self]
+    rw [K.lie_matrixUnit_self]
     have hdGamma :
         AlgebraicFock.dGamma ((Site →₀ ℂ)) (-∑ y ∈ K.incident x, K.bondOperator x y) =
           -∑ y ∈ K.incident x,

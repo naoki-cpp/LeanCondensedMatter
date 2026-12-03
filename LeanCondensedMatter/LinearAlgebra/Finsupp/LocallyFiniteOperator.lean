@@ -66,13 +66,11 @@ noncomputable def ofFiniteAmplitudes [Fintype Site] (A : Site → Site → R) :
     self_mem := by intro x; simp
     outside_incident := by
       intro x y hy
-      have hxy : A x y = 0 := by
-        by_contra h
-        exact hy (by simp [h])
-      have hyx : A y x = 0 := by
-        by_contra h
-        exact hy (by simp [h])
-      simpa using And.intro hxy hyx }
+      have h : A x y = 0 ∧ A y x = 0 := by
+        simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and,
+          not_or, not_not] at hy
+        exact hy.2
+      simpa using h }
 
 @[simp]
 theorem ofFiniteAmplitudes_column_apply [Fintype Site] (A : Site → Site → R)
@@ -90,18 +88,6 @@ theorem operator_eq_sum_matrixUnit [Fintype Site] (K : LocallyFiniteOperator R S
 /-- Coefficient-level Hermiticity with respect to the scalar star. -/
 def HasHermitianAmplitudes [Star R] (K : LocallyFiniteOperator R Site) : Prop :=
   ∀ x y : Site, star (K.amplitude x y) = K.amplitude y x
-
-/-- Outside the finite incident set, the incoming matrix element vanishes. -/
-theorem amplitude_eq_zero_of_not_mem (K : LocallyFiniteOperator R Site)
-    {x y : Site} (hy : y ∉ K.incident x) :
-    K.amplitude x y = 0 :=
-  (K.outside_incident hy).1
-
-/-- Outside the finite incident set, the outgoing matrix element also vanishes. -/
-theorem amplitude_swap_eq_zero_of_not_mem (K : LocallyFiniteOperator R Site)
-    {x y : Site} (hy : y ∉ K.incident x) :
-    K.amplitude y x = 0 :=
-  (K.outside_incident hy).2
 
 end Semiring
 
@@ -128,7 +114,7 @@ theorem lie_matrixUnit_self (K : LocallyFiniteOperator R Site) (x : Site) :
       -∑ y ∈ K.incident x, K.bondOperator x y := by
   classical
   have hopP :
-      K.operator.comp ((Finsupp.matrixUnit (R := R) x x)) =
+      K.operator.comp (Finsupp.matrixUnit (R := R) x x) =
         ∑ y ∈ K.incident x, K.amplitude y x • Finsupp.matrixUnit y x := by
     apply Finsupp.basisSingleOne.ext
     intro z
@@ -144,7 +130,7 @@ theorem lie_matrixUnit_self (K : LocallyFiniteOperator R Site) (x : Site) :
           Finsupp.single_apply, hi, hzero]
     · simp [LinearMap.comp_apply, LinearMap.sum_apply, Ne.symm hz]
   have hPop :
-      ((Finsupp.matrixUnit (R := R) x x)).comp K.operator =
+      (Finsupp.matrixUnit (R := R) x x).comp K.operator =
         ∑ y ∈ K.incident x, K.amplitude x y • Finsupp.matrixUnit x y := by
     apply Finsupp.basisSingleOne.ext
     intro z
