@@ -73,7 +73,12 @@ theorem continuous_flatVertexLegPairingEvaluation {n : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (q : Fin n → QuarticVertexLabel Mode)
     (pairing : Pairing (2 * n)) :
     Continuous (fun τ : Fin n → ℝ => flatVertexLegPairingEvaluation ε β q τ pairing) := by
-  simpa only [flatVertexLegPairingEvaluation, flatVertexLegPairValue, quarticLegFieldForSequence] using
+  change Continuous (fun τ : Fin n → ℝ =>
+    pairing.evaluation (pairing.weight Common.Statistics.fermion)
+      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
+        (quarticLegFieldForSequence q τ a)
+        (quarticLegFieldForSequence q τ b)))
+  simpa only [quarticLegFieldForSequence] using
     (continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
       pairing
       (pairing.weight Common.Statistics.fermion)

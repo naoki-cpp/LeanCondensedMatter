@@ -63,12 +63,18 @@ noncomputable def QuarticWickDiagram.orderedSimplexContribution (ε : Mode → �
 theorem continuous_contractionIntegrand (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
     (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) :
     Continuous (d.contractionIntegrand ε β order) := by
-  simpa only [QuarticWickDiagram.contractionIntegrand, orderedQuarticPairValue, quarticLegFieldForSequence] using
+  change Continuous (fun τ : Fin S.card → ℝ =>
+    (d.pairingInOrder order).evaluation
+      ((d.pairingInOrder order).weight Common.Statistics.fermion)
+      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
+        (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ a)
+        (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ b)))
+  simpa only [quarticLegFieldForSequence] using
     (continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
       (d.pairingInOrder order)
       ((d.pairingInOrder order).weight Common.Statistics.fermion)
       (fun p => quarticLocalLegExternalFieldLabel
-        (Common.quarticLocalLeg ((fun i => d.vertexLabel (order i)) (Common.orderedQuarticLegEquiv S.card p).1)
+        (Common.quarticLocalLeg (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card p).1))
           (Common.orderedQuarticLegEquiv S.card p).2))
       (fun p (τ : Fin S.card → ℝ) => τ (Common.orderedQuarticLegEquiv S.card p).1)
       (fun p => continuous_apply _))
