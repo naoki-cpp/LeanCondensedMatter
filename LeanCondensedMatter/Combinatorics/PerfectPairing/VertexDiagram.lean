@@ -137,7 +137,11 @@ theorem pow_card_mul_vertexWeight_eq_prod_components {M : Type*} [CommMonoid M]
   have hweight : d.vertexWeight w =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         (d.restrictComponent B.2).vertexWeight w := by
-    simpa only [vertexWeight, Fintype.prod_sigma] using
+    have hlabel (B : d.vertexGraph.componentPartitionOn.parts) (v : ↥(B : Finset α)) :
+        (d.restrictComponent B.2).vertexLabel v =
+          d.vertexLabel (d.vertexGraph.componentPartitionOn.equivSigmaParts.symm ⟨B, v⟩) :=
+      rfl
+    simpa only [vertexWeight, hlabel, Fintype.prod_sigma] using
       (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
         (fun v => w (d.vertexLabel v))).symm
   rw [Finpartition.pow_card_eq_prod_parts d.vertexGraph.componentPartitionOn c,
