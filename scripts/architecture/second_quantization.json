@@ -196,7 +196,7 @@
   "namespaceExceptions": [
     {
       "modulePrefix": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
-      "declarationPrefix": "Combinatorics.Pairing.weight"
+      "declarationPrefix": "Combinatorics.PairingOn.weight"
     }
   ]
 }
