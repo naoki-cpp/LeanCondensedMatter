@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
 import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
-import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
+import LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.Normed.Group.FunctionSeries
