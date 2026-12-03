@@ -72,7 +72,7 @@ noncomputable def QuarticDiagram.multiplicativeWeight
     (hfactor : ∀ {S : Finset (Fin N)} (d : QuarticDiagram Label N S),
       weight d =
         ∏ B : d.vertexGraph.componentPartitionOn.parts,
-          weight (d.restrictComponentConnected B.2).1) :
+          weight (d.restrictComponent B.2)) :
     Combinatorics.MultiplicativeWeight
       (quarticDiagramConnectedDecomposition Label N) R where
   objectWeight d := weight d
@@ -80,7 +80,7 @@ noncomputable def QuarticDiagram.multiplicativeWeight
   weight_decompose d := by
     change weight d =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        weight (d.restrictComponentConnected B.2).1
+        weight (d.restrictComponent B.2)
     exact hfactor d
 
 end Common
