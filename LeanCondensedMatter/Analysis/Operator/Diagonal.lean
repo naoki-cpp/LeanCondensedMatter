@@ -104,9 +104,8 @@ theorem diagonalExpectationValue_abs_of_diagonal (b : HilbertBasis ι ℂ H)
     · rw [b.orthonormal.2 h, mul_zero, mul_zero]
   have hsq : ((star T * T : H →L[ℂ] H) : H →ₗ[ℂ] H) (b i) =
       ((‖w i‖ ^ 2 : ℝ) : ℂ) • b i := by
-    change (star T * T) (b i) = _
-    rw [ContinuousLinearMap.mul_apply_eq_comp, Function.comp_apply, hdiag i,
-      ContinuousLinearMap.star_eq_adjoint, map_smul, hadj, smul_smul,
+    change (star T) (T (b i)) = _
+    rw [hdiag i, ContinuousLinearMap.star_eq_adjoint, map_smul, hadj, smul_smul,
       Complex.mul_conj, Complex.normSq_eq_norm_sq]
   have hnonneg : 0 ≤ star T * T := star_mul_self_nonneg T
   have habs : CFC.abs T (b i) = (‖w i‖ : ℂ) • b i := by
