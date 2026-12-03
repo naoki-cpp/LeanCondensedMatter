@@ -17,13 +17,6 @@ namespace Common
 
 variable {Label : Type*} {N : ℕ}
 
-/-- A labelled quartic diagram decomposed into its component partition and connected pieces. -/
-noncomputable def QuarticDiagram.componentDecompose {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) :
-    Σ π : Finpartition S,
-      ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)) :=
-  ⟨d.vertexGraph.componentPartitionOn, fun B => d.restrictComponentConnected B.2⟩
-
 private theorem componentFamily_heq_of_partition_eq {S : Finset (Fin N)}
     (π σ : Finpartition S) (h : π = σ)
     (F : ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)))
@@ -44,7 +37,10 @@ noncomputable def QuarticDiagram.componentDecompositionEquiv {S : Finset (Fin N)
       (Equiv.sigmaCongrRight fun π : Finpartition S =>
         Equiv.piCongrRight fun B : π.parts =>
           (connectedQuarticDiagramEquivVertexDiagram (Label := Label) (B : Finset (Fin N))).symm))
-  have hE (d : QuarticDiagram Label N S) : E d = d.componentDecompose := by
+  let decompose (d : QuarticDiagram Label N S) :
+      Σ π : Finpartition S, ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)) :=
+    ⟨d.vertexGraph.componentPartitionOn, fun B => d.restrictComponentConnected B.2⟩
+  have hE (d : QuarticDiagram Label N S) : E d = decompose d := by
     let D := quarticDiagramEquivVertexDiagram S d
     have hπ : D.vertexGraph.componentPartitionOn = d.vertexGraph.componentPartitionOn :=
       congrArg (fun G : SimpleGraph ↥S => G.componentPartitionOn)
@@ -61,7 +57,7 @@ noncomputable def QuarticDiagram.componentDecompositionEquiv {S : Finset (Fin N)
     rw [Equiv.apply_symm_apply]
     exact (quarticDiagramEquivVertexDiagram_restrictComponent d hB' hB).symm
   exact {
-    toFun := QuarticDiagram.componentDecompose
+    toFun := decompose
     invFun := E.symm
     left_inv := fun d => by rw [← hE, Equiv.symm_apply_apply]
     right_inv := fun x => by rw [← hE, Equiv.apply_symm_apply] }

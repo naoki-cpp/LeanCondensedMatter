@@ -66,7 +66,8 @@ private theorem QuarticDiagram.componentGeometricCrossingCount_mod_two_eq_zero
     (d.pairingInOrder (d.assembleVertexOrder orders shuffle)).componentGeometricCrossingCount
         (d.componentPairEquiv orders shuffle) B C % 2 = 0 := by
   classical
-  let fiber := orderedQuarticLegEquiv (C : Finset (Fin N)).card
+  let fiber := (orderedQuarticLegEquiv (C : Finset (Fin N)).card).trans
+    (Equiv.sigmaEquivProd (Fin (C : Finset (Fin N)).card) (Fin 4)).symm
   exact Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
     (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
     (d.componentPairEquiv orders shuffle)
@@ -78,13 +79,14 @@ private theorem QuarticDiagram.componentGeometricCrossingCount_mod_two_eq_zero
           Combinatorics.pairEndpointAt,
           d.componentPairEquiv_apply]))
     B C hBC
-    fiber (fun v => fiber.symm (v, 0))
-    (fun p q => by
+    fiber
+    (fun p q r hqr => by
       rw [d.componentOrderedLeg_lt_iff_slot_lt shuffle C B (Ne.symm hBC) q p,
-        d.componentOrderedLeg_lt_iff_slot_lt shuffle C B (Ne.symm hBC)
-          (fiber.symm ((fiber q).1, 0)) p]
-      simp only [fiber, Equiv.apply_symm_apply])
-    (by decide)
+        d.componentOrderedLeg_lt_iff_slot_lt shuffle C B (Ne.symm hBC) r p]
+      change (orderedQuarticLegEquiv (C : Finset (Fin N)).card q).1 =
+        (orderedQuarticLegEquiv (C : Finset (Fin N)).card r).1 at hqr
+      rw [hqr])
+    (fun _ => by decide)
 
 /-- The assembled global crossing count has the same parity as the sum of component-local crossing
 counts. -/

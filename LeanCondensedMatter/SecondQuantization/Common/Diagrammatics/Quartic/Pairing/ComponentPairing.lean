@@ -74,26 +74,11 @@ theorem QuarticDiagram.orderedQuarticLegEquiv_componentOrderedLeg
 theorem QuarticDiagram.componentOrderedLeg_strictMono {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) (shuffle : d.ComponentShuffle)
     (B : d.vertexGraph.componentPartitionOn.parts) :
-    StrictMono (d.componentOrderedLeg shuffle B) := by
-  intro a b hab
-  have hab' :=
-    (FiniteIndex.blockEquiv_lt_iff
-      (by ring : 2 * (2 * (B : Finset (Fin N)).card) =
-        (B : Finset (Fin N)).card * 4) a b).mp hab
-  apply (FiniteIndex.blockEquiv_lt_iff
+    StrictMono (d.componentOrderedLeg shuffle B) :=
+  FiniteIndex.blockMap_strictMono
+    (by ring : 2 * (2 * (B : Finset (Fin N)).card) = (B : Finset (Fin N)).card * 4)
     (by ring : 2 * (2 * S.card) = S.card * 4)
-    (d.componentOrderedLeg shuffle B a) (d.componentOrderedLeg shuffle B b)).2
-  change
-    (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B a)).1 <
-        (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B b)).1 ∨
-      ((orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B a)).1 =
-          (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B b)).1 ∧
-        (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B a)).2 <
-          (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B b)).2)
-  simp only [d.orderedQuarticLegEquiv_componentOrderedLeg]
-  rcases hab' with hslot | ⟨hslot, hlocal⟩
-  · exact Or.inl (shuffle.strictMono B hslot)
-  · exact Or.inr ⟨congrArg (fun i => shuffle.slotEquiv ⟨B, i⟩) hslot, hlocal⟩
+    (fun i => shuffle.slotEquiv ⟨B, i⟩) (shuffle.strictMono B)
 
 /-- The assembled global order sends a component slot to the same underlying labelled vertex as its
 component-local order. -/
