@@ -68,30 +68,20 @@ noncomputable def flatVertexLegPairingEvaluation {n : ℕ}
 
 /-! ## Pair-kernel regularity -/
 
-/-- Closed form of the μ = 0 flattened-leg pair kernel. -/
-theorem flatVertexLegPairValue_eq {n : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (q : Fin n → QuarticVertexLabel Mode)
-    (τ : Fin n → ℝ) (a b : Fin (2 * (2 * n))) :
-    flatVertexLegPairValue ε β q τ a b =
-      Complex.exp ((τ (flatVertexIndex n a) * quarticLegEnergyShiftForSequence ε q a : ℝ) : ℂ) *
-        Complex.exp ((τ (flatVertexIndex n b) * quarticLegEnergyShiftForSequence ε q b : ℝ) : ℂ) *
-        Common.finiteGibbsExpectation (fermionEnergy ε) β
-          ((quarticLocalLegOperator (q (flatVertexIndex n a)) (flatLocalLeg n a)).comp
-            (quarticLocalLegOperator (q (flatVertexIndex n b)) (flatLocalLeg n b))) := by
-  simpa [flatVertexLegPairValue, grandCanonicalTimedFieldPairContraction_eq,
-    quarticLegFieldForSequence, quarticLegEnergyShiftForSequence, sub_zero,
-    quarticLocalLegEnergyShift, quarticLocalLegOperator,
-    Common.quarticLocalLegOperator, Common.flatVertexIndex, Common.flatLocalLeg]
-
 /-- Canonical pairing evaluation is continuous in the vertex-time assignment. -/
 theorem continuous_flatVertexLegPairingEvaluation {n : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (q : Fin n → QuarticVertexLabel Mode)
     (pairing : Pairing (2 * n)) :
     Continuous (fun τ : Fin n → ℝ => flatVertexLegPairingEvaluation ε β q τ pairing) := by
-  simp only [flatVertexLegPairingEvaluation, Combinatorics.PairingOn.evaluation]
-  exact continuous_const.mul (continuous_finsetProd _ fun pr _ => by
-    simp only [flatVertexLegPairValue_eq]
-    fun_prop)
+  simpa only [flatVertexLegPairingEvaluation, flatVertexLegPairValue, quarticLegFieldForSequence] using
+    (continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
+      pairing
+      (pairing.weight Common.Statistics.fermion)
+      (fun p => quarticLocalLegExternalFieldLabel
+        (Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv n p).1)
+          (Common.orderedQuarticLegEquiv n p).2))
+      (fun p (τ : Fin n → ℝ) => τ (Common.orderedQuarticLegEquiv n p).1)
+      (fun p => continuous_apply _))
 
 /-! ## Integrating the pairing sum over the ordered simplex -/
 
@@ -128,11 +118,14 @@ theorem finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_expl
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
             (quarticLegFieldForSequence q τ a)
             (quarticLegFieldForSequence q τ b))) := by
-    simp only [Combinatorics.PairingOn.evaluation]
-    exact continuous_const.mul (continuous_finsetProd _ fun pr _ => by
-      simp only [grandCanonicalTimedFieldPairContraction_eq,
-        quarticLegFieldForSequence]
-      fun_prop)
+    simpa only [quarticLegFieldForSequence] using
+      (continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
+        (pairing.weight Common.Statistics.fermion)
+        (fun p => quarticLocalLegExternalFieldLabel
+          (Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv S.card p).1)
+            (Common.orderedQuarticLegEquiv S.card p).2))
+        (fun p (τ : Fin S.card → ℝ) => τ (Common.orderedQuarticLegEquiv S.card p).1)
+        (fun p => continuous_apply _))
   have hsum :
       (∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
         intervalIntegral.orderedSimplexIntegral S.card β

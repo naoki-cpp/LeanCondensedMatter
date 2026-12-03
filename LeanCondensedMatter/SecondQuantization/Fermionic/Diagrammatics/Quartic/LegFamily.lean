@@ -105,36 +105,5 @@ theorem timedFieldOperator_quarticLegFieldForSequence (ε : Mode → ℝ) {n : �
         (q (Common.orderedQuarticLegEquiv n p).1)
         (Common.orderedQuarticLegEquiv n p).2))
 
-omit [Fintype Mode] in
-/-- The free-evolution energy shift of a flattened quartic leg in an arbitrary vertex-label
-sequence. -/
-noncomputable def quarticLegEnergyShiftForSequence {n : ℕ} (ε : Mode → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (p : Fin (2 * (2 * n))) : ℝ :=
-  quarticLocalLegEnergyShift ε (q (flatVertexIndex n p)) (flatLocalLeg n p)
-
-omit [Fintype Mode] in
-/-- Every flattened quartic leg operator is its bare local-leg operator multiplied by the expected
-imaginary-time exponential. -/
-theorem quarticLegOperatorForSequence_eq_smul {n : ℕ} (ε : Mode → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ) (p : Fin (2 * (2 * n))) :
-    quarticLegOperatorForSequence ε q τ p =
-      Complex.exp ((τ (flatVertexIndex n p) *
-        quarticLegEnergyShiftForSequence ε q p : ℝ) : ℂ) •
-        quarticLocalLegOperator (q (flatVertexIndex n p)) (flatLocalLeg n p) := by
-  rw [quarticLegOperatorForSequence]
-  simpa [imaginaryTimeEvolve, quarticLocalLegOperator, Common.quarticLocalLegOperator,
-    quarticLegEnergyShiftForSequence, quarticLocalLegEnergyShift,
-    Common.flatVertexIndex, Common.flatLocalLeg] using
-    (Common.QuarticLocalLeg.heisenbergEvolve_operator
-      (fermionEnergy ε) ε create annihilate
-      (Common.quarticLocalLeg
-        (q (Common.orderedQuarticLegEquiv n p).1)
-        (Common.orderedQuarticLegEquiv n p).2)
-      (τ (Common.orderedQuarticLegEquiv n p).1)
-      (fun i => imaginaryTimeEvolve_create ε
-        (τ (Common.orderedQuarticLegEquiv n p).1) i)
-      (fun i => imaginaryTimeEvolve_annihilate ε
-        (τ (Common.orderedQuarticLegEquiv n p).1) i))
-
 end Fermionic
 end SecondQuantization
