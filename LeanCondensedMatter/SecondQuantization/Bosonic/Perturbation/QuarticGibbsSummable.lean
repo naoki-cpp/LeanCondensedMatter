@@ -34,7 +34,7 @@ theorem quarticInteractionOn_mem_grandCanonicalGibbsDomain
     (grandCanonicalGibbsDomain ε β μ).smul_mem (g q) (by
       simpa only [FreeThermalField.orderedProduct_cons, FreeThermalField.orderedProduct_nil,
         FreeThermalField.operator, LinearMap.comp_id,
-        quarticVertexOperator, Common.quarticVertexOperator] using
+        quarticVertexOperator, Common.quarticVertexOperator_eq_comp] using
         (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
           [.creation q.create₁, .creation q.create₂, .annihilation q.annihilate₂,
             .annihilation q.annihilate₁]))

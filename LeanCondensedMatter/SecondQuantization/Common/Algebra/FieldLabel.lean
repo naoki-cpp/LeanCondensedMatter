@@ -1,4 +1,5 @@
 import Mathlib.Data.Fintype.Sum
+import Mathlib.Algebra.BigOperators.Fin
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 
 set_option linter.style.header false
@@ -54,6 +55,16 @@ def ladderOperator (leg : FieldLabel Mode)
   match leg with
   | .creation i => create i
   | .annihilation i => annihilate i
+
+/-- Ordered realization of any finite family of ladder fields; the leftmost field acts last. -/
+noncomputable def orderedProduct {n : ℕ}
+    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (fields : Fin n → FieldLabel Mode) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  (List.ofFn fun i => (fields i).ladderOperator create annihilate).prod
+
+/-- The total energy shift of a finite family of ladder fields, independent of its ordering. -/
+def totalEnergyShift {n : ℕ} (ε : Mode → ℝ) (fields : Fin n → FieldLabel Mode) : ℝ :=
+  ∑ i, (fields i).energyShift ε
 
 end FieldLabel
 

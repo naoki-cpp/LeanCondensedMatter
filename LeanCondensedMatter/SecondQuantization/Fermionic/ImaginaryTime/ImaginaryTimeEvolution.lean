@@ -112,7 +112,7 @@ theorem interactionPicture_quarticVertexOperator_sub_chemicalPotential
       (imaginaryTimeEvolve_annihilate η τ)
   have hshift : Common.quarticVertexEnergyShift (fun k => ε k - μ) q =
       Common.quarticVertexEnergyShift ε q := by
-    unfold Common.quarticVertexEnergyShift
+    simp only [Common.quarticVertexEnergyShift_eq]
     ring
   rw [hevolve ε, hevolve (fun k => ε k - μ)]
   simp only [Common.quarticVertexTimeFactor, hshift]

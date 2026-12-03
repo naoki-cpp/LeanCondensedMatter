@@ -50,15 +50,12 @@ theorem heisenbergEvolve_quarticVertexOperator
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
     heisenbergEvolve energy τ (quarticVertexOperator create annihilate q) =
       quarticVertexTimeFactor ε q τ • quarticVertexOperator create annihilate q := by
-  simp only [quarticVertexOperator, quarticVertexTimeFactor, ← Module.End.mul_eq_comp, map_mul]
-  rw [hcreate, hcreate, hannihilate, hannihilate]
-  simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul]
-  congr 1
-  rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
-  congr 1
-  simp only [quarticVertexEnergyShift]
-  push_cast
-  ring
+  unfold quarticVertexTimeFactor
+  exact heisenbergEvolve_prod_ofFn_eq_smul energy τ
+    (fun l : Fin 4 => quarticLocalLegOperator create annihilate q l)
+    (fun l => (quarticLocalLeg q l).energyShift ε) (fun l => by
+      generalize quarticLocalLeg q l = field
+      cases field <;> simp [hcreate, hannihilate, mul_neg, neg_mul])
 
 /-- A quartic vertex evolved in imaginary time is the ordered product of its four evolved
 local-leg operators. This uses only multiplicativity of diagonal Heisenberg evolution and is
@@ -70,8 +67,8 @@ theorem heisenbergEvolve_quarticVertexOperator_eq_prod
     heisenbergEvolve energy τ (quarticVertexOperator create annihilate q) =
       (List.ofFn (fun l : Fin 4 =>
         heisenbergEvolve energy τ (quarticLocalLegOperator create annihilate q l))).prod := by
-  simp only [quarticVertexOperator, ← Module.End.mul_eq_comp, map_mul]
-  simp [Module.End.mul_eq_comp, Module.End.one_eq_id, quarticLocalLegOperator, List.ofFn_succ]
+  simp only [quarticVertexOperator, FieldLabel.orderedProduct, map_list_prod,
+    List.map_ofFn, Function.comp_def, quarticLocalLegOperator]
 
 /-- Ordered interaction-picture product of a finite quartic-vertex sequence. Coordinate zero is
 the outermost/latest operator, matching the ordered-simplex convention used by Dyson expansion. -/
