@@ -70,6 +70,6 @@ theorem sum_smul_mul_of_orthogonalIdempotents
     (P : ι → A) (hP : OrthogonalIdempotents P) (c : ι → K) (j : ι) :
     (∑ i, c i • P i) * P j = c j • P j := by
   classical
-  simp [Finset.sum_mul, smul_mul_assoc, hP.mul_eq]
+  simp [Finset.sum_mul, hP.mul_eq]
 
 end Algebra
