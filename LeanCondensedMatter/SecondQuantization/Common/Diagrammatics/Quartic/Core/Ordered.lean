@@ -75,22 +75,10 @@ abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
 /-- A labelled quartic diagram is equivalent to ordered data for any fixed vertex order. -/
 noncomputable def quarticDiagramEquivOrderedData {S : Finset (Fin N)} {k : ℕ}
     (order : Fin k ≃ ↥S) :
-    QuarticDiagram Label N S ≃ OrderedQuarticDiagramData Label k where
-  toFun d := (fun i => d.vertexLabel (order i), d.pairingInOrder order)
-  invFun x :=
-    { vertexLabel := fun v => x.1 (order.symm v)
-      pairing := x.2.transport (orderedLegToDiagramLeg S order).symm }
-  left_inv d := by
-    apply QuarticDiagram.ext
-    · funext v
-      simp
-    · simp [QuarticDiagram.pairingInOrder]
-  right_inv x := by
-    obtain ⟨labels, pairing⟩ := x
-    refine Prod.ext ?_ ?_
-    · funext i
-      simp
-    · simp [QuarticDiagram.pairingInOrder]
+    QuarticDiagram Label N S ≃ OrderedQuarticDiagramData Label k :=
+  QuarticDiagram.equivPair.trans
+    (Equiv.prodCongr (Equiv.arrowCongr order.symm (Equiv.refl Label))
+      (PairingOn.transportEquiv (orderedLegToDiagramLeg S order)))
 
 /-- The number of vertex orders is `S.card!`. -/
 theorem card_quarticVertexOrder (S : Finset (Fin N)) :
