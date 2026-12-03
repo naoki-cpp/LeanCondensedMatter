@@ -7,6 +7,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Algebra.Star.Unitary
@@ -813,20 +814,15 @@ theorem inner_stoneEvolution_eigenvector
     (hx : A x = (E : ℂ) • (x : H)) (B : H →L[ℂ] H) (t : ℝ) :
     inner ℂ (stoneEvolution A hA t (x : H))
         (B (stoneEvolution A hA t (x : H))) = inner ℂ (x : H) (B (x : H)) := by
-  let c : ℂ := (-I : ℂ) * (E : ℂ)
-  have hc : starRingEnd ℂ c = -c := by
-    simp only [c, (starRingEnd ℂ).map_mul, (starRingEnd ℂ).map_neg,
-      Complex.conj_I, Complex.conj_ofReal, neg_neg, neg_mul]
-  have htc : starRingEnd ℂ (t • c) = -(t • c) := by
-    change star (t • c) = -(t • c)
-    rw [star_smul]
-    change t • (starRingEnd ℂ c) = -(t • c)
-    rw [hc, smul_neg]
-  have hunit : starRingEnd ℂ (Complex.exp (t • c)) * Complex.exp (t • c) = 1 := by
-    rw [← Complex.exp_conj, htc, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
   rw [stoneEvolution_eigenvector A hA x E hx t, B.map_smul,
     inner_smul_left, inner_smul_right, ← mul_assoc]
-  exact congrArg (fun z : ℂ => z * inner ℂ (x : H) (B (x : H))) hunit |>.trans (one_mul _)
+  have hnorm : ‖Complex.exp (t • ((-I : ℂ) * (E : ℂ)))‖ = 1 := by
+    rw [Complex.norm_exp]
+    change Real.exp (RCLike.re (t • ((-I : ℂ) * (E : ℂ)))) = 1
+    rw [RCLike.smul_re]
+    simp [Complex.mul_re]
+  rw [Complex.conj_mul', hnorm]
+  norm_num
 
 end
 
