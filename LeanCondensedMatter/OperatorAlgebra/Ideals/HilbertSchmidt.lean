@@ -48,22 +48,9 @@ theorem hasSum_norm_sq_matrix_coeff {ι κ : Type*} (d : HilbertBasis ι ℂ H)
   rw [← (hg_summable.hasSum.prod_fiberwise hrow).unique hd]
   exact hg_summable.hasSum
 
-omit [CompleteSpace H] in
-/-- The resolution-of-identity product is absolutely summable by Hölder's inequality
-for the two square-summable matrix coefficient families. -/
-private theorem summable_inner_resolution_product {ι κ : Type*} (d : HilbertBasis ι ℂ H)
-    (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H} (hSd : IsHilbertSchmidtWrt d S)
-    (hTd : IsHilbertSchmidtWrt d T) :
-    Summable (fun p : ι × κ =>
-      (inner ℂ (S (d p.1)) (f p.2) : ℂ) * (inner ℂ (f p.2) (T (d p.1)) : ℂ)) := by
-  have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
-    (hasSum_norm_sq_matrix_coeff d f T hTd.hasSum)
-    (hasSum_norm_sq_matrix_coeff d f S hSd.hasSum)
-  simpa only [RCLike.inner_apply, inner_conj_symm] using Summable.of_norm h.1
-
 /-- **The core Fubini computation underlying basis-independence of `innerHS`.** For `S`, `T`
 Hilbert–Schmidt with respect to a basis `d`, and *any* other basis `f`, the double sum
-`Σᵢⱼ ⟪S dᵢ, fⱼ⟫ ⟪fⱼ, T dᵢ⟫` (`summable_inner_resolution_product`) can be summed either row-first
+`Σᵢⱼ ⟪S dᵢ, fⱼ⟫ ⟪fⱼ, T dᵢ⟫` is absolutely summable by Hölder's inequality and can be summed either row-first
 (giving `Σᵢ ⟪S dᵢ, T dᵢ⟫`, via the resolution of the identity along `f`) or column-first (giving
 `Σⱼ ⟪T† fⱼ, S† fⱼ⟫`, via the resolution of the identity along `d`, after rewriting each factor
 with the adjoint). -/
@@ -76,7 +63,11 @@ private theorem hasSum_inner_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι 
   classical
   set g : ι × κ → ℂ :=
     fun p => (inner ℂ (S (d p.1)) (f p.2) : ℂ) * (inner ℂ (f p.2) (T (d p.1)) : ℂ) with hg_def
-  have hg_summable : Summable g := summable_inner_resolution_product d f hSd hTd
+  have hg_summable : Summable g := by
+    have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+      (hasSum_norm_sq_matrix_coeff d f T hTd.hasSum)
+      (hasSum_norm_sq_matrix_coeff d f S hSd.hasSum)
+    simpa only [hg_def, RCLike.inner_apply, inner_conj_symm] using Summable.of_norm h.1
   -- Row sums of `g`: the resolution of the identity along `f`, applied to `⟪S dᵢ, T dᵢ⟫`.
   have hrow : ∀ i, HasSum (fun j => g (i, j)) ((inner ℂ (S (d i)) (T (d i)) : ℂ)) := fun i =>
     f.hasSum_inner_mul_inner (S (d i)) (T (d i))
@@ -349,13 +340,6 @@ private noncomputable def finiteRangeApprox {ι : Type*} (d : HilbertBasis ι �
     (T : H →L[ℂ] H) (s : Finset ι) : H →L[ℂ] H :=
   ∑ i ∈ s, InnerProductSpace.rankOne ℂ (d i) ((ContinuousLinearMap.adjoint T) (d i))
 
-private theorem finiteRangeApprox_isCompact {ι : Type*} (d : HilbertBasis ι ℂ H)
-    (T : H →L[ℂ] H) (s : Finset ι) :
-    IsCompactOperator (finiteRangeApprox d T s) := by
-  change finiteRangeApprox d T s ∈ compactOperator (RingHom.id ℂ) H H
-  exact Submodule.sum_mem _ fun i _ =>
-    InnerProductSpace.isCompactOperator_rankOne (d i) ((ContinuousLinearMap.adjoint T) (d i))
-
 private theorem inner_finiteRangeApprox_apply {ι : Type*} [DecidableEq ι]
     (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) (s : Finset ι) (x : H) (j : ι) :
     inner ℂ (d j) ((finiteRangeApprox d T s) x) =
@@ -404,8 +388,12 @@ theorem isCompact {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
     refine squeeze_zero (fun s => norm_nonneg _)
       (fun s => ?_) (by simpa using htail.sqrt)
     simpa [norm_sub_rev, tail] using norm_sub_finiteRangeApprox_le d hd s
-  exact isCompactOperator_of_tendsto happ
-    (Filter.Eventually.of_forall (finiteRangeApprox_isCompact d T))
+  apply isCompactOperator_of_tendsto happ
+  apply Filter.Eventually.of_forall
+  intro s
+  change finiteRangeApprox d T s ∈ compactOperator (RingHom.id ℂ) H H
+  exact Submodule.sum_mem _ fun i _ =>
+    InnerProductSpace.isCompactOperator_rankOne (d i) ((ContinuousLinearMap.adjoint T) (d i))
 
 end IsHilbertSchmidt
 
