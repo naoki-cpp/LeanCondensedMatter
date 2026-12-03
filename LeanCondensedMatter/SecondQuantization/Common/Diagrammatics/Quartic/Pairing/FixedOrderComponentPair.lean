@@ -116,20 +116,20 @@ theorem QuarticDiagram.fixedOrderPairComponent_fixedOrderComponentPairEmbedding
     (C : Finset (Fin N))
   unfold SimpleGraph.componentBlockOn
   apply (d.vertexGraph.componentPartitionOn.part_eq_iff_mem C.2).2
-  let shuffle := d.fixedOrderComponentShuffle order
-  let localLeg := orderedLegToDiagramLeg (C : Finset (Fin N))
-    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order C) pr.1.1
-  have hleg := d.orderedLegToDiagramLeg_componentOrderedLeg
-    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order) shuffle C pr.1.1
-  rw [d.assembleVertexOrder_fixedOrderComponentShuffle order] at hleg
-  change ((vertexOfLeg
-      (orderedLegToDiagramLeg S order
-        (d.fixedOrderComponentPairEmbedding order C pr).1.1) : ↥S) : Fin N) ∈
-    (C : Finset (Fin N))
-  rw [d.fixedOrderComponentPairEmbedding_apply, hleg]
-  have hv := d.vertexOfLeg_componentDiagramLeg_val C localLeg
-  rw [hv]
-  exact (vertexOfLeg localLeg).2
+  rw [d.fixedOrderComponentPairEmbedding_apply]
+  change ((quarticLegEquiv S) (orderedLegToDiagramLeg S order
+    (d.componentOrderedLeg (d.fixedOrderComponentShuffle order) C pr.1.1))).1.1 ∈
+      (C : Finset (Fin N))
+  simp only [orderedLegToDiagramLeg, Equiv.trans_apply, Equiv.apply_symm_apply,
+    Equiv.prodCongr_apply, Equiv.refl_apply, d.orderedQuarticLegEquiv_componentOrderedLeg]
+  have h := Finpartition.assembleOrder_apply_slot d.vertexGraph.componentPartitionOn
+    (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order)
+    (d.fixedOrderComponentShuffle order) C (orderedQuarticLegEquiv _ pr.1.1).1
+  change d.assembleVertexOrder _ _ _ = _ at h
+  rw [d.assembleVertexOrder_fixedOrderComponentShuffle] at h
+  rw [h]
+  exact ((d.vertexGraph.componentPartitionOn.partOrdersOfOrder order C)
+    (orderedQuarticLegEquiv _ pr.1.1).1).2
 
 end Common
 end SecondQuantization
