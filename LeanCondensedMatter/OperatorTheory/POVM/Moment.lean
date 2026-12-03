@@ -1,6 +1,8 @@
 import LeanCondensedMatter.OperatorTheory.POVM.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+import LeanCondensedMatter.RingTheory.Idempotents.WeightedSum
 
 /-!
 # First moments of positive operator-valued measures
@@ -12,7 +14,7 @@ Finite outcome spaces admit the weighted effect sum as a representation.
 noncomputable section
 
 open MeasureTheory ContinuousLinearMap
-open scoped BigOperators ENNReal
+open scoped BigOperators ENNReal CompactlySupported
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {Ω : Type*} [MeasurableSpace Ω]
@@ -48,6 +50,23 @@ theorem RepresentsFirstMoment.comp_map {N : Type*} [MeasurableSpace N]
     (∫ y, f y ∂Measure.map g (P.vectorMeasure x)) = _ at h
   exact ⟨(integrable_map_measure h.1.aestronglyMeasurable hg.aemeasurable).mp h.1,
     (integral_map hg.aemeasurable h.1.aestronglyMeasurable).symm.trans h.2⟩
+
+/-- POVMs with regular scalar measures agree on those measures if compactly supported
+continuous test functions have common first-moment representations. -/
+theorem vectorMeasure_eq_of_common_firstMoments
+    [TopologicalSpace Ω] [T2Space Ω] [LocallyCompactSpace Ω]
+    (P Q : POVM H Ω)
+    (hP : ∀ x, (P.vectorMeasure x).Regular)
+    (hQ : ∀ x, (Q.vectorMeasure x).Regular)
+    (A : C_c(Ω, ℝ) → { T : H →L[ℂ] H // IsSelfAdjoint T })
+    (hPA : ∀ f, P.RepresentsFirstMoment f (A f))
+    (hQA : ∀ f, Q.RepresentsFirstMoment f (A f))
+    (x : H) : P.vectorMeasure x = Q.vectorMeasure x := by
+  letI := hP x
+  letI := hQ x
+  apply Measure.ext_of_integral_eq_on_compactlySupported
+  intro f
+  exact ((hPA f x).2).trans (hQA f x).2.symm
 
 variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
 
@@ -85,12 +104,9 @@ namespace PVM
 /-- Each finite PVM projection lies in the corresponding eigenspace of the first moment. -/
 theorem firstMoment_mul_effect (P : PVM H M) (f : M → ℝ) (m : M) :
     (P.toPOVM.firstMoment f).1 * P.toPOVM.E m = (f m : ℂ) • P.toPOVM.E m := by
-  classical
-  rw [POVM.firstMoment, Finset.sum_mul]
-  simp only [smul_mul_assoc]
-  rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
-  · rw [P.idempotent m]
-  · intro n _ hn
-    rw [P.orthogonal n m hn, smul_zero]
+  have hP : OrthogonalIdempotents P.toPOVM.E := by
+    exact ⟨P.idempotent, fun _ _ h => P.orthogonal _ _ h⟩
+  exact Algebra.sum_smul_mul_of_orthogonalIdempotents P.toPOVM.E hP
+    (fun n => (f n : ℂ)) m
 
 end PVM
