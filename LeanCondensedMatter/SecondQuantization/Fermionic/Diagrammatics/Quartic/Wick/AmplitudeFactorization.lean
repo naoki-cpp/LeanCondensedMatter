@@ -45,11 +45,10 @@ theorem QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_comp
     d.contractionIntegrand ε β (d.assembleVertexOrder orders shuffle) τ =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         QuarticWickDiagram.contractionIntegrand ε β
-          (d.restrictComponentConnected B.2).1 (orders B)
+          (d.restrictComponent B.2) (orders B)
           (shuffle.timeAssignment τ B) := by
   classical
-  simpa only [QuarticWickDiagram.contractionIntegrand,
-    Common.QuarticDiagram.restrictComponentConnected] using
+  simpa only [QuarticWickDiagram.contractionIntegrand] using
     d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
       (orderedQuarticPairValue ε β d (d.assembleVertexOrder orders shuffle) τ)
       (fun B => orderedQuarticPairValue ε β (d.restrictComponent B.2) (orders B)
@@ -67,13 +66,13 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
     {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S) :
     quarticWickDiagramAmplitude ε β g d =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        quarticWickDiagramAmplitude ε β g (d.restrictComponentConnected B.2).1 := by
+        quarticWickDiagramAmplitude ε β g (d.restrictComponent B.2) := by
   exact Common.QuarticDiagram.integratedAmplitude_eq_prod_components β g
     (fun {_} d order => QuarticWickDiagram.contractionIntegrand ε β d order) d
     (fun orders shuffle τ =>
       d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle τ)
     (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
-      (continuous_contractionIntegrand ε β (d.restrictComponentConnected B.2).1 order))
+      (continuous_contractionIntegrand ε β (d.restrictComponent B.2) order))
 
 /-- Empty-vertex normalization follows from the same component factorization. -/
 @[simp]
