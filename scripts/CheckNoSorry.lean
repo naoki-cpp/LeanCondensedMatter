@@ -11,10 +11,13 @@ elab "assert_project_no_sorry" : command =>
     -- Select by defining module, not by declaration namespace. Mathlib's
     -- allNamesByModule excludes internal names and names beginning with "Lean",
     -- which is inappropriate for a project-wide sorry check.
+    -- Compute module membership once; allImportedModuleNames reconstructs the
+    -- full module-name array on every call.
+    let projectModules := env.allImportedModuleNames.map fun name =>
+      name.getRoot == Name.mkSimple "LeanCondensedMatter"
     let names : Array Name ← env.constants.foldM (init := #[]) fun names name _ => do
       let some idx := env.getModuleIdxFor? name | return names
-      let some moduleName := env.allImportedModuleNames[idx.toNat]? | return names
-      if moduleName.getRoot == Name.mkSimple "LeanCondensedMatter" then
+      if projectModules[idx.toNat]?.getD false then
         return names.push name
       return names
     let collected ← IO.monoMsNow
