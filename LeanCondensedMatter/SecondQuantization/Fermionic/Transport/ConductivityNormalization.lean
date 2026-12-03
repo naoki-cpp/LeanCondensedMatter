@@ -240,11 +240,11 @@ theorem finiteTimeCrystalConductivity_pointGroup
     change direction i (L (b k)) =
       (∑ j, R i j • direction j) (b.toBasis k)
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
-    have hcoord (j : I) : direction j (b.toBasis k) = if k = j then 1 else 0 := by
-      simp [direction, Module.Basis.coord_apply, Finsupp.single_apply]
+    have hcoord (j : I) : direction j (b.toBasis k) = if j = k then 1 else 0 := by
+      simp [direction, Module.Basis.coord_apply]
     change R i k = ∑ j, R i j * direction j (b.toBasis k)
-    simp only [hcoord, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true]
+    simp only [hcoord, mul_ite, mul_one, mul_zero]
+    simp
   exact finiteTimeGeometricConductivity_linearMixing volume system geometry direction
     K q β ω η T hT hHamiltonian p L (e 0) hposition hK R hDirection
 
@@ -284,12 +284,14 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn
   have h := finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T
     hT hHamiltonian hLift i j
   dsimp only at h
-  rw [hQuarter] at h
+  have hentry (i k : Fin 2) : b.toBasis.coord i ((g : V ≃ₗᵢ[ℝ] V) (b k)) =
+      (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) i k :=
+    congrFun (congrFun hQuarter i) k
   have hcast (i k : Fin 2) :
       (((!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) i k : ℝ) : ℂ) =
         (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℂ) i k := by
     fin_cases i <;> fin_cases k <;> simp
-  simp only [hcast] at h
+  simp only [hentry, hcast] at h
   simpa only [mul_right_comm] using h
 
 end
