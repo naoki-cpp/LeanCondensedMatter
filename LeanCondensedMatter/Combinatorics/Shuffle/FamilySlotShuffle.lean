@@ -3,6 +3,7 @@ import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Order.Fin.Basic
+import Mathlib.Order.Sigma
 
 set_option linter.style.header false
 
@@ -30,6 +31,31 @@ structure FamilySlotShuffleTo (size : ι → ℕ) (total : ℕ) where
   /-- Equivalence between tagged local slots and ambient slots. -/
   slotEquiv : (Σ i : ι, Fin (size i)) ≃ Fin total
   strictMono : ∀ i, StrictMono (fun j => slotEquiv ⟨i, j⟩)
+
+/-- A slot shuffle reindexes arbitrary dependent local leg fibers. -/
+def FamilySlotShuffleTo.legEquiv {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) {K : Fin total → Type*}
+    {L : ∀ B, Fin (size B) → Type*}
+    (e : ∀ B i, L B i ≃ K (σ.slotEquiv ⟨B, i⟩)) :
+    (Σ B, Lex (Σ i : Fin (size B), L B i)) ≃ Lex (Σ i : Fin total, K i) :=
+  (Equiv.sigmaCongrRight fun B => (ofLex.trans (Equiv.sigmaCongrRight (e B)))).trans
+    ((Equiv.sigmaAssoc (fun B i => K (σ.slotEquiv ⟨B, i⟩))).symm.trans
+      ((Equiv.sigmaCongrLeft σ.slotEquiv).trans toLex))
+
+/-- The induced leg map preserves the lexicographic order inside each block
+when its local fiber equivalences preserve order. -/
+theorem FamilySlotShuffleTo.legEquiv_strictMono {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) {K : Fin total → Type*}
+    {L : ∀ B, Fin (size B) → Type*}
+    [∀ i, LinearOrder (K i)] [∀ B i, LinearOrder (L B i)]
+    (e : ∀ B i, L B i ≃ K (σ.slotEquiv ⟨B, i⟩))
+    (he : ∀ B i, StrictMono (e B i)) (B : ι) :
+    StrictMono (fun p : Lex (Σ i : Fin (size B), L B i) => σ.legEquiv e ⟨B, p⟩) := by
+  rintro ⟨i, x⟩ ⟨j, y⟩ h
+  change Sigma.Lex (· < ·) (fun _ => (· < ·)) ⟨i, x⟩ ⟨j, y⟩ at h
+  rcases h with ⟨_, _, hij⟩ | ⟨_, _, hxy⟩
+  · exact Sigma.Lex.left _ _ (σ.strictMono B hij)
+  · exact Sigma.Lex.right _ _ (he B i hxy)
 
 @[ext]
 theorem FamilySlotShuffleTo.ext {size : ι → ℕ} {total : ℕ}
