@@ -149,36 +149,6 @@ theorem localLegOfLeg_orderedLegToDiagramLeg (S : Finset (Fin N))
   change ((quarticLegEquiv S) ((orderedLegToDiagramLeg S order) p)).2 = _
   simp [orderedLegToDiagramLeg]
 
-/-- Embed a flattened leg of a restricted component into the ambient diagram's fixed flattened-leg
-enumeration. -/
-noncomputable def QuarticDiagram.componentDiagramLeg {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) (B : d.vertexGraph.componentPartitionOn.parts) :
-    Fin (2 * (2 * (B : Finset (Fin N)).card)) → Fin (2 * (2 * S.card)) :=
-  fun p => ((d.blockLegEquiv B.2).symm p).1
-
-/-- `componentDiagramLeg` preserves the underlying labelled vertex. -/
-theorem QuarticDiagram.vertexOfLeg_componentDiagramLeg_val
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (B : d.vertexGraph.componentPartitionOn.parts)
-    (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-    ((vertexOfLeg (d.componentDiagramLeg B p) : ↥S) : Fin N) =
-      ((vertexOfLeg p : ↥(B : Finset (Fin N))) : Fin N) := by
-  let leg := (d.blockLegEquiv B.2).symm p
-  have h := d.vertexOfLeg_blockLegEquiv B.2 leg
-  have h' := congrArg (fun v : ↥(B : Finset (Fin N)) => (v : Fin N)) h
-  simpa [QuarticDiagram.componentDiagramLeg, leg,
-    Equiv.subtypeSubtypeEquivSubtype] using h'.symm
-
-/-- `componentDiagramLeg` preserves the local leg index. -/
-theorem QuarticDiagram.localLegOfLeg_componentDiagramLeg
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (B : d.vertexGraph.componentPartitionOn.parts)
-    (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-    localLegOfLeg (d.componentDiagramLeg B p) = localLegOfLeg p := by
-  let leg := (d.blockLegEquiv B.2).symm p
-  have h := d.localLegOfLeg_blockLegEquiv B.2 leg
-  simpa [QuarticDiagram.componentDiagramLeg, leg] using h.symm
-
 /-- Passing a component-local ordered leg to the ambient fixed diagram-leg coordinates agrees with
 first embedding it into the assembled global ordered-leg enumeration. -/
 theorem QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg
@@ -223,19 +193,6 @@ theorem QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg
           (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p))
     simp [d.localLegOfLeg_componentDiagramLeg]
 
-/-- The restricted pairing partner, transported back to ambient fixed diagram-leg coordinates,
-agrees with the ambient diagram pairing partner. -/
-private theorem QuarticDiagram.componentDiagramLeg_restrictedPairing_partner
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (B : d.vertexGraph.componentPartitionOn.parts)
-    (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-    d.componentDiagramLeg B ((d.restrictedPairing B.2).partner p) =
-      d.pairing.partner (d.componentDiagramLeg B p) := by
-  simpa [QuarticDiagram.componentDiagramLeg, QuarticDiagram.restrictedPairing] using
-    d.pairing.restrictAlongEquiv_partner_symm_val
-      (d.legInBlock (B : Finset (Fin N)))
-      (fun i => d.legInBlock_partner_iff i) (d.blockLegEquiv B.2) p
-
 /-- The assembled global ordered pairing partner is the component ordered-leg embedding of the
 component-local ordered pairing partner. -/
 theorem QuarticDiagram.pairingInOrder_partner_componentOrderedLeg
@@ -257,10 +214,10 @@ theorem QuarticDiagram.pairingInOrder_partner_componentOrderedLeg
     d.componentDiagramLeg B
       (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B)
         ((orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B)).symm
-          ((d.restrictedPairing B.2).partner
+          (((d.restrictComponent B.2).pairing).partner
             (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p))))
   simpa only [Equiv.apply_symm_apply] using
-    (d.componentDiagramLeg_restrictedPairing_partner B
+    (d.componentDiagramLeg_restrictComponent_partner B
       (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p)).symm
 
 
