@@ -32,51 +32,19 @@ abbrev ConnectedQuarticWickDiagram (Mode : Type*) (N : ℕ) (S : Finset (Fin N))
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {N : ℕ}
 
-/-! ## Pair contraction values -/
-
-/-- The μ = 0 grand-canonical pair value of two flattened leg positions. -/
-noncomputable def orderedQuarticPairValue (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) (τ : Fin S.card → ℝ)
-    (a b : Fin (2 * (2 * S.card))) : ℂ :=
-  grandCanonicalTimedFieldPairContraction ε β 0
-    (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ a)
-    (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ b)
-
 /-! ## Fixed-order Wick integrand and ordered-simplex contribution -/
 
 /-- The fixed-order Wick contraction integrand. -/
 noncomputable def QuarticWickDiagram.contractionIntegrand (ε : Mode → ℝ) (β : ℝ)
     {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S)
     (τ : Fin S.card → ℝ) : ℂ :=
-  (d.pairingInOrder order).evaluation
-    ((d.pairingInOrder order).weight Common.Statistics.fermion)
-    (orderedQuarticPairValue ε β d order τ)
+  flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
+    (d.pairingInOrder order)
 
 /-- The fixed-order contribution integrated over the ordered simplex. -/
 noncomputable def QuarticWickDiagram.orderedSimplexContribution (ε : Mode → ℝ) (β : ℝ)
     {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) : ℂ :=
   intervalIntegral.orderedSimplexIntegral S.card β (d.contractionIntegrand ε β order)
-
-/-! ## Continuity in the time assignment -/
-
-/-- The fixed-order contraction integrand is continuous. -/
-theorem continuous_contractionIntegrand (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)}
-    (d : QuarticWickDiagram Mode N S) (order : Common.QuarticVertexOrder S) :
-    Continuous (d.contractionIntegrand ε β order) := by
-  change Continuous (fun τ : Fin S.card → ℝ =>
-    (d.pairingInOrder order).evaluation
-      ((d.pairingInOrder order).weight Common.Statistics.fermion)
-      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
-        (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ a)
-        (quarticLegFieldForSequence (fun i => d.vertexLabel (order i)) τ b)))
-  simpa only [quarticLegFieldForSequence] using
-    (continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
-      (d.pairingInOrder order)
-      ((d.pairingInOrder order).weight Common.Statistics.fermion)
-      (fun p => (Common.quarticLocalLeg (d.vertexLabel (order (Common.orderedQuarticLegEquiv S.card p).1))
-          (Common.orderedQuarticLegEquiv S.card p).2))
-      (fun p (τ : Fin S.card → ℝ) => τ (Common.orderedQuarticLegEquiv S.card p).1)
-      (fun p => continuous_apply _))
 
 /-! ## The diagram amplitude -/
 
