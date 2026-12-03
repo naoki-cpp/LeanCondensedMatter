@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 
