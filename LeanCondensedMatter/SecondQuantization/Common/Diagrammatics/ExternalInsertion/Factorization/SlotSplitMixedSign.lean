@@ -97,15 +97,13 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
     Equiv.sumCongr localFixed (Equiv.refl _)
   let globalPerm : Equiv.Perm (Fin (2 * (2 * n + E))) :=
     externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ
-  have hcomposition :
-      fixedSplit.symm.trans mixedSplit =
-        ((fixedSplit.symm.trans localPerm).trans fixedSplit).trans globalPerm := by
+  have hcomposition : mixedSplit = localPerm.trans (fixedSplit.trans globalPerm) := by
     apply Equiv.ext
     intro p
     rfl
   have hrelative : Equiv.Perm.sign (fixedSplit.symm.trans mixedSplit) =
       localSign * globalSign := by
-    rw [hcomposition, Equiv.Perm.sign_trans, Equiv.Perm.sign_symm_trans_trans]
+    rw [hcomposition, sign_relative_equiv_trans]
     exact mul_comm _ _
   have hsign : localSign * globalSign = (-1 : ℤˣ) ^ inversions := by
     rw [← hrelative, hcounts, pow_add,
