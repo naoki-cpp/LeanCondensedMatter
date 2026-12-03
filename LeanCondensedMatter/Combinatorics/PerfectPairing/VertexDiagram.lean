@@ -3,6 +3,7 @@ import LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentDecomposition
+import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing
 import Mathlib.Order.Sigma
 
 set_option linter.style.header false
@@ -236,6 +237,47 @@ noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
     (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
     (d.componentOrderedLegEquiv orders shuffle)
     (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
+
+/-- The component-pair equivalence preserves ordered endpoints. -/
+theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
+    [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+    (B : d.vertexGraph.componentPartitionOn.parts)
+    (pr : ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.NormalizedPair) :
+    (d.componentOrderedPairEquiv orders shuffle ⟨B, pr⟩).1 =
+      (d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.1⟩,
+        d.componentOrderedLegEquiv orders shuffle ⟨B, pr.1.2⟩) :=
+  PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono _ _
+    (d.componentOrderedLegEquiv orders shuffle)
+    (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
+    (d.componentOrderedLegEquiv_strictMono orders shuffle) B pr
+
+/-- Every even local leg fiber contributes zero inter-component crossing parity.
+The global ordered pairing therefore has the parity of its component pairings. -/
+theorem orderedData_crossingCount_mod_two_eq_sum_components
+    [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
+    (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+    (heven : ∀ a, 2 ∣ Fintype.card (Leg a)) :
+    ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.crossingCount % 2 =
+      (∑ B : d.vertexGraph.componentPartitionOn.parts,
+        ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount) % 2 := by
+  classical
+  exact PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
+    ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2
+    (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
+    (d.componentOrderedPairEquiv orders shuffle)
+    (fun B p => d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩)
+    (d.componentOrderedLegEquiv_strictMono orders shuffle)
+    (d.componentOrderedPairEquiv_apply orders shuffle)
+    (fun B => ofLex)
+    (fun B C hBC p q r hqr => by
+      unfold componentOrderedLegEquiv
+      rw [shuffle.legEquiv_lt_iff_slot_lt_of_ne _ C B hBC.symm,
+        shuffle.legEquiv_lt_iff_slot_lt_of_ne _ C B hBC.symm, hqr])
+    (fun B i => heven ((d.restrictComponent B.2).vertexLabel (orders B i)))
 
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
