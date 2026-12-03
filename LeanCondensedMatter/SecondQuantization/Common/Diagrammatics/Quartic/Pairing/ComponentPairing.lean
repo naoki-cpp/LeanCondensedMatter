@@ -118,47 +118,33 @@ theorem QuarticDiagram.pairingInOrder_partner_componentOrderedLeg
         (d.componentOrderedLeg shuffle B p) =
       d.componentOrderedLeg shuffle B
         (((d.restrictComponent B.2).pairingInOrder (orders B)).partner p) := by
-  let D := quarticDiagramEquivVertexDiagram S d
-  have hB : (B : Finset (Fin N)) ∈ D.vertexGraph.componentPartitionOn.parts := by
-    simpa only [D, quarticDiagramEquivVertexDiagram_vertexGraph] using B.2
-  let eG := VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4)
-    D.vertexLabel (d.assembleVertexOrder orders shuffle)
-  let R := D.restrictComponent hB
-  let eL := VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4)
-    R.vertexLabel (orders B)
-  let fG := (orderedQuarticLegEquiv S.card).trans
-    ((Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm.trans toLex)
-  let fL := (orderedQuarticLegEquiv (B : Finset (Fin N)).card).trans
-    ((Equiv.sigmaEquivProd (Fin (B : Finset (Fin N)).card) (Fin 4)).symm.trans toLex)
-  have hg : d.pairingInOrder (d.assembleVertexOrder orders shuffle) =
-      (D.pairing.transport eG).transport fG :=
-    d.pairingInOrder_eq_transport_orderedDataEquiv _
-  have hl : (d.restrictComponent B.2).pairingInOrder (orders B) =
-      (R.pairing.transport eL).transport fL := by
-    rw [QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv,
-      quarticDiagramEquivVertexDiagram_restrictComponent d B.2 hB] <;> rfl
-  have hcoord (q : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-      eG (fG (d.componentOrderedLeg shuffle B q)) =
-        D.includeLeg (D.vertexGraph.componentPartitionOn.le hB) (eL (fL q)) := by
+  let fG : Fin (2 * (2 * S.card)) ≃ Lex (Σ _ : Fin S.card, Fin 4) :=
+    (orderedQuarticLegEquiv S.card).trans
+      ((Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm.trans toLex)
+  let fL : Fin (2 * (2 * (B : Finset (Fin N)).card)) ≃
+      Lex (Σ _ : Fin (B : Finset (Fin N)).card, Fin 4) :=
+    (orderedQuarticLegEquiv _).trans ((Equiv.sigmaEquivProd _ (Fin 4)).symm.trans toLex)
+  have hmap (q : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
+      fG (d.componentOrderedLeg shuffle B q) =
+        VertexDiagram.componentOrderedLegEquiv d orders shuffle ⟨B, fL q⟩ := by
+    apply ofLex.injective
     apply Sigma.ext
-    · change d.assembleVertexOrder orders shuffle
-          (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B q)).1 =
-        ⟨(orders B (orderedQuarticLegEquiv (B : Finset (Fin N)).card q).1).1, _⟩
+    · change (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B q)).1 = _
       rw [d.orderedQuarticLegEquiv_componentOrderedLeg]
-      exact Finpartition.assembleOrder_apply_slot _ orders shuffle B _
+      rfl
     · change HEq (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B q)).2
         (orderedQuarticLegEquiv (B : Finset (Fin N)).card q).2
       rw [d.orderedQuarticLegEquiv_componentOrderedLeg]
-  rw [hg, hl, PairingOn.transport_trans, PairingOn.transport_trans]
-  apply (fG.trans eG).injective
-  simp only [PairingOn.transport_partner, Equiv.apply_symm_apply, Equiv.trans_apply]
-  rw [hcoord, hcoord]
-  change D.pairing.partner
-      (D.includeLeg (D.vertexGraph.componentPartitionOn.le hB) (eL (fL p))) =
-    D.includeLeg (D.vertexGraph.componentPartitionOn.le hB)
-      ((fL.trans eL) ((fL.trans eL).symm (R.pairing.partner (eL (fL p)))))
-  rw [Equiv.apply_symm_apply]
-  exact D.restrictComponent_partner hB (eL (fL p))
+  rw [d.pairingInOrder_eq_transport_orderedDataEquiv,
+    (d.restrictComponent B.2).pairingInOrder_eq_transport_orderedDataEquiv]
+  apply fG.injective
+  change fG ((((VertexDiagram.orderedDataEquiv (d.assembleVertexOrder orders shuffle)) d).2.transport
+      fG).partner (d.componentOrderedLeg shuffle B p)) =
+    fG (d.componentOrderedLeg shuffle B
+      ((((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.transport fL).partner p))
+  simp only [PairingOn.transport_partner, Equiv.apply_symm_apply]
+  rw [hmap, hmap, Equiv.apply_symm_apply]
+  exact d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle B (fL p)
 
 /-- Component-local normalized pairs are equivalent to the normalized pairs of the assembled global
 pairing. -/
