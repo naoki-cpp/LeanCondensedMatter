@@ -61,7 +61,7 @@ theorem externalPartitionSourceSign_eq_one_of_separated
     · have hz : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = 0 := by
         apply Finset.sum_eq_zero
         intro x hx
-        exact Finset.sum_eq_zero (fun y hy => if_neg (not_lt_of_ge (h x hx y hy).le))
+        exact Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le))
       rw [hz]
       decide
     · have hc : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
@@ -70,7 +70,7 @@ theorem externalPartitionSourceSign_eq_one_of_separated
           _ = ∑ _x ∈ B.1, ∑ _y ∈ C.1, (1 : ℕ) := by
             apply Finset.sum_congr rfl
             intro x hx
-            exact Finset.sum_congr rfl (fun y hy => if_pos (h x hx y hy))
+            exact Finset.sum_congr rfl (fun y hy => ite_eq_left (h x hx y hy))
           _ = _ := by simp
       rw [hc]
       exact (heven B).mul_right _
@@ -79,9 +79,9 @@ theorem externalPartitionSourceSign_eq_one_of_separated
     apply Finset.even_sum
     intro BC hBC
     by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       decide
   unfold externalPartitionSourceSign externalPartitionOrderSign
   change (Common.Statistics.fermion.zetaInt : ℂ) ^

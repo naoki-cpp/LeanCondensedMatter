@@ -78,8 +78,8 @@ theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
       change (∑ σ ∈ C, mu R σ ⊤ * f π) = _
       rw [hC, ← Finset.sum_mul, sum_Icc_mu_left]
       by_cases h : j = ⊤
-      · rw [if_pos h, one_mul, if_pos (hj.mp h)]
-      · rw [if_neg h, zero_mul, if_neg (fun h' => h (hj.mpr h'))]
+      · rw [ite_eq_left h, one_mul, ite_eq_left (hj.mp h)]
+      · rw [ite_eq_right h, zero_mul, ite_eq_right (fun h' => h (hj.mpr h'))]
 
 open Classical in
 /-- Weighted Leonov–Shiryaev product formula. The grouping blocks are treated as
@@ -121,11 +121,15 @@ theorem cumulantFromMoment_grouped_weightedMomentFromCumulant
       have hmu := IncidenceAlgebra.mu_orderIso_apply (R := R) e σ t
       rw [ht] at hmu
       have hambient := IncidenceAlgebra.mu_subtype_ge_apply (R := R) σ t
+      change mu R (e σ) ⊤ * partitionProduct (fun C => m (C.biUnion id)) (e σ) =
+        mu R σ.1 ⊤ * partitionProduct m σ.1
       rw [hmu, hambient]
       have hprod :=
         partitionProduct_coarseningsEquivBlockPartitions_symm ρ
           (coarseningsEquivBlockPartitions ρ σ) m
       rw [Equiv.symm_apply_apply] at hprod
+      change mu R σ.1 ⊤ * partitionProduct (fun C => m (C.biUnion id))
+          (coarseningsEquivBlockPartitions ρ σ) = _
       exact congrArg (fun x => mu R σ.1 ⊤ * x) hprod.symm
     _ = ∑ σ ∈ Finset.Ici ρ, mu R σ ⊤ * partitionProduct m σ := by
       rw [Finset.sum_subtype (Finset.Ici ρ)
