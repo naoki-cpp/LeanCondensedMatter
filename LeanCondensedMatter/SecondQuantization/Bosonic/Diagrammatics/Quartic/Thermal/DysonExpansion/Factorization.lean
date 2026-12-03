@@ -99,7 +99,7 @@ theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
         QuarticDiagram.orderedThermalPairingValue_eq_prod_components ε β μ d orders shuffle,
         QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrder ε d orders shuffle τ]
       simp only [FamilySlotShuffleTo.ambientIntegrand, QuarticDiagram.dysonThermalIntegrand,
-        Common.QuarticDiagram.restrictComponentConnected, Finset.prod_mul_distrib])
+        Finset.prod_mul_distrib])
     (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
       (continuous_const.mul
         (Common.continuous_quarticVertexSequenceTimeFactor ε
