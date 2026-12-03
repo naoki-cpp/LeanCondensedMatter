@@ -57,37 +57,6 @@ private theorem QuarticDiagram.componentOrderedLeg_lt_iff_slot_lt
     (orderedQuarticLegEquiv (B : Finset (Fin N)).card p).2
     (orderedQuarticLegEquiv (C : Finset (Fin N)).card q).2 hslot_ne
 
-/-- Distinct components have an even number of geometric crossings because each
-interaction vertex contributes a complete four-leg block. -/
-private theorem QuarticDiagram.componentGeometricCrossingCount_mod_two_eq_zero
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
-    (B C : d.vertexGraph.componentPartitionOn.parts) (hBC : B ≠ C) :
-    (d.pairingInOrder (d.assembleVertexOrder orders shuffle)).componentGeometricCrossingCount
-        (d.componentPairEquiv orders shuffle) B C % 2 = 0 := by
-  classical
-  let fiber := (orderedQuarticLegEquiv (C : Finset (Fin N)).card).trans
-    (Equiv.sigmaEquivProd (Fin (C : Finset (Fin N)).card) (Fin 4)).symm
-  exact Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
-    (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
-    (d.componentPairEquiv orders shuffle)
-    (fun D => ((d.restrictComponent D.2).pairingInOrder (orders D)).pairEndpointEquiv)
-    (fun D p => d.componentOrderedLeg shuffle D p)
-    (fun D p => Or.inl (by
-      apply Prod.ext <;>
-        simp [Combinatorics.PairingOn.pairEndpointEquiv_apply,
-          Combinatorics.pairEndpointAt,
-          d.componentPairEquiv_apply]))
-    B C hBC
-    fiber
-    (fun p q r hqr => by
-      rw [d.componentOrderedLeg_lt_iff_slot_lt shuffle C B (Ne.symm hBC) q p,
-        d.componentOrderedLeg_lt_iff_slot_lt shuffle C B (Ne.symm hBC) r p]
-      change (orderedQuarticLegEquiv (C : Finset (Fin N)).card q).1 =
-        (orderedQuarticLegEquiv (C : Finset (Fin N)).card r).1 at hqr
-      rw [hqr])
-    (fun _ => by decide)
-
 /-- The assembled global crossing count has the same parity as the sum of component-local crossing
 counts. -/
 theorem QuarticDiagram.pairingInOrder_crossingCount_mod_two_eq_sum_components
@@ -96,23 +65,22 @@ theorem QuarticDiagram.pairingInOrder_crossingCount_mod_two_eq_sum_components
     (d.pairingInOrder (d.assembleVertexOrder orders shuffle)).crossingCount % 2 =
       (∑ B : d.vertexGraph.componentPartitionOn.parts,
         ((d.restrictComponent B.2).pairingInOrder (orders B)).crossingCount) % 2 := by
-  rw [Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_componentCrossingCount_of_geometric_even
+  classical
+  exact PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
     (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
+    (fun B => (d.restrictComponent B.2).pairingInOrder (orders B))
     (d.componentPairEquiv orders shuffle)
-    (fun B C hBC =>
-      d.componentGeometricCrossingCount_mod_two_eq_zero orders shuffle B C hBC)]
-  apply congrArg (fun n : ℕ => n % 2)
-  apply Finset.sum_congr rfl
-  intro B _
-  exact Combinatorics.PairingOn.componentCrossingCount_self_eq
-    (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
-    ((d.restrictComponent B.2).pairingInOrder (orders B))
-    (d.componentPairEquiv orders shuffle) B
-    (Equiv.refl (d.LocalOrderedPair orders B))
-    (d.componentOrderedLeg shuffle B)
-    (d.componentOrderedLeg_strictMono shuffle B)
-    (fun pr => by
-      simpa using d.componentPairEquiv_apply orders shuffle B pr)
+    (d.componentOrderedLeg shuffle) (d.componentOrderedLeg_strictMono shuffle)
+    (d.componentPairEquiv_apply orders shuffle)
+    (fun B => (orderedQuarticLegEquiv (B : Finset (Fin N)).card).trans
+      (Equiv.sigmaEquivProd (Fin (B : Finset (Fin N)).card) (Fin 4)).symm)
+    (fun B C hBC p q r hqr => by
+      rw [d.componentOrderedLeg_lt_iff_slot_lt shuffle C B (Ne.symm hBC) q p,
+        d.componentOrderedLeg_lt_iff_slot_lt shuffle C B (Ne.symm hBC) r p]
+      change (orderedQuarticLegEquiv (C : Finset (Fin N)).card q).1 =
+        (orderedQuarticLegEquiv (C : Finset (Fin N)).card r).1 at hqr
+      rw [hqr])
+    (fun _ _ => by decide)
 
 /-- Pairing weight factors over connected components for every component shuffle. -/
 theorem QuarticDiagram.pairingInOrder_weight_eq_prod_components
