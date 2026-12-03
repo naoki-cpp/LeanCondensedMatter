@@ -209,12 +209,12 @@ theorem pauliVectorCoefficient_one (axis : PauliAxis) :
 
 /-- The vector coordinate functionals are dual to the Pauli basis. -/
 theorem pauliVectorCoefficient_pauliBasis (basis axis : PauliAxis) :
-    pauliVectorCoefficient (pauliBasis basis) axis = Pi.single basis (1 : ℂ) axis := by
-  rw [pauliVectorCoefficient_eq_half_trace]
-  have h := trace_pauliBasis_mul_pauliCombination axis (Pi.single basis (1 : ℂ))
-  rw [show pauliCombination (Pi.single basis (1 : ℂ)) = pauliBasis basis by
-    cases basis <;> simp [pauliCombination_eq_components, pauliBasis, Pi.single_apply]] at h
-  rw [h]
+    pauliVectorCoefficient (pauliBasis basis) axis = if axis = basis then 1 else 0 := by
+  let u : PauliAxis → ℂ := fun a => if a = basis then 1 else 0
+  have hu : pauliCombination u = pauliBasis basis := by
+    cases basis <;> simp [u, pauliCombination_eq_components, pauliBasis]
+  rw [pauliVectorCoefficient_eq_half_trace, ← hu, trace_pauliBasis_mul_pauliCombination]
+  change 2 * u axis / 2 = u axis
   ring
 
 /-- Scalar coordinate in matrix entries. -/
