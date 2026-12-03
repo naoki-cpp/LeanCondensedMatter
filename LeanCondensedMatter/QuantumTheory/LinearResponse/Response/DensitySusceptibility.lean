@@ -45,7 +45,7 @@ theorem continuous_commutatorSusceptibility_of_diagonal_density
       ← ContinuousLinearMap.adjoint_inner_left B, ContinuousLinearMap.adjoint_inner_right]
   have hexpect : Continuous (fun t : ℝ => ρ.expectation ⁅heisenbergEvolution U t A, B⁆) := by
     simpa only [DensityOperator.expectation_apply] using
-      ρ.isTraceClass.continuous_trace_comp_right_of_diagonal ρ.pos b w hρ
+      ρ.isTraceClass.continuous_trace_comp_right_of_diagonal b (fun i => (w i : ℂ)) hρ
         (fun t : ℝ => ⁅heisenbergEvolution U t A, B⁆) (2 * ‖A‖ * ‖B‖)
         (fun t => by simpa only [heisenbergEvolution_zero] using
           norm_lie_heisenbergEvolution_le U A B t 0) hcoeff
