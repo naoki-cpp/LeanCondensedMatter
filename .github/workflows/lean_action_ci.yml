@@ -61,6 +61,7 @@ jobs:
               - 'lake-manifest.json'
               - 'scripts/CheckDuplicates.lean'
               - 'scripts/CheckNoSorry.lean'
+              - '.github/scripts/enable_curl_retry.sh'
               - '.github/workflows/lean_action_ci.yml'
             advisory:
               - 'scripts/check_declaration_catalog.py'
@@ -136,7 +137,10 @@ jobs:
         with:
           path: .lake/build
           key: project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          # Prefer the exact base/previous commit in each accessible cache scope;
+          # retain the existing prefix fallback for cancelled builds and PR revisions.
           restore-keys: |
+            project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
             project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
 
       # lean-action unconditionally uses curl to fetch elan. Retry transient
@@ -155,6 +159,14 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: auto
 
+      # Save the full build before optional advisory work can fail or be cancelled.
+      - name: Save project build cache
+        if: steps.lean-build.outcome == 'success' && steps.project-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/build
+          key: ${{ steps.project-cache.outputs.cache-primary-key }}
+
       - name: Validate theorem replacement search
         if: needs.changes.outputs.advisory == 'true'
         run: lake env lean scripts/TheoremReplacementAudit.lean
@@ -171,13 +183,6 @@ jobs:
       - name: Merge theorem replacement findings
         if: needs.changes.outputs.advisory == 'true'
         run: python3 scripts/merge_theorem_replacements.py
-
-      - name: Save project build cache
-        if: steps.lean-build.outcome == 'success' && steps.project-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: .lake/build
-          key: ${{ steps.project-cache.outputs.cache-primary-key }}
 
       # The declaration audits now take seconds. Reuse the built library and
       # Mathlib installation instead of provisioning three additional runners.
@@ -201,8 +206,14 @@ jobs:
       - name: Report Lean cache footprint
         if: always()
         shell: bash
+        env:
+          PRIMARY_KEY: ${{ steps.project-cache.outputs.cache-primary-key }}
+          MATCHED_KEY: ${{ steps.project-cache.outputs.cache-matched-key }}
+          EXACT_HIT: ${{ steps.project-cache.outputs.cache-hit }}
         run: |
           echo "## Lean cache footprint" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Requested cache: `%s`\n\nRestored cache: `%s`\n\nExact hit: `%s`\n\n' \
+            "$PRIMARY_KEY" "${MATCHED_KEY:-none}" "${EXACT_HIT:-false}" >> "$GITHUB_STEP_SUMMARY"
           for path in .lake/build .lake/packages; do
             if [ -e "$path" ]; then
               du -sh "$path" | tee -a "$GITHUB_STEP_SUMMARY"
