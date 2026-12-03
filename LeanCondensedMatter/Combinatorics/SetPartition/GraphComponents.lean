@@ -31,6 +31,15 @@ theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
     rw [← he, ← h x hx]
     exact π.part_mem.2 hx
 
+/-- Families indexed by the parts of equal partitions agree heterogeneously
+when their values agree at every common part. -/
+theorem partFamily_heq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
+    {T : Finset α → Type*} (π σ : Finpartition s) (h : π = σ)
+    (F : ∀ B : π.parts, T B.1) (G : ∀ B : σ.parts, T B.1)
+    (hFG : ∀ B hB hB', F ⟨B, hB⟩ = G ⟨B, hB'⟩) : HEq F G := by
+  subst σ
+  exact heq_of_eq (funext fun B => hFG B.1 B.2 B.2)
+
 end Finpartition
 
 namespace SimpleGraph
