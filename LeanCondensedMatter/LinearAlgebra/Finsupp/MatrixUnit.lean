@@ -14,7 +14,7 @@ namespace Finsupp
 variable {R ι : Type*} [CommSemiring R]
 
 /-- Send the coordinate at `j` to the coordinate at `i`, annihilating the others. -/
-def matrixUnit (i j : ι) : (ι →₀ R) →ₗ[R] (ι →₀ R) :=
+noncomputable def matrixUnit (i j : ι) : (ι →₀ R) →ₗ[R] (ι →₀ R) :=
   (Finsupp.lsingle i).comp (Finsupp.lapply j)
 
 @[simp]
