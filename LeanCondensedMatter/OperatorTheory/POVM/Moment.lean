@@ -59,8 +59,8 @@ theorem vectorMeasure_eq_of_common_firstMoments
     (hP : ∀ x, (P.vectorMeasure x).Regular)
     (hQ : ∀ x, (Q.vectorMeasure x).Regular)
     (A : C_c(Ω, ℝ) → { T : H →L[ℂ] H // IsSelfAdjoint T })
-    (hPA : ∀ f, P.RepresentsFirstMoment f (A f))
-    (hQA : ∀ f, Q.RepresentsFirstMoment f (A f))
+    (hPA : ∀ f : C_c(Ω, ℝ), P.RepresentsFirstMoment (fun t => f t) (A f))
+    (hQA : ∀ f : C_c(Ω, ℝ), Q.RepresentsFirstMoment (fun t => f t) (A f))
     (x : H) : P.vectorMeasure x = Q.vectorMeasure x := by
   letI := hP x
   letI := hQ x
