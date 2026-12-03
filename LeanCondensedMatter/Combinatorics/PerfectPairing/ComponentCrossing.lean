@@ -75,8 +75,8 @@ theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCo
     (hposition B) (hposition C)
 
 /-- A geometric crossing count between distinct components is even when one component's
-positions form even-sized fibers and their order relative to the other component is constant
-within each fiber. The result is independent of how the local pairing is represented. -/
+positions form even-sized dependent fibers and their order relative to the other component is constant
+within each fiber. Empty fibers are allowed. The result is independent of how the local pairing is represented. -/
 theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
     {P : ι → Type*} [∀ B, Finite (P B)] (pairing : PairingOn α)
     (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair)
@@ -87,12 +87,11 @@ theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
       (e ⟨B, p⟩).1 =
         (position B (endpointEquiv B (p, 1)), position B (endpointEquiv B (p, 0))))
     (B C : ι) (hBC : B ≠ C)
-    {β γ : Type*} [Finite β] [Fintype γ]
-    (fiber : P C ≃ β × γ) (reference : β → P C)
-    (huniform : ∀ (p : P B) (q : P C),
-      (position C q < position B p) =
-        (position C (reference (fiber q).1) < position B p))
-    (hcard : 2 ∣ Fintype.card γ) :
+    {β : Type*} {γ : β → Type*} [Finite β] [∀ v, Fintype (γ v)]
+    (fiber : P C ≃ Σ v : β, γ v)
+    (huniform : ∀ (p : P B) (q r : P C), (fiber q).1 = (fiber r).1 →
+      (position C q < position B p) ↔ (position C r < position B p))
+    (hcard : ∀ v, 2 ∣ Fintype.card (γ v)) :
     pairing.componentGeometricCrossingCount e B C % 2 = 0 := by
   classical
   letI : (D : ι) → Fintype (P D) := fun D => Fintype.ofFinite (P D)
@@ -101,16 +100,21 @@ theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
     e endpointEquiv position hposition B C hBC]
   apply Nat.mod_eq_zero_of_dvd
   refine Finset.dvd_sum fun p _ => ?_
-  have hsum :
-      (∑ q : P C, if position C q < position B p then 1 else 0) =
-        ∑ q : P C, (fun v : β =>
-          if position C (reference v) < position B p then 1 else 0) (fiber q).1 := by
-    apply Finset.sum_congr rfl
-    intro q _
-    simpa only [huniform p q]
-  rw [hsum]
-  exact Fintype.dvd_sum_equiv_fst_of_dvd_card fiber
-    (fun v : β => if position C (reference v) < position B p then 1 else 0) hcard
+  rw [← Equiv.sum_comp fiber.symm, Fintype.sum_sigma]
+  refine Finset.dvd_sum fun v _ => ?_
+  by_cases h : Nonempty (γ v)
+  · let q := Classical.choice h
+    have hsum :
+        (∑ j : γ v, if position C (fiber.symm ⟨v, j⟩) < position B p then 1 else 0) =
+          ∑ _ : γ v, if position C (fiber.symm ⟨v, q⟩) < position B p then 1 else 0 := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [huniform p (fiber.symm ⟨v, j⟩) (fiber.symm ⟨v, q⟩) (by simp)]
+    rw [hsum]
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact dvd_mul_of_dvd_left (hcard v) _
+  · letI : IsEmpty (γ v) := not_nonempty_iff.mp h
+    simp
 
 /-- The diagonal component crossing count agrees with a local pairing's crossing count when
 the component equivalence maps local normalized pairs by a strictly monotone ambient position
