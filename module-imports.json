@@ -268,8 +268,8 @@
       "name": "LeanCondensedMatter.Analysis.Inequalities.PeierlsBogoliubov",
       "sourceFile": "LeanCondensedMatter/Analysis/Inequalities/PeierlsBogoliubov.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
-        "LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus"
+        "LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus",
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation"
       ],
       "externalImportCount": 7
     },
@@ -368,30 +368,6 @@
       "sourceFile": "LeanCondensedMatter/Analysis/ODE.lean",
       "imports": [],
       "externalImportCount": 12
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Operator.Diagonal",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/Diagonal.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
-        "LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus"
-      ],
-      "externalImportCount": 7
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator/DiagonalExpectation.lean",
-      "imports": [],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Analysis.Operator",
-      "sourceFile": "LeanCondensedMatter/Analysis/Operator.lean",
-      "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Diagonal",
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Analysis.OrderedSimplex.BinarySlotShuffle",
@@ -514,7 +490,6 @@
         "LeanCondensedMatter.Analysis.Lorentzian",
         "LeanCondensedMatter.Analysis.Matrix",
         "LeanCondensedMatter.Analysis.ODE",
-        "LeanCondensedMatter.Analysis.Operator",
         "LeanCondensedMatter.Analysis.OrderedSimplex",
         "LeanCondensedMatter.Analysis.PowerSeries",
         "LeanCondensedMatter.Analysis.SpecialFunctions"
@@ -615,7 +590,7 @@
       "name": "LeanCondensedMatter.Combinatorics.FiniteIndex.Block",
       "sourceFile": "LeanCondensedMatter/Combinatorics/FiniteIndex/Block.lean",
       "imports": [],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.FiniteIndex.DeletedPositions",
@@ -848,8 +823,12 @@
       "sourceFile": "LeanCondensedMatter/Combinatorics/PerfectPairing/VertexDiagram.lean",
       "imports": [
         "LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition",
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing",
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentDecomposition",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction",
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph"
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
+        "LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct",
+        "LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle"
       ],
       "externalImportCount": 1
     },
@@ -1001,7 +980,7 @@
       "name": "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle",
       "sourceFile": "LeanCondensedMatter/Combinatorics/Shuffle/FamilySlotShuffle.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
@@ -1199,7 +1178,7 @@
       "name": "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
       "sourceFile": "LeanCondensedMatter/FunctionalAnalysis/InnerProductSpace/HilbertBasis.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Series",
@@ -1221,8 +1200,8 @@
       "name": "LeanCondensedMatter.Geometry.Berry.Pointwise",
       "sourceFile": "LeanCondensedMatter/Geometry/Berry/Pointwise.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
-        "LeanCondensedMatter.LinearAlgebra.Matrix.Pauli"
+        "LeanCondensedMatter.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation"
       ],
       "externalImportCount": 6
     },
@@ -3067,7 +3046,7 @@
       "name": "LeanCondensedMatter.OperatorAlgebra.Fredholm",
       "sourceFile": "LeanCondensedMatter/OperatorAlgebra/Fredholm.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Diagonal"
+        "LeanCondensedMatter.OperatorTheory.Diagonal"
       ],
       "externalImportCount": 2
     },
@@ -3112,10 +3091,10 @@
       "name": "LeanCondensedMatter.OperatorAlgebra.TraceClass.General",
       "sourceFile": "LeanCondensedMatter/OperatorAlgebra/TraceClass/General.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Diagonal",
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
         "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
-        "LeanCondensedMatter.OperatorAlgebra.Ideals.HilbertSchmidt"
+        "LeanCondensedMatter.OperatorAlgebra.Ideals.HilbertSchmidt",
+        "LeanCondensedMatter.OperatorTheory.Diagonal",
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation"
       ],
       "externalImportCount": 2
     },
@@ -3132,10 +3111,10 @@
       "name": "LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral",
       "sourceFile": "LeanCondensedMatter/OperatorAlgebra/TraceClass/Spectral.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation",
         "LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus",
         "LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops",
         "LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace",
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation",
         "LeanCondensedMatter.OperatorTheory.Spectral.EigenvectorFamily"
       ],
       "externalImportCount": 3
@@ -3144,11 +3123,11 @@
       "name": "LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace",
       "sourceFile": "LeanCondensedMatter/OperatorAlgebra/TraceClass/Trace.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Diagonal",
         "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.OperatorAlgebra.Ideals.HilbertSchmidt",
         "LeanCondensedMatter.OperatorAlgebra.Polar",
-        "LeanCondensedMatter.OperatorAlgebra.TraceClass.General"
+        "LeanCondensedMatter.OperatorAlgebra.TraceClass.General",
+        "LeanCondensedMatter.OperatorTheory.Diagonal"
       ],
       "externalImportCount": 1
     },
@@ -3176,6 +3155,21 @@
         "LeanCondensedMatter.OperatorAlgebra.TraceClass"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorTheory.Diagonal",
+      "sourceFile": "LeanCondensedMatter/OperatorTheory/Diagonal.lean",
+      "imports": [
+        "LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus",
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation"
+      ],
+      "externalImportCount": 7
+    },
+    {
+      "name": "LeanCondensedMatter.OperatorTheory.DiagonalExpectation",
+      "sourceFile": "LeanCondensedMatter/OperatorTheory/DiagonalExpectation.lean",
+      "imports": [],
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.OperatorTheory.Evolution.Bounded",
@@ -3216,7 +3210,7 @@
       "name": "LeanCondensedMatter.OperatorTheory.POVM.Basic",
       "sourceFile": "LeanCondensedMatter/OperatorTheory/POVM/Basic.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation"
       ],
       "externalImportCount": 6
     },
@@ -3285,7 +3279,7 @@
       "name": "LeanCondensedMatter.OperatorTheory.Spectral.ScalarSpectral",
       "sourceFile": "LeanCondensedMatter/OperatorTheory/Spectral/ScalarSpectral.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.DiagonalExpectation"
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation"
       ],
       "externalImportCount": 7
     },
@@ -3346,6 +3340,8 @@
       "name": "LeanCondensedMatter.OperatorTheory",
       "sourceFile": "LeanCondensedMatter/OperatorTheory.lean",
       "imports": [
+        "LeanCondensedMatter.OperatorTheory.Diagonal",
+        "LeanCondensedMatter.OperatorTheory.DiagonalExpectation",
         "LeanCondensedMatter.OperatorTheory.Evolution.Bounded",
         "LeanCondensedMatter.OperatorTheory.Exponential",
         "LeanCondensedMatter.OperatorTheory.FunctionSpace",
@@ -4158,6 +4154,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Data.lean",
       "imports": [
+        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition"
       ],
@@ -4890,8 +4887,7 @@
         "LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Factorization",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Pairing",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries"
       ],
       "externalImportCount": 0
     },
@@ -5285,7 +5281,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/CompletedSpace/CoordinateProjection.lean",
       "imports": [
-        "LeanCondensedMatter.Analysis.Operator.Diagonal",
+        "LeanCondensedMatter.OperatorTheory.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal"
       ],
       "externalImportCount": 1
@@ -5612,36 +5608,18 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Components/ComponentDecompositionEquiv.lean",
-      "imports": [
-        "LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Components/ComponentRestriction.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Connected"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Connected",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Core/Connected.lean",
       "imports": [
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Core/Diagram.lean",
       "imports": [
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.Core",
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg"
       ],
       "externalImportCount": 0
@@ -5670,17 +5648,6 @@
         "LeanCondensedMatter.Analysis.OrderedSimplex.FamilyShuffle",
         "LeanCondensedMatter.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentGlobalCrossingParity"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentGlobalCrossingParity",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Factorization/ComponentGlobalCrossingParity.lean",
-      "imports": [
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing",
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight"
       ],
@@ -5702,17 +5669,7 @@
         "LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentDecomposition",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints",
         "LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.FixedOrderComponentPair",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Pairing/FixedOrderComponentPair.lean",
-      "imports": [
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.Crossing",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing"
       ],
       "externalImportCount": 0
     },
@@ -5720,17 +5677,13 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Connected",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentGlobalCrossingParity",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.TwoPointLegEmbedding",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.FixedOrderComponentPair"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing"
       ],
       "externalImportCount": 0
     },
@@ -7051,7 +7004,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.AmplitudeFactorization",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/Quartic/Wick/AmplitudeFactorization.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.Amplitude"
       ],
