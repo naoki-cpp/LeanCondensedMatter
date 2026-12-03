@@ -68,14 +68,10 @@ noncomputable def quarticDiagramEquivOrderedData {S : Finset (Fin N)} {k : ℕ}
       simp
     · simp [QuarticDiagram.pairingInOrder]
 
-/-- A vertex order exists for every finite vertex set. -/
-noncomputable def someVertexOrder (S : Finset (Fin N)) : QuarticVertexOrder S :=
-  ((Fintype.equivFin (↥S)).trans (finCongr (Fintype.card_coe S))).symm
-
 /-- The number of vertex orders is `S.card!`. -/
 theorem card_quarticVertexOrder (S : Finset (Fin N)) :
     Fintype.card (QuarticVertexOrder S) = S.card.factorial := by
-  rw [Fintype.card_equiv (someVertexOrder S), Fintype.card_fin]
+  rw [Fintype.card_equiv (quarticVertexEquiv S), Fintype.card_fin]
 
 end Common
 end SecondQuantization
