@@ -430,20 +430,20 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude` — The local external-support factor is the standalone Dyson amplitude on the consecutive support slots.
 - `SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum` — The full Dyson-signed amplitude factors into the standalone external-support amplitude and the ordered complementary vacuum factor on strictly antitone vacuum chambers.
 - `SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData` — The complementary vacuum factor agrees with the ordered vacuum data of the support shuffle.
-- `LocallyFiniteHopping.operator_latticeKet` — canonical
-  `[simp]` evaluation of the hopping operator on a localized site ket.
-- `LocallyFiniteHopping.amplitude_eq` — canonical `[simp]`
+- `LocallyFiniteOperator.operator_single` — canonical `[simp]` evaluation of a locally finite
+  operator on a scaled coordinate basis vector.
+- `LocallyFiniteOperator.amplitude_eq` — canonical `[simp]`
   normalization of the named hopping matrix element to the corresponding column coefficient.
   Source-level validation proofs use this rule even when simplification erases the compiled
   dependency edge.
-- `LocallyFiniteHopping.amplitude_eq_zero_of_not_mem` —
+- `LocallyFiniteOperator.amplitude_eq_zero_of_not_mem` —
   canonical incoming-locality consequence: hopping amplitudes vanish outside the finite incident
   neighborhood.
-- `LocallyFiniteHopping.amplitude_swap_eq_zero_of_not_mem` —
+- `LocallyFiniteOperator.amplitude_swap_eq_zero_of_not_mem` —
   canonical outgoing-locality companion to `amplitude_eq_zero_of_not_mem`.
-- `LocallyFiniteHopping.bondOperator_swap` — canonical
+- `LocallyFiniteOperator.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
-- `LocallyFiniteHopping.lie_siteProjector` —
+- `LocallyFiniteOperator.lie_matrixUnit_self` —
   one-particle local continuity identity expressing the hopping/projector commutator as the finite
   outgoing bond-operator sum.
 - `SecondQuantization.Fermionic.Lattice.bondCurrent_swap` — physical orientation-reversal law for
@@ -692,7 +692,7 @@ for theorem-audit suppression. Lean compiles proof-valued structure-field projec
 audit. The definition listed here also lies outside that audit.
 
 - **`QuantumTheory.Transport.FiniteDisorderEnsemble.probability_sum`** — structure-field normalization of the finite disorder ensemble: all configuration probability weights sum to one.
-- **`LocallyFiniteHopping.self_mem`** — structure-field locality invariant: each site belongs to its own finite incident neighborhood.
+- **`LocallyFiniteOperator.self_mem`** — structure-field locality invariant: each site belongs to its own finite incident neighborhood.
 - **`Combinatorics.SlotShuffle.sdiffLeftSlotsOrderEquiv`** — public finite-set order equivalence used by two independent diagram-standardization modules.
 - **`Finpartition.blockContainingEquivPowerset`** — canonical equivalence between subsets of a finite set containing a distinguished element and subsets of its complement. Its current counting consumer uses the equivalence internally, but the bijection is a standalone combinatorial fact, not a proof-stage forwarding wrapper.
 - **`Combinatorics.Pairing.eraseZeroPairEmbedding`** — canonical embedding of the smaller pairing's ordered pair positions into the ambient pairing; unlike a caller-specific cast it preserves the pair index abstraction.

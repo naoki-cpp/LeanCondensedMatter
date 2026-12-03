@@ -15,7 +15,7 @@ complex derivatives depend neither on fermionic statistics nor on a Fock-space r
 Bounded and second-quantized realizations are defined downstream.
 -/
 
-namespace LocallyFiniteHopping
+namespace LocallyFiniteOperator
 
 open QuantumTheory.PeierlsPhase
 
@@ -27,7 +27,7 @@ This is the link contribution, not the full hopping Hamiltonian. Link variables 
 from a uniform vector potential. Geometric link coordinates and their finite-lattice aggregation
 are owned by `Lattice.GeometricCurrent` and `Lattice.GeometricPeierls`; response and conductivity
 specializations remain downstream in `Fermionic.Transport`. -/
-noncomputable def peierlsBondHamiltonian (K : LocallyFiniteHopping Site)
+noncomputable def peierlsBondHamiltonian (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   peierlsForwardPhase ℏ q A •
@@ -36,7 +36,7 @@ noncomputable def peierlsBondHamiltonian (K : LocallyFiniteHopping Site)
       (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
 
 @[simp]
-theorem peierlsBondHamiltonian_zero (K : LocallyFiniteHopping Site)
+theorem peierlsBondHamiltonian_zero (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     K.peierlsBondHamiltonian ℏ q x y 0 =
       K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y +
@@ -44,14 +44,14 @@ theorem peierlsBondHamiltonian_zero (K : LocallyFiniteHopping Site)
   simp [peierlsBondHamiltonian]
 
 /-- The one-particle continuity-derived current on an oriented bond. -/
-noncomputable def oneParticleBondCurrent (K : LocallyFiniteHopping Site)
+noncomputable def oneParticleBondCurrent (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   peierlsCoupling ℏ q • K.bondOperator x y
 
 /-- The Peierls link Hamiltonian has derivative equal to minus the one-particle bond current. -/
 theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (K.peierlsBondHamiltonian ℏ q x y)
       (-K.oneParticleBondCurrent ℏ q x y) 0 := by
   have hforward := hasAlgebraicDerivAt_smul_const
@@ -69,7 +69,7 @@ theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
 
 /-- Peierls-dependent one-particle current on an oriented bond, defined as the explicit negative
 link-Hamiltonian derivative. -/
-noncomputable def peierlsBondCurrentOperator (K : LocallyFiniteHopping Site)
+noncomputable def peierlsBondCurrentOperator (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   (peierlsCoupling ℏ q * peierlsForwardPhase ℏ q A) •
@@ -79,7 +79,7 @@ noncomputable def peierlsBondCurrentOperator (K : LocallyFiniteHopping Site)
 
 /-- The first source derivative of the Peierls current. Both hopping orientations carry the
 coefficient `-(i q / ℏ)²`; it is kept in factorized form to match the derivative construction. -/
-noncomputable def oneParticleBondContact (K : LocallyFiniteHopping Site)
+noncomputable def oneParticleBondContact (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   (peierlsCoupling ℏ q * (-peierlsCoupling ℏ q)) •
@@ -90,7 +90,7 @@ noncomputable def oneParticleBondContact (K : LocallyFiniteHopping Site)
 /-- The bond contact is the zero-source Peierls bond Hamiltonian multiplied by
 `-(i q / ℏ)²`. This is the bond-level diamagnetic identity behind the contact term. -/
 theorem oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     K.oneParticleBondContact ℏ q x y =
       (-((peierlsCoupling ℏ q) ^ 2)) •
         K.peierlsBondHamiltonian ℏ q x y 0 := by
@@ -100,7 +100,7 @@ theorem oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero
 
 /-- At zero gauge field, the Peierls current family is the continuity-derived current. -/
 @[simp]
-theorem peierlsBondCurrentOperator_zero (K : LocallyFiniteHopping Site)
+theorem peierlsBondCurrentOperator_zero (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     K.peierlsBondCurrentOperator ℏ q x y 0 =
       K.oneParticleBondCurrent ℏ q x y := by
@@ -109,7 +109,7 @@ theorem peierlsBondCurrentOperator_zero (K : LocallyFiniteHopping Site)
 
 /-- The source derivative of the Peierls current is the one-particle contact operator. -/
 theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (K.peierlsBondCurrentOperator ℏ q x y)
       (K.oneParticleBondContact ℏ q x y) 0 := by
   have hforward := hasAlgebraicDerivAt_smul_const
@@ -123,4 +123,4 @@ theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
   unfold peierlsBondCurrentOperator oneParticleBondContact
   exact hforward.add hreverse
 
-end LocallyFiniteHopping
+end LocallyFiniteOperator

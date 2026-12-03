@@ -4,6 +4,7 @@ import LeanCondensedMatter.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.LinearAlgebra.FiniteComponents
 import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.LinearAlgebra.Finsupp.LocallyFiniteOperator
 import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly
@@ -17,6 +18,6 @@ set_option linter.style.header false
 /-!
 # Linear algebra
 
-Affine translations, eigenspace transport, natural-domain composition of partial linear maps, finite weighted sums, finite-component endomorphisms, finitely supported linear maps, matrix units, diagonal endomorphisms and support shifts,
+Affine translations, eigenspace transport, natural-domain composition of partial linear maps, finite weighted sums, finite-component endomorphisms, finitely supported linear maps, matrix units, locally finite and diagonal endomorphisms and support shifts,
 Cartesian matrix projectors, Pauli algebra, integral reflections and planar Gram identities.
 -/

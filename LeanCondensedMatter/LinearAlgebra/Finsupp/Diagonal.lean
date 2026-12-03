@@ -1,4 +1,5 @@
 import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
+import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
 import Mathlib.Data.Finsupp.Pointwise
@@ -62,5 +63,25 @@ theorem diagonalOperator_eq_sum_matrixUnit [Fintype Config] (a : Config → R) :
   intro i
   simp [diagonalOperator_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
     Finsupp.single_apply, mul_ite]
+
+section CommRing
+
+variable {S ι : Type*} [CommRing S]
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- In the coordinate basis, the commutator with a diagonal endomorphism is
+entrywise multiplication by the difference of the diagonal coefficients.
+No finiteness or locality hypothesis on the endomorphism is needed. -/
+theorem lie_diagonalOperator_single_apply
+    (A : (ι →₀ S) →ₗ[S] (ι →₀ S)) (d : ι → S) (i j : ι) :
+    ⁅A, diagonalOperator d⁆ (Finsupp.single j 1) i =
+      (d j - d i) * A (Finsupp.single j 1) i := by
+  change (A (diagonalOperator d (Finsupp.single j 1)) -
+    diagonalOperator d (A (Finsupp.single j 1))) i = _
+  rw [Finsupp.sub_apply, diagonalOperator_single, map_smul, Finsupp.smul_apply,
+    diagonalOperator_apply, smul_eq_mul, sub_mul]
+
+end CommRing
 
 end Finsupp

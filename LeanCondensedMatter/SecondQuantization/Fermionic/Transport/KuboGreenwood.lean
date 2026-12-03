@@ -59,7 +59,7 @@ noncomputable def finiteKuboGreenwoodDirectionalConductivity
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (data : EnergyEigenbasisLehmannData system ι)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q ω η : ℝ) : ℂ :=
+    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) : ℂ :=
   finiteConductivityTableValue volume system.hbar ω η
     (finiteConductivityTableOfEigenbasis system data
       (boundedDirectionalResponseChannel system geometry direction K q))
@@ -72,7 +72,7 @@ theorem infiniteTimeAdiabaticDirectionalConductivity_eq_finiteKuboGreenwood
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (data : EnergyEigenbasisLehmannData system ι)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q ω η : ℝ) (hη : 0 < η) :
+    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) (hη : 0 < η) :
     infiniteTimeAdiabaticDirectionalConductivity volume
         system (eigenbasisNormalizedExpectation system data)
           geometry direction K q ω η =

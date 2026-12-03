@@ -83,18 +83,18 @@ theorem boundedOneBodyOperator_eq
   rfl
 
 /-- Bounded many-particle hopping Hamiltonian on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedHoppingHamiltonian (K : LocallyFiniteHopping Site) :
+noncomputable def boundedHoppingHamiltonian (K : LocallyFiniteOperator ℂ Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedLatticeOperator (hoppingHamiltonian K)
 
 /-- Bounded oriented bond-current observable on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : LocallyFiniteHopping Site)
+noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
     (x y : Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedLatticeOperator (bondCurrent ℏ q K x y)
 
 /-- Bounded Peierls-coupled link Hamiltonian on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedPeierlsBondHamiltonian (K : LocallyFiniteHopping Site)
+noncomputable def boundedPeierlsBondHamiltonian (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.peierlsBondHamiltonian ℏ q x y A)
@@ -103,7 +103,7 @@ noncomputable def boundedPeierlsBondHamiltonian (K : LocallyFiniteHopping Site)
 This identifies the one-body realization with the bounded fermionic current obtained by
 second quantization before transport to the finite Hilbert Fock space. -/
 theorem boundedOneBodyOperator_oneParticleBondCurrent
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y) =
       boundedBondCurrent ℏ q K x y := by
   change (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne)
@@ -115,7 +115,7 @@ theorem boundedOneBodyOperator_oneParticleBondCurrent
 
 /-- The Peierls derivative/current equivalence survives the finite-dimensional bounded transport. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (boundedPeierlsBondHamiltonian K ℏ q x y)
       (-boundedBondCurrent ℏ q K x y) 0 := by
   have h :=
@@ -132,7 +132,7 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
   simpa only [LieHom.coe_toLinearMap, map_neg, hcurrent] using h
 
 /-- Reversing a bond negates its bounded current observable. -/
-theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteHopping Site)
+theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
     (x y : Site) :
     boundedBondCurrent ℏ q K y x = -boundedBondCurrent ℏ q K x y := by
   change (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne) (bondCurrent ℏ q K y x) =
@@ -142,7 +142,7 @@ theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteHopping Site)
 /-- The algebraic local continuity equation survives exactly in the bounded finite-lattice Hilbert
 representation. -/
 theorem bounded_discrete_continuity (ℏ q : ℂ)
-    (K : LocallyFiniteHopping Site) (x : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (x : Site) :
     (Complex.I / ℏ) •
           ⁅boundedHoppingHamiltonian K, boundedLatticeOperator (siteChargeDensity q x)⁆ +
         ∑ y ∈ K.incident x, boundedBondCurrent ℏ q K x y = 0 := by
@@ -155,7 +155,7 @@ theorem bounded_discrete_continuity (ℏ q : ℂ)
 
 /-- The finite hopping Hamiltonian is the amplitude-weighted sum of bounded
 second-quantized matrix units. -/
-theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteHopping Site) :
+theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteOperator ℂ Site) :
     boundedHoppingHamiltonian K =
       ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
   change boundedOneBodyOperator K.operator = _
@@ -165,7 +165,7 @@ theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteHopping Si
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
 theorem boundedHoppingHamiltonian_siteCovariance
-    (K : LocallyFiniteHopping Site) (p : Equiv.Perm Site)
+    (K : LocallyFiniteOperator ℂ Site) (p : Equiv.Perm Site)
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
