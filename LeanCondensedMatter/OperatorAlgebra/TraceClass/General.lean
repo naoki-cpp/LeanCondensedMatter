@@ -48,7 +48,7 @@ def IsTraceClassWrt {ι : Type*} (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H)
 
 /-- A diagonal matrix element of `|T|` is the squared norm of
 `sqrt(|T|)` applied to the same vector. -/
-theorem diagonalExpectationValue_abs_eq_norm_sq_sqrt_abs
+private theorem diagonalExpectationValue_abs_eq_norm_sq_sqrt_abs
     (T : H →L[ℂ] H) (x : H) :
     diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x =
       ‖CFC.sqrt (CFC.abs T) x‖ ^ 2 := by
@@ -130,15 +130,15 @@ theorem diagonalExpectationValue_abs_eq_norm_inner_left_of_polar
 
 namespace IsTraceClass
 
-/-- If `U` is a left polar factor for `T`, the trace norm is the absolute diagonal
-pairing of `U` with `T` in every Hilbert basis. -/
-theorem traceNorm_eq_tsum_norm_inner_left_of_polar {T : H →L[ℂ] H}
+/-- The absolute diagonal pairing with a left polar factor sums to the trace norm
+in every Hilbert basis. -/
+theorem hasSum_norm_inner_left_of_polar {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (U : H →L[ℂ] H)
     (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    hT.traceNorm = ∑' i, ‖inner ℂ (U (d i)) (T (d i))‖ := by
-  rw [← (hT.hasSum_abs_diagonalExpectationValue d).tsum_eq]
-  exact tsum_congr fun i => diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hU (d i)
+    HasSum (fun i => ‖inner ℂ (U (d i)) (T (d i))‖) hT.traceNorm :=
+  (hT.hasSum_abs_diagonalExpectationValue d).congr_fun fun i =>
+    (diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hU (d i)).symm
 
 /-- The trace norm is nonnegative. -/
 theorem traceNorm_nonneg {T : H →L[ℂ] H} (hT : IsTraceClass T) :

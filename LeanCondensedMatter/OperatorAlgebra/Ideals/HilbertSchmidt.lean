@@ -111,7 +111,7 @@ theorem hasSum_norm_sq_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι ℂ H)
 `hasSum_norm_sq_adjoint_apply` twice — once for `T`, once for `T†` — and using
 `T†† = T` transports the sum of squared norms of `T` from any one basis to any other. This
 value-level result underlies the canonical basis-independent characterization below. -/
-theorem hasSum_norm_sq_apply_of_hasSum {ι κ : Type*} (d : HilbertBasis ι ℂ H)
+private theorem hasSum_norm_sq_apply_of_hasSum {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) {a : ℝ}
     (hd : HasSum (fun i => ‖T (d i)‖ ^ 2) a) :
     HasSum (fun j => ‖T (f j)‖ ^ 2) a := by
