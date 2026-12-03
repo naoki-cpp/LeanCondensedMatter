@@ -31,7 +31,7 @@ noncomputable def twoPointTimedEventAtomicOperators {n : ℕ} (ε : Mode → ℝ
       [externalFieldOperator ε (twoPointExternalTimes τ τ' e) (Common.twoPointExternalLabels i j e)]
   | .inr v =>
       List.ofFn fun l : Fin 4 =>
-        imaginaryTimeEvolve ε (σ v) (quarticLocalLegOperator (q v) l)
+        imaginaryTimeEvolve ε (σ v) (Common.quarticLocalLegOperator create annihilate (q v) l)
 
 private theorem twoPointTimedEventAtomicOperators_external {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) (e : Fin 2) :
@@ -44,7 +44,7 @@ theorem twoPointTimedEventAtomicOperators_interaction {n : ℕ} (ε : Mode → �
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) (v : Fin n) :
     twoPointTimedEventAtomicOperators ε i j τ τ' q σ (Sum.inr v) =
       List.ofFn (fun l : Fin 4 =>
-        imaginaryTimeEvolve ε (σ v) (quarticLocalLegOperator (q v) l)) :=
+        imaginaryTimeEvolve ε (σ v) (Common.quarticLocalLegOperator create annihilate (q v) l)) :=
   rfl
 
 /-- Expanding one mixed event into atomic operators preserves its represented operator product. -/

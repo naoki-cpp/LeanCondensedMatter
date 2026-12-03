@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.Unbounded.BoundedResolvent
+import LeanCondensedMatter.OperatorTheory.Unbounded.BoundedResolvent
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr

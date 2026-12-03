@@ -79,8 +79,7 @@ theorem finiteGibbsExpectation_mixedTimeOrderedVertexComp_eq_sum_pairingValue
           rw [twoPointTimedEventAtomicFields, twoPointTimedEventAtomicOperators_interaction,
             List.map_ofFn]
           exact congrArg List.ofFn (funext fun l => by
-            simpa [Function.comp_def, quarticLocalLegOperator,
-              Common.quarticLocalLegOperator] using
+            simpa [Function.comp_def, Common.quarticLocalLegOperator] using
               timedFieldOperator_eq_imaginaryTimeEvolve ε (σ v) (Common.quarticLocalLeg (q v) l))
     simp_rw [hmap]
   rw [hoperators] at hwick

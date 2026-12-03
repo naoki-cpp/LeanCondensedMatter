@@ -65,7 +65,7 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
           externalInsertionTimedEventAtomicOperators
               ε externalLabel externalTime q σ (.inr v) =
             List.ofFn (fun l : Fin 4 =>
-              imaginaryTimeEvolve ε (σ v) (quarticLocalLegOperator (q v) l)) := by
+              imaginaryTimeEvolve ε (σ v) (Common.quarticLocalLegOperator create annihilate (q v) l)) := by
         unfold externalInsertionTimedEventAtomicOperators
           externalInsertionTimedEventAtomicLegs
         rw [List.map_ofFn]

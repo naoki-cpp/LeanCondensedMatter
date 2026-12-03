@@ -6,7 +6,6 @@ import LeanCondensedMatter.Analysis.ODE
 import LeanCondensedMatter.Analysis.SpecialFunctions
 import LeanCondensedMatter.Analysis.Dyson
 import LeanCondensedMatter.Analysis.OrderedSimplex
-import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
 import LeanCondensedMatter.Analysis.Lorentzian
 import LeanCondensedMatter.Analysis.Operator
 import LeanCondensedMatter.Analysis.InfiniteSum
@@ -21,7 +20,7 @@ set_option linter.style.header false
 
 General mathematical infrastructure: matrices, Fourier analysis, lattice and spherical
 geometry, special functions, analytic power-series bridges, differential equations, Dyson expansions,
-ordered-simplex integration, functional calculus, operator theory, infinite sums, calculus,
+ordered-simplex integration, operator theory, infinite sums, calculus,
 conservation laws, and inequalities.
 
 For the separate one-dimensional weak conservation API, import
