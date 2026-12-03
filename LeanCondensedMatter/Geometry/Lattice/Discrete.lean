@@ -160,12 +160,11 @@ theorem lie_siteProjector (K : LocallyFiniteHopping Site) (x : Site) :
     · subst z
       by_cases hi : i ∈ K.incident x
       · simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
-          Finsupp.single_apply, mul_ite, hi]
+          Finsupp.single_apply, hi]
       · have hzero := (K.outside_incident hi).2
         simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
-          Finsupp.single_apply, mul_ite, hi, hzero]
-    · simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
-        Finsupp.single_apply, hz, Ne.symm hz]
+          Finsupp.single_apply, hi, hzero]
+    · simp [LinearMap.comp_apply, LinearMap.sum_apply, Ne.symm hz]
   have hPop :
       (siteProjector x).comp K.operator =
         ∑ y ∈ K.incident x, K.amplitude x y • Finsupp.matrixUnit x y := by
@@ -261,8 +260,9 @@ theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
     ⁅K.operator, geometry.directionalPosition direction⁆ =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         (geometry.bondCoordinate direction x y : ℂ) • K.bondOperator x y := by
-  let A (x y : Site) := (geometry.bondCoordinate direction x y : ℂ) •
-    (K.amplitude x y • Finsupp.matrixUnit x y)
+  let A (x y : Site) : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
+    (geometry.bondCoordinate direction x y : ℂ) •
+      (K.amplitude x y • Finsupp.matrixUnit x y)
   have hcomm : ⁅K.operator, geometry.directionalPosition direction⁆ =
       ∑ x : Site, ∑ y : Site, A x y := by
     rw [Finsupp.eq_sum_matrixUnit
