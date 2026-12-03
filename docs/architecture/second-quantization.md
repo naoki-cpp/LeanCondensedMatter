@@ -35,12 +35,12 @@ with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLatti
 fermionic bounded/Fock transports remain downstream.
 
 The algebraic one-particle space, matrix units, locally finite hopping model, bond operators,
-and local continuity identity are owned by `Analysis.Geometry.DiscreteLattice`. The paired site/internal
+and local continuity identity are owned by `Geometry.Lattice.Discrete`. The paired site/internal
 index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 
-Particle-statistics-independent site geometry and bond coordinates are owned by `Analysis.Geometry.DiscreteLattice`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
+Particle-statistics-independent site geometry and bond coordinates are owned by `Geometry.Lattice.Discrete`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
 
 Particle-statistics-independent one-body current semantics are not second-quantization declarations.
 They live upstream under `Analysis` and `QuantumTheory.ConservationLaw`; second-quantized layers only

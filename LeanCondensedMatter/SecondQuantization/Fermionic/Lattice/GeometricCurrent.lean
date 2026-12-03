@@ -1,5 +1,6 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent
-import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
+import LeanCondensedMatter.Geometry.Lattice.Discrete
 
 set_option linter.style.header false
 
@@ -242,8 +243,8 @@ theorem boundedDirectionalCurrent_siteCovariance
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
-    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (matrixUnit x y)) =
-      boundedOneBodyOperator (matrixUnit (e x) (e y))) :
+    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
+      boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedDirectionalCurrent geometry (direction.comp L) ℏ q K) =
       boundedDirectionalCurrent geometry direction ℏ q K := by
   unfold boundedDirectionalCurrent
@@ -266,8 +267,8 @@ theorem boundedMixedDirectionalContact_siteCovariance
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
-    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (matrixUnit x y)) =
-      boundedOneBodyOperator (matrixUnit (e x) (e y))) :
+    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
+      boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedMixedDirectionalContact geometry (measured.comp L) (source.comp L) ℏ q K) =
       boundedMixedDirectionalContact geometry measured source ℏ q K := by
   unfold boundedMixedDirectionalContact

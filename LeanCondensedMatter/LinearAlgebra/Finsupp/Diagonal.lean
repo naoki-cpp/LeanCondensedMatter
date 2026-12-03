@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
 import Mathlib.Data.Finsupp.Pointwise
@@ -49,5 +50,17 @@ theorem diagonalOperator_injective :
   have hc := congrArg (fun A : (Config →₀ R) →ₗ[R] (Config →₀ R) =>
     A (Finsupp.single c 1) c) h
   simpa [diagonalOperator_apply] using hc
+
+/-- A diagonal endomorphism of a finite free module is the weighted sum of its
+diagonal matrix units. -/
+theorem diagonalOperator_eq_sum_matrixUnit [Fintype Config] (a : Config → R) :
+    diagonalOperator a = ∑ i : Config, a i • matrixUnit i i := by
+  classical
+  apply LinearMap.ext
+  intro v
+  apply Finsupp.ext
+  intro i
+  simp [diagonalOperator_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+    Finsupp.single_apply, mul_ite]
 
 end Finsupp

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 
 set_option linter.style.header false
@@ -91,8 +92,8 @@ theorem boundedBondCurrent_siteCovariance
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
-    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (matrixUnit x y)) =
-      boundedOneBodyOperator (matrixUnit (e x) (e y)))
+    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
+      boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
     Φ (boundedBondCurrent ℏ q K x y) = boundedBondCurrent ℏ q K (e x) (e y) := by
   rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y,
@@ -107,8 +108,8 @@ theorem boundedBondContact_siteCovariance
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
-    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (matrixUnit x y)) =
-      boundedOneBodyOperator (matrixUnit (e x) (e y)))
+    (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
+      boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
     Φ (boundedBondContact K ℏ q x y) = boundedBondContact K ℏ q (e x) (e y) := by
   simp only [boundedBondContact, LocallyFiniteHopping.oneParticleBondContact,

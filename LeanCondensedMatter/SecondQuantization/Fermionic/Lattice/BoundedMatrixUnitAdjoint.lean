@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation
@@ -43,7 +44,7 @@ variable [Fintype Site]
 /-- Bounded finite-Hilbert realization of a second-quantized one-particle matrix unit. -/
 noncomputable def boundedDgammaMatrixUnit (x y : Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  boundedLatticeOperator (AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit x y))
+  boundedLatticeOperator (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y))
 
 /-- The bounded matrix-unit realization is the finite-Hilbert creation-annihilation bilinear. -/
 theorem boundedDgammaMatrixUnit_eq_create_comp_annihilate (x y : Site) :
@@ -51,7 +52,7 @@ theorem boundedDgammaMatrixUnit_eq_create_comp_annihilate (x y : Site) :
       (finiteHilbertCreate x).comp (finiteHilbertAnnihilate y) := by
   change Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
-        (AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit x y))) = _
+        (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y))) = _
   rw [occupationConjugate_dGamma_matrixUnit,
     finiteHilbertCreate, finiteHilbertAnnihilate]
   simpa only [← Module.End.mul_eq_comp, ← ContinuousLinearMap.mul_def] using

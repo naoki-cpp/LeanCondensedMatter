@@ -195,14 +195,14 @@ idempotence and mutual annihilation even at zero momentum. The spherical `t₂g`
 under `Models.OrbitalRelaxation.Finite` supplies `transverse_eq_orbitalHamiltonian`
 and `t2gHamiltonian_spectral_decomposition` for the assumed Cartesian matrix model.
 
-`Analysis.Geometry.FiniteAngularKernel` owns the gain-minus-loss collision action,
+`Geometry.FiniteAngularKernel` owns the gain-minus-loss collision action,
 `AngularKernelMoments`, and the conditional coordinate and traceless-quadratic eigenmode
 identities. The octahedral model proves the moment hypotheses for its six-direction kernel
 and consumes this general finite algebra; neither module proves the continuous all-directions
 Funk–Hecke theorem.
 
 The normalized continuous spherical-coordinate average and its Cartesian fourth moments
-live in `Analysis.Geometry.SphericalMoments`.
+live in `Geometry.SphericalMoments`.
 [`Models/OrbitalRelaxation/SphereMoments.lean`](../../LeanCondensedMatter/Models/OrbitalRelaxation/SphereMoments.lean)
 proves `sphericalAverage_orbitalDoubleCommutator` and
 `orbitalRate_eq_sphericalAverage`: the physical double commutator has its

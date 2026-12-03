@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice
@@ -26,11 +27,17 @@ variable {Site : Type*}
 
 /-- The second quantization of a lattice matrix unit factors into creation and annihilation fields. -/
 theorem dGamma_matrixUnit (x y : Site) :
-    AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit x y) =
+    AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y) =
       (AlgebraicFock.create ((Site →₀ ℂ)) (latticeKet x)).comp
         (AlgebraicFock.annihilateDual ((Site →₀ ℂ)) (Finsupp.lapply y)) := by
-  change AlgebraicFock.dGamma ((Site →₀ ℂ))
-      ((Finsupp.lapply y : Module.Dual ℂ (Site →₀ ℂ)).smulRight (latticeKet x)) = _
+  have h : Finsupp.matrixUnit x y =
+      (Finsupp.lapply y : Module.Dual ℂ (Site →₀ ℂ)).smulRight (latticeKet x) := by
+    apply LinearMap.ext
+    intro ψ
+    rw [Finsupp.matrixUnit_apply]
+    change Finsupp.single x (ψ y) = (ψ y) • Finsupp.single x 1
+    exact (Finsupp.smul_single_one x (ψ y)).symm
+  rw [h]
   exact AlgebraicFock.dGamma_dualRankOne
     ((Site →₀ ℂ)) (latticeKet x) (Finsupp.lapply y)
 
@@ -41,7 +48,7 @@ arbitrary site sets, before any finite-dimensional bounded transport. -/
 theorem occupationConjugate_dGamma_matrixUnit (x y : Site) :
     AlgebraicFock.occupationConjugate
         (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
-        (AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit x y)) =
+        (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y)) =
       (create x).comp (annihilate y) := by
   rw [dGamma_matrixUnit]
   have hConj := map_mul
@@ -71,19 +78,9 @@ theorem occupationConjugate_dGamma_diagonalOperator [Finite Site] (a : Site → 
       Finsupp.diagonalOperator (fun n : Occupation Site => ∑ i ∈ n, a i) := by
   classical
   letI : Fintype Site := Fintype.ofFinite Site
-  have hdiag : Finsupp.diagonalOperator a = ∑ i, a i • matrixUnit i i := by
-    apply Common.linearMap_ext_basisState
-    intro j
-    ext i
-    by_cases hij : i = j
-    · subst i
-      simp [Common.basisState, LinearMap.sum_apply,
-        Finsupp.finsetSum_apply, matrixUnit_apply, Finsupp.single_apply]
-    · simp [Common.basisState, LinearMap.sum_apply,
-        Finsupp.finsetSum_apply, matrixUnit_apply, Finsupp.single_apply, hij, Ne.symm hij]
-  rw [hdiag]
+  rw [Finsupp.diagonalOperator_eq_sum_matrixUnit]
   change AlgebraicFock.occupationConjugate _
-    (AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (∑ i, a i • matrixUnit i i)) = _
+    (AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (∑ i, a i • Finsupp.matrixUnit i i)) = _
   simp only [map_sum, map_smul, AlgebraicFock.dGammaLinear_apply,
     occupationConjugate_dGamma_matrixUnit]
   apply Common.linearMap_ext_basisState

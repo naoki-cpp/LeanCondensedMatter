@@ -1,4 +1,5 @@
 import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Lie.OfAssociative
@@ -28,26 +29,15 @@ variable {Site : Type*}
 noncomputable def latticeKet (x : Site) : (Site →₀ ℂ) :=
   Finsupp.single x 1
 
-/-- The matrix unit `|x⟩⟨y|` on the algebraic lattice one-particle space. -/
-noncomputable def matrixUnit (x y : Site) :
-    (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  (Finsupp.lapply y : Module.Dual ℂ (Site →₀ ℂ)).smulRight (latticeKet x)
-
-@[simp]
-theorem matrixUnit_apply (x y : Site) (ψ : (Site →₀ ℂ)) :
-    matrixUnit x y ψ = Finsupp.single x (ψ y) := by
-  change (ψ y) • (Finsupp.single x 1 : Site →₀ ℂ) = Finsupp.single x (ψ y)
-  exact Finsupp.smul_single_one x (ψ y)
-
 /-- The one-particle projector `|x⟩⟨x|` onto a lattice site. -/
 noncomputable def siteProjector (x : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  matrixUnit x x
+  Finsupp.matrixUnit x x
 
 @[simp]
 theorem siteProjector_apply (x : Site) (ψ : (Site →₀ ℂ)) :
     siteProjector x ψ = Finsupp.single x (ψ x) := by
-  exact matrixUnit_apply x x ψ
+  exact Finsupp.matrixUnit_apply x x ψ
 
 variable [DecidableEq Site]
 
@@ -121,14 +111,9 @@ theorem ofFiniteAmplitudes_column_apply [Fintype Site] (A : Site → Site → �
 /-- A finite one-body operator is reconstructed by its canonical site-basis
 matrix coefficients. -/
 theorem operator_eq_sum_matrixUnit [Fintype Site] (K : LocallyFiniteHopping Site) :
-    K.operator = ∑ x : Site, ∑ y : Site, K.amplitude x y • matrixUnit x y := by
-  classical
-  apply Finsupp.basisSingleOne.ext
-  intro y
-  simp only [Finsupp.coe_basisSingleOne]
-  ext x
-  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, matrixUnit_apply,
-    Finsupp.single_apply]
+    K.operator = ∑ x : Site, ∑ y : Site, K.amplitude x y • Finsupp.matrixUnit x y := by
+  simpa only [operator_single, one_smul, amplitude_eq] using
+    Finsupp.eq_sum_matrixUnit K.operator
 
 /-- Coefficient-level Hermiticity of a lattice hopping model. -/
 def HasHermitianAmplitudes (K : LocallyFiniteHopping Site) : Prop :=
@@ -152,7 +137,7 @@ theorem amplitude_swap_eq_zero_of_not_mem (K : LocallyFiniteHopping Site)
 -/
 noncomputable def bondOperator (K : LocallyFiniteHopping Site) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  K.amplitude x y • matrixUnit x y - K.amplitude y x • matrixUnit y x
+  K.amplitude x y • Finsupp.matrixUnit x y - K.amplitude y x • Finsupp.matrixUnit y x
 
 /-- Reversing the bond orientation negates the one-particle bond operator. -/
 theorem bondOperator_swap (K : LocallyFiniteHopping Site) (x y : Site) :
@@ -164,69 +149,39 @@ theorem lie_siteProjector (K : LocallyFiniteHopping Site) (x : Site) :
     ⁅K.operator, siteProjector x⁆ =
       -∑ y ∈ K.incident x, K.bondOperator x y := by
   classical
-  have hcolumn (source : Site) :
-      K.column source =
-        ∑ target ∈ K.incident source,
-          Finsupp.single target (K.amplitude target source) := by
-    have hs : (K.column source).support ⊆ K.incident source := by
-      intro z hz
-      by_contra hn
-      exact (Finsupp.mem_support_iff.mp hz) (K.outside_incident hn).2
-    calc
-      K.column source = (K.column source).sum Finsupp.single :=
-        (Finsupp.sum_single _).symm
-      _ = _ := Finsupp.sum_of_support_subset _ hs _ (fun z _ => Finsupp.single_zero z)
   have hopP :
       K.operator.comp (siteProjector x) =
-        ∑ y ∈ K.incident x, K.amplitude y x • matrixUnit y x := by
+        ∑ y ∈ K.incident x, K.amplitude y x • Finsupp.matrixUnit y x := by
     apply Finsupp.basisSingleOne.ext
     intro z
     simp only [Finsupp.coe_basisSingleOne]
-    change K.operator.comp (siteProjector x) (Finsupp.single z 1) =
-      (∑ y ∈ K.incident x, K.amplitude y x • matrixUnit y x) (Finsupp.single z 1)
-    by_cases hzx : z = x
+    ext i
+    by_cases hz : z = x
     · subst z
-      simp only [LinearMap.comp_apply, siteProjector_apply, Finsupp.single_eq_same]
-      rw [LinearMap.sum_apply]
-      change K.operator (Finsupp.single x 1) =
-        ∑ y ∈ K.incident x,
-          (K.amplitude y x • matrixUnit y x) (Finsupp.single x 1)
-      rw [K.operator_single, hcolumn x]
-      simp only [Finset.smul_sum]
-      apply Finset.sum_congr rfl
-      intro y _
-      simp [mul_comm]
-    · have hxz : x ≠ z := Ne.symm hzx
-      simp [LinearMap.comp_apply, hxz, LinearMap.sum_apply]
+      by_cases hi : i ∈ K.incident x
+      · simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+          Finsupp.single_apply, hi]
+      · have hzero := (K.outside_incident hi).2
+        simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+          Finsupp.single_apply, hi, hzero]
+    · simp [LinearMap.comp_apply, LinearMap.sum_apply, Ne.symm hz]
   have hPop :
       (siteProjector x).comp K.operator =
-        ∑ y ∈ K.incident x, K.amplitude x y • matrixUnit x y := by
+        ∑ y ∈ K.incident x, K.amplitude x y • Finsupp.matrixUnit x y := by
     apply Finsupp.basisSingleOne.ext
     intro z
     simp only [Finsupp.coe_basisSingleOne]
-    change (siteProjector x).comp K.operator (Finsupp.single z 1) =
-      (∑ y ∈ K.incident x, K.amplitude x y • matrixUnit x y) (Finsupp.single z 1)
-    simp only [LinearMap.comp_apply, operator_single, siteProjector_apply, Finsupp.smul_apply]
-    rw [LinearMap.sum_apply]
-    change Finsupp.single x ((1 : ℂ) • K.column z x) =
-      ∑ y ∈ K.incident x,
-        (K.amplitude x y • matrixUnit x y) (Finsupp.single z 1)
-    by_cases hz : z ∈ K.incident x
-    · rw [Finset.sum_eq_single z]
-      · simp [amplitude, smul_eq_mul, mul_comm]
-      · intro y _ hyz
-        simp [hyz]
-      · intro hnot
-        exact (hnot hz).elim
-    · have hzero : K.column z x = 0 := (K.outside_incident hz).1
-      rw [Finset.sum_eq_zero]
-      · simp [hzero]
-      · intro y hy
-        have hyz : y ≠ z := by
-          intro h
-          subst y
-          exact hz hy
-        simp [hyz]
+    ext i
+    by_cases hi : x = i
+    · subst i
+      by_cases hz : z ∈ K.incident x
+      · simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+          Finsupp.single_apply, mul_ite, hz]
+      · have hzero := (K.outside_incident hz).1
+        simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+          Finsupp.single_apply, mul_ite, hz, hzero]
+    · simp [LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+        Finsupp.single_apply, hi]
   simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
     hopP, hPop, bondOperator, Finset.sum_sub_distrib]
   abel
@@ -297,18 +252,6 @@ theorem lie_directionalPosition_latticeKet [DecidableEq Site]
 
 variable [Fintype Site]
 
-/-- On a finite lattice, the position operator is the weighted sum of site projectors. -/
-theorem directionalPosition_eq_sum (geometry : LatticeGeometry Site E)
-    (direction : E →ₗ[ℝ] ℝ) :
-    geometry.directionalPosition direction =
-      ∑ x : Site, (direction (geometry.position x) : ℂ) • siteProjector x := by
-  classical
-  apply LinearMap.ext
-  intro ψ
-  apply Finsupp.ext
-  intro x
-  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, mul_ite]
-
 /-- The position commutator equals the displacement-weighted sum of oriented
 bond operators. The half removes the double counting of opposite orientations. -/
 theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
@@ -317,39 +260,35 @@ theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
     ⁅K.operator, geometry.directionalPosition direction⁆ =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         (geometry.bondCoordinate direction x y : ℂ) • K.bondOperator x y := by
-  let r : Site → ℂ := fun x => (direction (geometry.position x) : ℂ)
-  let A := ∑ x : Site, ∑ y : Site, r x • K.bondOperator x y
-  have hlocal (x : Site) :
-      ⁅K.operator, siteProjector x⁆ = -∑ y : Site, K.bondOperator x y := by
-    rw [K.lie_siteProjector]
-    congr 1
-    apply Finset.sum_subset (Finset.subset_univ _)
-    intro y _ hy
-    rw [LocallyFiniteHopping.bondOperator,
-      K.amplitude_eq_zero_of_not_mem hy, K.amplitude_swap_eq_zero_of_not_mem hy]
-    simp
-  have hcomm : ⁅K.operator, geometry.directionalPosition direction⁆ = -A := by
-    rw [directionalPosition_eq_sum]
-    change (LieAlgebra.ad ℂ (Module.End ℂ (Site →₀ ℂ)) K.operator)
-      (∑ x : Site, r x • siteProjector x) = -A
-    rw [map_sum]
-    simp only [map_smul]
-    change (∑ x : Site, r x • ⁅K.operator, siteProjector x⁆) = -A
-    simp only [hlocal, smul_neg, Finset.smul_sum, Finset.sum_neg_distrib, A]
-  have hswap : (∑ x : Site, ∑ y : Site, r y • K.bondOperator x y) = -A := by
-    calc
-      _ = ∑ x : Site, ∑ y : Site, r x • K.bondOperator y x := Finset.sum_comm
-      _ = ∑ x : Site, ∑ y : Site, -(r x • K.bondOperator x y) := by
-        exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => by
-          rw [K.bondOperator_swap x y, smul_neg]
-      _ = -A := by simp only [Finset.sum_neg_distrib, A]
-  have hweight (x y : Site) :
-      (geometry.bondCoordinate direction x y : ℂ) = r y - r x := by
-    simp only [bondCoordinate, bondDisplacement, map_sub, Complex.ofReal_sub, r]
+  let A (x y : Site) : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
+    (geometry.bondCoordinate direction x y : ℂ) •
+      (K.amplitude x y • Finsupp.matrixUnit x y)
+  have hcomm : ⁅K.operator, geometry.directionalPosition direction⁆ =
+      ∑ x : Site, ∑ y : Site, A x y := by
+    rw [Finsupp.eq_sum_matrixUnit
+      (⁅K.operator, geometry.directionalPosition direction⁆)]
+    apply Finset.sum_congr rfl
+    intro x _
+    apply Finset.sum_congr rfl
+    intro y _
+    change (⁅K.operator, geometry.directionalPosition direction⁆ (latticeKet y) x) •
+      Finsupp.matrixUnit x y = A x y
+    rw [lie_directionalPosition_latticeKet]
+    exact (smul_smul (geometry.bondCoordinate direction x y : ℂ)
+      (K.amplitude x y) (Finsupp.matrixUnit x y)).symm
+  have hbond (x y : Site) :
+      (geometry.bondCoordinate direction x y : ℂ) • K.bondOperator x y =
+        A x y + A y x := by
+    have hswap : (geometry.bondCoordinate direction y x : ℂ) =
+        -(geometry.bondCoordinate direction x y : ℂ) := by
+      simp [bondCoordinate, bondDisplacement, map_sub, Complex.ofReal_sub, neg_sub]
+    simp only [A, LocallyFiniteHopping.bondOperator, hswap, neg_smul,
+      sub_eq_add_neg, smul_add, smul_neg]
   rw [hcomm]
-  simp only [hweight, sub_smul, Finset.sum_sub_distrib, hswap]
-  change -A = (2 : ℂ)⁻¹ • (-A - A)
-  rw [sub_eq_add_neg, ← two_smul ℂ (-A), smul_smul]
+  simp only [hbond, Finset.sum_add_distrib]
+  rw [show (∑ x : Site, ∑ y : Site, A y x) = ∑ x : Site, ∑ y : Site, A x y
+    from Finset.sum_comm, ← two_smul ℂ, smul_smul]
   norm_num
+
 
 end LatticeGeometry

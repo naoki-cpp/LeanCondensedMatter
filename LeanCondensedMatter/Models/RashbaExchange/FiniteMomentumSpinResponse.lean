@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.SpinCurrentResponse
@@ -40,7 +41,7 @@ noncomputable def finiteMomentumBlockOneBody
     (blocks : Grid → InternalSpace.PauliMatrix) :
     (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ) :=
   ∑ k : Grid, ∑ a : Fin 2, ∑ b : Fin 2,
-    blocks k a b • matrixUnit (spinfulSite k a) (spinfulSite k b)
+    blocks k a b • Finsupp.matrixUnit (spinfulSite k a) (spinfulSite k b)
 
 /-- A finite grid of clean Rashba-exchange Hamiltonian blocks. -/
 noncomputable def finiteRashbaMomentumHamiltonian

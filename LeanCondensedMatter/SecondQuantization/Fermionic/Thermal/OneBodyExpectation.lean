@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution
@@ -80,21 +81,17 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
   change ρ.expectation (boundedOneBodyOperator B) =
     ∑ i, (B (latticeKet i)) i *
       (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1))
-  have hB : B = ∑ i, ∑ j, (B (latticeKet j)) i • matrixUnit i j := by
-    apply (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ)).ext
-    intro j
-    ext i
-    simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, matrixUnit_apply, latticeKet,
-      Finsupp.single_apply]
+  have hB : B = ∑ i, ∑ j, (B (latticeKet j)) i • Finsupp.matrixUnit i j :=
+    Finsupp.eq_sum_matrixUnit B
   have hunit (i j : Mode) :
-      ρ.expectation (boundedOneBodyOperator (matrixUnit i j)) =
+      ρ.expectation (boundedOneBodyOperator (Finsupp.matrixUnit i j)) =
         Common.gibbsExpectation E β hsum
           ((completedCreate i).comp (completedAnnihilate j)) := by
     change ρ.expectation
       (Common.finiteHilbertOperatorAlgEquiv
         (AlgebraicFock.occupationConjugate
           (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
-          (AlgebraicFock.dGamma ((Mode →₀ ℂ)) (matrixUnit i j)))) = _
+          (AlgebraicFock.dGamma ((Mode →₀ ℂ)) (Finsupp.matrixUnit i j)))) = _
     rw [occupationConjugate_dGamma_matrixUnit]
     simpa [Common.gibbsExpectation, Common.finiteGibbsExpectation,
       Common.finiteGibbsExpectationLinearMap, ρ] using
