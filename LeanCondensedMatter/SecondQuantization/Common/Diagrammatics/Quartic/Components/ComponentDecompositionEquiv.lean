@@ -17,15 +17,6 @@ namespace Common
 
 variable {Label : Type*} {N : ℕ}
 
-private theorem componentFamily_heq_of_partition_eq {S : Finset (Fin N)}
-    (π σ : Finpartition S) (h : π = σ)
-    (F : ∀ B : π.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)))
-    (G : ∀ B : σ.parts, ConnectedQuarticDiagram Label N (B : Finset (Fin N)))
-    (hFG : ∀ (B : Finset (Fin N)) (hB : B ∈ π.parts) (hB' : B ∈ σ.parts),
-      F ⟨B, hB⟩ = G ⟨B, hB'⟩) : HEq F G := by
-  subst σ
-  exact heq_of_eq (funext fun B => hFG B.1 B.2 B.2)
-
 /-- Labelled quartic diagrams are equivalent to partitions carrying one connected
 diagram per block, by transporting the general dependent-leg decomposition. -/
 noncomputable def QuarticDiagram.componentDecompositionEquiv {S : Finset (Fin N)} :
@@ -46,7 +37,8 @@ noncomputable def QuarticDiagram.componentDecompositionEquiv {S : Finset (Fin N)
       congrArg (fun G : SimpleGraph ↥S => G.componentPartitionOn)
         (quarticDiagramEquivVertexDiagram_vertexGraph d)
     apply Sigma.ext hπ
-    apply componentFamily_heq_of_partition_eq _ _ hπ
+    apply Finpartition.partFamily_heq_of_eq
+      (T := ConnectedQuarticDiagram Label N) _ _ hπ
     intro B hB hB'
     apply (connectedQuarticDiagramEquivVertexDiagram (Label := Label) B).injective
     apply Subtype.ext
