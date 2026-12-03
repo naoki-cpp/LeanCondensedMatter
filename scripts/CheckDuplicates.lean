@@ -17,13 +17,6 @@ structure Entry where
   type : Expr
   value : Option Expr := none
 
-private def projectModule? (moduleName : Name) : Bool :=
-  moduleName.getRoot == Name.mkSimple "LeanCondensedMatter"
-
-private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
-  let moduleIdx ← env.const2ModIdx.get? declName
-  env.header.moduleNames[moduleIdx]?
-
 private def scopedInstanceRegistered? (env : Environment) (declName : Name) : Bool :=
   let state := Meta.instanceExtension.ext.getState env
   let rec visit (components : List Name) (namespaceName : Name) : Bool :=
@@ -48,9 +41,14 @@ private def localInstanceDeclaration? (env : Environment) (declName : Name) : Bo
 
 private def collectEntries : CommandElabM (Array Entry) := do
   let env ← getEnv
+  -- EnvironmentHeader.moduleNames maps over every imported module on each call.
+  -- Build the module-membership table once, rather than once per constant.
+  let projectModules := env.allImportedModuleNames.map fun name =>
+    name.getRoot == Name.mkSimple "LeanCondensedMatter"
+  let owners := env.const2ModIdx
   env.constants.foldM (init := #[]) fun entries declName info => do
-    let some moduleName := declarationModule? env declName | return entries
-    unless projectModule? moduleName do return entries
+    let some idx := owners.get? declName | return entries
+    unless projectModules[idx.toNat]?.getD false do return entries
     -- Keep only user-facing source declarations. Lean's own predicate removes private/internal
     -- names, macro-generated declarations, reserved names, auxiliary recursors, and similar
     -- automatically generated declarations.
