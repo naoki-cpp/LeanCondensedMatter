@@ -266,11 +266,16 @@ private theorem componentOrderedLegEquiv_lt_iff_slot_lt_of_ne
       Leg ((d.restrictComponent C.2).vertexLabel (orders C i)))) :
     d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩ <
         d.componentOrderedLegEquiv orders shuffle ⟨C, q⟩ ↔
-      shuffle.slotEquiv ⟨B, (ofLex p).1⟩ < shuffle.slotEquiv ⟨C, (ofLex q).1⟩ :=
-  shuffle.legEquiv_lt_iff_slot_lt_of_ne
-    (fun D i => Equiv.cast
-      (congrArg Leg (d.restrictComponent_vertexLabel_assembleOrder orders shuffle D i)))
-    B C hBC p q
+      shuffle.slotEquiv ⟨B, (ofLex p).1⟩ < shuffle.slotEquiv ⟨C, (ofLex q).1⟩ := by
+  have hne : shuffle.slotEquiv ⟨B, (ofLex p).1⟩ ≠
+      shuffle.slotEquiv ⟨C, (ofLex q).1⟩ :=
+    fun h => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h))
+  rw [Sigma.Lex.lt_def]
+  change (shuffle.slotEquiv ⟨B, (ofLex p).1⟩ <
+      shuffle.slotEquiv ⟨C, (ofLex q).1⟩ ∨
+    ∃ h : shuffle.slotEquiv ⟨B, (ofLex p).1⟩ =
+      shuffle.slotEquiv ⟨C, (ofLex q).1⟩, _) ↔ _
+  simp [hne]
 
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/
