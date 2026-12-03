@@ -60,6 +60,7 @@ theorem QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_comp
         (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
         (shuffle.timeAssignment τ B))
       (fun B a b => by
+        dsimp only
         unfold flatVertexLegPairValue
         rw [quarticLegField_componentOrderedLeg d orders shuffle τ B a,
           quarticLegField_componentOrderedLeg d orders shuffle τ B b])

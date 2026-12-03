@@ -69,6 +69,7 @@ theorem QuarticDiagram.orderedThermalPairingValue_eq_prod_components
         (QuarticDiagram.orderedFreeThermalFieldFamily (d.restrictComponent B.2) (orders B) a)
         (QuarticDiagram.orderedFreeThermalFieldFamily (d.restrictComponent B.2) (orders B) b))
       (fun B a b => by
+        dsimp only
         rw [QuarticDiagram.orderedFreeThermalFieldFamily_componentOrderedLeg d orders shuffle B,
           QuarticDiagram.orderedFreeThermalFieldFamily_componentOrderedLeg d orders shuffle B])
 
