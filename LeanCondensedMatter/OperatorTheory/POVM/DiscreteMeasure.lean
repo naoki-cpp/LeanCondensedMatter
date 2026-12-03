@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.POVM.Basic
+import LeanCondensedMatter.OperatorTheory.POVM.Basic
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.MeasureTheory.Measure.Module

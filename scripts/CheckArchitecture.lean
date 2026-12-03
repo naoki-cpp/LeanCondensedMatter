@@ -262,7 +262,7 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
     { declaration := `ContinuousLinearMap.IsTraceClass.trace_adjointConjugate,
       moduleName := traceClassOpsModule },
     { declaration := `ContinuousLinearMap.exists_diagonal_hilbertBasis,
-      moduleName := `LeanCondensedMatter.Analysis.Operator.Spectral.EigenvectorFamily },
+      moduleName := `LeanCondensedMatter.OperatorTheory.Spectral.EigenvectorFamily },
   ]
 
 private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
@@ -316,7 +316,7 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Discrete
   #[
     { declaration := `POVM,
-      moduleName := `LeanCondensedMatter.Analysis.Operator.POVM.Basic },
+      moduleName := `LeanCondensedMatter.OperatorTheory.POVM.Basic },
     { declaration := `QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric,
       moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },

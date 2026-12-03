@@ -153,7 +153,7 @@ its `side.sign * η` representation. `spectralParameter` and `spectralResolvent`
 side-indexed physical owners, while conventional retarded/advanced names are retained as consumed
 specializations.
 
-Generic bounded-resolvent facts belong upstream in `Analysis.Operator.Spectral.Resolvent`.
+Generic bounded-resolvent facts belong upstream in `OperatorTheory.Spectral.Resolvent`.
 `Resolvent.Spectral` specializes those facts to the arbitrary signed-regulator transport parameter
 without importing response data. `Spectral.Eigenbasis` is the neutral adapter that combines this
 generic resolvent action with `EnergyEigenbasisLehmannData`; Kubo–Bastin and Středa both consume that

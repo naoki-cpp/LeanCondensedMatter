@@ -14,6 +14,6 @@ A concrete two-band model should provide its pointwise spectral adapter under an
 
 For a simple finite spectrum, construct the pointwise eigenvector derivatives algebraically from the eigenbasis and self-adjoint Hamiltonian derivatives using the parallel-transport gauge convention. Keep this as a pointwise constructor, not an explicit globally smooth eigenvector choice or a model-specific gauge-differentiation API.
 
-Keep parameter-dependent finite-dimensional Berry connection and curvature behind the dedicated `Geometry.Berry.Pointwise` route. `Analysis.Operator.Spectral` owns generic eigenvector-family and resolvent results and must not acquire Berry dependencies; the `Geometry` umbrella exposes Berry geometry independently of operator spectral theory.
+Keep parameter-dependent finite-dimensional Berry connection and curvature behind the dedicated `Geometry.Berry.Pointwise` route. `OperatorTheory.Spectral` owns generic eigenvector-family and resolvent results and must not acquire Berry dependencies; the `Geometry` umbrella exposes Berry geometry independently of operator spectral theory.
 
 Evidence: [pointwise Berry geometry, connection, curvature and force-matrix formulas](../../LeanCondensedMatter/Geometry/Berry/Pointwise.lean), and the [massive-Dirac consumer](../../LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Bridge.lean).

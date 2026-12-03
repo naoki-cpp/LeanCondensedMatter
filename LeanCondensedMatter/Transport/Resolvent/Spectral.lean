@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.Spectral.Resolvent
+import LeanCondensedMatter.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Resolvent.Basic
 
 set_option linter.style.header false
@@ -9,7 +9,7 @@ set_option linter.style.header false
 For a bounded self-adjoint Hamiltonian, a resolvent at `E + iγ` with nonzero signed regulator acts
 diagonally on every Hamiltonian eigenvector and admits finite projector expansions.
 The representation-independent resolvent/eigenvector
-theorem is owned by `Analysis.Operator.Spectral.Resolvent`; this module owns its generic regulated
+theorem is owned by `OperatorTheory.Spectral.Resolvent`; this module owns its generic regulated
 transport specialization. Physical retarded/advanced branches are specialized locally by consumers
 with `γ = ±η`.
 

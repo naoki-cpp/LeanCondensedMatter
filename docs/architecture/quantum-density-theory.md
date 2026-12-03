@@ -40,9 +40,9 @@ Canonical ownership is feature-based:
   and unitary conjugation of states; it imports only mathematical foundations;
 - `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one embedding, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
-- `Analysis/Operator/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
+- `OperatorTheory/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
   projection identities for bounded self-adjoint operators, independently of quantum states;
-- `Analysis/Operator/POVM/` owns general positive and projection-valued measures, discrete constructors,
+- `OperatorTheory/POVM/` owns general positive and projection-valued measures, discrete constructors,
   and first-moment representations;
 - `QuantumTheory/POVM/` owns Born probabilities and state-dependent measurement expectations;
 - `QuantumTheory/Entropy/` owns von Neumann entropy and its diagonal/finite specializations;
@@ -51,13 +51,13 @@ Canonical ownership is feature-based:
 
 Public package entry points are `QuantumTheory.DensityOperator`,
 `QuantumTheory.POVM`, and `QuantumTheory.Entropy`. The focused
-`QuantumTheory.POVM` umbrella exposes the mathematical `Analysis.Operator.POVM` and `POVM.Discrete` without
+`QuantumTheory.POVM` umbrella exposes the mathematical `OperatorTheory.POVM` and `POVM.Discrete` without
 requiring consumers to import all of `QuantumTheory.DensityOperator`.
 `QuantumTheory.DensityOperator` also re-exports POVM, but the declarations
 remain owned by the corresponding mathematical and quantum measurement leaves.
 
 For physical postulates, use `QuantumTheory.Postulates`; for derived implementation code, use `QuantumTheory.DensityOperator.Basic`,
-`Analysis.Operator.POVM.Basic`, `QuantumTheory.POVM.Discrete`, or another narrow
+`OperatorTheory.POVM.Basic`, `QuantumTheory.POVM.Discrete`, or another narrow
 declaration-owning leaf. Importing a broader umbrella does not make its
 transitive declarations new canonical owners. Finite-dimensional specializations
 remain with the feature they specialize rather than forming a parallel

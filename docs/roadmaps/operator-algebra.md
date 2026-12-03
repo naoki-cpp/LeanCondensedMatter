@@ -27,7 +27,7 @@ the exchange scalar through `Statistics.zetaInt`.
 and normalization of summable real weights (`Normalization.lean`). Reindexing, fiberwise sums,
 and justified countable-sum exchange use Mathlib directly.
 
-`Analysis/Operator/Spectral/` provides compact self-adjoint spectral decomposition with countable
+`OperatorTheory/Spectral/` provides compact self-adjoint spectral decomposition with countable
 nonzero spectrum, finite multiplicities, eigenvector reconstruction, kernel completion, arbitrary
 Hilbert-basis comparison, and positivity results.
 

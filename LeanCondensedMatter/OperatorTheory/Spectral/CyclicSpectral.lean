@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.Spectral.ScalarSpectral
+import LeanCondensedMatter.OperatorTheory.Spectral.ScalarSpectral
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Function.L2Space
