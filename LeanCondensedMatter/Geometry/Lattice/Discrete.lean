@@ -273,15 +273,17 @@ theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
     intro y _
     change (⁅K.operator, geometry.directionalPosition direction⁆ (latticeKet y) x) •
       Finsupp.matrixUnit x y = A x y
-    rw [lie_directionalPosition_latticeKet, A, smul_smul]
+    rw [lie_directionalPosition_latticeKet]
+    exact (smul_smul (geometry.bondCoordinate direction x y : ℂ)
+      (K.amplitude x y) (Finsupp.matrixUnit x y)).symm
   have hbond (x y : Site) :
       (geometry.bondCoordinate direction x y : ℂ) • K.bondOperator x y =
         A x y + A y x := by
     have hswap : (geometry.bondCoordinate direction y x : ℂ) =
         -(geometry.bondCoordinate direction x y : ℂ) := by
       simp [bondCoordinate, bondDisplacement, map_sub, Complex.ofReal_sub, neg_sub]
-    simp only [A, LocallyFiniteHopping.bondOperator, smul_sub, hswap, neg_smul,
-      sub_eq_add_neg]
+    simp only [A, LocallyFiniteHopping.bondOperator, hswap, neg_smul,
+      sub_eq_add_neg, smul_add, smul_neg]
   rw [hcomm]
   simp only [hbond, Finset.sum_add_distrib]
   rw [show (∑ x : Site, ∑ y : Site, A y x) = ∑ x : Site, ∑ y : Site, A x y
