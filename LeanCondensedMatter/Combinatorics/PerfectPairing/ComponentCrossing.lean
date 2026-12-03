@@ -203,4 +203,33 @@ theorem PairingOn.crossingCount_mod_two_eq_sum_componentCrossingCount_of_geometr
   rw [← pairing.componentGeometricCrossingCount_eq_oriented_add e B C]
   exact hEven B C hBC
 
+/-- For an order-preserving component-pair decomposition, even local vertex fibers
+with uniform relative order across distinct components imply additive crossing parity.
+The local vertex types and the sizes of their leg fibers may vary independently. -/
+theorem PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
+    [Fintype ι] {δ V : ι → Type*} {L : ∀ B, V B → Type*}
+    [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
+    [∀ B, Finite (V B)] [∀ B v, Fintype (L B v)]
+    (pairing : PairingOn α) (localPairing : ∀ B, PairingOn (δ B))
+    (e : (Σ B, (localPairing B).NormalizedPair) ≃ pairing.NormalizedPair)
+    (position : ∀ B, δ B → α) (hmono : ∀ B, StrictMono (position B))
+    (hpair : ∀ B (pr : (localPairing B).NormalizedPair),
+      (e ⟨B, pr⟩).1 = (position B pr.1.1, position B pr.1.2))
+    (fiber : ∀ B, δ B ≃ Σ v : V B, L B v)
+    (huniform : ∀ B C, B ≠ C → ∀ (p : δ B) (q r : δ C),
+      (fiber C q).1 = (fiber C r).1 →
+        ((position C q < position B p) ↔ (position C r < position B p)))
+    (hcard : ∀ B v, 2 ∣ Fintype.card (L B v)) :
+    pairing.crossingCount % 2 = (∑ B, (localPairing B).crossingCount) % 2 := by
+  classical
+  rw [pairing.crossingCount_mod_two_eq_sum_componentCrossingCount_of_geometric_even e
+    (fun B C hBC => pairing.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
+      e (fun D => (localPairing D).pairEndpointEquiv) position
+      (fun D pr => Or.inl (by simpa using hpair D pr))
+      B C hBC (fiber C) (huniform B C hBC) (hcard C))]
+  apply congrArg (fun n : ℕ => n % 2)
+  exact Finset.sum_congr rfl fun B _ =>
+    pairing.componentCrossingCount_self_eq (localPairing B) e B
+      (Equiv.refl _) (position B) (hmono B) (hpair B)
+
 end Combinatorics
