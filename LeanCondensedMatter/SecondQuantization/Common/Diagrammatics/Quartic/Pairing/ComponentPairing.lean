@@ -136,8 +136,7 @@ theorem QuarticDiagram.pairingInOrder_partner_componentOrderedLeg
   have hl : (d.restrictComponent B.2).pairingInOrder (orders B) =
       (R.pairing.transport eL).transport fL := by
     rw [QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv,
-      quarticDiagramEquivVertexDiagram_restrictComponent d B.2 hB]
-    rfl
+      quarticDiagramEquivVertexDiagram_restrictComponent d B.2 hB] <;> rfl
   have hcoord (q : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
       eG (fG (d.componentOrderedLeg shuffle B q)) =
         D.includeLeg (D.vertexGraph.componentPartitionOn.le hB) (eL (fL q)) := by
@@ -154,7 +153,8 @@ theorem QuarticDiagram.pairingInOrder_partner_componentOrderedLeg
   apply (fG.trans eG).injective
   simp only [PairingOn.transport_partner, Equiv.apply_symm_apply, Equiv.trans_apply]
   rw [hcoord, hcoord]
-  change D.pairing.partner (D.includeLeg _ (eL (fL p))) =
+  change D.pairing.partner
+      (D.includeLeg (D.vertexGraph.componentPartitionOn.le hB) (eL (fL p))) =
     D.includeLeg (D.vertexGraph.componentPartitionOn.le hB)
       ((fL.trans eL) ((fL.trans eL).symm (R.pairing.partner (eL (fL p)))))
   rw [Equiv.apply_symm_apply]
