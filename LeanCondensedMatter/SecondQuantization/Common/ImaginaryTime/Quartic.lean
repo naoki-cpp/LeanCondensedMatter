@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
 import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
@@ -100,7 +101,7 @@ theorem quarticVertexSequenceInteractionPicture_eq_smul
     quarticVertexSequenceTimeFactor, quarticVertexSequenceOperator]
   simp_rw [heisenbergEvolve_quarticVertexOperator energy ε create annihilate _ _
     (hcreate _) (hannihilate _)]
-  exact prod_ofFn_smul_end _ _
+  exact ScalarExchange.prod_ofFn_smul _ _
 
 /-- A finitely supported quartic interaction evolves as the finite sum of its bare vertices with
 scalar vertex time factors, provided the ladder operators obey the stated free evolution laws. -/

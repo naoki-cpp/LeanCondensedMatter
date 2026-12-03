@@ -12,7 +12,7 @@ set_option linter.style.header false
 This module owns the diagram-independent fermionic semantics of local quartic vertex legs and
 flattened sequences of those legs, their time-labelled fields, and the common pair kernel.
 
-Dyson and Wick diagrammatics consume these declarations directly.
+Dyson and Wick diagrammatics share these fields and pairing evaluations.
 -/
 
 namespace SecondQuantization
