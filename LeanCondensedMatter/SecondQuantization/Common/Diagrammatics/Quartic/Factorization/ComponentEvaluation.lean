@@ -99,7 +99,7 @@ theorem QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components
       d.vertexWeight w =
         ∏ B : d.vertexGraph.componentPartitionOn.parts,
           ((d.restrictComponent B.2)).vertexWeight w := by
-    simpa only [QuarticDiagram.vertexWeight,
+    simpa only [VertexDiagram.vertexWeight,
       QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts, Fintype.prod_sigma] using
       (Equiv.prod_comp d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
         (fun v => w (d.vertexLabel v))).symm
