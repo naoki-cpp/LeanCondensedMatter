@@ -79,16 +79,16 @@ nonnegative diagonal of `|T|`.
 
 The spectral specialization uses `IsTraceClass T` with explicit self-adjointness. Compactness and absolute spectral summability are derived, and `spectralTrace` is the real eigenvalue sum.
 
-`Analysis/Operator/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
+`OperatorAlgebra/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
 the canonical trace norm, and its diagonal and polar-factor formulas.
-`Analysis/Operator/TraceClass/Trace.lean` owns the characterization `T = A† B`,
+`OperatorAlgebra/TraceClass/Trace.lean` owns the characterization `T = A† B`,
 the bound `‖T‖₁ ≤ (‖A‖²_HS + ‖B‖²_HS) / 2`, the sharp factorization with both squared
 Hilbert--Schmidt norms equal to the trace norm, and compactness, together with the direct diagonal
 `Summable`/`HasSum`/`tsum` API, basis independence, and the canonical complex trace.
-`Analysis/Operator/TraceClass/Ops.lean` owns additive/scalar/adjoint closure, bounded left/right
+`OperatorAlgebra/TraceClass/Ops.lean` owns additive/scalar/adjoint closure, bounded left/right
 ideal closure, complex-trace linearity and cyclicity, adjoint-conjugation invariance, and the
 corresponding trace-norm identities, ideal bounds, triangle inequality, and trace modulus bound.
-`Analysis/Operator/TraceClass/Spectral.lean` owns spectral summability, the bundled
+`OperatorAlgebra/TraceClass/Spectral.lean` owns spectral summability, the bundled
 self-adjoint specialization, spectral trace identities, and the compact self-adjoint characterizations
 of general trace-class membership, trace norm, and complex trace.
 
@@ -104,7 +104,7 @@ identify the general complex trace with the coercion of the spectral sum to `ℂ
 
 ## Hilbert–Schmidt API
 
-`Analysis/Operator/Ideals/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
+`OperatorAlgebra/Ideals/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
 basis-independence results, adjoint and bounded-composition closure, compactness, inner product, and
 trace reconciliation used by current proofs. No pinned-Mathlib replacement covers the same package.
 
@@ -116,7 +116,7 @@ complex trace; completeness remains a separate downstream result.
 
 ## Diagonal Fredholm determinant API
 
-`Analysis/Operator/Fredholm.lean` provides the project-specific interpretation of Mathlib's
+`OperatorAlgebra/Fredholm.lean` provides the project-specific interpretation of Mathlib's
 infinite product as a Fredholm determinant for explicit diagonal data:
 
 ```lean

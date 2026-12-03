@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation
 
 set_option linter.style.header false

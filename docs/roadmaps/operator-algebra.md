@@ -59,7 +59,7 @@ self-adjoint operators, with the real spectral trace after coercion to `ℂ`.
 
 ## Hilbert--Schmidt operators
 
-`Analysis/Operator/Ideals/HilbertSchmidt.lean` provides basis-independent Hilbert--Schmidt membership, adjoint
+`OperatorAlgebra/Ideals/HilbertSchmidt.lean` provides basis-independent Hilbert--Schmidt membership, adjoint
 invariance, closure under bounded composition, compactness, the canonical squared norm with direct
 Hilbert-basis `Summable`/`HasSum` formulas, the pairing `innerHS`, and comparison with spectral trace
 on the compact self-adjoint overlap.

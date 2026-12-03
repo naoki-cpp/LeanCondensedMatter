@@ -27,7 +27,7 @@ LeanCondensedMatter.Models
 `LeanCondensedMatter.Transport` does not import concrete `Models` or the opt-in
 `Transport.Analysis` package. Representation-independent analysis such as finite-dimensional trace,
 generic spectral resolvent algebra, and Lorentzian analysis stays under `LeanCondensedMatter.Analysis`.
-`Analysis.Operator.FiniteTrace` owns the continuous ordinary trace, cyclicity, matrix/operator
+`OperatorAlgebra.FiniteTrace` owns the continuous ordinary trace, cyclicity, matrix/operator
 transport, and differentiation laws. Transport consumers attach response meaning and normalization
 separately; the trace module has no disorder or conductivity semantics.
 

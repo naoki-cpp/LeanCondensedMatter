@@ -123,7 +123,7 @@ finite-dimensional operator trace and connects the exact two-Green insertion to 
 identity, not a full conductivity formula. Contact/same-side/sea response, physical normalization,
 and controlled limits remain separate.
 
-The `Analysis.Operator.FiniteTrace` estimate `‖Tr(A)‖ ≤ (finrank ℂ H) ‖A‖`
+The `OperatorAlgebra.FiniteTrace` estimate `‖Tr(A)‖ ≤ (finrank ℂ H) ‖A‖`
 propagates the exact connected two-Green operator-norm bound into a finite-dimensional
 scalar trace comparison:
 `|E[Tr(Jx Gᴸ Jy Gᴿ)] - Tr(Jx E[Gᴸ] Jy E[Gᴿ])| ≤ 4 d M² ‖Jx‖ ‖Jy‖ / (|γᴸ|² |γᴿ|²)`.

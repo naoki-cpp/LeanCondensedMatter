@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
 import LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary

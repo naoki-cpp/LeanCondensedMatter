@@ -1,7 +1,7 @@
 import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
 import LeanCondensedMatter.Analysis.Operator.Diagonal
-import LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt
+import LeanCondensedMatter.OperatorAlgebra.Ideals.HilbertSchmidt
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 

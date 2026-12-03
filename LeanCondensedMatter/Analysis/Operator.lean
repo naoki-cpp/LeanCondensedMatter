@@ -1,15 +1,10 @@
 import LeanCondensedMatter.Analysis.Operator.Diagonal
 import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
-import LeanCondensedMatter.Analysis.Operator.Fredholm
-import LeanCondensedMatter.Analysis.Operator.Ideals
-import LeanCondensedMatter.Analysis.Operator.TraceClass
 
 set_option linter.style.header false
 
 /-!
 # Operator analysis
 
-Hilbert-space operator theory: compactness and finite traces,
-Hilbert–Schmidt and trace-class operators, and diagonal Fredholm determinants.
+Hilbert-basis diagonal operators and real diagonal expectations.
 -/

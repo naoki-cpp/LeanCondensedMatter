@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.OperatorTheory.POVM.Basic
 import Mathlib.Analysis.InnerProductSpace.Positive
 

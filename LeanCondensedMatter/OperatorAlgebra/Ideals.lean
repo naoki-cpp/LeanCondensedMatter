@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.Ideals.Compact
-import LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt
+import LeanCondensedMatter.OperatorAlgebra.Ideals.Compact
+import LeanCondensedMatter.OperatorAlgebra.Ideals.HilbertSchmidt
 
 set_option linter.style.header false
 

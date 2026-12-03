@@ -248,7 +248,7 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   let freeModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
   let adjointConjugationModule := `LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation
   let traceClassOpsModule :=
-    `LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+    `LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
   #[
     { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := freeModule },
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := freeModule },
@@ -298,9 +298,9 @@ private def diagonalOwnerRequirements : Array OwnerRequirement :=
   let formulaModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
   #[
     { declaration := `ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal,
-      moduleName := `LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral },
+      moduleName := `LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral },
     { declaration := `ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights,
-      moduleName := `LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral },
+      moduleName := `LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral },
     { declaration := `QuantumTheory.DensityOperator.hasSum_expectation_diagonal, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal, moduleName := formulaModule },
     { declaration := `Real.weight_le_of_hasSum,
