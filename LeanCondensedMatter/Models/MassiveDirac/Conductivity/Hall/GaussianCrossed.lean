@@ -360,7 +360,8 @@ zero because the two explicit crossed disorder correlators supply a factor `diso
     (e v m probeEnergy broadening hbar pMax rMax : ℝ) :
   finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       diagram e v m probeEnergy broadening 0 hbar pMax rMax = 0 := by
-  simp [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity]
+  simp [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity,
+    finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral]
 
 /-- The total regulated crossed correction vanishes at zero Gaussian disorder strength. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_zero_disorder
