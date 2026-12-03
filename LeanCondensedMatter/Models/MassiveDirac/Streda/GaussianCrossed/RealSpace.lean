@@ -356,18 +356,32 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
             source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis =
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
         axis source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
-  refine (InternalSpace.pauliVectorCoefficient_eq_entries
-    (fun i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-      source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) axis).trans ?_
+  let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
+    v m probeEnergy broadening disorderStrength hbar pMax
+  let advanced := finiteCutoffContinuumBornDysonRadialPauliData
+    .advanced v m p probeEnergy broadening disorderStrength hbar pMax
+  let retarded := finiteCutoffContinuumBornDysonRadialPauliData
+    .retarded v m p probeEnergy broadening disorderStrength hbar pMax
+  let H := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z
+    retarded.scalar retarded.x retarded.z (gaussianCrossedCurrentCoefficientVector source factor)
+  let t := p * radius / hbar
+  have hkernel :
+      (fun i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+        source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) =
+      (p : ℂ) • (polarFourierZerothAngularKernel t • H.constant +
+        polarFourierFirstCosineAngularKernel t • H.firstCosine +
+        polarFourierSecondCosineAngularKernel t • H.secondCosine) := rfl
+  have hx : sigmaX = InternalSpace.pauliBasis .x := rfl
+  have hy : sigmaY = InternalSpace.pauliBasis .y := rfl
+  have hz : sigmaZ = InternalSpace.pauliBasis .z := rfl
+  rw [hkernel]
+  simp only [H, polarPauliInPlaneHarmonics, map_add, map_sub, map_smul,
+    Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hx, hy, hz,
+    InternalSpace.pauliVectorCoefficient_one, InternalSpace.pauliVectorCoefficient_pauliBasis]
   fin_cases source <;> cases axis <;>
-    simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-      gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
-      sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
-      InternalSpace.pauliZ]
-  all_goals ring_nf
-  all_goals simp [Complex.I_sq, Complex.I_pow_three]
-  all_goals ring
+    simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
+      gaussianCrossedCurrentCoefficientVector, Pi.single_apply, factor, advanced, retarded, t] <;>
+    ring
 
 /-- Each entry of the Gaussian-crossed radial current block is the physical momentum-measure
 prefactor times the integral of its scalar radial kernel. -/
