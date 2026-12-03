@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.ODE
 import LeanCondensedMatter.OperatorTheory.Unbounded.BoundedResolvent
 import LeanCondensedMatter.OperatorTheory.Unbounded.ResolventApproximation
 import LeanCondensedMatter.OperatorTheory.Evolution.Bounded
@@ -802,29 +803,8 @@ theorem stoneEvolution_eigenvector
     have h := stoneEvolution_apply_hasDerivAt_intertwined A hA x s
     rw [hx, (stoneEvolution A hA s).map_smul, smul_smul] at h
     exact h
-  let g (s : ℝ) := Complex.exp (s • (-c)) • f s
-  have hg (s : ℝ) : HasDerivAt g 0 s := by
-    have hp : HasDerivAt (fun r : ℝ => Complex.exp (r • (-c)))
-        ((-c) * Complex.exp (s • (-c))) s := by
-      simpa only [← Complex.exp_eq_exp_ℂ] using
-        (_root_.hasDerivAt_exp_smul_const' (-c) s)
-    have h := hp.smul (hf s)
-    have hz : Complex.exp (s • (-c)) • (c • f s) +
-        ((-c) * Complex.exp (s • (-c))) • f s = 0 := by
-      rw [smul_smul, ← add_smul]
-      have hscalar : Complex.exp (s • (-c)) * c +
-          (-c) * Complex.exp (s • (-c)) = 0 := by ring
-      rw [hscalar, zero_smul]
-    exact h.congr_deriv hz
-  have hconst := is_const_of_deriv_eq_zero
-    (fun s => (hg s).differentiableAt) (fun s => (hg s).deriv) t 0
-  have heq : Complex.exp (-(t • c)) • f t = (x : H) := by
-    simpa only [g, smul_neg, zero_smul, neg_zero, Complex.exp_zero, one_smul, f,
-      stoneEvolution_zero, one_apply_eq_self] using hconst
-  have hunit : Complex.exp (t • c) * Complex.exp (-(t • c)) = 1 := by
-    rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
-  change f t = Complex.exp (t • c) • (x : H)
-  rw [← heq, smul_smul, hunit, one_smul]
+  simpa only [f, c, ← Complex.exp_eq_exp_ℂ, stoneEvolution_zero, one_apply_eq_self] using
+    NormedSpace.eq_exp_smul_initial_of_hasDerivAt c f hf t
 
 /-- A real-energy eigenvector has time-independent bounded-observable expectations under Stone
 evolution. No domain assumption is imposed on the observable. -/
