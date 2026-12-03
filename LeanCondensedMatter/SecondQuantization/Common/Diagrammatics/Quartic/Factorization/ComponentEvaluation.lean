@@ -2,7 +2,6 @@ import LeanCondensedMatter.Analysis.OrderedSimplex.FamilyShuffle
 import LeanCondensedMatter.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing
-import LeanCondensedMatter.Combinatorics.PerfectPairing.ComponentCrossing
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 
 set_option linter.style.header false
@@ -31,7 +30,8 @@ variable {Label : Type*} {N : ℕ}
 whenever the pair kernel is local under the canonical component leg embeddings. -/
 theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     (s : Statistics) {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (pairValue : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) → ℂ)
     (localPairValue : ∀ B : d.vertexGraph.componentPartitionOn.parts,
       Fin (2 * (2 * (B : Finset (Fin N)).card)) →
@@ -39,44 +39,54 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     (hvalue : ∀ B a b,
       pairValue (d.componentOrderedLeg shuffle B a) (d.componentOrderedLeg shuffle B b) =
         localPairValue B a b) :
-    (d.pairingInOrder (d.assembleVertexOrder orders shuffle)).evaluation
-        ((d.pairingInOrder (d.assembleVertexOrder orders shuffle)).weight s) pairValue =
+    (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).evaluation
+        ((d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).weight s) pairValue =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).evaluation
           ((QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).weight s)
           (localPairValue B) := by
   classical
   simpa only [one_mul] using PairingOn.evaluation_eq_mul_prod_components
-    (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
+    (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))
     (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
     (d.componentPairEquiv orders shuffle)
-    ((d.pairingInOrder (d.assembleVertexOrder orders shuffle)).weight s) (1 : ℂ)
+    ((d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).weight s) (1 : ℂ)
     (fun B => (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).weight s)
     pairValue localPairValue
     (by
       rw [one_mul]
       exact BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq s
         _ (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
-        (PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
-          (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
-          (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
-          (d.componentPairEquiv orders shuffle)
-          (d.componentOrderedLeg shuffle) (d.componentOrderedLeg_strictMono shuffle)
-          (d.componentPairEquiv_apply orders shuffle)
-          (fun B => (orderedQuarticLegEquiv (B : Finset (Fin N)).card).trans
-            (Equiv.sigmaEquivProd (Fin (B : Finset (Fin N)).card) (Fin 4)).symm)
-          (fun B C hBC p q r hqr => by
-            have hcmp (x : Fin (2 * (2 * (C : Finset (Fin N)).card))) :
-                d.componentOrderedLeg shuffle C x < d.componentOrderedLeg shuffle B p ↔
-                  shuffle.slotEquiv ⟨C, (orderedQuarticLegEquiv _ x).1⟩ <
-                    shuffle.slotEquiv ⟨B, (orderedQuarticLegEquiv _ p).1⟩ :=
-              FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne
-                (by ring : 2 * (2 * S.card) = S.card * 4) _ _ _ _
-                (fun h => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h)).symm)
-            rw [hcmp q, hcmp r]
-            change (orderedQuarticLegEquiv _ q).1 = (orderedQuarticLegEquiv _ r).1 at hqr
-            rw [hqr])
-          (fun _ _ => by decide)))
+        (by
+          have hcross {T : Finset (Fin N)} (q : QuarticDiagram Label N T)
+              (order : QuarticVertexOrder T) :
+              (q.pairingInOrder order).crossingCount =
+                ((VertexDiagram.orderedDataEquiv order) q).2.crossingCount := by
+            let e : Fin (2 * (2 * T.card)) ≃ Lex (Σ _ : Fin T.card, Fin 4) :=
+              (orderedQuarticLegEquiv T.card).trans
+                ((Equiv.sigmaEquivProd (Fin T.card) (Fin 4)).symm.trans toLex)
+            rw [q.pairingInOrder_eq_transport_orderedDataEquiv]
+            apply PairingOn.crossingCount_eq_of_partnerEquiv_strictMono _ _ e
+            · intro p
+              change ((VertexDiagram.orderedDataEquiv order) q).2.partner (e p) =
+                e (e.symm (((VertexDiagram.orderedDataEquiv order) q).2.partner (e p)))
+              exact (e.apply_symm_apply _).symm
+            · intro p q hpq
+              change Sigma.Lex (· < ·) (fun _ : Fin T.card => (· < ·))
+                (⟨(orderedQuarticLegEquiv T.card p).1, (orderedQuarticLegEquiv T.card p).2⟩ :
+                  Σ _ : Fin T.card, Fin 4)
+                (⟨(orderedQuarticLegEquiv T.card q).1, (orderedQuarticLegEquiv T.card q).2⟩ :
+                  Σ _ : Fin T.card, Fin 4)
+              rcases (FiniteIndex.blockEquiv_lt_iff
+                (by ring : 2 * (2 * T.card) = T.card * 4) p q).1 hpq with h | ⟨h, hl⟩
+              · exact Sigma.Lex.left _ _ h
+              · change (orderedQuarticLegEquiv T.card p).1 =
+                  (orderedQuarticLegEquiv T.card q).1 at h
+                rw [h]
+                exact Sigma.Lex.right _ _ hl
+          simp_rw [hcross]
+          exact d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle
+            (fun _ => by decide)))
     (fun B pr => by
       rw [d.componentPairEquiv_apply orders shuffle B pr]
       exact hvalue B pr.1.1 pr.1.2)
@@ -90,7 +100,8 @@ theorem vertexDiagram_integratedAmplitude_eq_prod_components
     (I : ∀ {T : Finset α}, VertexDiagram Leg T →
       (Fin T.card ≃ ↥T) → (Fin T.card → ℝ) → ℂ)
     {S : Finset α} (d : VertexDiagram Leg S)
-    (hshuffle : ∀ (orders : d.vertexGraph.componentPartitionOn.PartOrders) (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+    (hshuffle : ∀ (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
         (τ : Fin S.card → ℝ),
       I d (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =
         ∏ B : d.vertexGraph.componentPartitionOn.parts,

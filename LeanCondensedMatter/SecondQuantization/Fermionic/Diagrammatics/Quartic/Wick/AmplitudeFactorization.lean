@@ -18,17 +18,17 @@ variable {Mode : Type*} {N : ℕ}
 
 /-- The time-labelled field of a component-embedded leg agrees with its local field. -/
 private theorem quarticLegField_componentOrderedLeg {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S)
-    (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (τ : Fin S.card → ℝ) (B : d.vertexGraph.componentPartitionOn.parts)
     (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-    quarticLegFieldForSequence (fun i => d.vertexLabel (d.assembleVertexOrder orders shuffle i)) τ
+    quarticLegFieldForSequence (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ
         (d.componentOrderedLeg shuffle B p) =
       quarticLegFieldForSequence (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
         (shuffle.timeAssignment τ B) p := by
   unfold quarticLegFieldForSequence
   simp only [d.orderedQuarticLegEquiv_componentOrderedLeg,
     Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
-  unfold Common.QuarticDiagram.assembleVertexOrder
   rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
 
 variable [LinearOrder Mode] [Fintype Mode]
@@ -40,9 +40,10 @@ integrands of its connected components, evaluated on the corresponding restricte
 assignments. -/
 theorem QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_components
     (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S)
-    (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (τ : Fin S.card → ℝ) :
-    d.contractionIntegrand ε β (d.assembleVertexOrder orders shuffle) τ =
+    d.contractionIntegrand ε β (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         QuarticWickDiagram.contractionIntegrand ε β
           (d.restrictComponent B.2) (orders B)
@@ -50,7 +51,7 @@ theorem QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_comp
   classical
   simpa only [QuarticWickDiagram.contractionIntegrand, flatVertexLegPairingEvaluation] using
     d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
-      (flatVertexLegPairValue ε β (fun i => d.vertexLabel (d.assembleVertexOrder orders shuffle i)) τ)
+      (flatVertexLegPairValue ε β (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ)
       (fun B => flatVertexLegPairValue ε β
         (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
         (shuffle.timeAssignment τ B))
