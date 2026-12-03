@@ -542,15 +542,6 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpace
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       diagram v m probeEnergy broadening disorderStrength hbar pMax rMax
 
-/-- With the two crossed disorder correlators explicit, the regulated crossed contribution vanishes
-identically at zero disorder strength. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_zero_disorder
-    (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening hbar pMax rMax : ℝ) :
-    finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
-      diagram v m probeEnergy broadening 0 hbar pMax rMax = 0 := by
-  simp [finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral]
-
 end
 
 end QuantumTheory.Models.MassiveDirac
