@@ -267,7 +267,10 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
         ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount) % 2 := by
   classical
   exact PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
-    (δ := fun B => Lex (Σ i : Fin (B : Finset α).card,
+    (ι := ↥d.vertexGraph.componentPartitionOn.parts)
+    (V := fun B => Fin B.1.card)
+    (L := fun B i => Leg ((d.restrictComponent B.2).vertexLabel (orders B i)))
+    (δ := fun B => Lex (Σ i : Fin B.1.card,
       Leg ((d.restrictComponent B.2).vertexLabel (orders B i))))
     ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2
     (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
