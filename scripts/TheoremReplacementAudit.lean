@@ -186,15 +186,20 @@ private def discoveryBefore (target source₁ source₂ : PreparedCandidate) : B
 /-- Maintain only the highest-ranked candidates while scanning a bucket.
 Avoid sorting and allocating every matching equation from Mathlib for each target. -/
 private def selectBestDiscovered (target : PreparedCandidate)
-    (directDependencies : Array Name) (candidates : Array PreparedCandidate)
+    (directDependencies : NameSet) (candidates : Array PreparedCandidate)
     (limit : Nat) (accept : PreparedCandidate → Bool) : Array PreparedCandidate := Id.run do
+  if limit == 0 then return #[]
+  let before := discoveryBefore target
   let mut best : Array PreparedCandidate := #[]
   for candidate in candidates do
     if directDependencies.contains candidate.candidate.name || !accept candidate then
       continue
-    best := (best.push candidate).qsort (discoveryBefore target)
-    if best.size > limit then
-      best := (best.toList.take limit).toArray
+    -- The array is sorted and contains distinct theorem names. Once full,
+    -- a candidate not ranked before its last element cannot enter the top k.
+    if best.size == limit then
+      unless before candidate best.back! do continue
+      best := best.pop
+    best := (best.push candidate).qsort before
   return best
 
 /-- Return the bounded, highest-ranked candidate set and the number of structural matches.
@@ -212,12 +217,13 @@ private def discoverMathlibCandidates (index : MathlibDiscoveryIndex)
     | some key => index.coarse.getD key #[]
   let shapeMatches :=
     if (discoveryCoarseKey target).isSome then coarseCandidates.size else exactCandidates.size
-  let selectedExact := selectBestDiscovered target directDependencies exactCandidates
+  let excluded := directDependencies.foldl (init := NameSet.empty) fun names name => names.insert name
+  let selectedExact := selectBestDiscovered target excluded exactCandidates
     maxMathlibDiscoveryProbesPerTarget (fun _ => true)
   let slots := maxMathlibDiscoveryProbesPerTarget - selectedExact.size
   let selectedCoarse :=
     if slots == 0 then #[]
-    else selectBestDiscovered target directDependencies coarseCandidates slots
+    else selectBestDiscovered target excluded coarseCandidates slots
       (fun candidate => discoveryExactKey candidate != exactKey)
   return (selectedExact ++ selectedCoarse, shapeMatches)
 
