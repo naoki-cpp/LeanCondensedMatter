@@ -232,7 +232,8 @@ The following current simp boundaries are Green:
 - `resummedLadderVertex_smul`
 - all current simp rules in `QuantumTheory/Occupation/ZeroTemperature`
 - all current simp rules in `QuantumTheory/Occupation/BandFilling`
-- all current simp rules in `Models/MassiveDirac/Propagator/Symmetry`
+- `pauliGreenDenominatorOfRegulator_neg_momentum`
+- `pauliGreenScalarCoefficientOfRegulator_neg_momentum`
 - all current simp rules in `Transport/Disorder/InPlaneLadder`
 - `energySq_polar`
 - `energy_polar_eq_radial`
@@ -253,10 +254,8 @@ The following current simp boundaries are Green:
 - `finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder`
 - `continuumBornRetardedAdvancedPauliXRadialIntegrand_y_massless`
 - `finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient_y_massless`
-- `finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius`
 - `finiteCutoffContinuumBornDysonDenominator_zero_disorder`
 - `finiteCutoffContinuumBornDysonGreenOperator_zero_disorder`
-- `finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius`
 - `hamiltonian_eq_pauliCombination`
 - `AheScalingParameters.finiteBroadeningPair_sxx`
 - `AheScalingParameters.zeroBroadeningPairAtDisorder_sxx`
@@ -283,6 +282,8 @@ or a concrete example computation.
 - `finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im` — reality preserved by real-space integration; apply explicitly at the physical conductivity boundary.
 - `pauliGreenDenominator_radial_re`, `pauliGreenDenominator_radial_im` — explicit polynomial coordinate expansions of the radial Green denominator.
 - `pauliGreenDenominatorOfRegulator_polar`, `pauliGreenScalarCoefficientOfRegulator_polar` — explicit polar-to-radial reduction in the MassiveDirac model.
+- `finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius`, `finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius` — radial inversion as matrix conjugation, not a global normal form.
+- `pauliGreenPauliCoefficientOfRegulator_neg_momentum` — axis-dependent momentum inversion expands to a signed coefficient; apply explicitly.
 - `Combinatorics.crossingCount_pairingAdjacent`, `Combinatorics.crossingCount_pairingCrossing`,
   `Combinatorics.crossingCount_pairingNested` — concrete four-position examples, not general pairing normalization rules.
 - `QuantumTheory.Models.RashbaExchange.berryCurvature_exchange_zero`,
