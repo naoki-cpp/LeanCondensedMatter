@@ -105,22 +105,6 @@ theorem QuarticDiagram.restrictComponent_vertexLabel_componentOrder
   exact congrArg d.vertexLabel
     (Finpartition.assembleOrder_apply_slot _ orders shuffle B i).symm
 
-@[simp]
-theorem vertexOfLeg_orderedLegToDiagramLeg (S : Finset (Fin N))
-    (order : QuarticVertexOrder S) (p : Fin (2 * (2 * S.card))) :
-    vertexOfLeg (orderedLegToDiagramLeg S order p) =
-      order (orderedQuarticLegEquiv S.card p).1 := by
-  change ((quarticLegEquiv S) ((orderedLegToDiagramLeg S order) p)).1 = _
-  simp [orderedLegToDiagramLeg]
-
-@[simp]
-theorem localLegOfLeg_orderedLegToDiagramLeg (S : Finset (Fin N))
-    (order : QuarticVertexOrder S) (p : Fin (2 * (2 * S.card))) :
-    localLegOfLeg (orderedLegToDiagramLeg S order p) =
-      (orderedQuarticLegEquiv S.card p).2 := by
-  change ((quarticLegEquiv S) ((orderedLegToDiagramLeg S order) p)).2 = _
-  simp [orderedLegToDiagramLeg]
-
 /-- Passing a component-local ordered leg to the ambient fixed diagram-leg coordinates agrees with
 first embedding it into the assembled global ordered-leg enumeration. -/
 theorem QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg
@@ -134,24 +118,18 @@ theorem QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg
         (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p) := by
   apply (quarticLegEquiv S).injective
   apply Prod.ext
-  · change vertexOfLeg
-      (orderedLegToDiagramLeg S (d.assembleVertexOrder orders shuffle)
-        (d.componentOrderedLeg shuffle B p)) =
-      vertexOfLeg
-        (d.componentDiagramLeg B
-          (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p))
+  · change (vertexOfLeg (orderedLegToDiagramLeg S (d.assembleVertexOrder orders shuffle)
+        (d.componentOrderedLeg shuffle B p))) =
+      vertexOfLeg (d.componentDiagramLeg B (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p))
     apply Subtype.ext
-    simp only [vertexOfLeg_orderedLegToDiagramLeg,
-      d.orderedQuarticLegEquiv_componentOrderedLeg]
-    rw [d.vertexOfLeg_componentDiagramLeg_val, vertexOfLeg_orderedLegToDiagramLeg]
-    exact congrArg Subtype.val (Finpartition.assembleOrder_apply_slot _ orders shuffle B _)
-  · change localLegOfLeg
-      (orderedLegToDiagramLeg S (d.assembleVertexOrder orders shuffle)
+    rw [d.vertexOfLeg_componentDiagramLeg_val]
+    simpa [vertexOfLeg, orderedLegToDiagramLeg] using
+      congrArg Subtype.val (Finpartition.assembleOrder_apply_slot
+        d.vertexGraph.componentPartitionOn orders shuffle B (orderedQuarticLegEquiv _ p).1)
+  · change localLegOfLeg (orderedLegToDiagramLeg S (d.assembleVertexOrder orders shuffle)
         (d.componentOrderedLeg shuffle B p)) =
-      localLegOfLeg
-        (d.componentDiagramLeg B
-          (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p))
-    simp [d.localLegOfLeg_componentDiagramLeg]
+      localLegOfLeg (d.componentDiagramLeg B (orderedLegToDiagramLeg (B : Finset (Fin N)) (orders B) p))
+    simp [d.localLegOfLeg_componentDiagramLeg, localLegOfLeg, orderedLegToDiagramLeg]
 
 /-- The assembled global ordered pairing partner is the component ordered-leg embedding of the
 component-local ordered pairing partner. -/
