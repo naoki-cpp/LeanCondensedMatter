@@ -548,7 +548,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
+    Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, mul_add]
 
 /-- The exact finite-cutoff Gaussian-crossed real-space current is covariant
 under SO(2), including the oriented rotation of its Cartesian source index.
