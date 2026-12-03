@@ -68,11 +68,15 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
             rw [q.pairingInOrder_eq_transport_orderedDataEquiv]
             apply PairingOn.crossingCount_eq_of_partnerEquiv_strictMono _ _ e
             · intro p
-              simp only [PairingOn.transport_partner, Equiv.apply_symm_apply]
+              change ((VertexDiagram.orderedDataEquiv order) q).2.partner (e p) =
+                e (e.symm (((VertexDiagram.orderedDataEquiv order) q).2.partner (e p)))
+              exact (e.apply_symm_apply _).symm
             · intro p q hpq
               change Sigma.Lex (· < ·) (fun _ : Fin T.card => (· < ·))
-                ⟨(orderedQuarticLegEquiv T.card p).1, (orderedQuarticLegEquiv T.card p).2⟩
-                ⟨(orderedQuarticLegEquiv T.card q).1, (orderedQuarticLegEquiv T.card q).2⟩
+                (⟨(orderedQuarticLegEquiv T.card p).1, (orderedQuarticLegEquiv T.card p).2⟩ :
+                  Σ _ : Fin T.card, Fin 4)
+                (⟨(orderedQuarticLegEquiv T.card q).1, (orderedQuarticLegEquiv T.card q).2⟩ :
+                  Σ _ : Fin T.card, Fin 4)
               rcases (FiniteIndex.blockEquiv_lt_iff
                 (by ring : 2 * (2 * T.card) = T.card * 4) p q).1 hpq with h | ⟨h, hl⟩
               · exact Sigma.Lex.left _ _ h
