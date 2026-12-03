@@ -428,9 +428,10 @@
       "sourceFile": "LeanCondensedMatter/Analysis/Operator/Ideals/HilbertSchmidt.lean",
       "imports": [
         "LeanCondensedMatter.Analysis.Operator.Ideals.Compact",
-        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis"
+        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Series"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Analysis.Operator.Ideals",
@@ -1094,6 +1095,16 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+      "sourceFile": "LeanCondensedMatter/Combinatorics/PerfectPairing/VertexDiagram.lean",
+      "imports": [
+        "LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition",
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction",
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
       "sourceFile": "LeanCondensedMatter/Combinatorics/PerfectPairing/VertexGraph.lean",
       "imports": [
@@ -1122,6 +1133,7 @@
         "LeanCondensedMatter.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.SplitCrossing",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.SplitNormalizedPairs",
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph"
       ],
       "externalImportCount": 0
@@ -1441,11 +1453,18 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Series",
+      "sourceFile": "LeanCondensedMatter/FunctionalAnalysis/InnerProductSpace/Series.lean",
+      "imports": [],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.FunctionalAnalysis",
       "sourceFile": "LeanCondensedMatter/FunctionalAnalysis.lean",
       "imports": [
         "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary",
-        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis"
+        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+        "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Series"
       ],
       "externalImportCount": 0
     },
@@ -4908,8 +4927,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/Quartic.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Interaction",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal"
       ],
       "externalImportCount": 0
     },
@@ -5590,19 +5608,11 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Components/ComponentConnected.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Components/ComponentDecompositionEquiv.lean",
       "imports": [
         "LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction"
       ],
       "externalImportCount": 0
     },
@@ -5615,19 +5625,10 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Components/Reassemble.lean",
-      "imports": [
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.Core",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Connected",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Core/Connected.lean",
       "imports": [
-        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
+        "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram"
       ],
       "externalImportCount": 2
@@ -5664,7 +5665,7 @@
       "imports": [
         "LeanCondensedMatter.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentGlobalCrossingParity"
       ],
       "externalImportCount": 0
@@ -5722,10 +5723,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Connected",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg",

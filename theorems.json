@@ -9218,144 +9218,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} {α : Type u_1} [inst : DecidableEq α] {s : Finset α} (pairing : Combinatorics.Pairing n)\n  (vertexOfLeg : Fin (2 * n) → ↥s) (leg : Fin (2 * n)),\n  (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg (pairing.partner leg))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.Pairing.vertexGraph_componentBlockOn_partner",
-    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
-    "externalAxioms": [],
-    "docString": "Paired legs determine the same ambient component block when the induced graph is on a finite\nsubtype. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff"
-    ],
-    "dependencies": [
-      "Combinatorics.Pairing.vertexGraph_reachable_partner",
-      "SimpleGraph.componentBlockOn_eq_of_reachable"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {n : ℕ} {Vertex : Type u_1} [inst : DecidableEq Vertex] [inst_1 : Fintype Vertex] (pairing : Combinatorics.Pairing n)\n  (vertexOfLeg : Fin (2 * n) → Vertex) (leg : Fin (2 * n)),\n  (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg (pairing.partner leg))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.Pairing.vertexGraph_componentBlock_partner",
-    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
-    "externalAxioms": [],
-    "docString": "Paired legs determine the same connected-component block in the induced vertex graph. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff",
-      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
-    ],
-    "dependencies": [
-      "Combinatorics.Pairing.vertexGraph_reachable_partner",
-      "SimpleGraph.componentBlock_eq_of_reachable"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff",
-      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {n : ℕ} {Vertex : Type u_1} (pairing : Combinatorics.Pairing n) (vertexOfLeg : Fin (2 * n) → Vertex)\n  (leg : Fin (2 * n)), (pairing.vertexGraph vertexOfLeg).Reachable (vertexOfLeg (pairing.partner leg)) (vertexOfLeg leg)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.Pairing.vertexGraph_reachable_partner",
-    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
-    "externalAxioms": [],
-    "docString": "The two incident vertices of a paired leg lie in the same connected component of the pairing\nvertex graph. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.Pairing.vertexGraph_componentBlockOn_partner",
-      "Combinatorics.Pairing.vertexGraph_componentBlock_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.Pairing.vertexGraph_componentBlockOn_partner",
-      "Combinatorics.Pairing.vertexGraph_componentBlock_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α),\n  Fintype.card α = 2 * Fintype.card pairing.NormalizedPair",
     "standardAxioms": [
       "Classical.choice",
@@ -10107,8 +9969,8 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.reassembleComponentPairing_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
       "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.boolPairing_unique",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
       "_private.LeanCondensedMatter.Permutation.PairingBridge.0.Combinatorics.sidePairing_sideMatching"
     ],
     "dependencies": [],
@@ -10129,8 +9991,8 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.reassembleComponentPairing_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
       "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.boolPairing_unique",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
       "_private.LeanCondensedMatter.Permutation.PairingBridge.0.Combinatorics.sidePairing_sideMatching"
     ],
     "compiledConsumerCount": 17,
@@ -11576,8 +11438,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.restrictAlongInjection_eq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.ext",
@@ -11587,10 +11448,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.restrictAlongInjection_eq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11604,7 +11464,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} {β : Type u_2} (pairing : Combinatorics.PairingOn α) (p : α → Prop)\n  (hpartner : ∀ (i : α), p i ↔ p (pairing.partner i)) (e : { i // p i } ≃ β) (i : { i // p i }),\n  (pairing.restrictAlongEquiv p hpartner e).partner (e i) = e ((pairing.restrict p hpartner).partner i)",
     "standardAxioms": [
       "Classical.choice",
@@ -11612,7 +11472,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -11623,18 +11483,14 @@
     "docString": "The transported restricted pairing agrees with the restricted partner under the chosen\nequivalence. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictedPairing_partner_blockLegEquiv"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.PairingOn.transport_partner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictedPairing_partner_blockLegEquiv"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11671,9 +11527,7 @@
       "Combinatorics.PairingOn.restrictAlongEquiv_eq",
       "Combinatorics.PairingOn.restrictAlongInjection_partner",
       "Combinatorics.PairingOn.sigmaFiberPairing_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing.0.SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictedPairing_partner"
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.restrict_partner_val",
@@ -11685,11 +11539,9 @@
       "Combinatorics.PairingOn.restrictAlongEquiv_eq",
       "Combinatorics.PairingOn.restrictAlongInjection_partner",
       "Combinatorics.PairingOn.sigmaFiberPairing_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing.0.SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictedPairing_partner"
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11771,7 +11623,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.partner_splitLeft",
-      "Combinatorics.PairingOn.partner_splitRight"
+      "Combinatorics.PairingOn.partner_splitRight",
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
@@ -11781,9 +11634,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.partner_splitLeft",
-      "Combinatorics.PairingOn.partner_splitRight"
+      "Combinatorics.PairingOn.partner_splitRight",
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11817,7 +11671,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPartner_val",
       "SecondQuantization.Common.TwoPointDiagram.interiorPairing_partner_val"
     ],
     "dependencies": [],
@@ -11825,10 +11678,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPartner_val",
       "SecondQuantization.Common.TwoPointDiagram.interiorPairing_partner_val"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -11866,7 +11718,7 @@
       "Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.assembleComponentPairing_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk"
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -11877,7 +11729,7 @@
       "Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.assembleComponentPairing_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk"
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -12005,9 +11857,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.VertexDiagram.componentPartition_reassemble",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_adj_same_block",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_vertexGraph_adj_same_part"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.sigmaCongrRight_partner",
@@ -12016,9 +11868,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.VertexDiagram.componentPartition_reassemble",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_adj_same_block",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_vertexGraph_adj_same_part"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -12437,6 +12289,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairing_partner",
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
       "SecondQuantization.Common.QuarticDiagram.pairingInOrder_partner_componentOrderedLeg",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
@@ -12444,8 +12297,8 @@
       "SecondQuantization.Common.TwoPointDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.TwoPointDiagram.slotCongr_partner",
       "SecondQuantization.Common.twoPointDiagramExternalInsertionEquiv_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk"
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -12468,6 +12321,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairing_partner",
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
       "SecondQuantization.Common.QuarticDiagram.pairingInOrder_partner_componentOrderedLeg",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
@@ -12475,10 +12329,10 @@
       "SecondQuantization.Common.TwoPointDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.TwoPointDiagram.slotCongr_partner",
       "SecondQuantization.Common.twoPointDiagramExternalInsertionEquiv_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk"
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
-    "compiledConsumerCount": 26,
+    "compiledConsumerCount": 27,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12624,6 +12478,144 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.assembleComponentPairing_unshuffle"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (pairing : Combinatorics.PairingOn Leg)\n  (vertexOfLeg : Leg → ↥s) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg (pairing.partner leg))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "Paired legs determine the same ambient component block when the induced graph is on a finite\nsubtype. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.componentBlock_partner"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
+      "SimpleGraph.componentBlockOn_eq_of_reachable"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.componentBlock_partner"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} [inst : DecidableEq Vertex] [inst_1 : Fintype Vertex]\n  (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlock (vertexOfLeg (pairing.partner leg))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "Paired legs determine the same connected-component block in the induced vertex graph. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff",
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
+      "SimpleGraph.componentBlock_eq_of_reachable"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff",
+      "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).Reachable (vertexOfLeg (pairing.partner leg)) (vertexOfLeg leg)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraph_reachable_partner",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "The two incident vertices of a paired leg lie in the same connected component of the pairing\nvertex graph. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13511,6 +13503,328 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) (p : (v : ↥S) × Leg (d.vertexLabel v)),\n  d.vertexGraph.componentBlockOn p.fst = d.vertexGraph.componentBlockOn (d.pairing.partner p).fst",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.componentBlock_partner",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "Every partner preserves the component of its incident vertex. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.includeLeg_closed"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.includeLeg_closed"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B),\n  (∀ (B : ↥π.parts), (F B).IsConnected) →\n    (Combinatorics.VertexDiagram.reassemble π F).vertexGraph.componentPartitionOn = π",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.componentPartition_reassemble",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "If every input block is connected, reassembly recovers precisely the\noriginal vertex partition. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst",
+      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
+      "SimpleGraph.reachable_iff_same_fiber",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_fst"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S),\n  (Combinatorics.VertexDiagram.reassemble d.vertexGraph.componentPartitionOn fun B => d.restrictComponent ⋯) = d",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.reassemble_componentPartition",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "Reassembly of a diagram's own component restrictions recovers the diagram. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.restrictComponent_partner",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_snd",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_vertex",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.labelLegEquiv_snd",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.componentDecompositionEquiv"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u v : ↥B),\n  (d.restrictComponent hB).vertexGraph.Adj u v ↔ d.vertexGraph.Adj ⟨↑u, ⋯⟩ ⟨↑v, ⋯⟩",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.restrictComponent_adj_iff",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "Restriction to a component preserves and reflects adjacency under\nthe inclusion of its vertices. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected"
+    ],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts),\n  (d.restrictComponent hB).IsConnected",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.restrictComponent_isConnected",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "Restriction to a connected-component block is connected. This applies\nalso to an isolated zero-leg vertex. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentFamily_heq_of_partition_eq"
+    ],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.restrictComponent_adj_iff",
+      "SimpleGraph.componentBlockOn_eq_of_reachable",
+      "SimpleGraph.mem_componentBlockOn",
+      "SimpleGraph.reachable_of_closed_image"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentFamily_heq_of_partition_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg ((d.restrictComponent hB).vertexLabel v)),\n  d.pairing.partner (d.includeLeg ⋯ p) = d.includeLeg ⋯ ((d.restrictComponent hB).pairing.partner p)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.restrictComponent_partner",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_adj_iff",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble",
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.restrictAlongInjection_partner",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.includeLeg_closed",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.includeLeg_injective"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_adj_iff",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble",
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts)\n  (hB : ↑B ∈ (Combinatorics.VertexDiagram.reassemble π F).vertexGraph.componentPartitionOn.parts),\n  (Combinatorics.VertexDiagram.reassemble π F).restrictComponent hB = F B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.restrictComponent_reassemble",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "Restriction of a reassembled diagram to an input block recovers that block. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.restrictComponent_partner",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_snd",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_vertex",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.labelLegEquiv_snd",
+      "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -17611,12 +17925,15 @@
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_adjoint",
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_left_le",
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le",
-      "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue"
+      "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
+      "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
+      "ContinuousLinearMap.innerHS_comp_right",
+      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt",
+      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply",
-      "ContinuousLinearMap.hasSum_norm_sq_apply_of_hasSum"
+      "ContinuousLinearMap.hasSum_norm_sq_apply_of_hasSum",
+      "ContinuousLinearMap.isHilbertSchmidt_iff_isHilbertSchmidtWrt"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -17624,10 +17941,13 @@
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_adjoint",
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_left_le",
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le",
-      "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue"
+      "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
+      "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
+      "ContinuousLinearMap.innerHS_comp_right",
+      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt",
+      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17946,8 +18266,7 @@
       "ContinuousLinearMap.IsTraceClass.realTrace_pos"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply"
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -17955,105 +18274,6 @@
       "ContinuousLinearMap.IsTraceClass.realTrace_pos"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] {S T : H →L[ℂ] H}\n  (hS : S.IsHilbertSchmidt) (hT : T.IsHilbertSchmidt) {ι : Type u_2} (d : HilbertBasis ι ℂ H),\n  (Summable fun i => ‖inner ℂ (S (d i)) (T (d i))‖) ∧\n    ∑' (i : ι), ‖inner ℂ (S (d i)) (T (d i))‖ ≤ √hS.normSq * √hT.normSq",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le",
-    "module": "LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt",
-    "externalAxioms": [],
-    "docString": "The absolute diagonal pairing is summable and bounded by the product of the\nHilbert--Schmidt norms, by Hölder's inequality for the square-summable norm families. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
-      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
-      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] {T : H →L[ℂ] H},\n  T.IsHilbertSchmidt → ∀ {ι : Type u_2} (d : HilbertBasis ι ℂ H), Summable fun i => ‖T (d i)‖ ^ 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply",
-    "module": "LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt",
-    "externalAxioms": [],
-    "docString": "A Hilbert--Schmidt operator has square-summable images in every Hilbert basis. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
-      "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le",
-      "ContinuousLinearMap.innerHS_comp_right",
-      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.isHilbertSchmidt_iff_isHilbertSchmidtWrt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
-      "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le",
-      "ContinuousLinearMap.innerHS_comp_right",
-      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt"
-    ],
-    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19406,8 +19626,9 @@
       "ContinuousLinearMap.IsTraceClass.trace_im_eq_zero_of_isSelfAdjoint"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le",
-      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization"
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
+      "ContinuousLinearMap.isTraceClass_iff_exists_hilbertSchmidt_factorization",
+      "summable_norm_inner_and_tsum_le_of_hasSum_norm_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -21957,7 +22178,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply",
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "ContinuousLinearMap.isHilbertSchmidt_comp_right",
       "_private.LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
     ],
@@ -22003,7 +22224,7 @@
       "_private.LeanCondensedMatter.Analysis.Operator.TraceClass.Trace.0.ContinuousLinearMap.trace_tsum_eq"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply",
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "_private.LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -22290,7 +22511,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply",
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt"
     ],
     "dependencies": [
@@ -22299,7 +22520,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_sq_apply",
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "ContinuousLinearMap.isTraceClass_iff_isTraceClassWrt"
     ],
     "compiledConsumerCount": 2,
@@ -23515,9 +23736,10 @@
       "_private.LeanCondensedMatter.Analysis.Operator.TraceClass.Ops.0.ContinuousLinearMap.IsTraceClass.summable_norm_inner_left_and_tsum_le_traceNorm"
     ],
     "dependencies": [
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_comp_right_le_of_norm_le_one",
-      "ContinuousLinearMap.IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le",
-      "ContinuousLinearMap.isHilbertSchmidt_comp_right"
+      "ContinuousLinearMap.isHilbertSchmidt_comp_right",
+      "summable_norm_inner_and_tsum_le_of_hasSum_norm_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27088,16 +27310,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble",
-      "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed"
+      "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
+      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble",
-      "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed"
+      "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
+      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -126682,7 +126904,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
     ],
     "dependencies": [
-      "Combinatorics.Pairing.vertexGraph_reachable_partner",
+      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
       "SecondQuantization.Common.ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block"
     ],
@@ -127190,7 +127412,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
     "dependencies": [
-      "Combinatorics.Pairing.vertexGraph_componentBlock_partner"
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -127727,7 +127949,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportFiber.0.SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_of_support_eq"
     ],
     "dependencies": [
-      "Combinatorics.Pairing.vertexGraph_componentBlock_partner",
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_subset",
       "SecondQuantization.Common.ExternalInsertionDiagram.mem_externallySupportedInteractionPart",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_external",
@@ -128821,75 +129043,40 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (v : ↥S) (hv : ↑v ∈ B),\n  d.blockVertex hB ((Equiv.subtypeSubtypeEquivSubtype ⋯) ⟨v, hv⟩) = v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.blockVertex_subtypeSubtypeEquivSubtype",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.reachable_restrictComponent_of_walk"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.reachable_restrictComponent_of_walk"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B),\n  (SecondQuantization.Common.QuarticDiagram.reassemble π F).componentDecompose = ⟨π, F⟩",
+    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (B : ↥d.vertexGraph.componentPartitionOn.parts) (p : Fin (2 * (2 * (↑B).card))),\n  d.componentDiagramLeg B ((d.restrictComponent ⋯).pairing.partner p) = d.pairing.partner (d.componentDiagramLeg B p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.componentDecompose_reassemble",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
+    "name": "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
     "externalAxioms": [],
-    "docString": "Decomposing a reassembled family recovers the original dependent family. ",
+    "docString": "The ambient and restricted partner maps intertwine under leg inclusion. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_partner_componentOrderedLeg"
+    ],
     "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq"
+      "Combinatorics.PairingOn.transport_partner",
+      "Combinatorics.VertexDiagram.restrictComponent_partner",
+      "SecondQuantization.Common.localLegOfLeg_legOfVertexLocal",
+      "SecondQuantization.Common.quarticDiagramEquivVertexDiagram_vertexGraph",
+      "SecondQuantization.Common.vertexOfLeg_legOfVertexLocal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_partner_componentOrderedLeg"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129005,55 +129192,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B),\n  (SecondQuantization.Common.QuarticDiagram.reassemble π F).vertexGraph.componentPartitionOn = π",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": "The component partition of a reassembled family is the original partition. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.componentDecompose_reassemble",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq"
-    ],
-    "dependencies": [
-      "Finpartition.eq_of_part_eq_on",
-      "SimpleGraph.mem_componentBlockOn",
-      "SimpleGraph.reachable_iff_same_fiber",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_vertexGraph_adj_same_part"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.componentDecompose_reassemble",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (w : Label → ℂ),\n  (-1) ^ S.card * d.vertexWeight w = ∏ B, (-1) ^ (↑B).card * (↑(d.restrictComponentConnected ⋯)).vertexWeight w",
     "standardAxioms": [
       "Classical.choice",
@@ -129078,8 +129216,7 @@
       "SecondQuantization.Fermionic.quarticWickDiagramAmplitude_eq_prod_components"
     ],
     "dependencies": [
-      "Finpartition.pow_card_eq_prod_parts",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts"
+      "Finpartition.pow_card_eq_prod_parts"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129123,20 +129260,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit",
-      "SecondQuantization.Common.QuarticDiagram.ext_iff",
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
+      "SecondQuantization.Common.QuarticDiagram.ext_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit",
-      "SecondQuantization.Common.QuarticDiagram.ext_iff",
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
+      "SecondQuantization.Common.QuarticDiagram.ext_iff"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129276,146 +129409,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (leg : Fin (2 * (2 * S.card))), d.legInBlock B leg ↔ d.legInBlock B (d.pairing.partner leg)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "A leg's partner stays inside the same component part. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPairing_partner_blockLegEquiv",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPartner_val",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing.0.SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictedPairing_partner"
-    ],
-    "dependencies": [
-      "Combinatorics.Pairing.vertexGraph_componentBlockOn_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPairing",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPairing_partner_blockLegEquiv",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPartner",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPartner_val",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing.0.SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictedPairing_partner"
-    ],
-    "compiledConsumerCount": 7,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ} {S : Finset (Fin N)} (leg : Fin (2 * (2 * S.card))),\n  SecondQuantization.Common.legOfVertexLocal (SecondQuantization.Common.vertexOfLeg leg)\n      (SecondQuantization.Common.localLegOfLeg leg) =\n    leg",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.legOfVertexLocal_vertexOfLeg_localLegOfLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "Reconstructing a flattened leg from its vertex and local leg is the identity. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_fst_eq_part"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_fst_eq_part"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (leg : { leg // d.legInBlock B leg }),\n  SecondQuantization.Common.localLegOfLeg ((d.blockLegEquiv hB) leg) = SecondQuantization.Common.localLegOfLeg ↑leg",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_blockLegEquiv",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "`blockLegEquiv` preserves the local leg index. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_componentDiagramLeg"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.localLegOfLeg_legOfVertexLocal"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_componentDiagramLeg"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (B : ↥d.vertexGraph.componentPartitionOn.parts) (p : Fin (2 * (2 * (↑B).card))),\n  SecondQuantization.Common.localLegOfLeg (d.componentDiagramLeg B p) = SecondQuantization.Common.localLegOfLeg p",
     "standardAxioms": [
       "Classical.choice",
@@ -129429,16 +129422,16 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_componentDiagramLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
     "externalAxioms": [],
-    "docString": "`componentDiagramLeg` preserves the local leg index. ",
+    "docString": "Inclusion preserves the local leg index. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg"
     ],
     "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_blockLegEquiv"
+      "SecondQuantization.Common.localLegOfLeg_legOfVertexLocal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129678,8 +129671,8 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.transport_partner",
-      "SecondQuantization.Common.QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing.0.SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictedPairing_partner"
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
+      "SecondQuantization.Common.QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129746,195 +129739,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S),\n  (SecondQuantization.Common.QuarticDiagram.reassemble d.vertexGraph.componentPartitionOn fun B =>\n      d.restrictComponentConnected ⋯) =\n    d",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": "Reassembling a diagram's connected component restrictions recovers the diagram. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.ext",
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
-      "SecondQuantization.Common.QuarticDiagram.ext",
-      "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.blockLegEquiv_symm_val_bigLegEquiv",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition_vertexLabel",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.componentDecompositionEquiv"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B) (B : ↥π.parts)\n  (hB' : ↑B ∈ (SecondQuantization.Common.QuarticDiagram.reassemble π F).vertexGraph.componentPartitionOn.parts),\n  (SecondQuantization.Common.QuarticDiagram.reassemble π F).restrictComponentConnected hB' = F B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.restrictComponentConnected_reassemble",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
-    "externalAxioms": [],
-    "docString": "Restricting a reassembled diagram as a connected diagram recovers the original block. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B) (B : ↥π.parts)\n  (hB' : ↑B ∈ (SecondQuantization.Common.QuarticDiagram.reassemble π F).vertexGraph.componentPartitionOn.parts),\n  (SecondQuantization.Common.QuarticDiagram.reassemble π F).restrictComponent hB' = ↑(F B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": "Restricting a reassembled diagram to one partition block recovers that block's diagram. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponentConnected_reassemble"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.restrictAlongEquiv_eq",
-      "SecondQuantization.Common.QuarticDiagram.ext",
-      "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.blockLegEquiv_symm_val_bigLegEquiv",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble_vertexLabel"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponentConnected_reassemble"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u w : ↥B),\n  (d.restrictComponent hB).vertexGraph.Adj u w ↔ d.vertexGraph.Adj (d.blockVertex hB u) (d.blockVertex hB w)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-    "externalAxioms": [],
-    "docString": "The restricted diagram's adjacency is the ambient adjacency transported through `blockVertex`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.reachable_restrictComponent_of_walk"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.restrictedPairing_partner_blockLegEquiv",
-      "SecondQuantization.Common.QuarticDiagram.restrictedPartner_val",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.blockVertex_injective",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.blockVertex_mem",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv_eq_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.reachable_restrictComponent_of_walk"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle) (B : ↥d.vertexGraph.componentPartitionOn.parts)\n  (i : Fin (↑B).card),\n  (d.restrictComponent ⋯).vertexLabel ((orders B) i) =\n    d.vertexLabel ((d.assembleVertexOrder orders shuffle) (shuffle.slotEquiv ⟨B, i⟩))",
     "standardAxioms": [
@@ -129983,7 +129787,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (B : ↥d.vertexGraph.componentPartitionOn.parts) (v : ↥↑B),\n  (d.restrictComponent ⋯).vertexLabel v = d.vertexLabel (d.vertexGraph.componentPartitionOn.equivSigmaParts.symm ⟨B, v⟩)",
     "standardAxioms": [
       "Classical.choice",
@@ -129999,141 +129803,7 @@
     "name": "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
     "externalAxioms": [],
-    "docString": "The label of a restricted vertex agrees with the ambient label under the partition's\n`equivSigmaParts` inclusion. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition_vertexLabel"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition_vertexLabel"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (leg : { leg // d.legInBlock B leg }),\n  (d.restrictedPairing hB).partner ((d.blockLegEquiv hB) leg) = (d.blockLegEquiv hB) ((d.restrictedPartner B) leg)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.restrictedPairing_partner_blockLegEquiv",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "The restricted pairing agrees with the original partner under `blockLegEquiv`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner",
-      "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (B : Finset (Fin N)) (leg : { leg // d.legInBlock B leg }), ↑((d.restrictedPartner B) leg) = d.pairing.partner ↑leg",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.restrictedPartner_val",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.restrict_partner_val",
-      "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (v : ↥B),\n  (Equiv.subtypeSubtypeEquivSubtype ⋯) ⟨d.blockVertex hB v, ⋯⟩ = v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.subtypeSubtypeEquivSubtype_blockVertex",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-    "externalAxioms": [],
-    "docString": null,
+    "docString": "The restricted vertex label is its ambient label. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -130142,52 +129812,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (leg : { leg // d.legInBlock B leg }),\n  SecondQuantization.Common.vertexOfLeg ((d.blockLegEquiv hB) leg) =\n    (Equiv.subtypeSubtypeEquivSubtype ⋯) ⟨SecondQuantization.Common.vertexOfLeg ↑leg, ⋯⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "`blockLegEquiv` preserves the vertex of each leg. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_componentDiagramLeg_val",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv_eq_iff"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.vertexOfLeg_legOfVertexLocal"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_componentDiagramLeg_val",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv_eq_iff"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130215,9 +129839,9 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_componentDiagramLeg_val",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
     "externalAxioms": [],
-    "docString": "`componentDiagramLeg` preserves the underlying labelled vertex. ",
+    "docString": "Inclusion preserves the incident vertex. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -130225,7 +129849,7 @@
       "SecondQuantization.Common.QuarticDiagram.orderedLegToDiagramLeg_componentOrderedLeg"
     ],
     "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv"
+      "SecondQuantization.Common.vertexOfLeg_legOfVertexLocal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -145123,7 +144747,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -145135,15 +144759,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_blockLegEquiv"
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
+      "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_componentDiagramLeg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_blockLegEquiv"
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
+      "SecondQuantization.Common.QuarticDiagram.localLegOfLeg_componentDiagramLeg"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148377,6 +148003,86 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)\n  (hB' : B ∈ ((SecondQuantization.Common.quarticDiagramEquivVertexDiagram S) d).vertexGraph.componentPartitionOn.parts),\n  (SecondQuantization.Common.quarticDiagramEquivVertexDiagram B) (d.restrictComponent hB) =\n    ((SecondQuantization.Common.quarticDiagramEquivVertexDiagram S) d).restrictComponent hB'",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.quarticDiagramEquivVertexDiagram_restrictComponent",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentRestriction",
+    "externalAxioms": [],
+    "docString": "Restriction commutes with the change of leg coordinates. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S),\n  ((SecondQuantization.Common.quarticDiagramEquivVertexDiagram S) d).vertexGraph = d.vertexGraph",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.quarticDiagramEquivVertexDiagram_vertexGraph",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Connected",
+    "externalAxioms": [],
+    "docString": "Both leg coordinates induce the same graph on the same vertex type. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} {n : ℕ} (ε : Mode → ℝ) (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (q0 : SecondQuantization.Common.QuarticVertexLabel Mode)\n  (q : Fin n → SecondQuantization.Common.QuarticVertexLabel Mode) (t : ℝ),\n  SecondQuantization.Common.quarticDysonSequenceCoeff ε g (Fin.cons q0 q) t =\n    -∫ (σ : ℝ) in 0..t,\n        g q0 * SecondQuantization.Common.quarticVertexTimeFactor ε q0 σ *\n          SecondQuantization.Common.quarticDysonSequenceCoeff ε g q σ",
     "standardAxioms": [
@@ -150358,7 +150064,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -150370,15 +150076,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv"
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
+      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_componentDiagramLeg_val"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv"
+      "SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictComponent_partner",
+      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_componentDiagramLeg_val"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175341,8 +175049,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.vertexGraph_componentBlockOn_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.mem_of_adj_mem"
+      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected"
     ],
     "dependencies": [
       "SimpleGraph.mem_componentBlockOn"
@@ -175350,8 +175058,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.vertexGraph_componentBlockOn_partner",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.mem_of_adj_mem"
+      "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -175487,7 +175195,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.vertexGraph_componentBlock_partner",
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block",
       "SecondQuantization.Common.TwoPointDiagram.componentBlock_partner_withoutPropagator",
       "SimpleGraph.componentBlock_eq_iff_reachable"
@@ -175498,7 +175206,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.vertexGraph_componentBlock_partner",
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block",
       "SecondQuantization.Common.TwoPointDiagram.componentBlock_partner_withoutPropagator",
       "SimpleGraph.componentBlock_eq_iff_reachable"
@@ -175588,6 +175296,51 @@
       "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
     "compiledConsumerCount": 22,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (G : SimpleGraph ↥s) (π : Finpartition s),\n  (∀ (u v : ↥s), G.Reachable u v ↔ (π.equivSigmaParts u).fst = (π.equivSigmaParts v).fst) → G.componentPartitionOn = π",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
+    "module": "LeanCondensedMatter.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "A graph has the given component partition if reachability is exactly\nmembership in the same part. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.componentPartition_reassemble"
+    ],
+    "dependencies": [
+      "Finpartition.eq_of_part_eq_on",
+      "SimpleGraph.mem_componentBlockOn"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.componentPartition_reassemble"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175719,9 +175472,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble",
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected",
       "SecondQuantization.Common.interactionSector_componentBlock_slotSplitVacuumVertex",
-      "SimpleGraph.componentBlockOn_eq_of_reachable"
+      "SimpleGraph.componentBlockOn_eq_of_reachable",
+      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.componentSetoidOn_rel_iff_reachable"
@@ -175729,11 +175483,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble",
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected",
       "SecondQuantization.Common.interactionSector_componentBlock_slotSplitVacuumVertex",
-      "SimpleGraph.componentBlockOn_eq_of_reachable"
+      "SimpleGraph.componentBlockOn_eq_of_reachable",
+      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175812,15 +175567,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block",
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble"
+      "Combinatorics.VertexDiagram.componentPartition_reassemble",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block",
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble"
+      "Combinatorics.VertexDiagram.componentPartition_reassemble",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -175851,6 +175606,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.blockGraphHom_reachable_iff",
       "SimpleGraph.reachable_sum_inr_iff"
     ],
@@ -175858,10 +175614,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.blockGraphHom_reachable_iff",
       "SimpleGraph.reachable_sum_inr_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
@@ -178396,7 +178153,8 @@
       "_private.LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
     ],
     "dependencies": [
-      "ContinuousLinearMap.hasSum_norm_sq_matrix_coeff"
+      "ContinuousLinearMap.hasSum_norm_sq_matrix_coeff",
+      "summable_norm_inner_and_tsum_le_of_hasSum_norm_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182443,6 +182201,400 @@
       "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B)\n  (p : (v : ↥S) × Leg ((Combinatorics.VertexDiagram.reassemble π F).vertexLabel v)),\n  ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F) p).fst = (π.equivSigmaParts p.fst).fst",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_fst",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.componentPartition_reassemble"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.componentPartition_reassemble"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).vertexLabel v)),\n  ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩).snd ≍ p.snd",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_snd",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).vertexLabel v)),\n  ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩).fst = π.equivSigmaParts.symm ⟨B, p.fst⟩",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.assemblyLegEquiv_symm_vertex",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) (π : Finpartition S) (F : (B : ↥π.parts) → { e // e.IsConnected }),\n  d.vertexGraph.componentPartitionOn = π →\n    (∀ (B : Finset α) (hBπ : B ∈ π.parts) (hBd : B ∈ d.vertexGraph.componentPartitionOn.parts),\n        ⟨d.restrictComponent hBd, ⋯⟩ = F ⟨B, hBπ⟩) →\n      (fun B => ⟨d.restrictComponent ⋯, ⋯⟩) ≍ F",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentFamily_heq_of_partition_eq",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.vertexLabel = e.vertexLabel),\n  (∀ (p : (v : ↥S) × Leg (d.vertexLabel v)),\n      (Combinatorics.VertexDiagram.labelLegEquiv✝ h) (d.pairing.partner p) =\n        e.pairing.partner ((Combinatorics.VertexDiagram.labelLegEquiv✝ h) p)) →\n    d = e",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.ext"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)\n  (p : (v : ↥B) × Leg (d.vertexLabel ⟨↑v, ⋯⟩)), ∃ q, d.pairing.partner (d.includeLeg ⋯ p) = d.includeLeg ⋯ q",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.includeLeg_closed",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
+    ],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.componentBlock_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.restrictComponent",
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} (d : Combinatorics.VertexDiagram Leg S)\n  {B : Finset α} (h : B ⊆ S), Function.Injective (d.includeLeg h)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.includeLeg_injective",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.restrictComponent_partner"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {d e : Combinatorics.VertexDiagram Leg S}\n  (h : d.vertexLabel = e.vertexLabel) (p : (v : ↥S) × Leg (d.vertexLabel v)),\n  ((Combinatorics.VertexDiagram.labelLegEquiv✝ h) p).snd ≍ p.snd",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.labelLegEquiv_snd",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α] (π : Finpartition S)\n  (F : (B : ↥π.parts) → Combinatorics.VertexDiagram Leg ↑B) (B : ↥π.parts) (p : (v : ↥↑B) × Leg ((F B).vertexLabel v)),\n  (Combinatorics.VertexDiagram.reassemble π F).pairing.partner\n      ((Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, p⟩) =\n    (Combinatorics.VertexDiagram.assemblyLegEquiv✝ π F).symm ⟨B, (F B).pairing.partner p⟩",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
+    "module": "LeanCondensedMatter.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.sigmaCongrRight_partner",
+      "Combinatorics.PairingOn.transport_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.VertexDiagram.reassemble_componentPartition",
+      "Combinatorics.VertexDiagram.restrictComponent_reassemble"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -196741,136 +196893,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts), Function.Injective (d.blockVertex hB)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.blockVertex_injective",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (v : ↥B), ↑(d.blockVertex hB v) ∈ B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.blockVertex_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)},\n  B ∈ d.vertexGraph.componentPartitionOn.parts → ∀ {v w : ↥S}, d.vertexGraph.Adj v w → ↑v ∈ B → ↑w ∈ B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.mem_of_adj_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.reachable_restrictComponent_of_walk"
-    ],
-    "dependencies": [
-      "SimpleGraph.componentBlockOn_eq_of_reachable"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.reachable_restrictComponent_of_walk"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) {v w : ↥S} (p : d.vertexGraph.Walk v w)\n  (hv : ↑v ∈ B),\n  ∃ (hw : ↑w ∈ B),\n    (d.restrictComponent hB).vertexGraph.Reachable ((Equiv.subtypeSubtypeEquivSubtype ⋯) ⟨v, hv⟩)\n      ((Equiv.subtypeSubtypeEquivSubtype ⋯) ⟨w, hw⟩)",
+    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π σ : Finpartition S),\n  π = σ →\n    ∀ (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B)\n      (G : (B : ↥σ.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B),\n      (∀ (B : Finset (Fin N)) (hB : B ∈ π.parts) (hB' : B ∈ σ.parts), F ⟨B, hB⟩ = G ⟨B, hB'⟩) → F ≍ G",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -196882,507 +196906,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.reachable_restrictComponent_of_walk",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.componentFamily_heq_of_partition_eq",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.blockVertex_subtypeSubtypeEquivSubtype",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.mem_of_adj_mem"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  {B : Finset (Fin N)} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (leg : { leg // d.legInBlock B leg })\n  (v : ↥B),\n  SecondQuantization.Common.vertexOfLeg ((d.blockLegEquiv hB) leg) = v ↔\n    SecondQuantization.Common.vertexOfLeg ↑leg = d.blockVertex hB v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected.0.SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv_eq_iff",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentConnected",
-    "externalAxioms": [],
-    "docString": "`blockLegEquiv` maps a leg to vertex `v` exactly when its ambient vertex is `blockVertex v`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.vertexOfLeg_blockLegEquiv"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (π : Finpartition S) (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B),\n  d.vertexGraph.componentPartitionOn = π →\n    (∀ (B : Finset (Fin N)) (hBπ : B ∈ π.parts) (hBd : B ∈ d.vertexGraph.componentPartitionOn.parts),\n        d.restrictComponentConnected hBd = F ⟨B, hBπ⟩) →\n      (fun B => d.restrictComponentConnected ⋯) ≍ F",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_heq_of_partition_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B),\n  (fun B => (SecondQuantization.Common.QuarticDiagram.reassemble π F).restrictComponentConnected ⋯) ≍ F",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_reassemble_heq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.componentDecompose_reassemble"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponentConnected_reassemble",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv.0.SecondQuantization.Common.QuarticDiagram.componentFamily_heq_of_partition_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.componentDecompose_reassemble"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S) (leg : Fin (2 * (2 * S.card))),\n  ↑((SecondQuantization.Common.QuarticDiagram.bigLegEquiv π) leg).fst =\n    π.part ↑(SecondQuantization.Common.vertexOfLeg leg)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_fst_eq_part",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_vertexGraph_adj_same_part"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.legOfVertexLocal_vertexOfLeg_localLegOfLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_legOfVertexLocal"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_vertexGraph_adj_same_part"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S) (v : ↥S) (i : Fin 4),\n  (SecondQuantization.Common.QuarticDiagram.bigLegEquiv π) (SecondQuantization.Common.legOfVertexLocal v i) =\n    ⟨(π.equivSigmaParts v).fst, SecondQuantization.Common.legOfVertexLocal (π.equivSigmaParts v).snd i⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_legOfVertexLocal",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": "`bigLegEquiv` at a leg constructed from an ambient vertex and a local leg. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_fst_eq_part"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_fst_eq_part"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S) (B : ↥π.parts) (leg' : Fin (2 * (2 * (↑B).card))),\n  (SecondQuantization.Common.QuarticDiagram.bigLegEquiv π).symm ⟨B, leg'⟩ =\n    SecondQuantization.Common.legOfVertexLocal (π.equivSigmaParts.symm ⟨B, SecondQuantization.Common.vertexOfLeg leg'⟩)\n      (SecondQuantization.Common.localLegOfLeg leg')",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_symm_sigma_mk",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": "The inverse of `bigLegEquiv` at a leg belonging to one partition part. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.blockLegEquiv_symm_val_bigLegEquiv"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.blockLegEquiv_symm_val_bigLegEquiv"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (π : Finpartition S) (B : ↥π.parts) (hB : ↑B ∈ d.vertexGraph.componentPartitionOn.parts)\n  (leg : Fin (2 * (2 * (↑B).card))),\n  ↑((d.blockLegEquiv hB).symm leg) = (SecondQuantization.Common.QuarticDiagram.bigLegEquiv π).symm ⟨B, leg⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.blockLegEquiv_symm_val_bigLegEquiv",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": "The component-local inclusion of a leg agrees with the partition-wide inclusion\nfor any partition containing the same block. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_symm_sigma_mk"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S) (v : ↥S),\n  (SecondQuantization.Common.QuarticDiagram.reassemble d.vertexGraph.componentPartitionOn fun B =>\n          d.restrictComponentConnected ⋯).vertexLabel\n      v =\n    d.vertexLabel v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition_vertexLabel",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B) (B : ↥π.parts)\n  (leg : Fin (2 * (2 * (↑B).card))),\n  (SecondQuantization.Common.QuarticDiagram.reassemble π F).pairing.partner\n      ((SecondQuantization.Common.QuarticDiagram.bigLegEquiv π).symm ⟨B, leg⟩) =\n    (SecondQuantization.Common.QuarticDiagram.bigLegEquiv π).symm ⟨B, (↑(F B)).pairing.partner leg⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_partner_bigLegEquiv_symm_sigma_mk",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.sigmaCongrRight_partner",
-      "Combinatorics.PairingOn.transport_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.reassemble_componentPartition",
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B) {u w : ↥S},\n  (SecondQuantization.Common.QuarticDiagram.reassemble π F).vertexGraph.Adj u w → π.part ↑u = π.part ↑w",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.reassemble_vertexGraph_adj_same_part",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.bigLegEquiv_fst_eq_part"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.componentPartition_reassemble"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (π : Finpartition S)\n  (F : (B : ↥π.parts) → SecondQuantization.Common.ConnectedQuarticDiagram Label N ↑B) (B : ↥π.parts)\n  (hB' : ↑B ∈ (SecondQuantization.Common.QuarticDiagram.reassemble π F).vertexGraph.componentPartitionOn.parts)\n  (v : ↥↑B),\n  ((SecondQuantization.Common.QuarticDiagram.reassemble π F).restrictComponent hB').vertexLabel v =\n    (↑(F B)).vertexLabel v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble.0.SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble_vertexLabel",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.Reassemble",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.restrictComponent_reassemble"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -197557,51 +197092,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.mixedTimeOrderedQuarticLegPosition_strictMono_of_strictAnti"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (B : ↥d.vertexGraph.componentPartitionOn.parts) (p : Fin (2 * (2 * (↑B).card))),\n  d.componentDiagramLeg B ((d.restrictedPairing ⋯).partner p) = d.pairing.partner (d.componentDiagramLeg B p)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing.0.SecondQuantization.Common.QuarticDiagram.componentDiagramLeg_restrictedPairing_partner",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing",
-    "externalAxioms": [],
-    "docString": "The restricted pairing partner, transported back to ambient fixed diagram-leg coordinates,\nagrees with the ambient diagram pairing partner. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_partner_componentOrderedLeg"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
-      "SecondQuantization.Common.QuarticDiagram.legInBlock_partner_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_partner_componentOrderedLeg"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -207124,6 +206614,52 @@
       "LocallyFiniteHopping.lie_siteProjector"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} {E : Type u_2} {ι : Type u_3} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : InnerProductSpace 𝕜 E] {x y : ι → E} {a b : ℝ},\n  HasSum (fun i => ‖x i‖ ^ 2) a →\n    HasSum (fun i => ‖y i‖ ^ 2) b →\n      (Summable fun i => ‖inner 𝕜 (x i) (y i)‖) ∧ ∑' (i : ι), ‖inner 𝕜 (x i) (y i)‖ ≤ √a * √b",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "summable_norm_inner_and_tsum_le_of_hasSum_norm_sq",
+    "module": "LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Series",
+    "externalAxioms": [],
+    "docString": "The absolute inner-product series of two square-summable vector families is summable\nand bounded by the product of their square-sum roots. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
+      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
+      "_private.LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt.0.ContinuousLinearMap.summable_inner_resolution_product"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.IsTraceClass.summable_trace_diagonal",
+      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
+      "_private.LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt.0.ContinuousLinearMap.summable_inner_resolution_product"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
