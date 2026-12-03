@@ -43,24 +43,24 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     (d.pairingInOrder (d.assembleVertexOrder orders shuffle)).evaluation
         ((d.pairingInOrder (d.assembleVertexOrder orders shuffle)).weight s) pairValue =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        ((d.restrictComponent B.2).pairingInOrder (orders B)).evaluation
-          (((d.restrictComponent B.2).pairingInOrder (orders B)).weight s)
+        (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).evaluation
+          ((QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).weight s)
           (localPairValue B) := by
   classical
   simpa only [one_mul] using PairingOn.evaluation_eq_mul_prod_components
     (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
-    (fun B => (d.restrictComponent B.2).pairingInOrder (orders B))
+    (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
     (d.componentPairEquiv orders shuffle)
     ((d.pairingInOrder (d.assembleVertexOrder orders shuffle)).weight s) (1 : ℂ)
-    (fun B => ((d.restrictComponent B.2).pairingInOrder (orders B)).weight s)
+    (fun B => (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).weight s)
     pairValue localPairValue
     (by
       rw [one_mul]
       exact BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq s
-        _ (fun B => (d.restrictComponent B.2).pairingInOrder (orders B))
+        _ (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
         (PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
           (d.pairingInOrder (d.assembleVertexOrder orders shuffle))
-          (fun B => (d.restrictComponent B.2).pairingInOrder (orders B))
+          (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
           (d.componentPairEquiv orders shuffle)
           (d.componentOrderedLeg shuffle) (d.componentOrderedLeg_strictMono shuffle)
           (d.componentPairEquiv_apply orders shuffle)

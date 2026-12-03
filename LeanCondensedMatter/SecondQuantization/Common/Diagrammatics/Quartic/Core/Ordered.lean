@@ -60,7 +60,7 @@ theorem QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv
   apply congrArg d.pairing.transport
   apply Equiv.ext
   intro p
-  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv] <;> rfl
+  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
 
 /-- Slot-indexed labels together with a pairing in the same slot enumeration. -/
 abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
@@ -70,12 +70,14 @@ abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
 noncomputable def quarticDiagramEquivOrderedData {S : Finset (Fin N)} {k : ℕ}
     (order : Fin k ≃ ↥S) :
     QuarticDiagram Label N S ≃ OrderedQuarticDiagramData Label k :=
-  (VertexDiagram.orderedDataEquiv order).trans
-    ((Equiv.sigmaEquivProd (Fin k → Label)
-      (PairingOn (Lex (Σ _ : Fin k, Fin 4)))).trans
-      (Equiv.prodCongr (Equiv.refl _) (PairingOn.transportEquiv
-        ((orderedQuarticLegEquiv k).trans
-          ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex)))))
+  VertexDiagram.equivSigma.trans
+    ((Equiv.sigmaEquivProd (↥S → Label)
+      (PairingOn (Σ _ : ↥S, Fin 4))).trans
+      (Equiv.prodCongr (Equiv.arrowCongr order.symm (Equiv.refl Label))
+        ((PairingOn.transportEquiv
+          ((quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)).trans
+          (PairingOn.transportEquiv (orderedLegToDiagramLeg S order)))))
+
 
 /-- The number of vertex orders is `S.card!`. -/
 theorem card_quarticVertexOrder (S : Finset (Fin N)) :
