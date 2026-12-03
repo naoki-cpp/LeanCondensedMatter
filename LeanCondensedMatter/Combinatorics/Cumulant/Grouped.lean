@@ -11,10 +11,9 @@ coarsening with the grouping partition is the indiscrete partition. The formulat
 uses common coarsenings directly, so no additional join instance on finite partitions
 is needed.
 
-For weighted moments the formula requires multiplicativity under refinement of
-coarsenings of the grouping. Arbitrary unit-top weights need not satisfy this
-condition. In particular, applying the result to signed fermionic moments requires
-a separate sign compatibility theorem.
+For weighted moments the formula requires multiplicativity of the weighted summand under
+refinement of coarsenings of the grouping. This permits vanishing connected blocks, for
+example odd fermionic blocks, without imposing multiplicativity on their unused signs.
 
 Reference: Leonov and Shiryaev, *On a Method of Calculation of Semi-Invariants*,
 Theory of Probability and its Applications **4** (1959), 319–329.
@@ -85,15 +84,16 @@ theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
 open Classical in
 /-- Weighted Leonov–Shiryaev product formula. The grouping blocks are treated as
 variables in their own right; each group moment is the elementary weighted moment
-on the union of its blocks. Refinement multiplicativity is required only above
+on the union of its blocks. Refinement multiplicativity of the weighted block product is required only above
 the fixed grouping partition. -/
 theorem cumulantFromMoment_grouped_weightedMomentFromCumulant
     (ρ : Finpartition S) (w : ∀ T : Finset α, Finpartition T → R)
     (κ : Finset α → R)
     (hWeight : ∀ (σ : Finpartition S), ρ ≤ σ →
       ∀ Q : ∀ B : σ.parts, Finpartition (B : Finset α),
-        w S (σ.bind fun B hB => Q ⟨B, hB⟩) =
-          ∏ B : σ.parts, w B.1 (Q B)) :
+        w S (σ.bind fun B hB => Q ⟨B, hB⟩) *
+          partitionProduct κ (σ.bind fun B hB => Q ⟨B, hB⟩) =
+            ∏ B : σ.parts, w B.1 (Q B) * partitionProduct κ (Q B)) :
     cumulantFromMoment
         (fun C : Finset (Finset α) => weightedMomentFromCumulant w κ (C.biUnion id))
         ρ.parts =
@@ -142,10 +142,45 @@ theorem cumulantFromMoment_grouped_weightedMomentFromCumulant
           apply sum_Iic_eq_prod_sum_of_bind σ (fun π => w S π * partitionProduct κ π)
             (fun B q => w B.1 q * partitionProduct κ q)
           intro Q
-          rw [hWeight σ (Finset.mem_Ici.mp hσ) Q,
-            partitionProduct_bind, ← Finset.univ_eq_attach, Finset.prod_mul_distrib]
+          exact hWeight σ (Finset.mem_Ici.mp hσ) Q
         _ = _ := Finset.prod_coe_sort σ.parts m
     _ = _ := sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected ρ
       (fun π => w S π * partitionProduct κ π)
+
+open Classical in
+/-- If the grouping consists of pairs and odd block weights vanish, a refinement
+of the grouping other than the grouping itself contributes zero. Thus subtracting
+the separated-pair term removes every nonmixing partition. For a grouping of two
+pairs this is the connected composite two-point moment. For more than two groups
+it is not in general the full grouped cumulant. -/
+theorem sum_filter_not_le_eq_sum_erase_of_pair_blocks
+    (ρ : Finpartition S) (κ : Finset α → R) (w : Finpartition S → R)
+    (hpair : ∀ B ∈ ρ.parts, B.card = 2)
+    (hodd : ∀ B : Finset α, ¬ Even B.card → κ B = 0) :
+    (∑ π ∈ Finset.univ.filter (fun π => ¬ π ≤ ρ), w π * partitionProduct κ π) =
+      ∑ π ∈ Finset.univ.erase ρ, w π * partitionProduct κ π := by
+  classical
+  apply Finset.sum_subset
+  · intro π hπ
+    exact Finset.mem_erase.mpr
+      ⟨fun h => (Finset.mem_filter.mp hπ).2 (h ▸ le_rfl), Finset.mem_univ _⟩
+  · intro π hπ hn
+    have href : π ≤ ρ := by
+      by_contra h
+      exact hn (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    obtain ⟨A, hA, hAodd⟩ : ∃ A ∈ π.parts, ¬ Even A.card := by
+      by_contra! heven
+      have heq : π = ρ := by
+        apply le_antisymm href
+        intro B hB
+        obtain ⟨A, hA, hAB⟩ := exists_le_of_le href hB
+        have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts hA)
+        have hle := Finset.card_le_card hAB
+        have hBcard := hpair B hB
+        obtain ⟨k, hk⟩ := heven A hA
+        have hBA : B ≤ A := (Finset.eq_of_subset_of_card_le hAB (by omega)).ge
+        exact ⟨A, hA, hBA⟩
+      exact (Finset.mem_erase.mp hπ).1 heq
+    rw [partitionProduct, Finset.prod_eq_zero hA (hodd A hAodd), mul_zero]
 
 end Finpartition

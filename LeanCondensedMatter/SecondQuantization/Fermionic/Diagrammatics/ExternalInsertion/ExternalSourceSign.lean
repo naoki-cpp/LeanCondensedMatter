@@ -42,6 +42,53 @@ theorem externalPartitionSourceSign_top
   rw [Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton]
   exact pow_zero _
 
+/-- A partition into pairwise separated even blocks has trivial Koszul sign.
+The condition is on the ambient positions, not on the arbitrary enumeration
+of the blocks. -/
+theorem externalPartitionSourceSign_eq_one_of_separated
+    {S : Finset (Fin (2 * E))} (π : Finpartition S)
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    (hsep : ∀ B C : π.parts, B ≠ C →
+      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
+      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
+    externalPartitionSourceSign π = 1 := by
+  classical
+  let shuffle := π.shuffleOfIncreasingOrder
+  have hInv (B C : π.parts) (hne : B ≠ C) :
+      Even (shuffle.blockInversionCount B C) := by
+    rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
+    rcases hsep B C hne with h | h
+    · have hz : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = 0 := by
+        apply Finset.sum_eq_zero
+        intro x hx
+        exact Finset.sum_eq_zero (fun y hy => if_neg (not_lt_of_ge (h x hx y hy).le))
+      rw [hz]
+      decide
+    · have hc : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
+          B.1.card * C.1.card := by
+        calc
+          _ = ∑ _x ∈ B.1, ∑ _y ∈ C.1, (1 : ℕ) := by
+            apply Finset.sum_congr rfl
+            intro x hx
+            exact Finset.sum_congr rfl (fun y hy => if_pos (h x hx y hy))
+          _ = _ := by simp
+      rw [hc]
+      exact (heven B).mul_right _
+  have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
+    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.even_sum
+    intro BC hBC
+    by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
+    · rw [if_pos h]
+      exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
+    · rw [if_neg h]
+      decide
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  change (Common.Statistics.fermion.zetaInt : ℂ) ^
+    shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
+  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+    neg_one_pow_eq_ite, ite_eq_left hEven]
+
 /-- For every vacuum-free physical Wick diagram, its source external-partition
 shuffle sign equals the sign obtained from the actual full-graph connected
 components, with any chosen component order.
