@@ -453,7 +453,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         fin_cases axis <;> rfl
       rw [gaussianCrossedTraceKernel_rotated_sources
         diagram greenR greenA current radius (Real.cos angle) (Real.sin angle)]
-      simp only [ht, if_same, h01]
+      simp only [ht, ite_self, h01]
 
 /-- If the full angular crossed trace transforms as the `xy` component of
 its canonical radial source-pair trace tensor under SO(2), the *complete*
