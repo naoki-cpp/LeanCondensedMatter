@@ -34,28 +34,6 @@ private noncomputable instance vacuumFreeFixedExternalInsertionWickDiagramFintyp
   classical
   exact Fintype.ofFinite _
 
-/-- Reindex the actual vacuum-free fixed-label Dyson-diagram coefficient by its
-induced external-component partition. The indicator selects precisely the
-fiber over each partition; retaining the ambient finite type avoids creating
-additional dependent-fiber `Fintype` instances in a theorem statement.
-
-This identity only partitions the sum into physical diagram fibers;
-it makes no amplitude factorization assumption. -/
-theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_externalPartitionFibers
-    {K : ℕ} (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) (n : ℕ) :
-    vacuumFreeExternalInsertionDysonCoefficient ε β g labels times n =
-      ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
-        ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
-          if externalComponentPartition d.1.1.vertexGraph = π then
-            d.1.1.dysonAmplitude ε β g times else 0 := by
-  classical
-  unfold vacuumFreeExternalInsertionDysonCoefficient
-  rw [Finset.sum_comm]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-  exact Finset.sum_congr (by ext d; simp) (fun _ _ => rfl)
-
 /-- A physical vacuum-free Wick diagram can never have an external
 connected component with an odd number of fermion insertions. Therefore
 the *actual integrated Dyson partition fiber* at an odd-block partition
@@ -94,13 +72,22 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionFibers
               d.1.1.dysonAmplitude ε β g times else 0
         else 0 := by
   classical
-  rw [vacuumFreeExternalInsertionDysonCoefficient_eq_sum_externalPartitionFibers]
-  refine Finset.sum_congr rfl fun π _ => ?_
-  split_ifs with heven
-  · rfl
-  · obtain ⟨B, hodd⟩ := not_forall.mp heven
-    exact fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
-      π B hodd ε β g labels times
+  calc
+    _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
+        ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
+          if externalComponentPartition d.1.1.vertexGraph = π then
+            d.1.1.dysonAmplitude ε β g times else 0 := by
+      unfold vacuumFreeExternalInsertionDysonCoefficient
+      rw [Finset.sum_comm]
+      simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      exact Finset.sum_congr (by ext d; simp) (fun _ _ => rfl)
+    _ = _ := by
+      refine Finset.sum_congr rfl fun π _ => ?_
+      split_ifs with heven
+      · rfl
+      · obtain ⟨B, hodd⟩ := not_forall.mp heven
+        exact fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
+          π B hodd ε β g labels times
 
 open Classical in
 /-- Impose the physical external-component partition on a fixed-label sum
@@ -190,66 +177,6 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
           (Finset.mem_piAntidiag.mp hs).1
       exact ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
         anchor π heven σ labels ε β hβ g times
-
-open Classical in
-/-- The genuine fixed-external-partition physical Dyson coefficient is
-the Koszul-signed coefficient of the product of *local preconnected Wick
-diagram series*. This uses the realizable-size Cauchy bridge directly,
-without introducing a separately defined generating-function model or
-claiming invariance of an individual ordered-simplex integral. -/
-theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
-    {K n : ℕ} (anchor : Fin (2 * K))
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) :
-    (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
-      if externalComponentPartition d.1.1.vertexGraph = π then
-        d.1.1.dysonAmplitude ε β g times else 0) =
-      externalPartitionSourceSign π *
-        PowerSeries.coeff n
-          (∏ B : π.parts,
-            PowerSeries.mk (fun m : ℕ =>
-              ∑ d : {d : ExternalInsertionWickDiagram Mode
-                  ((B : Finset (Fin (2 * K))).card / 2) m //
-                  d.vertexGraph.Preconnected},
-                if d.1.externalLabel =
-                    Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
-                then d.1.dysonAmplitude ε β g
-                  (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
-                else 0)) := by
-  classical
-  let blockCoeff (B : π.parts) (m : ℕ) : ℂ :=
-    ∑ d : {d : ExternalInsertionWickDiagram Mode
-        ((B : Finset (Fin (2 * K))).card / 2) m // d.vertexGraph.Preconnected},
-      if d.1.externalLabel =
-          Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
-      then d.1.dysonAmplitude ε β g
-        (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
-      else 0
-  let blockSeries (B : π.parts) : PowerSeries ℂ := PowerSeries.mk (blockCoeff B)
-  let sizes := (Finset.univ : Finset π.parts).piAntidiag n
-  let sign := externalPartitionSourceSign π
-  change _ = sign * PowerSeries.coeff n (∏ B : π.parts, blockSeries B)
-  have hfactor :
-      (∑ size ∈ sizes, ∏ B : π.parts, blockCoeff B (size B)) =
-        PowerSeries.coeff n (∏ B : π.parts, blockSeries B) := by
-    have hs : sizes = ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
-        (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding := by
-      ext size
-      simp [sizes, Finset.mem_piAntidiag, Finset.mem_map_equiv,
-        Finset.mem_finsuppAntidiag]
-    rw [hs, Finset.sum_map]
-    simpa only [blockSeries, PowerSeries.coeff_mk, Equiv.toEmbedding_apply,
-      Finsupp.equivFunOnFinite_apply] using
-      (PowerSeries.coeff_prod blockSeries n Finset.univ).symm
-  calc
-    _ = ∑ size ∈ sizes, sign * ∏ B : π.parts, blockCoeff B (size B) :=
-      sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
-        anchor π heven ε β hβ g labels times
-    _ = _ := by rw [← Finset.mul_sum, hfactor]
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
 integrated signed Wick diagram amplitude, with all labels and times fixed. -/
@@ -361,15 +288,15 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
       Finset.card_pos.mpr (π.nonempty_of_mem_parts B.2)
     obtain ⟨k, hk⟩ := heven B
     omega
-  let preSeries (B : π.parts) : PowerSeries ℂ :=
-    PowerSeries.mk (fun m : ℕ =>
-      ∑ d : {d : ExternalInsertionWickDiagram Mode
-          ((B : Finset (Fin (2 * K))).card / 2) m // d.vertexGraph.Preconnected},
-        if d.1.externalLabel =
-            Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
-        then d.1.dysonAmplitude ε β g
-          (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
-        else 0)
+  let blockCoeff (B : π.parts) (m : ℕ) : ℂ :=
+    ∑ d : {d : ExternalInsertionWickDiagram Mode
+        ((B : Finset (Fin (2 * K))).card / 2) m // d.vertexGraph.Preconnected},
+      if d.1.externalLabel =
+          Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
+      then d.1.dysonAmplitude ε β g
+        (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
+      else 0
+  let preSeries (B : π.parts) : PowerSeries ℂ := PowerSeries.mk (blockCoeff B)
   let connSeries (B : π.parts) : PowerSeries ℂ :=
     connectedExternalInsertionDysonSeries ε β g
       (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
@@ -378,17 +305,32 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
     funext B
     apply PowerSeries.ext
     intro m
-    simpa only [preSeries, connSeries, connectedExternalInsertionDysonSeries,
+    simpa only [preSeries, blockCoeff, connSeries, connectedExternalInsertionDysonSeries,
       PowerSeries.coeff_mk] using
       (sum_preconnectedDyson_eq_connectedCoefficient
         (n := m) (hpositive B) ε β g
         (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
         (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B)))
   change _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, connSeries B)
+  let sizes := (Finset.univ : Finset π.parts).piAntidiag n
+  have hfactor :
+      (∑ size ∈ sizes, ∏ B : π.parts, blockCoeff B (size B)) =
+        PowerSeries.coeff n (∏ B : π.parts, preSeries B) := by
+    have hs : sizes = ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
+        (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding := by
+      ext size
+      simp [sizes, Finset.mem_piAntidiag, Finset.mem_map_equiv,
+        Finset.mem_finsuppAntidiag]
+    rw [hs, Finset.sum_map]
+    simpa only [preSeries, PowerSeries.coeff_mk, Equiv.toEmbedding_apply,
+      Finsupp.equivFunOnFinite_apply] using
+      (PowerSeries.coeff_prod preSeries n Finset.univ).symm
   calc
-    _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, preSeries B) :=
-      sum_fixedExternalPartitionDysonFiber_eq_signedCoeffPreconnectedSeries
+    _ = ∑ size ∈ sizes, externalPartitionSourceSign π * ∏ B : π.parts, blockCoeff B (size B) :=
+      sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
         anchor π heven ε β hβ g labels times
+    _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, preSeries B) := by
+      rw [← Finset.mul_sum, hfactor]
     _ = _ := by rw [hblock]
 
 open Classical in
