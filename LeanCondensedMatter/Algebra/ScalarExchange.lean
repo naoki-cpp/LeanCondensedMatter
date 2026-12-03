@@ -65,6 +65,7 @@ theorem prod_ofFn_smul {A : Type*} [Semiring A] [Algebra R A] {n : ℕ}
   | succ n ih =>
       simp only [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, ih,
         smul_mul_assoc, mul_smul_comm, smul_smul]
+      rw [mul_comm (∏ i : Fin n, c i.succ) (c 0)]
 
 /-- The exchange sum over the removed position, with all other factors in their original order. -/
 noncomputable def peelSum {Label A : Type*} [Semiring A] [Algebra R A]
