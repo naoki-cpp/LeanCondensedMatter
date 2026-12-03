@@ -306,24 +306,34 @@ theorem IsTraceClass.hasSum_trace_comp_right_eigenvector
   classical
   obtain ⟨u, b, j, hj, hb_j, hker⟩ :=
     exists_hilbertBasis_extension_eigenvectorFamily hT.isCompact hself.isSymmetric
-  let w : u → ℂ := fun i => if h : i ∈ Set.range j then
-    ((Classical.choose h).1.1 : ℂ) else 0
+  let w : u → ℂ := fun i => inner ℂ (b i) (T (b i))
   have hw (a : EigenvectorIndex T) : w (j a) = (a.1.1 : ℂ) := by
-    have h : j a ∈ Set.range j := ⟨a, rfl⟩
-    have he : Classical.choose h = a := hj (Classical.choose_spec h)
-    simp only [w, dif_pos h, he]
+    have hev : T (b (j a)) = (a.1.1 : ℂ) • b (j a) := by
+      rw [hb_j]
+      exact apply_eigenvectorFamily hT.isCompact a
+    change inner ℂ (b (j a)) (T (b (j a))) = _
+    rw [hev, inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 (j a)]
+    simp
+  have hwzero (i : u) (hi : i ∉ Set.range j) : w i = 0 := by
+    change inner ℂ (b i) (T (b i)) = 0
+    rw [hker i hi, inner_zero_right]
   have hdiag (i : u) : T (b i) = w i • b i := by
     by_cases hi : i ∈ Set.range j
     · obtain ⟨a, rfl⟩ := hi
       rw [hw, hb_j]
       exact apply_eigenvectorFamily hT.isCompact a
-    · simp [w, hi, hker i hi]
+    · rw [hwzero i hi, zero_smul, hker i hi]
   let g : u → ℂ := fun i => w i * inner ℂ (b i) (A (b i))
   have hzero (i : u) (hi : i ∉ Set.range j) : g i = 0 := by
-    simp [g, w, hi]
+    change w i * inner ℂ (b i) (A (b i)) = 0
+    rw [hwzero i hi, zero_mul]
   have hfull : HasSum g (hT.comp_right A).trace :=
     hT.hasSum_trace_comp_right_diagonal A b w hdiag
-  simpa only [Function.comp_apply, g, hw, hb_j] using (hj.hasSum_iff hzero).mpr hfull
+  refine HasSum.congr_fun ((hj.hasSum_iff hzero).mpr hfull) fun a => ?_
+  change (a.1.1 : ℂ) *
+      inner ℂ (eigenvectorFamily hT.isCompact a) (A (eigenvectorFamily hT.isCompact a)) =
+    w (j a) * inner ℂ (b (j a)) (A (b (j a)))
+  rw [hw, hb_j]
 
 end ContinuousLinearMap
 
