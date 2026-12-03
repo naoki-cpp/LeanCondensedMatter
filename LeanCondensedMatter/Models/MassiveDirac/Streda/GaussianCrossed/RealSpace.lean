@@ -380,8 +380,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
     InternalSpace.pauliVectorCoefficient_one, InternalSpace.pauliVectorCoefficient_pauliBasis]
   fin_cases source <;> cases axis <;>
     simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-      gaussianCrossedCurrentCoefficientVector, Pi.single_apply, factor, advanced, retarded, t] <;>
-    ring
+      gaussianCrossedCurrentCoefficientVector, factor, advanced, retarded, t] <;>
+    ring <;> simp
 
 /-- Each entry of the Gaussian-crossed radial current block is the physical momentum-measure
 prefactor times the integral of its scalar radial kernel. -/
