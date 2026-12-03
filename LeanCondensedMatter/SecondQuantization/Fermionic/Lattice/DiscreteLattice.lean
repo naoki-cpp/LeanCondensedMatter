@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
+import LeanCondensedMatter.Geometry.Lattice.Discrete
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator
 import Mathlib.Tactic.Abel
 
@@ -8,7 +8,7 @@ set_option linter.style.header false
 # Fermionic second-quantized discrete lattice currents
 
 One-body lattice states, matrix units, hopping operators, and the local commutator identity are
-defined upstream in `Analysis.Geometry.DiscreteLattice`. This module realizes those operators on the
+defined upstream in `Geometry.Lattice.Discrete`. This module realizes those operators on the
 fermionic Fock space using `dGamma` and proves the many-body continuity equation.
 -/
 

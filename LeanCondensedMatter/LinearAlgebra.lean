@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.AffineSpace.Translation
 import LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation
 import LeanCondensedMatter.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.LinearAlgebra.FiniteComponents
@@ -15,6 +16,6 @@ set_option linter.style.header false
 /-!
 # Linear algebra
 
-Eigenspace transport, natural-domain composition of partial linear maps, finite weighted sums, finite-component endomorphisms, finitely supported linear maps, diagonal endomorphisms and support shifts,
+Affine translations, eigenspace transport, natural-domain composition of partial linear maps, finite weighted sums, finite-component endomorphisms, finitely supported linear maps, diagonal endomorphisms and support shifts,
 Cartesian matrix projectors, Pauli algebra, integral reflections and planar Gram identities.
 -/

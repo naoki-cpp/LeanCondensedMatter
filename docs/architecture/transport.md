@@ -31,7 +31,7 @@ generic spectral resolvent algebra, and Lorentzian analysis stays under `LeanCon
 transport, and differentiation laws. Transport consumers attach response meaning and normalization
 separately; the trace module has no disorder or conductivity semantics.
 
-The opt-in mathematical `Analysis.Geometry.FiniteAngularKernel` owns finite gain-minus-loss
+The opt-in mathematical `Geometry.FiniteAngularKernel` owns finite gain-minus-loss
 operators, supplied angular moments, and their mode eigenvalue identities. Physical kinetic
 closures remain model-owned.
 

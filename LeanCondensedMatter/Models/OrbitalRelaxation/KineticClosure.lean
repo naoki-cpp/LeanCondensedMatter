@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Analysis.ODE
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
-import LeanCondensedMatter.Analysis.Geometry.FiniteAngularKernel
+import LeanCondensedMatter.Geometry.FiniteAngularKernel
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Linarith
