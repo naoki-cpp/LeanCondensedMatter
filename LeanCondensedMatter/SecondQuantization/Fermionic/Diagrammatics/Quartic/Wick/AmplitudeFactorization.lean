@@ -1,4 +1,3 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.IntegratedAmplitude
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.Amplitude
