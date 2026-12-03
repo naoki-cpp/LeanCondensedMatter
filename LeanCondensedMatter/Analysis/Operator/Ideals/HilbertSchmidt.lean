@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.Analysis.MeanInequalities
+import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Series
 import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import LeanCondensedMatter.Analysis.Operator.Ideals.Compact
@@ -56,17 +56,10 @@ private theorem summable_inner_resolution_product {ι κ : Type*} (d : HilbertBa
     (hTd : IsHilbertSchmidtWrt d T) :
     Summable (fun p : ι × κ =>
       (inner ℂ (S (d p.1)) (f p.2) : ℂ) * (inner ℂ (f p.2) (T (d p.1)) : ℂ)) := by
-  have h := Real.summable_mul_of_Lp_Lq_of_nonneg (p := 2) (q := 2)
-    (f := fun p : ι × κ => ‖inner ℂ (S (d p.1)) (f p.2)‖)
-    (g := fun p : ι × κ => ‖inner ℂ (T (d p.1)) (f p.2)‖)
-    (by rw [Real.holderConjugate_iff]; norm_num)
-    (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-    (by simpa only [Real.rpow_two] using (hasSum_norm_sq_matrix_coeff d f S hSd.hasSum).summable)
-    (by simpa only [Real.rpow_two] using (hasSum_norm_sq_matrix_coeff d f T hTd.hasSum).summable)
-  refine Summable.of_norm_bounded h fun p => ?_
-  change ‖(inner ℂ (S (d p.1)) (f p.2) : ℂ) * inner ℂ (f p.2) (T (d p.1))‖ ≤
-    ‖inner ℂ (S (d p.1)) (f p.2)‖ * ‖inner ℂ (T (d p.1)) (f p.2)‖
-  rw [norm_mul, norm_inner_symm (𝕜 := ℂ) (f p.2) (T (d p.1))]
+  have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
+    (hasSum_norm_sq_matrix_coeff d f T hTd.hasSum)
+    (hasSum_norm_sq_matrix_coeff d f S hSd.hasSum)
+  simpa only [RCLike.inner_apply, inner_conj_symm] using Summable.of_norm h.1
 
 /-- **The core Fubini computation underlying basis-independence of `innerHS`.** For `S`, `T`
 Hilbert–Schmidt with respect to a basis `d`, and *any* other basis `f`, the double sum
@@ -141,11 +134,21 @@ theorem isHilbertSchmidt_iff_isHilbertSchmidtWrt {ι : Type*} (d : HilbertBasis 
 
 namespace IsHilbertSchmidt
 
-/-- A Hilbert--Schmidt operator has square-summable images in every Hilbert basis. -/
-theorem summable_norm_sq_apply {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T)
+/-- The basis-independent squared Hilbert--Schmidt norm. -/
+noncomputable def normSq {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) : ℝ :=
+  let w : Set H := Classical.choose hT
+  let hw : ∃ d : HilbertBasis w ℂ H, IsHilbertSchmidtWrt d T :=
+    Classical.choose_spec hT
+  let d : HilbertBasis w ℂ H := Classical.choose hw
+  ∑' i, ‖T (d i)‖ ^ 2
+
+/-- The square-norm family in every Hilbert basis sums to the canonical Hilbert--Schmidt norm
+square. -/
+theorem hasSum_norm_sq_apply {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    Summable (fun i => ‖T (d i)‖ ^ 2) :=
-  (isHilbertSchmidt_iff_isHilbertSchmidtWrt d T).mp hT
+    HasSum (fun i => ‖T (d i)‖ ^ 2) hT.normSq := by
+  unfold normSq
+  exact hasSum_norm_sq_apply_of_hasSum _ d T ((isHilbertSchmidt_iff_isHilbertSchmidtWrt _ T).mp hT).hasSum
 
 end IsHilbertSchmidt
 
@@ -198,7 +201,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- **The Hilbert–Schmidt inner product, for a fixed basis.** `Σᵢ ⟪S dᵢ, T dᵢ⟫`.
 Convergence for basis-independent Hilbert--Schmidt operators is exposed by
-`IsHilbertSchmidt.summable_norm_inner_apply_and_tsum_le`, and independence of the choice of `d` is
+`summable_norm_inner_and_tsum_le_of_hasSum_norm_sq`, and independence of the choice of `d` is
 `innerHS_eq_of_isHilbertSchmidt`. -/
 noncomputable def innerHS {ι : Type*} (d : HilbertBasis ι ℂ H) (S T : H →L[ℂ] H) : ℂ :=
   ∑' i, (inner ℂ (S (d i)) (T (d i)) : ℂ)
@@ -211,9 +214,9 @@ theorem innerHS_eq_of_isHilbertSchmidt {ι κ : Type*} (d : HilbertBasis ι ℂ 
     (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
     (hT : IsHilbertSchmidt T) : innerHS d S T = innerHS f S T := by
   exact (hasSum_inner_adjoint_apply d d
-    (hS.summable_norm_sq_apply d) (hT.summable_norm_sq_apply d)).tsum_eq.symm.trans
+    ((hS.hasSum_norm_sq_apply d).summable) ((hT.hasSum_norm_sq_apply d).summable)).tsum_eq.symm.trans
     (hasSum_inner_adjoint_apply f d
-      (hS.summable_norm_sq_apply f) (hT.summable_norm_sq_apply f)).tsum_eq
+      ((hS.hasSum_norm_sq_apply f).summable) ((hT.hasSum_norm_sq_apply f).summable)).tsum_eq
 
 /-- Right composition can be transferred between the two Hilbert--Schmidt factors by taking the
 adjoint:
@@ -224,11 +227,11 @@ theorem innerHS_comp_right {ι : Type*} (d : HilbertBasis ι ℂ H)
     innerHS d S (T * W) =
       innerHS d (S * ContinuousLinearMap.adjoint W) T := by
   have hleft := hasSum_inner_adjoint_apply d d
-    (hS.summable_norm_sq_apply d)
-    ((isHilbertSchmidt_comp_right hT W).summable_norm_sq_apply d)
+    ((hS.hasSum_norm_sq_apply d).summable)
+    (((isHilbertSchmidt_comp_right hT W).hasSum_norm_sq_apply d).summable)
   have hright := hasSum_inner_adjoint_apply d d
-    ((isHilbertSchmidt_comp_right hS (ContinuousLinearMap.adjoint W)).summable_norm_sq_apply d)
-    (hT.summable_norm_sq_apply d)
+    (((isHilbertSchmidt_comp_right hS (ContinuousLinearMap.adjoint W)).hasSum_norm_sq_apply d).summable)
+    ((hT.hasSum_norm_sq_apply d).summable)
   unfold innerHS
   calc
     (∑' i, (inner ℂ (S (d i)) ((T * W) (d i)) : ℂ)) =
@@ -257,22 +260,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 namespace IsHilbertSchmidt
 
-/-- The basis-independent squared Hilbert--Schmidt norm. -/
-noncomputable def normSq {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) : ℝ :=
-  let w : Set H := Classical.choose hT
-  let hw : ∃ d : HilbertBasis w ℂ H, IsHilbertSchmidtWrt d T :=
-    Classical.choose_spec hT
-  let d : HilbertBasis w ℂ H := Classical.choose hw
-  ∑' i, ‖T (d i)‖ ^ 2
-
-/-- The square-norm family in every Hilbert basis sums to the canonical Hilbert--Schmidt norm
-square. -/
-theorem hasSum_norm_sq_apply {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T)
-    {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    HasSum (fun i => ‖T (d i)‖ ^ 2) hT.normSq := by
-  unfold normSq
-  exact hasSum_norm_sq_apply_of_hasSum _ d T (hT.summable_norm_sq_apply _).hasSum
-
 omit [CompleteSpace H] in
 /-- The squared Hilbert--Schmidt norm is nonnegative. -/
 theorem normSq_nonneg {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
@@ -289,7 +276,7 @@ theorem normSq_pos {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) (hne : T ≠ 0)
     by_contra hi
     apply (not_lt_of_ge hle)
     rw [← (hT.hasSum_norm_sq_apply b).tsum_eq]
-    exact (hT.summable_norm_sq_apply b).tsum_pos (fun _ => sq_nonneg _) i
+    exact (hT.hasSum_norm_sq_apply b).summable.tsum_pos (fun _ => sq_nonneg _) i
       (pow_pos (norm_pos_iff.mpr hi) 2)
   apply hne
   ext x
@@ -336,30 +323,6 @@ theorem normSq_comp_right_le_of_norm_le_one (hT : IsHilbertSchmidt T)
   simpa only [one_pow, one_mul] using
     mul_le_mul_of_nonneg_right
       (pow_le_pow_left₀ (norm_nonneg B) hB 2) hT.normSq_nonneg
-
-/-- The absolute diagonal pairing is summable and bounded by the product of the
-Hilbert--Schmidt norms, by Hölder's inequality for the square-summable norm families. -/
-theorem summable_norm_inner_apply_and_tsum_le {S T : H →L[ℂ] H}
-    (hS : IsHilbertSchmidt S) (hT : IsHilbertSchmidt T)
-    {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    Summable (fun i => ‖inner ℂ (S (d i)) (T (d i))‖) ∧
-      ∑' i, ‖inner ℂ (S (d i)) (T (d i))‖ ≤
-        Real.sqrt hS.normSq * Real.sqrt hT.normSq := by
-  obtain ⟨hsum, hC⟩ :=
-    Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (p := 2) (q := 2)
-      (f := fun i => ‖S (d i)‖) (g := fun i => ‖T (d i)‖)
-      (by rw [Real.holderConjugate_iff]; norm_num)
-      (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-      (by simpa only [Real.rpow_two] using hS.summable_norm_sq_apply d)
-      (by simpa only [Real.rpow_two] using hT.summable_norm_sq_apply d)
-  have hle (i : ι) : ‖inner ℂ (S (d i)) (T (d i))‖ ≤
-      ‖S (d i)‖ * ‖T (d i)‖ :=
-    norm_inner_le_norm (S (d i)) (T (d i))
-  have hinner : Summable (fun i => ‖inner ℂ (S (d i)) (T (d i))‖) :=
-    Summable.of_nonneg_of_le (fun i => norm_nonneg _) hle hsum
-  refine ⟨hinner, (hinner.tsum_le_tsum hle hsum).trans ?_⟩
-  simpa only [Real.rpow_two, (hS.hasSum_norm_sq_apply d).tsum_eq,
-    (hT.hasSum_norm_sq_apply d).tsum_eq, ← Real.sqrt_eq_rpow] using hC
 
 end IsHilbertSchmidt
 
