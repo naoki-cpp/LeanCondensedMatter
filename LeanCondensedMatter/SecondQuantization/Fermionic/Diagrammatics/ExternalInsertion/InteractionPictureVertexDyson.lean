@@ -85,8 +85,8 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
             (Common.quarticLocalLegOperator create annihilate (q v) l))).prod =
           Common.heisenbergEvolve (fermionEnergy ε) (σ v)
             (Common.quarticVertexOperator create annihilate (q v))
-      exact (Common.heisenbergEvolve_quarticVertexOperator_eq_prod
-        (fermionEnergy ε) create annihilate (q v) (σ v)).symm
+      simp only [Common.quarticVertexOperator, Common.FieldLabel.orderedProduct,
+        map_list_prod, List.map_ofFn, Function.comp_def, Common.quarticLocalLegOperator]
 
 /-- The flattened time-ordered event list agrees with the established
 mixed-time atomic field family, including all equal-time conventions. -/

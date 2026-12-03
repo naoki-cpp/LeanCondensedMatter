@@ -30,9 +30,8 @@ namespace FreeThermalField
 variable {Mode : Type*}
 
 /-- Algebraic-Fock realization of a free thermal field label. -/
-def operator : FreeThermalField Mode → (FockSpace Mode →ₗ[ℂ] FockSpace Mode)
-  | .annihilation i => Bosonic.annihilate i
-  | .creation i => Bosonic.create i
+def operator : FreeThermalField Mode → (FockSpace Mode →ₗ[ℂ] FockSpace Mode) :=
+  fun field => field.ladderOperator Bosonic.create Bosonic.annihilate
 
 /-- Ordered composition of free thermal fields, with the leftmost list entry acting last. -/
 def orderedProduct (fields : List (FreeThermalField Mode)) :

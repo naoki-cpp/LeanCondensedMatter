@@ -100,7 +100,7 @@ private theorem FreeThermalField.orderedProduct_basisState_bound_aux
           let a : ℝ := Real.sqrt (m i + 1 : ℝ)
           refine ⟨c * (a : ℂ), createOccupation i m, ?_, ?_, ?_⟩
           · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply,
-              FreeThermalField.operator]
+              FreeThermalField.operator, Common.FieldLabel.ladderOperator]
             rw [haction, map_smul, create_basisState_eq, smul_smul]
           · intro j
             simp only [List.length_cons]
@@ -124,7 +124,7 @@ private theorem FreeThermalField.orderedProduct_basisState_bound_aux
       | annihilation i =>
           by_cases hi : m i = 0
           · refine ⟨0, m, ?_, ?_, ?_⟩
-            · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply, FreeThermalField.operator]
+            · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply, FreeThermalField.operator, Common.FieldLabel.ladderOperator]
               rw [haction, map_smul, annihilate_basisState_of_zero hi, smul_zero]
               simp
             · intro j
@@ -135,7 +135,7 @@ private theorem FreeThermalField.orderedProduct_basisState_bound_aux
               exact pow_nonneg hB0 _
           · let a : ℝ := Real.sqrt (m i : ℝ)
             refine ⟨c * (a : ℂ), removeOccupation i m, ?_, ?_, ?_⟩
-            · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply, FreeThermalField.operator]
+            · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply, FreeThermalField.operator, Common.FieldLabel.ladderOperator]
               rw [haction, map_smul, annihilate_basisState_of_pos hi, smul_smul]
             · intro j
               simp only [List.length_cons]

@@ -22,22 +22,12 @@ variable {Mode Config : Type*}
 /-- Scalar imaginary-time factor carried by one quartic vertex. -/
 noncomputable def quarticVertexTimeFactor (ε : Mode → ℝ)
     (q : QuarticVertexLabel Mode) (τ : ℝ) : ℂ :=
-  Complex.exp ((τ : ℂ) * (quarticVertexEnergyShift ε q : ℂ))
+  Complex.exp ((τ : ℂ) * (FieldLabel.totalEnergyShift ε (quarticLocalLeg q) : ℂ))
 
 /-- Product of the scalar imaginary-time factors of a finite quartic-vertex sequence. -/
 noncomputable def quarticVertexSequenceTimeFactor {n : ℕ}
     (ε : Mode → ℝ) (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ) : ℂ :=
   ∏ i, quarticVertexTimeFactor ε (q i) (τ i)
-
-/-- Prepending a vertex and its time prepends the corresponding scalar factor. -/
-@[simp]
-theorem quarticVertexSequenceTimeFactor_cons {n : ℕ}
-    (ε : Mode → ℝ) (q0 : QuarticVertexLabel Mode)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : ℝ) (τ : Fin n → ℝ) :
-    quarticVertexSequenceTimeFactor ε (Fin.cons q0 q) (Fin.cons σ τ) =
-      quarticVertexTimeFactor ε q0 σ * quarticVertexSequenceTimeFactor ε q τ := by
-  rw [quarticVertexSequenceTimeFactor, Fin.prod_univ_succ]
-  simp [quarticVertexSequenceTimeFactor]
 
 /-- A quartic vertex assembled from ladder eigenoperators evolves with their total energy shift. -/
 theorem heisenbergEvolve_quarticVertexOperator
@@ -50,28 +40,19 @@ theorem heisenbergEvolve_quarticVertexOperator
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
     heisenbergEvolve energy τ (quarticVertexOperator create annihilate q) =
       quarticVertexTimeFactor ε q τ • quarticVertexOperator create annihilate q := by
-  simp only [quarticVertexOperator, quarticVertexTimeFactor, ← Module.End.mul_eq_comp, map_mul]
-  rw [hcreate, hcreate, hannihilate, hannihilate]
-  simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul]
-  congr 1
-  rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
-  congr 1
-  simp only [quarticVertexEnergyShift]
-  push_cast
-  ring
-
-/-- A quartic vertex evolved in imaginary time is the ordered product of its four evolved
-local-leg operators. This uses only multiplicativity of diagonal Heisenberg evolution and is
-independent of particle statistics. -/
-theorem heisenbergEvolve_quarticVertexOperator_eq_prod
-    (energy : Config → ℝ)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (q : QuarticVertexLabel Mode) (τ : ℝ) :
-    heisenbergEvolve energy τ (quarticVertexOperator create annihilate q) =
-      (List.ofFn (fun l : Fin 4 =>
-        heisenbergEvolve energy τ (quarticLocalLegOperator create annihilate q l))).prod := by
-  simp only [quarticVertexOperator, ← Module.End.mul_eq_comp, map_mul]
-  simp [Module.End.mul_eq_comp, Module.End.one_eq_id, quarticLocalLegOperator, List.ofFn_succ]
+  unfold quarticVertexTimeFactor
+  exact heisenbergEvolve_prod_ofFn_eq_smul energy τ
+    (fun l : Fin 4 => quarticLocalLegOperator create annihilate q l)
+    (fun l => (quarticLocalLeg q l).energyShift ε) (fun l => by
+      change heisenbergEvolve energy τ ((quarticLocalLeg q l).ladderOperator create annihilate) =
+        Complex.exp ((τ : ℂ) * ((quarticLocalLeg q l).energyShift ε : ℂ)) •
+          (quarticLocalLeg q l).ladderOperator create annihilate
+      generalize quarticLocalLeg q l = field
+      cases field with
+      | creation i => exact hcreate i
+      | annihilation i =>
+          simpa only [FieldLabel.ladderOperator, FieldLabel.energyShift,
+            Complex.ofReal_neg, mul_neg, neg_mul] using hannihilate i)
 
 /-- Ordered interaction-picture product of a finite quartic-vertex sequence. Coordinate zero is
 the outermost/latest operator, matching the ordered-simplex convention used by Dyson expansion. -/

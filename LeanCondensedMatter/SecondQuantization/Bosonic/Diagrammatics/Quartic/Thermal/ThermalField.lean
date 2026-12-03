@@ -44,18 +44,8 @@ theorem quarticFreeThermalOrderedProduct_eq_quarticVertexSequenceOperator {n : â
       Common.quarticVertexSequenceOperator Bosonic.create Bosonic.annihilate q := by
   simp only [quarticFreeThermalOrderedProduct, FreeThermalField.orderedProduct, List.map_ofFn,
     quarticFreeThermalFieldFamily, Common.quarticVertexSequenceOperator]
-  change
-    (List.ofFn (Common.orderedQuarticLegFamily
-      (fun i : Fin n => fun l : Fin 4 =>
-        FreeThermalField.operator (Common.quarticLocalLeg (q i) l)))).prod =
-      (List.ofFn (fun i : Fin n =>
-        Common.quarticVertexOperator Bosonic.create Bosonic.annihilate (q i))).prod
-  rw [Common.prod_orderedQuarticLegFamily_eq_vertexProducts]
-  apply congrArg List.prod
-  apply congrArg List.ofFn
-  funext i
-  simp [FreeThermalField.operator, Common.quarticLocalLeg,
-    Common.quarticVertexOperator, List.ofFn_succ, Module.End.mul_eq_comp]
+  exact Common.prod_orderedQuarticLegFamily_eq_vertexProducts
+    (fun i l => (Common.quarticLocalLeg (q i) l).ladderOperator Bosonic.create Bosonic.annihilate)
 
 end
 end Bosonic

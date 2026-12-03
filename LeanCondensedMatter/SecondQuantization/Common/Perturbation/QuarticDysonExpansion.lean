@@ -87,7 +87,7 @@ theorem quarticDysonSequenceCoeff_cons {n : ℕ}
             quarticVertexTimeFactor ε q0 σ * quarticVertexSequenceTimeFactor ε q rest) := by
               apply intervalIntegral.orderedSimplexIntegral_congr
               intro rest
-              exact quarticVertexSequenceTimeFactor_cons ε q0 q σ rest
+              simp [quarticVertexSequenceTimeFactor, Fin.prod_univ_succ]
       _ = quarticVertexTimeFactor ε q0 σ *
           intervalIntegral.orderedSimplexIntegral n σ
             (quarticVertexSequenceTimeFactor ε q) :=
@@ -191,7 +191,8 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
           support g σ (hcreate σ) (hannihilate σ), ih σ]
         ext x
         simp only [LinearMap.sum_apply, LinearMap.comp_apply, map_sum,
-          Finsupp.finsetSum_apply, quarticVertexSequenceOperator_cons]
+          Finsupp.finsetSum_apply, quarticVertexSequenceOperator, List.ofFn_succ,
+          Fin.cons_zero, Fin.cons_succ, List.prod_cons, Module.End.mul_eq_comp]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun q0 _ => ?_
         refine Finset.sum_congr rfl fun q' _ => ?_
