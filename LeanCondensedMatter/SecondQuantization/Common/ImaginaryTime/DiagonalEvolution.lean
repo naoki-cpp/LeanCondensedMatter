@@ -124,11 +124,9 @@ theorem heisenbergEvolve_prod_ofFn_eq_smul
       Complex.exp ((τ : ℂ) * (δ i : ℂ)) • A i) :
     heisenbergEvolve energy τ (List.ofFn A).prod =
       Complex.exp ((τ : ℂ) * ((∑ i, δ i : ℝ) : ℂ)) • (List.ofFn A).prod := by
-  rw [map_list_prod, List.map_ofFn]
-  simp_rw [Function.comp_def, h]
+  simp only [map_list_prod, List.map_ofFn, Function.comp_def, h]
   rw [ScalarExchange.prod_ofFn_smul, ← Complex.exp_sum, ← Finset.mul_sum]
   push_cast
-  rfl
 
 /-! ## Matrix coefficients -/
 

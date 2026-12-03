@@ -21,9 +21,8 @@ variable {Mode : Type*} [LinearOrder Mode]
 
 /-- The imaginary-time evolved operator represented by an external field label. -/
 noncomputable def externalFieldOperator (ε : Mode → ℝ) (τ : ℝ) :
-    Common.FieldLabel Mode → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
-  | .annihilation i => imaginaryTimeEvolve ε τ (annihilate i)
-  | .creation i => imaginaryTimeEvolve ε τ (create i)
+    Common.FieldLabel Mode → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  fun label => imaginaryTimeEvolve ε τ (label.ladderOperator create annihilate)
 
 @[simp]
 theorem externalFieldOperator_annihilation (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :

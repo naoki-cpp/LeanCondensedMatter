@@ -40,16 +40,6 @@ structure QuarticVertexLabel (Mode : Type*) where
 abbrev quarticLocalLeg (q : QuarticVertexLabel Mode) : Fin 4 → FieldLabel Mode :=
   ![.creation q.create₁, .creation q.create₂, .annihilation q.annihilate₂, .annihilation q.annihilate₁]
 
-/-- The total free-energy shift of a quartic vertex. -/
-abbrev quarticVertexEnergyShift (ε : Mode → ℝ) (q : QuarticVertexLabel Mode) : ℝ :=
-  FieldLabel.totalEnergyShift ε (quarticLocalLeg q)
-
-/-- Explicit coordinate formula for the energy shift of a number-conserving quartic vertex. -/
-theorem quarticVertexEnergyShift_eq (ε : Mode → ℝ) (q : QuarticVertexLabel Mode) :
-    quarticVertexEnergyShift ε q =
-      ε q.create₁ + ε q.create₂ - ε q.annihilate₁ - ε q.annihilate₂ := by
-  simp [FieldLabel.totalEnergyShift, Fin.sum_univ_succ] <;> ring
-
 /-- Local quartic-leg operators constructed from arbitrary creation and annihilation maps. -/
 abbrev quarticLocalLegOperator
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
@@ -77,16 +67,6 @@ noncomputable def quarticVertexSequenceOperator {n : ℕ}
     (q : Fin n → QuarticVertexLabel Mode) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   (List.ofFn fun i => quarticVertexOperator create annihilate (q i)).prod
-
-/-- Prepending one quartic vertex prepends its operator by composition. -/
-@[simp]
-theorem quarticVertexSequenceOperator_cons {n : ℕ}
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (q0 : QuarticVertexLabel Mode) (q : Fin n → QuarticVertexLabel Mode) :
-    quarticVertexSequenceOperator create annihilate (Fin.cons q0 q) =
-      (quarticVertexOperator create annihilate q0).comp
-        (quarticVertexSequenceOperator create annihilate q) := by
-  simp [quarticVertexSequenceOperator, Module.End.mul_eq_comp]
 
 /-- A quartic interaction supported on a specified finite set of vertex labels.
 

@@ -67,8 +67,8 @@ private theorem prod_twoPointTimedEventAtomicOperators {n : ℕ} (ε : Mode → 
             (Common.quarticLocalLegOperator create annihilate (q v) l))).prod =
           Common.heisenbergEvolve (fermionEnergy ε) (σ v)
             (Common.quarticVertexOperator create annihilate (q v))
-      exact (Common.heisenbergEvolve_quarticVertexOperator_eq_prod
-        (fermionEnergy ε) create annihilate (q v) (σ v)).symm
+      simp only [Common.quarticVertexOperator, Common.FieldLabel.orderedProduct,
+        map_list_prod, List.map_ofFn, Function.comp_def, Common.quarticLocalLegOperator]
 
 /-- The complete atomic operator list in mixed imaginary-time order. -/
 noncomputable def mixedTimeOrderedAtomicOperators {n : ℕ} (ε : Mode → ℝ) (i j : Mode)

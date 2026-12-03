@@ -53,7 +53,7 @@ theorem timedFieldOperator_eq_imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
     (label : Common.FieldLabel Mode) :
     timedFieldOperator ε ⟨τ, label⟩ =
       imaginaryTimeEvolve ε τ (label.ladderOperator create annihilate) := by
-  cases label <;> rfl
+  rfl
 
 /-- Every evolved external field is its bare ladder operator times the expected exponential. -/
 theorem externalFieldOperator_eq_smul_bare (ε : Mode → ℝ) (τ : ℝ)
@@ -130,15 +130,9 @@ theorem heisenbergEvolve_timedFieldOperator (ε ξ : Mode → ℝ) (β : ℝ)
           (bareExternalFieldOperator field.label) =
         Complex.exp (((Common.FieldLabel.energyShift ξ field.label * (-β) : ℝ) : ℂ)) •
           bareExternalFieldOperator field.label := by
-    cases field.label with
-    | annihilation i =>
-        simpa [bareExternalFieldOperator, Common.FieldLabel.energyShift,
-          imaginaryTimeEvolve, Complex.ofReal_mul, Complex.ofReal_neg, mul_comm] using
-          (imaginaryTimeEvolve_annihilate ξ (-β) i)
-    | creation i =>
-        simpa [bareExternalFieldOperator, Common.FieldLabel.energyShift,
-          imaginaryTimeEvolve, Complex.ofReal_mul, Complex.ofReal_neg, mul_comm] using
-          (imaginaryTimeEvolve_create ξ (-β) i)
+    simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
+      mul_comm (-β) (Common.FieldLabel.energyShift ξ field.label)] using
+      (externalFieldOperator_eq_smul_bare ξ (-β) field.label)
   rw [timedFieldOperator_eq_smul, map_smul, hbare, smul_comm]
 
 end Fermionic

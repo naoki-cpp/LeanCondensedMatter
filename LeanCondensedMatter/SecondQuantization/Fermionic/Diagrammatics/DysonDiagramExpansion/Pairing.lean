@@ -48,8 +48,8 @@ private theorem prod_timedFieldOperator_quarticLegFieldForSequence
   apply congrArg List.prod
   apply congrArg List.ofFn
   funext i
-  exact (Common.heisenbergEvolve_quarticVertexOperator_eq_prod
-    (fermionEnergy ε) create annihilate (q i) (τ i)).symm
+  simp only [Common.quarticVertexOperator, Common.FieldLabel.orderedProduct,
+        map_list_prod, List.map_ofFn, Function.comp_def, Common.quarticLocalLegOperator]
 
 variable [Fintype Mode]
 
