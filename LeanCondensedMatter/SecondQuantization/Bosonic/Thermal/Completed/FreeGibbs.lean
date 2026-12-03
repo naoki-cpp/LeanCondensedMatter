@@ -62,7 +62,7 @@ theorem completedFreeHeatOperator_isTraceClass
   apply (isTraceClass_iff_summable_diagonal_weights
     completedOccupationHilbertBasis
     (fun n => (eigenbasisBoltzmannWeight (freeEigenvalue ε) β n : ℂ)) ?_).2 (by
-      simpa using hsum)
+      simpa [EigenbasisGibbsSummable] using hsum)
   intro n
   rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
   rfl
