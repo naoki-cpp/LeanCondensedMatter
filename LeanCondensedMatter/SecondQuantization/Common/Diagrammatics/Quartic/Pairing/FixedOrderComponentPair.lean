@@ -121,7 +121,9 @@ theorem QuarticDiagram.fixedOrderPairComponent_fixedOrderComponentPairEmbedding
     (d.componentOrderedLeg (d.fixedOrderComponentShuffle order) C pr.1.1))).1.1 ∈
       (C : Finset (Fin N))
   simp only [orderedLegToDiagramLeg, Equiv.trans_apply, Equiv.apply_symm_apply,
-    Equiv.prodCongr_apply, Equiv.refl_apply, d.orderedQuarticLegEquiv_componentOrderedLeg]
+    Equiv.prodCongr_apply, d.orderedQuarticLegEquiv_componentOrderedLeg]
+  change (order ((d.fixedOrderComponentShuffle order).slotEquiv
+    ⟨C, (orderedQuarticLegEquiv _ pr.1.1).1⟩)).1 ∈ (C : Finset (Fin N))
   have h := Finpartition.assembleOrder_apply_slot d.vertexGraph.componentPartitionOn
     (d.vertexGraph.componentPartitionOn.partOrdersOfOrder order)
     (d.fixedOrderComponentShuffle order) C (orderedQuarticLegEquiv _ pr.1.1).1

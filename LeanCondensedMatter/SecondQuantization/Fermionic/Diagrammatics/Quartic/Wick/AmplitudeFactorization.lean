@@ -75,7 +75,7 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
     (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
       (continuous_flatVertexLegPairingEvaluation ε β
         (fun i => (d.restrictComponent B.2).vertexLabel (order i))
-        (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order)))
+        (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order)))
 
 /-- Empty-vertex normalization follows from the same component factorization. -/
 @[simp]
