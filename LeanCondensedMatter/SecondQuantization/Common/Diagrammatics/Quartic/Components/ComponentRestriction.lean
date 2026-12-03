@@ -47,9 +47,11 @@ theorem QuarticDiagram.restrictComponent_vertexLabel_equivSigmaParts
 noncomputable def QuarticDiagram.componentDiagramLeg {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) (B : d.vertexGraph.componentPartitionOn.parts) :
     Fin (2 * (2 * (B : Finset (Fin N)).card)) → Fin (2 * (2 * S.card)) :=
-  fun p => legOfVertexLocal
-    (d.vertexGraph.componentPartitionOn.equivSigmaParts.symm ⟨B, vertexOfLeg p⟩)
-    (localLegOfLeg p)
+  let eS := (Equiv.sigmaEquivProd ↥S (Fin 4)).trans (quarticLegEquiv S).symm
+  let eB := (Equiv.sigmaEquivProd ↥(B : Finset (Fin N)) (Fin 4)).trans
+    (quarticLegEquiv (B : Finset (Fin N))).symm
+  fun p => eS ((quarticDiagramEquivVertexDiagram S d).includeLeg
+    (d.vertexGraph.componentPartitionOn.le B.2) (eB.symm p))
 
 /-- Inclusion preserves the incident vertex. -/
 theorem QuarticDiagram.vertexOfLeg_componentDiagramLeg_val
@@ -57,7 +59,7 @@ theorem QuarticDiagram.vertexOfLeg_componentDiagramLeg_val
     (B : d.vertexGraph.componentPartitionOn.parts)
     (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
     (vertexOfLeg (d.componentDiagramLeg B p) : Fin N) = (vertexOfLeg p : Fin N) := by
-  simp [componentDiagramLeg, Finpartition.equivSigmaParts]
+  simp [componentDiagramLeg, VertexDiagram.includeLeg, vertexOfLeg]
 
 /-- Inclusion preserves the local leg index. -/
 theorem QuarticDiagram.localLegOfLeg_componentDiagramLeg
@@ -65,7 +67,7 @@ theorem QuarticDiagram.localLegOfLeg_componentDiagramLeg
     (B : d.vertexGraph.componentPartitionOn.parts)
     (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
     localLegOfLeg (d.componentDiagramLeg B p) = localLegOfLeg p := by
-  simp [componentDiagramLeg]
+  simp [componentDiagramLeg, VertexDiagram.includeLeg, localLegOfLeg]
 
 /-- The ambient and restricted partner maps intertwine under leg inclusion. -/
 theorem QuarticDiagram.componentDiagramLeg_restrictComponent_partner
@@ -87,21 +89,11 @@ theorem QuarticDiagram.componentDiagramLeg_restrictComponent_partner
     eS (D.includeLeg (D.vertexGraph.componentPartitionOn.le hB)
       ((D.restrictComponent hB).pairing.partner (eB.symm p))) at hp
   simp only [PairingOn.transport_partner, Equiv.apply_symm_apply] at hp
-  have hcoord (q : Σ _ : ↥(B : Finset (Fin N)), Fin 4) :
-      eS (D.includeLeg (D.vertexGraph.componentPartitionOn.le hB) q) =
-        d.componentDiagramLeg B (eB q) := by
-    obtain ⟨v, j⟩ := q
-    change legOfVertexLocal ⟨v.1, D.vertexGraph.componentPartitionOn.le hB v.2⟩ j =
-      legOfVertexLocal
-        (d.vertexGraph.componentPartitionOn.equivSigmaParts.symm
-          ⟨B, vertexOfLeg (legOfVertexLocal v j)⟩)
-        (localLegOfLeg (legOfVertexLocal v j))
-    simp only [vertexOfLeg_legOfVertexLocal, localLegOfLeg_legOfVertexLocal]
-    apply congrArg (fun u : ↥S => legOfVertexLocal u j)
-    apply Subtype.ext
-    rfl
-  rw [hcoord, hcoord, Equiv.apply_symm_apply] at hp
-  exact hp.symm
+  change eS (D.includeLeg (d.vertexGraph.componentPartitionOn.le B.2)
+    (eB.symm (((D.restrictComponent hB).pairing.transport eB.symm).partner p))) =
+      d.pairing.partner (eS (D.includeLeg (d.vertexGraph.componentPartitionOn.le B.2)
+        (eB.symm p)))
+  simpa only [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply] using hp.symm
 
 /-- The connected restriction is the general connected restriction in quartic coordinates. -/
 noncomputable def QuarticDiagram.restrictComponentConnected {S : Finset (Fin N)}

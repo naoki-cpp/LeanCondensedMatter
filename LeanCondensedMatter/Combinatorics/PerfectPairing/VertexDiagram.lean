@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
+import Mathlib.Order.Sigma
 
 set_option linter.style.header false
 
@@ -33,6 +34,19 @@ def equivSigma : VertexDiagram Leg S ≃
   invFun d := ⟨d.1, d.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
+/-- Reindex a diagram by an arbitrary vertex order. The ordered pairing uses the
+lexicographic dependent sum of the local leg types, so vertices may have
+different arities (including zero). With linear orders on the local leg types,
+Mathlib supplies the linear order on the resulting positions. -/
+def orderedDataEquiv {k : ℕ} (order : Fin k ≃ ↥S) :
+    VertexDiagram Leg S ≃
+      (Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))) :=
+  equivSigma.trans
+    (Equiv.sigmaCongr (Equiv.arrowCongr order.symm (Equiv.refl Label)) fun q =>
+      let e : Lex (Σ i : Fin k, Leg (q (order i))) ≃ (Σ v : ↥S, Leg (q v)) :=
+        ofLex.trans (Equiv.sigmaCongrLeft (β := fun v => Leg (q v)) order)
+      PairingOn.transportEquiv e)
 
 /-- Finite label and leg types give a finite family of diagrams. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
@@ -344,22 +358,6 @@ theorem restrictComponent_reassemble (π : Finpartition S)
   exact (by
     simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh.symm)
 
-private theorem componentFamily_heq_of_partition_eq (d : VertexDiagram Leg S)
-    (π : Finpartition S)
-    (F : ∀ B : π.parts, {e : VertexDiagram Leg (B : Finset α) // e.IsConnected})
-    (hπ : d.vertexGraph.componentPartitionOn = π)
-    (hF : ∀ (B : Finset α) (hBπ : B ∈ π.parts)
-      (hBd : B ∈ d.vertexGraph.componentPartitionOn.parts),
-      (⟨d.restrictComponent hBd, d.restrictComponent_isConnected hBd⟩ :
-        {e : VertexDiagram Leg B // e.IsConnected}) = F ⟨B, hBπ⟩) :
-    HEq (fun B : d.vertexGraph.componentPartitionOn.parts =>
-      (⟨d.restrictComponent B.2, d.restrictComponent_isConnected B.2⟩ :
-        {e : VertexDiagram Leg (B : Finset α) // e.IsConnected})) F := by
-  subst π
-  apply heq_of_eq
-  funext B
-  exact hF B.1 B.2 B.2
-
 /-- The connected components of a labelled vertex diagram determine it uniquely. -/
 noncomputable def componentDecompositionEquiv :
     VertexDiagram Leg S ≃
@@ -375,8 +373,9 @@ noncomputable def componentDecompositionEquiv :
     have hπ : d.vertexGraph.componentPartitionOn = π :=
       componentPartition_reassemble π _ (fun B => (F B).2)
     apply Sigma.ext hπ
-    apply componentFamily_heq_of_partition_eq d π F hπ
-    intro B hBπ hBd
+    apply Finpartition.partFamily_heq_of_eq
+      (T := fun B => {e : VertexDiagram Leg B // e.IsConnected}) _ _ hπ
+    intro B hBd hBπ
     apply Subtype.ext
     exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
 
