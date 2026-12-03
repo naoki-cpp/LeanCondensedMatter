@@ -26,10 +26,10 @@ namespace Finpartition
 
 variable {α R : Type*} [DecidableEq α] [CommRing R] {S : Finset α}
 
+open Classical in
 /-- Möbius summation over common coarsenings selects exactly the partitions
 that connect the blocks of the grouping. No multiplicativity of the summand
 is required. -/
-open Classical in
 theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
     (ρ : Finpartition S) (f : Finpartition S → R) :
     (∑ σ ∈ Finset.Ici ρ, mu R σ ⊤ * ∑ π ∈ Finset.Iic σ, f π) =
@@ -79,14 +79,14 @@ theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
       change (∑ σ ∈ C, mu R σ ⊤ * f π) = _
       rw [hC, ← Finset.sum_mul, sum_Icc_mu_left]
       by_cases h : j = ⊤
-      · simp only [h, if_pos, one_mul, hj.mp h]
+      · rw [if_pos h, one_mul, if_pos (hj.mp h)]
       · rw [if_neg h, zero_mul, if_neg (fun h' => h (hj.mpr h'))]
 
+open Classical in
 /-- Weighted Leonov–Shiryaev product formula. The grouping blocks are treated as
 variables in their own right; each group moment is the elementary weighted moment
 on the union of its blocks. Refinement multiplicativity is required only above
 the fixed grouping partition. -/
-open Classical in
 theorem cumulantFromMoment_grouped_weightedMomentFromCumulant
     (ρ : Finpartition S) (w : ∀ T : Finset α, Finpartition T → R)
     (κ : Finset α → R)
