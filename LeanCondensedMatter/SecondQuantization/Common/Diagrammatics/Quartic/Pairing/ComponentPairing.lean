@@ -9,10 +9,9 @@ set_option linter.style.header false
 # Component-local quartic pairing compatibility
 
 This module contains the statistics-independent ordered-leg embedding and pairing compatibility used
-when a quartic diagram is decomposed into connected components.  A component-local ordered leg is
-embedded into an assembled global vertex order, and the transported global pairing is shown to agree
-with the pairing of the restricted component. The same leg equivalence also assembles all
-component-local normalized pairs into the global normalized-pair type.
+when a quartic diagram is decomposed into connected components. A component-local ordered leg is
+embedded into an assembled global vertex order. Normalized-pair decomposition uses the general
+`VertexDiagram` API.
 
 The results depend only on `Common.QuarticDiagram`; no fermionic or bosonic operator realization is
 used.
@@ -58,84 +57,6 @@ theorem QuarticDiagram.orderedQuarticLegEquiv_componentOrderedLeg
     (shuffle.slotEquiv ⟨B, (orderedQuarticLegEquiv (B : Finset (Fin N)).card p).1⟩,
       (orderedQuarticLegEquiv (B : Finset (Fin N)).card p).2)) = _
   exact Equiv.apply_symm_apply _ _
-
-/-- The component ordered-leg embedding preserves the flattened-leg order. -/
-theorem QuarticDiagram.componentOrderedLeg_strictMono {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (B : d.vertexGraph.componentPartitionOn.parts) :
-    StrictMono (d.componentOrderedLeg shuffle B) :=
-  FiniteIndex.blockMap_strictMono
-    (by ring : 2 * (2 * (B : Finset (Fin N)).card) = (B : Finset (Fin N)).card * 4)
-    (by ring : 2 * (2 * S.card) = S.card * 4)
-    (fun i => shuffle.slotEquiv ⟨B, i⟩) (shuffle.strictMono B)
-
-/-- The assembled global ordered pairing partner is the component ordered-leg embedding of the
-component-local ordered pairing partner. -/
-theorem QuarticDiagram.pairingInOrder_partner_componentOrderedLeg
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (B : d.vertexGraph.componentPartitionOn.parts)
-    (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-    (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).partner
-        (d.componentOrderedLeg shuffle B p) =
-      d.componentOrderedLeg shuffle B
-        ((QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).partner p) := by
-  let fG : Fin (2 * (2 * S.card)) ≃ Lex (Σ _ : Fin S.card, Fin 4) :=
-    (orderedQuarticLegEquiv S.card).trans
-      ((Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm.trans toLex)
-  let fL : Fin (2 * (2 * (B : Finset (Fin N)).card)) ≃
-      Lex (Σ _ : Fin (B : Finset (Fin N)).card, Fin 4) :=
-    (orderedQuarticLegEquiv _).trans ((Equiv.sigmaEquivProd _ (Fin 4)).symm.trans toLex)
-  have hmap (q : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-      fG (d.componentOrderedLeg shuffle B q) =
-        VertexDiagram.componentOrderedLegEquiv d orders shuffle ⟨B, fL q⟩ := by
-    apply ofLex.injective
-    apply Sigma.ext
-    · change (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B q)).1 = _
-      rw [d.orderedQuarticLegEquiv_componentOrderedLeg]
-      rfl
-    · change HEq (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B q)).2
-        (orderedQuarticLegEquiv (B : Finset (Fin N)).card q).2
-      rw [d.orderedQuarticLegEquiv_componentOrderedLeg]
-  rw [d.pairingInOrder_eq_transport_orderedDataEquiv,
-    QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv (d.restrictComponent B.2)]
-  apply fG.injective
-  change fG ((((VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.transport
-      fG).partner (d.componentOrderedLeg shuffle B p)) =
-    fG (d.componentOrderedLeg shuffle B
-      ((((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.transport fL).partner p))
-  simp only [PairingOn.transport_partner, Equiv.apply_symm_apply]
-  rw [hmap, hmap, Equiv.apply_symm_apply]
-  exact d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle B (fL p)
-
-/-- Component-local normalized pairs are equivalent to the normalized pairs of the assembled global
-pairing. -/
-noncomputable def QuarticDiagram.componentPairEquiv {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
-    (Σ B : d.vertexGraph.componentPartitionOn.parts,
-      (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).NormalizedPair) ≃
-      (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).NormalizedPair :=
-  (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).normalizedPairSigmaEquiv
-    (fun B => QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
-    (d.componentOrderedLegEquiv shuffle)
-    (d.pairingInOrder_partner_componentOrderedLeg orders shuffle)
-
-@[simp]
-theorem QuarticDiagram.componentPairEquiv_apply {S : Finset (Fin N)}
-    (d : QuarticDiagram Label N S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (B : d.vertexGraph.componentPartitionOn.parts)
-    (pr : (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).NormalizedPair) :
-    (d.componentPairEquiv orders shuffle ⟨B, pr⟩).1 =
-      (d.componentOrderedLeg shuffle B pr.1.1,
-        d.componentOrderedLeg shuffle B pr.1.2) := by
-  exact PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-    (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))
-    (fun C => QuarticDiagram.pairingInOrder (d.restrictComponent C.2) (orders C))
-    (d.componentOrderedLegEquiv shuffle)
-    (d.pairingInOrder_partner_componentOrderedLeg orders shuffle)
-    (fun C => d.componentOrderedLeg_strictMono shuffle C) B pr
 
 end Common
 end SecondQuantization
