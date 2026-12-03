@@ -57,15 +57,6 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
   finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
 
-@[simp]
-theorem finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor_zero_disorder
-    (v m probeEnergy broadening hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-      v m probeEnergy broadening 0 hbar pMax = 1 := by
-  simp [finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor,
-    finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor,
-    finiteCutoffContinuumBornDysonCurrentRungVector]
-
 private def gaussianCrossedCurrentCoefficientVector
     (source : Fin 2) (factor : ℂ) : InPlaneCoefficientVector :=
   fun direction => if direction = source then factor else 0

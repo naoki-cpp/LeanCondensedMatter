@@ -238,7 +238,6 @@ The following current simp boundaries are Green:
 - `energy_polar_eq_radial`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_zero_disorder`
 - all current simp parity rules in `Analysis/PolarFourier`
 - `trace_bandProjector`
 - `bandSign_sq`
@@ -246,7 +245,6 @@ The following current simp boundaries are Green:
 - `interbandEnergyGap_oppositeBand`
 - `gaussianCrossedTraceKernel_psi_im`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder`
-- `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_zero_disorder`
 - `finiteCutoffContinuumBornDysonLadderRegular_zero_disorder`
 - `finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder`
@@ -255,7 +253,6 @@ The following current simp boundaries are Green:
 - `finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder`
 - `continuumBornRetardedAdvancedPauliXRadialIntegrand_y_massless`
 - `finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient_y_massless`
-- `finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor_zero_disorder`
 - `finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius`
 - `finiteCutoffContinuumBornDysonDenominator_zero_disorder`
 - `finiteCutoffContinuumBornDysonGreenOperator_zero_disorder`
@@ -282,6 +279,7 @@ These declarations are intentionally ordinary theorems rather than global simp r
 a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
 or a concrete example computation.
 
+- `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder` — conditional clean-limit representation bridge; use explicitly rather than rewriting the regulated surface trace globally.
 - `finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im` — reality preserved by real-space integration; apply explicitly at the physical conductivity boundary.
 - `pauliGreenDenominator_radial_re`, `pauliGreenDenominator_radial_im` — explicit polynomial coordinate expansions of the radial Green denominator.
 - `pauliGreenDenominatorOfRegulator_polar`, `pauliGreenScalarCoefficientOfRegulator_polar` — explicit polar-to-radial reduction in the MassiveDirac model.
