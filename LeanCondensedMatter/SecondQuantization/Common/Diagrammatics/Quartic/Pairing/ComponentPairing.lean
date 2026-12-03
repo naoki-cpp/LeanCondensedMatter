@@ -111,7 +111,7 @@ theorem QuarticDiagram.assembleVertexOrder_componentSlot_val
       (size := fun C : π.parts => (C : Finset (Fin N)).card)
       π.equivSigmaParts orders shuffle B i
   change (π.assembleOrder orders shuffle (shuffle.slotEquiv ⟨B, i⟩)).1 = _
-  simp only [← hslot, Equiv.apply_symm_apply]
+  simp [← hslot, Finpartition.partEquiv, Finpartition.equivSigmaParts]
 
 /-- Vertex labels agree between the assembled global diagram and a restricted component. -/
 theorem QuarticDiagram.restrictComponent_vertexLabel_componentOrder
