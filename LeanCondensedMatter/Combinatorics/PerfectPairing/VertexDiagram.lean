@@ -46,10 +46,7 @@ def orderedDataEquiv {k : ℕ} (order : Fin k ≃ ↥S) :
     (Equiv.sigmaCongr (Equiv.arrowCongr order.symm (Equiv.refl Label)) fun q =>
       let e : Lex (Σ i : Fin k, Leg (q (order i))) ≃ (Σ v : ↥S, Leg (q v)) :=
         ofLex.trans (Equiv.sigmaCongrLeft (β := fun v => Leg (q v)) order)
-      { toFun := fun P => P.transport e
-        invFun := fun P => P.transport e.symm
-        left_inv := fun P => P.transport_symm_transport e
-        right_inv := fun P => P.transport_transport_symm e })
+      PairingOn.transportEquiv e)
 
 /-- Finite label and leg types give a finite family of diagrams. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
