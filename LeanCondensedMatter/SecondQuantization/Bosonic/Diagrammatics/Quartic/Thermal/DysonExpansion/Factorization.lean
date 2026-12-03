@@ -42,7 +42,8 @@ private theorem QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrd
   intro x
   obtain ⟨B, i⟩ := x
   simp only [Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
-  rw [← d.restrictComponent_vertexLabel_componentOrder orders shuffle B i]
+  unfold Common.QuarticDiagram.assembleVertexOrder
+  rw [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
 
 /-- Complete fixed-order integrand, with the time-independent Dyson prefactor and
 thermal pairing value included in the scalar multiplying the time factor. -/
@@ -66,7 +67,7 @@ private theorem QuarticDiagram.orderedDysonThermalAmplitude_eq_integral
   unfold QuarticDiagram.orderedDysonThermalAmplitude Common.quarticDysonSequenceCoeff
     QuarticDiagram.dysonThermalIntegrand
   rw [intervalIntegral.orderedSimplexIntegral_smul,
-    Common.QuarticDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
+    Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
   ring
 
 /-- The physical bosonic quartic Dyson diagram amplitude factors over the connected components of

@@ -1,4 +1,3 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Components.ComponentDecompositionEquiv
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.Amplitude
 
@@ -29,7 +28,8 @@ private theorem quarticLegField_componentOrderedLeg {S : Finset (Fin N)} (d : Qu
   unfold quarticLegFieldForSequence
   simp only [d.orderedQuarticLegEquiv_componentOrderedLeg,
     Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
-  rw [d.restrictComponent_vertexLabel_componentOrder orders shuffle B]
+  unfold Common.QuarticDiagram.assembleVertexOrder
+  rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
 
 variable [LinearOrder Mode] [Fintype Mode]
 
@@ -97,9 +97,10 @@ quartic-diagram decomposition. -/
 noncomputable def quarticWickDiagramMultiplicativeWeight
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ) :
     Combinatorics.MultiplicativeWeight
-      (Common.quarticDiagramConnectedDecomposition (QuarticVertexLabel Mode) N) ℂ :=
-  Common.QuarticDiagram.multiplicativeWeight
-    (N := N)
+      (Combinatorics.VertexDiagram.connectedDecomposition (α := Fin N)
+        (fun _ : QuarticVertexLabel Mode => Fin 4)) ℂ :=
+  Combinatorics.VertexDiagram.multiplicativeWeight
+    (α := Fin N) (Leg := fun _ : QuarticVertexLabel Mode => Fin 4)
     (fun d => quarticWickDiagramAmplitude ε β g d)
     (fun d => quarticWickDiagramAmplitude_eq_prod_components ε β g d)
 

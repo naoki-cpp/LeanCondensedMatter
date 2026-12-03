@@ -46,7 +46,7 @@ theorem sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation
           (Common.quarticDiagramEquivOrderedData order d) :=
         Finset.sum_congr rfl fun d _ => by
           simp only [Common.quarticDiagramEquivOrderedData]
-          rw [Common.QuarticDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
+          rw [Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
           rfl
     _ = ∑ x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card,
         (∏ i, g (x.1 i)) *

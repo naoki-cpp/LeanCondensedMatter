@@ -74,6 +74,12 @@ noncomputable def vertexWeight {M : Type*} [CommMonoid M]
     (d : VertexDiagram Leg S) (w : Label → M) : M :=
   ∏ v : ↥S, w (d.vertexLabel v)
 
+/-- Reindex the vertex weight along any enumeration of the vertices. -/
+theorem vertexWeight_eq_prod_vertexLabel_order {M : Type*} [CommMonoid M] {k : ℕ}
+    (d : VertexDiagram Leg S) (w : Label → M) (order : Fin k ≃ ↥S) :
+    d.vertexWeight w = ∏ i : Fin k, w (d.vertexLabel (order i)) :=
+  (Equiv.prod_comp order (fun v => w (d.vertexLabel v))).symm
+
 variable [DecidableEq α]
 
 /-- Every partner preserves the component of its incident vertex. -/
@@ -588,6 +594,18 @@ noncomputable def connectedDecomposition (Leg : Label → Type*)
   fintypeObject _ := inferInstance
   fintypeConnectedObject _ := Fintype.ofFinite _
   decompose _ := componentDecompositionEquiv
+
+/-- A vertex-diagram weight that factors over connected components is multiplicative. -/
+noncomputable def multiplicativeWeight [Fintype Label] [∀ a, Fintype (Leg a)]
+    {R : Type*} [CommSemiring R]
+    (weight : ∀ {S : Finset α}, VertexDiagram Leg S → R)
+    (hfactor : ∀ {S : Finset α} (d : VertexDiagram Leg S),
+      weight d = ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        weight (d.restrictComponent B.2)) :
+    MultiplicativeWeight (connectedDecomposition (α := α) Leg) R where
+  objectWeight d := weight d
+  connectedWeight d := weight d.1
+  weight_decompose d := hfactor d
 
 end VertexDiagram
 end Combinatorics

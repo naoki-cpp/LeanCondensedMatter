@@ -40,7 +40,8 @@ private theorem QuarticDiagram.orderedFreeThermalFieldFamily_componentOrderedLeg
   unfold QuarticDiagram.orderedFreeThermalFieldFamily quarticFreeThermalFieldFamily
     Common.orderedQuarticLegFamily
   simp only [d.orderedQuarticLegEquiv_componentOrderedLeg]
-  rw [d.restrictComponent_vertexLabel_componentOrder orders shuffle B]
+  unfold Common.QuarticDiagram.assembleVertexOrder
+  rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
 
 /-- The bosonic thermal contraction value of an assembled pairing is the product of the thermal
 contraction values of its connected-component restrictions. -/
