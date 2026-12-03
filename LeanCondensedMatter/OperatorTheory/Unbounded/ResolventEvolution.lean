@@ -264,13 +264,6 @@ theorem stoneEvolution_apply
       resolventEvolutionStrongLimit A hA t x := by
   rfl
 
-/-- The bundled limiting evolution is an isometry. -/
-theorem stoneEvolution_dist_eq
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x y : H) :
-    dist (stoneEvolution A hA t x)
-        (stoneEvolution A hA t y) = dist x y := by
-  rw [dist_eq_norm, dist_eq_norm, ← (stoneEvolution A hA t).map_sub]
-  simpa using resolventEvolutionStrongLimit_apply_norm A hA t (x - y)
 
 end
 
@@ -399,22 +392,6 @@ theorem stoneEvolution_star
       rw [hright, mul_one]
     _ = stoneEvolution A hA (-t) := by rw [← mul_assoc, hleft, one_mul]
 
-/-- The limiting evolution is unitary, left-inverse form. -/
-theorem stoneEvolution_star_mul
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) :
-    star (stoneEvolution A hA t) *
-        stoneEvolution A hA t = 1 := by
-  rw [stoneEvolution_star, ← stoneEvolution_add]
-  simp
-
-/-- The limiting evolution is unitary, right-inverse form. -/
-theorem stoneEvolution_mul_star
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) :
-    stoneEvolution A hA t *
-        star (stoneEvolution A hA t) = 1 := by
-  rw [stoneEvolution_star, ← stoneEvolution_add]
-  simp
-
 /-- The Stone propagators as a one-parameter group of unitary bounded operators.
 The generator is allowed to be unbounded; no operator-norm continuity is asserted. -/
 noncomputable def stoneEvolutionUnitaryGroup
@@ -422,7 +399,7 @@ noncomputable def stoneEvolutionUnitaryGroup
     Multiplicative ℝ →* unitary (H →L[ℂ] H) where
   toFun t := ⟨stoneEvolution A hA t.toAdd, by
     rw [Unitary.mem_iff]
-    exact ⟨stoneEvolution_star_mul A hA t.toAdd, stoneEvolution_mul_star A hA t.toAdd⟩⟩
+    constructor <;> rw [stoneEvolution_star, ← stoneEvolution_add] <;> simp⟩
   map_one' := Subtype.ext (stoneEvolution_zero A hA)
   map_mul' t s := Subtype.ext (stoneEvolution_add A hA t.toAdd s.toAdd)
 
@@ -484,7 +461,7 @@ theorem norm_stoneEvolution_apply_sub_le_domain
       norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain A hA r t x
 
 /-- For a vector in the generator domain, the limiting evolution is continuous at time zero. -/
-theorem stoneEvolution_apply_continuousAt_zero_domain
+private theorem stoneEvolution_apply_continuousAt_zero_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) :
     ContinuousAt (fun t : ℝ => stoneEvolution A hA t (x : H)) 0 := by
   apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
@@ -493,7 +470,7 @@ theorem stoneEvolution_apply_continuousAt_zero_domain
     norm_stoneEvolution_apply_sub_le_domain A hA t x
 
 /-- On the generator domain, the limiting Stone evolution is continuous at every time. -/
-theorem stoneEvolution_apply_continuous_domain
+private theorem stoneEvolution_apply_continuous_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) :
     Continuous (fun t : ℝ => stoneEvolution A hA t (x : H)) := by
   rw [continuous_iff_continuousAt]
@@ -525,7 +502,10 @@ theorem stoneEvolution_joint_continuous
   · intro x hx
     exact stoneEvolution_apply_continuous_domain A hA ⟨x, hx⟩
   · intro t
-    exact (isometry_iff_dist_eq.mpr fun x y => stoneEvolution_dist_eq A hA t x y).lipschitzWith
+    apply (isometry_iff_dist_eq.mpr ?_).lipschitzWith
+    intro x y
+    rw [dist_eq_norm, dist_eq_norm, ← (stoneEvolution A hA t).map_sub]
+    simpa using resolventEvolutionStrongLimit_apply_norm A hA t (x - y)
 
 /-- The limiting unitary group is strongly continuous: every orbit `t ↦ U(t)x` is continuous. -/
 theorem stoneEvolution_apply_continuous
