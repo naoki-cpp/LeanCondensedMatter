@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.OperatorTheory.DiagonalExpectation
 import Mathlib.MeasureTheory.Measure.Map
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic

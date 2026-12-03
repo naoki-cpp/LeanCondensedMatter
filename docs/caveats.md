@@ -13,7 +13,7 @@ applies.
   with the canonical complex trace on the self-adjoint specialization.
 
 - **Hilbert-basis diagonal operators are not trace-class-specific.**
-  `Analysis/Operator/Diagonal.lean` constructs the absolutely summable rank-one series and proves
+  `OperatorTheory/Diagonal.lean` constructs the absolutely summable rank-one series and proves
   its basis action and compactness. Positivity and trace-class membership are separate adapters
   under `OperatorAlgebra/TraceClass/`.
 

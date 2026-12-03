@@ -92,7 +92,7 @@ corresponding trace-norm identities, ideal bounds, triangle inequality, and trac
 self-adjoint specialization, spectral trace identities, and the compact self-adjoint characterizations
 of general trace-class membership, trace norm, and complex trace.
 
-`Analysis/Operator/Diagonal.lean` owns the neutral Hilbert-basis diagonal construction, including
+`OperatorTheory/Diagonal.lean` owns the neutral Hilbert-basis diagonal construction, including
 the absolutely summable rank-one series, basis action, and compactness.
 
 The basis-independent general complex trace is `IsTraceClass.trace`. For self-adjoint

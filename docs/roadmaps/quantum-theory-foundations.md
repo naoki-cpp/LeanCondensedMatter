@@ -86,7 +86,7 @@ closure and trace invariance under adjoint conjugation live in
 analysis-owned APIs.
 
 The reusable Hilbert-basis diagonal operator construction lives under
-`Analysis/Operator/Diagonal.lean`; density and Gibbs constructors consume that neutral API through
+`OperatorTheory/Diagonal.lean`; density and Gibbs constructors consume that neutral API through
 the TraceClass adapters where positivity and spectral trace data are required.
 
 ## Density operators, physical pure states, expectations, and purity

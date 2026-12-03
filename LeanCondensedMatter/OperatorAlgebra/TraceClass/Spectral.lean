@@ -5,7 +5,7 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import LeanCondensedMatter.OperatorTheory.Spectral.EigenvectorFamily
-import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.OperatorTheory.DiagonalExpectation
 
 set_option linter.style.header false
 
