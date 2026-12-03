@@ -60,6 +60,7 @@ theorem diagonalOperator_eq_sum_matrixUnit [Fintype Config] (a : Config → R) :
   intro v
   apply Finsupp.ext
   intro i
-  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, Finsupp.single_apply, mul_ite]
+  simp [diagonalOperator_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
+    Finsupp.single_apply, mul_ite]
 
 end Finsupp
