@@ -142,15 +142,6 @@ end IsTraceClass
 
 /-! ## Basis-independent trace -/
 
-/-- The diagonal `tsum` of a trace-class operator is independent of the Hilbert basis. -/
-private theorem trace_tsum_eq {ι κ : Type*} (d : HilbertBasis ι ℂ H)
-    (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) (hT : IsTraceClass T) :
-    (∑' i, inner ℂ (d i) (T (d i))) = ∑' j, inner ℂ (f j) (T (f j)) := by
-  obtain ⟨A, B, hA, hB, hfactor⟩ :=
-    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
-  exact innerHS_eq_of_isHilbertSchmidt d f hA hB
-
 namespace IsTraceClass
 
 /-- The basis-independent complex trace of a trace-class operator. -/
@@ -165,12 +156,13 @@ noncomputable def trace {T : H →L[ℂ] H} (hT : IsTraceClass T) : ℂ :=
 theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
     HasSum (fun i => inner ℂ (d i) (T (d i))) hT.trace := by
-  have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
-    unfold trace
-    exact trace_tsum_eq _ d T hT
-  rw [heq]
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
+  have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
+    unfold trace
+    simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
+    exact innerHS_eq_of_isHilbertSchmidt _ d hA hB
+  rw [heq]
   have hs : Summable (fun i => inner ℂ (d i) (T (d i))) := by
     simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
       Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
