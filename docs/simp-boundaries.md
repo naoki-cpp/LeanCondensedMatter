@@ -242,8 +242,6 @@ The following current simp boundaries are Green:
 - `finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_psi_im`
 - `finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_zero_disorder`
 - all current simp parity rules in `Analysis/PolarFourier`
-- `pauliGreenDenominatorOfRegulator_polar`
-- `pauliGreenScalarCoefficientOfRegulator_polar`
 - `trace_bandProjector`
 - `bandSign_sq`
 - `inPlanePauliVertexCLM_apply`
@@ -274,8 +272,6 @@ The following current simp boundaries are Green:
 - `Lorentzian.strictThresholdPoleWeight_of_above`
 - `Lorentzian.strictThresholdPoleWeight_at_cutoff`
 - `currentOperator_eq_charge_smul_velocityOperator`
-- `pauliGreenDenominator_radial_re`
-- `pauliGreenDenominator_radial_im`
 
 ## Green: completed fermionic fields
 
@@ -290,6 +286,8 @@ These declarations are intentionally ordinary theorems rather than global simp r
 a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
 or a concrete example computation.
 
+- `pauliGreenDenominator_radial_re`, `pauliGreenDenominator_radial_im` — explicit polynomial coordinate expansions of the radial Green denominator.
+- `pauliGreenDenominatorOfRegulator_polar`, `pauliGreenScalarCoefficientOfRegulator_polar` — explicit polar-to-radial reduction in the MassiveDirac model.
 - `Combinatorics.crossingCount_pairingAdjacent`, `Combinatorics.crossingCount_pairingCrossing`,
   `Combinatorics.crossingCount_pairingNested` — concrete four-position examples, not general pairing normalization rules.
 - `QuantumTheory.Models.RashbaExchange.berryCurvature_exchange_zero`,
