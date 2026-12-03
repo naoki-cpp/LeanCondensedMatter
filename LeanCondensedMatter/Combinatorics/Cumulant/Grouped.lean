@@ -1,0 +1,151 @@
+import LeanCondensedMatter.Combinatorics.Cumulant.Inversion
+import Mathlib.Data.Finset.Lattice.Fold
+
+set_option linter.style.header false
+
+/-!
+# Cumulants of grouped variables
+
+The Leonov–Shiryaev product formula selects elementary partitions whose only common
+coarsening with the grouping partition is the indiscrete partition. The formulation
+uses common coarsenings directly, so no additional join instance on finite partitions
+is needed.
+
+For weighted moments the formula requires multiplicativity under refinement of
+coarsenings of the grouping. Arbitrary unit-top weights need not satisfy this
+condition. In particular, applying the result to signed fermionic moments requires
+a separate sign compatibility theorem.
+
+Reference: Leonov and Shiryaev, *On a Method of Calculation of Semi-Invariants*,
+Theory of Probability and its Applications **4** (1959), 319–329.
+-/
+
+open IncidenceAlgebra
+
+namespace Finpartition
+
+variable {α R : Type*} [DecidableEq α] [CommRing R] {S : Finset α}
+
+/-- Möbius summation over common coarsenings selects exactly the partitions
+that connect the blocks of the grouping. No multiplicativity of the summand
+is required. -/
+open Classical in
+theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
+    (ρ : Finpartition S) (f : Finpartition S → R) :
+    (∑ σ ∈ Finset.Ici ρ, mu R σ ⊤ * ∑ π ∈ Finset.Iic σ, f π) =
+      ∑ π ∈ Finset.univ.filter
+        (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤), f π := by
+  classical
+  have hfilter (σ : Finpartition S) :
+      Finset.univ.filter (fun π : Finpartition S => π ≤ σ) = Finset.Iic σ := by
+    ext π
+    simp
+  calc
+    _ = ∑ σ ∈ Finset.Ici ρ, ∑ π : Finpartition S,
+          if π ≤ σ then mu R σ ⊤ * f π else 0 := by
+      apply Finset.sum_congr rfl
+      intro σ _
+      rw [← hfilter σ, Finset.sum_filter, Finset.mul_sum]
+      simp only [mul_ite, mul_zero]
+    _ = ∑ π : Finpartition S, ∑ σ ∈ Finset.Ici ρ,
+          if π ≤ σ then mu R σ ⊤ * f π else 0 := Finset.sum_comm
+    _ = _ := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro π _
+      rw [← Finset.sum_filter]
+      let C := (Finset.Ici ρ).filter (fun σ => π ≤ σ)
+      let j := C.inf id
+      have hmem (σ : Finpartition S) : σ ∈ C ↔ ρ ≤ σ ∧ π ≤ σ := by
+        simp [C]
+      have hjρ : ρ ≤ j :=
+        Finset.le_inf fun σ hσ => ((hmem σ).mp hσ).1
+      have hjπ : π ≤ j :=
+        Finset.le_inf fun σ hσ => ((hmem σ).mp hσ).2
+      have hC : C = Finset.Icc j ⊤ := by
+        ext σ
+        rw [hmem, Finset.mem_Icc]
+        exact ⟨fun h => ⟨Finset.inf_le ((hmem σ).mpr h), le_top⟩,
+          fun h => ⟨hjρ.trans h.1, hjπ.trans h.1⟩⟩
+      have hj : j = ⊤ ↔
+          ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤ := by
+        constructor
+        · intro h σ hρ hπ
+          have hle : j ≤ σ := Finset.inf_le ((hmem σ).mpr ⟨hρ, hπ⟩)
+          rw [h] at hle
+          exact le_antisymm le_top hle
+        · intro h
+          exact h j hjρ hjπ
+      change (∑ σ ∈ C, mu R σ ⊤ * f π) = _
+      rw [hC, ← Finset.sum_mul, sum_Icc_mu_left]
+      by_cases h : j = ⊤
+      · simp only [h, if_pos, one_mul, hj.mp h]
+      · rw [if_neg h, zero_mul, if_neg (fun h' => h (hj.mpr h'))]
+
+/-- Weighted Leonov–Shiryaev product formula. The grouping blocks are treated as
+variables in their own right; each group moment is the elementary weighted moment
+on the union of its blocks. Refinement multiplicativity is required only above
+the fixed grouping partition. -/
+open Classical in
+theorem cumulantFromMoment_grouped_weightedMomentFromCumulant
+    (ρ : Finpartition S) (w : ∀ T : Finset α, Finpartition T → R)
+    (κ : Finset α → R)
+    (hWeight : ∀ (σ : Finpartition S), ρ ≤ σ →
+      ∀ Q : ∀ B : σ.parts, Finpartition (B : Finset α),
+        w S (σ.bind fun B hB => Q ⟨B, hB⟩) =
+          ∏ B : σ.parts, w B.1 (Q B)) :
+    cumulantFromMoment
+        (fun C : Finset (Finset α) => weightedMomentFromCumulant w κ (C.biUnion id))
+        ρ.parts =
+      ∑ π ∈ Finset.univ.filter
+        (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤),
+        w S π * partitionProduct κ π := by
+  classical
+  let m := weightedMomentFromCumulant w κ
+  let e := coarseningsOrderIsoBlockPartitions ρ
+  let t : {σ : Finpartition S // ρ ≤ σ} := ⟨⊤, le_top⟩
+  have ht : e t = ⊤ := by
+    apply le_antisymm le_top
+    have hle : e.symm ⊤ ≤ t := by
+      change (e.symm ⊤).1 ≤ (⊤ : Finpartition S)
+      exact le_top
+    simpa using e.monotone hle
+  calc
+    _ = ∑ σ : {σ : Finpartition S // ρ ≤ σ},
+          mu R σ.1 ⊤ * partitionProduct m σ.1 := by
+      rw [cumulantFromMoment, ← Equiv.sum_comp e.toEquiv
+        (fun Q : Finpartition ρ.parts =>
+          mu R Q ⊤ * partitionProduct (fun C => m (C.biUnion id)) Q)]
+      apply Finset.sum_congr rfl
+      intro σ _
+      have hmu := IncidenceAlgebra.mu_orderIso_apply (R := R) e σ t
+      rw [ht] at hmu
+      have hambient := IncidenceAlgebra.mu_subtype_ge_apply (R := R) σ t
+      rw [hmu, hambient]
+      have hprod :=
+        partitionProduct_coarseningsEquivBlockPartitions_symm ρ
+          (coarseningsEquivBlockPartitions ρ σ) m
+      rw [Equiv.symm_apply_apply] at hprod
+      exact congrArg (fun x => mu R σ.1 ⊤ * x) hprod.symm
+    _ = ∑ σ ∈ Finset.Ici ρ, mu R σ ⊤ * partitionProduct m σ := by
+      rw [Finset.sum_subtype (Finset.Ici ρ)
+        (fun σ => (Finset.mem_Ici : σ ∈ Finset.Ici ρ ↔ ρ ≤ σ))
+        (fun σ => mu R σ ⊤ * partitionProduct m σ)]
+    _ = ∑ σ ∈ Finset.Ici ρ, mu R σ ⊤ *
+          ∑ π ∈ Finset.Iic σ, w S π * partitionProduct κ π := by
+      apply Finset.sum_congr rfl
+      intro σ hσ
+      apply congrArg (fun x => mu R σ ⊤ * x)
+      symm
+      calc
+        _ = ∏ B : σ.parts, weightedMomentFromCumulant w κ B.1 := by
+          apply sum_Iic_eq_prod_sum_of_bind σ (fun π => w S π * partitionProduct κ π)
+            (fun B q => w B.1 q * partitionProduct κ q)
+          intro Q
+          rw [hWeight σ (Finset.mem_Ici.mp hσ) Q,
+            partitionProduct_bind, ← Finset.univ_eq_attach, Finset.prod_mul_distrib]
+        _ = _ := Finset.prod_coe_sort σ.parts m
+    _ = _ := sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected ρ
+      (fun π => w S π * partitionProduct κ π)
+
+end Finpartition

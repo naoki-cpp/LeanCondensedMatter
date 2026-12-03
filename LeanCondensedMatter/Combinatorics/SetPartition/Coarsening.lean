@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Combinatorics.SetPartition.Refinement
+import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
 
 set_option linter.style.header false
 
@@ -197,5 +198,19 @@ def coarseningsOrderIsoBlockPartitions (π : Finpartition a) :
       exact hlift
     · exact quotientByCoarsening_mono σ.2 τ.2
 
+
+/-- A block product on a coarsening is the product on the corresponding partition
+of the original block set, with each block replaced by its union. -/
+theorem partitionProduct_coarseningsEquivBlockPartitions_symm {M : Type*} [CommMonoid M]
+    (ρ : Finpartition a) (Q : Finpartition ρ.parts) (f : Finset α → M) :
+    partitionProduct f ((coarseningsEquivBlockPartitions ρ).symm Q).1 =
+      partitionProduct (fun C => f (C.biUnion id)) Q := by
+  classical
+  unfold partitionProduct
+  change (∏ B ∈ Q.parts.image flattenBlock, f B) = ∏ C ∈ Q.parts, f (flattenBlock C)
+  rw [Finset.prod_image]
+  intro C hC D hD hCD
+  have h := congrArg (blockFiber ρ) hCD
+  rwa [blockFiber_flatten_eq ρ (Q.le hC), blockFiber_flatten_eq ρ (Q.le hD)] at h
 
 end Finpartition

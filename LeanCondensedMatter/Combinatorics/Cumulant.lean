@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Combinatorics.Cumulant.Moment
 import LeanCondensedMatter.Combinatorics.Cumulant.Replica
 import LeanCondensedMatter.Combinatorics.Cumulant.Inversion
+import LeanCondensedMatter.Combinatorics.Cumulant.Grouped
 import LeanCondensedMatter.Combinatorics.Cumulant.NormalizedCore
 import LeanCondensedMatter.Combinatorics.Cumulant.Normalized
 import LeanCondensedMatter.Combinatorics.Cumulant.Independence
@@ -12,5 +13,5 @@ set_option linter.style.header false
 # Cumulants
 
 Moment–cumulant theory, including the lightweight normalized finite-set interface, replica formulas,
-inversion, normalized cumulants, independence, and connected-decomposition identities.
+inversion, grouped cumulants, normalized cumulants, independence, and connected-decomposition identities.
 -/
