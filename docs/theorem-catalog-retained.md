@@ -181,9 +181,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Lorentzian.tendsto_spectralTailMass_zero` — model-independent analytic
   approximate-identity result for the vanishing difference of Lorentzian masses
   on any two fixed positive symmetric windows, without a nesting assumption.
-- `SecondQuantization.Fermionic.orderedSimplexContribution_eq_pairingEvaluation` — canonical
-  representation theorem identifying one Wick diagram's fixed-order ordered-simplex contribution
-  with the flattened pairing evaluator after transport to a chosen vertex order.
 - `SecondQuantization.Fermionic.sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation`
   — canonical reindexing theorem converting the full fixed-order Wick-diagram sum into the
   vertex-label/pairing double sum used by the Dyson-to-Wick expansion.
@@ -427,8 +424,7 @@ using a zero-consumer signal as grounds for changing its retention.
   assignments.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
-- `SecondQuantization.Fermionic.continuous_contractionIntegrand` — The fixed-order contraction
-  integrand is continuous.
+- `SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation` — continuity of the common flattened-leg evaluator at arbitrary chemical potential.
 - `SecondQuantization.Fermionic.fermionSign_toggleOccupation` — Toggling mode `k` flips the
   fermionic sign at `i` exactly when `k` lies before `i`.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.

@@ -55,6 +55,18 @@ namespace ScalarExchange
 
 variable {R : Type*} [CommSemiring R]
 
+/-- Extract central scalar factors from an ordered finite product in an arbitrary algebra.
+The algebra elements themselves need not commute. -/
+theorem prod_ofFn_smul {A : Type*} [Semiring A] [Algebra R A] {n : ℕ}
+    (c : Fin n → R) (a : Fin n → A) :
+    (List.ofFn (fun i => c i • a i)).prod = (∏ i, c i) • (List.ofFn a).prod := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      simp only [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, ih,
+        smul_mul_assoc, mul_smul_comm, smul_smul]
+      rw [mul_comm (∏ i : Fin n, c i.succ) (c 0)]
+
 /-- The exchange sum over the removed position, with all other factors in their original order. -/
 noncomputable def peelSum {Label A : Type*} [Semiring A] [Algebra R A]
     (element : Label → A) (exchangeCoeff : Label → R)

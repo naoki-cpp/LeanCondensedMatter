@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.POVM.Moment
+import LeanCondensedMatter.OperatorTheory.POVM.Moment
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.Bochner.Set

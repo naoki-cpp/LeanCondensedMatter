@@ -48,14 +48,15 @@ theorem QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_comp
           (d.restrictComponentConnected B.2).1 (orders B)
           (shuffle.timeAssignment τ B) := by
   classical
-  simpa only [QuarticWickDiagram.contractionIntegrand,
+  simpa only [QuarticWickDiagram.contractionIntegrand, flatVertexLegPairingEvaluation,
     Common.QuarticDiagram.restrictComponentConnected] using
     d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
-      (orderedQuarticPairValue ε β d (d.assembleVertexOrder orders shuffle) τ)
-      (fun B => orderedQuarticPairValue ε β (d.restrictComponent B.2) (orders B)
+      (flatVertexLegPairValue ε β (fun i => d.vertexLabel (d.assembleVertexOrder orders shuffle i)) τ)
+      (fun B => flatVertexLegPairValue ε β
+        (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
         (shuffle.timeAssignment τ B))
       (fun B a b => by
-        unfold orderedQuarticPairValue
+        unfold flatVertexLegPairValue
         rw [quarticLegField_componentOrderedLeg d orders shuffle τ B a,
           quarticLegField_componentOrderedLeg d orders shuffle τ B b])
 
@@ -73,7 +74,9 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
     (fun orders shuffle τ =>
       d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle τ)
     (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
-      (continuous_contractionIntegrand ε β (d.restrictComponentConnected B.2).1 order))
+      (continuous_flatVertexLegPairingEvaluation ε β
+        (fun i => (d.restrictComponentConnected B.2).1.vertexLabel (order i))
+        ((d.restrictComponentConnected B.2).1.pairingInOrder order)))
 
 /-- Empty-vertex normalization follows from the same component factorization. -/
 @[simp]

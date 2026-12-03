@@ -35,7 +35,7 @@ variable {Mode : Type*} [LinearOrder Mode]
 external-leg or quartic-leg order. -/
 private noncomputable def externalInsertionTimedEventAtomicOperators {E n : ℕ}
     (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (event : ExternalInsertionTimedEvent E n) :
@@ -46,7 +46,7 @@ private noncomputable def externalInsertionTimedEventAtomicOperators {E n : ℕ}
 
 private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
     (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (event : ExternalInsertionTimedEvent E n) :
@@ -65,7 +65,7 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
           externalInsertionTimedEventAtomicOperators
               ε externalLabel externalTime q σ (.inr v) =
             List.ofFn (fun l : Fin 4 =>
-              imaginaryTimeEvolve ε (σ v) (quarticLocalLegOperator (q v) l)) := by
+              imaginaryTimeEvolve ε (σ v) (Common.quarticLocalLegOperator create annihilate (q v) l)) := by
         unfold externalInsertionTimedEventAtomicOperators
           externalInsertionTimedEventAtomicLegs
         rw [List.map_ofFn]
@@ -73,10 +73,10 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
         funext l
         change
           timedFieldOperator ε
-            ⟨σ v, quarticLocalLegExternalFieldLabel (Common.quarticLocalLeg (q v) l)⟩ =
+            ⟨σ v, (Common.quarticLocalLeg (q v) l)⟩ =
           imaginaryTimeEvolve ε (σ v)
             (Common.quarticLocalLegOperator create annihilate (q v) l)
-        exact timedFieldOperator_quarticLocalLeg ε (σ v)
+        exact timedFieldOperator_eq_imaginaryTimeEvolve ε (σ v)
           (Common.quarticLocalLeg (q v) l)
       rw [hlegs]
       change
@@ -85,14 +85,14 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
             (Common.quarticLocalLegOperator create annihilate (q v) l))).prod =
           Common.heisenbergEvolve (fermionEnergy ε) (σ v)
             (Common.quarticVertexOperator create annihilate (q v))
-      exact (Common.heisenbergEvolve_quarticVertexOperator_eq_prod
-        (fermionEnergy ε) create annihilate (q v) (σ v)).symm
+      simp only [Common.quarticVertexOperator, Common.FieldLabel.orderedProduct,
+        map_list_prod, List.map_ofFn, Function.comp_def, Common.quarticLocalLegOperator]
 
 /-- The flattened time-ordered event list agrees with the established
 mixed-time atomic field family, including all equal-time conventions. -/
 private theorem externalInsertionMixedAtomicOperators_eq_ofFn {E n : ℕ}
     (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     (orderedExternalInsertionTimedEvents externalTime σ).flatMap
@@ -125,7 +125,7 @@ of full interaction-picture vertices and external fields is exactly the
 fermionic atomic-order sign times the product of its mixed-time atomic fields. -/
 theorem externalInsertionMixedTimeOrderedVertexComp_eq_atomicProduct {E n : ℕ}
     (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     externalInsertionMixedTimeOrderedVertexComp ε externalLabel externalTime q σ =
@@ -151,7 +151,7 @@ across time-ordering chambers. -/
 theorem measurableLocallyBounded_externalInsertionVertexDysonIntegrand
     {E n : ℕ} (ε : Mode → ℝ) (β μ : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded (fun σ : Fin n → ℝ =>
       (-1 : ℂ) ^ n *
@@ -195,7 +195,7 @@ integrated Wick-diagram coefficient at each finite perturbative order. -/
 theorem externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoefficient
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     externalInsertionVertexDysonCoefficient
         ε β 0 g externalLabel externalTime n =
@@ -224,7 +224,7 @@ theorem externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoeffic
 /-- Formal series of explicit-μ free-Gibbs interaction-picture vertex Dyson coefficients. -/
 noncomputable def externalInsertionVertexDysonSeries {E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (externalInsertionVertexDysonCoefficient
     ε β μ g externalLabel externalTime)
@@ -232,7 +232,7 @@ noncomputable def externalInsertionVertexDysonSeries {E : ℕ}
 /-- Series-level physical-H transport at arbitrary chemical potential. -/
 theorem externalInsertionVertexDysonSeries_eq_shiftedDispersion {E : ℕ}
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     externalInsertionVertexDysonSeries ε β μ g externalLabel externalTime =
       PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *
@@ -248,7 +248,7 @@ diagrammatic external-insertion series. -/
 theorem externalInsertionVertexDysonSeries_eq_externalInsertionDysonSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     externalInsertionVertexDysonSeries ε β 0 g externalLabel externalTime =
       externalInsertionDysonSeries ε β g externalLabel externalTime := by
@@ -264,7 +264,7 @@ grand-canonical vacuum series. No new Wick or shuffle expansion is required. -/
 theorem externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     externalInsertionVertexDysonSeries ε β μ g externalLabel externalTime =
       (PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *

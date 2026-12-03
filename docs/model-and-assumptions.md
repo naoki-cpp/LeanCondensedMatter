@@ -230,7 +230,7 @@ and later thermodynamic limits is documented in
 | Born event probability | `QuantumTheory.bornProbability` | `QuantumTheory/Postulates.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Measurable POVM | `POVM H M` | `Analysis/Operator/POVM/Basic.lean` |
+| Measurable POVM | `POVM H M` | `OperatorTheory/POVM/Basic.lean` |
 | Von Neumann entropy | `QuantumTheory.vonNeumannEntropy` | `QuantumTheory/Entropy.lean` |
 | Gibbs operator | `QuantumTheory.gibbsOp` | `QuantumTheory/Gibbs/State.lean` |
 | Gibbs state | `QuantumTheory.gibbsState` | `QuantumTheory/Gibbs/State.lean` |

@@ -1,11 +1,13 @@
-import LeanCondensedMatter.Analysis.Operator.Unbounded.BoundedResolvent
-import LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventApproximation
-import LeanCondensedMatter.OperatorAlgebra.UnitaryEvolution
+import LeanCondensedMatter.Analysis.ODE
+import LeanCondensedMatter.OperatorTheory.Unbounded.BoundedResolvent
+import LeanCondensedMatter.OperatorTheory.Unbounded.ResolventApproximation
+import LeanCondensedMatter.OperatorTheory.Evolution.Bounded
 import Mathlib.Analysis.Normed.Operator.Completeness
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Algebra.Star.Unitary
@@ -264,13 +266,6 @@ theorem stoneEvolution_apply
       resolventEvolutionStrongLimit A hA t x := by
   rfl
 
-/-- The bundled limiting evolution is an isometry. -/
-theorem stoneEvolution_dist_eq
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x y : H) :
-    dist (stoneEvolution A hA t x)
-        (stoneEvolution A hA t y) = dist x y := by
-  rw [dist_eq_norm, dist_eq_norm, ← (stoneEvolution A hA t).map_sub]
-  simpa using resolventEvolutionStrongLimit_apply_norm A hA t (x - y)
 
 end
 
@@ -399,22 +394,6 @@ theorem stoneEvolution_star
       rw [hright, mul_one]
     _ = stoneEvolution A hA (-t) := by rw [← mul_assoc, hleft, one_mul]
 
-/-- The limiting evolution is unitary, left-inverse form. -/
-theorem stoneEvolution_star_mul
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) :
-    star (stoneEvolution A hA t) *
-        stoneEvolution A hA t = 1 := by
-  rw [stoneEvolution_star, ← stoneEvolution_add]
-  simp
-
-/-- The limiting evolution is unitary, right-inverse form. -/
-theorem stoneEvolution_mul_star
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) :
-    stoneEvolution A hA t *
-        star (stoneEvolution A hA t) = 1 := by
-  rw [stoneEvolution_star, ← stoneEvolution_add]
-  simp
-
 /-- The Stone propagators as a one-parameter group of unitary bounded operators.
 The generator is allowed to be unbounded; no operator-norm continuity is asserted. -/
 noncomputable def stoneEvolutionUnitaryGroup
@@ -422,7 +401,7 @@ noncomputable def stoneEvolutionUnitaryGroup
     Multiplicative ℝ →* unitary (H →L[ℂ] H) where
   toFun t := ⟨stoneEvolution A hA t.toAdd, by
     rw [Unitary.mem_iff]
-    exact ⟨stoneEvolution_star_mul A hA t.toAdd, stoneEvolution_mul_star A hA t.toAdd⟩⟩
+    constructor <;> rw [stoneEvolution_star, ← stoneEvolution_add] <;> simp⟩
   map_one' := Subtype.ext (stoneEvolution_zero A hA)
   map_mul' t s := Subtype.ext (stoneEvolution_add A hA t.toAdd s.toAdd)
 
@@ -484,7 +463,7 @@ theorem norm_stoneEvolution_apply_sub_le_domain
       norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain A hA r t x
 
 /-- For a vector in the generator domain, the limiting evolution is continuous at time zero. -/
-theorem stoneEvolution_apply_continuousAt_zero_domain
+private theorem stoneEvolution_apply_continuousAt_zero_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) :
     ContinuousAt (fun t : ℝ => stoneEvolution A hA t (x : H)) 0 := by
   apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
@@ -493,7 +472,7 @@ theorem stoneEvolution_apply_continuousAt_zero_domain
     norm_stoneEvolution_apply_sub_le_domain A hA t x
 
 /-- On the generator domain, the limiting Stone evolution is continuous at every time. -/
-theorem stoneEvolution_apply_continuous_domain
+private theorem stoneEvolution_apply_continuous_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) :
     Continuous (fun t : ℝ => stoneEvolution A hA t (x : H)) := by
   rw [continuous_iff_continuousAt]
@@ -525,7 +504,10 @@ theorem stoneEvolution_joint_continuous
   · intro x hx
     exact stoneEvolution_apply_continuous_domain A hA ⟨x, hx⟩
   · intro t
-    exact (isometry_iff_dist_eq.mpr fun x y => stoneEvolution_dist_eq A hA t x y).lipschitzWith
+    apply (isometry_iff_dist_eq.mpr ?_).lipschitzWith
+    intro x y
+    rw [dist_eq_norm, dist_eq_norm, ← (stoneEvolution A hA t).map_sub]
+    simpa using resolventEvolutionStrongLimit_apply_norm A hA t (x - y)
 
 /-- The limiting unitary group is strongly continuous: every orbit `t ↦ U(t)x` is continuous. -/
 theorem stoneEvolution_apply_continuous
@@ -822,29 +804,8 @@ theorem stoneEvolution_eigenvector
     have h := stoneEvolution_apply_hasDerivAt_intertwined A hA x s
     rw [hx, (stoneEvolution A hA s).map_smul, smul_smul] at h
     exact h
-  let g (s : ℝ) := Complex.exp (s • (-c)) • f s
-  have hg (s : ℝ) : HasDerivAt g 0 s := by
-    have hp : HasDerivAt (fun r : ℝ => Complex.exp (r • (-c)))
-        ((-c) * Complex.exp (s • (-c))) s := by
-      simpa only [← Complex.exp_eq_exp_ℂ] using
-        (_root_.hasDerivAt_exp_smul_const' (-c) s)
-    have h := hp.smul (hf s)
-    have hz : Complex.exp (s • (-c)) • (c • f s) +
-        ((-c) * Complex.exp (s • (-c))) • f s = 0 := by
-      rw [smul_smul, ← add_smul]
-      have hscalar : Complex.exp (s • (-c)) * c +
-          (-c) * Complex.exp (s • (-c)) = 0 := by ring
-      rw [hscalar, zero_smul]
-    exact h.congr_deriv hz
-  have hconst := is_const_of_deriv_eq_zero
-    (fun s => (hg s).differentiableAt) (fun s => (hg s).deriv) t 0
-  have heq : Complex.exp (-(t • c)) • f t = (x : H) := by
-    simpa only [g, smul_neg, zero_smul, neg_zero, Complex.exp_zero, one_smul, f,
-      stoneEvolution_zero, one_apply_eq_self] using hconst
-  have hunit : Complex.exp (t • c) * Complex.exp (-(t • c)) = 1 := by
-    rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
-  change f t = Complex.exp (t • c) • (x : H)
-  rw [← heq, smul_smul, hunit, one_smul]
+  simpa only [f, c, ← Complex.exp_eq_exp_ℂ, stoneEvolution_zero, one_apply_eq_self] using
+    NormedSpace.eq_exp_smul_initial_of_hasDerivAt c f hf t
 
 /-- A real-energy eigenvector has time-independent bounded-observable expectations under Stone
 evolution. No domain assumption is imposed on the observable. -/
@@ -853,20 +814,15 @@ theorem inner_stoneEvolution_eigenvector
     (hx : A x = (E : ℂ) • (x : H)) (B : H →L[ℂ] H) (t : ℝ) :
     inner ℂ (stoneEvolution A hA t (x : H))
         (B (stoneEvolution A hA t (x : H))) = inner ℂ (x : H) (B (x : H)) := by
-  let c : ℂ := (-I : ℂ) * (E : ℂ)
-  have hc : starRingEnd ℂ c = -c := by
-    simp only [c, (starRingEnd ℂ).map_mul, (starRingEnd ℂ).map_neg,
-      Complex.conj_I, Complex.conj_ofReal, neg_neg, neg_mul]
-  have htc : starRingEnd ℂ (t • c) = -(t • c) := by
-    change star (t • c) = -(t • c)
-    rw [star_smul]
-    change t • (starRingEnd ℂ c) = -(t • c)
-    rw [hc, smul_neg]
-  have hunit : starRingEnd ℂ (Complex.exp (t • c)) * Complex.exp (t • c) = 1 := by
-    rw [← Complex.exp_conj, htc, ← Complex.exp_add, neg_add_cancel, Complex.exp_zero]
   rw [stoneEvolution_eigenvector A hA x E hx t, B.map_smul,
     inner_smul_left, inner_smul_right, ← mul_assoc]
-  exact congrArg (fun z : ℂ => z * inner ℂ (x : H) (B (x : H))) hunit |>.trans (one_mul _)
+  have hnorm : ‖Complex.exp (t • ((-I : ℂ) * (E : ℂ)))‖ = 1 := by
+    rw [Complex.norm_exp]
+    change Real.exp (RCLike.re (t • ((-I : ℂ) * (E : ℂ)))) = 1
+    rw [RCLike.smul_re]
+    simp [Complex.mul_re]
+  rw [Complex.conj_mul', hnorm]
+  norm_num
 
 end
 

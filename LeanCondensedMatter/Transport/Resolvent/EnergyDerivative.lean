@@ -12,7 +12,7 @@ The representation-independent holomorphic identity
 dG(z) / dz = -G(z)^2
 ```
 
-is owned by `Analysis.Operator.Spectral.Resolvent`. The Středa energy integral instead
+is owned by `OperatorTheory.Spectral.Resolvent`. The Středa energy integral instead
 differentiates real-energy paths at fixed imaginary regulator. This module records that the
 signed-regulator spectral parameter `E ↦ E + iγ` has derivative one and proves the corresponding
 resolvent derivative and continuity directly for arbitrary nonzero `γ`. Physical retarded and

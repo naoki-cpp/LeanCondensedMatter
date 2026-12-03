@@ -27,7 +27,7 @@ the exchange scalar through `Statistics.zetaInt`.
 and normalization of summable real weights (`Normalization.lean`). Reindexing, fiberwise sums,
 and justified countable-sum exchange use Mathlib directly.
 
-`Analysis/Operator/Spectral/` provides compact self-adjoint spectral decomposition with countable
+`OperatorTheory/Spectral/` provides compact self-adjoint spectral decomposition with countable
 nonzero spectrum, finite multiplicities, eigenvector reconstruction, kernel completion, arbitrary
 Hilbert-basis comparison, and positivity results.
 
@@ -93,7 +93,7 @@ This does not yet define a Fredholm determinant for arbitrary trace-class operat
 
 ## Functional calculus and bounded Dyson theory
 
-`Analysis/FunctionalCalculus/` owns reusable bounded self-adjoint functional-calculus facts used by
+`OperatorAlgebra/FunctionalCalculus.lean` owns reusable bounded self-adjoint functional-calculus facts used by
 Gibbs and entropy constructions.
 
 `Analysis/Dyson/` owns generic Banach-algebra Dyson coefficients, factorial bounds, summability,
@@ -131,7 +131,7 @@ continuous unitary evolution from a self-adjoint `LinearPMap` without an unbound
 calculus, and it does not define `exp (-β H)`. In particular, the heat operator must not be
 introduced by formally analytically continuing Stone evolution or by a power series of unbounded
 operator products.
-The public package is `Analysis/Operator/Unbounded.lean`. `BoundedResolvent.lean` owns
+The public package is `OperatorTheory/Unbounded.lean`. `BoundedResolvent.lean` owns
 bounded nonreal resolvents and Cayley theory; `ResolventApproximation.lean` owns bounded
 resolvent approximations; `ResolventEvolution.lean` owns the construction of strongly continuous
 unitary evolution, its convergence, domain transport and generator proofs. The package also

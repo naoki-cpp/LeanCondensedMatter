@@ -110,9 +110,10 @@ theorem interactionPicture_quarticVertexOperator_sub_chemicalPotential
     Common.heisenbergEvolve_quarticVertexOperator (fermionEnergy η) η
       create annihilate q τ (imaginaryTimeEvolve_create η τ)
       (imaginaryTimeEvolve_annihilate η τ)
-  have hshift : Common.quarticVertexEnergyShift (fun k => ε k - μ) q =
-      Common.quarticVertexEnergyShift ε q := by
-    unfold Common.quarticVertexEnergyShift
+  have hshift :
+      Common.FieldLabel.totalEnergyShift (fun k => ε k - μ) (Common.quarticLocalLeg q) =
+        Common.FieldLabel.totalEnergyShift ε (Common.quarticLocalLeg q) := by
+    simp [Common.FieldLabel.totalEnergyShift, Fin.sum_univ_succ]
     ring
   rw [hevolve ε, hevolve (fun k => ε k - μ)]
   simp only [Common.quarticVertexTimeFactor, hshift]

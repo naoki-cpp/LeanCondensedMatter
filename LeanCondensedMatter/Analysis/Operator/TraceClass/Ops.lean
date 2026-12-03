@@ -127,7 +127,7 @@ namespace IsTraceClass
 theorem trace_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     hT.adjoint.trace = star hT.trace := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [hT.adjoint.trace_eq_tsum_inner d, hT.trace_eq_tsum_inner d]
+  rw [← (hT.adjoint.hasSum_trace d).tsum_eq, ← (hT.hasSum_trace d).tsum_eq]
   change (∑' i, inner ℂ (d i) (T.adjoint (d i))) =
     starRingEnd ℂ (∑' i, inner ℂ (d i) (T (d i)))
   rw [Complex.conj_tsum]
@@ -155,14 +155,14 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
   calc
     (hT.comp_right W).trace = innerHS d A (B * W) :=
       by
-        rw [(hT.comp_right W).trace_eq_tsum_inner d]
+        rw [← ((hT.comp_right W).hasSum_trace d).tsum_eq]
         simp only [innerHS, ← hfactorRight, mul_apply_eq_comp,
           ContinuousLinearMap.adjoint_inner_right]
     _ = innerHS d (A * ContinuousLinearMap.adjoint W) B :=
       innerHS_comp_right d hA hB W
     _ = (hT.comp_left W).trace :=
       by
-        rw [(hT.comp_left W).trace_eq_tsum_inner d]
+        rw [← ((hT.comp_left W).hasSum_trace d).tsum_eq]
         simp only [innerHS, ← hfactorLeft, mul_apply_eq_comp,
           ContinuousLinearMap.adjoint_inner_right]
 
@@ -313,8 +313,8 @@ theorem norm_trace_le_traceNorm {T : H →L[ℂ] H} (hT : IsTraceClass T) :
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
   have hpair := hT.summable_norm_inner_left_and_tsum_le_traceNorm
     (ContinuousLinearMap.id ℂ H) ContinuousLinearMap.norm_id_le d
-  rw [hT.trace_eq_tsum_inner d]
-  exact (norm_tsum_le_tsum_norm (hT.summable_trace_diagonal d).norm).trans (by
+  rw [← (hT.hasSum_trace d).tsum_eq]
+  exact (norm_tsum_le_tsum_norm (hT.hasSum_trace d).summable.norm).trans (by
     simpa using hpair.2)
 
 /-- Trace-ideal duality bound for the product of a trace-class and a bounded operator. -/

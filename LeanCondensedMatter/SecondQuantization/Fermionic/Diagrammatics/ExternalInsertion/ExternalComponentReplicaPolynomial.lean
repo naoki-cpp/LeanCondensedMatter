@@ -31,7 +31,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 the number of connected components that meet the external sector. -/
 noncomputable def vacuumFreeExternalInsertionReplicaPolynomial {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : Polynomial ℂ := by
   classical
   exact ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E n externalLabel,
@@ -45,7 +45,7 @@ are excluded by the input diagram family, not by replica projection. -/
 theorem vacuumFreeExternalInsertionReplicaPolynomial_coeff_one
     {E : ℕ} (anchor : Fin (2 * E))
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     (vacuumFreeExternalInsertionReplicaPolynomial
       ε β g externalLabel externalTime n).coeff 1 =

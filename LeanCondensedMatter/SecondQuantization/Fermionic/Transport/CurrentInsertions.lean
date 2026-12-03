@@ -206,7 +206,7 @@ theorem connectedCorrelation_bilinearCurrentInsertion_eq_four_fields
 
 /-- The fixed elementary field labels of two number-conserving bilinears.
 The order is creation, annihilation, creation, annihilation. -/
-def pairedCurrentExternalLabels (i j k l : Mode) : Fin 4 → ExternalFieldLabel Mode :=
+def pairedCurrentExternalLabels (i j k l : Mode) : Fin 4 → Common.FieldLabel Mode :=
   fun e => if e = 0 then .creation i else if e = 1 then .annihilation j
     else if e = 2 then .creation k else .annihilation l
 
@@ -589,7 +589,7 @@ private theorem externalPartitionSourceSign_currentPairPartition :
 subset-moment API. -/
 private theorem currentFullSubsetMoment_eq_vacuumFree
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin 4 → ExternalFieldLabel Mode) (times : Fin 4 → ℝ) :
+    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ) :
     externalSubsetMomentSeries (E := 2) ε β g labels times Finset.univ =
       vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g labels times := by
   have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
@@ -751,7 +751,7 @@ theorem normalizedSingleCurrentDysonSeries_eq_normalizedVertexSeries
     rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
       (E := 1) ε β μ hβ]
     have hfactor : externalFieldFamilyChemicalPotentialFactor μ
-        (fun e : Fin 2 => if e = 0 then ExternalFieldLabel.creation i else .annihilation k)
+        (fun e : Fin 2 => if e = 0 then Common.FieldLabel.creation i else .annihilation k)
         (fun _ => τ) = 1 := by
       simp [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
         externalFieldChemicalPotentialFactor, ← Complex.exp_add]

@@ -53,7 +53,11 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     ((d.pairingInOrder (d.assembleVertexOrder orders shuffle)).weight s) (1 : ℂ)
     (fun B => ((d.restrictComponent B.2).pairingInOrder (orders B)).weight s)
     pairValue localPairValue
-    (by simpa only [one_mul] using d.pairingInOrder_weight_eq_prod_components s orders shuffle)
+    (by
+      rw [one_mul]
+      exact BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq s
+        _ (fun B => (d.restrictComponent B.2).pairingInOrder (orders B))
+        (d.pairingInOrder_crossingCount_mod_two_eq_sum_components orders shuffle))
     (fun B pr => by
       rw [d.componentPairEquiv_apply orders shuffle B pr]
       exact hvalue B pr.1.1 pr.1.2)

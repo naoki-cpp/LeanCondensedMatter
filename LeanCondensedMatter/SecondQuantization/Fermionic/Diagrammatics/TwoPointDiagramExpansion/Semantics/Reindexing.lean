@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Semantics.Pairing
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.Diagram
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Mixed.MixedOrderPairing
 
@@ -23,7 +23,7 @@ open Common
 /-- A fermionic two-point diagram with one annihilation leg, one creation leg, and quartic
 interaction vertices. -/
 abbrev TwoPointWickDiagram (Mode : Type*) (N : ℕ) (S : Finset (Fin N)) :=
-  Common.TwoPointDiagram (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) N S
+  Common.TwoPointDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode) N S
 
 variable {Mode : Type*}
 
@@ -31,7 +31,7 @@ variable {Mode : Type*}
 `Tτ cᵢ(τ) cⱼ†(τ')`. -/
 abbrev FixedExternalTwoPointWickDiagram (Mode : Type*) (n : ℕ) (i j : Mode) : Type _ :=
   {d : TwoPointWickDiagram Mode n (Finset.univ : Finset (Fin n)) //
-    d.externalLabel = twoPointExternalLabels i j}
+    d.externalLabel = Common.twoPointExternalLabels i j}
 
 /-- Slot-indexed quartic labels together with a pairing in mixed-time atomic order. -/
 abbrev OrderedTwoPointWickDiagramData (Mode : Type*) (n : ℕ) : Type _ :=
@@ -52,7 +52,7 @@ noncomputable def fixedExternalTwoPointWickDiagramEquivOrderedData
   toFun d := (d.vertexLabelSequence, d.1.pairingInMixedOrder τ τ' σ)
   invFun x :=
     ⟨{
-      externalLabel := twoPointExternalLabels i j
+      externalLabel := Common.twoPointExternalLabels i j
       vertexLabel := fun v => x.1 v.1
       pairing := x.2.transport (mixedTimeAmbientPositionEquiv τ τ' σ).symm
     }, rfl⟩
@@ -79,7 +79,7 @@ noncomputable instance FixedExternalTwoPointWickDiagram.instFintype
     Fintype (FixedExternalTwoPointWickDiagram Mode n i j) :=
   Fintype.ofFinite
     {d : TwoPointWickDiagram Mode n (Finset.univ : Finset (Fin n)) //
-      d.externalLabel = twoPointExternalLabels i j}
+      d.externalLabel = Common.twoPointExternalLabels i j}
 
 end Fermionic
 end SecondQuantization
