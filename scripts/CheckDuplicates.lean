@@ -130,8 +130,8 @@ private def findDuplicates (entries : Array Entry) : Array Duplicate := Id.run d
 #guard
   let mkEntry (name : Name) (kind : Kind) (value : Option Expr) : Entry :=
     { name := name, kind := kind, levelParams := [], type := .sort .zero, value := value }
-  let a := some (.const `a [])
-  let b := some (.const `b [])
+  let a : Option Expr := some (.const `a [])
+  let b : Option Expr := some (.const `b [])
   (findDuplicates #[mkEntry `d1 .definition a, mkEntry `d2 .definition b,
     mkEntry `d3 .definition a, mkEntry `t1 .theorem none,
     mkEntry `d4 .definition none]).size == 1
