@@ -56,23 +56,18 @@ theorem externalPartitionSourceSign_eq_one_of_separated
   let shuffle := π.shuffleOfIncreasingOrder
   have hInv (B C : π.parts) (hne : B ≠ C) :
       Even (shuffle.blockInversionCount B C) := by
-    rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
+    have hz (D F : π.parts) (hne' : D ≠ F)
+        (h : ∀ x ∈ D.1, ∀ y ∈ F.1, x < y) :
+        shuffle.blockInversionCount D F = 0 := by
+      rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π D F hne']
+      exact Finset.sum_eq_zero (fun x hx =>
+        Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le)))
     rcases hsep B C hne with h | h
-    · have hz : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = 0 := by
-        apply Finset.sum_eq_zero
-        intro x hx
-        exact Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le))
-      rw [hz]
+    · rw [hz B C hne h]
       decide
-    · have hc : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
-          B.1.card * C.1.card := by
-        calc
-          _ = ∑ _x ∈ B.1, ∑ _y ∈ C.1, (1 : ℕ) := by
-            apply Finset.sum_congr rfl
-            intro x hx
-            exact Finset.sum_congr rfl (fun y hy => ite_eq_left (h x hx y hy))
-          _ = _ := by simp
-      rw [hc]
+    · have hs := shuffle.blockInversionCount_add_swap B C hne
+      rw [hz C B hne.symm (fun y hy x hx => h x hx y hy), add_zero] at hs
+      rw [hs]
       exact (heven B).mul_right _
   have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
     unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount

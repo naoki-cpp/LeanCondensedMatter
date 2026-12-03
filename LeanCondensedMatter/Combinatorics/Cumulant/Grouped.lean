@@ -77,8 +77,9 @@ theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
           exact h j hjρ hjπ
       change (∑ σ ∈ C, mu R σ ⊤ * f π) = _
       rw [hC, ← Finset.sum_mul, sum_Icc_mu_left]
-      rw [hj]
-      split_ifs <;> simp
+      by_cases h : j = ⊤
+      · rw [ite_eq_left h, one_mul, ite_eq_left (hj.mp h)]
+      · rw [ite_eq_right h, zero_mul, ite_eq_right (fun h' => h (hj.mpr h'))]
 
 open Classical in
 /-- Weighted Leonov–Shiryaev product formula. The grouping blocks are treated as
@@ -156,13 +157,16 @@ of the grouping other than the grouping itself contributes zero. Thus subtractin
 the separated-pair term removes every nonmixing partition. For a grouping of two
 pairs this is the connected composite two-point moment. For more than two groups
 it is not in general the full grouped cumulant. -/
-theorem sum_filter_not_le_eq_sum_erase_of_pair_blocks
+theorem sum_sub_pair_partition_eq_sum_filter_not_le
     (ρ : Finpartition S) (κ : Finset α → R) (w : Finpartition S → R)
     (hpair : ∀ B ∈ ρ.parts, B.card = 2)
     (hodd : ∀ B : Finset α, ¬ Even B.card → κ B = 0) :
-    (∑ π ∈ Finset.univ.filter (fun π => ¬ π ≤ ρ), w π * partitionProduct κ π) =
-      ∑ π ∈ Finset.univ.erase ρ, w π * partitionProduct κ π := by
+    (∑ π : Finpartition S, w π * partitionProduct κ π) - w ρ * partitionProduct κ ρ =
+      ∑ π ∈ Finset.univ.filter (fun π => ¬ π ≤ ρ), w π * partitionProduct κ π := by
   classical
+  rw [← Finset.sum_erase_add Finset.univ (fun π => w π * partitionProduct κ π)
+    (Finset.mem_univ ρ), add_sub_cancel_right]
+  symm
   apply Finset.sum_subset
   · intro π hπ
     exact Finset.mem_erase.mpr

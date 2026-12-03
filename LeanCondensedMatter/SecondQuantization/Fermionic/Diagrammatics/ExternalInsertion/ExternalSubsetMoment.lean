@@ -173,24 +173,23 @@ theorem externalSubsetConnectedDiagramSeries_pair
   have hn : S ≠ ∅ := by simp [S]
   have he : Even S.card := by rw [hc]; decide
   have hK : S.card / 2 = 1 := by omega
-  let e : Fin 2 ≃o ↥S :=
-    (Fin.castOrderIso (congrArg (2 * ·) hK).symm).trans (S.evenOrderIso he)
   have hmono : StrictMono (fun i : Fin 2 => if i = 0 then a else b) := by
     intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all
-  have hfun : (fun i : Fin 2 => (e i).1) = fun i => if i = 0 then a else b := by
-    apply StrictMono.eq_of_fin_range_subset e.strictMono hmono
-    intro i
-    have hi : (if i = 0 then a else b) ∈ S := by
-      split_ifs <;> simp [S]
-    exact ⟨e.symm ⟨_, hi⟩, congrArg Subtype.val (e.apply_symm_apply _)⟩
+  have hfun : (fun i : Fin 2 => if i = 0 then a else b) = S.orderEmbOfFin hc :=
+    Finset.orderEmbOfFin_unique hc (fun i => by split_ifs <;> simp [S]) hmono
   change externalSubsetConnectedDiagramSeries ε β g labels times S = _
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he]
   apply connectedExternalInsertionDysonSeries_eq_of_index_cast hK ε β g labels times
   intro i
   let j : Fin 2 := Fin.cast (congrArg (2 * ·) hK) i
-  have hj : (S.evenOrderIso he i).1 = (e j).1 := by simp [e, j]
-  exact hj.trans (congrFun hfun j)
+  have hj : (S.evenOrderIso he i).1 = S.orderEmbOfFin hc j := by
+    let e : Fin 2 ≃o ↥S :=
+      (Fin.castOrderIso (congrArg (2 * ·) hK).symm).trans (S.evenOrderIso he)
+    have heq : e = S.orderIsoOfFin hc := Subsingleton.elim _ _
+    have h := congrArg (fun o : Fin 2 ≃o ↥S => (o j).1) heq
+    simpa [e, j, Finset.coe_orderIsoOfFin_apply] using h
+  exact hj.trans (congrFun hfun j).symm
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
