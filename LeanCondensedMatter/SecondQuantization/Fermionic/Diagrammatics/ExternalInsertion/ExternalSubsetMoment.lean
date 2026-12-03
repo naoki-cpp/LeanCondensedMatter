@@ -175,34 +175,22 @@ theorem externalSubsetConnectedDiagramSeries_pair
   have hK : S.card / 2 = 1 := by omega
   let e : Fin 2 ≃o ↥S :=
     (Fin.castOrderIso (congrArg (2 * ·) hK).symm).trans (S.evenOrderIso he)
-  have hlt : (e 0).1 < (e 1).1 := e.strictMono (by decide : (0 : Fin 2) < 1)
-  have h0 : (e 0).1 = a ∨ (e 0).1 = b := by
-    simpa only [S, Finset.mem_insert, Finset.mem_singleton] using (e 0).2
-  have h1 : (e 1).1 = a ∨ (e 1).1 = b := by
-    simpa only [S, Finset.mem_insert, Finset.mem_singleton] using (e 1).2
-  have hend : (e 0).1 = a ∧ (e 1).1 = b := by
-    rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
-    · rw [h0, h1] at hlt
-      exact (lt_irrefl _ hlt).elim
-    · exact ⟨h0, h1⟩
-    · rw [h0, h1] at hlt
-      exact (not_lt_of_ge hab.le hlt).elim
-    · rw [h0, h1] at hlt
-      exact (lt_irrefl _ hlt).elim
+  have hmono : StrictMono (fun i : Fin 2 => if i = 0 then a else b) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all
+  have hfun : (fun i : Fin 2 => (e i).1) = fun i => if i = 0 then a else b := by
+    apply StrictMono.eq_of_fin_range_subset e.strictMono hmono
+    intro i
+    have hi : (if i = 0 then a else b) ∈ S := by
+      split_ifs <;> simp [S]
+    exact ⟨e.symm ⟨_, hi⟩, congrArg Subtype.val (e.apply_symm_apply _)⟩
   change externalSubsetConnectedDiagramSeries ε β g labels times S = _
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he]
   apply connectedExternalInsertionDysonSeries_eq_of_index_cast hK ε β g labels times
   intro i
   let j : Fin 2 := Fin.cast (congrArg (2 * ·) hK) i
-  have hj : (S.evenOrderIso he i).1 = (e j).1 := by
-    simp [e, j]
-  rw [hj]
-  have hfun : ∀ k : Fin 2, (e k).1 = if k = 0 then a else b := by
-    intro k
-    fin_cases k
-    · simpa using hend.1
-    · simpa using hend.2
-  exact hfun j
+  have hj : (S.evenOrderIso he i).1 = (e j).1 := by simp [e, j]
+  exact hj.trans (congrFun hfun j)
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered

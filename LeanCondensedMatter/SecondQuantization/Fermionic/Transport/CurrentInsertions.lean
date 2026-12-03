@@ -548,27 +548,20 @@ def currentPairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
+private theorem currentPairPartition_card :
+    ∀ B ∈ currentPairPartition.parts, B.card = 2 := by decide
+
 /-- The two adjacent current pairs are separated even blocks. -/
 private theorem externalPartitionSourceSign_currentPairPartition :
     externalPartitionSourceSign (E := 2) currentPairPartition = 1 := by
-  classical
+  have hsep : ∀ B ∈ currentPairPartition.parts, ∀ C ∈ currentPairPartition.parts,
+      B ≠ C → (∀ x ∈ B, ∀ y ∈ C, x < y) ∨ (∀ x ∈ B, ∀ y ∈ C, y < x) := by decide
   apply externalPartitionSourceSign_eq_one_of_separated
   · intro B
-    have hB : B.1 = ({0, 1} : Finset (Fin 4)) ∨ B.1 = {2, 3} := by
-      simpa only [currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using B.2
-    rcases hB with hB | hB <;> rw [hB] <;> decide
+    rw [currentPairPartition_card B.1 B.2]
+    decide
   · intro B C hne
-    have hB : B.1 = ({0, 1} : Finset (Fin 4)) ∨ B.1 = {2, 3} := by
-      simpa only [currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using B.2
-    have hC : C.1 = ({0, 1} : Finset (Fin 4)) ∨ C.1 = {2, 3} := by
-      simpa only [currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using C.2
-    rcases hB with hB | hB <;> rcases hC with hC | hC
-    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
-    · rw [hB, hC]
-      exact Or.inl (by decide)
-    · rw [hB, hC]
-      exact Or.inr (by decide)
-    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
+    exact hsep B.1 B.2 C.1 C.2 (fun h => hne (Subtype.ext h))
 
 /-- Vacuum normalization with four external slots, expressed in the ambient
 subset-moment API. -/
@@ -623,17 +616,12 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
     (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
   let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
     PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
-  have hpair : ∀ B ∈ currentPairPartition.parts, B.card = 2 := by
-    intro B hB
-    have h : B = ({0, 1} : Finset (Fin 4)) ∨ B = {2, 3} := by
-      simpa only [currentPairPartition, Finset.mem_insert, Finset.mem_singleton] using hB
-    rcases h with h | h <;> rw [h] <;> decide
   have hodd : ∀ B : Finset (Fin 4), ¬ Even B.card → κ B = 0 := by
     intro B hB
     exact (externalSubsetSeries_eq_zero_of_odd ε β g
       (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') B hB).2
   rw [Finpartition.sum_filter_not_le_eq_sum_erase_of_pair_blocks currentPairPartition κ
-    (fun π => PowerSeries.C (externalPartitionSourceSign (E := 2) π)) hpair hodd]
+    (fun π => PowerSeries.C (externalPartitionSourceSign (E := 2) π)) currentPairPartition_card hodd]
   rw [← currentFullSubsetMoment_eq_vacuumFree,
     externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
     externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]

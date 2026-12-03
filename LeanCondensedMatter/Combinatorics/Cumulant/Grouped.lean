@@ -77,9 +77,8 @@ theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
           exact h j hjρ hjπ
       change (∑ σ ∈ C, mu R σ ⊤ * f π) = _
       rw [hC, ← Finset.sum_mul, sum_Icc_mu_left]
-      by_cases h : j = ⊤
-      · rw [ite_eq_left h, one_mul, ite_eq_left (hj.mp h)]
-      · rw [ite_eq_right h, zero_mul, ite_eq_right (fun h' => h (hj.mpr h'))]
+      rw [hj]
+      split_ifs <;> simp
 
 open Classical in
 /-- Weighted Leonov–Shiryaev product formula. The grouping blocks are treated as
