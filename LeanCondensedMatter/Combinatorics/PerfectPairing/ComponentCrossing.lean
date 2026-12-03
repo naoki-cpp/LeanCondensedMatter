@@ -109,7 +109,7 @@ theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
           ∑ _ : γ v, if position C (fiber.symm ⟨v, q⟩) < position B p then 1 else 0 := by
       apply Finset.sum_congr rfl
       intro j _
-      rw [huniform p (fiber.symm ⟨v, j⟩) (fiber.symm ⟨v, q⟩) (by simp)]
+      exact if_congr (huniform p (fiber.symm ⟨v, j⟩) (fiber.symm ⟨v, q⟩) (by simp)) rfl rfl
     rw [hsum]
     simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact dvd_mul_of_dvd_left (hcard v) _
