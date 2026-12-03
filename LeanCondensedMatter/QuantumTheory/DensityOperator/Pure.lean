@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
 
 /-!

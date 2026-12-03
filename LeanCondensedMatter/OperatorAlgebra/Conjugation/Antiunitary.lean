@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.Antiunitary
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap

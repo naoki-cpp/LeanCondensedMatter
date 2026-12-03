@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Topology.Algebra.InfiniteSum.Real

@@ -82,7 +82,7 @@ evolution.
 Reusable bounded adjoint conjugation lives in
 `OperatorAlgebra/Conjugation/AdjointConjugation.lean`; general eigenspace transport under a linear equivalence lives in `LinearAlgebra/Eigenspace/Conjugation.lean`. General trace-class
 closure and trace invariance under adjoint conjugation live in
-`Analysis/Operator/TraceClass/Ops.lean`. The physics layer consumes these
+`OperatorAlgebra/TraceClass/Ops.lean`. The physics layer consumes these
 analysis-owned APIs.
 
 The reusable Hilbert-basis diagonal operator construction lives under

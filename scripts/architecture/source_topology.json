@@ -112,7 +112,7 @@
         "LeanCondensedMatter/Transport"
       ],
       "layers": [
-        {"id": "finiteTrace", "modulePrefixes": ["LeanCondensedMatter.Analysis.Operator.FiniteTrace"]},
+        {"id": "finiteTrace", "modulePrefixes": ["LeanCondensedMatter.OperatorAlgebra.FiniteTrace"]},
         {"id": "stredaTraceKernel", "modulePrefixes": ["LeanCondensedMatter.Transport.Streda.TraceKernel"]},
         {"id": "resolvent", "modulePrefixes": ["LeanCondensedMatter.Transport.Resolvent.Basic"]},
         {"id": "finiteDisorderCore", "modulePrefixes": ["LeanCondensedMatter.Transport.Disorder.Finite", "LeanCondensedMatter.Transport.Disorder.Moments", "LeanCondensedMatter.Transport.Disorder.Resolvent"]},

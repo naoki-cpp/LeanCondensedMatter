@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral
 import Mathlib.Algebra.Algebra.Equiv
@@ -18,7 +18,7 @@ For a finite configuration type, `AlgebraicFock Config = Config →₀ ℂ` is t
 endomorphisms are transported by the canonical conjugation algebra equivalence and the
 finite-dimensional equivalence between linear and continuous linear endomorphisms.
 
-The ordinary finite-dimensional trace from `Analysis.Operator.FiniteTrace` is proved compatible
+The ordinary finite-dimensional trace from `OperatorAlgebra.FiniteTrace` is proved compatible
 with the algebraic `LinearMap.trace`. The coefficientwise `operatorIntervalIntegral` remains the
 algebraic definition used by the Dyson and diagrammatic layers. The theorem
 `continuousOperatorIntervalIntegral_eq` proves that, for a matrix-coefficient-continuous operator

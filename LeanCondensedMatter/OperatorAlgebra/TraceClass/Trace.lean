@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.General
-import LeanCondensedMatter.Analysis.Operator.Ideals.HilbertSchmidt
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.General
+import LeanCondensedMatter.OperatorAlgebra.Ideals.HilbertSchmidt
 import LeanCondensedMatter.OperatorAlgebra.Polar
 import Mathlib.Analysis.InnerProductSpace.Trace
 import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
