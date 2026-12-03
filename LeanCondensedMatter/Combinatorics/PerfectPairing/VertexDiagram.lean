@@ -220,8 +220,9 @@ theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg
       (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
       (d.componentOrderedLegEquiv orders shuffle ⟨B, eB.symm ((d.restrictComponent B.2).pairing.partner (eB p))⟩)
   rw [d.orderedLegEquiv_componentOrderedLegEquiv, d.orderedLegEquiv_componentOrderedLegEquiv]
-  change d.pairing.partner (d.includeLeg _ (eB p)) =
-    d.includeLeg _ (eB (eB.symm ((d.restrictComponent B.2).pairing.partner (eB p))))
+  change d.pairing.partner (d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2) (eB p)) =
+    d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2)
+      (eB (eB.symm ((d.restrictComponent B.2).pairing.partner (eB p))))
   rw [Equiv.apply_symm_apply]
   exact d.restrictComponent_partner B.2 (eB p)
 
@@ -266,6 +267,8 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
         ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount) % 2 := by
   classical
   exact PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
+    (δ := fun B => Lex (Σ i : Fin (B : Finset α).card,
+      Leg ((d.restrictComponent B.2).vertexLabel (orders B i))))
     ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2
     (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
     (d.componentOrderedPairEquiv orders shuffle)
@@ -274,9 +277,20 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
     (d.componentOrderedPairEquiv_apply orders shuffle)
     (fun B => ofLex)
     (fun B C hBC p q r hqr => by
-      unfold componentOrderedLegEquiv
-      rw [shuffle.legEquiv_lt_iff_slot_lt_of_ne _ C B hBC.symm,
-        shuffle.legEquiv_lt_iff_slot_lt_of_ne _ C B hBC.symm, hqr])
+      let e : ∀ (D : d.vertexGraph.componentPartitionOn.parts) (i : Fin (D : Finset α).card),
+          Leg ((d.restrictComponent D.2).vertexLabel (orders D i)) ≃
+            Leg (d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle
+              (shuffle.slotEquiv ⟨D, i⟩))) :=
+        fun D i => Equiv.cast (congrArg Leg
+          (d.restrictComponent_vertexLabel_assembleOrder orders shuffle D i))
+      change shuffle.legEquiv e ⟨C, q⟩ < shuffle.legEquiv e ⟨B, p⟩ ↔
+        shuffle.legEquiv e ⟨C, r⟩ < shuffle.legEquiv e ⟨B, p⟩
+      exact (shuffle.legEquiv_lt_iff_slot_lt_of_ne e C B hBC.symm q p).trans
+        ((by rw [hqr] : (shuffle.slotEquiv ⟨C, (ofLex q).1⟩ <
+          shuffle.slotEquiv ⟨B, (ofLex p).1⟩) ↔
+          (shuffle.slotEquiv ⟨C, (ofLex r).1⟩ <
+            shuffle.slotEquiv ⟨B, (ofLex p).1⟩)).trans
+          (shuffle.legEquiv_lt_iff_slot_lt_of_ne e C B hBC.symm r p).symm))
     (fun B i => heven ((d.restrictComponent B.2).vertexLabel (orders B i)))
 
 /-- Restriction to a component preserves and reflects adjacency under
