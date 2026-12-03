@@ -51,22 +51,15 @@ noncomputable def quarticDiagramEquivVertexDiagram (S : Finset (Fin N)) :
       rintro ⟨q, p⟩
       simp }
 
-/-- The equivalence preserves the vertex incidence graph, not merely the
-number of legs. -/
-noncomputable def quarticDiagramEquivVertexDiagramGraphIso
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) :
-    d.vertexGraph ≃g (quarticDiagramEquivVertexDiagram S d).vertexGraph := by
-  let e : Fin (2 * (2 * S.card)) ≃ (Σ _ : ↥S, Fin 4) :=
-    (quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm
-  exact Combinatorics.PairingOn.vertexGraphTransportIso d.pairing e
-    vertexOfLeg Sigma.fst (Equiv.refl _) (fun _ => rfl)
-
 /-- Both leg coordinates induce the same graph on the same vertex type. -/
 theorem quarticDiagramEquivVertexDiagram_vertexGraph {S : Finset (Fin N)}
     (d : QuarticDiagram Label N S) :
     (quarticDiagramEquivVertexDiagram S d).vertexGraph = d.vertexGraph := by
+  let e : Fin (2 * (2 * S.card)) ≃ (Σ _ : ↥S, Fin 4) :=
+    (quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm
   ext u v
-  exact (quarticDiagramEquivVertexDiagramGraphIso d).map_rel_iff'
+  exact (Combinatorics.PairingOn.vertexGraphTransportIso d.pairing e
+    vertexOfLeg Sigma.fst (Equiv.refl _) (fun _ => rfl)).map_rel_iff'
 
 /-- The constant four-leg equivalence restricts to connected diagrams. -/
 noncomputable def connectedQuarticDiagramEquivVertexDiagram (S : Finset (Fin N)) :
