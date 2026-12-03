@@ -42,6 +42,7 @@ private theorem QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrd
   intro x
   obtain ⟨B, i⟩ := x
   simp only [Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
+  unfold Common.QuarticDiagram.assembleVertexOrder
   rw [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
 
 /-- Complete fixed-order integrand, with the time-independent Dyson prefactor and

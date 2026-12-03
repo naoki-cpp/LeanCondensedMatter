@@ -28,6 +28,7 @@ private theorem quarticLegField_componentOrderedLeg {S : Finset (Fin N)} (d : Qu
   unfold quarticLegFieldForSequence
   simp only [d.orderedQuarticLegEquiv_componentOrderedLeg,
     Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
+  unfold Common.QuarticDiagram.assembleVertexOrder
   rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
 
 variable [LinearOrder Mode] [Fintype Mode]
