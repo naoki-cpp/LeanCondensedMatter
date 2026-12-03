@@ -127,6 +127,7 @@ theorem heisenbergEvolve_prod_ofFn_eq_smul
   simp only [map_list_prod, List.map_ofFn, Function.comp_def, h]
   rw [ScalarExchange.prod_ofFn_smul, ← Complex.exp_sum, ← Finset.mul_sum]
   push_cast
+  rfl
 
 /-! ## Matrix coefficients -/
 
