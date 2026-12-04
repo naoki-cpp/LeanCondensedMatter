@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic
-import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.IntegrationByParts
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
 

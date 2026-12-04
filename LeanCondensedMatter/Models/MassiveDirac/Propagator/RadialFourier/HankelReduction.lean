@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart
-import LeanCondensedMatter.Analysis.SpecialFunctions.Bessel.Series
+import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series
 import Mathlib.Analysis.RCLike.Sqrt
 
 set_option linter.style.header false

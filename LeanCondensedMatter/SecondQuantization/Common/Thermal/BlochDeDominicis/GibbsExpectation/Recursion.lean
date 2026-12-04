@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace

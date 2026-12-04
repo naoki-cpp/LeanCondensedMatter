@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation

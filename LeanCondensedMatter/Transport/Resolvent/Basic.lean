@@ -1,4 +1,4 @@
-import LeanCondensedMatter.OperatorTheory.Spectral.Resolvent
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import Mathlib.Tactic.Linarith
 
 set_option linter.style.header false

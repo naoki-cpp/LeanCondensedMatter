@@ -5,7 +5,7 @@ Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Periodicity
 import LeanCondensedMatter.Crystal.PointGroup
-import LeanCondensedMatter.LinearAlgebra.Matrix.FinTwoCharpoly
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import Mathlib.Algebra.Module.Submodule.Map
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs

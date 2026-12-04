@@ -2,7 +2,7 @@ import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Data.Matrix.Diagonal
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppProduct
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppProduct
 import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.SpecialFunctions.Exp

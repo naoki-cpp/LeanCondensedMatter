@@ -1,7 +1,7 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
-import LeanCondensedMatter.Analysis.Dyson.Volterra
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
-import LeanCondensedMatter.OperatorTheory.Exponential
+import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 set_option linter.style.header false

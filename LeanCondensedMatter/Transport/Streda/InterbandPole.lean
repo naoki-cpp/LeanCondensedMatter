@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Resolvent.Spectral
-import LeanCondensedMatter.Analysis.Lorentzian.Pole
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith

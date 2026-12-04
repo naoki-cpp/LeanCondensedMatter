@@ -1,14 +1,5 @@
-import LeanCondensedMatter.Algebra
-import LeanCondensedMatter.RingTheory
-import LeanCondensedMatter.LinearAlgebra
-import LeanCondensedMatter.Geometry
-import LeanCondensedMatter.Analysis
-import LeanCondensedMatter.FunctionalAnalysis
-import LeanCondensedMatter.OperatorAlgebra
-import LeanCondensedMatter.OperatorTheory
-import LeanCondensedMatter.Combinatorics
+import LeanCondensedMatter.Math
 import LeanCondensedMatter.Crystal
-import LeanCondensedMatter.Permutation
 import LeanCondensedMatter.QuantumTheory
 import LeanCondensedMatter.QuantumMechanics
 import LeanCondensedMatter.Transport

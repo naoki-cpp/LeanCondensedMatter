@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
-import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteMixedTwoPoint
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField

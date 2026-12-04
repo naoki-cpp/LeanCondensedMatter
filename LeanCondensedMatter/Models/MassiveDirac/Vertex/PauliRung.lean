@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
-import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
+import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import Mathlib.Tactic.Ring

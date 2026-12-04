@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.Ring
 

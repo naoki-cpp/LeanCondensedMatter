@@ -3,17 +3,18 @@
     {
       "id": "rootPublicUmbrellas",
       "paths": [
-        "LeanCondensedMatter/Algebra.lean",
-        "LeanCondensedMatter/RingTheory.lean",
-        "LeanCondensedMatter/LinearAlgebra.lean",
-        "LeanCondensedMatter/Geometry.lean",
-        "LeanCondensedMatter/FunctionalAnalysis.lean",
-        "LeanCondensedMatter/OperatorAlgebra.lean",
-        "LeanCondensedMatter/OperatorTheory.lean",
-        "LeanCondensedMatter/Analysis.lean",
-        "LeanCondensedMatter/Combinatorics.lean",
+        "LeanCondensedMatter/Math.lean",
+        "LeanCondensedMatter/Math/Algebra.lean",
+        "LeanCondensedMatter/Math/RingTheory.lean",
+        "LeanCondensedMatter/Math/LinearAlgebra.lean",
+        "LeanCondensedMatter/Math/Geometry.lean",
+        "LeanCondensedMatter/Math/FunctionalAnalysis.lean",
+        "LeanCondensedMatter/Math/OperatorAlgebra.lean",
+        "LeanCondensedMatter/Math/OperatorTheory.lean",
+        "LeanCondensedMatter/Math/Analysis.lean",
+        "LeanCondensedMatter/Math/Combinatorics.lean",
         "LeanCondensedMatter/Crystal.lean",
-        "LeanCondensedMatter/Permutation.lean",
+        "LeanCondensedMatter/Math/Permutation.lean",
         "LeanCondensedMatter/QuantumMechanics.lean",
         "LeanCondensedMatter/Models/KronigPenney.lean",
         "LeanCondensedMatter/SecondQuantization.lean"
@@ -154,7 +155,7 @@
       "id": "quantumPovmPublicUmbrella",
       "path": "LeanCondensedMatter/QuantumTheory/POVM.lean",
       "modules": [
-        "LeanCondensedMatter.OperatorTheory.POVM",
+        "LeanCondensedMatter.Math.OperatorTheory.POVM",
         "LeanCondensedMatter.QuantumTheory.POVM.Discrete"
       ]
     },
@@ -192,17 +193,8 @@
       "id": "rootPublicTrack",
       "path": "LeanCondensedMatter.lean",
       "modules": [
-        "LeanCondensedMatter.Algebra",
-        "LeanCondensedMatter.RingTheory",
-        "LeanCondensedMatter.LinearAlgebra",
-        "LeanCondensedMatter.Geometry",
-        "LeanCondensedMatter.FunctionalAnalysis",
-        "LeanCondensedMatter.OperatorAlgebra",
-        "LeanCondensedMatter.OperatorTheory",
-        "LeanCondensedMatter.Analysis",
-        "LeanCondensedMatter.Combinatorics",
+        "LeanCondensedMatter.Math",
         "LeanCondensedMatter.Crystal",
-        "LeanCondensedMatter.Permutation",
         "LeanCondensedMatter.QuantumTheory",
         "LeanCondensedMatter.QuantumMechanics",
         "LeanCondensedMatter.Transport",
@@ -223,7 +215,7 @@
     {
       "id": "transportResolventUmbrellaLorentzian",
       "path": "LeanCondensedMatter/Transport/Resolvent.lean",
-      "modules": ["LeanCondensedMatter.Analysis.Lorentzian.Kernel"]
+      "modules": ["LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel"]
     },
     {
       "id": "transportKuboBastinEigenbasisBoundary",

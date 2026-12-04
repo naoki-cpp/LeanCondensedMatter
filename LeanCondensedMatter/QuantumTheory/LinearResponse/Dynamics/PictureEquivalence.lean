@@ -1,5 +1,5 @@
-import LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
+import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free

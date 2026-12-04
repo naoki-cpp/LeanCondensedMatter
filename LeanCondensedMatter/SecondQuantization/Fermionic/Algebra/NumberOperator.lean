@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 import Mathlib.Tactic.Abel

@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Algebra.ScalarExchange
-import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
-import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
+import LeanCondensedMatter.Math.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic

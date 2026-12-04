@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.ConnectedCorrelation
+import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 set_option linter.style.header false

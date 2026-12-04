@@ -1,4 +1,4 @@
-import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear

@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
-import LeanCondensedMatter.FunctionalAnalysis.InnerProductSpace.HilbertBasis
+import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.InnerProductSpace.Spectrum

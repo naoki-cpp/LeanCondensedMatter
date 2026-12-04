@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Translation
-import LeanCondensedMatter.LinearAlgebra.AffineSpace.Translation
+import LeanCondensedMatter.Math.LinearAlgebra.AffineSpace.Translation
 import Mathlib.Analysis.Normed.Affine.MazurUlam
 import Mathlib.GroupTheory.QuotientGroup.Basic
 

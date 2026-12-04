@@ -17,7 +17,7 @@ on:
       module:
         description: "Project module (shake requires a module-system import closure)"
         type: string
-        default: LeanCondensedMatter.Combinatorics.FiniteSumModEq
+        default: LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
       heartbeat_threshold:
         description: "Minimum heartbeat trace cost (user heartbeat units; smaller means larger logs)"
         type: choice
@@ -49,7 +49,7 @@ jobs:
       matrix:
         case: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["manual"]' || '["module","legacy"]') }}
     env:
-      TARGET_MODULE: ${{ matrix.case == 'legacy' && 'LeanCondensedMatter.RingTheory.PowerSeries.Normalization' || inputs.module || 'LeanCondensedMatter.Combinatorics.FiniteSumModEq' }}
+      TARGET_MODULE: ${{ matrix.case == 'legacy' && 'LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization' || inputs.module || 'LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq' }}
       HEARTBEAT_THRESHOLD: ${{ github.event_name == 'workflow_dispatch' && inputs.heartbeat_threshold || '1' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

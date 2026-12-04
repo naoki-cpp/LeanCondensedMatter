@@ -1,5 +1,5 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
-import LeanCondensedMatter.Analysis.Dyson.Series
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.Analysis.Dyson.Series
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteAnalyticBridge
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 

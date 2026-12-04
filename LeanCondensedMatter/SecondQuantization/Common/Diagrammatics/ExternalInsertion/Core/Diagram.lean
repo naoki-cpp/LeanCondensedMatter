@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Combinatorics.PerfectPairing.VertexGraph
-import LeanCondensedMatter.Combinatorics.FiniteIndex.Block
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import Mathlib.Data.Finset.Sort
 
 set_option linter.style.header false

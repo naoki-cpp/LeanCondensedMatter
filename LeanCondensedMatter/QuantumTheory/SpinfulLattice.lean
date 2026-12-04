@@ -1,6 +1,6 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
-import LeanCondensedMatter.Geometry.Lattice.Discrete
-import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import Mathlib.Order.Prod.Lex.Basic
 

@@ -1,6 +1,6 @@
-import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.LinearAlgebra.FiniteComponents
-import LeanCondensedMatter.OperatorTheory.FunctionSpace.Schwartz1D
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents
+import LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D
 import Mathlib.Algebra.Lie.OfAssociative
 

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 
 set_option linter.style.header false

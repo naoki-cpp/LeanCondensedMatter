@@ -1,7 +1,7 @@
-import LeanCondensedMatter.Combinatorics.Order.Finite
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockLayout
-import LeanCondensedMatter.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 
 set_option linter.style.header false
 

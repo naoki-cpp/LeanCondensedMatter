@@ -16,4 +16,4 @@ For a simple finite spectrum, construct the pointwise eigenvector derivatives al
 
 Keep parameter-dependent finite-dimensional Berry connection and curvature behind the dedicated `Geometry.Berry.Pointwise` route. `OperatorTheory.Spectral` owns generic eigenvector-family and resolvent results and must not acquire Berry dependencies; the `Geometry` umbrella exposes Berry geometry independently of operator spectral theory.
 
-Evidence: [pointwise Berry geometry, connection, curvature and force-matrix formulas](../../LeanCondensedMatter/Geometry/Berry/Pointwise.lean), and the [massive-Dirac consumer](../../LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Bridge.lean).
+Evidence: [pointwise Berry geometry, connection, curvature and force-matrix formulas](../../LeanCondensedMatter/Math/Geometry/Berry/Pointwise.lean), and the [massive-Dirac consumer](../../LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Bridge.lean).

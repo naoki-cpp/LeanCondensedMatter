@@ -1,5 +1,5 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
-import LeanCondensedMatter.Geometry.Lattice.Discrete
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator
 import Mathlib.Tactic.Abel
 

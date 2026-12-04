@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
-import LeanCondensedMatter.Geometry.SphericalMoments
+import LeanCondensedMatter.Math.Geometry.SphericalMoments
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 

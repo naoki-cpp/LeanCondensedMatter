@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.ConservationLaw.FluxBalanceLaw
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Linarith

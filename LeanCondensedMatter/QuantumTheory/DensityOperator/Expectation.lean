@@ -1,5 +1,5 @@
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 
 /-!

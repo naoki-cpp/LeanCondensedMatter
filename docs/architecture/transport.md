@@ -6,7 +6,7 @@ boundaries; implementation history belongs in Git history, not here.
 ## Public routes
 
 ```text
-LeanCondensedMatter.Analysis
+LeanCondensedMatter.Math.Analysis
         ↓
 LeanCondensedMatter.Transport
         ├── Core
@@ -26,7 +26,7 @@ LeanCondensedMatter.Models
 
 `LeanCondensedMatter.Transport` does not import concrete `Models` or the opt-in
 `Transport.Analysis` package. Representation-independent analysis such as finite-dimensional trace,
-generic spectral resolvent algebra, and Lorentzian analysis stays under `LeanCondensedMatter.Analysis`.
+generic spectral resolvent algebra, and Lorentzian analysis stays under `LeanCondensedMatter.Math.Analysis`.
 `OperatorAlgebra.FiniteTrace` owns the continuous ordinary trace, cyclicity, matrix/operator
 transport, and differentiation laws. Transport consumers attach response meaning and normalization
 separately; the trace module has no disorder or conductivity semantics.
@@ -124,14 +124,14 @@ to the zero-temperature Fermi step.
 
 `Analysis.ContinuumMeasure` owns the opt-in two-dimensional physical-momentum convention
 `d²p/(2πℏ)²` and its exact full-angle radial prefactor `2π/(2πℏ)²`; these are continuum conventions,
-not dimension-independent transport invariants. `LeanCondensedMatter.Analysis.Fourier.AngularHarmonics`
+not dimension-independent transport invariants. `LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics`
 owns the reusable constant/first/second harmonic
 coefficient decomposition and ordinary full-angle cancellation laws. `Transport.Analysis.PolarFourier`
 consumes the same coefficient data for phase-weighted radial-axis reduction while keeping the
 zeroth, first-cosine, and second-cosine kernels explicit. Model layers supply coefficient values;
 Model-independent Pauli algebra belongs to `LinearAlgebra.Matrix.Pauli`; propagator data and
 physical radial normalizations remain model-owned. The opt-in mathematical
-modules `LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative`, `Primitive`, and
+modules `LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative`, `Primitive`, and
 `ImproperLimit` own uniform angular bounds, finite radial differentiation, integration by parts,
 and conditional improper limits without a physical momentum measure.
 
@@ -241,8 +241,8 @@ Dyson expansions are owned at arbitrary nonzero `γ`; physical consumers special
 locally when branch semantics are required.
 
 `FiniteDisorderEnsemble.average` specializes the mathematical weighted-sum map
-`LinearMap.finiteWeightedAverage` (`LinearAlgebra/FiniteAverage.lean`) to the ensemble's
-normalized real weights. Norm estimates belong to `Analysis/Inequalities/FiniteAverage.lean`.
+`LinearMap.finiteWeightedAverage` (`Math/LinearAlgebra/FiniteAverage.lean`) to the ensemble's
+normalized real weights. Norm estimates belong to `Math/Analysis/Inequalities/FiniteAverage.lean`.
 The general map and bilinear centering laws apply to arbitrary complex
 modules; trace and fixed-operator multiplication use the same linear-map law. Real ensemble weights also
 make operator adjunction commute with averaging. Averaging does not factor products of two

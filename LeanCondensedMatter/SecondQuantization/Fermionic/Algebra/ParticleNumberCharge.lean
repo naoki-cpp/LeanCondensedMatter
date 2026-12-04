@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
-import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import Mathlib.Data.ZMod.Basic
 
 set_option linter.style.header false

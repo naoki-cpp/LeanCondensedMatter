@@ -230,7 +230,7 @@ and later thermodynamic limits is documented in
 | Born event probability | `QuantumTheory.bornProbability` | `QuantumTheory/Postulates.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Measurable POVM | `POVM H M` | `OperatorTheory/POVM/Basic.lean` |
+| Measurable POVM | `POVM H M` | `Math/OperatorTheory/POVM/Basic.lean` |
 | Von Neumann entropy | `QuantumTheory.vonNeumannEntropy` | `QuantumTheory/Entropy.lean` |
 | Gibbs operator | `QuantumTheory.gibbsOp` | `QuantumTheory/Gibbs/State.lean` |
 | Gibbs state | `QuantumTheory.gibbsState` | `QuantumTheory/Gibbs/State.lean` |
@@ -242,5 +242,5 @@ and later thermodynamic limits is documented in
 | Completed single-mode number projection | `SecondQuantization.Fermionic.completedNumberOperator` | `SecondQuantization/Fermionic/CompletedSpace/Basic.lean` |
 | Finite Hilbert Fock realization | `SecondQuantization.Common.FiniteHilbertFock` | `SecondQuantization/Common/Algebra/FiniteHilbertOperator.lean` |
 | Finite Gibbs expectation | `SecondQuantization.Common.finiteGibbsExpectation` | `SecondQuantization/Common/Thermal/FiniteGibbsExpectationBridge.lean` |
-| Perfect pairing | `Combinatorics.PerfectPairing` | `Combinatorics/PerfectPairing.lean` |
+| Perfect pairing | `Combinatorics.PerfectPairing` | `Math/Combinatorics/PerfectPairing.lean` |
 | Generic thermal pairing recursion | `ExpectationPairingRecursion` | `SecondQuantization/Common/Thermal/BlochDeDominicis/ExpectationRecursion.lean` |

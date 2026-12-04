@@ -1,8 +1,8 @@
-import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core
-import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
+import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen
-import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
 
 set_option linter.style.header false
 

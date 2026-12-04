@@ -254,7 +254,7 @@ thermodynamic/DC limit.
   it needs no global eigenvector gauge. Neither theorem constructs an occupied
   projector from a gapped Hamiltonian or proves Chern-number integrality.
 - **Massive Dirac Berry curvature**
-  ([symmetries](../../LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Symmetry.lean),
+  ([symmetries](../../LeanCondensedMatter/Models/MassiveDirac/Model/Basic.lean),
   [eigenbasis bridge](../../LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Bridge.lean)).
   `QuantumTheory.Models.MassiveDirac.berryCurvature_oppositeBand` and
   `QuantumTheory.Models.MassiveDirac.berryCurvature_neg_mass` respectively

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
-import LeanCondensedMatter.Combinatorics.FintypeProduct
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Algebra.BigOperators.ModEq
 
 set_option linter.style.header false

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
 import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution

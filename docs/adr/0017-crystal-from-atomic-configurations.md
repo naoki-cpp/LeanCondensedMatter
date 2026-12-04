@@ -6,7 +6,7 @@ status: accepted
 
 Represent an atomic configuration only by its occupied sites and the species label on each site. Keep discreteness and periodicity as separate predicates; derive translations, lattices, motifs, and crystallographic groups from the geometry instead of storing them as redundant primitive data.
 
-Define the full symmetry group using species-preserving ambient isometries, then derive the translation subgroup and its actions on sites. A periodic configuration has discrete translation vectors forming a full Mathlib `ℤ`-lattice and finitely many occupied-site orbits modulo translations. A finite motif and its site decomposition follow from the generic `AddAction.exists_finite_orbit_representatives` and `AddAction.exists_finite_orbit_normal_form` results in `Combinatorics/OrbitRepresentatives.lean`; the motif is not canonical stored data.
+Define the full symmetry group using species-preserving ambient isometries, then derive the translation subgroup and its actions on sites. A periodic configuration has discrete translation vectors forming a full Mathlib `ℤ`-lattice and finitely many occupied-site orbits modulo translations. A finite motif and its site decomposition follow from the generic `AddAction.exists_finite_orbit_representatives` and `AddAction.exists_finite_orbit_normal_form` results in `Math/Combinatorics/OrbitRepresentatives.lean`; the motif is not canonical stored data.
 
 Use the full species-preserving symmetry group as the space-symmetry group. The pure translations form a normal subgroup, and the quotient is canonically equivalent to the image of the linear-part homomorphism (the point group). Do not assume this group extension splits: the representation must allow nonsymmorphic symmetries.
 
@@ -15,7 +15,7 @@ Use the reciprocal pairing `(2π)⁻¹⟨G,R⟩` and Brillouin quotient for the 
 Lattice geometry and atomic-configuration classification have separate owners.
 [Gram matrices and lattice automorphisms](../../LeanCondensedMatter/Crystal/LatticePointGroup/Gram.lean),
 and [planar basis reduction](../../LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean)
-describe the lattice itself. The coordinate-only [planar Gram constraints](../../LeanCondensedMatter/Geometry/Lattice/PlanarGram.lean)
+describe the lattice itself. The coordinate-only [planar Gram constraints](../../LeanCondensedMatter/Math/Geometry/Lattice/PlanarGram.lean)
 belong to Analysis: they concern symmetric matrices and integral changes of coordinates independently
 of an atomic configuration or lattice point-group realization. [Classification](../../LeanCondensedMatter/Crystal/Classification.lean)
 owns the configuration point group's integral representation and crystallographic restriction.

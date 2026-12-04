@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.PowerSeries.AnalyticLog
+import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticLog
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
 
 set_option linter.style.header false

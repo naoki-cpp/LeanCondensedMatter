@@ -1,8 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
-import LeanCondensedMatter.Combinatorics.ExchangeSign
-import LeanCondensedMatter.Combinatorics.PerfectPairing.SplitCrossing
-import LeanCondensedMatter.Combinatorics.PerfectPairing.CrossingEraseZero
-import LeanCondensedMatter.Combinatorics.PerfectPairing.Examples.Four
+import LeanCondensedMatter.Math.Combinatorics.ExchangeSign
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four
 import Mathlib.Basic.Complex.Basic
 
 set_option linter.style.header false

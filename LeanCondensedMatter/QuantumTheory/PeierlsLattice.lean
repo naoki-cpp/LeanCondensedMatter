@@ -1,6 +1,6 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
-import LeanCondensedMatter.Analysis.Calculus.AlgebraicDerivative
-import LeanCondensedMatter.Geometry.Lattice.Discrete
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
+import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 import LeanCondensedMatter.QuantumTheory.PeierlsPhase
 import Mathlib.Tactic.Module
 

@@ -1,6 +1,6 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent
-import LeanCondensedMatter.Geometry.Lattice.Discrete
+import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 
 set_option linter.style.header false
 

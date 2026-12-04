@@ -1,6 +1,6 @@
 module
 
-public import LeanCondensedMatter.OperatorTheory.FunctionSpace.Schwartz1D
+public import LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module

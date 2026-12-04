@@ -46,8 +46,8 @@ def plan(scope, smoke):
     )
     if smoke:
         modules = [
-            ROOT + ".RingTheory.PowerSeries.Normalization",
-            ROOT + ".Combinatorics.FiniteSumModEq",
+            ROOT + ".Math.RingTheory.PowerSeries.Normalization",
+            ROOT + ".Math.Combinatorics.FiniteSumModEq",
         ]
         if not all(Path(m.replace(".", "/") + ".lean").is_file() for m in modules):
             raise ValueError("A survey smoke-test module is missing")

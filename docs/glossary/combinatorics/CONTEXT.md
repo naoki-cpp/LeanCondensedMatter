@@ -31,5 +31,5 @@ normalized pairs counts each geometric crossing once. The count depends on the a
 linear order, whereas the underlying pairing does not.
 _Avoid_: a permutation-invariant property under arbitrary endpoint relabeling
 
-Implementation: [`PerfectPairing.Core`](../../../LeanCondensedMatter/Combinatorics/PerfectPairing/Core.lean)
-and [`PerfectPairing.Crossing`](../../../LeanCondensedMatter/Combinatorics/PerfectPairing/Crossing.lean).
+Implementation: [`PerfectPairing.Core`](../../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Core.lean)
+and [`PerfectPairing.Crossing`](../../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Crossing.lean).

@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.ConservationLaw.FluxBalanceLaw
-import LeanCondensedMatter.Analysis.ConservationLaw.SymmetricLocalizationAlgebra
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra
 
 set_option linter.style.header false
 

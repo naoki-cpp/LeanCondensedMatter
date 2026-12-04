@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Combinatorics.FintypeProduct
-import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
-import LeanCondensedMatter.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Finset.Sum
 

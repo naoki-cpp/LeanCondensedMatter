@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
-import LeanCondensedMatter.Combinatorics.PerfectPairing.FirstPairRecursion
-import LeanCondensedMatter.Combinatorics.FiniteIndex.EraseIdxOfFn
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.EraseIdxOfFn
 
 set_option linter.style.header false
 
