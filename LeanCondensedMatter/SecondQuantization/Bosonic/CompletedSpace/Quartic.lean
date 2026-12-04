@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
-import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 
 set_option linter.style.header false
 

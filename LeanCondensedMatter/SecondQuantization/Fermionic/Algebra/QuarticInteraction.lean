@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 
 set_option linter.style.header false

@@ -20,6 +20,17 @@ noncomputable section
 
 variable {Mode : Type*}
 
+/-- Explicit four-ladder composition, for coordinate calculations on a quartic vertex. -/
+private theorem quarticVertexOperator_eq_comp
+    (q : QuarticVertexLabel Mode) :
+    quarticVertexOperator q =
+      (create (q.creationModes 0)).comp
+        ((create (q.creationModes 1)).comp ((annihilate (q.annihilationModes 1)).comp (annihilate (q.annihilationModes 0)))) := by
+  simp [quarticVertexOperator, fieldVertexOperator, orderedOperatorProduct, quarticLocalLeg,
+    NumberConservingVertexLabel.localLeg_two, List.ofFn_succ, Module.End.mul_eq_comp,
+    Module.End.one_eq_id]
+
+
 /-- Four square-root ladder factors bounded by the same nonnegative number have product bounded by
 its square. -/
 private theorem sqrt_four_mul_le_sq {a b c d R : ℝ}
@@ -44,7 +55,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
   by_cases h1 : n (q.annihilationModes 0) = 0
   · rw [Common.matrixCoeff]
     change ‖(quarticVertexOperator q (basisState n)) n‖ ≤ _
-    simp only [quarticVertexOperator, Common.quarticVertexOperator_eq_comp, LinearMap.comp_apply]
+    simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
     rw [annihilate_basisState_of_zero h1]
     simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
     positivity
@@ -54,7 +65,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
     by_cases h2 : n1 (q.annihilationModes 1) = 0
     · rw [Common.matrixCoeff]
       change ‖(quarticVertexOperator q (basisState n)) n‖ ≤ _
-      simp only [quarticVertexOperator, Common.quarticVertexOperator_eq_comp, LinearMap.comp_apply]
+      simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
       rw [annihilate_basisState_of_pos h1, map_smul]
       change ‖(create (q.creationModes 0)
         (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
@@ -100,7 +111,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
         simp [r]
       have haction : quarticVertexOperator q (basisState n) =
           (r : ℂ) • basisState n4 := by
-        simp only [quarticVertexOperator, Common.quarticVertexOperator_eq_comp, LinearMap.comp_apply]
+        simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
         rw [annihilate_basisState_of_pos h1, map_smul]
         change create (q.creationModes 0)
           (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
