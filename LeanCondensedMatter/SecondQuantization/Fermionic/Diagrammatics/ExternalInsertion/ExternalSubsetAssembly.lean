@@ -151,8 +151,12 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleO
       layout F hconnected ε β g externalTime e
     rw [hsource] at h
     simpa only [d, S] using h
-  have horbit := ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleOrbit
-    layout F hconnected ε β g externalTime
+  let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
+  have horbit :=
+    d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components
+      ε β g externalTime blockOrder
+  rw [← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
+    hpart] at horbit
   exact horbit.trans
     (congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
       ((Equiv.prod_comp reindex.symm

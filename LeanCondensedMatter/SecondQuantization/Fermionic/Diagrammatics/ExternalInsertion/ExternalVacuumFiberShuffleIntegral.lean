@@ -26,48 +26,6 @@ open Combinatorics
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- For any external-support slot set, the integrated full Dyson diagram is
-the ordered-simplex integral of its standalone external-support Dyson factor
-times the ordered vacuum Dyson factor. This is the fixed-support analytic
-bridge before reindexing all supports by binary slot shuffles. -/
-theorem externalInsertionOfSlotSplit_dysonAmplitude_eq_integral_standalone_mul_vacuum
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
-      (QuarticVertexLabel Mode) E n T)
-    (vac : QuarticDiagram (QuarticVertexLabel Mode) n
-      ((Finset.univ : Finset (Fin n)) \ T))
-    (externalTime : Fin (2 * E) → ℝ) :
-    let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
-    let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
-    let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
-    let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
-      (T.orderIsoOfFin rfl).toEquiv.symm.trans
-        (Equiv.subtypeUnivEquiv
-          (fun i : Fin T.card => Finset.mem_univ i)).symm
-    let d : ExternalInsertionWickDiagram Mode E n :=
-      ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
-    d.dysonAmplitude ε β g externalTime =
-      intervalIntegral.orderedSimplexIntegral n β (fun σ =>
-        ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-          (ext.slotCongr e) ε β g externalTime (σ ∘ fT) *
-        (((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-          (vac.pairingInOrder order).evaluation
-            ((vac.pairingInOrder order).weight Statistics.fermion)
-            (flatVertexLegPairValue ε β
-              (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)))) := by
-  intro S order f fT e d
-  rw [← d.orderedSimplexIntegral_dysonFixedTimeAmplitude ε β g externalTime]
-  apply intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti n β hβ
-  intro σ hσ _
-  have hanti : StrictAnti (σ ∘ f) := by
-    intro a b hab
-    exact hσ ((S.orderIsoOfFin rfl).strictMono hab)
-  exact externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum
-    ε β g T ext vac externalTime σ hanti
-
 private theorem quarticVacuumDysonFactor_orderIsoOfFin
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {N k : ℕ} (S : Finset (Fin N)) (h : S.card = k)
@@ -216,10 +174,19 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
       d.1 = ExternalInsertionDiagram.ofSlotSplit
         (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2 := rfl
   rw [hd]
-  rw [externalInsertionOfSlotSplit_dysonAmplitude_eq_integral_standalone_mul_vacuum
-    ε β hβ g shuffle.leftSlots p.1.1 p.2 externalTime]
-  apply intervalIntegral.orderedSimplexIntegral_congr
-  intro σ
+  rw [← ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
+    (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2)
+    ε β g externalTime]
+  apply intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (m + k) β hβ
+  intro σ hσ _
+  let S := (Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots
+  let f : Fin S.card → Fin (m + k) := fun i => (S.orderIsoOfFin rfl i).1
+  have hanti : StrictAnti (σ ∘ f) := by
+    intro a b hab
+    exact hσ ((S.orderIsoOfFin rfl).strictMono hab)
+  have hsplit := externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum
+    ε β g shuffle.leftSlots p.1.1 p.2 externalTime σ hanti
+  rw [hsplit]
   have hext := externalInsertionSupportDysonFactor_eq_shuffleStandardizedData
     ε β g shuffle p.1 externalTime σ
   have hvac := externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
