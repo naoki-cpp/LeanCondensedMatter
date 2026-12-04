@@ -420,15 +420,21 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
       (((Real.cos angle : ℝ) : ℂ) ^ 2) =
         1 - (((Real.sin angle : ℝ) : ℂ) ^ 2) := by
     exact_mod_cast Real.cos_sq' angle
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel]
+  generalize finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
+    v m probeEnergy broadening disorderStrength hbar pMax = factor
+  generalize finiteCutoffContinuumBornDysonRadialPauliData
+    .advanced v m p probeEnergy broadening disorderStrength hbar pMax = advanced
+  generalize finiteCutoffContinuumBornDysonRadialPauliData
+    .retarded v m p probeEnergy broadening disorderStrength hbar pMax = retarded
   ext i j
   fin_cases source <;> fin_cases i <;> fin_cases j
   all_goals first
     | rw [inPlaneSpinRotation_conjugate_diagonal]
     | rw [inPlaneSpinRotation_conjugate_apply]
   all_goals
-    simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-      gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
+    simp [gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
       inPlaneSpinRotation, inPlaneSpinRotationInverse,
       sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
       InternalSpace.pauliZ, Matrix.smul_apply, Matrix.add_apply,
