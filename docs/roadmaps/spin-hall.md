@@ -409,10 +409,11 @@ J_i^a(0) = dΓ(δ_H({X_i,S_a}/2))
 ∂_A J_i^a(0) = (i/ℏ)[-B_j,D_i^a].
 ```
 
-The shared `boundedProperCurrentDirectionalResponseChannel` takes an arbitrary
-fixed one-body observable (specialized here to spin) and uses this derived contact, explicitly multiplying by the source
-profile at observation time. Its `_peierls` theorem establishes
-the zero-source value and unit-source weak algebraic derivative;
+The shared `ResponseChannel.ofDisplacement` accepts the lifted displacement and source
+directly, including the observation-time profile factor. The existing
+`boundedDirectionalPeierlsHamiltonian_zero` and
+`hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero` establish
+the zero-source value and the unit-source weak algebraic derivative for any fixed displacement;
 the general `retardedSusceptibility_properCurrent_eq_add` decomposes the mixed retarded
 kernel into conventional spin and torque-dipole contributions with the same charge source.
 The general `retardedSusceptibility_sameTime_eq_commutatorVariation` identifies the
@@ -429,7 +430,7 @@ observation-time source. Both require the same physical hbar and free
 Hamiltonian as the measured current.
 
 `finiteHoppingFreeSystem` and
-`boundedProperCurrentDirectionalResponseChannel` provide these
+`ResponseChannel.ofDisplacement` provide these
 shared APIs, specialized to the actual Hermitian Rashba hopping for
 any finite planar geometry. This is a finite causal response
 construction, not yet a stationary-state benchmark, a norm
