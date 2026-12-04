@@ -94,8 +94,9 @@ theorem sign_relative_eq_pow_orderedFamilyInversions
       refine Finset.sum_subset (Finset.subset_univ _) ?_
       intro j _ hj
       have hji : j < i := by simpa [Finset.mem_Ici, not_le] using hj
-      simp only [d, familyBlockDisagreementCount, if_neg (h i j hji _ _),
-        Finset.sum_const_zero]
+      dsimp only [d, familyBlockDisagreementCount]
+      refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
+      rw [if_neg (h i j hji p q)]
     rw [← hIci, ← Finset.Ioi_insert, Finset.sum_insert (by simp)]
   rw [sign_relative_eq_pow_familyBlockDisagreementCount]
   change (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j : Fin m, d i j) = _
