@@ -28,13 +28,9 @@ noncomputable def orderedLegToDiagramLeg (S : Finset (Fin N)) {k : ℕ}
     (order : Fin k ≃ ↥S) :
     Fin (2 * (2 * k)) ≃ Fin (2 * (2 * S.card)) :=
   (orderedQuarticLegEquiv k).trans
-    ((order.prodCongr (Equiv.refl (Fin 4))).trans (quarticLegEquiv S).symm)
-
-/-- A diagram's pairing transported to a vertex order's slot enumeration. -/
-noncomputable def QuarticDiagram.pairingInOrder {S : Finset (Fin N)} {k : ℕ}
-    (d : QuarticDiagram Label N S) (order : Fin k ≃ ↥S) :
-    Combinatorics.Pairing (2 * k) :=
-  d.flatPairing.transport (orderedLegToDiagramLeg S order)
+    (((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex).trans
+      ((VertexDiagram.orderedLegEquiv (Leg := fun _ : Unit => Fin 4) (fun _ => ()) order).trans
+        ((quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm).symm))
 
 /-- Slot-indexed labels together with a pairing in the same slot enumeration. -/
 abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
@@ -44,13 +40,19 @@ abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
 noncomputable def quarticDiagramEquivOrderedData {S : Finset (Fin N)} {k : ℕ}
     (order : Fin k ≃ ↥S) :
     QuarticDiagram Label N S ≃ OrderedQuarticDiagramData Label k :=
-  VertexDiagram.equivSigma.trans
-    ((Equiv.sigmaEquivProd (↥S → Label)
-      (PairingOn (Σ _ : ↥S, Fin 4))).trans
-      (Equiv.prodCongr (Equiv.arrowCongr order.symm (Equiv.refl Label))
-        ((PairingOn.transportEquiv
-          ((quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)).trans
-          (PairingOn.transportEquiv (orderedLegToDiagramLeg S order)))))
+  (VertexDiagram.orderedDataEquiv order).trans
+    ((Equiv.sigmaEquivProd (Fin k → Label)
+      (PairingOn (Lex (Σ _ : Fin k, Fin 4)))).trans
+      (Equiv.prodCongr (Equiv.refl _)
+        (PairingOn.transportEquiv
+          ((orderedQuarticLegEquiv k).trans
+            ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex)))))
+
+/-- A diagram's pairing in its ordered slot coordinates. -/
+noncomputable def QuarticDiagram.pairingInOrder {S : Finset (Fin N)} {k : ℕ}
+    (d : QuarticDiagram Label N S) (order : Fin k ≃ ↥S) :
+    Combinatorics.Pairing (2 * k) :=
+  (quarticDiagramEquivOrderedData order d).2
 
 end Common
 end SecondQuantization
