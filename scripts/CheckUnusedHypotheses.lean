@@ -19,30 +19,26 @@ structure Candidate where
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.getRoot == Name.mkSimple "LeanCondensedMatter"
 
--- Cache the imported module-name array and ownership map outside declaration loops.
-private def declarationModuleLookup (env : Environment) : Name → Option Name :=
-  let moduleNames := env.allImportedModuleNames
-  let owners := env.const2ModIdx
-  fun declName => do
-    let moduleIdx ← owners.get? declName
-    moduleNames[moduleIdx.toNat]?
+-- The header already stores imports in ModuleIdx order. Read that array
+-- directly: moduleNames maps over every import and must not be reconstructed.
+private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
+  let moduleIdx ← env.const2ModIdx.get? declName
+  let imported ← env.header.modules[moduleIdx.toNat]?
+  return imported.module
 
 private def collectTheorems : CommandElabM (Array TheoremEntry) := do
   let env ← getEnv
-  let moduleOf := declarationModuleLookup env
-  let mut entries := #[]
-  for (declName, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := moduleOf declName | continue
-    unless projectModule? moduleName do continue
-    if ← liftCoreM <| isAutoDeclOrPrivate_Internal declName then continue
-    unless (← findDeclarationRanges? declName).isSome do continue
-    entries := entries.push {
+  env.constants.foldM (init := #[]) fun entries declName info => do
+    let .thmInfo theoremInfo := info | return entries
+    let some moduleName := declarationModule? env declName | return entries
+    unless projectModule? moduleName do return entries
+    if ← liftCoreM <| isAutoDeclOrPrivate_Internal declName then return entries
+    unless (← findDeclarationRanges? declName).isSome do return entries
+    return entries.push {
       name := declName
       type := theoremInfo.type
       value := theoremInfo.value
     }
-  return entries
 
 private def analyzeTheorem (entry : TheoremEntry) : MetaM (Array Candidate × Bool) := do
   forallTelescope entry.type fun typeArgs resultType => do

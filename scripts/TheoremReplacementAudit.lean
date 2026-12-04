@@ -47,13 +47,12 @@ private def projectModule? (moduleName : Name) : Bool :=
 private def mathlibModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "Mathlib"
 
--- Cache the imported module-name array and ownership map outside declaration loops.
-private def declarationModuleLookup (env : Environment) : Name → Option Name :=
-  let moduleNames := env.allImportedModuleNames
-  let owners := env.const2ModIdx
-  fun declName => do
-    let moduleIdx ← owners.get? declName
-    moduleNames[moduleIdx.toNat]?
+-- The header already stores imports in ModuleIdx order. Read that array
+-- directly: moduleNames maps over every import and must not be reconstructed.
+private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
+  let moduleIdx ← env.const2ModIdx.get? declName
+  let imported ← env.header.modules[moduleIdx.toNat]?
+  return imported.module
 
 private def privateDeclarationName? (declName : Name) : Bool :=
   declName.toString.startsWith "_private."
@@ -67,20 +66,17 @@ private def extensionTheoremName? (declName : Name) : Bool :=
 
 private def collectCandidates : CommandElabM (Array Candidate × NameSet) := do
   let env ← getEnv
-  let moduleOf := declarationModuleLookup env
-  let mut candidates := #[]
-  let mut theoremNames := NameSet.empty
-  for (declName, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := moduleOf declName | continue
-    unless projectModule? moduleName do continue
-    -- Match TheoremCatalog.collectCandidates: theorem-valued structure projections are
+  env.constants.foldM (init := ((#[] : Array Candidate), NameSet.empty)) fun acc declName info => do
+    let .thmInfo theoremInfo := info | return acc
+    let some moduleName := declarationModule? env declName | return acc
+    unless projectModule? moduleName do return acc
+    -- Match TheoremCatalog.collectInputs: theorem-valued structure projections are
     -- assumptions of their structure, not independently proved audit targets.
-    if env.isProjectionFn declName then continue
-    unless (← findDeclarationRanges? declName).isSome do continue
-    candidates := candidates.push { name := declName, moduleName, theoremInfo }
-    theoremNames := theoremNames.insert declName
-  return (candidates, theoremNames)
+    if env.isProjectionFn declName then return acc
+    unless (← findDeclarationRanges? declName).isSome do return acc
+    let (candidates, theoremNames) := acc
+    return (candidates.push { name := declName, moduleName, theoremInfo },
+      theoremNames.insert declName)
 
 private def directProjectTheoremDependencyNames
     (projectTheorems : NameSet) (declName : Name) (value : Expr) : Array Name :=
@@ -92,20 +88,19 @@ private def directProjectTheoremDependencyNames
       dependencies
 
 private def directMathlibTheoremDependencyNames
-    (env : Environment) (moduleOf : Name → Option Name) (declName : Name) (value : Expr) : Array Name :=
+    (env : Environment) (declName : Name) (value : Expr) : Array Name :=
   value.foldConsts #[] fun dependency dependencies =>
     if dependency == declName || dependencies.contains dependency then
       dependencies
     else
-      match env.find? dependency, moduleOf dependency with
+      match env.find? dependency, declarationModule? env dependency with
       | some (.thmInfo _), some moduleName =>
           if mathlibModule? moduleName then dependencies.push dependency else dependencies
       | _, _ => dependencies
 
-private def theoremCandidate? (env : Environment) (moduleOf : Name → Option Name)
-    (declName : Name) : Option Candidate := do
+private def theoremCandidate? (env : Environment) (declName : Name) : Option Candidate := do
   let some (.thmInfo theoremInfo) := env.find? declName | none
-  let some moduleName := moduleOf declName | none
+  let some moduleName := declarationModule? env declName | none
   return { name := declName, moduleName, theoremInfo }
 
 /-- Peel the explicit theorem telescope without reduction. This is only a cheap search filter. -/
@@ -150,24 +145,21 @@ private structure MathlibDiscoveryIndex where
 The index is constructed once, instead of scanning every Mathlib theorem for every target. -/
 private def collectMathlibDiscoveryIndex : CommandElabM MathlibDiscoveryIndex := do
   let env ← getEnv
-  let moduleOf := declarationModuleLookup env
-  let mut index : MathlibDiscoveryIndex := {}
-  for (name, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := moduleOf name | continue
-    unless mathlibModule? moduleName do continue
+  env.constants.foldM (init := ({} : MathlibDiscoveryIndex)) fun index name info => do
+    let .thmInfo theoremInfo := info | return index
+    let some moduleName := declarationModule? env name | return index
+    unless mathlibModule? moduleName do return index
     if privateDeclarationName? name || extensionTheoremName? name ||
-        env.isProjectionFn name then continue
+        env.isProjectionFn name then return index
     let candidate := prepareCandidate { name, moduleName, theoremInfo }
-    if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then continue
+    if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then return index
     let exactKey := discoveryExactKey candidate
     let exact := index.exact.insert exactKey
       ((index.exact.getD exactKey #[]).push candidate)
     let coarse := match discoveryCoarseKey candidate with
       | none => index.coarse
       | some key => index.coarse.insert key ((index.coarse.getD key #[]).push candidate)
-    index := { exact, coarse, indexedCount := index.indexedCount + 1 }
-  return index
+    return { exact, coarse, indexedCount := index.indexedCount + 1 }
 
 private def argumentHeadAgreement (source target : PreparedCandidate) : Nat := Id.run do
   let mut count := 0
@@ -335,7 +327,6 @@ private def collectAuditEntries
     (mathlibIndex : MathlibDiscoveryIndex) :
     CommandElabM (Array AuditEntry × Nat × Nat × Nat) := do
   let env ← getEnv
-  let moduleOf := declarationModuleLookup env
   let byName := candidateMap prepared
   let mut entries := #[]
   let mut totalProjectProbed := 0
@@ -355,9 +346,9 @@ private def collectAuditEntries
           else
             sources.push source
     let mathlibDependencyNames := directMathlibTheoremDependencyNames
-      env moduleOf target.candidate.name target.candidate.theoremInfo.value
+      env target.candidate.name target.candidate.theoremInfo.value
     let mathlibDependencySources := mathlibDependencyNames.foldl (init := #[]) fun sources dependency =>
-      match theoremCandidate? env moduleOf dependency with
+      match theoremCandidate? env dependency with
       | none => sources
       | some source =>
           let preparedSource := prepareCandidate source

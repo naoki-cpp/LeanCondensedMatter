@@ -54,40 +54,39 @@ structure CatalogEntry where
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "LeanCondensedMatter"
 
--- Cache the imported module-name array and ownership map outside declaration loops.
-private def declarationModuleLookup (env : Environment) : Name → Option Name :=
-  let moduleNames := env.allImportedModuleNames
-  let owners := env.const2ModIdx
-  fun declName => do
-    let moduleIdx ← owners.get? declName
-    moduleNames[moduleIdx.toNat]?
+-- The header already stores imports in ModuleIdx order. Read that array
+-- directly: moduleNames maps over every import and must not be reconstructed.
+private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
+  let moduleIdx ← env.const2ModIdx.get? declName
+  let imported ← env.header.modules[moduleIdx.toNat]?
+  return imported.module
 
 /-- Collect source-backed audit inputs in one environment scan. Theorem-valued
 projections are consumers, not independently proved audit targets. -/
 private def collectInputs :
     CommandElabM (Array Candidate × NameSet × NameSet × Array (Name × Expr)) := do
   let env ← getEnv
-  let moduleOf := declarationModuleLookup env
-  let mut candidates := #[]
-  let mut theoremNames := NameSet.empty
-  let mut projectAxioms := NameSet.empty
-  let mut otherConsumers := #[]
-  for (declName, info) in env.constants.toList do
-    let some moduleName := moduleOf declName | continue
-    unless projectModule? moduleName do continue
-    unless (← findDeclarationRanges? declName).isSome do continue
+  env.constants.foldM (init := ((#[] : Array Candidate), NameSet.empty,
+      NameSet.empty, (#[] : Array (Name × Expr)))) fun acc declName info => do
+    let some moduleName := declarationModule? env declName | return acc
+    unless projectModule? moduleName do return acc
+    unless (← findDeclarationRanges? declName).isSome do return acc
+    let (candidates, theoremNames, projectAxioms, otherConsumers) := acc
     match info with
     | .thmInfo theoremInfo =>
       if env.isProjectionFn declName then
-        otherConsumers := otherConsumers.push (declName, theoremInfo.value)
+        return (candidates, theoremNames, projectAxioms,
+          otherConsumers.push (declName, theoremInfo.value))
       else
-        candidates := candidates.push { name := declName, moduleName, theoremInfo }
-        theoremNames := theoremNames.insert declName
-    | .axiomInfo _ => projectAxioms := projectAxioms.insert declName
-    | .defnInfo info => otherConsumers := otherConsumers.push (declName, info.value)
-    | .opaqueInfo info => otherConsumers := otherConsumers.push (declName, info.value)
-    | _ => pure ()
-  return (candidates, theoremNames, projectAxioms, otherConsumers)
+        return (candidates.push { name := declName, moduleName, theoremInfo },
+          theoremNames.insert declName, projectAxioms, otherConsumers)
+    | .axiomInfo _ =>
+      return (candidates, theoremNames, projectAxioms.insert declName, otherConsumers)
+    | .defnInfo info =>
+      return (candidates, theoremNames, projectAxioms, otherConsumers.push (declName, info.value))
+    | .opaqueInfo info =>
+      return (candidates, theoremNames, projectAxioms, otherConsumers.push (declName, info.value))
+    | _ => return acc
 
 private def directProjectTheoremDependencyNames
     (projectTheorems : NameSet) (declName : Name) (value : Expr) : Array Name :=
@@ -191,7 +190,6 @@ private def collectEntries
     (candidates : Array Candidate) (projectTheorems projectAxioms : NameSet) :
     CommandElabM (Array Entry × NameMap (Array String)) := do
   let env ← getEnv
-  let moduleOf := declarationModuleLookup env
   let simpTheorems := simpExtension.getState env
   let mut entries := #[]
   let mut theoremDependents : NameMap (Array String) := {}
@@ -206,7 +204,7 @@ private def collectEntries
     let directWrapperOf := directWrapperTarget.map fun name => name.toString
     let directWrapperTargetModule :=
       directWrapperTarget.bind fun name =>
-        (moduleOf name).map fun moduleName => moduleName.toString
+        (declarationModule? env name).map fun moduleName => moduleName.toString
     let crossModuleDirectWrapper :=
       match directWrapperTargetModule with
       | some targetModule => targetModule != candidate.moduleName.toString
@@ -794,13 +792,15 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
     CommandElabM Json := do
   let env ← getEnv
   let start ← IO.monoMsNow
-  let moduleOf := declarationModuleLookup env
-  let constants := env.constants.toList.filter fun (name, _) =>
-    ((moduleOf name).map projectModule?).getD false
-  let count := constants.length
+  let constants : Array (Name × ConstantInfo × Name) ←
+    env.constants.foldM (init := #[]) fun constants name info => do
+      let some moduleName := declarationModule? env name | return constants
+      unless projectModule? moduleName do return constants
+      return constants.push (name, info, moduleName)
+  let count := constants.size
   let collected ← IO.monoMsNow
   logInfo m!"Declaration graph: collected {count} constants in {collected - start} ms."
-  let names := constants.foldl (init := NameSet.empty) fun names (name, _) => names.insert name
+  let names := constants.foldl (init := NameSet.empty) fun names (name, _, _) => names.insert name
   let mut rows : Array (Name × Json) := #[]
   let mut consumers : NameMap (Array String) := {}
   let auditRows := audit.getArr?.toOption.getD #[]
@@ -808,8 +808,7 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
     match (row.getObjValAs? String "name").toOption with
     | some name => result.insert name.toName row
     | none => result
-  for (name, info) in constants do
-    let moduleName := (moduleOf name).get!
+  for (name, info, moduleName) in constants do
     let ranges ← findDeclarationRangesCore? name
     let kind := match info with
       | .thmInfo _ => "theorem"
