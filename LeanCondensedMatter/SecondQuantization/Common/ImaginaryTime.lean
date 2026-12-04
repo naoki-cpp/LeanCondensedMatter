@@ -3,9 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolu
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointMixedLegOrder
 
 set_option linter.style.header false
 

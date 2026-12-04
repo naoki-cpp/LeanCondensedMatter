@@ -1,4 +1,3 @@
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.MeasurableSpace.Constructions
@@ -8,7 +7,7 @@ set_option linter.style.header false
 /-!
 # Finite signatures of imaginary-time event orders
 
-Two-point and arbitrary-external imaginary-time event orders are classified by finite sets of strict
+Arbitrary-external imaginary-time event orders are classified by finite sets of strict
 event-time comparisons. Equal-time configurations belong to signature fibers as well. These fibers
 are Borel measurable; the construction does not depend on particle statistics.
 -/
@@ -59,49 +58,6 @@ private theorem measurable_strictOrderSignature
   rintro ⟨a, b⟩
   apply measurable_to_prop
   simpa [strictOrderSignature] using measurableSet_lt (htime a) (htime b)
-
-/-- Finite truth table of the strict pairwise comparisons between mixed two-point events. -/
-abbrev TwoPointOrderSignature (n : ℕ) :=
-  Finset (TwoPointTimedEvent n × TwoPointTimedEvent n)
-
-/-- The finite set of strict mixed-event comparisons true at one interaction-time assignment. -/
-noncomputable def twoPointOrderSignature {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
-    TwoPointOrderSignature n :=
-  strictOrderSignature (fun σ event => twoPointTimedEventTime τ τ' σ event) σ
-
-/-- Equality of finite signatures is exactly agreement of all strict two-point event-time
-comparisons, including the equality cases determined by their absence. -/
-theorem twoPointOrderSignature_eq_iff {n : ℕ}
-    (τ τ' : ℝ) (σ υ : Fin n → ℝ) :
-    twoPointOrderSignature τ τ' σ = twoPointOrderSignature τ τ' υ ↔
-      ∀ a b : TwoPointTimedEvent n,
-        (twoPointTimedEventTime τ τ' σ a < twoPointTimedEventTime τ τ' σ b ↔
-          twoPointTimedEventTime τ τ' υ a < twoPointTimedEventTime τ τ' υ b) := by
-  exact strictOrderSignature_eq_iff
-    (fun σ event => twoPointTimedEventTime τ τ' σ event) σ υ
-
-private theorem measurable_twoPointOrderSignature {n : ℕ} (τ τ' : ℝ) :
-    Measurable (twoPointOrderSignature τ τ' :
-      (Fin n → ℝ) → TwoPointOrderSignature n) := by
-  exact measurable_strictOrderSignature
-    (fun σ event => twoPointTimedEventTime τ τ' σ event)
-    (fun event => by
-      convert (continuous_sumEventTime (twoPointExternalTimes τ τ') event).measurable using 1
-      funext σ
-      cases event <;> rfl)
-
-/-- Fiber of the finite mixed-order signature map over a prescribed signature. -/
-def twoPointOrderSignatureFiber {n : ℕ} (τ τ' : ℝ)
-    (s : TwoPointOrderSignature n) : Set (Fin n → ℝ) :=
-  {σ | twoPointOrderSignature τ τ' σ = s}
-
-theorem measurableSet_twoPointOrderSignatureFiber {n : ℕ} (τ τ' : ℝ)
-    (s : TwoPointOrderSignature n) :
-    MeasurableSet (twoPointOrderSignatureFiber τ τ' s) := by
-  classical
-  change MeasurableSet
-    (twoPointOrderSignature τ τ' ⁻¹' ({s} : Set (TwoPointOrderSignature n)))
-  exact measurable_twoPointOrderSignature (n := n) τ τ' (MeasurableSet.singleton s)
 
 /-!
 ## Arbitrary even external insertions

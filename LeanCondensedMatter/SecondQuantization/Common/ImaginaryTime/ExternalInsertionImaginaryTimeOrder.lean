@@ -69,6 +69,44 @@ noncomputable def orderedExternalInsertionTimedEvents {E n : ℕ}
     (externalInsertionTimedEventBeforeOrEqual externalTime σ)
     (canonicalExternalInsertionTimedEvents E n)
 
+/-- The two fixed external times in their canonical external-event order. -/
+def twoPointExternalTimes (τ τ' : ℝ) : Fin 2 → ℝ :=
+  fun e => if e = 0 then τ else τ'
+
+@[simp]
+theorem twoPointExternalTimes_zero (τ τ' : ℝ) : twoPointExternalTimes τ τ' 0 = τ := by
+  simp [twoPointExternalTimes]
+
+@[simp]
+theorem twoPointExternalTimes_one (τ τ' : ℝ) : twoPointExternalTimes τ τ' 1 = τ' := by
+  simp [twoPointExternalTimes]
+
+/-- At order zero, two external events are sorted by time, with the first event
+retaining priority at equal times. -/
+theorem orderedExternalInsertionTimedEvents_two_zero (τ τ' : ℝ) (σ : Fin 0 → ℝ) :
+    orderedExternalInsertionTimedEvents (E := 1) (twoPointExternalTimes τ τ') σ =
+      if τ < τ' then [Sum.inl 1, Sum.inl 0] else [Sum.inl 0, Sum.inl 1] := by
+  classical
+  have hrank : externalInsertionTimedEventRank (E := 1) (n := 0) (Sum.inl 0) ≤
+      externalInsertionTimedEventRank (E := 1) (n := 0) (Sum.inl 1) := by decide
+  have hrel : externalInsertionTimedEventBeforeOrEqual (E := 1) (twoPointExternalTimes τ τ')
+      σ (Sum.inl 0) (Sum.inl 1) ↔ ¬ τ < τ' := by
+    rw [externalInsertionTimedEventBeforeOrEqual,
+      Combinatorics.stableTimedEventBeforeOrEqual_iff]
+    change τ' < τ ∨ (τ = τ' ∧ _) ↔ ¬ τ < τ'
+    constructor
+    · rintro (h | ⟨h, _⟩)
+      · exact not_lt_of_gt h
+      · exact not_lt_of_ge h.ge
+    · intro h
+      rcases lt_or_eq_of_le (le_of_not_gt h) with hlt | heq
+      · exact Or.inl hlt
+      · exact Or.inr ⟨heq.symm, hrank⟩
+  have hcanonical : canonicalExternalInsertionTimedEvents 1 0 = [Sum.inl 0, Sum.inl 1] := by
+    decide
+  by_cases h : τ < τ' <;>
+    simp [orderedExternalInsertionTimedEvents, hcanonical, List.insertionSort_nil, hrel, h]
+
 private theorem orderedExternalInsertionTimedEvents_perm {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     List.Perm (orderedExternalInsertionTimedEvents externalTime σ)
@@ -1196,6 +1234,24 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign_paired
   by_cases h : τ < τ'
   · simpa [pairedExternalTimes, h] using (show (-1 : ℤˣ) ^ 4 = 1 by decide)
   · simp [pairedExternalTimes, h]
+
+/-- At two external insertions, the full atomic permutation reverses sign
+exactly when the two external fields are exchanged. Interaction times,
+including all equal-time ties, impose no further sign. -/
+theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign_twoPoint
+    {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
+    Equiv.Perm.sign
+        (externalInsertionStandardToMixedAtomicPositionEquiv
+          (E := 1) (twoPointExternalTimes τ τ') σ) =
+      (if τ < τ' then (-1 : ℤˣ) else 1) := by
+  classical
+  rw [externalInsertionStandardToMixedAtomicPositionEquiv_sign]
+  change (-1 : ℤˣ) ^ (∑ a : Fin 2, ∑ b : Fin 2,
+    if a.val < b.val ∧ twoPointExternalTimes τ τ' a < twoPointExternalTimes τ τ' b
+    then 1 else 0) = _
+  simp only [Fin.sum_univ_two]
+  by_cases h : τ < τ' <;> simp [h]
+
 
 end Common
 end SecondQuantization
