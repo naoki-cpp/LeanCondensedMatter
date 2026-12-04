@@ -232,9 +232,9 @@ noncomputable def realSpaceRashbaSpinDisplacementResponseChannel
     (sourceValue : ℝ) :
     QuantumTheory.LinearResponse.ResponseChannel
       (FiniteLatticeHilbertFock (SpinfulSite Site)) :=
-  SecondQuantization.Fermionic.Transport.boundedSpinDisplacementDirectionalResponseChannel
-    geometry measured source (realSpaceRashbaHopping geometry bond onsite exchange)
-    hbar q spinScale component sourceValue
+  SecondQuantization.Fermionic.Transport.boundedProperCurrentDirectionalResponseChannel
+    (spinfulGeometry geometry) measured source (realSpaceRashbaHopping geometry bond onsite exchange)
+    hbar q (spinOneBodyLinear spinScale component) sourceValue
 
 /-- The stationary, source-normalized finite-time Rashba proper-current
 response is the displacement susceptibility's upper boundary minus its
