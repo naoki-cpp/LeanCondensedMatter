@@ -410,9 +410,6 @@ using a zero-consumer signal as grounds for changing its retention.
   At arbitrary time assignments, if all external vertices are in one component, the signed
   amplitude factors into the standalone external component amplitude and the standalone vacuum
   component amplitudes. Includes the two-external case without a strict-time assumption.
-- `SecondQuantization.Fermionic.FixedExternalTwoPointWickDiagram.mixedPairContractionValue_eq_orderedTwoPointLegPairContraction` —
-  The contraction used by a normalized mixed pair is the density-state contraction of the two fixed
-  standard legs represented by its endpoints.
 - `SecondQuantization.Fermionic.QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_components` —
   The Wick contraction integrand of an assembled vertex order is the product of the contraction
   integrands of its connected components, evaluated on the corresponding restricted time
