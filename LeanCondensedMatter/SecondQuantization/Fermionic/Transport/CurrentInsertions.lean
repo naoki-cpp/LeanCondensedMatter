@@ -602,10 +602,15 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
   have hcard : ∀ B ∈ currentPairPartition.parts, B.card = 2 := by decide
   have hsep : ∀ B ∈ currentPairPartition.parts, ∀ C ∈ currentPairPartition.parts,
       B ≠ C → (∀ x ∈ B, ∀ y ∈ C, x < y) ∨ (∀ x ∈ B, ∀ y ∈ C, y < x) := by decide
+  have hEven : ∀ B : currentPairPartition.parts, Even (B : Finset (Fin 4)).card :=
+    fun B => by rw [hcard B.1 B.2]; decide
+  have hsign : externalPartitionSourceSign (E := 2) currentPairPartition = 1 :=
+    externalPartitionSourceSign_eq_one_of_separated currentPairPartition hEven
+      (fun B C hne => hsep B.1 B.2 C.1 C.2 (fun h => hne (Subtype.ext h)))
   have hgroup := externalSubsetMomentSeries_grouped_cumulant (E := 2) ε β hβ g
     (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
-    currentPairPartition (fun B => by rw [hcard B.1 B.2]; decide)
-    (fun B C hne => hsep B.1 B.2 C.1 C.2 (fun h => hne (Subtype.ext h)))
+    currentPairPartition hEven
+  rw [hsign, map_one, one_mul] at hgroup
   have hselect : (Finset.univ.filter (fun π : Finpartition (Finset.univ : Finset (Fin 4)) =>
       ∀ σ, currentPairPartition ≤ σ → π ≤ σ → σ = ⊤)) =
       Finset.univ.filter (fun π => ¬ π ≤ currentPairPartition) := by
@@ -616,13 +621,22 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
   rw [hselect] at hgroup
   rw [← hgroup]
   change _ = Finpartition.cumulantFromMoment
-    (fun C : Finset (Finset (Fin 4)) => M (C.biUnion id))
+    (fun C : Finset (Finset (Fin 4)) =>
+      PowerSeries.C (if h : C.biUnion id ⊆ Finset.univ then
+        externalPartitionSourceSign (E := 2) (currentPairPartition.restrict h) else 1) *
+        M (C.biUnion id))
     ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4)))
   rw [Finpartition.cumulantFromMoment_pair _
     (by decide : ({0, 1} : Finset (Fin 4)) ≠ {2, 3})]
   have hu : ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))).biUnion id = Finset.univ := by decide
   rw [hu]
-  simp only [Finset.singleton_biUnion, id_eq]
+  simp only [Finset.singleton_biUnion, id_eq, dif_pos (Finset.subset_univ _)]
+  have hL : ({0, 1} : Finset (Fin 4)) ∈ currentPairPartition.parts := by decide
+  have hR : ({2, 3} : Finset (Fin 4)) ∈ currentPairPartition.parts := by decide
+  rw [Finpartition.restrict_self, hsign,
+    Finpartition.restrict_self_part_eq_top currentPairPartition hL,
+    Finpartition.restrict_self_part_eq_top currentPairPartition hR,
+    externalPartitionSourceSign_top, externalPartitionSourceSign_top, map_one, one_mul, one_mul, one_mul]
   rw [← currentFullSubsetMoment_eq_vacuumFree]
   change M Finset.univ - _ = M Finset.univ - M {0, 1} * M {2, 3}
   congr 1

@@ -416,41 +416,75 @@ theorem externalSubsetMomentSeries_eq_signedConnected
     (externalSubsetMomentSeries_eq_signedConnected_nonempty_even ε β hβ g labels times)
 
 open Classical in
-/-- The ordinary cumulant of vacuum-normalized even composite insertions is
-the signed elementary connected-partition sum selected by connectivity of
-the composite grouping. Pairwise separated even grouping blocks guarantee
-unit coarse signs, while odd refined blocks vanish termwise. -/
+/-- The ordinary cumulant of even composite insertions in their grouped order.
+The source sign of the restricted grouping converts each ambient-order moment
+to the grouped order. This correction permits interleaved even groups. -/
 theorem externalSubsetMomentSeries_grouped_cumulant
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} (ρ : Finpartition S)
-    (heven : ∀ B : ρ.parts, Even (B : Finset (Fin (2 * E))).card)
-    (hsep : ∀ B C : ρ.parts, B ≠ C →
-      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
-      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
+    (heven : ∀ B : ρ.parts, Even (B : Finset (Fin (2 * E))).card) :
     Finpartition.cumulantFromMoment
       (fun C : Finset (Finset (Fin (2 * E))) =>
-        externalSubsetMomentSeries ε β g labels times (C.biUnion id)) ρ.parts =
-      ∑ π ∈ Finset.univ.filter
-        (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤),
-        PowerSeries.C (externalPartitionSourceSign π) *
-          Finpartition.partitionProduct
-            (externalSubsetConnectedDiagramSeries ε β g labels times) π := by
+        PowerSeries.C (if h : C.biUnion id ⊆ S then
+          externalPartitionSourceSign (ρ.restrict h) else 1) *
+          externalSubsetMomentSeries ε β g labels times (C.biUnion id)) ρ.parts =
+      PowerSeries.C (externalPartitionSourceSign ρ) *
+        ∑ π ∈ Finset.univ.filter
+          (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤),
+          PowerSeries.C (externalPartitionSourceSign π) *
+            Finpartition.partitionProduct
+              (externalSubsetConnectedDiagramSeries ε β g labels times) π := by
   classical
   let κ := externalSubsetConnectedDiagramSeries ε β g labels times
-  simp_rw [externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times]
-  unfold externalSubsetSignedConnectedMomentSeries
+  let c (T : Finset (Fin (2 * E))) : ℂ :=
+    if h : T ⊆ S then externalPartitionSourceSign (ρ.restrict h) else 1
+  let w (T : Finset (Fin (2 * E))) (π : Finpartition T) :=
+    PowerSeries.C (c T * externalPartitionSourceSign π)
+  have hMom (T : Finset (Fin (2 * E))) :
+      PowerSeries.C (c T) * externalSubsetMomentSeries ε β g labels times T =
+        Finpartition.weightedMomentFromCumulant w κ T := by
+    rw [externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times T,
+      externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant,
+      Finpartition.weightedMomentFromCumulant, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun π _ => by simp [w, κ, map_mul, mul_assoc]
+  have hc : c S = externalPartitionSourceSign ρ := by
+    simp [c, Finpartition.restrict_self]
+  change Finpartition.cumulantFromMoment
+    (fun C : Finset (Finset (Fin (2 * E))) =>
+      PowerSeries.C (c (C.biUnion id)) *
+        externalSubsetMomentSeries ε β g labels times (C.biUnion id)) ρ.parts = _
+  simp_rw [hMom]
+  rw [Finset.mul_sum]
+  have hsum : (∑ π ∈ Finset.univ.filter
+      (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤),
+      w S π * Finpartition.partitionProduct κ π) =
+      ∑ π ∈ Finset.univ.filter
+        (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤),
+        PowerSeries.C (externalPartitionSourceSign ρ) *
+          (PowerSeries.C (externalPartitionSourceSign π) * Finpartition.partitionProduct κ π) := by
+    exact Finset.sum_congr rfl fun π _ => by simp [w, hc, map_mul, mul_assoc]
+  rw [← hsum]
   apply Finpartition.cumulantFromMoment_grouped_weightedMomentFromCumulant
   intro σ hσ Q
-  change PowerSeries.C (externalPartitionSourceSign (σ.bind fun B hB => Q ⟨B, hB⟩)) *
-    Finpartition.partitionProduct κ (σ.bind fun B hB => Q ⟨B, hB⟩) =
-      ∏ B : σ.parts, PowerSeries.C (externalPartitionSourceSign (Q B)) *
-        Finpartition.partitionProduct κ (Q B)
+  let P (B : σ.parts) := ρ.restrict (σ.le B.2)
+  have hP (B : σ.parts) (D : (P B).parts) : Even (D : Finset (Fin (2 * E))).card := by
+    apply heven ⟨D.1, ?_⟩
+    rw [← Finpartition.bind_restrict_eq_of_le hσ]
+    exact Finpartition.mem_bind.mpr ⟨B.1, B.2, D.2⟩
+  have hρ := externalPartitionSourceSign_bind σ P hP
+  change externalPartitionSourceSign (σ.bind fun B hB => ρ.restrict (σ.le hB)) = _ at hρ
+  rw [Finpartition.bind_restrict_eq_of_le hσ] at hρ
+  have hcB (B : σ.parts) : c B.1 = externalPartitionSourceSign (P B) := by
+    simp [c, P, σ.le B.2]
   rw [Finpartition.partitionProduct_bind, ← Finset.univ_eq_attach]
   by_cases hE : ∀ (B : σ.parts) (D : (Q B).parts), Even (D : Finset (Fin (2 * E))).card
-  · rw [externalPartitionSourceSign_bind σ Q hE,
-      externalPartitionSourceSign_eq_one_of_coarsening_separated hσ heven hsep,
-      one_mul, map_prod, Finset.prod_mul_distrib]
+  · have hw : w S (σ.bind fun B hB => Q ⟨B, hB⟩) =
+        ∏ B : σ.parts, w B.1 (Q B) := by
+      simp only [w, hc, hcB, externalPartitionSourceSign_bind σ Q hE, hρ]
+      rw [mul_mul_mul_comm, externalPartitionSourceSign_mul_self, one_mul,
+        ← Finset.prod_mul_distrib, map_prod]
+    rw [hw, Finset.prod_mul_distrib]
   · push_neg at hE
     obtain ⟨B, D, hD⟩ := hE
     have hz : Finpartition.partitionProduct κ (Q B) = 0 := by

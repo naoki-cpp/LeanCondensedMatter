@@ -98,39 +98,13 @@ theorem externalPartitionSourceSign_bind
   exact Finpartition.pow_orderedBlockInversionCount_bind σ Q heven
     (by norm_num [Common.Statistics.zetaInt_fermion])
 
-/-- Above a grouping with even separated blocks, every coarsening has unit
-Koszul weight, even when its blocks are not themselves separated. -/
-theorem externalPartitionSourceSign_eq_one_of_coarsening_separated
-    {S : Finset (Fin (2 * E))} {ρ σ : Finpartition S} (h : ρ ≤ σ)
-    (heven : ∀ B : ρ.parts, Even (B : Finset (Fin (2 * E))).card)
-    (hsep : ∀ B C : ρ.parts, B ≠ C →
-      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
-      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
-    externalPartitionSourceSign σ = 1 := by
-  classical
-  let Q (B : σ.parts) := ρ.restrict (σ.le B.2)
-  have hmem (B : σ.parts) (C : (Q B).parts) : C.1 ∈ ρ.parts := by
-    obtain ⟨hC0, D, hD, hDC⟩ := Finpartition.mem_restrict_iff.mp C.2
-    obtain ⟨B', hB', hDB'⟩ := h hD
-    have hBB' : B.1 = B' := Finpartition.eq_of_inf_ne_bot B.2 hB'
-      (show C.1 ≤ B.1 from (Q B).le C.2)
-      (show C.1 ≤ B' from hDC ▸ inf_le_left.trans hDB') hC0
-    rw [← hBB'] at hDB'
-    rw [inf_eq_left.2 hDB'] at hDC
-    exact hDC ▸ hD
-  have hE (B : σ.parts) (C : (Q B).parts) :
-      Even (C : Finset (Fin (2 * E))).card := heven ⟨C.1, hmem B C⟩
-  have hQ (B : σ.parts) : externalPartitionSourceSign (Q B) = 1 := by
-    apply externalPartitionSourceSign_eq_one_of_separated _ (hE B)
-    intro C D hne
-    exact hsep ⟨C.1, hmem B C⟩ ⟨D.1, hmem B D⟩
-      (fun hCD => hne (Subtype.ext (congrArg Subtype.val hCD)))
-  have hfactor := externalPartitionSourceSign_bind σ Q hE
-  change externalPartitionSourceSign
-      (σ.bind fun B hB => ρ.restrict (σ.le hB)) = _ at hfactor
-  rw [Finpartition.bind_restrict_eq_of_le h, externalPartitionSourceSign_eq_one_of_separated
-    ρ heven hsep] at hfactor
-  simpa [hQ] using hfactor.symm
+/-- The canonical source weight is involutive. -/
+theorem externalPartitionSourceSign_mul_self
+    {S : Finset (Fin (2 * E))} (σ : Finpartition S) :
+    externalPartitionSourceSign σ * externalPartitionSourceSign σ = 1 := by
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  rw [← mul_pow]
+  simp [Common.Statistics.zetaInt_fermion]
 
 /-- For every vacuum-free physical Wick diagram, its source external-partition
 shuffle sign equals the sign obtained from the actual full-graph connected

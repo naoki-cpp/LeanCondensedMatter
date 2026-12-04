@@ -160,4 +160,15 @@ theorem eq_bot_or_eq_top_of_card_two {S : Finset α} (hcard : S.card = 2)
     obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp hc
     exact ⟨{x}, Finpartition.mem_bot_iff.mpr ⟨x, π.le hB (by simp), rfl⟩, le_rfl⟩
 
+/-- Restriction to the entire support leaves the partition unchanged. -/
+theorem restrict_self (ρ : Finpartition a) : ρ.restrict (le_rfl : a ≤ a) = ρ := by
+  ext D
+  rw [mem_restrict_iff]
+  constructor
+  · rintro ⟨_, A, hA, h⟩
+    rw [inf_eq_left.mpr (ρ.le hA)] at h
+    simpa [← h] using hA
+  · intro h
+    exact ⟨ρ.ne_bot h, D, h, inf_eq_left.mpr (ρ.le h)⟩
+
 end Finpartition
