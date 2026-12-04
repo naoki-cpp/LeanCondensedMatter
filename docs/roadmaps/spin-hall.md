@@ -423,8 +423,8 @@ J_i^a(0) = dΓ(δ_H({X_i,S_a}/2))
 ∂_A J_i^a(0) = (i/ℏ)[-B_j,D_i^a].
 ```
 
-The shared `boundedSpinDisplacementDirectionalResponseChannel`
-uses this derived contact, explicitly multiplying by the source
+The shared `boundedProperCurrentDirectionalResponseChannel` takes an arbitrary
+fixed one-body observable (specialized here to spin) and uses this derived contact, explicitly multiplying by the source
 profile at observation time. Its `_peierls` theorem establishes
 the zero-source value and unit-source weak algebraic derivative;
 its `_retardedKernel` theorem decomposes the mixed retarded kernel
@@ -486,10 +486,8 @@ The generic `ResponseChannel.finiteTimeAdiabaticResponse_of_displacement`
 uses the existing stationary-lag reduction and equal-time contact identity
 to identify its left side with the full source-normalized response of the
 channel measuring J, when its contact equals (i/ℏ)[-B,D].
-The real-space Rashba specialization
-`realSpaceRashbaSpinDisplacement_finiteTimeAdiabaticResponse` uses the same
-actual hopping Hamiltonian, geometric charge source, and unit source factor
-as the previously constructed channel.
+The finite lattice channel uses the same hopping Hamiltonian, geometric
+charge source, and unit source factor.
 
 The upper endpoint remains at finite T. This is not a static or DC
 conductivity result.
@@ -510,9 +508,8 @@ and uniqueness of limits to give
 R_J(ω,η) = (η−iω) χ^R_{D,B}(ω,η),    η > 0.
 ```
 
-The actual finite planar Rashba specialization is
-`realSpaceRashbaSpinDisplacement_infiniteTimeAdiabaticResponse`, reusing
-its existing finite-time theorem via the common boundary-to-limit result.
+The common `ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement`
+provides this result directly, without a separate Rashba wrapper.
 No extra spectral-basis, decay or integrability assumptions are needed
 beyond the bounded free system, stationary expectation and positive η.
 This identity is for the vector-potential source. The electric-field
@@ -530,14 +527,14 @@ the complex driving rate is nonzero. Thus for η > 0,
 σ^a_ij(ω,η) = R_J/(V z) = −χ^R_{D_i^a,B_j}(ω,η)/V.
 ```
 
-`realSpaceRashbaSpinDisplacement_conductivity_eq` instantiates this
-identity using the actual finite planar Rashba Hamiltonian, the same
-spin-displacement and geometric charge source, and a stationary
-expectation. Transverse choices give the proper spin Hall component.
+`boundedProperCurrentDirectionalResponseChannel_conductivity_eq` instantiates this
+identity for any fixed one-body observable, the matching finite hopping
+Hamiltonian, geometric charge source and stationary expectation. Its spin
+specialization gives the proper spin Hall component for transverse directions.
 The sign follows the repository's source and Fourier conventions.
 
 For supplied finite energy-eigenbasis data,
-`realSpaceRashbaSpinDisplacement_conductivity_eq_finiteLehmannTable`
+`boundedProperCurrentDirectionalResponseChannel_conductivity_eq_finiteLehmannTable`
 uses the existing `finiteLehmannTableOfEigenbasis` and
 `finiteLehmannTableResponse` for D and B, rather than defining another
 spectral sum or conductivity table. The contact is already accounted

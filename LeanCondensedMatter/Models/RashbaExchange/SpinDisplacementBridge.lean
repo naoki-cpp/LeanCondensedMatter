@@ -3,7 +3,7 @@ import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
-import LeanCondensedMatter.Transport.Core.ConductivityNormalization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 
@@ -232,202 +232,9 @@ noncomputable def realSpaceRashbaSpinDisplacementResponseChannel
     (sourceValue : ℝ) :
     QuantumTheory.LinearResponse.ResponseChannel
       (FiniteLatticeHilbertFock (SpinfulSite Site)) :=
-  SecondQuantization.Fermionic.Transport.boundedSpinDisplacementDirectionalResponseChannel
-    geometry measured source (realSpaceRashbaHopping geometry bond onsite exchange)
-    hbar q spinScale component sourceValue
-
-/-- The stationary, source-normalized finite-time Rashba proper-current
-response is the displacement susceptibility's upper boundary minus its
-phase-weighted transform multiplied by the adiabatic exponent.
-The physical contact cancels the equal-time lower boundary. -/
-theorem realSpaceRashbaSpinDisplacement_finiteTimeAdiabaticResponse
-    {Site : Type*} [LinearOrder Site] [Fintype Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
-    (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ)
-    (measured source : (ℝ × ℝ) →ₗ[ℝ] ℝ)
-    (hbar q spinScale : ℝ) (hhbar : 0 < hbar)
-    (component : QuantumTheory.SpinHalf.SpinSpace)
-    (expectation : QuantumTheory.LinearResponse.NormalizedExpectation
-      (FiniteLatticeHilbertFock (SpinfulSite Site)))
-    (hstationary : QuantumTheory.LinearResponse.IsStationary
-      (QuantumTheory.LinearResponse.freePropagatorGroup
-        (realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar)) expectation)
-    (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) :
-    let system := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
-    let channel := realSpaceRashbaSpinDisplacementResponseChannel
-      geometry bond onsite exchange measured source hbar q spinScale component 1
-    let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-      ((spinfulGeometry geometry).directionalPosition measured)
-      (spinOneBodyLinear (Site := Site) spinScale component))
-    let K := fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility
-      (QuantumTheory.LinearResponse.freePropagatorGroup system) hbar
-      expectation D channel.source τ 0
-    channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)
-      hbar expectation ω η T =
-      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η T * K T -
-        (Complex.I * (ω : ℂ) - (η : ℂ)) *
-          QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform K ω η T := by
-  let system := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
-  let channel := realSpaceRashbaSpinDisplacementResponseChannel
-    geometry bond onsite exchange measured source hbar q spinScale component 1
-  let D := LinearMap.symmetrizedProduct (K := ℂ)
-    ((spinfulGeometry geometry).directionalPosition measured)
-    (spinOneBodyLinear (Site := Site) spinScale component)
-  have hJ : channel.measured =
-      (Complex.I / (system.hbar : ℂ)) •
-        ⁅system.hamiltonian.1, boundedOneBodyOperator D⁆ := by
-    let H := (realSpaceRashbaHopping geometry bond onsite exchange).operator
-    change boundedOneBodyOperator
-        (QuantumTheory.ConservationLaw.heisenbergEvolution hbar H D) =
-      (Complex.I / (hbar : ℂ)) • ⁅boundedOneBodyOperator H, boundedOneBodyOperator D⁆
-    exact map_heisenbergEvolution (boundedOneBodyOperator (Site := SpinfulSite Site)) hbar H D
-  have hC : channel.observableVariation =
-      (Complex.I / (system.hbar : ℂ)) • ⁅-channel.source, boundedOneBodyOperator D⁆ := by
-    change (((1 : ℝ) : ℂ) • ((Complex.I / (hbar : ℂ)) •
-      ⁅-channel.source, boundedOneBodyOperator D⁆)) =
-        (Complex.I / (hbar : ℂ)) • ⁅-channel.source, boundedOneBodyOperator D⁆
-    rw [Complex.ofReal_one, one_smul]
-  exact channel.finiteTimeAdiabaticResponse_of_displacement system expectation
-    hstationary (boundedOneBodyOperator D) hJ hC ω η hT
-
-/-- At fixed positive switching rate the stationary proper-current/charge
-response of the actual finite planar Rashba hopping is the displacement
-susceptibility multiplied by minus the adiabatic exponent. This takes the
-observation-time limit only, with no zero-rate or bulk/DC assertion. -/
-theorem realSpaceRashbaSpinDisplacement_infiniteTimeAdiabaticResponse
-    {Site : Type*} [LinearOrder Site] [Fintype Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
-    (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ)
-    (measured source : (ℝ × ℝ) →ₗ[ℝ] ℝ)
-    (hbar q spinScale : ℝ) (hhbar : 0 < hbar)
-    (component : QuantumTheory.SpinHalf.SpinSpace)
-    (expectation : QuantumTheory.LinearResponse.NormalizedExpectation
-      (FiniteLatticeHilbertFock (SpinfulSite Site)))
-    (hstationary : QuantumTheory.LinearResponse.IsStationary
-      (QuantumTheory.LinearResponse.freePropagatorGroup
-        (realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar)) expectation)
-    (ω η : ℝ) (hη : 0 < η) :
-    let system := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
-    let channel := realSpaceRashbaSpinDisplacementResponseChannel
-      geometry bond onsite exchange measured source hbar q spinScale component 1
-    let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-      ((spinfulGeometry geometry).directionalPosition measured)
-      (spinOneBodyLinear (Site := Site) spinScale component))
-    channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)
-      hbar expectation ω η =
-      -(Complex.I * (ω : ℂ) - (η : ℂ)) *
-        QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility
-          (QuantumTheory.LinearResponse.freePropagatorGroup system) hbar
-          expectation D channel.source ω η := by
-  let system := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
-  let channel := realSpaceRashbaSpinDisplacementResponseChannel
-    geometry bond onsite exchange measured source hbar q spinScale component 1
-  let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-    ((spinfulGeometry geometry).directionalPosition measured)
-    (spinOneBodyLinear (Site := Site) spinScale component))
-  exact channel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary system expectation
-    hstationary D ω η hη (fun T hT =>
-      realSpaceRashbaSpinDisplacement_finiteTimeAdiabaticResponse
-        geometry bond onsite exchange measured source hbar q spinScale hhbar
-        component expectation hstationary ω η hT)
-
-/-- The finite-volume electric-field response of the proper spin current.
-The same vector-potential factor that occurs in the displacement-derivative
-identity cancels the electric-field normalization, with the opposite sign.
-The directions and spin component are arbitrary; transverse components
-give the corresponding proper spin Hall conductivity. -/
-theorem realSpaceRashbaSpinDisplacement_conductivity_eq
-    {Site : Type*} [LinearOrder Site] [Fintype Site]
-    (volume : QuantumTheory.Transport.PositiveVolume)
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
-    (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ)
-    (measured source : (ℝ × ℝ) →ₗ[ℝ] ℝ)
-    (hbar q spinScale : ℝ) (hhbar : 0 < hbar)
-    (component : QuantumTheory.SpinHalf.SpinSpace)
-    (expectation : QuantumTheory.LinearResponse.NormalizedExpectation
-      (FiniteLatticeHilbertFock (SpinfulSite Site)))
-    (hstationary : QuantumTheory.LinearResponse.IsStationary
-      (QuantumTheory.LinearResponse.freePropagatorGroup
-        (realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar)) expectation)
-    (ω η : ℝ) (hη : 0 < η) :
-    let system := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
-    let channel := realSpaceRashbaSpinDisplacementResponseChannel
-      geometry bond onsite exchange measured source hbar q spinScale component 1
-    let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-      ((spinfulGeometry geometry).directionalPosition measured)
-      (spinOneBodyLinear (Site := Site) spinScale component))
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
-      (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)
-        hbar expectation ω η) =
-      -QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility
-        (QuantumTheory.LinearResponse.freePropagatorGroup system) hbar
-        expectation D channel.source ω η / (volume.volume : ℂ) := by
-  dsimp only
-  rw [realSpaceRashbaSpinDisplacement_infiniteTimeAdiabaticResponse
-    geometry bond onsite exchange measured source hbar q spinScale hhbar
-    component expectation hstationary ω η hη]
-  have hz : Complex.I * (ω : ℂ) - (η : ℂ) =
-      QuantumTheory.Transport.adiabaticElectricFieldFactor ω η := by
-    rw [QuantumTheory.Transport.adiabaticElectricFieldFactor, sub_eq_add_neg, add_comm]
-  rw [hz]
-  exact QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential_neg_factor
-    volume ω η (Or.inr (ne_of_gt hη)) _
-
-/-- The finite-volume proper spin conductivity can be evaluated using the
-existing scalar Lehmann table of the displacement and charge source. No
-separate current/contact table is needed after the exact cancellation.
-This theorem assumes supplied finite eigenbasis data; it is not a computed
-nonzero benchmark or a zero-rate/thermodynamic limit. -/
-theorem realSpaceRashbaSpinDisplacement_conductivity_eq_finiteLehmannTable
-    {Site ι : Type*} [LinearOrder Site] [Fintype Site] [Fintype ι]
-    (volume : QuantumTheory.Transport.PositiveVolume)
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
-    (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ)
-    (measured source : (ℝ × ℝ) →ₗ[ℝ] ℝ)
-    (hbar q spinScale : ℝ) (hhbar : 0 < hbar)
-    (component : QuantumTheory.SpinHalf.SpinSpace)
-    (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData
-      (realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar) ι)
-    (ω η : ℝ) (hη : 0 < η) :
-    let system := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
-    let channel := realSpaceRashbaSpinDisplacementResponseChannel
-      geometry bond onsite exchange measured source hbar q spinScale component 1
-    let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-      ((spinfulGeometry geometry).directionalPosition measured)
-      (spinOneBodyLinear (Site := Site) spinScale component))
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
-      (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)
-        hbar (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data) ω η) =
-      -QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar ω η
-        (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis system data D channel.source) /
-        (volume.volume : ℂ) := by
-  let system := realSpaceRashbaFreeSystem geometry bond onsite exchange hbar hhbar
-  let channel := realSpaceRashbaSpinDisplacementResponseChannel
-    geometry bond onsite exchange measured source hbar q spinScale component 1
-  let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-    ((spinfulGeometry geometry).directionalPosition measured)
-    (spinOneBodyLinear (Site := Site) spinScale component))
-  dsimp only
-  rw [realSpaceRashbaSpinDisplacement_conductivity_eq volume
-    geometry bond onsite exchange measured source hbar q spinScale hhbar
-    component (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data)
-    (QuantumTheory.LinearResponse.isStationary_eigenbasisNormalizedExpectation system data) ω η hη]
-  change -QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility
-      (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar
-      (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data)
-      D channel.source ω η / (volume.volume : ℂ) =
-    -QuantumTheory.LinearResponse.finiteLehmannTableResponse system.hbar ω η
-      (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis system data D channel.source) /
-      (volume.volume : ℂ)
-  rw [QuantumTheory.LinearResponse.finiteLehmannTableResponse_ofEigenbasis
-      system data D channel.source ω η,
-    QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-      system data D channel.source ω η hη]
-
+  SecondQuantization.Fermionic.Transport.boundedProperCurrentDirectionalResponseChannel
+    (spinfulGeometry geometry) measured source (realSpaceRashbaHopping geometry bond onsite exchange)
+    hbar q (spinOneBodyLinear spinScale component) sourceValue
 
 /-! ## Single-electron spectral reduction in real space -/
 
@@ -538,8 +345,14 @@ theorem realSpaceRashbaSpinDisplacement_oneElectron_conductivity_eq_finiteLehman
       (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η) =
     -finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
       (volume.volume : ℂ)
-  rw [realSpaceRashbaSpinDisplacement_conductivity_eq volume geometry bond onsite exchange
-    measured source hbar q spinScale hhbar component ρ hstationary ω η hη]
+  have hconductivity := boundedProperCurrentDirectionalResponseChannel_conductivity_eq
+    volume many (spinfulGeometry geometry) measured source K q
+    (spinOneBodyLinear (Site := Site) spinScale component) (by rfl) ρ hstationary ω η hη
+  change QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η) =
+      -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
+        ρ (boundedOneBodyOperator D₀) channel.source ω η / (volume.volume : ℂ) at hconductivity
+  rw [hconductivity]
   change -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       ρ (boundedOneBodyOperator D₀) channel.source ω η / (volume.volume : ℂ) = _
   rw [hD, hB]

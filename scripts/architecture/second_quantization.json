@@ -94,25 +94,6 @@
       ]
     },
     {
-      "id": "twoPointDiagrammatics",
-      "sourceRoots": [
-        "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPointDiagramExpansion"
-      ],
-      "layers": [
-        {"id": "semantics", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Semantics"]},
-        {"id": "factorization", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Factorization"]},
-        {"id": "analysis", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Analysis"]},
-        {"id": "integration", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Integration"]},
-        {"id": "series", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointDiagramExpansion.Series"]}
-      ],
-      "edges": [
-        {"upstream": "semantics", "downstream": "factorization"},
-        {"upstream": "factorization", "downstream": "analysis"},
-        {"upstream": "analysis", "downstream": "integration"},
-        {"upstream": "integration", "downstream": "series"}
-      ]
-    },
-    {
       "id": "bosonicQuarticThermal",
       "sourceRoots": [
         "LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/Quartic"

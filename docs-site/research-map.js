@@ -395,10 +395,12 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     title.tabIndex = -1;
     const graph = button("View dependency graph", () => onOpenDeclaration(point.entry.name, { fromMap: true }),
       "focus-button research-map-open-graph");
-    head.append(title, graph);
+    head.append(title);
+    const actions = element("div", "declaration-detail-actions");
+    actions.append(graph);
     const source = declarationSourceLink(point.entry);
-    if (source) head.append(source);
-    detail.replaceChildren(head, ...declarationStatement(point.entry),
+    if (source) actions.append(source);
+    detail.replaceChildren(head, ...declarationStatement(point.entry), actions,
       relation("Depends on", point.entry.dependencies),
       relation("Used by", point.entry.dependents));
     detail.hidden = false;

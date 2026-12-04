@@ -86,7 +86,7 @@ Generic power-series inverse cancellation then gives
 partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries
 ```
 
-from `Fermionic/Diagrammatics/TwoPointDiagramExpansion/Series/CauchySeries.lean`.
+from `Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean`.
 
 Partition-function normalization divides by the free-state-normalized zero-external-leg Dyson
 partition series. It removes vacuum bubbles, not disconnected externally supported components.
@@ -190,18 +190,10 @@ accepts arbitrary real `μ`:
 effective-dispersion theorem by multiplying each block by the product of its external-field
 factors. The independent operator normalization bridge identifies the physical subset moments.
 The direct two-external source-cumulant endpoint preserves its stronger absence of a sign
-restriction on `β`. The legacy `TwoPointDiagram` uses a distinct flattened-leg
-enumeration. The statistics-independent `twoPointDiagramExternalInsertionEquiv` transports
-the diagram data and vertex graph. The actual mixed-time pairings, field families and
-Dyson amplitudes are identified at every real β, including equal-time ties (#5274).
-The connected coefficient and series identities and the full-sector grand-canonical
-source-cumulant identity therefore hold at arbitrary real β and μ (#5287), independently
-of vacuum cancellation. The general external-insertion Cauchy factorization supplies the
-physical two-point linked-cluster theorem, without the duplicate two-point fiber/shuffle
-integral proof chain. The distinct two-point 1PI selection and self-energy problems
-remain separate. The two-point-only fiber, amplitude factorization and slot-split proof chains
-have been retired in favor of general external-insertion theory; the distinct fixed-leg
-representation, physical series bridge and genuine 1PI/cut geometry remain.
+restriction on `β`. The two-point physical coefficients and series now specialize the general external-insertion
+amplitudes and connected sums directly. The Common two-point cut geometry remains available
+for proper 1PI selection through the semantic leg equivalence; external-leg amputation and
+identification with the Dyson self-energy remain separate problems.
 
 ## Higher-point diagram-selection boundary
 
