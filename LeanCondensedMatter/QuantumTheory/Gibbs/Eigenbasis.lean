@@ -46,7 +46,7 @@ theorem eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift [Nonempt
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β q : ℝ)
     (hsum : EigenbasisGibbsSummable E β) (T : H →L[ℂ] H)
     (hT : ∀ i, T (b i) = 0 ∨
-      ∃ j (c : ℂ), T (b i) = c • b j ∧ E i - E j = q) :
+      ∃ (j : ι) (c : ℂ), T (b i) = c • b j ∧ E i - E j = q) :
     (eigenbasisGibbsDensityOperator b E β hsum).op.comp T =
       Complex.exp ((q * β : ℝ) : ℂ) •
         T.comp (eigenbasisGibbsDensityOperator b E β hsum).op := by
@@ -58,8 +58,8 @@ theorem eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift [Nonempt
   · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
       eigenbasisGibbsDensityOperator_apply_basis, map_smul, hj, smul_smul]
     rw [eigenbasisGibbsProbability_eq_exp_gap_mul E β i j, hgap]
+    simp only [Complex.ofReal_mul, Complex.ofReal_exp]
     congr 1
-    push_cast
     ring
 
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]

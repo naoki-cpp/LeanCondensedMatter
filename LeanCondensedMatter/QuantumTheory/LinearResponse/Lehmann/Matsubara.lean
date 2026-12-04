@@ -100,6 +100,9 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
         rw [add_mul, Complex.exp_add]
         ring
     · simp [c, mul_comm]
+  change (∫ τ in (0 : ℝ)..β,
+    Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      finiteLehmannTableConnectedEuclidean table τ) = _
   simp_rw [hfun]
   rw [intervalIntegral.integral_sub
     ((continuous_finset_sum _ fun mn _ => hf mn).intervalIntegrable _ _)
