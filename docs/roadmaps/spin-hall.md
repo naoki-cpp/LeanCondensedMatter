@@ -423,8 +423,8 @@ J_i^a(0) = dΓ(δ_H({X_i,S_a}/2))
 ∂_A J_i^a(0) = (i/ℏ)[-B_j,D_i^a].
 ```
 
-The shared `boundedSpinDisplacementDirectionalResponseChannel`
-uses this derived contact, explicitly multiplying by the source
+The shared `boundedProperCurrentDirectionalResponseChannel` takes an arbitrary
+fixed one-body observable (specialized here to spin) and uses this derived contact, explicitly multiplying by the source
 profile at observation time. Its `_peierls` theorem establishes
 the zero-source value and unit-source weak algebraic derivative;
 its `_retardedKernel` theorem decomposes the mixed retarded kernel
