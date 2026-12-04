@@ -197,7 +197,11 @@ The observation-time source value is factored out; real harmonic quadratures ret
 source-dependent contact factors.
 
 `Fermionic.Transport.ChargeCurrentChannel` supplies `boundedDirectionalResponseChannel`: measured and source operators
-are the directional current, and observable variation is the Peierls contact operator. Spectral
+are the directional current, and observable variation is the Peierls contact operator.
+`boundedMixedDirectionalResponseChannel_eq_properCurrent` identifies the entire unit-source
+charge channel with the proper-current channel for the scalar one-body observable `q • 1`.
+The bond-sum charge representation is retained for its geometric covariance and existing
+consumers; the equality includes the mixed Peierls contact. Spectral
 response and finite-volume conductivity consume the channel directly. Frequency, switching-rate,
 and volume limits remain distinct, and the finite stationary lag identity requires nonnegative
 observation time.
