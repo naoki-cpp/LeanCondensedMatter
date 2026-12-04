@@ -251,7 +251,7 @@ theorem TwoPointDiagram.intervalVertices_doubleCut_adj_iff
   · intro h
     change (d.vertexGraphWithoutPropagator earlier).Adj u v ∧
       (d.vertexGraphWithoutPropagator later).Adj u v at h
-    exact d.vertexGraphWithoutPropagator_le_vertexGraph earlier h.1
+    exact d.pairing.vertexGraphWithoutPair_le_vertexGraph twoPointVertexOfLeg earlier h.1
   · rintro ⟨hne, leg, hleg, hpartner⟩
     have hlegMem : twoPointVertexOfLeg leg ∈
         d.verticesBetweenCuts earlier later := by

@@ -28,66 +28,11 @@ namespace Common
 
 variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
 
-/-- The vertex graph after removing exactly the propagator paired with `cut`.
-
-Excluding both legs in the selected pair keeps any other propagators between the same
-vertices intact, unlike deleting an edge from the simple `vertexGraph`. -/
-noncomputable def TwoPointDiagram.vertexGraphWithoutPropagator
+/-- Cut one particular pair in the shared pairing vertex graph. -/
+noncomputable abbrev TwoPointDiagram.vertexGraphWithoutPropagator
     (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (cut : Fin (2 * (2 * S.card + 1))) : SimpleGraph (TwoPointVertex S) where
-  Adj v w := v ≠ w ∧
-    ∃ leg : Fin (2 * (2 * S.card + 1)),
-      leg ≠ cut ∧ d.pairing.partner leg ≠ cut ∧
-        twoPointVertexOfLeg leg = v ∧
-        twoPointVertexOfLeg (d.pairing.partner leg) = w
-  symm := ⟨by
-    rintro v w ⟨hne, leg, hleg, hpartner, hv, hw⟩
-    refine ⟨hne.symm, d.pairing.partner leg, hpartner, ?_, hw, ?_⟩
-    · rw [d.pairing.partner_involutive leg]
-      exact hleg
-    · rw [d.pairing.partner_involutive leg]
-      exact hv⟩
-  loopless := ⟨by
-    rintro v ⟨hvv, -⟩
-    exact hvv rfl⟩
-
-/-- Cutting a single paired propagator cannot introduce a new vertex adjacency. -/
-theorem TwoPointDiagram.vertexGraphWithoutPropagator_le_vertexGraph
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (cut : Fin (2 * (2 * S.card + 1))) :
-    d.vertexGraphWithoutPropagator cut ≤ d.vertexGraph := by
-  intro v w h
-  rcases h with ⟨hne, leg, _, _, hv, hw⟩
-  exact ⟨hne, leg, hv, hw⟩
-
-/-- Removing a paired propagator does not depend on which of its two legs represents it.
-The statement is graph equality, so all subsequent connectivity tests inherit this invariance. -/
-theorem TwoPointDiagram.vertexGraphWithoutPropagator_partner
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (cut : Fin (2 * (2 * S.card + 1))) :
-    d.vertexGraphWithoutPropagator (d.pairing.partner cut) =
-      d.vertexGraphWithoutPropagator cut := by
-  apply SimpleGraph.ext
-  funext v w
-  apply propext
-  constructor
-  · rintro ⟨hvw, leg, hleg, hpartner, hv, hw⟩
-    refine ⟨hvw, leg, ?_, ?_, hv, hw⟩
-    · intro heq
-      exact hpartner (congrArg d.pairing.partner heq)
-    · intro heq
-      apply hleg
-      calc
-        leg = d.pairing.partner (d.pairing.partner leg) :=
-          (d.pairing.partner_involutive leg).symm
-        _ = d.pairing.partner cut := by rw [heq]
-  · rintro ⟨hvw, leg, hleg, hpartner, hv, hw⟩
-    refine ⟨hvw, leg, ?_, ?_, hv, hw⟩
-    · intro heq
-      apply hpartner
-      rw [heq, d.pairing.partner_involutive cut]
-    · intro heq
-      exact hleg (d.pairing.partner.injective heq)
+    (cut : Fin (2 * (2 * S.card + 1))) : SimpleGraph (TwoPointVertex S) :=
+  d.pairing.vertexGraphWithoutPair twoPointVertexOfLeg cut
 
 /-- A propagator is internal when both of its endpoints are interaction vertices. -/
 def TwoPointDiagram.IsInternalPropagator
