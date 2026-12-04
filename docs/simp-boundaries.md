@@ -55,12 +55,9 @@ homomorphic normalization rules:
 - `FamilySlotShuffleTo.timeAssignment_apply`
 - `boundedUnitaryEvolution_zero`
 - `resolventApproximationEvolution_zero`
-- `stoneEvolution_apply`
 - `stoneEvolution_zero`
 - `shiftDomainMap_apply`
 - `Fredholm.diagonalDet_fintype`
-- `LinearPMap.resolventRegularizer_apply`
-- `LinearPMap.boundedSelfAdjointApproximation_apply`
 - `LinearPMap.cayleyTransform_apply`
 
 ## Green: Combinatorics

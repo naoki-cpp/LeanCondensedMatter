@@ -70,16 +70,6 @@ noncomputable def resolventRegularizer
         (star_imaginaryParameter_im_ne_zero hr) -
       nonrealResolvent A hA (imaginaryParameter r) (imaginaryParameter_im_ne_zero hr))
 
-@[simp]
-theorem resolventRegularizer_apply
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (y : H) :
-    resolventRegularizer A hA r hr y =
-      regularizerCoefficient r •
-        (nonrealResolvent A hA (star (imaginaryParameter r))
-            (star_imaginaryParameter_im_ne_zero hr) y -
-          nonrealResolvent A hA (imaginaryParameter r) (imaginaryParameter_im_ne_zero hr) y) := by
-  rfl
-
 /-- The resolvent regularizer is self-adjoint. -/
 theorem resolventRegularizer_isSelfAdjoint
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) :
@@ -104,16 +94,6 @@ noncomputable def boundedSelfAdjointApproximation
       nonrealResolvent A hA (star (imaginaryParameter r))
         (star_imaginaryParameter_im_ne_zero hr))
 
-@[simp]
-theorem boundedSelfAdjointApproximation_apply
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (y : H) :
-    boundedSelfAdjointApproximation A hA r hr y =
-      approximationCoefficient r •
-        (nonrealResolvent A hA (imaginaryParameter r) (imaginaryParameter_im_ne_zero hr) y +
-          nonrealResolvent A hA (star (imaginaryParameter r))
-            (star_imaginaryParameter_im_ne_zero hr) y) := by
-  rfl
-
 /-- Each bounded generator approximation is self-adjoint. -/
 theorem boundedSelfAdjointApproximation_isSelfAdjoint
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) :
@@ -136,8 +116,15 @@ theorem boundedSelfAdjointApproximation_apply_domain
     (x : A.domain) :
     boundedSelfAdjointApproximation A hA r hr (x : H) =
       resolventRegularizer A hA r hr (A x) := by
-  rw [boundedSelfAdjointApproximation_apply, resolventRegularizer_apply,
-    nonrealResolvent_apply_operator A hA (star (imaginaryParameter r))
+  change approximationCoefficient r •
+      (nonrealResolvent A hA (imaginaryParameter r) (imaginaryParameter_im_ne_zero hr) (x : H) +
+        nonrealResolvent A hA (star (imaginaryParameter r))
+          (star_imaginaryParameter_im_ne_zero hr) (x : H)) =
+    regularizerCoefficient r •
+      (nonrealResolvent A hA (star (imaginaryParameter r))
+          (star_imaginaryParameter_im_ne_zero hr) (A x) -
+        nonrealResolvent A hA (imaginaryParameter r) (imaginaryParameter_im_ne_zero hr) (A x))
+  rw [nonrealResolvent_apply_operator A hA (star (imaginaryParameter r))
       (star_imaginaryParameter_im_ne_zero hr) x,
     nonrealResolvent_apply_operator A hA (imaginaryParameter r)
       (imaginaryParameter_im_ne_zero hr) x]
