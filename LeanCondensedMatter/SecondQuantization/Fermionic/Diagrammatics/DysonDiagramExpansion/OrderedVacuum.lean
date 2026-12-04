@@ -97,7 +97,7 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
         (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order))
       (fun orders shuffle => by
         funext τ
-        simpa only [flatVertexLegPairingEvaluation] using
+        simpa only [flatVertexLegPairingEvaluation, FamilySlotShuffleTo.ambientIntegrand] using
           d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
             (flatVertexLegPairValue ε β (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ)
             (fun B => flatVertexLegPairValue ε β
