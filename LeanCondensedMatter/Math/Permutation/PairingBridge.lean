@@ -85,21 +85,32 @@ private theorem sidePairing_partner_inr (e : SideSplitting m) (σ : Equiv.Perm (
     (j : Fin m) : (sidePairing e σ).partner (e (Sum.inr j)) = e (Sum.inl (σ.symm j)) := by
   simp [sidePairing, PairingOn.transport_partner, PairingOn.sumSwap, PairingOn.ofPartner]
 
-private theorem isBipartite_sidePairing (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
-    (sidePairing e σ).IsBipartite e :=
-  fun i => ⟨σ i, by simp [sidePairing_partner_inl]⟩
-
-private theorem sidePairing_sideMatching (e : SideSplitting m) {P : Pairing m}
-    (h : P.IsBipartite e) : sidePairing e (P.sideMatching e h) = P := by
-  refine PairingOn.ext (Equiv.ext fun x => ?_)
-  obtain ⟨y, rfl⟩ := e.surjective x
-  cases y with
-  | inl i => rw [sidePairing_partner_inl, ← Pairing.partner_sideMatching e h i]
-  | inr j =>
-      rw [sidePairing_partner_inr]
-      have hi := Pairing.partner_sideMatching e h ((P.sideMatching e h).symm j)
-      rw [Equiv.apply_symm_apply] at hi
-      rw [← hi, P.partner_partner]
+/-- Bipartite pairings are exactly the permutations matching their two sides. -/
+private noncomputable def sidePairingEquiv (e : SideSplitting m) :
+    Equiv.Perm (Fin m) ≃ {P : Pairing m // P.IsBipartite e} where
+  toFun σ := ⟨sidePairing e σ, fun i => ⟨σ i, sidePairing_partner_inl e σ i⟩⟩
+  invFun P := P.1.sideMatching e P.2
+  left_inv σ := by
+    apply Equiv.ext
+    intro i
+    have hB : (sidePairing e σ).IsBipartite e :=
+      fun j => ⟨σ j, sidePairing_partner_inl e σ j⟩
+    change (sidePairing e σ).sideMatching e hB i = σ i
+    have h := Pairing.partner_sideMatching e hB i
+    rw [sidePairing_partner_inl] at h
+    exact (Sum.inr.inj (e.injective h)).symm
+  right_inv P := by
+    apply Subtype.ext
+    change sidePairing e (P.1.sideMatching e P.2) = P.1
+    refine PairingOn.ext (Equiv.ext fun x => ?_)
+    obtain ⟨y, rfl⟩ := e.surjective x
+    cases y with
+    | inl i => rw [sidePairing_partner_inl, ← Pairing.partner_sideMatching e P.2 i]
+    | inr j =>
+        rw [sidePairing_partner_inr]
+        have hi := Pairing.partner_sideMatching e P.2 ((P.1.sideMatching e P.2).symm j)
+        rw [Equiv.apply_symm_apply] at hi
+        rw [← hi, P.1.partner_partner]
 
 private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m where
   toFun p := if p.2 = 0 then Sum.inl p.1 else Sum.inr p.1
@@ -179,33 +190,24 @@ private theorem neg_one_pow_crossingCount_eq_of_sidePairing (e : SideSplitting m
     (σ : Equiv.Perm (Fin m)) :
     (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount =
       Equiv.Perm.sign (baseListingPerm e) * (-1) ^ sideReversedCount e σ * Equiv.Perm.sign σ := by
-  have hsign := (sidePairing e σ).sign_eq_of_presentsPairs (sideListingPerm e σ)
-    (sidePairing_presentsPairs e σ)
-  have hreversed : (∑ k : Fin m, if (blockPair (sideListingPerm e σ) k).2 <
-      (blockPair (sideListingPerm e σ) k).1 then 1 else 0) = sideReversedCount e σ := by
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [blockPair_sideListingPerm]
-  rw [hreversed] at hsign
+  have hsign : Equiv.Perm.sign (sideListingPerm e σ) =
+      (-1 : ℤˣ) ^ sideReversedCount e σ * (-1) ^ (sidePairing e σ).crossingCount := by
+    simpa only [blockPair_sideListingPerm, sideReversedCount] using
+      (sidePairing e σ).sign_eq_of_presentsPairs (sideListingPerm e σ)
+        (sidePairing_presentsPairs e σ)
   have hlisting :
       Equiv.Perm.sign (sideListingPerm e σ) =
         Equiv.Perm.sign (baseListingPerm e) * Equiv.Perm.sign σ := by
     rw [sideListingPerm, baseListingPerm]
     simp [Equiv.Perm.sign_trans_trans, mul_comm]
   rw [hlisting] at hsign
-  have hsq : ((-1 : ℤˣ) ^ sideReversedCount e σ) * ((-1 : ℤˣ) ^ sideReversedCount e σ) = 1 :=
-    Int.units_mul_self _
   calc
     (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount =
         (-1 : ℤˣ) ^ sideReversedCount e σ *
           ((-1 : ℤˣ) ^ sideReversedCount e σ *
             (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount) := by
-      rw [← mul_assoc, hsq, one_mul]
-    _ = (-1 : ℤˣ) ^ sideReversedCount e σ *
-          (Equiv.Perm.sign (baseListingPerm e) * Equiv.Perm.sign σ) := by
-      rw [← hsign]
-    _ = Equiv.Perm.sign (baseListingPerm e) * (-1 : ℤˣ) ^ sideReversedCount e σ *
-          Equiv.Perm.sign σ := by
-      rw [← mul_assoc, mul_comm ((-1 : ℤˣ) ^ sideReversedCount e σ), mul_assoc]
+      rw [← mul_assoc, Int.units_mul_self, one_mul]
+    _ = _ := by rw [← hsign]; ac_rfl
 
 /-- The splitting-dependent scalar factor in the exchange-sum reduction. Its internal construction
 is deliberately hidden; callers only need that it depends on `ζ` and the chosen side splitting. -/
@@ -228,12 +230,9 @@ private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
 private theorem exists_mem_pairs_inl_inl_of_not_isBipartite (e : SideSplitting m) {P : Pairing m}
     (h : ¬ P.IsBipartite e) :
     ∃ i i' : Fin m, (e (Sum.inl i), e (Sum.inl i')) ∈ P.pairs := by
-  have h' : ∃ i : Fin m, ∀ j : Fin m, P.partner (e (Sum.inl i)) ≠ e (Sum.inr j) := by
-    by_contra hc
-    refine h fun i => ?_
-    by_contra hi
-    exact hc ⟨i, fun j hj => hi ⟨j, hj⟩⟩
-  obtain ⟨i, hi⟩ := h'
+  classical
+  simp only [Pairing.IsBipartite, not_forall, not_exists] at h
+  obtain ⟨i, hi⟩ := h
   obtain ⟨y, hy⟩ := e.surjective (P.partner (e (Sum.inl i)))
   cases y with
   | inr j => exact absurd hy.symm (hi j)
@@ -244,14 +243,6 @@ private theorem exists_mem_pairs_inl_inl_of_not_isBipartite (e : SideSplitting m
       · exact absurd (hpartner.trans heq.symm) (P.partner_ne _)
       · refine ⟨i', i, (P.mem_pairs_iff _ _).2 ⟨hgt, ?_⟩⟩
         rw [← hpartner, P.partner_partner]
-
-private theorem prod_pairs_eq_zero_of_not_isBipartite {R : Type*} [CommMonoidWithZero R]
-    (e : SideSplitting m) {P : Pairing m} (h : ¬ P.IsBipartite e)
-    (pv : Fin (2 * m) → Fin (2 * m) → R)
-    (hpv : ∀ i i' : Fin m, pv (e (Sum.inl i)) (e (Sum.inl i')) = 0) :
-    (∏ pr ∈ P.pairs, pv pr.1 pr.2) = 0 := by
-  obtain ⟨i, i', hmem⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e h
-  exact Finset.prod_eq_zero hmem (hpv i i')
 
 private theorem sum_pairings_eq_sum_perm_of_inl_vanishing {R : Type*} [CommSemiring R]
     (e : SideSplitting m) (w : Pairing m → R)
@@ -265,25 +256,18 @@ private theorem sum_pairings_eq_sum_perm_of_inl_vanishing {R : Type*} [CommSemir
       P ∉ Finset.univ.filter (fun P : Pairing m => P.IsBipartite e) →
         w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2 = 0 := by
     intro P _ hP
-    have hnb : ¬ P.IsBipartite e := by simpa using hP
-    rw [prod_pairs_eq_zero_of_not_isBipartite e hnb pv hpv, mul_zero]
-  have himage : (Finset.univ.filter fun P : Pairing m => P.IsBipartite e) =
-      Finset.univ.image (fun σ : Equiv.Perm (Fin m) => sidePairing e σ) := by
-    ext P
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · intro hP
-      exact ⟨P.sideMatching e hP, sidePairing_sideMatching e hP⟩
-    · rintro ⟨σ, rfl⟩
-      exact isBipartite_sidePairing e σ
-  have hinj : Set.InjOn (fun σ : Equiv.Perm (Fin m) => sidePairing e σ)
-      (Finset.univ : Finset (Equiv.Perm (Fin m))) := by
-    intro x _ y _ hxy
-    refine Equiv.ext fun i => ?_
-    have hp := congrArg (fun P : Pairing m => P.partner (e (Sum.inl i))) hxy
-    simp only [sidePairing_partner_inl] at hp
-    exact Sum.inr.inj (e.injective hp)
-  rw [← Finset.sum_subset (Finset.filter_subset _ _) hzero, himage, Finset.sum_image hinj]
+    obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e (P := P)
+      (by simpa using hP)
+    rw [Finset.prod_eq_zero hij (hpv i j), mul_zero]
+  rw [← Finset.sum_subset (Finset.filter_subset _ _) hzero,
+    Finset.sum_subtype (p := fun P : Pairing m => P.IsBipartite e)
+      (Finset.univ.filter fun P : Pairing m => P.IsBipartite e)
+      (fun _ => by simp) (fun P => w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2),
+    ← Equiv.sum_comp (sidePairingEquiv e)
+      (fun P : {P : Pairing m // P.IsBipartite e} =>
+        w P.1 * ∏ pr ∈ P.1.pairs, pv pr.1 pr.2)]
+  change (∑ σ : Equiv.Perm (Fin m),
+    w (sidePairing e σ) * ∏ pr ∈ (sidePairing e σ).pairs, pv pr.1 pr.2) = _
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
     (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
