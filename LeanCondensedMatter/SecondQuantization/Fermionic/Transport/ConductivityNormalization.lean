@@ -112,8 +112,6 @@ theorem boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_
         (boundedOneBodyOperator D₀) channel.source 1).infiniteTimeAdiabaticResponse
           (freePropagatorGroup many) many.hbar ρ ω η) = _
   rw [hconductivity]
-  change -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-      ρ (boundedOneBodyOperator D₀) channel.source ω η / (volume.volume : ℂ) = _
   rw [hD, hB]
   have hresponse :=
     adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable
