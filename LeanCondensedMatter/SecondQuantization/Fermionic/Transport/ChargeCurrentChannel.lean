@@ -112,8 +112,10 @@ theorem boundedChargeResponseData_eq_properCurrent
       QuantumTheory.PeierlsPhase.peierlsCoupling]
     ring
   have hD : LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1) = (q : ℂ) • X := by
-    change LinearMap.symmetrizedProductBilinear (K := ℂ) _ X ((q : ℂ) • 1) = _
-    rw [map_smul, LinearMap.symmetrizedProduct_one_right]
+    calc
+      _ = (q : ℂ) • LinearMap.symmetrizedProduct (K := ℂ) X 1 :=
+        (LinearMap.symmetrizedProductBilinear (K := ℂ) _ X).map_smul (q : ℂ) 1
+      _ = _ := congrArg ((q : ℂ) • ·) (LinearMap.symmetrizedProduct_one_right (K := ℂ) X)
   have hJ : boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K =
       F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1)) := by
     rw [boundedDirectionalCurrent_eq_positionCommutator,
@@ -128,24 +130,29 @@ theorem boundedChargeResponseData_eq_properCurrent
       boundedDirectionalCurrent_eq_positionCommutator]
     change (-c ^ 2) • F ⁅⁅K.operator, Y⁆, X⁆ =
       z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆
-    rw [map_smul, neg_smul, smul_lie, lie_smul, ← LieHom.map_lie]
-    simp only [smul_smul]
+    have hL : ⁅F ⁅K.operator, Y⁆, F X⁆ = F ⁅⁅K.operator, Y⁆, X⁆ :=
+      (LieHom.map_lie F ⁅K.operator, Y⁆ X).symm
     have hcoeff : -c ^ 2 = z * (-c * (q : ℂ)) := by
       calc
         _ = -(z * (q : ℂ)) ^ 2 := by rw [hz]
         _ = z * (-(z * (q : ℂ)) * (q : ℂ)) := by ring
         _ = _ := by rw [hz]
-    rw [hcoeff]
+    calc
+      _ = (z * (-c * (q : ℂ))) • F ⁅⁅K.operator, Y⁆, X⁆ :=
+        congrArg (fun k : ℂ => k • F ⁅⁅K.operator, Y⁆, X⁆) hcoeff
+      _ = z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆ := by
+        simp only [map_smul, neg_smul, smul_lie, lie_smul, hL, smul_smul]
   unfold boundedProperCurrentDirectionalResponseChannel
-  change { measured := boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K
-           source := boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K
-           observableVariation := boundedMixedDirectionalContact geometry measured source
-             (system.hbar : ℂ) (q : ℂ) K } =
-    { measured := F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1))
-      source := boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K
-      observableVariation := (((1 : ℝ) : ℂ) •
+  change ResponseChannel.mk
+      (boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K)
+      (boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K)
+      (boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K) =
+    ResponseChannel.mk
+      (F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1)))
+      (boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K)
+      ((((1 : ℝ) : ℂ) •
         (z • ⁅-boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K,
-          F (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))⁆)) }
+          F (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))⁆)))
   rw [hD, Complex.ofReal_one, one_smul, hJ, hC]
 
 end
