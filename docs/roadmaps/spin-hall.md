@@ -200,12 +200,9 @@ hypothesis described in R4; it is not inferred from the grid.
 
 ## Spin displacement and torque-dipole specialization (partial R4)
 
-`Models.RashbaExchange.SpinDisplacementBridge` reuses
 `QuantumTheory.ConservationLaw.properCurrent` and its generic
-conventional-current/torque-dipole decomposition instead of defining another
-spin-specific displacement derivative. For the existing finite momentum-grid Rashba
-Hamiltonian and physical spin operator `S(n)`, it proves the exact
-Heisenberg identity for a **supplied** one-body position-like observable
+conventional-current/torque-dipole decomposition give, for the finite momentum-grid
+Rashba Hamiltonian and physical spin operator `S(n)`, the exact Heisenberg identity for a **supplied** one-body position-like observable
 `X_i`:
 
 ```text
@@ -214,10 +211,8 @@ Heisenberg identity for a **supplied** one-body position-like observable
 
 If a position representation also satisfies the *explicit* assumption
 `δ_H(X_i) = v_i`, the first term is the existing conventional spin current;
-the second term is the torque dipole. The model-specific theorem
-`finiteRashbaMomentumSpinDisplacement_fock_decomposition` lifts this identity
-to the full finite fermionic Fock space, reusing `boundedSpinCurrentLinear`.
-It does not introduce another Kubo stack.
+the second term is the torque dipole. `map_heisenbergEvolution_symmetrizedProduct` lifts this identity to the full finite
+fermionic Fock space, with `boundedSpinCurrentLinear` as the conventional term.
 
 **Important limitation:** a finite set of sampled momenta alone does not
 instantiate the physical position operator `iℏ∂_p`, and a finite-dimensional
@@ -233,18 +228,12 @@ correction and must not be identified with `{X_i,τ}/2` without proof.
 
 ## Conditional spin-displacement Kubo response (partial R4)
 
-`Models.RashbaExchange.SpinDisplacementBridge` also supplies
-`finiteRashbaMomentumSpinDisplacementResponseChannel`. It replaces only the
-measured observable of the existing finite-grid Rashba spin/charge
-`ResponseChannel` by the Fock second quantization of `δ_H({X_i,S(n)}/2)`,
-while **preserving the same charge-driving source and supplied contact
-observable**.
-
-The model-level
-`finiteRashbaMomentumSpinDisplacement_retardedKernel_eq_conventional_add_torque`
-applies the established `finiteRashbaMomentumSpinDisplacement_fock_decomposition`
-and `retardedSusceptibilityMeasuredLinearMap.map_add`. Conditional on
-`δ_H(X_i) = v_i`, it proves the exact finite-Fock *retarded* identity
+For a supplied position, replace the measured observable of the existing
+finite-grid Rashba spin/charge `ResponseChannel` by the bounded one-body lift of
+`properCurrent`, keeping the charge source and independently supplied contact.
+The generic `retardedSusceptibility_properCurrent_eq_add`, specialized to the bounded
+one-body lift and rewritten using `δ_H(X_i) = v_i`, gives the exact finite-Fock
+*retarded* identity
 
 ```text
 χᴿ_(dΓ δ_H{X_i,S(n)}/2, dΓ q v_j)
@@ -280,7 +269,7 @@ This obstruction concerns **pointwise spin matrices**, not an operator
 on a momentum-wavefunction space that differentiates in momentum or
 mixes different grid points. It does not exclude a suitable real-space
 position operator. It is an explicit reason **not** to discharge
-`SpinDisplacementBridge`'s conditional `δ_H(X_i)=v_i` assumption by
+the conditional `δ_H(X_i)=v_i` assumption by
 inventing a momentum-diagonal localizer. A physical spatial or covariant
 momentum-derivative representation (with boundary/gauge conditions) is
 still needed before using the R4 Kubo identity as a proper spin Hall
@@ -386,10 +375,9 @@ spin-displacement proofs consume these shared results rather than repeat
 their algebra. The separate `map_heisenbergEvolution` theorem uses a Lie homomorphism
 when the generator itself is transported.
 
-`Models.RashbaExchange.SpinDisplacementBridge.realSpaceRashbaSpinDisplacement_fock_decomposition`
-now specializes this to the actual `realSpaceRashbaHopping` Hamiltonian and
-`(spinfulGeometry geometry).directionalPosition direction` on an arbitrary
-finite planar lattice. With `v_i = δ_H X_i` and `τ_a = δ_H S_a` it proves
+Specializing the same generic theorem to the actual `realSpaceRashbaHopping`
+Hamiltonian and `(spinfulGeometry geometry).directionalPosition direction` on
+an arbitrary finite planar lattice, with `v_i = δ_H X_i` and `τ_a = δ_H S_a`, gives
 
 ```text
 dΓ(δ_H({X_i,S_a}/2)) = J_conventional + dΓ({X_i,τ_a}/2).

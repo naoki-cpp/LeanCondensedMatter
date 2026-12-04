@@ -1,13 +1,13 @@
-import LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 
 set_option linter.style.header false
 
 /-!
-# Corrected current response
+# Corrected and proper current response
 
 An arbitrary complex-linear realization of an algebra-valued current into bounded observables
-suffices to lift the nested-flux decomposition into retarded response. In particular the
+suffices to lift both the nested-flux and proper-current decompositions into retarded response. In particular the
 realization may be the identity or a bounded one-body Fock lift; multiplicativity and
 preservation of commutators are not required.
 
@@ -30,6 +30,24 @@ variable [AddCommGroup OneForm] [Module ℂ OneForm]
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 variable (realize : A →ₗ[ℂ] (H →L[ℂ] H))
+
+/-- Proper-current retarded response splits into conventional transport and torque dipole
+under any complex-linear observable realization. A supplied velocity representation
+may be substituted for the Heisenberg derivative of position only after proving
+their equality. This identity concerns the retarded kernel, not contact variation. -/
+theorem retardedSusceptibility_properCurrent_eq_add
+    (expectation : NormalizedExpectation H) (source : H →L[ℂ] H)
+    (h X m : A) (t s : ℝ) :
+    retardedSusceptibility U hbar expectation
+      (realize (QuantumTheory.ConservationLaw.properCurrent hbar h X m)) source t s =
+      retardedSusceptibility U hbar expectation
+        (realize (LinearMap.symmetrizedProduct (K := ℂ)
+          (QuantumTheory.ConservationLaw.heisenbergEvolution hbar h X) m)) source t s +
+      retardedSusceptibility U hbar expectation
+        (realize (LinearMap.symmetrizedProduct (K := ℂ) X
+          (QuantumTheory.ConservationLaw.heisenbergEvolution hbar h m))) source t s := by
+  rw [QuantumTheory.ConservationLaw.properCurrent_eq_conventional_add_torqueDipole, map_add]
+  exact (retardedSusceptibilityMeasuredLinearMap U hbar expectation source t s).map_add _ _
 
 /-- Retarded response of a realized flux, linear in the test object. -/
 def fluxRetardedResponse
