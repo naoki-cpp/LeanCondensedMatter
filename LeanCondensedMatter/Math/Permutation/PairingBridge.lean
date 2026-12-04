@@ -85,21 +85,32 @@ private theorem sidePairing_partner_inr (e : SideSplitting m) (σ : Equiv.Perm (
     (j : Fin m) : (sidePairing e σ).partner (e (Sum.inr j)) = e (Sum.inl (σ.symm j)) := by
   simp [sidePairing, PairingOn.transport_partner, PairingOn.sumSwap, PairingOn.ofPartner]
 
-private theorem isBipartite_sidePairing (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
-    (sidePairing e σ).IsBipartite e :=
-  fun i => ⟨σ i, by simp [sidePairing_partner_inl]⟩
-
-private theorem sidePairing_sideMatching (e : SideSplitting m) {P : Pairing m}
-    (h : P.IsBipartite e) : sidePairing e (P.sideMatching e h) = P := by
-  refine PairingOn.ext (Equiv.ext fun x => ?_)
-  obtain ⟨y, rfl⟩ := e.surjective x
-  cases y with
-  | inl i => rw [sidePairing_partner_inl, ← Pairing.partner_sideMatching e h i]
-  | inr j =>
-      rw [sidePairing_partner_inr]
-      have hi := Pairing.partner_sideMatching e h ((P.sideMatching e h).symm j)
-      rw [Equiv.apply_symm_apply] at hi
-      rw [← hi, P.partner_partner]
+/-- Bipartite pairings are exactly the permutations matching their two sides. -/
+private noncomputable def sidePairingEquiv (e : SideSplitting m) :
+    Equiv.Perm (Fin m) ≃ {P : Pairing m // P.IsBipartite e} where
+  toFun σ := ⟨sidePairing e σ, fun i => ⟨σ i, sidePairing_partner_inl e σ i⟩⟩
+  invFun P := P.1.sideMatching e P.2
+  left_inv σ := by
+    apply Equiv.ext
+    intro i
+    let hB : (sidePairing e σ).IsBipartite e :=
+      fun j => ⟨σ j, sidePairing_partner_inl e σ j⟩
+    change (sidePairing e σ).sideMatching e hB i = σ i
+    have h := Pairing.partner_sideMatching e hB i
+    rw [sidePairing_partner_inl] at h
+    exact (Sum.inr.inj (e.injective h)).symm
+  right_inv P := by
+    apply Subtype.ext
+    change sidePairing e (P.1.sideMatching e P.2) = P.1
+    refine PairingOn.ext (Equiv.ext fun x => ?_)
+    obtain ⟨y, rfl⟩ := e.surjective x
+    cases y with
+    | inl i => rw [sidePairing_partner_inl, ← Pairing.partner_sideMatching e P.2 i]
+    | inr j =>
+        rw [sidePairing_partner_inr]
+        have hi := Pairing.partner_sideMatching e P.2 ((P.1.sideMatching e P.2).symm j)
+        rw [Equiv.apply_symm_apply] at hi
+        rw [← hi, P.1.partner_partner]
 
 private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m where
   toFun p := if p.2 = 0 then Sum.inl p.1 else Sum.inr p.1
@@ -267,23 +278,15 @@ private theorem sum_pairings_eq_sum_perm_of_inl_vanishing {R : Type*} [CommSemir
     intro P _ hP
     have hnb : ¬ P.IsBipartite e := by simpa using hP
     rw [prod_pairs_eq_zero_of_not_isBipartite e hnb pv hpv, mul_zero]
-  have himage : (Finset.univ.filter fun P : Pairing m => P.IsBipartite e) =
-      Finset.univ.image (fun σ : Equiv.Perm (Fin m) => sidePairing e σ) := by
-    ext P
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · intro hP
-      exact ⟨P.sideMatching e hP, sidePairing_sideMatching e hP⟩
-    · rintro ⟨σ, rfl⟩
-      exact isBipartite_sidePairing e σ
-  have hinj : Set.InjOn (fun σ : Equiv.Perm (Fin m) => sidePairing e σ)
-      (Finset.univ : Finset (Equiv.Perm (Fin m))) := by
-    intro x _ y _ hxy
-    refine Equiv.ext fun i => ?_
-    have hp := congrArg (fun P : Pairing m => P.partner (e (Sum.inl i))) hxy
-    simp only [sidePairing_partner_inl] at hp
-    exact Sum.inr.inj (e.injective hp)
-  rw [← Finset.sum_subset (Finset.filter_subset _ _) hzero, himage, Finset.sum_image hinj]
+  rw [← Finset.sum_subset (Finset.filter_subset _ _) hzero,
+    Finset.sum_subtype (p := fun P : Pairing m => P.IsBipartite e)
+      (Finset.univ.filter fun P : Pairing m => P.IsBipartite e)
+      (fun _ => by simp) (fun P => w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2),
+    ← Equiv.sum_comp (sidePairingEquiv e)
+      (fun P : {P : Pairing m // P.IsBipartite e} =>
+        w P.1 * ∏ pr ∈ P.1.pairs, pv pr.1 pr.2)]
+  change (∑ σ : Equiv.Perm (Fin m),
+    w (sidePairing e σ) * ∏ pr ∈ (sidePairing e σ).pairs, pv pr.1 pr.2) = _
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
     (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
