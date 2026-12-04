@@ -130,9 +130,6 @@ private theorem sidePairing_sideMatching (e : SideSplitting m) {P : Pairing m}
       rw [Equiv.apply_symm_apply] at hi
       rw [← hi, P.partner_partner]
 
-private theorem sideSplitting_inl_ne_inr (e : SideSplitting m) (i j : Fin m) :
-    e (Sum.inl i) ≠ e (Sum.inr j) := fun h => by simpa using e.injective h
-
 private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m where
   toFun p := if p.2 = 0 then Sum.inl p.1 else Sum.inr p.1
   invFun x := x.elim (fun i => (i, 0)) (fun i => (i, 1))
@@ -160,36 +157,24 @@ private noncomputable def sidePair (e : SideSplitting m) (σ : Equiv.Perm (Fin m
     Fin (2 * m) × Fin (2 * m) :=
   (sidePairEquiv e σ i).1
 
-private theorem sidePair_of_lt {e : SideSplitting m} {σ : Equiv.Perm (Fin m)} {i : Fin m}
-    (h : e (Sum.inl i) < e (Sum.inr (σ i))) :
-    sidePair e σ i = (e (Sum.inl i), e (Sum.inr (σ i))) := by
-  unfold sidePair sidePairEquiv
-  simpa [sideEndpointEquiv, blockSideEquiv] using
-    (sidePairing e σ).normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
-      ((sideEndpointEquiv σ).trans e) (sidePairing_partner_sideEndpoint e σ) i h
-
-private theorem sidePair_of_gt {e : SideSplitting m} {σ : Equiv.Perm (Fin m)} {i : Fin m}
-    (h : e (Sum.inr (σ i)) < e (Sum.inl i)) :
-    sidePair e σ i = (e (Sum.inr (σ i)), e (Sum.inl i)) := by
-  unfold sidePair sidePairEquiv
-  rcases (sidePairing e σ).normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
-      ((sideEndpointEquiv σ).trans e) (sidePairing_partner_sideEndpoint e σ) i with hpair | hpair
-  · have hnormalized := (sidePairing e σ).pairs_normalized
-      ((sidePairing e σ).normalizedPairEquivOfEndpointEquiv
-        ((sideEndpointEquiv σ).trans e) (sidePairing_partner_sideEndpoint e σ) i).2
-    rw [hpair] at hnormalized
-    have hnormalized' : e (Sum.inl i) < e (Sum.inr (σ i)) := by
-      simpa [sideEndpointEquiv, blockSideEquiv] using hnormalized
-    exact (lt_asymm hnormalized' h).elim
-  · simpa [sideEndpointEquiv, blockSideEquiv] using hpair
-
-private theorem prod_sidePairing_pairs {R : Type*} [CommMonoid R] (e : SideSplitting m)
-    (σ : Equiv.Perm (Fin m)) (f : Fin (2 * m) → Fin (2 * m) → R) :
-    (∏ pr ∈ (sidePairing e σ).pairs, f pr.1 pr.2) =
-      ∏ i : Fin m, f (sidePair e σ i).1 (sidePair e σ i).2 := by
-  exact (sidePairing e σ).prod_pairs_eq_prod_of_equiv
-    (sidePairEquiv e σ) f (fun i => f (sidePair e σ i).1 (sidePair e σ i).2)
-    (fun _ => rfl)
+/-- Normalize the two side endpoints once, independently of the exchange weight. -/
+private theorem sidePair_eq (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
+    sidePair e σ i =
+      if e (Sum.inl i) < e (Sum.inr (σ i)) then (e (Sum.inl i), e (Sum.inr (σ i)))
+      else (e (Sum.inr (σ i)), e (Sum.inl i)) := by
+  have hpair : sidePair e σ i = (e (Sum.inl i), e (Sum.inr (σ i))) ∨
+      sidePair e σ i = (e (Sum.inr (σ i)), e (Sum.inl i)) := by
+    unfold sidePair sidePairEquiv
+    simpa [sideEndpointEquiv, blockSideEquiv] using
+      (sidePairing e σ).normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
+        ((sideEndpointEquiv σ).trans e) (sidePairing_partner_sideEndpoint e σ) i
+  have hn : (sidePair e σ i).1 < (sidePair e σ i).2 :=
+    (sidePairing e σ).pairs_normalized (sidePairEquiv e σ i).2
+  rcases hpair with h | h
+  · rw [h] at hn
+    rw [h, ite_eq_left hn]
+  · rw [h] at hn
+    rw [h, ite_eq_right (asymm hn)]
 
 /-! ## Private side-listing sign machinery -/
 
@@ -328,7 +313,10 @@ private theorem sum_pairings_eq_sum_perm_of_inl_vanishing {R : Type*} [CommSemir
     simp only [sidePairing_partner, sidePartner_inl] at hp
     exact Sum.inr.inj (e.injective hp)
   rw [← Finset.sum_subset (Finset.filter_subset _ _) hzero, himage, Finset.sum_image hinj]
-  exact Finset.sum_congr rfl fun σ _ => by rw [prod_sidePairing_pairs]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
+    (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
+    (fun _ => rfl)]
 
 /-- The side-oriented pair-value matrix for exchange scalar `ζ`. -/
 noncomputable def exchangeMatrix {R : Type*} [CommSemiring R]
@@ -351,9 +339,9 @@ private theorem pow_sideReversedCount_mul_prod_sidePair {R : Type*} [CommSemirin
   rw [← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   rcases lt_trichotomy (e (Sum.inl i)) (e (Sum.inr (σ i))) with h | h | h
-  · rw [sidePair_of_lt h, exchangeMatrix, ite_eq_right (asymm h), ite_eq_left h, pow_zero, one_mul]
-  · exact absurd h (sideSplitting_inl_ne_inr e i (σ i))
-  · rw [sidePair_of_gt h, exchangeMatrix, ite_eq_left h, ite_eq_right (asymm h), pow_one]
+  · simp [sidePair_eq, exchangeMatrix, h, asymm h]
+  · exact absurd (e.injective h) (by simp)
+  · simp [sidePair_eq, exchangeMatrix, h, asymm h]
 
 /-- **Generic exchange-statistics reduction.** If the pair value vanishes on two left-side
 positions, the crossing-weighted pairing sum reduces to the cycle-weighted permutation sum of the
