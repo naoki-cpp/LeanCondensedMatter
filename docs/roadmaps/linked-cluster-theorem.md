@@ -108,8 +108,8 @@ enters their proofs. A concrete state must separately establish the moment-facto
 The bosonic physical Dyson connected theorem uses the same normalized finite-set and
 `MultiplicativeWeight` machinery directly. Its Dyson-to-diagram expansion, component
 factorization, and series-to-object-moment identity are separated under
-`Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion` as `Pairing`, `Factorization`,
-and `Moment` modules. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
+`Bosonic.Diagrammatics.DysonDiagramExpansion` as `Pairing` and `Factorization`,
+with the physical endpoint in `Bosonic.Diagrammatics.LinkedCluster`. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
 every fixed perturbation order through finite thermal-field expansions. Statistics
 enter only in concrete moment realizations, pairing weights, and amplitudes. This does not yet give a
 genuine analytic bosonic partition function: the missing step is all-order interacting convergence

@@ -94,19 +94,6 @@
       ]
     },
     {
-      "id": "bosonicQuarticThermal",
-      "sourceRoots": [
-        "LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/Quartic"
-      ],
-      "layers": [
-        {"id": "semantics", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic"]},
-        {"id": "thermal", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal"]}
-      ],
-      "edges": [
-        {"upstream": "semantics", "downstream": "thermal"}
-      ]
-    },
-    {
       "id": "completedSpaceThermal",
       "sourceRoots": [
         "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace",

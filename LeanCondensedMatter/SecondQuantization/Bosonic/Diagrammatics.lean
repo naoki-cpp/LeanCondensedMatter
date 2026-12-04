@@ -1,10 +1,9 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic
+import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.LinkedCluster
 
 set_option linter.style.header false
 
 /-!
 # Bosonic diagrammatics
 
-Quartic bosonic diagrammatics and its convergence-aware thermal endpoints are exposed through
-`Bosonic.Diagrammatics.Quartic`.
+Convergence-aware finite-order Dyson pairing expansion and connected-diagram identities.
 -/

@@ -513,9 +513,7 @@ in `scripts/check_architecture.py`:
   `scripts/architecture/second_quantization.json` graph and the scoped DAGs
   in `scripts/architecture/source_topology.json`;
 - `scripts/check_source_contracts.py` checks selected canonical files,
-  directories, required imports, and forbidden import paths;
-- `scripts/check_diagrammatics_umbrella_boundaries.py` checks the focused
-  bosonic quartic public-endpoint boundary.
+  directories, required imports, and forbidden import paths.
 
 The primary graph disallows reverse imports from `QuantumTheory` into
 `SecondQuantization` and prevents `SecondQuantization.Common` from importing

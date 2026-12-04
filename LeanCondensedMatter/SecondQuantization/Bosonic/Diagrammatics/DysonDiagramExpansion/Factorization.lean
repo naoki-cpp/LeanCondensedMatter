@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.ComponentFactorization
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.Amplitude
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation
+import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing
 
 set_option linter.style.header false
 
@@ -95,9 +95,29 @@ theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
           (fun B : d.vertexGraph.componentPartitionOn.parts =>
             QuarticDiagram.dysonThermalIntegrand ε β μ g (d.restrictComponent B.2) (orders B))
       funext τ
+      have hpair :
+        QuarticDiagram.orderedThermalPairingValue ε β μ d (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) =
+          ∏ B : d.vertexGraph.componentPartitionOn.parts,
+            QuarticDiagram.orderedThermalPairingValue ε β μ (d.restrictComponent B.2) (orders B) := by
+        simpa only [QuarticDiagram.orderedThermalPairingValue] using
+          d.pairingInOrder_evaluation_eq_prod_components Statistics.boson orders shuffle
+            (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+              (quarticFreeThermalFieldFamily
+                (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) a)
+              (quarticFreeThermalFieldFamily
+                (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) b))
+            (fun B a b => freeThermalPairValue (fun i => ε i - μ) β
+              (quarticFreeThermalFieldFamily (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) a)
+              (quarticFreeThermalFieldFamily (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) b))
+            (fun B a b => by
+              dsimp only
+              unfold quarticFreeThermalFieldFamily
+                Common.orderedQuarticLegFamily
+              simp only [Common.orderedQuarticLegEquiv, FiniteIndex.blockEquiv_blockMap,
+                d.restrictComponent_vertexLabel_assembleOrder orders shuffle B])
       dsimp only [QuarticDiagram.dysonThermalIntegrand]
       rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g,
-        QuarticDiagram.orderedThermalPairingValue_eq_prod_components ε β μ d orders shuffle,
+        hpair,
         QuarticDiagram.sequenceTimeFactor_assembleVertexOrder ε d orders shuffle τ]
       simp only [FamilySlotShuffleTo.ambientIntegrand, QuarticDiagram.dysonThermalIntegrand,
         Finset.prod_mul_distrib])

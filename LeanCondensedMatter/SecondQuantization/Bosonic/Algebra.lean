@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.QuarticInteraction
 
 set_option linter.style.header false
 
