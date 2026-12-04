@@ -55,6 +55,17 @@ noncomputable def fixed
   source := source
   observableVariation := 0
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- Response of the Heisenberg derivative of a fixed displacement under the
+affine Hamiltonian perturbation `h - A B`. The source-profile factor is
+included in the contact at observation time; use one for frequency response. -/
+noncomputable def ofDisplacement (hbar : ℝ) (h D B : H →L[ℂ] H)
+    (sourceValue : ℝ) : ResponseChannel H where
+  measured := (Complex.I / (hbar : ℂ)) • ⁅h, D⁆
+  source := B
+  observableVariation := (sourceValue : ℂ) • ((Complex.I / (hbar : ℂ)) • ⁅-B, D⁆)
+
 /-- Retarded kernel associated with the measured/source pair of a response channel. -/
 noncomputable def retardedKernel
     (channel : ResponseChannel H)
