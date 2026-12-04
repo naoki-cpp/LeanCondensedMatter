@@ -12,7 +12,7 @@ set_option linter.style.header false
 
 Convergence-aware Gibbs expectation of finite quartic Dyson coefficients is expanded into
 free-thermal pairings and reindexed as ordered quartic diagrams. The scalar
-`Common.quarticDysonSequenceCoeff` already includes ordered-simplex integration.
+`Common.dysonSequenceCoeff` already includes ordered-simplex integration.
 -/
 
 namespace SecondQuantization
@@ -41,12 +41,12 @@ theorem dysonCoeff_quarticInteractionOn_mem_grandCanonicalGibbsDomain
   rw [dysonCoeff_quarticInteractionOn_eq_sum support ε g n t]
   exact Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun q _ =>
     (grandCanonicalGibbsDomain ε β μ).smul_mem _ (by
-      rw [← quarticFreeThermalOrderedProduct_eq_quarticVertexSequenceOperator]
+      rw [← quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct]
       exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos _)
 
 /-- The convergence-aware Gibbs expectation of a finite-order quartic Dyson coefficient is a finite
 sum over support-valued vertex sequences and bosonic pairings. The scalar
-`quarticDysonSequenceCoeff` carries the full ordered-simplex imaginary-time integration, while the
+`dysonSequenceCoeff` carries the full ordered-simplex imaginary-time integration, while the
 pairing evaluation is the existing static free-boson thermal Wick factor. -/
 theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation
     (support : Finset (QuarticVertexLabel Mode))
@@ -54,7 +54,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
     (g : QuarticVertexLabel Mode → ℂ) (n : ℕ) (t : ℝ) :
     grandCanonicalGibbsDysonCoeff ε β μ (quarticInteractionOn support g) n t =
       ∑ q : Fin n → ↥support,
-        Common.quarticDysonSequenceCoeff ε g
+        Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g
             (fun i => (q i : QuarticVertexLabel Mode)) t *
           ∑ pairing : Pairing (2 * n),
             pairing.evaluation (pairing.weight .boson)
@@ -68,26 +68,26 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
   classical
   rw [grandCanonicalGibbsDysonCoeff, dysonCoeff_quarticInteractionOn_eq_sum support ε g n t]
   have hsumm : ∀ q : Fin n → ↥support,
-      Common.quarticDysonSequenceCoeff ε g
+      Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g
           (fun i => (q i : QuarticVertexLabel Mode)) t •
-        Common.quarticVertexSequenceOperator create annihilate
+        Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate)
           (fun i => (q i : QuarticVertexLabel Mode)) ∈
             grandCanonicalGibbsDomain ε β μ := by
     intro q
     refine (grandCanonicalGibbsDomain ε β μ).smul_mem _ ?_
-    rw [← quarticFreeThermalOrderedProduct_eq_quarticVertexSequenceOperator]
+    rw [← quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct]
     exact FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos _
   rw [grandCanonicalGibbsExpectation_sum_of_summable ε β μ _ hsumm]
   refine Finset.sum_congr rfl fun q _ => ?_
   simp only [grandCanonicalGibbsExpectation, LinearMap.comp_smul,
     Finsupp.tsumTrace_smul, mul_div_assoc]
-  rw [← quarticFreeThermalOrderedProduct_eq_quarticVertexSequenceOperator,
+  rw [← quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct,
     quarticFreeThermalOrderedProduct]
   have hwick := grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ hpos
     (2 * n) (quarticFreeThermalFieldFamily
       (fun i => (q i : QuarticVertexLabel Mode)))
   simpa only [PairingOn.evaluation, grandCanonicalGibbsExpectation] using congrArg
-    (fun z => Common.quarticDysonSequenceCoeff ε g
+    (fun z => Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g
       (fun i => (q i : QuarticVertexLabel Mode)) t * z) hwick
 
 
@@ -108,7 +108,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonTher
     Equiv.arrowCongr (Equiv.refl (Fin S.card))
       (Equiv.subtypeUnivEquiv (fun x => Finset.mem_univ x))
   let F : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card → ℂ := fun x =>
-    Common.quarticDysonSequenceCoeff ε g x.1 t *
+    Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g x.1 t *
       x.2.evaluation (x.2.weight .boson)
         (fun a b =>
           freeThermalPairValue (fun i => ε i - μ) β
@@ -117,7 +117,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonTher
   calc
     grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
       ∑ q : Fin S.card → QuarticVertexLabel Mode,
-        Common.quarticDysonSequenceCoeff ε g q t *
+        Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t *
           ∑ pairing : Pairing (2 * S.card),
             pairing.evaluation (pairing.weight .boson)
               (fun a b =>
@@ -131,7 +131,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonTher
             (Finset.univ : Finset (QuarticVertexLabel Mode)) ε β μ hpos g S.card t)
     _ = ∑ q : Fin S.card → QuarticVertexLabel Mode,
         ∑ pairing : Pairing (2 * S.card),
-          Common.quarticDysonSequenceCoeff ε g q t *
+          Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t *
             pairing.evaluation (pairing.weight .boson)
               (fun a b =>
                 freeThermalPairValue (fun i => ε i - μ) β

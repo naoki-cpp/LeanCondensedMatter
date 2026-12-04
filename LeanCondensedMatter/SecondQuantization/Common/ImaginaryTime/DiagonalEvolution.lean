@@ -35,6 +35,18 @@ open scoped Classical
 
 variable {Config : Type*}
 
+/-- Product of the scalar time factors of a finite sequence. -/
+noncomputable def sequenceTimeFactor {Label : Type*} {n : ℕ}
+    (f : Label → ℝ → ℂ) (q : Fin n → Label) (τ : Fin n → ℝ) : ℂ :=
+  ∏ i, f (q i) (τ i)
+
+/-- Continuous scalar factors give a jointly continuous sequence time factor. -/
+theorem continuous_sequenceTimeFactor {Label : Type*} {n : ℕ}
+    (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q)) (q : Fin n → Label) :
+    Continuous (sequenceTimeFactor f q) := by
+  unfold sequenceTimeFactor
+  exact continuous_finsetProd _ fun i _ => (hf (q i)).comp (continuous_apply i)
+
 /-- **The algebraic, basis-diagonal realization of `e^{τH₀}`** for a free Hamiltonian diagonal in
 the `basisState` eigenbasis with eigenvalue `energy`. It is the specialization of the canonical
 `Finsupp.diagonalOperator` representation to eigenvalues `c ↦ exp (τ * energy c)`. -/

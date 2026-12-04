@@ -24,10 +24,11 @@ noncomputable def quarticVertexTimeFactor (ε : Mode → ℝ)
     (q : QuarticVertexLabel Mode) (τ : ℝ) : ℂ :=
   Complex.exp ((τ : ℂ) * (FieldLabel.totalEnergyShift ε (quarticLocalLeg q) : ℂ))
 
-/-- Product of the scalar imaginary-time factors of a finite quartic-vertex sequence. -/
-noncomputable def quarticVertexSequenceTimeFactor {n : ℕ}
-    (ε : Mode → ℝ) (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ) : ℂ :=
-  ∏ i, quarticVertexTimeFactor ε (q i) (τ i)
+/-- The scalar imaginary-time factor of a quartic vertex is continuous. -/
+theorem continuous_quarticVertexTimeFactor (ε : Mode → ℝ) (q : QuarticVertexLabel Mode) :
+    Continuous (quarticVertexTimeFactor ε q) :=
+  Complex.continuous_exp.comp
+    ((Complex.continuous_ofReal.comp continuous_id).mul continuous_const)
 
 /-- A quartic vertex assembled from ladder eigenoperators evolves with their total energy shift. -/
 theorem heisenbergEvolve_quarticVertexOperator
@@ -75,11 +76,11 @@ theorem quarticVertexSequenceInteractionPicture_eq_smul
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
     ∀ (n : ℕ) (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ),
       quarticVertexSequenceInteractionPicture energy create annihilate n q τ =
-        quarticVertexSequenceTimeFactor ε q τ •
-          quarticVertexSequenceOperator create annihilate q := by
+        sequenceTimeFactor (quarticVertexTimeFactor ε) q τ •
+          orderedOperatorProduct (quarticVertexOperator create annihilate) q := by
   intro n q τ
   simp only [quarticVertexSequenceInteractionPicture, interactionPicture,
-    quarticVertexSequenceTimeFactor, quarticVertexSequenceOperator]
+    sequenceTimeFactor, orderedOperatorProduct]
   simp_rw [heisenbergEvolve_quarticVertexOperator energy ε create annihilate _ _
     (hcreate _) (hannihilate _)]
   exact ScalarExchange.prod_ofFn_smul _ _

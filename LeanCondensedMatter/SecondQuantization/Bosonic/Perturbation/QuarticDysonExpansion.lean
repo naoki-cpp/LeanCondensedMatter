@@ -36,9 +36,9 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
     ∀ (n : ℕ) (t : ℝ),
       Common.dysonCoeff (freeEigenvalue ε) (quarticInteractionOn support g) n t =
         ∑ q : Fin n → ↥support,
-          Common.quarticDysonSequenceCoeff ε g
+          Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g
               (fun i => (q i : QuarticVertexLabel Mode)) t •
-            Common.quarticVertexSequenceOperator create annihilate
+            Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate)
               (fun i => (q i : QuarticVertexLabel Mode)) := by
   intro n t
   simpa [quarticInteractionOn] using

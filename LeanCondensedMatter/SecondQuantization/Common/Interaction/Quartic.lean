@@ -8,8 +8,8 @@ set_option linter.style.header false
 # Statistics-independent quartic interaction structure
 
 A number-conserving quartic interaction vertex carries two creation modes and two annihilation modes.
-The local-leg ordering, generic ladder-map operator constructors, finite vertex-sequence products,
-finite-support interaction sums, and free-energy shifts are independent of particle statistics and
+The local-leg ordering, generic ladder-map operator constructors, finite-support
+interaction sums, and free-energy shifts are independent of particle statistics and
 imaginary-time evolution.
 
 A quartic interaction only needs finitely many nonzero vertex labels, not a finite ambient mode type.
@@ -60,13 +60,6 @@ theorem quarticVertexOperator_eq_comp
       (create q.create₁).comp
         ((create q.create₂).comp ((annihilate q.annihilate₂).comp (annihilate q.annihilate₁))) := by
   simp [FieldLabel.orderedProduct, List.ofFn_succ, Module.End.mul_eq_comp, Module.End.one_eq_id]
-
-/-- Ordered product of a finite sequence of quartic vertex operators. -/
-noncomputable def quarticVertexSequenceOperator {n : ℕ}
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (q : Fin n → QuarticVertexLabel Mode) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  (List.ofFn fun i => quarticVertexOperator create annihilate (q i)).prod
 
 /-- A quartic interaction supported on a specified finite set of vertex labels.
 

@@ -65,7 +65,7 @@ noncomputable def QuarticDiagram.orderedDysonThermalAmplitude
     {N : ℕ} {S : Finset (Fin N)}
     (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S)
     (order : Common.QuarticVertexOrder S) (t : ℝ) : ℂ :=
-  Common.quarticDysonSequenceCoeff ε g (fun i => d.vertexLabel (order i)) t *
+  Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g (fun i => d.vertexLabel (order i)) t *
     QuarticDiagram.orderedThermalPairingValue ε β μ d order
 
 /-- Physical bosonic quartic Dyson diagram amplitude, summed over all global vertex orders.

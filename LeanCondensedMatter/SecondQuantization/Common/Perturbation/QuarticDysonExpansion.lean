@@ -19,22 +19,6 @@ noncomputable section
 
 variable {Mode Config : Type*}
 
-/-- The scalar time factor of a fixed vertex sequence is jointly continuous. -/
-theorem continuous_quarticVertexSequenceTimeFactor {n : ℕ}
-    (ε : Mode → ℝ) (q : Fin n → QuarticVertexLabel Mode) :
-    Continuous (quarticVertexSequenceTimeFactor ε q) := by
-  unfold quarticVertexSequenceTimeFactor quarticVertexTimeFactor
-  exact continuous_finsetProd _ fun i _ =>
-    Complex.continuous_exp.comp
-      (((Complex.continuous_ofReal.comp (continuous_apply i))).mul continuous_const)
-
-/-- Scalar coefficient of one fixed vertex-label sequence in a quartic Dyson expansion. -/
-noncomputable def quarticDysonSequenceCoeff {n : ℕ}
-    (ε : Mode → ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (q : Fin n → QuarticVertexLabel Mode) (t : ℝ) : ℂ :=
-  ((-1 : ℂ) ^ n * ∏ i, g (q i)) *
-    intervalIntegral.orderedSimplexIntegral n t (quarticVertexSequenceTimeFactor ε q)
-
 /-- The finite-order Dyson coefficient of a finitely supported quartic interaction is the sum over
 support-valued vertex sequences of their scalar ordered-simplex coefficients multiplying the
 corresponding bare vertex products. This is statistics-independent once the ladder operators obey
@@ -50,16 +34,15 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
     ∀ (n : ℕ) (t : ℝ),
       dysonCoeff energy (quarticInteractionOn support create annihilate g) n t =
         ∑ q : Fin n → ↥support,
-          quarticDysonSequenceCoeff ε g
+          dysonSequenceCoeff (quarticVertexTimeFactor ε) g
               (fun i => (q i : QuarticVertexLabel Mode)) t •
-            quarticVertexSequenceOperator create annihilate
+            orderedOperatorProduct (quarticVertexOperator create annihilate)
               (fun i => (q i : QuarticVertexLabel Mode)) := by
   classical
   exact dysonCoeff_eq_sum_sequences energy (quarticInteractionOn support create annihilate g)
     (fun q : ↥support => quarticVertexOperator create annihilate q)
     (fun q : ↥support => quarticVertexTimeFactor ε q) (fun q : ↥support => g q)
-    (fun q => Complex.continuous_exp.comp
-      ((Complex.continuous_ofReal.comp continuous_id).mul continuous_const))
+    (fun q => continuous_quarticVertexTimeFactor ε q)
     (fun τ => heisenbergEvolve_quarticInteractionOn_eq_sum energy ε create annihilate
       support g τ (hcreate τ) (hannihilate τ))
 
@@ -77,13 +60,12 @@ theorem dysonCoeff_quarticInteraction_eq_sum [Fintype Mode]
     (n : ℕ) (t : ℝ) :
     dysonCoeff energy (quarticInteraction create annihilate g) n t =
       ∑ q : Fin n → QuarticVertexLabel Mode,
-        quarticDysonSequenceCoeff ε g q t •
-          quarticVertexSequenceOperator create annihilate q := by
+        dysonSequenceCoeff (quarticVertexTimeFactor ε) g q t •
+          orderedOperatorProduct (quarticVertexOperator create annihilate) q := by
   classical
   refine dysonCoeff_eq_sum_sequences energy (quarticInteraction create annihilate g)
     (quarticVertexOperator create annihilate) (quarticVertexTimeFactor ε) g
-    (fun q => Complex.continuous_exp.comp
-      ((Complex.continuous_ofReal.comp continuous_id).mul continuous_const)) ?_ n t
+    (fun q => continuous_quarticVertexTimeFactor ε q) ?_ n t
   intro τ
   change heisenbergEvolve energy τ (quarticInteraction create annihilate g) = _
   unfold quarticInteraction quarticInteractionOn

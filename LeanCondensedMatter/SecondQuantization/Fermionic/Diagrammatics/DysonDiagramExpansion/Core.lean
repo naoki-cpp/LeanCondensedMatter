@@ -67,10 +67,11 @@ theorem continuous_matrixCoeff_quarticVertexSequenceInteractionPicture (ε : Mod
     (fermionEnergy ε) ε create annihilate hcreate hannihilate n q]
   change Continuous (fun τ : Fin n → ℝ =>
     (Common.matrixCoeffLinear k n')
-      (Common.quarticVertexSequenceTimeFactor ε q τ •
-        Common.quarticVertexSequenceOperator create annihilate q))
+      (Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε) q τ •
+        Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q))
   simp only [map_smul, smul_eq_mul]
-  exact (Common.continuous_quarticVertexSequenceTimeFactor ε q).mul continuous_const
+  exact (Common.continuous_sequenceTimeFactor (Common.quarticVertexTimeFactor ε)
+    (Common.continuous_quarticVertexTimeFactor ε) q).mul continuous_const
 
 /-- The quartic Dyson coefficient expansion against a finite Gibbs expectation with arbitrary
 configuration energy. Dyson evolution continues to use the physical `fermionEnergy ε`;
@@ -98,8 +99,8 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
   have hdyson :
       Common.dysonCoeff (fermionEnergy ε) (quarticInteraction g) n t =
         ∑ q : Fin n → QuarticVertexLabel Mode,
-          Common.quarticDysonSequenceCoeff ε g q t •
-            Common.quarticVertexSequenceOperator create annihilate q := by
+          Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t •
+            Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q := by
     simpa only [quarticInteraction] using
       (Common.dysonCoeff_quarticInteraction_eq_sum
         (energy := fermionEnergy ε) (ε := ε) (create := create) (annihilate := annihilate)
@@ -108,19 +109,19 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
   have hcomp :
       L.comp
           (∑ q : Fin n → QuarticVertexLabel Mode,
-            Common.quarticDysonSequenceCoeff ε g q t •
-              Common.quarticVertexSequenceOperator create annihilate q) =
+            Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t •
+              Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q) =
         ∑ q : Fin n → QuarticVertexLabel Mode,
-          Common.quarticDysonSequenceCoeff ε g q t •
-            L.comp (Common.quarticVertexSequenceOperator create annihilate q) := by
+          Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t •
+            L.comp (Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q) := by
     ext x
     simp [LinearMap.comp_apply, LinearMap.sum_apply]
   rw [hcomp]
   change
     (Common.finiteGibbsExpectationLinearMap energy β)
         (∑ q : Fin n → QuarticVertexLabel Mode,
-          Common.quarticDysonSequenceCoeff ε g q t •
-            L.comp (Common.quarticVertexSequenceOperator create annihilate q)) =
+          Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t •
+            L.comp (Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q)) =
       _
   rw [map_sum]
   simp only [map_smul, smul_eq_mul]
@@ -130,9 +131,9 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
             (L.comp (Common.quarticVertexSequenceInteractionPicture
               (fermionEnergy ε) create annihilate n q τ))) =
         Common.finiteGibbsExpectation energy β
-            (L.comp (Common.quarticVertexSequenceOperator create annihilate q)) *
+            (L.comp (Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q)) *
           intervalIntegral.orderedSimplexIntegral n t
-            (Common.quarticVertexSequenceTimeFactor ε q) := by
+            (Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε) q) := by
     intro q
     rw [← intervalIntegral.orderedSimplexIntegral_smul]
     apply intervalIntegral.orderedSimplexIntegral_congr
@@ -145,7 +146,7 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro q _
-  simp only [Common.quarticDysonSequenceCoeff, Common.finiteGibbsExpectation]
+  simp only [Common.dysonSequenceCoeff, Common.finiteGibbsExpectation]
   ring
 
 end Fermionic
