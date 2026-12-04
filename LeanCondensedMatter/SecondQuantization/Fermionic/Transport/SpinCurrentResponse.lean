@@ -7,7 +7,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls
 set_option linter.style.header false
 
 /-!
-# Finite spin-current / electric-source cross response
+# Finite proper-current and conventional spin-current responses
 
 This module gives a concrete generalized-current response on the finite spinful lattice
 `Site × Fin 2`. A spin-space vector `n : SpinHalf.SpinSpace` selects the measured spin
@@ -27,10 +27,11 @@ bond current, so the response kernel is genuinely mixed:
 ```
 
 No equality between spin current and charge current is assumed. The conventional
-current uses a supplied velocity. A separate spin-displacement channel uses
+current uses a supplied velocity. A general proper-current channel uses
 the position and Hamiltonian of the same finite hopping lattice, with
-`D = dΓ({X,S}/2)`, `J = dΓ(properCurrent(ℏ,h,X,S))`, geometric charge source `B` and
-unit-source contact `(i/ℏ)[D,B]`. Its retarded kernel splits into conventional
+`D = dΓ({X,m}/2)`, `J = dΓ(properCurrent(ℏ,h,X,m))`, geometric charge source `B` and
+unit-source contact `(i/ℏ)[D,B]` for an arbitrary fixed one-body observable `m`.
+Its retarded kernel splits into conventional
 and torque-dipole contributions. The equal-time displacement susceptibility
 identifies its contact expectation. Conductivity normalization and bulk/DC
 limits remain downstream. The finite global displacement derivative is not
@@ -92,29 +93,28 @@ noncomputable def boundedSpinCurrentBondSourceResponseChannel
     (boundedBondCurrent ℏ q K u v)
 
 
-/-! ## Spin-displacement response to a uniform geometric Peierls source -/
+/-! ## Proper-current response to a uniform geometric Peierls source -/
 
-/-- Proper spin-displacement/charge response on any finite spinful hopping
-lattice. The contact coefficient includes the source profile at observation
+/-- Proper-current/charge response for an arbitrary fixed one-body observable
+on a finite hopping lattice. The contact coefficient includes the source profile at observation
 time, as required by `ResponseChannel.observableVariation`. Set
 `sourceValue = f t` for `causalResponse` with profile `f` at observation time
 `t`, and `sourceValue = 1` for source-normalized frequency or Lehmann response.
 Use free dynamics from the same hopping Hamiltonian and the same positive
 physical hbar. The displacement is symmetrized before second quantization. -/
-noncomputable def boundedSpinDisplacementDirectionalResponseChannel
+noncomputable def boundedProperCurrentDirectionalResponseChannel
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
-    (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
+    (K : LocallyFiniteOperator ℂ Site)
+    (hbar q : ℝ) (m : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (sourceValue : ℝ) :
-    ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) :=
-  let X := (spinfulGeometry geometry).directionalPosition measured
-  let S := spinOneBodyLinear (Site := Site) spinScale component
-  let D := LinearMap.symmetrizedProduct (K := ℂ) X S
-  let B := boundedDirectionalCurrent (spinfulGeometry geometry) source
+    ResponseChannel (FiniteLatticeHilbertFock Site) :=
+  let X := geometry.directionalPosition measured
+  let D := LinearMap.symmetrizedProduct (K := ℂ) X m
+  let B := boundedDirectionalCurrent geometry source
     (hbar : ℂ) (q : ℂ) K
   { measured := boundedOneBodyOperator
-      (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S)
+      (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m)
     source := B
     observableVariation := (sourceValue : ℂ) •
       (QuantumTheory.ConservationLaw.heisenbergScale hbar • ⁅-B, boundedOneBodyOperator D⁆) }
@@ -122,29 +122,28 @@ noncomputable def boundedSpinDisplacementDirectionalResponseChannel
 /-- At zero Peierls source the measured derivative is exactly the current
 stored in the channel. Its first source derivative is the stored contact
 for unit source profile; no independent contact observable is assumed. -/
-theorem boundedSpinDisplacementDirectionalResponseChannel_peierls
+theorem boundedProperCurrentDirectionalResponseChannel_peierls
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
-    (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) :
+    (K : LocallyFiniteOperator ℂ Site)
+    (hbar q : ℝ) (m : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-      ((spinfulGeometry geometry).directionalPosition measured)
-      (spinOneBodyLinear (Site := Site) spinScale component))
-    let channel := boundedSpinDisplacementDirectionalResponseChannel
-      geometry measured source K hbar q spinScale component 1
+      (geometry.directionalPosition measured)
+      m)
+    let channel := boundedProperCurrentDirectionalResponseChannel
+      geometry measured source K hbar q m 1
     let J := fun A : ℂ => QuantumTheory.ConservationLaw.heisenbergScale hbar •
-      ⁅boundedDirectionalPeierlsHamiltonian (spinfulGeometry geometry) source
+      ⁅boundedDirectionalPeierlsHamiltonian geometry source
         (hbar : ℂ) (q : ℂ) K A, D⁆
     J 0 = channel.measured ∧ HasAlgebraicDerivAt J channel.observableVariation 0 := by
-  let X := (spinfulGeometry geometry).directionalPosition measured
-  let S := spinOneBodyLinear (Site := Site) spinScale component
-  let D := LinearMap.symmetrizedProduct (K := ℂ) X S
+  let X := geometry.directionalPosition measured
+  let D := LinearMap.symmetrizedProduct (K := ℂ) X m
   let c := QuantumTheory.ConservationLaw.heisenbergScale hbar
-  let G := spinfulGeometry geometry
+  let G := geometry
   let B := boundedDirectionalCurrent G source (hbar : ℂ) (q : ℂ) K
   change c • ⁅boundedDirectionalPeierlsHamiltonian G source
       (hbar : ℂ) (q : ℂ) K 0, boundedOneBodyOperator D⁆ =
-    boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S) ∧
+    boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m) ∧
     HasAlgebraicDerivAt
       (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian G source
         (hbar : ℂ) (q : ℂ) K A, boundedOneBodyOperator D⁆)
@@ -152,82 +151,80 @@ theorem boundedSpinDisplacementDirectionalResponseChannel_peierls
   constructor
   · rw [boundedDirectionalPeierlsHamiltonian_zero]
     exact (QuantumTheory.ConservationLaw.map_heisenbergEvolution
-      (boundedOneBodyOperator (Site := SpinfulSite Site)) hbar K.operator D).symm
+      (boundedOneBodyOperator (Site := Site)) hbar K.operator D).symm
   · rw [Complex.ofReal_one, one_smul]
     exact hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
       G source (hbar : ℂ) (q : ℂ) K c (boundedOneBodyOperator D)
 
 /-- The explicit contact is precisely the equal-time boundary term of the
-spin-displacement susceptibility, with the observation-time source factor.
+displacement susceptibility, with the observation-time source factor.
 No stationarity or differentiability of the time-evolution group is needed
 for this algebraic identity. -/
-theorem boundedSpinDisplacementDirectionalResponseChannel_contactExpectation
+theorem boundedProperCurrentDirectionalResponseChannel_contactExpectation
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
-    (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
+    (K : LocallyFiniteOperator ℂ Site)
+    (hbar q : ℝ) (m : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (sourceValue : ℝ)
     (U : Multiplicative ℝ →* unitary
-      (FiniteLatticeHilbertFock (SpinfulSite Site) →L[ℂ]
-        FiniteLatticeHilbertFock (SpinfulSite Site)))
-    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock (SpinfulSite Site)))
+      (FiniteLatticeHilbertFock Site →L[ℂ]
+        FiniteLatticeHilbertFock Site))
+    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
     (t : ℝ) :
     let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-      ((spinfulGeometry geometry).directionalPosition measured)
-      (spinOneBodyLinear (Site := Site) spinScale component))
-    let channel := boundedSpinDisplacementDirectionalResponseChannel
-      geometry measured source K hbar q spinScale component sourceValue
+      (geometry.directionalPosition measured)
+      m)
+    let channel := boundedProperCurrentDirectionalResponseChannel
+      geometry measured source K hbar q m sourceValue
     channel.contactExpectation U expectation t =
       (sourceValue : ℂ) * retardedSusceptibility U hbar expectation D channel.source t t := by
   let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-    ((spinfulGeometry geometry).directionalPosition measured)
-    (spinOneBodyLinear (Site := Site) spinScale component))
-  let B := boundedDirectionalCurrent (spinfulGeometry geometry) source
+    (geometry.directionalPosition measured)
+    m)
+  let B := boundedDirectionalCurrent geometry source
     (hbar : ℂ) (q : ℂ) K
   exact retardedSusceptibility_sameTime_eq_commutatorVariation
     U hbar expectation D B (sourceValue : ℂ) t
 
 /-- The real-space mixed retarded kernel splits into the conventional
-spin-current and torque-dipole kernels without a separate position/velocity
+current and torque-dipole kernels without a separate position/velocity
 hypothesis. Both terms couple to the same geometric charge source. -/
-theorem boundedSpinDisplacementDirectionalResponseChannel_retardedKernel
+theorem boundedProperCurrentDirectionalResponseChannel_retardedKernel
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
-    (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
+    (K : LocallyFiniteOperator ℂ Site)
+    (hbar q : ℝ) (m : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (sourceValue : ℝ)
     (U : Multiplicative ℝ →* unitary
-      (FiniteLatticeHilbertFock (SpinfulSite Site) →L[ℂ]
-        FiniteLatticeHilbertFock (SpinfulSite Site)))
-    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock (SpinfulSite Site)))
+      (FiniteLatticeHilbertFock Site →L[ℂ]
+        FiniteLatticeHilbertFock Site))
+    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
     (t s : ℝ) :
-    let X := (spinfulGeometry geometry).directionalPosition measured
-    let S := spinOneBodyLinear (Site := Site) spinScale component
+    let X := geometry.directionalPosition measured
     let v := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator X
-    let torque := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator S
-    let B := boundedDirectionalCurrent (spinfulGeometry geometry) source
+    let torque := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator m
+    let B := boundedDirectionalCurrent geometry source
       (hbar : ℂ) (q : ℂ) K
-    (boundedSpinDisplacementDirectionalResponseChannel geometry measured source K
-      hbar q spinScale component sourceValue).retardedKernel U hbar expectation t s =
+    (boundedProperCurrentDirectionalResponseChannel geometry measured source K
+      hbar q m sourceValue).retardedKernel U hbar expectation t s =
       retardedSusceptibility U hbar expectation
-        (boundedSpinCurrentLinear v spinScale component) B t s +
+        (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) v m)) B t s +
       retardedSusceptibility U hbar expectation
         (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) X torque)) B t s := by
-  let X := (spinfulGeometry geometry).directionalPosition measured
-  let S := spinOneBodyLinear (Site := Site) spinScale component
+  let X := geometry.directionalPosition measured
   let v := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator X
-  let torque := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator S
-  let B := boundedDirectionalCurrent (spinfulGeometry geometry) source
+  let torque := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator m
+  let B := boundedDirectionalCurrent geometry source
     (hbar : ℂ) (q : ℂ) K
-  let J := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) v S)
+  let J := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) v m)
   let T := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) X torque)
   change retardedSusceptibility U hbar expectation
-    (boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S)) B t s =
+    (boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m)) B t s =
     retardedSusceptibility U hbar expectation J B t s +
       retardedSusceptibility U hbar expectation T B t s
-  have hsplit : boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S) = J + T :=
+  have hsplit : boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m) = J + T :=
     QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct
-      (boundedOneBodyOperator (Site := SpinfulSite Site)).toLinearMap hbar K.operator X S
+      (boundedOneBodyOperator (Site := Site)).toLinearMap hbar K.operator X m
   rw [hsplit]
   exact (retardedSusceptibilityMeasuredLinearMap U hbar expectation B t s).map_add J T
 
