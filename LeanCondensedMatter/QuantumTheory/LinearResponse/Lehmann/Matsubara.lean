@@ -125,24 +125,14 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
     congr 1
     rw [mul_comm]
     exact (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
-  have hd : (d mn : ℂ) + Complex.I * (ν : ℂ) ≠ 0 := by
-    intro h
-    exact hν.ne' (by simpa using congrArg Complex.im h)
-  have hden : lehmannDenominator hbar 0 (ν / hbar) (d mn) ≠ 0 :=
-    lehmannDenominator_ne_zero _ _ _ _ (div_pos hν hhbar).ne'
   have hbarC : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar.ne'
-  change w mn * ((Complex.exp ((d mn : ℂ) * (β : ℂ)) - 1) /
-    ((d mn : ℂ) + Complex.I * (ν : ℂ))) =
-    (finiteLehmannTableTransitionData hbar table mn).frequencyTerm 0 (ν / hbar)
-  simp only [LehmannTransitionData.frequencyTerm, lehmannTerm,
-    finiteLehmannTableTransitionData, orderedLehmannTransitionData_weight,
-    orderedLehmannTransitionData_energyGap, orderedLehmannTransitionWeight]
-  change _ = _ * (lehmannDenominator hbar 0 (ν / hbar) (d mn))⁻¹
-  have hdform : lehmannDenominator hbar 0 (ν / hbar) (d mn) =
-      (-Complex.I / (hbar : ℂ)) * ((d mn : ℂ) + Complex.I * (ν : ℂ)) := by
-    rw [lehmannDenominator_eq_energyDenominator _ _ _ _ hhbar.ne']
-    push_cast
-    rw [mul_zero, add_zero, mul_div_cancel₀ _ hbarC]
+  rw [finiteLehmannTableTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
+    _ _ _ _ _ _ _ _ _ hhbar.ne' (div_pos hν hhbar).ne']
+  change _ = ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
+    table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
+      ((d mn : ℂ) + (hbar : ℂ) * (0 : ℂ) +
+        Complex.I * ((hbar : ℂ) * ((ν / hbar : ℝ) : ℂ)))
+  rw [mul_zero, add_zero, Complex.ofReal_div, mul_div_cancel₀ _ hbarC]
   unfold w
   rw [show (table.probability mn.1 : ℂ) *
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 *
@@ -153,11 +143,7 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
           (table.probability mn.1 : ℂ)) *
         table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /
         ((d mn : ℂ) + Complex.I * (ν : ℂ)) by ring, hbalance]
-  rw [← div_eq_mul_inv]
-  apply (div_eq_div_iff hd hden).2
-  rw [hdform]
-  push_cast
-  ring
+  simp only [Complex.ofReal_sub]
 
 end
 end LinearResponse

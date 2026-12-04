@@ -83,19 +83,8 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
       eigenbasisKuboBastinSpectralVertexTerm
         system data measured source omega eta mn := by
   have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
-  have hhbarComplex : (system.hbar : ℂ) ≠ 0 := by
-    exact_mod_cast hhbar
   have hregulator : kuboBastinEnergyBroadening system.hbar eta ≠ 0 :=
     ne_of_gt (kuboBastinEnergyBroadening_pos system.hbar eta system.hbar_pos heta)
-  have hshift :
-      retardedSpectralParameter
-            (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-            (kuboBastinEnergyBroadening system.hbar eta) -
-          (data.energy mn.2 : ℂ) ≠ 0 := by
-    simpa only [retardedSpectralParameter, spectralParameter_retarded_ofRegulator] using
-      spectralParameterOfRegulator_sub_real_ne_zero
-        (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-        (kuboBastinEnergyBroadening system.hbar eta) (data.energy mn.2) hregulator
   have hres :
       retardedResolvent system.hamiltonian.1
           (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
@@ -123,10 +112,10 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
           (data.energy mn.2 : ℂ))⁻¹ := by
     rw [hres, inner_smul_right]
     simp [inner_self_eq_norm_sq_to_K, data.basis.orthonormal.norm_eq_one]
-  unfold LehmannTransitionData.frequencyTerm lehmannTerm
-  simp only [eigenbasisTransitionData_energyGap, orderedLehmannEnergyGap]
-  rw [lehmannDenominator_eq_energyDenominator _ _ _ _ hhbar]
-  rw [show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
+  rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
+    _ _ _ _ _ _ _ _ _ hhbar heta.ne']
+  unfold eigenbasisKuboBastinSpectralVertexTerm eigenbasisKuboBastinVertexTransitionFactor
+  rw [hinner, show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
       (system.hbar : ℂ) * (omega : ℂ) + Complex.I * ((system.hbar : ℂ) * (eta : ℂ)) =
       retardedSpectralParameter
         (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
@@ -134,12 +123,8 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
     apply Complex.ext <;>
       simp [retardedSpectralParameter, kuboBastinRetardedEnergy,
         kuboBastinEnergyBroadening] <;> ring]
-  unfold eigenbasisKuboBastinSpectralVertexTerm eigenbasisKuboBastinVertexTransitionFactor
-  simp only [← mul_assoc]
-  rw [hinner]
-  simp only [eigenbasisTransitionData,
-    orderedLehmannTransitionData_weight, orderedLehmannTransitionWeight]
-  field_simp [hhbar, hhbarComplex, hshift]
+  push_cast
+  ring
 
 end
 end Transport

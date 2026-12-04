@@ -85,8 +85,7 @@ theorem grandCanonicalGibbsDensityOperator_comp_create
       have hgap : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ n -
           Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ (insertOccupation i n) =
           -(ε i - μ) := by
-        simp only [grandCanonicalEnergy_eq_fermionEnergy, fermionEnergy_eq_sum,
-          insertOccupation, Finset.sum_insert hi]
+        rw [grandCanonicalEnergy_eq_fermionEnergy, fermionEnergy_insertOccupation_of_not_mem hi]
         ring
       rw [hgap]
       push_cast
@@ -141,8 +140,8 @@ theorem grandCanonicalGibbsDensityOperator_comp_annihilate
       have hgap : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ n -
           Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ (removeOccupation i n) =
           ε i - μ := by
-        simp only [grandCanonicalEnergy_eq_fermionEnergy, fermionEnergy_eq_sum, removeOccupation]
-        linarith [Finset.sum_erase_add n (fun k => ε k - μ) hi]
+        rw [grandCanonicalEnergy_eq_fermionEnergy, fermionEnergy_removeOccupation_of_mem hi]
+        ring
       rw [hgap]
       push_cast
       ring_nf
