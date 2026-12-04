@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.Analysis.Matrix.PauliRotation
+import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 

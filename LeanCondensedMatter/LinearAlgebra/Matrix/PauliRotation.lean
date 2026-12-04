@@ -19,8 +19,7 @@ noncomputable section
 
 /-- Diagonal spinor representative of an in-plane rotation through `angle`. -/
 def inPlaneSpinRotation (angle : ℝ) : PauliMatrix :=
-  !![1, 0;
-     0, (((Real.cos angle : ℝ) : ℂ) + Complex.I * ((Real.sin angle : ℝ) : ℂ))]
+  Matrix.diagonal ![1, (Real.cos angle : ℂ) + Complex.I * (Real.sin angle : ℂ)]
 
 /-- Inverse spinor rotation, obtained by reversing the angle. -/
 abbrev inPlaneSpinRotationInverse (angle : ℝ) : PauliMatrix :=
@@ -45,8 +44,7 @@ theorem inPlaneSpinRotation_mul_inverse (angle : ℝ) :
     inPlaneSpinRotation angle * inPlaneSpinRotationInverse angle = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse,
-      Matrix.mul_apply, Fin.sum_univ_two]
+    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse]
   simpa [sub_eq_add_neg] using inPlaneSpinRotation_phases_mul angle
 
 /-- The inverse spinor can also be placed on the left. -/
@@ -63,9 +61,8 @@ theorem inPlaneSpinRotation_conjugate_apply
     (inPlaneSpinRotation angle * M * inPlaneSpinRotationInverse angle) i j =
       inPlaneSpinRotation angle i i * M i j *
         inPlaneSpinRotationInverse angle j j := by
-  fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, Matrix.mul_apply,
-      Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two, mul_assoc]
+  simp only [inPlaneSpinRotationInverse, inPlaneSpinRotation,
+    Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.diagonal_apply_eq]
 
 /-- Conjugation by the diagonal spinor fixes every diagonal entry. -/
 theorem inPlaneSpinRotation_conjugate_diagonal
@@ -77,31 +74,29 @@ theorem inPlaneSpinRotation_conjugate_diagonal
   rw [inPlaneSpinRotation_conjugate_apply, mul_right_comm, ← h, one_mul]
 
 /-- Rotating the Pauli-x axis produces the polar in-plane Pauli direction. -/
-theorem inPlaneSpinRotation_pauliX (angle : ℝ) :
+private theorem inPlaneSpinRotation_pauliX (angle : ℝ) :
     inPlaneSpinRotation angle * pauliX * inPlaneSpinRotationInverse angle =
       (((Real.cos angle : ℝ) : ℂ)) • pauliX +
         (((Real.sin angle : ℝ) : ℂ)) • pauliY := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, pauliX, pauliY, Matrix.mul_apply,
-      Fin.sum_univ_two, smul_eq_mul]
+    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, pauliX, pauliY, smul_eq_mul]
   all_goals ring_nf
 
 /-- Rotating the Pauli-y axis gives its oriented orthogonal partner. -/
-theorem inPlaneSpinRotation_pauliY (angle : ℝ) :
+private theorem inPlaneSpinRotation_pauliY (angle : ℝ) :
     inPlaneSpinRotation angle * pauliY * inPlaneSpinRotationInverse angle =
       -(((Real.sin angle : ℝ) : ℂ)) • pauliX +
         (((Real.cos angle : ℝ) : ℂ)) • pauliY := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, pauliX, pauliY, Matrix.mul_apply,
-      Fin.sum_univ_two, smul_eq_mul]
+    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, pauliX, pauliY, smul_eq_mul]
   all_goals ring_nf
   all_goals simp only [Complex.I_sq]
   all_goals ring
 
 /-- The third Pauli axis is invariant under in-plane spinor rotation. -/
-theorem inPlaneSpinRotation_pauliZ (angle : ℝ) :
+private theorem inPlaneSpinRotation_pauliZ (angle : ℝ) :
     inPlaneSpinRotation angle * pauliZ * inPlaneSpinRotationInverse angle = pauliZ := by
   ext i j
   by_cases hij : i = j
@@ -141,33 +136,13 @@ theorem polarPauliMatrix_eq_spinRotation (a b d : ℂ) (angle : ℝ) :
     polarPauliMatrix a b d angle =
       inPlaneSpinRotation angle * polarPauliMatrix a b d 0 *
         inPlaneSpinRotationInverse angle := by
-  have hP0 :
-      polarPauliMatrix a b d 0 =
-        a • (1 : PauliMatrix) + b • pauliX + d • pauliZ := by
-    simp [polarPauliMatrix]
-  rw [hP0]
+  rw [show polarPauliMatrix a b d 0 = a • (1 : PauliMatrix) + b • pauliX + d • pauliZ by
+    simp [polarPauliMatrix]]
   simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc]
   rw [mul_one, inPlaneSpinRotation_mul_inverse, inPlaneSpinRotation_pauliX,
     inPlaneSpinRotation_pauliZ]
   unfold polarPauliMatrix
   module
-
-/-- A matrix sandwiched between two polar Pauli matrices transports to the radial axis
-by inverse spinor conjugation of the middle matrix. -/
-theorem polarPauliMatrix_sandwich_spinRotation
-    (aA bA dA aR bR dR : ℂ) (vertex : PauliMatrix) (angle : ℝ) :
-    polarPauliMatrix aA bA dA angle * vertex *
-        polarPauliMatrix aR bR dR angle =
-      inPlaneSpinRotation angle *
-        (polarPauliMatrix aA bA dA 0 *
-          (inPlaneSpinRotationInverse angle * vertex *
-            inPlaneSpinRotation angle) *
-          polarPauliMatrix aR bR dR 0) *
-        inPlaneSpinRotationInverse angle := by
-  rw [polarPauliMatrix_eq_spinRotation aA bA dA angle,
-    polarPauliMatrix_eq_spinRotation aR bR dR angle]
-  simp only [Matrix.mul_assoc]
-
 
 end
 
