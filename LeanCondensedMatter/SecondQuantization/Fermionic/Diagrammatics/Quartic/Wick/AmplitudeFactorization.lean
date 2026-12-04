@@ -63,7 +63,7 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
     Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders
       d.vertexGraph.componentPartitionOn β
       (fun order => d.contractionIntegrand ε β order)
-      (fun B order => (d.restrictComponent B.2 : QuarticWickDiagram Mode N B.1).contractionIntegrand ε β order)
+      (fun B order => QuarticWickDiagram.contractionIntegrand ε β (d.restrictComponent B.2) order)
       (fun orders shuffle => funext
         (d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle))
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
