@@ -2,7 +2,8 @@ import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
 import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
-import LeanCondensedMatter.Math.OperatorAlgebra.FunctionalCalculus
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
+import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.Compact
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus

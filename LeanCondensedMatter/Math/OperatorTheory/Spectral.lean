@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral
@@ -8,6 +9,7 @@ set_option linter.style.header false
 /-!
 # Spectral operator theory
 
-Eigenvector families for compact operators, bounded resolvents, scalar spectral measures,
+Continuous functional calculus on eigenvectors, eigenvector families for compact operators,
+bounded resolvents, scalar spectral measures,
 and cyclic spectral integration for bounded self-adjoint operators.
 -/
