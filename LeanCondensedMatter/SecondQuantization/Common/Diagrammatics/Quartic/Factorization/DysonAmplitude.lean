@@ -42,7 +42,7 @@ theorem QuarticDiagram.dysonAmplitude_eq_prod_components
     (hc : ∀ (k : ℕ) (q : Fin k → Label) (p : Pairing (2 * k)), Continuous (P q p))
     {S : Finset (Fin N)} (d : QuarticDiagram Label N S) (t : ℝ) :
     d.dysonAmplitude g f P t =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts, (d.restrictComponent B.2).dysonAmplitude g f P t := by
+      ∏ B : d.vertexGraph.componentPartitionOn.parts, QuarticDiagram.dysonAmplitude g f P (d.restrictComponent B.2) t := by
   classical
   have hsum :=
     Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders
@@ -76,7 +76,6 @@ theorem QuarticDiagram.dysonAmplitude_eq_prod_components
           obtain ⟨B, i⟩ := x
           simp only [FamilySlotShuffleTo.timeAssignment_apply]
           rw [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
-        dsimp only
         rw [hpair, htime]
         simp only [FamilySlotShuffleTo.ambientIntegrand, Finset.prod_mul_distrib])
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
