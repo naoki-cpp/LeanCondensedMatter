@@ -159,8 +159,9 @@ theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteOperator �
     boundedHoppingHamiltonian K =
       ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
   change boundedOneBodyOperator K.operator = _
-  rw [K.operator_eq_sum_matrixUnit]
-  simp only [map_sum, map_smul]
+  rw [Finsupp.eq_sum_matrixUnit K.operator]
+  simp only [LocallyFiniteOperator.operator_single, one_smul,
+    LocallyFiniteOperator.amplitude_eq, map_sum, map_smul]
 
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
