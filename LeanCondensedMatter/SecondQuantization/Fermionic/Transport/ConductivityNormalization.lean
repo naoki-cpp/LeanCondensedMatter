@@ -211,7 +211,8 @@ noncomputable def finiteTimeAdiabaticDirectionalConductivity
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
     (K : LocallyFiniteOperator ℂ Site) (q ω η T : ℝ) : ℂ :=
   finiteVolumeConductivityFromVectorPotential volume ω η
-    ((boundedDirectionalResponseChannel system geometry direction K q).finiteTimeAdiabaticResponse
+    ((boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1).finiteTimeAdiabaticResponse
       (freePropagatorGroup system) system.hbar expectation ω η T)
 
 /-- Infinite-observation-time, finite-volume regularized conductivity at fixed `ω` and `η`. -/
@@ -222,7 +223,8 @@ noncomputable def infiniteTimeAdiabaticDirectionalConductivity
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
     (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) : ℂ :=
   finiteVolumeConductivityFromVectorPotential volume ω η
-    ((boundedDirectionalResponseChannel system geometry direction K q).infiniteTimeAdiabaticResponse
+    ((boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1).infiniteTimeAdiabaticResponse
       (freePropagatorGroup system) system.hbar expectation ω η)
 
 /-- Stationarity and `η > 0` give the observation-time limit for the explicitly normalized
@@ -239,7 +241,8 @@ theorem hasInfiniteObservationTimeLimit_directionalConductivity_of_stationary_po
         system expectation geometry direction K q ω η)
       (infiniteTimeAdiabaticDirectionalConductivity volume
         system expectation geometry direction K q ω η) := by
-  let channel := boundedDirectionalResponseChannel system geometry direction K q
+  let channel := boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1
   have hMeas := measurable_retardedTimeDifferenceKernel
     (freePropagatorGroup system) system.hbar expectation channel.measured channel.source
     (continuous_commutatorSusceptibility_timeDifference
@@ -251,12 +254,14 @@ theorem hasInfiniteObservationTimeLimit_directionalConductivity_of_stationary_po
   unfold HasInfiniteObservationTimeLimit at hlimit ⊢
   change Filter.Tendsto
     (fun T : ℝ =>
-      (boundedDirectionalResponseChannel system geometry direction K q).finiteTimeAdiabaticResponse
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1).finiteTimeAdiabaticResponse
           (freePropagatorGroup system) system.hbar expectation ω η T *
         finiteVolumeConductivityNormalization volume ω η)
     Filter.atTop
     (nhds
-      ((boundedDirectionalResponseChannel system geometry direction K q).infiniteTimeAdiabaticResponse
+      ((boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1).infiniteTimeAdiabaticResponse
           (freePropagatorGroup system) system.hbar expectation ω η *
         finiteVolumeConductivityNormalization volume ω η))
   exact hlimit.mul
