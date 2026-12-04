@@ -102,7 +102,7 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude 
             ∑ pairing : Pairing (2 * S.card),
               intervalIntegral.orderedSimplexIntegral S.card β
                 (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (Common.quarticVertexEquiv S),
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
         Fintype.card_fin]
       ring
 
