@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral
 import LeanCondensedMatter.Math.OperatorTheory.POVM.Moment
 import LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure
-import LeanCondensedMatter.Math.OperatorAlgebra.FunctionalCalculus
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
 

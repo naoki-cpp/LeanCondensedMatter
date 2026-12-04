@@ -5,7 +5,7 @@ unproved generalizations; in particular, the bosonic Dyson endpoint is coefficie
 
 | Target | Track | Lean declaration(s) | Source |
 |---|---|---|---|
-| Continuous functional calculus acts on eigenvectors by evaluation | C | `cfc_apply_eigenvector` | `LeanCondensedMatter/Math/OperatorAlgebra/FunctionalCalculus.lean` |
+| Continuous functional calculus acts on eigenvectors by evaluation | C | `cfc_apply_eigenvector` | `LeanCondensedMatter/Math/OperatorTheory/Spectral/FunctionalCalculus.lean` |
 | Canonical density-state purity `Tr(ρ²)` and maximal-purity characterization | A/C | `QuantumTheory.purity`, `QuantumTheory.purity_nonneg`, `QuantumTheory.purity_le_one`, `QuantumTheory.purity_pure`, `QuantumTheory.isPureDensity_iff_purity_eq_one`, `QuantumTheory.DensityOperator.expectation_op` | `LeanCondensedMatter/QuantumTheory/DensityOperator/Purity.lean` |
 | Explicit partition-lattice Möbius formula | B | `Finpartition.mu_bot_top_eq_factorial`, `Finpartition.mu_bot_top_eq_factorial_ite`, `Finpartition.mu_to_top_eq_factorial`, `Finpartition.mu_eq_prod_factorial` | `LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean` |
 | Finite-set moment–cumulant inversion | B | `Finpartition.momentFromCumulant_cumulantFromMoment`, `Finpartition.cumulantFromMoment_momentFromCumulant` | `LeanCondensedMatter/Math/Combinatorics/Cumulant/Inversion.lean` |
