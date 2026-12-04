@@ -26,6 +26,7 @@ structure AuditEntry where
   moduleName : String
   proofDependencies : Array String
   probedCandidateCount : Nat
+  resourceLimitedPhases : Array String
   projectDiscoveryShapeMatches : Nat
   projectDiscoveryProbedCandidateCount : Nat
   definitionallyEquivalentTo : Array String
@@ -40,7 +41,7 @@ structure AuditEntry where
 private def maxReplacementCandidatesPerTarget : Nat := 4
 
 /-- Bound the extra proof search for each target; proof dependencies remain unbounded. -/
-private def maxDiscoveryProbesPerTarget : Nat := 8
+private def maxDiscoveryProbesPerTarget : Nat := 4
 
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "LeanCondensedMatter"
@@ -299,6 +300,19 @@ private def discoverReplacements (target : Candidate)
           mathlib := stats
       return (project, mathlib)
 
+/-- Each liftTermElabM starts a fresh Core heartbeat budget. Resource failures in
+one phase must not abort the advisory catalog or hide unrelated exceptions. -/
+private def boundedAudit (target : Name) (phase : String) (fallback : α)
+    (action : MetaM α) : CommandElabM (α × Bool) := do
+  try
+    let result ← liftTermElabM <| liftMetaM action
+    return (result, false)
+  catch ex =>
+    unless ex.isRuntime do throw ex
+    let reason := if ex.isMaxHeartbeat then "heartbeat limit" else "recursion limit"
+    logInfo m!"Replacement audit skipped {target} ({phase}): {reason}."
+    return (fallback, true)
+
 private def collectAuditEntries
     (prepared : Array PreparedCandidate) :
     CommandElabM (Array AuditEntry) := do
@@ -322,20 +336,28 @@ private def collectAuditEntries
     let sources := dependencySources target dependencyNames fun name => byName.find? name
     let mathlibDependencySources := dependencySources target mathlibDependencyNames fun name =>
       (theoremCandidate? env name).map prepareCandidate
-    let (defEq, replacements) ←
-      liftTermElabM <| liftMetaM <| auditTarget target sources
-    let (mathlibDefEq, mathlibReplacements) ←
-      liftTermElabM <| liftMetaM <| auditTarget target mathlibDependencySources
+    let ((defEq, replacements), projectLimited) ←
+      boundedAudit target.candidate.name "project dependencies" (#[], #[])
+        (auditTarget target sources)
+    let ((mathlibDefEq, mathlibReplacements), mathlibLimited) ←
+      boundedAudit target.candidate.name "Mathlib dependencies" (#[], #[])
+        (auditTarget target mathlibDependencySources)
     let dependencyEnd ← IO.monoMsNow
     dependencyMs := dependencyMs + (dependencyEnd - discoveryStart)
-    let (projectDiscovery, mathlibDiscovery) ← liftTermElabM <| liftMetaM <|
-      discoverReplacements target.candidate byName upstream dependencyNames mathlibDependencyNames
+    let ((projectDiscovery, mathlibDiscovery), discoveryLimited) ←
+      boundedAudit target.candidate.name "native discovery" ({}, {})
+        (discoverReplacements target.candidate byName upstream dependencyNames mathlibDependencyNames)
     discoveryMs := discoveryMs + ((← IO.monoMsNow) - dependencyEnd)
+    let resourceLimitedPhases :=
+      (#[(projectLimited, "projectDependencies"), (mathlibLimited, "mathlibDependencies"),
+         (discoveryLimited, "nativeDiscovery")]).filterMap fun (limited, phase) =>
+        if limited then some phase else none
     entries := entries.push {
       target := target.candidate.name.toString
       moduleName := target.candidate.moduleName.toString
       proofDependencies := (dependencyNames.map Name.toString).qsort fun left right => left < right
-      probedCandidateCount := sources.size + projectDiscovery.probes
+      resourceLimitedPhases := resourceLimitedPhases
+      probedCandidateCount := (if projectLimited then 0 else sources.size) + projectDiscovery.probes
       projectDiscoveryShapeMatches := projectDiscovery.matchCount
       projectDiscoveryProbedCandidateCount := projectDiscovery.probes
       definitionallyEquivalentTo := (defEq ++ projectDiscovery.equivalent).qsort (· < ·)
@@ -343,7 +365,8 @@ private def collectAuditEntries
         (fun a b => a.name < b.name)
       mathlibProofDependencies :=
         (mathlibDependencyNames.map Name.toString).qsort fun left right => left < right
-      mathlibProbedCandidateCount := mathlibDependencySources.size + mathlibDiscovery.probes
+      mathlibProbedCandidateCount := (if mathlibLimited then 0 else mathlibDependencySources.size) +
+        mathlibDiscovery.probes
       mathlibDiscoveryShapeMatches := mathlibDiscovery.matchCount
       mathlibDiscoveryProbedCandidateCount := mathlibDiscovery.probes
       mathlibDefinitionallyEquivalentTo := (mathlibDefEq ++ mathlibDiscovery.equivalent).qsort (· < ·)
@@ -365,6 +388,7 @@ private def jsonEntry (entry : AuditEntry) : Json :=
     ("module", .str entry.moduleName),
     ("proofDependencies", .arr <| entry.proofDependencies.map Json.str),
     ("probedCandidateCount", .num entry.probedCandidateCount),
+    ("resourceLimitedPhases", .arr <| entry.resourceLimitedPhases.map Json.str),
     ("projectDiscoveryShapeMatches", .num entry.projectDiscoveryShapeMatches),
     ("projectDiscoveryProbedCandidateCount", .num entry.projectDiscoveryProbedCandidateCount),
     ("definitionallyEquivalentTo", .arr <| entry.definitionallyEquivalentTo.map Json.str),
@@ -388,9 +412,18 @@ run_cmd do
   let prepared := candidates.map prepareCandidate
   let count := prepared.size
   let collected ← IO.monoMsNow
+  -- Initialize the shared imported-declaration tree once, outside any target's
+  -- search budget. The raw Core heartbeat counter uses units of 1/1000 heartbeat.
+  liftTermElabM <| liftMetaM <| mapCoreM (fun action =>
+    withReader (fun ctx : Core.Context => { ctx with maxHeartbeats := 1000000000 }) action) do
+    let _ ← LibrarySearch.libSearchFindDecls (mkConst ``True)
+    pure ()
+  let initialized ← IO.monoMsNow
   let entries ← collectAuditEntries prepared
   let analyzed ← IO.monoMsNow
-  logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; auditing {analyzed - collected} ms."
+  let limited := entries.filter fun entry => !entry.resourceLimitedPhases.isEmpty
+  let limitedPhases := limited.foldl (init := 0) fun n entry => n + entry.resourceLimitedPhases.size
+  logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; native index initialization {initialized - collected} ms; auditing {analyzed - initialized} ms; {limited.size} resource-limited targets ({limitedPhases} phases)."
   let totalProjectProbed := entries.foldl (init := 0) fun n e => n + e.probedCandidateCount
   let totalProjectDiscoveredProbed :=
     entries.foldl (init := 0) fun n e => n + e.projectDiscoveryProbedCandidateCount
