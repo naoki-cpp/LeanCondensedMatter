@@ -1,7 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.SpinfulLattice
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.SpinHalf
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.CorrectedCurrent
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls
 
 set_option linter.style.header false
@@ -210,23 +210,11 @@ theorem boundedProperCurrentDirectionalResponseChannel_retardedKernel
       retardedSusceptibility U hbar expectation
         (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) v m)) B t s +
       retardedSusceptibility U hbar expectation
-        (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) X torque)) B t s := by
-  let X := geometry.directionalPosition measured
-  let v := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator X
-  let torque := QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator m
-  let B := boundedDirectionalCurrent geometry source
-    (hbar : ℂ) (q : ℂ) K
-  let J := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) v m)
-  let T := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) X torque)
-  change retardedSusceptibility U hbar expectation
-    (boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m)) B t s =
-    retardedSusceptibility U hbar expectation J B t s +
-      retardedSusceptibility U hbar expectation T B t s
-  have hsplit : boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m) = J + T :=
-    QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct
-      (boundedOneBodyOperator (Site := Site)).toLinearMap hbar K.operator X m
-  rw [hsplit]
-  exact (retardedSusceptibilityMeasuredLinearMap U hbar expectation B t s).map_add J T
+        (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) X torque)) B t s :=
+  retardedSusceptibility_properCurrent_eq_add U hbar
+    (boundedOneBodyOperator (Site := Site)).toLinearMap expectation
+    (boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K)
+    K.operator (geometry.directionalPosition measured) m t s
 
 end
 end Transport
