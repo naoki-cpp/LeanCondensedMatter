@@ -80,9 +80,11 @@ theorem continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
     side v m probeEnergy broadening disorderStrength hbar pMax
     hbroadening hdisorder hpMax
   unfold finiteCutoffContinuumBornDysonPauliCoefficient
-  cases axis <;>
-    simp only [InternalSpace.pauliAxisComponent] <;>
-    fun_prop
+  apply hinv.mul
+  cases axis
+  · exact Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)
+  · exact continuous_const
+  · exact continuous_const
 
 /-- Scalar radial momentum kernel for one finite-cutoff Born-Dyson Green-matrix entry. The
 physical momentum-measure prefactor remains outside the one-dimensional integral. -/
