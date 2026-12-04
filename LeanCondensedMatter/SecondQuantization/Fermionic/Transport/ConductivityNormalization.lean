@@ -42,7 +42,7 @@ noncomputable def finiteTimeAdiabaticDirectionalConductivity
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q ω η T : ℝ) : ℂ :=
+    (K : LocallyFiniteOperator ℂ Site) (q ω η T : ℝ) : ℂ :=
   finiteVolumeConductivityFromVectorPotential volume ω η
     ((boundedDirectionalResponseChannel system geometry direction K q).finiteTimeAdiabaticResponse
       (freePropagatorGroup system) system.hbar expectation ω η T)
@@ -53,7 +53,7 @@ noncomputable def infiniteTimeAdiabaticDirectionalConductivity
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q ω η : ℝ) : ℂ :=
+    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) : ℂ :=
   finiteVolumeConductivityFromVectorPotential volume ω η
     ((boundedDirectionalResponseChannel system geometry direction K q).infiniteTimeAdiabaticResponse
       (freePropagatorGroup system) system.hbar expectation ω η)
@@ -66,7 +66,7 @@ theorem hasInfiniteObservationTimeLimit_directionalConductivity_of_stationary_po
     (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q ω η : ℝ) (hη : 0 < η) :
+    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) (hη : 0 < η) :
     HasInfiniteObservationTimeLimit
       (finiteTimeAdiabaticDirectionalConductivity volume
         system expectation geometry direction K q ω η)
@@ -111,7 +111,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : LocallyFiniteOperator ℂ Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
     (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry.position (p x) = L (geometry.position x) + a)
@@ -203,7 +203,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis I ℝ V)
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock X.Site))
-    (K : LocallyFiniteHopping X.Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : LocallyFiniteOperator ℂ X.Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
@@ -260,7 +260,7 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis (Fin 2) ℝ V)
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock X.Site))
-    (K : LocallyFiniteHopping X.Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : LocallyFiniteOperator ℂ X.Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧

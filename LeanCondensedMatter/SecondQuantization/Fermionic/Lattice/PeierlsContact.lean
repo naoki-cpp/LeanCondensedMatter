@@ -44,20 +44,20 @@ section Bounded
 variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 
 /-- Bounded Peierls-dependent current family on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedPeierlsBondCurrent (K : LocallyFiniteHopping Site)
+noncomputable def boundedPeierlsBondCurrent (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.peierlsBondCurrentOperator ℏ q x y A)
 
 /-- Bounded contact operator on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedBondContact (K : LocallyFiniteHopping Site)
+noncomputable def boundedBondContact (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.oneParticleBondContact ℏ q x y)
 
 /-- The bond-level diamagnetic identity survives the canonical bounded one-body realization. -/
 theorem boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     boundedBondContact K ℏ q x y =
       (-((peierlsCoupling ℏ q) ^ 2)) •
         boundedPeierlsBondHamiltonian K ℏ q x y 0 := by
@@ -69,7 +69,7 @@ theorem boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero
 
 /-- At zero source, the bounded Peierls current is the bounded continuity-derived current. -/
 @[simp]
-theorem boundedPeierlsBondCurrent_zero (K : LocallyFiniteHopping Site)
+theorem boundedPeierlsBondCurrent_zero (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     boundedPeierlsBondCurrent K ℏ q x y 0 =
       boundedBondCurrent ℏ q K x y := by
@@ -78,7 +78,7 @@ theorem boundedPeierlsBondCurrent_zero (K : LocallyFiniteHopping Site)
 
 /-- The bounded transport preserves the weak algebraic derivative of the Peierls current family. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (boundedPeierlsBondCurrent K ℏ q x y)
       (boundedBondContact K ℏ q x y) 0 := by
   exact (K.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero ℏ q x y).map
@@ -88,7 +88,7 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero
 units carries the oriented bond current to the relabeled bond, provided the hopping
 amplitudes are invariant. No independent bond-current covariance is assumed. -/
 theorem boundedBondCurrent_siteCovariance
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (e : Equiv.Perm Site)
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (e : Equiv.Perm Site)
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
@@ -98,13 +98,13 @@ theorem boundedBondCurrent_siteCovariance
     Φ (boundedBondCurrent ℏ q K x y) = boundedBondCurrent ℏ q K (e x) (e y) := by
   rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y,
     ← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q (e x) (e y)]
-  simp only [LocallyFiniteHopping.oneParticleBondCurrent,
-    LocallyFiniteHopping.bondOperator, map_smul, map_sub, hUnit, hK]
+  simp only [LocallyFiniteOperator.oneParticleBondCurrent,
+    LocallyFiniteOperator.bondOperator, map_smul, map_sub, hUnit, hK]
 
 /-- The same matrix-unit relabeling transports the Peierls contact, including both
 hopping orientations, without assuming the contact transformation separately. -/
 theorem boundedBondContact_siteCovariance
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (e : Equiv.Perm Site)
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (e : Equiv.Perm Site)
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
@@ -112,7 +112,7 @@ theorem boundedBondContact_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
     Φ (boundedBondContact K ℏ q x y) = boundedBondContact K ℏ q (e x) (e y) := by
-  simp only [boundedBondContact, LocallyFiniteHopping.oneParticleBondContact,
+  simp only [boundedBondContact, LocallyFiniteOperator.oneParticleBondContact,
     map_add, map_smul, hUnit, hK]
 
 end Bounded

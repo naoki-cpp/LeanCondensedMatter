@@ -147,7 +147,7 @@ theorem isSelfAdjoint_sum_boundedDgammaMatrixUnit_blocks
 /-- The existing finite-lattice hopping Hamiltonian is self-adjoint whenever
 its one-particle hopping amplitudes are Hermitian. -/
 theorem isSelfAdjoint_boundedHoppingHamiltonian
-    (K : LocallyFiniteHopping Site) (hK : K.HasHermitianAmplitudes) :
+    (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes) :
     IsSelfAdjoint (boundedHoppingHamiltonian K) := by
   let A : Matrix Site Site ℂ := fun x y => K.amplitude x y
   have hA : A.IsHermitian := by

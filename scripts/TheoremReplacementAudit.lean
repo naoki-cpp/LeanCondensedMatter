@@ -47,9 +47,12 @@ private def projectModule? (moduleName : Name) : Bool :=
 private def mathlibModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "Mathlib"
 
+-- The header already stores imports in ModuleIdx order. Read that array
+-- directly: moduleNames maps over every import and must not be reconstructed.
 private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
   let moduleIdx ← env.const2ModIdx.get? declName
-  env.header.moduleNames[moduleIdx]?
+  let imported ← env.header.modules[moduleIdx.toNat]?
+  return imported.module
 
 private def privateDeclarationName? (declName : Name) : Bool :=
   declName.toString.startsWith "_private."
@@ -63,19 +66,17 @@ private def extensionTheoremName? (declName : Name) : Bool :=
 
 private def collectCandidates : CommandElabM (Array Candidate × NameSet) := do
   let env ← getEnv
-  let mut candidates := #[]
-  let mut theoremNames := NameSet.empty
-  for (declName, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := declarationModule? env declName | continue
-    unless projectModule? moduleName do continue
-    -- Match TheoremCatalog.collectCandidates: theorem-valued structure projections are
+  env.constants.foldM (init := ((#[] : Array Candidate), NameSet.empty)) fun acc declName info => do
+    let .thmInfo theoremInfo := info | return acc
+    let some moduleName := declarationModule? env declName | return acc
+    unless projectModule? moduleName do return acc
+    -- Match TheoremCatalog.collectInputs: theorem-valued structure projections are
     -- assumptions of their structure, not independently proved audit targets.
-    if env.isProjectionFn declName then continue
-    unless (← findDeclarationRanges? declName).isSome do continue
-    candidates := candidates.push { name := declName, moduleName, theoremInfo }
-    theoremNames := theoremNames.insert declName
-  return (candidates, theoremNames)
+    if env.isProjectionFn declName then return acc
+    unless (← findDeclarationRanges? declName).isSome do return acc
+    let (candidates, theoremNames) := acc
+    return (candidates.push { name := declName, moduleName, theoremInfo },
+      theoremNames.insert declName)
 
 private def directProjectTheoremDependencyNames
     (projectTheorems : NameSet) (declName : Name) (value : Expr) : Array Name :=
@@ -144,23 +145,21 @@ private structure MathlibDiscoveryIndex where
 The index is constructed once, instead of scanning every Mathlib theorem for every target. -/
 private def collectMathlibDiscoveryIndex : CommandElabM MathlibDiscoveryIndex := do
   let env ← getEnv
-  let mut index : MathlibDiscoveryIndex := {}
-  for (name, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := declarationModule? env name | continue
-    unless mathlibModule? moduleName do continue
+  env.constants.foldM (init := ({} : MathlibDiscoveryIndex)) fun index name info => do
+    let .thmInfo theoremInfo := info | return index
+    let some moduleName := declarationModule? env name | return index
+    unless mathlibModule? moduleName do return index
     if privateDeclarationName? name || extensionTheoremName? name ||
-        env.isProjectionFn name then continue
+        env.isProjectionFn name then return index
     let candidate := prepareCandidate { name, moduleName, theoremInfo }
-    if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then continue
+    if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then return index
     let exactKey := discoveryExactKey candidate
     let exact := index.exact.insert exactKey
       ((index.exact.getD exactKey #[]).push candidate)
     let coarse := match discoveryCoarseKey candidate with
       | none => index.coarse
       | some key => index.coarse.insert key ((index.coarse.getD key #[]).push candidate)
-    index := { exact, coarse, indexedCount := index.indexedCount + 1 }
-  return index
+    return { exact, coarse, indexedCount := index.indexedCount + 1 }
 
 private def argumentHeadAgreement (source target : PreparedCandidate) : Nat := Id.run do
   let mut count := 0
@@ -431,11 +430,17 @@ private def json (entries : Array AuditEntry) : Json :=
   .arr <| entries.map jsonEntry
 
 run_cmd do
+  let start ← IO.monoMsNow
   let (candidates, projectTheorems) ← collectCandidates
   let prepared := candidates.map prepareCandidate
+  let count := prepared.size
+  let collected ← IO.monoMsNow
   let mathlibIndex ← collectMathlibDiscoveryIndex
+  let indexed ← IO.monoMsNow
   let (entries, totalProjectProbed, totalMathlibProbed, totalMathlibDiscoveredProbed) ←
     collectAuditEntries prepared projectTheorems mathlibIndex
+  let analyzed ← IO.monoMsNow
+  logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; Mathlib index {indexed - collected} ms; probing {analyzed - indexed} ms."
   let defEqTargets := entries.filter fun entry => !entry.definitionallyEquivalentTo.isEmpty
   let replacementTargets := entries.filter fun entry => !entry.replacementCandidates.isEmpty
   let replacementEdges := replacementTargets.foldl (init := 0) fun count entry =>

@@ -19,25 +19,26 @@ structure Candidate where
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.getRoot == Name.mkSimple "LeanCondensedMatter"
 
+-- The header already stores imports in ModuleIdx order. Read that array
+-- directly: moduleNames maps over every import and must not be reconstructed.
 private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
   let moduleIdx ← env.const2ModIdx.get? declName
-  env.header.moduleNames[moduleIdx]?
+  let imported ← env.header.modules[moduleIdx.toNat]?
+  return imported.module
 
 private def collectTheorems : CommandElabM (Array TheoremEntry) := do
   let env ← getEnv
-  let mut entries := #[]
-  for (declName, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := declarationModule? env declName | continue
-    unless projectModule? moduleName do continue
-    if ← liftCoreM <| isAutoDeclOrPrivate_Internal declName then continue
-    unless (← findDeclarationRanges? declName).isSome do continue
-    entries := entries.push {
+  env.constants.foldM (init := #[]) fun entries declName info => do
+    let .thmInfo theoremInfo := info | return entries
+    let some moduleName := declarationModule? env declName | return entries
+    unless projectModule? moduleName do return entries
+    if ← liftCoreM <| isAutoDeclOrPrivate_Internal declName then return entries
+    unless (← findDeclarationRanges? declName).isSome do return entries
+    return entries.push {
       name := declName
       type := theoremInfo.type
       value := theoremInfo.value
     }
-  return entries
 
 private def analyzeTheorem (entry : TheoremEntry) : MetaM (Array Candidate × Bool) := do
   forallTelescope entry.type fun typeArgs resultType => do
@@ -104,7 +105,9 @@ private def renderMarkdown
   return String.intercalate "\n" lines.toList ++ "\n"
 
 elab "audit_project_unused_hypotheses" : command => do
+  let start ← IO.monoMsNow
   let theorems ← collectTheorems
+  let collected ← IO.monoMsNow
   let mut candidates := #[]
   let mut conservativeProofCount := 0
   for theoremEntry in theorems do
@@ -114,6 +117,8 @@ elab "audit_project_unused_hypotheses" : command => do
     for candidate in theoremCandidates do
       candidates := candidates.push candidate
 
+  let analyzed ← IO.monoMsNow
+  logInfo m!"Unused hypotheses: collection {collected - start} ms; analysis {analyzed - collected} ms."
   let sortedCandidates := candidates.qsort candidateLess
   let markdown := renderMarkdown theorems.size conservativeProofCount sortedCandidates
   liftIO <| IO.FS.writeFile "unused-hypotheses.md" markdown

@@ -16,21 +16,6 @@ namespace Fermionic
 
 variable {Mode : Type*} {N : ℕ}
 
-/-- The time-labelled field of a component-embedded leg agrees with its local field. -/
-private theorem quarticLegField_componentOrderedLeg {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (τ : Fin S.card → ℝ) (B : d.vertexGraph.componentPartitionOn.parts)
-    (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-    quarticLegFieldForSequence (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ
-        (d.componentOrderedLeg shuffle B p) =
-      quarticLegFieldForSequence (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
-        (shuffle.timeAssignment τ B) p := by
-  unfold quarticLegFieldForSequence
-  simp only [d.orderedQuarticLegEquiv_componentOrderedLeg,
-    Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
-  rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
-
 variable [LinearOrder Mode] [Fintype Mode]
 
 /-! ## Component contraction integrand -/
@@ -56,9 +41,12 @@ theorem QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_comp
         (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
         (shuffle.timeAssignment τ B))
       (fun B a b => by
-        unfold flatVertexLegPairValue
-        rw [quarticLegField_componentOrderedLeg d orders shuffle τ B a,
-          quarticLegField_componentOrderedLeg d orders shuffle τ B b])
+        dsimp only
+        unfold flatVertexLegPairValue quarticLegFieldForSequence
+        simp only [SecondQuantization.Common.orderedQuarticLegEquiv,
+          Combinatorics.FiniteIndex.blockEquiv_blockMap,
+          Combinatorics.FamilySlotShuffleTo.timeAssignment_apply,
+          d.restrictComponent_vertexLabel_assembleOrder orders shuffle B])
 
 /-! ## Wick amplitude factorization -/
 

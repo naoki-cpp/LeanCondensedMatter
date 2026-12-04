@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Analysis.OrderedSimplex.FamilyShuffle
 import LeanCondensedMatter.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Combinatorics.SetPartition.FinpartitionProduct
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Pairing.ComponentPairing
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 
 set_option linter.style.header false
@@ -80,8 +80,11 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
       Fin (2 * (2 * (B : Finset (Fin N)).card)) →
       Fin (2 * (2 * (B : Finset (Fin N)).card)) → ℂ)
     (hvalue : ∀ B a b,
-      pairValue (d.componentOrderedLeg shuffle B a) (d.componentOrderedLeg shuffle B b) =
-        localPairValue B a b) :
+      let f := FiniteIndex.blockMap
+        (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
+        (by ring : 2 * (2 * S.card) = S.card * 4)
+        (fun i => shuffle.slotEquiv ⟨B, i⟩)
+      pairValue (f a) (f b) = localPairValue B a b) :
     (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).evaluation
         ((d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).weight s) pairValue =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
@@ -115,22 +118,32 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     change ((VertexDiagram.orderedDataEquiv order) q).2.partner (e T.card p) =
       e T.card ((e T.card).symm (((VertexDiagram.orderedDataEquiv order) q).2.partner (e T.card p)))
     exact ((e T.card).apply_symm_apply _).symm
+  let f (B : d.vertexGraph.componentPartitionOn.parts) :=
+    FiniteIndex.blockMap
+      (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
+      (by ring : 2 * (2 * S.card) = S.card * 4)
+      (fun i => shuffle.slotEquiv ⟨B, i⟩)
   have hmap (B : d.vertexGraph.componentPartitionOn.parts)
       (p : Fin (2 * (2 * B.1.card))) :
-      e S.card (d.componentOrderedLeg shuffle B p) =
+      e S.card (f B p) =
         d.componentOrderedLegEquiv orders shuffle ⟨B, e B.1.card p⟩ := by
+    have hproj :
+        orderedQuarticLegEquiv S.card (f B p) =
+          (shuffle.slotEquiv ⟨B, (orderedQuarticLegEquiv B.1.card p).1⟩,
+            (orderedQuarticLegEquiv B.1.card p).2) :=
+      FiniteIndex.blockEquiv_blockMap _ _ _ p
     apply ofLex.injective
     apply Sigma.ext
-    · change (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B p)).1 = _
-      rw [d.orderedQuarticLegEquiv_componentOrderedLeg]
+    · change (orderedQuarticLegEquiv S.card (f B p)).1 = _
+      rw [hproj]
       rfl
-    · change HEq (orderedQuarticLegEquiv S.card (d.componentOrderedLeg shuffle B p)).2
+    · change HEq (orderedQuarticLegEquiv S.card (f B p)).2
         (orderedQuarticLegEquiv B.1.card p).2
-      rw [d.orderedQuarticLegEquiv_componentOrderedLeg]
+      rw [hproj]
   have hcoord (B : d.vertexGraph.componentPartitionOn.parts)
       (p : Lex (Σ _ : Fin B.1.card, Fin 4)) :
       (e S.card).symm (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
-        d.componentOrderedLeg shuffle B ((e B.1.card).symm p) := by
+        f B ((e B.1.card).symm p) := by
     apply (e S.card).injective
     rw [Equiv.apply_symm_apply, hmap, Equiv.apply_symm_apply]
   simp_rw [heval]

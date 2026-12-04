@@ -26,23 +26,6 @@ variable {Mode : Type*} {N : ℕ}
 local instance instDecidableEqQuarticThermalComponentFactorization : DecidableEq Mode :=
   Classical.decEq Mode
 
-/-- The ordered free thermal field family is local under the Common component ordered-leg
-embedding. -/
-private theorem QuarticDiagram.orderedFreeThermalFieldFamily_componentOrderedLeg
-    {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram (Common.QuarticVertexLabel Mode) N S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (B : d.vertexGraph.componentPartitionOn.parts)
-    (p : Fin (2 * (2 * (B : Finset (Fin N)).card))) :
-    QuarticDiagram.orderedFreeThermalFieldFamily d (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
-        (d.componentOrderedLeg shuffle B p) =
-      QuarticDiagram.orderedFreeThermalFieldFamily (d.restrictComponent B.2) (orders B) p := by
-  unfold QuarticDiagram.orderedFreeThermalFieldFamily quarticFreeThermalFieldFamily
-    Common.orderedQuarticLegFamily
-  simp only [d.orderedQuarticLegEquiv_componentOrderedLeg]
-  rw [d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]
-
 /-- The bosonic thermal contraction value of an assembled pairing is the product of the thermal
 contraction values of its connected-component restrictions. -/
 theorem QuarticDiagram.orderedThermalPairingValue_eq_prod_components
@@ -65,8 +48,11 @@ theorem QuarticDiagram.orderedThermalPairingValue_eq_prod_components
         (QuarticDiagram.orderedFreeThermalFieldFamily (d.restrictComponent B.2) (orders B) a)
         (QuarticDiagram.orderedFreeThermalFieldFamily (d.restrictComponent B.2) (orders B) b))
       (fun B a b => by
-        rw [QuarticDiagram.orderedFreeThermalFieldFamily_componentOrderedLeg d orders shuffle B,
-          QuarticDiagram.orderedFreeThermalFieldFamily_componentOrderedLeg d orders shuffle B])
+        dsimp only
+        unfold QuarticDiagram.orderedFreeThermalFieldFamily quarticFreeThermalFieldFamily
+          Common.orderedQuarticLegFamily
+        simp only [Common.orderedQuarticLegEquiv, FiniteIndex.blockEquiv_blockMap,
+          d.restrictComponent_vertexLabel_assembleOrder orders shuffle B])
 
 /-- The coefficientwise bosonic ordered thermal amplitude factors over connected components. -/
 theorem QuarticDiagram.orderedThermalAmplitude_eq_prod_components

@@ -33,7 +33,7 @@ variable
 variable [LinearOrder Site]
 variable
   (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-  (K : LocallyFiniteHopping Site) (q omega eta : ℝ)
+  (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ)
 
 /-- Finite regularized directional Kubo–Bastin conductivity in spectral resolvent form, with the
 Peierls contact term retained explicitly. -/

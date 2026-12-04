@@ -67,7 +67,7 @@ variable [LinearOrder Site] [Fintype Site]
 geometric coordinates. The factor `1/2` removes the duplicate orientation in the all-pairs sum. -/
 noncomputable def boundedDirectionalCurrent
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   (2 : ℂ)⁻¹ •
     ∑ x : Site, ∑ y : Site,
@@ -80,7 +80,7 @@ This identifies the bond-sum and position-derived currents without assuming
 translation symmetry or an identification with a momentum derivative. -/
 theorem boundedDirectionalCurrent_eq_positionCommutator
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalCurrent geometry direction ℏ q K =
       QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
         boundedOneBodyOperator ⁅K.operator, geometry.directionalPosition direction⁆ := by
@@ -112,7 +112,7 @@ theorem boundedDirectionalCurrent_eq_positionCommutator
 current, the other from differentiation with respect to the source direction. -/
 noncomputable def boundedMixedDirectionalContact
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   (2 : ℂ)⁻¹ •
     ∑ x : Site, ∑ y : Site,
@@ -122,14 +122,14 @@ noncomputable def boundedMixedDirectionalContact
 /-- The original same-direction contact is the diagonal mixed contact. -/
 noncomputable def boundedDirectionalContact
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedMixedDirectionalContact geometry direction direction ℏ q K
 
 /-- Mixed Peierls contacts are symmetric in their geometric directions. -/
 theorem boundedMixedDirectionalContact_swap
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalContact geometry measured source ℏ q K =
       boundedMixedDirectionalContact geometry source measured ℏ q K := by
   unfold boundedMixedDirectionalContact
@@ -173,7 +173,7 @@ private theorem directionalBondSumLinearMap_apply
 theorem boundedDirectionalCurrent_sum
     {I : Type*} [Fintype I]
     (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalCurrent geometry (∑ i, r i • direction i) ℏ q K =
       ∑ i, (r i : ℂ) • boundedDirectionalCurrent geometry (direction i) ℏ q K := by
   let D := directionalBondSumLinearMap geometry (boundedBondCurrent ℏ q K)
@@ -193,7 +193,7 @@ theorem boundedDirectionalCurrent_sum
 theorem boundedMixedDirectionalContact_sum_left
     {I : Type*} [Fintype I]
     (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ)
-    (source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalContact geometry (∑ i, r i • direction i) source ℏ q K =
       ∑ i, (r i : ℂ) • boundedMixedDirectionalContact geometry (direction i) source ℏ q K := by
   let D := directionalBondSumLinearMap geometry (fun x y =>
@@ -217,7 +217,7 @@ theorem boundedMixedDirectionalContact_sum
     {I J : Type*} [Fintype I] [Fintype J]
     (geometry : LatticeGeometry Site E) (measured : I → E →ₗ[ℝ] ℝ)
     (source : J → E →ₗ[ℝ] ℝ) (r : I → ℝ) (s : J → ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalContact geometry (∑ i, r i • measured i)
         (∑ j, s j • source j) ℏ q K =
       ∑ i, ∑ j, ((r i : ℂ) * (s j : ℂ)) •
@@ -237,7 +237,7 @@ current by the pullback of the measurement direction. The only operator-level
 assumption is the implementation of site relabeling on bounded matrix units. -/
 theorem boundedDirectionalCurrent_siteCovariance
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (e : Equiv.Perm Site)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site)
     (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry.position (e x) = L (geometry.position x) + a)
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
@@ -261,7 +261,7 @@ Both geometric weights are transported by the same site permutation, while
 the bond contact covariance follows from the hopping amplitudes and matrix units. -/
 theorem boundedMixedDirectionalContact_siteCovariance
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (e : Equiv.Perm Site)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site)
     (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry.position (e x) = L (geometry.position x) + a)
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
@@ -285,7 +285,7 @@ theorem boundedMixedDirectionalContact_siteCovariance
 self-adjoint. -/
 theorem isSelfAdjoint_boundedDirectionalCurrent
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (hK : K.HasHermitianAmplitudes)
+    (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes)
     (ℏ q : ℝ) :
     IsSelfAdjoint
       (boundedDirectionalCurrent geometry direction (ℏ : ℂ) (q : ℂ) K) := by
