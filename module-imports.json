@@ -1389,8 +1389,8 @@
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
-        "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
-        "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
+        "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus"
       ],
       "externalImportCount": 2
     },
@@ -1422,8 +1422,7 @@
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
         "LeanCondensedMatter.Math.OperatorAlgebra.Polar",
-        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
-        "LeanCondensedMatter.Math.OperatorTheory.Diagonal"
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General"
       ],
       "externalImportCount": 1
     },
@@ -1454,11 +1453,8 @@
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Diagonal.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus"
-      ],
-      "externalImportCount": 7
+      "imports": [],
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation",
@@ -1567,8 +1563,10 @@
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Spectral/FunctionalCalculus.lean",
-      "imports": [],
-      "externalImportCount": 6
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
+      ],
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
@@ -3928,6 +3926,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
+        "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation"
       ],
       "externalImportCount": 0

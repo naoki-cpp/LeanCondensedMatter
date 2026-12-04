@@ -22824,8 +22824,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "HilbertBasis.diagonalOp_isTraceClass",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.diagonalDensityOperator_apply_basis",
       "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass"
     ],
     "dependencies": [
@@ -22835,8 +22835,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "HilbertBasis.diagonalOp_isTraceClass",
       "QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal",
+      "QuantumTheory.diagonalDensityOperator_apply_basis",
       "SecondQuantization.Bosonic.completedFreeHeatOperator_isTraceClass"
     ],
     "compiledConsumerCount": 3,
@@ -31803,7 +31803,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (b : HilbertBasis ι ℂ H) {T : H →L[ℂ] H} (w : ι → ℂ),\n  (∀ (i : ι), T (b i) = w i • b i) → ∀ (i : ι), (CFC.abs T).diagonalExpectationValue ⋯ (b i) = ‖w i‖",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (b : HilbertBasis ι ℂ H) {T : H →L[ℂ] H} (w : ι → ℂ),\n  (∀ (i : ι), T (b i) = w i • b i) → ∀ (i : ι), (CFC.abs T).diagonalExpectationValue ⋯ (b i) = ‖w i‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31816,7 +31816,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "HilbertBasis.diagonalExpectationValue_abs_of_diagonal",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Diagonal",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
     "externalAxioms": [],
     "docString": "The diagonal expectation of the operator absolute value of a diagonal operator\nis the norm of its corresponding complex weight. No summability is needed. ",
     "directWrapperTargetModule": null,
@@ -31870,7 +31870,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Fredholm.diagonalDet_eq_det_one_add_diagonalOp",
-      "HilbertBasis.diagonalOp_isTraceClass",
       "HilbertBasis.one_add_diagonalOp_has_nonzero_kernel_vector_of_diagonalDet_eq_zero",
       "QuantumTheory.diagonalDensityOperator_apply_basis",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
@@ -31882,12 +31881,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Fredholm.diagonalDet_eq_det_one_add_diagonalOp",
-      "HilbertBasis.diagonalOp_isTraceClass",
       "HilbertBasis.one_add_diagonalOp_has_nonzero_kernel_vector_of_diagonalDet_eq_zero",
       "QuantumTheory.diagonalDensityOperator_apply_basis",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31933,51 +31931,6 @@
       "QuantumTheory.diagonalDensityOperator_apply_basis"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (b : HilbertBasis ι ℂ H) (a : ι → ℂ),\n  (Summable fun i => ‖a i‖) → (b.diagonalOp a).IsTraceClass",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "HilbertBasis.diagonalOp_isTraceClass",
-    "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
-    "externalAxioms": [],
-    "docString": "A diagonal operator with absolutely summable complex coefficients is trace class. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.diagonalDensityOperator_apply_basis"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
-      "HilbertBasis.diagonalOp_apply_basis"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.diagonalDensityOperator_apply_basis"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107891,9 +107844,9 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights",
+      "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
       "HilbertBasis.diagonalOp_apply_basis",
       "HilbertBasis.diagonalOp_isPositive",
-      "HilbertBasis.diagonalOp_isTraceClass",
       "QuantumTheory.DensityOperator.normalizePositive_op"
     ],
     "crossModuleDirectWrapper": false,
@@ -151472,50 +151425,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (B : ↥(SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).componentPartition.parts)\n  (a b :\n    Fin\n      (2 *\n        (2 * (SecondQuantization.Common.interactionSector ↑B).card +\n          SecondQuantization.Common.ExternalInsertionDiagram.externalPairCount d B))),\n  SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ\n      (SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition d externalTime σ B a)\n      (SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition d externalTime σ B b) =\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β\n      (SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedDiagram d B).externalLabel\n      (SecondQuantization.Common.ExternalInsertionDiagram.componentExternalTime d externalTime B)\n      (SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedDiagram d B).vertexLabelSequence\n      (SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionTime d σ B) a b",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.externalInsertionMixedTimeOrderedAtomicPairValue_componentMixedPosition",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentPairingValue",
-    "externalAxioms": [],
-    "docString": "The ambient free-Gibbs pair contraction restricts to the standalone component pair contraction\nunder the canonical mixed-position embedding. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).componentPartition.parts)),\n  d.fixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude\n          (SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedDiagram d B) ε β g\n          (SecondQuantization.Common.ExternalInsertionDiagram.componentExternalTime d externalTime B)\n          (SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionTime d σ B)",
     "standardAxioms": [
       "Classical.choice",
@@ -151644,7 +151553,7 @@
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_inter_mul_prod_of_crossingCount_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPairEquiv_apply",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition_strictMono",
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.externalInsertionMixedTimeOrderedAtomicPairValue_componentMixedPosition"
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -163742,7 +163651,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.externalInsertionMixedTimeOrderedAtomicPairValue_componentMixedPosition",
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedAtomicPairValue",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
@@ -163753,7 +163662,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.externalInsertionMixedTimeOrderedAtomicPairValue_componentMixedPosition",
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedAtomicPairValue",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
