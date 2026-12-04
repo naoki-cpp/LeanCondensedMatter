@@ -71,16 +71,6 @@ theorem lehmannDenominator_re
     (lehmannDenominator hbar omega eta energyGap).re = eta := by
   simp [lehmannDenominator]
 
-/-- Convert the time-rate denominator to the energy denominator without
-assuming a particular observable, Hamiltonian, or transport model. -/
-private theorem lehmannDenominator_eq_energyDenominator
-    (hbar omega eta gap : ℝ) (hhbar : hbar ≠ 0) :
-    lehmannDenominator hbar omega eta gap =
-      (-Complex.I / (hbar : ℂ)) *
-        ((gap : ℂ) + (hbar : ℂ) * (omega : ℂ) +
-          Complex.I * ((hbar : ℂ) * (eta : ℂ))) := by
-  apply Complex.ext <;> simp [lehmannDenominator] <;> field_simp [hhbar] <;> ring
-
 /-- A single causal Lehmann transition mode. -/
 noncomputable def lehmannMode
     (hbar omega eta energyGap : ℝ) (t : ℝ) : ℂ :=
@@ -174,26 +164,29 @@ end LehmannTransitionData
 before any matrix-element or transport specialization. -/
 theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
     (hbar omega eta energyM energyN probabilityM probabilityN : ℝ)
-    (a b : ℂ) (hhbar : hbar ≠ 0) (heta : eta ≠ 0) :
+    (a b : ℂ) (hhbar : hbar ≠ 0) :
     (orderedLehmannTransitionData hbar energyM energyN probabilityM probabilityN a b).frequencyTerm
       omega eta =
       ((probabilityN - probabilityM : ℝ) : ℂ) * a * b /
         (((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
           Complex.I * ((hbar : ℂ) * (eta : ℂ))) := by
+  let z : ℂ := ((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
+    Complex.I * ((hbar : ℂ) * (eta : ℂ))
+  have hd : lehmannDenominator hbar omega eta (energyM - energyN) =
+      (-Complex.I / (hbar : ℂ)) * z := by
+    apply Complex.ext <;> simp [lehmannDenominator, z] <;> field_simp [hhbar] <;> ring
   have hc : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar
-  have hd := lehmannDenominator_ne_zero hbar omega eta (energyM - energyN) heta
-  have hz : (((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
-      Complex.I * ((hbar : ℂ) * (eta : ℂ))) ≠ 0 := by
-    intro h
-    exact hd (by rw [lehmannDenominator_eq_energyDenominator _ _ _ _ hhbar, h, mul_zero])
+  have hi : (Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹ = -1 := by
+    rw [neg_div, inv_neg, mul_neg, mul_inv_cancel₀ (div_ne_zero Complex.I_ne_zero hc)]
   simp only [LehmannTransitionData.frequencyTerm, lehmannTerm,
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionData_weight,
-    orderedLehmannEnergyGap, orderedLehmannTransitionWeight, ← div_eq_mul_inv]
-  apply (div_eq_div_iff hd hz).2
-  rw [lehmannDenominator_eq_energyDenominator _ _ _ _ hhbar]
-  push_cast
-  field_simp [hc]
-  <;> ring
+    orderedLehmannEnergyGap, orderedLehmannTransitionWeight, hd, mul_inv_rev]
+  change (Complex.I / (hbar : ℂ)) * _ * a * b * (z⁻¹ * _) = _ / z
+  calc
+    _ = ((Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹) *
+        ((probabilityM - probabilityN : ℝ) : ℂ) * a * b * z⁻¹ := by ring
+    _ = _ := by rw [hi]; push_cast; ring
+
 
 namespace LehmannTransitionData
 

@@ -113,7 +113,7 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
     rw [hres, inner_smul_right]
     simp [inner_self_eq_norm_sq_to_K, data.basis.orthonormal.norm_eq_one]
   rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
-    _ _ _ _ _ _ _ _ _ hhbar heta.ne']
+    _ _ _ _ _ _ _ _ _ hhbar]
   unfold eigenbasisKuboBastinSpectralVertexTerm eigenbasisKuboBastinVertexTransitionFactor
   rw [hinner, show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
       (system.hbar : ℂ) * (omega : ℂ) + Complex.I * ((system.hbar : ℂ) * (eta : ℂ)) =

@@ -121,13 +121,12 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
   have hbalance : (table.probability mn.1 : ℂ) *
       Complex.exp ((d mn : ℂ) * (β : ℂ)) = (table.probability mn.2 : ℂ) := by
     rw [hp mn.1, hp mn.2]
-    rw [← Complex.ofReal_mul, ← Complex.ofReal_exp, ← Complex.ofReal_mul]
-    congr 1
-    rw [mul_comm]
-    exact (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
+    have h := (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
+    simpa only [d, Complex.ofReal_mul, Complex.ofReal_exp, mul_comm] using
+      congrArg (fun x : ℝ => (x : ℂ)) h
   have hbarC : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar.ne'
   rw [finiteLehmannTableTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
-    _ _ _ _ _ _ _ _ _ hhbar.ne' (div_pos hν hhbar).ne']
+    _ _ _ _ _ _ _ _ _ hhbar.ne']
   change _ = ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
     table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
       ((d mn : ℂ) + (hbar : ℂ) * (0 : ℂ) +
