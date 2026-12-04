@@ -272,8 +272,7 @@ theorem completedFockUnitary_joint_continuous {X : Type*} [TopologicalSpace X]
         simp only [completedExterior_algebraMap, map_smul, completedFockUnitary_vacuum]
         exact continuous_const
     | add x y hx hy =>
-        simp only [map_add]
-        convert! hx.add hy using 1
+        simpa only [map_add] using hx.add hy
     | ι_mul x v hx =>
         change Continuous (fun t =>
           completedFockUnitary (e t) (completedExterior (AlgebraicFock.create _ v x)))
