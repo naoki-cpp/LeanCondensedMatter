@@ -6,6 +6,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ChargeCurrentChannel
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.SpinCurrentResponse
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 
@@ -120,6 +121,88 @@ theorem boundedProperCurrentDirectionalResponseChannel_conductivity_eq_finiteLeh
     (isStationary_eigenbasisNormalizedExpectation system data) ω η hη]
   rw [finiteLehmannTableResponse_ofEigenbasis,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
+
+/-- Proper-current conductivity in a selected one-electron energy eigenstate
+of any finite hopping Hamiltonian, evaluated by the one-particle displacement/charge
+Lehmann table. No nondegeneracy, ground-state choice, or nonvanishing is assumed. -/
+theorem boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_eq_finiteLehmannTable
+    (volume : QuantumTheory.Transport.PositiveVolume)
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : LocallyFiniteOperator ℂ Site)
+    (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
+    (hbar q : ℝ) (hhbar : 0 < hbar)
+    (m : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
+    (occupied : Fin (Module.finrank ℂ (EuclideanSpace ℂ Site)))
+    (ω η : ℝ) (hη : 0 < η) :
+    let one := finiteHoppingOneParticleFreeSystem K hK hbar hhbar
+    let many := finiteHoppingFreeSystem K hK hbar hhbar
+    let data := EnergyEigenbasisLehmannData.ofSingleOccupied one occupied
+    let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
+      ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
+    let channel := boundedProperCurrentDirectionalResponseChannel
+      geometry measured source K hbar q m 1
+    let D := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv
+      (LinearMap.symmetrizedProduct (K := ℂ)
+        (geometry.directionalPosition measured)
+        m)
+    let B := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv
+      (QuantumTheory.PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ) •
+        ⁅K.operator, geometry.directionalPosition source⁆)
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar
+        (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation ω η) =
+      -finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
+        (volume.volume : ℂ) := by
+  let one := finiteHoppingOneParticleFreeSystem K hK hbar hhbar
+  let many := finiteHoppingFreeSystem K hK hbar hhbar
+  let data := EnergyEigenbasisLehmannData.ofSingleOccupied one occupied
+  let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
+    ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
+  let channel := boundedProperCurrentDirectionalResponseChannel
+      geometry measured source K hbar q m 1
+  let D₀ := LinearMap.symmetrizedProduct (K := ℂ)
+    (geometry.directionalPosition measured)
+    m
+  let B₀ := QuantumTheory.PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ) •
+    ⁅K.operator, geometry.directionalPosition source⁆
+  let D := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv D₀
+  let B := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv B₀
+  let ρ := (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
+  have hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1 :=
+    (finiteSecondQuantization_ofAlgebraic K.operator).symm
+  have hbarEq : many.hbar = one.hbar := rfl
+  have hstationary : IsStationary (freePropagatorGroup many) ρ :=
+    isStationary_oneParticleFockState one many hH ψ (data.energy occupied)
+      (data.hamiltonian_apply_basis occupied)
+  have hD : boundedOneBodyOperator D₀ = finiteSecondQuantization D :=
+    (finiteSecondQuantization_ofAlgebraic D₀).symm
+  have hB : channel.source = finiteSecondQuantization B := by
+    change boundedDirectionalCurrent geometry source
+      (hbar : ℂ) (q : ℂ) K = finiteSecondQuantization B
+    rw [boundedDirectionalCurrent_eq_positionCommutator]
+    exact ((finiteSecondQuantization_ofAlgebraic B₀).trans
+      (map_smul (boundedOneBodyOperator (Site := Site)) _ _)).symm
+  have hoccupied : data.probability occupied = 1 := by
+    simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied]
+  change QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η) =
+    -finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
+      (volume.volume : ℂ)
+  have hconductivity := boundedProperCurrentDirectionalResponseChannel_conductivity_eq
+    volume many geometry measured source K q m (by rfl) ρ hstationary ω η hη
+  change QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η) =
+      -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
+        ρ (boundedOneBodyOperator D₀) channel.source ω η / (volume.volume : ℂ) at hconductivity
+  rw [hconductivity]
+  change -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
+      ρ (boundedOneBodyOperator D₀) channel.source ω η / (volume.volume : ℂ) = _
+  rw [hD, hB]
+  have hresponse :=
+    adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable
+      one many hH hbarEq data occupied hoccupied D B ω η hη
+  exact congrArg (fun z : ℂ => -z / (volume.volume : ℂ)) hresponse
+
 
 /-- Finite-observation-time, finite-volume regularized conductivity. -/
 noncomputable def finiteTimeAdiabaticDirectionalConductivity

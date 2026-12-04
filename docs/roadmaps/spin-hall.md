@@ -442,9 +442,9 @@ Use `sourceValue = f(t)` for a causal response to profile f, and
 observation-time source. Both require the same physical hbar and free
 Hamiltonian as the measured current.
 
-`realSpaceRashbaFreeSystem` and
-`realSpaceRashbaSpinDisplacementResponseChannel` instantiate these
-existing shared APIs on the actual Hermitian Rashba hopping for
+`finiteHoppingFreeSystem` and
+`boundedProperCurrentDirectionalResponseChannel` provide these
+shared APIs, specialized to the actual Hermitian Rashba hopping for
 any finite planar geometry. This is a finite causal response
 construction, not yet a stationary-state benchmark, a norm
 derivative/perturbed-expectation theorem for the full Peierls
@@ -647,13 +647,13 @@ regulator removal and bulk/DC limits.
 `EnergyEigenbasisLehmannData.ofSingleOccupied` constructs finite eigenbasis
 data from the bounded self-adjoint Hamiltonian using Mathlib's spectral
 theorem, placing unit probability on a selected eigenvector.
-`realSpaceRashbaOneParticleFreeSystem` transports the actual real-space
+`finiteHoppingOneParticleFreeSystem` transports the actual real-space
 hopping Hamiltonian to the one-particle Hilbert space and derives
 self-adjointness by restricting the invariant one-particle sector.
 
-`realSpaceRashbaSpinDisplacement_oneElectron_conductivity_eq_finiteLehmannTable`
-reduces the actual finite-Fock proper spin conductivity of that occupied
-state to the existing one-particle Lehmann table. The vertices are the
+`boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_eq_finiteLehmannTable`
+reduces the finite-Fock proper-current conductivity of any fixed one-body
+observable in that occupied state to the existing one-particle Lehmann table. The vertices are the
 transported spin displacement and geometric Peierls charge source.
 The contact cancellation and stationarity are inherited from the
 existing theorems; no independent Fock eigenbasis is required.
