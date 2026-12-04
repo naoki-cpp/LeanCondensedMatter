@@ -27,7 +27,7 @@ noncomputable def symmetrizedProductBilinear
   (1 / 2 : K) • (LinearMap.mul K A + (LinearMap.mul K A).flip)
 
 /-- Symmetric multiplication obtained by evaluating the bilinear map. -/
-noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A]
+noncomputable abbrev symmetrizedProduct {A : Type*} [Ring A] [Algebra K A]
     (a b : A) : A :=
   symmetrizedProductBilinear (K := K) A a b
 
@@ -49,16 +49,6 @@ variable {A : Type*} [Ring A] [Algebra K A]
 theorem symmetrizedProduct_comm (a b : A) :
     symmetrizedProduct (K := K) a b = symmetrizedProduct (K := K) b a := by
   simp only [symmetrizedProduct_eq, add_comm]
-
-@[simp]
-theorem symmetrizedProduct_zero_left (a : A) :
-    symmetrizedProduct (K := K) 0 a = 0 := by
-  simp [symmetrizedProduct_eq]
-
-@[simp]
-theorem symmetrizedProduct_zero_right (a : A) :
-    symmetrizedProduct (K := K) a 0 = 0 := by
-  simp [symmetrizedProduct_eq]
 
 /-- Reassociating symmetric multiplication produces a double commutator. -/
 theorem symmetrizedProduct_nested (a v m : A) :
