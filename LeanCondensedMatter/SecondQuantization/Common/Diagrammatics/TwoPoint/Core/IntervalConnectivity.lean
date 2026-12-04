@@ -181,6 +181,8 @@ theorem TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj
     cases heq
     exact h.1 rfl
   obtain ⟨_, leg, hleg, hpartner⟩ := h
+  change twoPointVertexOfLeg leg = _ at hleg
+  change twoPointVertexOfLeg (d.pairing.partner leg) = _ at hpartner
   have hmemLeg : twoPointVertexOfLeg leg ∈
       d.verticesBetweenCuts earlier later := by
     rw [hleg]
