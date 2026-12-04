@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.General
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.Gibbs.Variational
 
 /-!

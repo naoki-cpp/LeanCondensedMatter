@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
-import LeanCondensedMatter.OperatorTheory.Exponential
+import LeanCondensedMatter.Math.OperatorTheory.Exponential
 
 set_option linter.style.header false
 

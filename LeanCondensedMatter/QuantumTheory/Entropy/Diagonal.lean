@@ -1,4 +1,4 @@
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
 import LeanCondensedMatter.QuantumTheory.Entropy.Basic
 

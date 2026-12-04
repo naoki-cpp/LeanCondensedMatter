@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.Heisenberg
-import LeanCondensedMatter.Analysis.Fourier.FiniteCyclic
+import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 
 set_option linter.style.header false

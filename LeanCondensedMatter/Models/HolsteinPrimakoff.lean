@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
 import Mathlib.LinearAlgebra.Finsupp.Supported
 import Mathlib.LinearAlgebra.Span.Basic

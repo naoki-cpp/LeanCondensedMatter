@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
-import LeanCondensedMatter.Geometry.Berry.Pointwise
+import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring

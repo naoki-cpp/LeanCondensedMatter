@@ -28,7 +28,7 @@ boundary modes are later work.
 
 | Reusable source | Contribution and boundary |
 | --- | --- |
-| [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean), and [Pauli algebra](../../LeanCondensedMatter/LinearAlgebra/Matrix/Pauli.lean) | The canonical finite-spin configuration space and Hilbert space, with spin-1/2 matrices and Hermitian real spin components. [SpinHalf/Finite](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean) uses the general space at 2s=1 for site action, exchange, and the isometric one-magnon embedding. |
+| [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean), and [Pauli algebra](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean) | The canonical finite-spin configuration space and Hilbert space, with spin-1/2 matrices and Hermitian real spin components. [SpinHalf/Finite](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean) uses the general space at 2s=1 for site action, exchange, and the isometric one-magnon embedding. |
 | [Bosonic creation/annihilation](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean), [CCR](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean), and [number operator](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/NumberOperator.lean) | Algebraic oscillator actions; the [HP bridge](../../LeanCondensedMatter/Models/HolsteinPrimakoff/MultiSite.lean) identifies finite-spin states with the capped sector and transports its spin action. Unrestricted Fock space is not identified with spin space. |
 | [Completed free Gibbs theory](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/Completed/FreeGibbs.lean) | Finite-mode trace-class Gibbs construction for strictly positive mode energies; a zero-energy mode needs separate treatment. |
 | [Bosonic quartic interaction](../../LeanCondensedMatter/SecondQuantization/Bosonic/Diagrammatics/Quartic/Interaction.lean) | Existing ordered four-field vertices; a magnon coefficient and its derivation remain model-specific. |
@@ -41,7 +41,7 @@ symmetric/positive operator APIs. The representation therefore uses canonical fi
 function Hilbert spaces rather than introducing a custom inner product or tensor API.
 The spectrum proofs reuse `ZMod.stdAddChar`, its primitive-character sum, and
 `basisOfOrthonormalOfCardEqFinrank` to construct the normalized Fourier basis in
-[FiniteCyclic](../../LeanCondensedMatter/Analysis/Fourier/FiniteCyclic.lean).
+[FiniteCyclic](../../LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean).
 With pinned Mathlib v4.35.0, the shared operator and spectrum reuse cyclic characters and the finite
 Fourier basis; no spin representation is imported by their mathematical owner.
 The small-wavevector limit uses Mathlib's continuous `Real.sinc` and the double-angle
@@ -91,7 +91,7 @@ Dependency: SW1. Source: (2.90)-(2.94), pp. 48-49.
 
 `ZMod.fourierBasis` is a complete normalized Fourier basis; the shared weighted cyclic
 Laplacian and its spectrum are owned by
-[CyclicLaplacian](../../LeanCondensedMatter/Analysis/Fourier/FiniteCyclic.lean).
+[CyclicLaplacian](../../LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean).
 `ZMod.cyclicLaplacian_fourierBasis` proves its eigenvalue equation for LJ, with
 
 \[
@@ -146,7 +146,7 @@ algebras on both domains, including their linear combinations and products.
 The state correspondence is complex-linear; no completed Fock-space isometry or
 adjoint-compatibility theorem is claimed.
 
-[AlgebraRestriction](../../LeanCondensedMatter/Algebra/Restriction.lean)
+[AlgebraRestriction](../../LeanCondensedMatter/Math/Algebra/Restriction.lean)
 restricts endomorphism subalgebras preserving the physical sector. Configuration
 and occupation coordinates use canonical equivalences, not a separate oscillator representation.
 

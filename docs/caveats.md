@@ -13,9 +13,9 @@ applies.
   with the canonical complex trace on the self-adjoint specialization.
 
 - **Hilbert-basis diagonal operators are not trace-class-specific.**
-  `OperatorTheory/Diagonal.lean` constructs the absolutely summable rank-one series and proves
+  `Math/OperatorTheory/Diagonal.lean` constructs the absolutely summable rank-one series and proves
   its basis action and compactness. Positivity and trace-class membership are separate adapters
-  under `OperatorAlgebra/TraceClass/`.
+  under `Math/OperatorAlgebra/TraceClass/`.
 
 - **The general trace-class API is not yet complete as a normed operator ideal.**
   `ContinuousLinearMap.IsTraceClass T` is implemented through Hilbert–Schmidt membership of
@@ -27,7 +27,7 @@ applies.
   left/right multiplication; completeness remains missing.
 
 - **Fredholm determinant support is diagonal, not general.**
-  `OperatorAlgebra/Fredholm.lean` provides a genuinely infinite-dimensional determinant
+  `Math/OperatorAlgebra/Fredholm.lean` provides a genuinely infinite-dimensional determinant
   for explicit absolutely summable diagonal coefficients `coeff i`, using the convergent product
   `∏' i, (1 + coeff i)`. This does not define a determinant for arbitrary compact, normal, or
   trace-class operators. Reindexing invariance is proved, but independence from an unrelated

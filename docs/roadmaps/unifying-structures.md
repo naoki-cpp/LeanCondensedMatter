@@ -42,7 +42,7 @@ of degrees. This extends, rather than replaces, the existing single-statistics
 
 Current anchors: [exchange algebra](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean),
 [statistics](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/Statistics.lean),
-[generic exchange signs](../../LeanCondensedMatter/Combinatorics/ExchangeSign.lean), and
+[generic exchange signs](../../LeanCondensedMatter/Math/Combinatorics/ExchangeSign.lean), and
 [pairing weights](../../LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/PairingWeight.lean).
 
 Implementation gate: survey Mathlib's graded algebra API, specify homogeneous components
@@ -67,8 +67,8 @@ correlators; their connected counterparts should come from `W`. Unlike the
 existing zero-source formal partition series, the new object must carry physical
 external-insertion semantics.
 
-Current anchors: [finite connected decompositions](../../LeanCondensedMatter/Combinatorics/Cumulant/ConnectedDecomposition.lean),
-[formal-log/cumulant bridge](../../LeanCondensedMatter/RingTheory/PowerSeries/Cumulant.lean),
+Current anchors: [finite connected decompositions](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean),
+[formal-log/cumulant bridge](../../LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean),
 and [linked-cluster roadmap](linked-cluster-theorem.md).
 
 Implementation gate: first exhibit pre-normalized external-insertion moments and a
@@ -111,7 +111,7 @@ suggests treating time-order decompositions as a product law, rather than
 reproving each ordering split. The repository already owns slot shuffles,
 ambient time-coordinate selection, and regularity of shuffled integrands.
 
-Current anchor: [family shuffle integrands](../../LeanCondensedMatter/Analysis/OrderedSimplex/FamilyShuffle.lean).
+Current anchor: [family shuffle integrands](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean).
 
 Implementation gate: audit existing shuffle/ordered-simplex theorems before
 introducing an algebra object. Show a concrete product identity for scalar,
@@ -152,7 +152,7 @@ up to the chosen connection and sign convention. Such a construction does
 not require a globally smooth eigenvector frame.
 
 Current anchors: [periodic Bloch projectors](../../LeanCondensedMatter/Transport/Topology.lean)
-and [pointwise Berry curvature](../../LeanCondensedMatter/Geometry/Berry/Pointwise.lean).
+and [pointwise Berry curvature](../../LeanCondensedMatter/Math/Geometry/Berry/Pointwise.lean).
 
 Implementation gate: first bridge an existing projector consumer to a
 frame-independent curvature theorem, fixing signs and identifying whether

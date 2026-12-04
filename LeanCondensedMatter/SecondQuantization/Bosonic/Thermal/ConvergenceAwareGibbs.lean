@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.TwoPoint
 

@@ -1,8 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
-import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
-import LeanCondensedMatter.Combinatorics.Shuffle.FamilyOrderShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
 import Mathlib.Logic.Equiv.Sum
 import Mathlib.Order.Partition.Finpartition

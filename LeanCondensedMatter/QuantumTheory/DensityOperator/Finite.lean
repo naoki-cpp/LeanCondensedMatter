@@ -1,5 +1,5 @@
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
-import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Purity

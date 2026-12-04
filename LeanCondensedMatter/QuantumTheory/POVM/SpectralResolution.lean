@@ -1,4 +1,4 @@
-import LeanCondensedMatter.OperatorTheory.POVM.SpectralResolution
+import LeanCondensedMatter.Math.OperatorTheory.POVM.SpectralResolution
 import LeanCondensedMatter.QuantumTheory.POVM.Measure
 
 /-!

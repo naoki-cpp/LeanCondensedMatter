@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
-import LeanCondensedMatter.Analysis.Calculus.ExponentialConjugation
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 
 set_option linter.style.header false
 

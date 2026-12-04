@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions
-import LeanCondensedMatter.Combinatorics.Shuffle.FinpartitionOrderShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
 import Mathlib.Analysis.Complex.Basic

@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Calculus.EntrywiseIntegral
-import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Bessel
+import LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
 import LeanCondensedMatter.Transport.Analysis.PolarFourier
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.RadialPauli

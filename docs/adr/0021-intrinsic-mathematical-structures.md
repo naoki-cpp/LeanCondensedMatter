@@ -47,9 +47,9 @@ also constrains abstraction: if two representations have different semantics
 or no actual common consumer, retain them as separate canonical APIs.
 
 Evidence: [statistics and exchange algebra](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean),
-[generic exchange sign](../../LeanCondensedMatter/Combinatorics/ExchangeSign.lean),
+[generic exchange sign](../../LeanCondensedMatter/Math/Combinatorics/ExchangeSign.lean),
 [pairing weights](../../LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/PairingWeight.lean),
-[connected decomposition](../../LeanCondensedMatter/Combinatorics/Cumulant/ConnectedDecomposition.lean),
+[connected decomposition](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean),
 [periodic Bloch projector](../../LeanCondensedMatter/Transport/Topology.lean),
 and [refactoring conventions](../conventions.md).
 

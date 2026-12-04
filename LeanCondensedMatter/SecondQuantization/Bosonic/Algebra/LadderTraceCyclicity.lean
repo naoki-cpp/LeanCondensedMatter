@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Basic

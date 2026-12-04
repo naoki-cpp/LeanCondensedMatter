@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
-import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleSign
-import LeanCondensedMatter.Permutation.SigmaPermutationSign
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
+import LeanCondensedMatter.Math.Permutation.SigmaPermutationSign
 
 set_option linter.style.header false
 

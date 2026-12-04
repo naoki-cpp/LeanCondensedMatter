@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.TraceNormBound
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Abel

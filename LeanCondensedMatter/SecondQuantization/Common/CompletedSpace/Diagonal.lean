@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 import Mathlib.Analysis.Normed.Lp.lpHolder
 import Mathlib.LinearAlgebra.LinearPMap

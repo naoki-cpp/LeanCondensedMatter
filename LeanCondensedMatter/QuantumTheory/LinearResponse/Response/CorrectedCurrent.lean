@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.ConservationLaw.SymmetricLocalizationAlgebra
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 
 set_option linter.style.header false

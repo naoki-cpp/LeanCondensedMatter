@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.FiniteAverage
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Finite
 import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Star.BigOperators

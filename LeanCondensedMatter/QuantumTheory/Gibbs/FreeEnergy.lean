@@ -1,10 +1,10 @@
-import LeanCondensedMatter.Analysis.Inequalities.Gibbs
+import LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs
 import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.Entropy.Basic
-import LeanCondensedMatter.Analysis.Inequalities.PeierlsBogoliubov
+import LeanCondensedMatter.Math.Analysis.Inequalities.PeierlsBogoliubov
 import Mathlib.Topology.Algebra.InfiniteSum.Real
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 
 /-!
 # Helmholtz free-energy inequality

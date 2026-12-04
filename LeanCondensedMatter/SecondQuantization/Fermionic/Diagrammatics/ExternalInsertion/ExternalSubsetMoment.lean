@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Combinatorics.SetPartition.Reindexing
-import LeanCondensedMatter.Combinatorics.Order.Finite
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
 
 set_option linter.style.header false

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.LinearPMap.Composition
+import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
 import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
 

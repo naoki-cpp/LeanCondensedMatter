@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 set_option linter.style.header false

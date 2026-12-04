@@ -1,5 +1,5 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
-import LeanCondensedMatter.Analysis.Calculus.FinsuppIntegral
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
+import LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 
 set_option linter.style.header false

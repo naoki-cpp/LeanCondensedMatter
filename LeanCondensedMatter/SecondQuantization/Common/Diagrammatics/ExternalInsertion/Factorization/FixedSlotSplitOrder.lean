@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
-import LeanCondensedMatter.Combinatorics.FintypeProduct
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 
 set_option linter.style.header false
 

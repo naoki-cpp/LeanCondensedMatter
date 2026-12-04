@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.OrderedSimplex.Integral
+import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Quartic
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 

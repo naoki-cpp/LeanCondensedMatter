@@ -1,9 +1,9 @@
-import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Derivative
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift
-import LeanCondensedMatter.Analysis.Lorentzian.Kernel
-import LeanCondensedMatter.Analysis.Lorentzian.Pole
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic.FieldSimp

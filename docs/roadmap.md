@@ -36,7 +36,7 @@ E  transport/disorder      Kubo–Bastin/Středa, resolvents, disorder, Born/SCB
 | Explicit partition-lattice Möbius formula | B | `proved` | [combinatorics](roadmaps/combinatorics.md) |
 | Moment–cumulant inversion | B | `proved` | [combinatorics](roadmaps/combinatorics.md) |
 | Cumulants vanish across independence | B | `proved` | [combinatorics](roadmaps/combinatorics.md) |
-| Formal-log coefficient / finite-set cumulant bridge | B | `proved` | `RingTheory/PowerSeries/Cumulant.lean` |
+| Formal-log coefficient / finite-set cumulant bridge | B | `proved` | `Math/RingTheory/PowerSeries/Cumulant.lean` |
 | Independent replica-method formal linked-cluster proof | B/C/D | `proved` | [linked-cluster theorem](roadmaps/linked-cluster-theorem.md#replica-method-proof-track) |
 | Finite-mode fermionic arbitrary-external signed moments and connected source cumulants (formal Dyson series, `0 ≤ β`, arbitrary real `μ`) | B/D | `proved` | [linked-cluster theorem](roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants) |
 | Analytic higher-point generating-functional realization beyond formal Dyson series | B/D | `idea` | [linked-cluster theorem](roadmaps/linked-cluster-theorem.md#open-work) |
@@ -46,7 +46,7 @@ E  transport/disorder      Kubo–Bastin/Středa, resolvents, disorder, Born/SCB
 | Countable diagonal infinite-dimensional Fredholm determinant | C | `proved` | [Fredholm determinant roadmap](roadmaps/fredholm-determinant.md) |
 | General non-self-adjoint trace-class ideal | C | `proved` for membership closure, left/right norm bounds, and trace cyclicity; completeness remains `idea` | [operator analysis](roadmaps/operator-algebra.md) |
 | General Fredholm determinant | C | `idea` | [Fredholm determinant roadmap](roadmaps/fredholm-determinant.md#requirements-for-a-general-fredholm-determinant) |
-| Generic bounded Dyson–Volterra theory | C/D | `proved` | `Analysis/Dyson/` |
+| Generic bounded Dyson–Volterra theory | C/D | `proved` | `Math/Analysis/Dyson/` |
 | Finite-volume Kubo–Bastin and regularized Středa response chain | A/C/E | `proved` | [transport roadmap](roadmaps/transport.md#proved-clean-response-chain) |
 | Exact finite-disorder averaged Green invertibility and canonical exact self-energy at nonzero broadening | C/E | `proved` | [transport roadmap](roadmaps/transport.md#proved-disorder-chain) |
 | Physical conductivity bridge from response-level Středa data with explicit normalization and limits | E | `stated` | [transport architecture](architecture/transport.md#resolvent-and-response-boundary) |

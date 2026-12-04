@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.Analysis.Inequalities.Gibbs
+import LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs
 
 /-!
 # Gibbs variational principle for energy-level distributions

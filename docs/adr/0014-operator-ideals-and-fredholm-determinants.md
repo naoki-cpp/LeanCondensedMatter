@@ -16,4 +16,4 @@ witness for `1 + diagonalOp`. Finite-dimensional agreement is a theorem about th
 proved through the diagonal matrix representation; it is not a second determinant definition.
 Reindexing invariance alone does not establish independence from arbitrary diagonalizing bases.
 
-Evidence: [Hilbert–Schmidt membership, pairing, and norm](../../LeanCondensedMatter/OperatorAlgebra/Ideals/HilbertSchmidt.lean), [diagonal Fredholm determinant](../../LeanCondensedMatter/OperatorAlgebra/Fredholm.lean), and [Fredholm determinant roadmap](../roadmaps/fredholm-determinant.md).
+Evidence: [Hilbert–Schmidt membership, pairing, and norm](../../LeanCondensedMatter/Math/OperatorAlgebra/Ideals/HilbertSchmidt.lean), [diagonal Fredholm determinant](../../LeanCondensedMatter/Math/OperatorAlgebra/Fredholm.lean), and [Fredholm determinant roadmap](../roadmaps/fredholm-determinant.md).

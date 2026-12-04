@@ -246,23 +246,23 @@ private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   let pictureModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
   let freeModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
-  let adjointConjugationModule := `LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation
+  let adjointConjugationModule := `LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
   let traceClassOpsModule :=
-    `LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
+    `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
   #[
     { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := freeModule },
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := freeModule },
     { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
     { declaration := `ContinuousLinearMap.adjointConjugate, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate_rankOne, moduleName := adjointConjugationModule },
-    { declaration := `Module.End.eigenspace_conj, moduleName := `LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation },
-    { declaration := `Module.End.finrank_eigenspace_conj, moduleName := `LeanCondensedMatter.LinearAlgebra.Eigenspace.Conjugation },
+    { declaration := `Module.End.eigenspace_conj, moduleName := `LeanCondensedMatter.Math.LinearAlgebra.Eigenspace.Conjugation },
+    { declaration := `Module.End.finrank_eigenspace_conj, moduleName := `LeanCondensedMatter.Math.LinearAlgebra.Eigenspace.Conjugation },
     { declaration := `ContinuousLinearMap.IsTraceClass.adjointConjugate,
       moduleName := traceClassOpsModule },
     { declaration := `ContinuousLinearMap.IsTraceClass.trace_adjointConjugate,
       moduleName := traceClassOpsModule },
     { declaration := `ContinuousLinearMap.exists_diagonal_hilbertBasis,
-      moduleName := `LeanCondensedMatter.OperatorTheory.Spectral.EigenvectorFamily },
+      moduleName := `LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily },
   ]
 
 private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
@@ -298,25 +298,25 @@ private def diagonalOwnerRequirements : Array OwnerRequirement :=
   let formulaModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
   #[
     { declaration := `ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal,
-      moduleName := `LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral },
+      moduleName := `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral },
     { declaration := `ContinuousLinearMap.IsTraceClass.hasSum_diagonal_weights,
-      moduleName := `LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral },
+      moduleName := `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral },
     { declaration := `QuantumTheory.DensityOperator.hasSum_expectation_diagonal, moduleName := formulaModule },
     { declaration := `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal, moduleName := formulaModule },
     { declaration := `Real.weight_le_of_hasSum,
-      moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
-    { declaration := `Real.normalizedWeight, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
-    { declaration := `Real.summable_norm_normalizedWeight, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
+      moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
+    { declaration := `Real.normalizedWeight, moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
+    { declaration := `Real.summable_norm_normalizedWeight, moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
     { declaration := `QuantumTheory.diagonalDensityOperator_apply_basis, moduleName := formulaModule },
-    { declaration := `Real.normalizedWeight_nonneg, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
-    { declaration := `Real.hasSum_normalizedWeight, moduleName := `LeanCondensedMatter.Analysis.InfiniteSum.Normalization },
+    { declaration := `Real.normalizedWeight_nonneg, moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
+    { declaration := `Real.hasSum_normalizedWeight, moduleName := `LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization },
   ]
 
 private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
   let bornModule := `LeanCondensedMatter.QuantumTheory.POVM.Discrete
   #[
     { declaration := `POVM,
-      moduleName := `LeanCondensedMatter.OperatorTheory.POVM.Basic },
+      moduleName := `LeanCondensedMatter.Math.OperatorTheory.POVM.Basic },
     { declaration := `QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric,
       moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },

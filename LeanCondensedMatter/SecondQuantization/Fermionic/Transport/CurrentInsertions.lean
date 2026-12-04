@@ -1,8 +1,8 @@
-import LeanCondensedMatter.Combinatorics.Order.Finite
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TimedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
-import LeanCondensedMatter.Algebra.ConnectedCorrelation
+import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import Mathlib.LinearAlgebra.Multilinear.Basic
 
 set_option linter.style.header false

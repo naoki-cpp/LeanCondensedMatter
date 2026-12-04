@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
-import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
-import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Hermitian
 

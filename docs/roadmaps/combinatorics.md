@@ -8,12 +8,12 @@ Status: `proved`.
 
 The set-partition infrastructure is split by responsibility:
 
-- `Combinatorics/SetPartition/Refinement.lean` and
-  `Combinatorics/SetPartition/Coarsening.lean` provide the order-theoretic decomposition of
+- `Math/Combinatorics/SetPartition/Refinement.lean` and
+  `Math/Combinatorics/SetPartition/Coarsening.lean` provide the order-theoretic decomposition of
   refinement and coarsening intervals;
-- `Combinatorics/SetPartition/Mobius.lean` proves Möbius invariance/factorization results for those
+- `Math/Combinatorics/SetPartition/Mobius.lean` proves Möbius invariance/factorization results for those
   intervals;
-- `Combinatorics/SetPartition/MobiusFormula.lean` proves the explicit partition-lattice formula
+- `Math/Combinatorics/SetPartition/MobiusFormula.lean` proves the explicit partition-lattice formula
 
 ```text
 μ(⊥, ⊤) = (-1)^(n-1) (n-1)!
@@ -23,7 +23,7 @@ for a nonempty `n`-element set, together with the top-interval and blockwise int
 
 General incidence-algebra support such as invariance under order isomorphism, down-set/up-set
 compatibility, and finite dependent-product factorization lives in
-`Combinatorics/IncidenceAlgebra/Mobius.lean`.
+`Math/Combinatorics/IncidenceAlgebra/Mobius.lean`.
 
 The explicit factorial formula is proved entirely within finite combinatorics. The proof combines
 the finite cumulant-inversion API with the distinguished-block decomposition of set partitions, so
@@ -33,7 +33,7 @@ the set-partition layer does not depend on `RingTheory.PowerSeries.Cumulant`.
 
 Status: `proved`.
 
-`Combinatorics/Cumulant/Moment.lean` defines the finite-set moment transform over a commutative
+`Math/Combinatorics/Cumulant/Moment.lean` defines the finite-set moment transform over a commutative
 semiring:
 
 ```text
@@ -41,7 +41,7 @@ momentFromCumulant κ S
   = ∑ π : Finpartition S, ∏ B ∈ π.parts, κ B.
 ```
 
-`Combinatorics/Cumulant/Inversion.lean` defines the Möbius-inverse cumulant transform over a
+`Math/Combinatorics/Cumulant/Inversion.lean` defines the Möbius-inverse cumulant transform over a
 commutative ring:
 
 ```text
@@ -51,7 +51,7 @@ cumulantFromMoment m S
 
 The two constructions are mutual inverses on nonempty sets. The nonempty hypothesis is genuine:
 `momentFromCumulant κ ∅ = 1` independently of `κ ∅`. The normalized bundled API that removes this
-pointwise side condition lives in `Combinatorics/Cumulant/Normalized.lean`.
+pointwise side condition lives in `Math/Combinatorics/Cumulant/Normalized.lean`.
 
 The proof uses the refinement-product decomposition to factor partition products and applies Möbius
 inversion on the partition lattice.
@@ -60,7 +60,7 @@ inversion on the partition lattice.
 
 Status: `proved`.
 
-`Combinatorics/Cumulant/Independence.lean` contains the reusable finite combinatorial independence
+`Math/Combinatorics/Cumulant/Independence.lean` contains the reusable finite combinatorial independence
 theorems. Under factorization of moments across two disjoint regions, cumulants vanish on finite
 sets that straddle both regions; in particular the cumulant of their nontrivial union is zero.
 
@@ -70,8 +70,8 @@ Physics-specific notions of state or operator independence belong downstream.
 
 Status: `proved`.
 
-`Combinatorics/Cumulant/ConnectedDecomposition.lean` and
-`Combinatorics/Cumulant/Normalized.lean` package multiplicative
+`Math/Combinatorics/Cumulant/ConnectedDecomposition.lean` and
+`Math/Combinatorics/Cumulant/Normalized.lean` package multiplicative
 connected-component decompositions and identify their connected contributions with finite-set
 cumulants. These are the combinatorial APIs consumed by linked-cluster developments.
 
@@ -79,12 +79,12 @@ cumulants. These are the combinatorial APIs consumed by linked-cluster developme
 
 Status: `proved`.
 
-The formal-power-series bridge is owned by `RingTheory/PowerSeries/Cumulant.lean`, not by the finite
+The formal-power-series bridge is owned by `Math/RingTheory/PowerSeries/Cumulant.lean`, not by the finite
 combinatorics layer. It connects factorial-normalized coefficients of a formal logarithm with the
 finite-set cumulant API and provides the connected-contribution theorem used downstream by the
 linked-cluster development.
 
-Generic power-series logarithm algebra remains in `RingTheory/PowerSeries`; finite partitions,
+Generic power-series logarithm algebra remains in `Math/RingTheory/PowerSeries`; finite partitions,
 cumulants, and connected decompositions remain in `Combinatorics`.
 
 ## Fixed-width blocks and Stirling enumeration
@@ -108,36 +108,36 @@ is only a wrapper around Mathlib's recurrence.
 ## Ownership boundary
 
 - finite-set off-diagonal sum congruences modulo `n` belong in
-  `Combinatorics/FiniteSumModEq.lean`; pairing-crossing proofs consume that general result without
+  `Math/Combinatorics/FiniteSumModEq.lean`; pairing-crossing proofs consume that general result without
   owning it;
 - set partitions, pairings, cumulants, Möbius inversion, shuffle/reindexing, generic finite product
   identities, and fixed-width finite-index block coordinates/order facts belong in `Combinatorics`;
-- `Combinatorics/FiniteSetDecomposition.lean` owns reusable finite-set decompositions:
+- `Math/Combinatorics/FiniteSetDecomposition.lean` owns reusable finite-set decompositions:
   owner fibers, a finite subset and its relative complement, or the two images of a sum equivalence.
   These primitives are independent of the partition lattice and are imported directly by
   shuffle, pairing, and diagrammatic consumers;
-- `Combinatorics/Order/Finite.lean` owns increasing enumeration and canonical finite-slot
+- `Math/Combinatorics/Order/Finite.lean` owns increasing enumeration and canonical finite-slot
   standardization and finite-sum rank transport independently of shuffles;
-- `Combinatorics/Order/Stable.lean` owns lexicographic precedence with ranked ties;
+- `Math/Combinatorics/Order/Stable.lean` owns lexicographic precedence with ranked ties;
   it is independent of the finite-index representation of those ranks;
-- `Combinatorics/Shuffle/` owns order-preserving binary and finite-family shuffles, their signs,
+- `Math/Combinatorics/Shuffle/` owns order-preserving binary and finite-family shuffles, their signs,
   inversion counts, recursive decompositions, and finite-partition order adapters;
 - Mathlib provides `SimpleGraph.reachableSetoid`, connected components, and
   `Finpartition.ofSetoid` / `Finpartition.ofSetSetoid`, but no graph-component `Finpartition`
   facade was found. The finite and ambient-finset graph component API therefore lives in
-  `Combinatorics/SetPartition/GraphComponents.lean`; diagrammatic layers keep only semantic
+  `Math/Combinatorics/SetPartition/GraphComponents.lean`; diagrammatic layers keep only semantic
   component definitions and consume these generic graph lemmas directly;
 - Mathlib supplies `finProdFinEquiv : Fin n × Fin k ≃ Fin (n * k)` and finite-product sum
   reindexing; the cast-aware fixed-width coordinate/order facts used by the project live in
-  `Combinatorics/FiniteIndex/Block.lean`, while generic counting through an equivalence with a
-  finite product lives in `Combinatorics/FintypeProduct.lean`;
+  `Math/Combinatorics/FiniteIndex/Block.lean`, while generic counting through an equivalence with a
+  finite product lives in `Math/Combinatorics/FintypeProduct.lean`;
 - duplicate-free flattened-list block order belongs in
-  `Combinatorics/Order/ListFlatMap.lean`, independently of its imaginary-time consumer;
+  `Math/Combinatorics/Order/ListFlatMap.lean`, independently of its imaginary-time consumer;
 - signs of fiberwise permutations on dependent sums belong in
-  `Permutation/SigmaPermutationSign.lean`, under `Equiv.Perm`, independently of the
+  `Math/Permutation/SigmaPermutationSign.lean`, under `Equiv.Perm`, independently of the
   diagrammatic relative-shuffle consumer;
 - generic formal power-series algebra and the formal-log/cumulant bridge live in
-  `RingTheory/PowerSeries`; pure set-partition theorems should not acquire new power-series
+  `Math/RingTheory/PowerSeries`; pure set-partition theorems should not acquire new power-series
   dependencies;
 - statistics-independent constructions that require Fock/thermal/diagram semantics belong in
   `SecondQuantization.Common`;

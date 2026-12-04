@@ -1,5 +1,5 @@
-import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
-import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Finsupp.Basic

@@ -1,5 +1,5 @@
-import LeanCondensedMatter.RingTheory.PowerSeries.Replica
-import LeanCondensedMatter.RingTheory.PowerSeries.Moment
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing
 
 set_option linter.style.header false

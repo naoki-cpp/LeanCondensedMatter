@@ -80,13 +80,13 @@ have stationary expectations and density operators commuting with `H₀` are fix
 evolution.
 
 Reusable bounded adjoint conjugation lives in
-`OperatorAlgebra/Conjugation/AdjointConjugation.lean`; general eigenspace transport under a linear equivalence lives in `LinearAlgebra/Eigenspace/Conjugation.lean`. General trace-class
+`Math/OperatorAlgebra/Conjugation/AdjointConjugation.lean`; general eigenspace transport under a linear equivalence lives in `Math/LinearAlgebra/Eigenspace/Conjugation.lean`. General trace-class
 closure and trace invariance under adjoint conjugation live in
-`OperatorAlgebra/TraceClass/Ops.lean`. The physics layer consumes these
+`Math/OperatorAlgebra/TraceClass/Ops.lean`. The physics layer consumes these
 analysis-owned APIs.
 
 The reusable Hilbert-basis diagonal operator construction lives under
-`OperatorTheory/Diagonal.lean`; density and Gibbs constructors consume that neutral API through
+`Math/OperatorTheory/Diagonal.lean`; density and Gibbs constructors consume that neutral API through
 the TraceClass adapters where positivity and spectral trace data are required.
 
 ## Density operators, physical pure states, expectations, and purity

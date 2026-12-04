@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Combinatorics.FiniteIndex.Block
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import Mathlib
 
 set_option linter.style.header false

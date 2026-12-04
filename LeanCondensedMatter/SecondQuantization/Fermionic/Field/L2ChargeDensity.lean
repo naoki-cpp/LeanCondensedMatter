@@ -1,4 +1,4 @@
-import LeanCondensedMatter.OperatorTheory.FunctionSpace.L2Multiplication
+import LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication
 import LeanCondensedMatter.SecondQuantization.Fermionic.Field.ChargeDensity
 
 set_option linter.style.header false

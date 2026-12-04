@@ -1,7 +1,7 @@
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import Mathlib.Analysis.InnerProductSpace.StarOrder
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.Postulates
 import Mathlib.Analysis.InnerProductSpace.Positive
 

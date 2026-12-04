@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.Normalization
-import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 
 /-!

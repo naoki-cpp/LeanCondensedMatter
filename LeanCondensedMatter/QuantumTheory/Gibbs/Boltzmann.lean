@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.Normalization
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Complex.Exponential
 

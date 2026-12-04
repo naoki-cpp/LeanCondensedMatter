@@ -121,7 +121,7 @@ insertions and higher-point source consumers give it independent semantics.
 
 The order-`1`, order-`2`, and order-`3` formal-log formulas follow from
 `PowerSeries.coeff_one_logOf` and the generic
-`Combinatorics.powerSeriesMomentCoeff_succ_recurrence` in `RingTheory/PowerSeries/`.
+`Combinatorics.powerSeriesMomentCoeff_succ_recurrence` in `Math/RingTheory/PowerSeries/`.
 Their specializations to the normalized fermionic Dyson trace series are illustrated in
 [the low-order example](../examples/fermionic-lct-low-order.md); no dedicated low-order theorem
 or module is maintained.

@@ -61,9 +61,9 @@ private def boundedDimensionIndependentModules : Array Name := #[
   `LeanCondensedMatter.QuantumTheory.Postulates,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence,
-  `LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation,
-  `LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops,
-  `LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral.Unitary,
+  `LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation,
+  `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops,
+  `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral.Unitary,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
@@ -93,7 +93,7 @@ private def boundaryRules : Array BoundaryRule := #[
     modulePrefixes := #[`LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic]
     forbiddenConstants := #[]
     forbiddenModulePrefixes := #[
-      `LeanCondensedMatter.Analysis.Dyson,
+      `LeanCondensedMatter.Math.Analysis.Dyson,
       `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
     ]
   },

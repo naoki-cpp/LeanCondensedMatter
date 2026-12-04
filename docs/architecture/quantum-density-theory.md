@@ -40,9 +40,9 @@ Canonical ownership is feature-based:
   and unitary conjugation of states; it imports only mathematical foundations;
 - `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one embedding, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
-- `OperatorTheory/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
+- `Math/OperatorTheory/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
   projection identities for bounded self-adjoint operators, independently of quantum states;
-- `OperatorTheory/POVM/` owns general positive and projection-valued measures, discrete constructors,
+- `Math/OperatorTheory/POVM/` owns general positive and projection-valued measures, discrete constructors,
   and first-moment representations;
 - `QuantumTheory/POVM/` owns Born probabilities and state-dependent measurement expectations;
 - `QuantumTheory/Entropy/` owns von Neumann entropy and its diagonal/finite specializations;
@@ -63,7 +63,7 @@ transitive declarations new canonical owners. Finite-dimensional specializations
 remain with the feature they specialize rather than forming a parallel
 finite-dimensional state hierarchy.
 
-Analysis/InfiniteSum/Normalization.lean owns Real.normalizedWeight and its scalar
+Math/Analysis/InfiniteSum/Normalization.lean owns Real.normalizedWeight and its scalar
 summability, normalization, nonnegativity, and pointwise upper-bound laws. These laws require
 no Hilbert basis. Diagonal density construction and pure-point Gibbs probabilities consume
 them directly; operator positivity, trace-class membership, and basis action remain with
@@ -143,7 +143,7 @@ specializations of the same state model.
 ## Gibbs states and free energy
 
 Scalar Gibbs inequalities, summable-family entropy comparison, and their equality conditions belong to
-Analysis/Inequalities/Gibbs.lean under Real. Bounded operator free-energy results and
+Math/Analysis/Inequalities/Gibbs.lean under Real. Bounded operator free-energy results and
 countable probability-distribution variational and uniqueness results use this mathematical owner directly.
 Normalization, positive comparison weights, and energy summability remain explicit hypotheses.
 Equality forces saturation of the comparison mass and logarithmic bounds; zero probabilities are

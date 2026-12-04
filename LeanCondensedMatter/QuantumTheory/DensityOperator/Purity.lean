@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.InfiniteSum.Normalization
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 

@@ -2,17 +2,7 @@
   "layers": [
     {
       "id": "math",
-      "modulePrefixes": [
-        "LeanCondensedMatter.Algebra",
-        "LeanCondensedMatter.RingTheory",
-        "LeanCondensedMatter.LinearAlgebra",
-        "LeanCondensedMatter.Geometry",
-        "LeanCondensedMatter.FunctionalAnalysis",
-        "LeanCondensedMatter.OperatorAlgebra",
-        "LeanCondensedMatter.OperatorTheory",
-        "LeanCondensedMatter.Analysis",
-        "LeanCondensedMatter.Combinatorics"
-      ],
+      "modulePrefixes": ["LeanCondensedMatter.Math"],
       "namespacePrefixes": [],
       "forbiddenNameFragments": []
     },
@@ -185,8 +175,8 @@
         "LeanCondensedMatter"
       ],
       "layers": [
-        {"id": "combinatorics", "modulePrefixes": ["LeanCondensedMatter.Combinatorics"]},
-        {"id": "permutation", "modulePrefixes": ["LeanCondensedMatter.Permutation"]}
+        {"id": "combinatorics", "modulePrefixes": ["LeanCondensedMatter.Math.Combinatorics"]},
+        {"id": "permutation", "modulePrefixes": ["LeanCondensedMatter.Math.Permutation"]}
       ],
       "edges": [
         {"upstream": "combinatorics", "downstream": "permutation"}

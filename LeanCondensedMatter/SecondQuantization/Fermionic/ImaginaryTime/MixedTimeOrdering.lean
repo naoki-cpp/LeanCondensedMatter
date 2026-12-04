@@ -1,10 +1,10 @@
-import LeanCondensedMatter.Combinatorics.Order.Stable
+import LeanCondensedMatter.Math.Combinatorics.Order.Stable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TwoPoint
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.ScalarExchange
 
 set_option linter.style.header false
 

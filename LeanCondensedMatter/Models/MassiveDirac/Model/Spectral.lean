@@ -1,4 +1,4 @@
-import LeanCondensedMatter.RingTheory.Idempotents.Involution
+import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 

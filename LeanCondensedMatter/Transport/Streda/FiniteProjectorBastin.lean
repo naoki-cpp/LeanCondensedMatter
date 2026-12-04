@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Transport.Streda.TraceKernel
-import LeanCondensedMatter.OperatorTheory.Spectral.Resolvent
-import LeanCondensedMatter.RingTheory.Idempotents.WeightedSum
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
+import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
 import LeanCondensedMatter.Transport.Resolvent.Spectral
 
 set_option linter.style.header false

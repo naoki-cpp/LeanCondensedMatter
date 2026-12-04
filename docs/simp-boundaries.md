@@ -67,7 +67,7 @@ homomorphic normalization rules:
 
 ## Green: Combinatorics
 
-All current `@[simp]` declarations under `LeanCondensedMatter/Combinatorics/` are Green. They are
+All current `@[simp]` declarations under `LeanCondensedMatter/Math/Combinatorics/` are Green. They are
 constructor equations, equivalence round trips, partner involutions, canonical membership/cardinality
 rules, or empty/zero cases. In particular this covers the current simp API in:
 
@@ -233,7 +233,7 @@ The following current simp boundaries are Green:
 - `energy_polar_eq_radial`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im`
-- all current simp parity rules in `Analysis/PolarFourier`
+- all current simp parity rules in `Math/Analysis/PolarFourier`
 - `trace_bandProjector`
 - `bandSign_sq`
 - `inPlanePauliVertexCLM_apply`

@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CompactSupport1D
-import LeanCondensedMatter.Analysis.ConservationLaw.WeakConservation1D
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.WeakConservation1D
 import Mathlib.Tactic.Module
 
 set_option linter.style.header false

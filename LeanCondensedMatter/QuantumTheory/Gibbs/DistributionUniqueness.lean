@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Inequalities.Gibbs
+import LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs
 import LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational
 
 /-!

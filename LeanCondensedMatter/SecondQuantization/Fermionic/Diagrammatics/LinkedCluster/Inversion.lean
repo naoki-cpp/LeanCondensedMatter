@@ -1,4 +1,4 @@
-import LeanCondensedMatter.RingTheory.PowerSeries.Cumulant
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing
 
 set_option linter.style.header false

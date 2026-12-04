@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Calculus.CompactSupportInterval
+import LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval
 import LeanCondensedMatter.Transport.KuboBastin.Eigenbasis
 import LeanCondensedMatter.Transport.KuboBastin.Occupation
 

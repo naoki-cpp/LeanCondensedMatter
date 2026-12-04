@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Geometry.FiniteAngularKernel
+import LeanCondensedMatter.Math.Geometry.FiniteAngularKernel
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.NormNum

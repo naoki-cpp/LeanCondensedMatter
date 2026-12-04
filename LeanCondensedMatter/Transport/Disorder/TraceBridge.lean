@@ -1,4 +1,4 @@
-import LeanCondensedMatter.LinearAlgebra.FiniteAverage
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.TwoParticle
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Operator.Mul

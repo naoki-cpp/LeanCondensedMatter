@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Combinatorics.Order.Stable
-import LeanCondensedMatter.Combinatorics.Order.Finite
+import LeanCondensedMatter.Math.Combinatorics.Order.Stable
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.List.NodupEquivFin
