@@ -133,85 +133,9 @@ theorem ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_refer
   exact h
 
 open Classical in
-/-- At fixed interaction sizes, the complete physical owner-shuffle Dyson
-sum can be expressed using **one owner-independent standardized family**
-of preconnected Wick diagrams. The canonical Dyson terms on the physical
-side are replaced by genuine transported-order integrals, not by
-individual permutation-invariant canonical integrals.
-
-The reference owner shuffle is used only to assemble the representative
-physical diagram. All four-leg pairing data, vertex labels, external
-source labels and empty interaction fibers remain present in the
-standardized domain. This is the fixed-size sum-level reindexing needed
-before comparison with the component-interaction shuffle orbit. -/
-theorem ExternalInsertionBlockLayout.sum_allOwnerShuffles_connectedDyson_eq_standardizedOrbit
-    {E n : ℕ}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ}
-    (σ : Combinatorics.FamilySlotShuffleTo size n)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) :
-    (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
-      ∑ G : (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).ConnectedBlockFamily
-          (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode),
-        if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-            (Finset.univ : Finset (Fin n)) G.1).externalLabel = labels then
-          ExternalInsertionWickDiagram.dysonAmplitude
-            ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-              (Finset.univ : Finset (Fin n)) G.1)
-            ε β g externalTime
-        else 0) =
-      ∑ τ : Combinatorics.FamilySlotShuffleTo size n,
-        ∑ Q : (∀ B : π.parts,
-            {d : ExternalInsertionDiagram (Common.FieldLabel Mode)
-                (QuarticVertexLabel Mode)
-                ((B : Finset (Fin (2 * E))).card / 2) (size B)
-                (Finset.univ : Finset (Fin (size B))) //
-              d.vertexGraph.Preconnected}),
-          let F := (ExternalInsertionBlockLayout.ofFamilyShuffleFixedSizeStandardizedFamilyEquiv
-              (ExternalLabel := Common.FieldLabel Mode)
-              (InternalLabel := QuarticVertexLabel Mode) π heven σ).symm Q
-          if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-              (Finset.univ : Finset (Fin n)) F.1).externalLabel = labels then
-            ExternalInsertionWickDiagram.orderedDysonAmplitude
-              ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-                (Finset.univ : Finset (Fin n)) F.1)
-              ε β g externalTime
-              (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
-                (fullInteractionSlotEquiv (σ.ambientRelabel τ)).symm)
-          else 0 := by
-  classical
-  simp_rw [ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_referenceOrdered
-    π heven σ _ labels ε β hβ g externalTime]
-  apply Finset.sum_congr rfl
-  intro τ _
-  let layout : ExternalInsertionBlockLayout E n :=
-    ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ
-  let e := ExternalInsertionBlockLayout.ofFamilyShuffleFixedSizeStandardizedFamilyEquiv
-    (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode) π heven σ
-  let w : layout.ConnectedBlockFamily
-      (ExternalLabel := Common.FieldLabel Mode)
-      (InternalLabel := QuarticVertexLabel Mode) → ℂ := fun F =>
-    if (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1).externalLabel =
-        labels then
-      ExternalInsertionWickDiagram.orderedDysonAmplitude
-        (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1)
-        ε β g externalTime
-        (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
-          (fullInteractionSlotEquiv (σ.ambientRelabel τ)).symm)
-    else 0
-  change (∑ F, w F) = ∑ Q, w (e.symm Q)
-  exact (Equiv.sum_comp e.symm w).symm
-
-open Classical in
 /-- The actual finite physical Dyson coefficient in a prescribed
 external-component partition and a prescribed interaction-size vector
-equals the complete standardized connected-family owner-shuffle orbit.
+equals the complete owner-shuffle orbit on a single reference connected family.
 The left side is the genuine physical Wick-diagram fiber, not a
 definition in terms of separately assembled blocks.
 
@@ -220,7 +144,7 @@ there is no symmetry assumption on an individual canonical ordered
 simplex. This is the fixed-size physical coefficient identity; summing
 all size vectors and comparing with the graph-component shuffle orbit
 remain separate operations. -/
-theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_standardizedOrbit
+theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrdered
     {E n : ℕ}
     (anchor : Fin (2 * E))
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
@@ -240,15 +164,9 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_standardizedO
       if d.1.1.1.externalLabel = labels then
         d.1.1.1.dysonAmplitude ε β g externalTime else 0) =
       ∑ τ : Combinatorics.FamilySlotShuffleTo size n,
-        ∑ Q : (∀ B : π.parts,
-            {d : ExternalInsertionDiagram (Common.FieldLabel Mode)
-                (QuarticVertexLabel Mode)
-                ((B : Finset (Fin (2 * E))).card / 2) (size B)
-                (Finset.univ : Finset (Fin (size B))) //
-              d.vertexGraph.Preconnected}),
-          let F := (ExternalInsertionBlockLayout.ofFamilyShuffleFixedSizeStandardizedFamilyEquiv
-              (ExternalLabel := Common.FieldLabel Mode)
-              (InternalLabel := QuarticVertexLabel Mode) π heven σ).symm Q
+        ∑ F : (ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).ConnectedBlockFamily
+            (ExternalLabel := Common.FieldLabel Mode)
+            (InternalLabel := QuarticVertexLabel Mode),
           if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
               (Finset.univ : Finset (Fin n)) F.1).externalLabel = labels then
             ExternalInsertionWickDiagram.orderedDysonAmplitude
@@ -303,8 +221,11 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_standardizedO
         intro F _
         dsimp only [weight]
         rw [hdiagram τ F]
-    _ = _ := ExternalInsertionBlockLayout.sum_allOwnerShuffles_connectedDyson_eq_standardizedOrbit
-      π heven σ labels ε β hβ g externalTime
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro τ _
+      exact ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_referenceOrdered
+        π heven σ τ labels ε β hβ g externalTime
 
 end Fermionic
 end SecondQuantization

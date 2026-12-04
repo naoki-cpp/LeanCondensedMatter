@@ -163,52 +163,6 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleO
         (Finset.prod_congr rfl (fun B _ => hlocal B))))
 
 open Classical in
-/-- Canonically standardizing the interaction vertices of one connected
-external-source block reindexes the *entire finite local Wick diagram sum*,
-including its prescribed external field labels and actual integrated
-Dyson amplitudes. Consequently a local sum depends only on the block's
-interaction-vertex cardinality, not its ambient owner subset. -/
-theorem ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
-    {n : ℕ} (layout : ExternalInsertionBlockLayout E n)
-    (B : layout.partition.parts)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (times : Fin (2 * E) → ℝ) :
-    (∑ d : {d : ExternalInsertionDiagram
-        (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
-        ((B : Finset (Fin (2 * E))).card / 2) n
-        (layout.interactionBlock (Finset.univ : Finset (Fin n)) B) //
-        d.vertexGraph.Preconnected},
-      if d.1.externalLabel =
-          Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E)))
-            (layout.evenBlocks B) then
-        ExternalInsertionWickDiagram.dysonAmplitude
-          (d.1.slotCongr (Combinatorics.standardSlotEquiv
-            (layout.interactionBlock (Finset.univ : Finset (Fin n)) B)))
-          ε β g (Finset.restrictEvenOrder times
-            (B : Finset (Fin (2 * E))) (layout.evenBlocks B))
-      else 0) =
-      ∑ d : {d : ExternalInsertionWickDiagram Mode
-          ((B : Finset (Fin (2 * E))).card / 2)
-          (layout.interactionBlock (Finset.univ : Finset (Fin n)) B).card //
-          d.vertexGraph.Preconnected},
-        if d.1.externalLabel =
-            Finset.restrictEvenOrder labels (B : Finset (Fin (2 * E)))
-              (layout.evenBlocks B) then
-          d.1.dysonAmplitude ε β g
-            (Finset.restrictEvenOrder times
-              (B : Finset (Fin (2 * E))) (layout.evenBlocks B))
-        else 0 := by
-  classical
-  let T := layout.interactionBlock (Finset.univ : Finset (Fin n)) B
-  let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
-    (E := (B : Finset (Fin (2 * E))).card / 2)
-    (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode)
-    (Combinatorics.standardSlotEquiv T)
-  exact Fintype.sum_equiv φ _ _ (fun _ => rfl)
-
-open Classical in
 /-- For one physical external-component layout, the complete integrated
 interaction-shuffle orbit summed over independent connected Wick
 families equals the signed product of *standardized consecutive-slot*
@@ -292,9 +246,14 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
           (layout.sum_connectedBlockFamilies_prod_if condition weight))
     _ = _ := by
       congr 1
-      exact Finset.prod_congr rfl (fun B _ =>
-        ExternalInsertionBlockLayout.sum_preconnectedDysonBlock_eq_standardized
-          layout B ε β g labels times)
+      apply Finset.prod_congr rfl
+      intro B _
+      let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
+        (E := (B : Finset (Fin (2 * E))).card / 2)
+        (ExternalLabel := Common.FieldLabel Mode)
+        (InternalLabel := QuarticVertexLabel Mode)
+        (Combinatorics.standardSlotEquiv (layout.interactionBlock (Finset.univ : Finset (Fin n)) B))
+      exact Fintype.sum_equiv φ _ _ (fun _ => rfl)
 
 
 
@@ -340,9 +299,6 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
   let S : Finset (Fin n) := Finset.univ
   let layout : ExternalInsertionBlockLayout E n :=
     ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ
-  let e := ExternalInsertionBlockLayout.ofFamilyShuffleFixedSizeStandardizedFamilyEquiv
-    (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode) π heven σ
   let assembled : layout.ConnectedBlockFamily
       (ExternalLabel := Common.FieldLabel Mode)
       (InternalLabel := QuarticVertexLabel Mode) →
@@ -392,18 +348,9 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
         rw [hLayout] at horbit
         exact horbit
   have hPhysical :=
-    ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_standardizedOrbit
+    ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrdered
       anchor π heven σ labels ε β hβ g times
   calc
-    _ = ∑ τ : Combinatorics.FamilySlotShuffleTo size n,
-          ∑ Q : (∀ B : π.parts,
-            {d : ExternalInsertionWickDiagram Mode
-                ((B : Finset (Fin (2 * E))).card / 2) (size B) //
-              d.vertexGraph.Preconnected}),
-            if (assembled (e.symm Q)).externalLabel = labels then
-              (assembled (e.symm Q)).orderedDysonAmplitude ε β g times (order τ)
-            else 0 := by
-          simpa only [assembled, e, order, S, layout] using hPhysical
     _ = ∑ τ : Combinatorics.FamilySlotShuffleTo size n,
           ∑ F : layout.ConnectedBlockFamily
               (ExternalLabel := Common.FieldLabel Mode)
@@ -411,9 +358,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
             if (assembled F).externalLabel = labels then
               (assembled F).orderedDysonAmplitude ε β g times (order τ)
             else 0 := by
-          apply Finset.sum_congr rfl
-          intro τ _
-          exact Fintype.sum_equiv e.symm _ _ (fun _ => rfl)
+          simpa only [assembled, order, S, layout] using hPhysical
     _ = ∑ F : layout.ConnectedBlockFamily
             (ExternalLabel := Common.FieldLabel Mode)
             (InternalLabel := QuarticVertexLabel Mode),
