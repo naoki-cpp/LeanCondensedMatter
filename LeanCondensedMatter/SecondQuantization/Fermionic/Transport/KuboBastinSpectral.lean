@@ -40,7 +40,8 @@ Peierls contact term retained explicitly. -/
 noncomputable def finiteKuboBastinSpectralDirectionalConductivity
     [Fintype ι] (convention : QuantumTheory.Transport.PositiveVolume) : ℂ :=
   finiteKuboBastinSpectralChannelResponse system data
-      (boundedDirectionalResponseChannel system geometry direction K q)
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1)
       omega eta *
     finiteVolumeConductivityNormalization convention omega eta
 
@@ -61,7 +62,8 @@ theorem finiteKuboGreenwoodDirectionalConductivity_eq_bastinSpectral
   exact congrArg (fun response : ℂ =>
     response * finiteVolumeConductivityNormalization convention omega eta)
     (adiabaticFrequencyDomainResponseChannel_eq_bastinSpectral system data
-      (boundedDirectionalResponseChannel system geometry direction K q) omega eta heta)
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1) omega eta heta)
 
 /-- At every positive switching rate and arbitrary driving frequency, the causal conductivity
 equals its finite spectral Bastin representation. Zero frequency is a specialization of this
