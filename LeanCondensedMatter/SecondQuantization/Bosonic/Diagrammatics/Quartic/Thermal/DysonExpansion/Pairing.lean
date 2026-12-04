@@ -70,7 +70,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
   have hsumm : ∀ q : Fin n → ↥support,
       Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
           (fun i => (q i : QuarticVertexLabel Mode)) t •
-        Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate)
+        Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg)
           (fun i => (q i : QuarticVertexLabel Mode)) ∈
             grandCanonicalGibbsDomain ε β μ := by
     intro q
@@ -125,7 +125,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonTher
                   (quarticFreeThermalFieldFamily q a)
                   (quarticFreeThermalFieldFamily q b)) := by
         rw [← Equiv.sum_comp e]
-        simpa [quarticInteraction, quarticInteractionOn, Common.quarticInteraction,
+        simpa [quarticInteraction, quarticInteractionOn, Common.fieldInteractionOn,
           e, Equiv.arrowCongr, Equiv.subtypeUnivEquiv, Function.comp_def] using
           (grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation
             (Finset.univ : Finset (QuarticVertexLabel Mode)) ε β μ hpos g S.card t)

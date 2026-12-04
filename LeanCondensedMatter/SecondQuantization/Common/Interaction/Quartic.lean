@@ -5,16 +5,10 @@ import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 set_option linter.style.header false
 
 /-!
-# Statistics-independent quartic interaction structure
+# Number-conserving two-body vertex labels
 
-A number-conserving quartic interaction vertex carries two creation modes and two annihilation modes.
-The local-leg ordering, generic ladder-map operator constructors, finite-support
-interaction sums, and free-energy shifts are independent of particle statistics and
-imaginary-time evolution.
-
-A quartic interaction only needs finitely many nonzero vertex labels, not a finite ambient mode type.
-`quarticInteractionOn` takes that finite support explicitly. The finite-mode constructor
-`quarticInteraction` is its `Finset.univ` specialization.
+The four mode labels and their local field order specify the physical two-body
+specialization of the general field-product constructors.
 -/
 
 namespace SecondQuantization
@@ -40,40 +34,14 @@ structure QuarticVertexLabel (Mode : Type*) where
 abbrev quarticLocalLeg (q : QuarticVertexLabel Mode) : Fin 4 → FieldLabel Mode :=
   ![.creation q.create₁, .creation q.create₂, .annihilation q.annihilate₂, .annihilation q.annihilate₁]
 
-/-- Local quartic-leg operators constructed from arbitrary creation and annihilation maps. -/
-abbrev quarticLocalLegOperator
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (q : QuarticVertexLabel Mode) (l : Fin 4) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  (quarticLocalLeg q l).ladderOperator create annihilate
-
-/-- The fixed ordered quartic vertex operator constructed from arbitrary ladder maps. -/
-abbrev quarticVertexOperator
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (q : QuarticVertexLabel Mode) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate) (quarticLocalLeg q)
-
 /-- Explicit four-ladder composition, for coordinate calculations on a quartic vertex. -/
 theorem quarticVertexOperator_eq_comp
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (q : QuarticVertexLabel Mode) :
-    quarticVertexOperator create annihilate q =
+    fieldVertexOperator create annihilate quarticLocalLeg q =
       (create q.create₁).comp
         ((create q.create₂).comp ((annihilate q.annihilate₂).comp (annihilate q.annihilate₁))) := by
-  simp [orderedOperatorProduct, List.ofFn_succ, Module.End.mul_eq_comp, Module.End.one_eq_id]
-
-/-- A quartic interaction supported on a specified finite set of vertex labels.
-
-The ambient mode type may be infinite; only the labels in `support` contribute. -/
-def quarticInteractionOn (support : Finset (QuarticVertexLabel Mode))
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (g : QuarticVertexLabel Mode → ℂ) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  ∑ q ∈ support, g q • quarticVertexOperator create annihilate q
-
-/-- The all-label quartic interaction on a finite mode type. -/
-def quarticInteraction [Fintype Mode]
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (g : QuarticVertexLabel Mode → ℂ) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  quarticInteractionOn Finset.univ create annihilate g
+  simp [fieldVertexOperator, orderedOperatorProduct, List.ofFn_succ, Module.End.mul_eq_comp, Module.End.one_eq_id]
 
 end
 end Common

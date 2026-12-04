@@ -65,7 +65,7 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
           externalInsertionTimedEventAtomicOperators
               ε externalLabel externalTime q σ (.inr v) =
             List.ofFn (fun l : Fin 4 =>
-              imaginaryTimeEvolve ε (σ v) (Common.quarticLocalLegOperator create annihilate (q v) l)) := by
+              imaginaryTimeEvolve ε (σ v) ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate)) := by
         unfold externalInsertionTimedEventAtomicOperators
           externalInsertionTimedEventAtomicLegs
         rw [List.map_ofFn]
@@ -75,18 +75,18 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
           timedFieldOperator ε
             ⟨σ v, (Common.quarticLocalLeg (q v) l)⟩ =
           imaginaryTimeEvolve ε (σ v)
-            (Common.quarticLocalLegOperator create annihilate (q v) l)
+            ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate)
         exact timedFieldOperator_eq_imaginaryTimeEvolve ε (σ v)
           (Common.quarticLocalLeg (q v) l)
       rw [hlegs]
       change
         (List.ofFn (fun l : Fin 4 =>
           Common.heisenbergEvolve (fermionEnergy ε) (σ v)
-            (Common.quarticLocalLegOperator create annihilate (q v) l))).prod =
+            ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate))).prod =
           Common.heisenbergEvolve (fermionEnergy ε) (σ v)
-            (Common.quarticVertexOperator create annihilate (q v))
-      simp only [Common.quarticVertexOperator, Common.orderedOperatorProduct,
-        map_list_prod, List.map_ofFn, Function.comp_def, Common.quarticLocalLegOperator]
+            (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v))
+      simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
+        map_list_prod, List.map_ofFn, Function.comp_def]
 
 /-- The flattened time-ordered event list agrees with the established
 mixed-time atomic field family, including all equal-time conventions. -/
