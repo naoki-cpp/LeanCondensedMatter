@@ -32,10 +32,10 @@ variable {Mode : Type*}
 space.  Its domain is the exact iterated composition domain of the four ladder operators. -/
 noncomputable def completedQuarticVertexOperator (q : Common.QuarticVertexLabel Mode) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode :=
-  (completedCreate q.create₁).compOnDomain
-    ((completedCreate q.create₂).compOnDomain
-      ((completedAnnihilate q.annihilate₂).compOnDomain
-        (completedAnnihilate q.annihilate₁)))
+  (completedCreate (q.creationModes 0)).compOnDomain
+    ((completedCreate (q.creationModes 1)).compOnDomain
+      ((completedAnnihilate (q.annihilationModes 1)).compOnDomain
+        (completedAnnihilate (q.annihilationModes 0))))
 
 
 private theorem algebraicToCompleted_mem_completedCreateDomain
@@ -132,33 +132,33 @@ private theorem completedQuarticVertexOperator_algebraicCore_aux
     ∃ h : algebraicToCompleted x ∈ (completedQuarticVertexOperator q).domain,
       completedQuarticVertexOperator q ⟨algebraicToCompleted x, h⟩ =
         algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q x) := by
-  let p1 := (completedAnnihilate q.annihilate₂).compOnDomain
-    (completedAnnihilate q.annihilate₁)
-  let a1 := (annihilate q.annihilate₂).comp (annihilate q.annihilate₁)
+  let p1 := (completedAnnihilate (q.annihilationModes 1)).compOnDomain
+    (completedAnnihilate (q.annihilationModes 0))
+  let a1 := (annihilate (q.annihilationModes 1)).comp (annihilate (q.annihilationModes 0))
   have hp1 (y : FockSpace Mode) :
       ∃ h : algebraicToCompleted y ∈ p1.domain,
         p1 ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (a1 y) := by
     exact compOnDomain_algebraicCore
-      (completedAnnihilate q.annihilate₂) (completedAnnihilate q.annihilate₁)
-      (annihilate q.annihilate₂) (annihilate q.annihilate₁)
-      (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain q.annihilate₂ z,
-        completedAnnihilate_algebraicToCompleted q.annihilate₂ z _⟩)
-      (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain q.annihilate₁ z,
-        completedAnnihilate_algebraicToCompleted q.annihilate₁ z _⟩) y
-  let p2 := (completedCreate q.create₂).compOnDomain p1
-  let a2 := (create q.create₂).comp a1
+      (completedAnnihilate (q.annihilationModes 1)) (completedAnnihilate (q.annihilationModes 0))
+      (annihilate (q.annihilationModes 1)) (annihilate (q.annihilationModes 0))
+      (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain (q.annihilationModes 1) z,
+        completedAnnihilate_algebraicToCompleted (q.annihilationModes 1) z _⟩)
+      (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain (q.annihilationModes 0) z,
+        completedAnnihilate_algebraicToCompleted (q.annihilationModes 0) z _⟩) y
+  let p2 := (completedCreate (q.creationModes 1)).compOnDomain p1
+  let a2 := (create (q.creationModes 1)).comp a1
   have hp2 (y : FockSpace Mode) :
       ∃ h : algebraicToCompleted y ∈ p2.domain,
         p2 ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (a2 y) := by
-    exact compOnDomain_algebraicCore (completedCreate q.create₂) p1
-      (create q.create₂) a1
-      (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain q.create₂ z,
-        completedCreate_algebraicToCompleted q.create₂ z _⟩)
+    exact compOnDomain_algebraicCore (completedCreate (q.creationModes 1)) p1
+      (create (q.creationModes 1)) a1
+      (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain (q.creationModes 1) z,
+        completedCreate_algebraicToCompleted (q.creationModes 1) z _⟩)
       hp1 y
-  exact compOnDomain_algebraicCore (completedCreate q.create₁) p2
-    (create q.create₁) a2
-    (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain q.create₁ z,
-      completedCreate_algebraicToCompleted q.create₁ z _⟩)
+  exact compOnDomain_algebraicCore (completedCreate (q.creationModes 0)) p2
+    (create (q.creationModes 0)) a2
+    (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain (q.creationModes 0) z,
+      completedCreate_algebraicToCompleted (q.creationModes 0) z _⟩)
     hp2 x
 
 /-- Every finite-support algebraic bosonic Fock vector lies in the exact domain of every completed

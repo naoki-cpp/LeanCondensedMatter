@@ -114,7 +114,8 @@ theorem interactionPicture_quarticVertexOperator_sub_chemicalPotential
   have hshift :
       Common.FieldLabel.totalEnergyShift (fun k => ε k - μ) (Common.quarticLocalLeg q) =
         Common.FieldLabel.totalEnergyShift ε (Common.quarticLocalLeg q) := by
-    simp [Common.FieldLabel.totalEnergyShift, Fin.sum_univ_succ]
+    simp [Common.FieldLabel.totalEnergyShift, Common.quarticLocalLeg,
+      Common.NumberConservingVertexLabel.localLeg_two, Fin.sum_univ_succ]
     ring
   rw [hevolve ε, hevolve (fun k => ε k - μ)]
   simp only [Common.vertexTimeFactor, hshift]
