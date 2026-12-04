@@ -12,11 +12,11 @@ set_option linter.style.header false
 /-!
 # Rashba spin displacement: conditional proper-current bridge (R4)
 
-The generic symmetric-localization identity already gives, for any one-body
+The generic `properCurrent` identity gives, for any one-body
 position-like observable `X` and spin observable `S(n)`,
 
 ```text
-δ_H({X,S(n)}/2) = {δ_H(X),S(n)}/2 + {X,δ_H(S(n))}/2.
+properCurrent(ℏ,H,X,S(n)) = {δ_H(X),S(n)}/2 + {X,δ_H(S(n))}/2.
 ```
 
 We specialize that existing theorem to the *actual* finite Rashba momentum-grid
@@ -44,81 +44,6 @@ noncomputable section
 
 variable {Grid : Type*} [Fintype Grid]
 
-/-- Symmetric spin displacement for a supplied position-like one-body observable.
-The localization operation is owned by the existing general conservation-law layer. -/
-noncomputable def finiteRashbaMomentumSpinDisplacement
-    (spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
-    (position : (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ)) :
-    (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ) :=
-  _root_.ConservationLaw.localizedQuantityFunctional
-    (LinearMap.id :
-      ((SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ)) →ₗ[ℂ]
-        ((SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ)))
-    (spinOneBodyLinear spinScale component) position
-
-/-- The existing general local-quantity identity, specialized to the finite Rashba
-Hamiltonian and physical spin operator, gives transport plus spin torque. -/
-theorem finiteRashbaMomentumSpinDisplacement_balance
-    (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ)
-    (hbar spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
-    (position : (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ)) :
-    heisenbergEvolution hbar
-        (finiteRashbaMomentumHamiltonian params momentum)
-        (finiteRashbaMomentumSpinDisplacement spinScale component position) =
-      QuantumTheory.ConservationLaw.heisenbergTransportFunctional hbar (finiteRashbaMomentumHamiltonian params momentum)
-          LinearMap.id (spinOneBodyLinear spinScale component) position +
-      QuantumTheory.ConservationLaw.heisenbergSourceFunctional hbar (finiteRashbaMomentumHamiltonian params momentum)
-          LinearMap.id (spinOneBodyLinear spinScale component) position := by
-  exact heisenbergEvolution_symmetrizedProduct
-    hbar (finiteRashbaMomentumHamiltonian params momentum)
-    position (spinOneBodyLinear spinScale component)
-
-/-- Heisenberg evolution of a spin displacement separates velocity-generated
-spin transport from the explicitly nonconserved spin-torque contribution.
-No position/velocity identification is assumed here. -/
-theorem finiteRashbaMomentumSpinDisplacement_heisenberg_decomposition
-    (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ)
-    (hbar spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
-    (position : (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ)) :
-    heisenbergEvolution hbar
-        (finiteRashbaMomentumHamiltonian params momentum)
-        (finiteRashbaMomentumSpinDisplacement spinScale component position) =
-      LinearMap.symmetrizedProduct (K := ℂ)
-        (heisenbergEvolution hbar
-          (finiteRashbaMomentumHamiltonian params momentum) position)
-        (spinOneBodyLinear spinScale component) +
-      LinearMap.symmetrizedProduct (K := ℂ) position
-        (heisenbergEvolution hbar
-          (finiteRashbaMomentumHamiltonian params momentum)
-          (spinOneBodyLinear spinScale component)) := by
-  exact heisenbergEvolution_symmetrizedProduct
-    hbar (finiteRashbaMomentumHamiltonian params momentum)
-    position (spinOneBodyLinear spinScale component)
-
-/-- If an independently justified position representation has the *same*
-Heisenberg velocity as the Rashba momentum derivative, the spin-displacement
-derivative is conventional spin current plus the torque dipole. -/
-theorem finiteRashbaMomentumSpinDisplacement_eq_spinCurrent_add_torque
-    (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ)
-    (hbar spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
-    (direction : Fin 2)
-    (position : (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ))
-    (hvelocity :
-      heisenbergEvolution hbar
-        (finiteRashbaMomentumHamiltonian params momentum) position =
-      finiteRashbaMomentumVelocity params momentum direction) :
-    heisenbergEvolution hbar
-        (finiteRashbaMomentumHamiltonian params momentum)
-        (finiteRashbaMomentumSpinDisplacement spinScale component position) =
-      LinearMap.symmetrizedProduct (K := ℂ)
-        (finiteRashbaMomentumVelocity params momentum direction)
-        (spinOneBodyLinear spinScale component) +
-      LinearMap.symmetrizedProduct (K := ℂ) position
-        (heisenbergEvolution hbar
-          (finiteRashbaMomentumHamiltonian params momentum)
-          (spinOneBodyLinear spinScale component)) := by
-  rw [finiteRashbaMomentumSpinDisplacement_heisenberg_decomposition, hvelocity]
-
 /-- The conditional proper-current decomposition survives the canonical finite
 Fock lift. The conventional contribution is the *existing* boundedSpinCurrentLinear,
 and the remaining observable is a bounded torque dipole. -/
@@ -133,9 +58,9 @@ theorem finiteRashbaMomentumSpinDisplacement_fock_decomposition
         (finiteRashbaMomentumHamiltonian params momentum) position =
       finiteRashbaMomentumVelocity params momentum direction) :
     boundedOneBodyOperator
-        (heisenbergEvolution hbar
+        (properCurrent hbar
           (finiteRashbaMomentumHamiltonian params momentum)
-          (finiteRashbaMomentumSpinDisplacement spinScale component position)) =
+          position (spinOneBodyLinear spinScale component)) =
       SecondQuantization.Fermionic.Transport.boundedSpinCurrentLinear
           (finiteRashbaMomentumVelocity params momentum direction)
           spinScale component +
@@ -170,9 +95,9 @@ noncomputable def finiteRashbaMomentumSpinDisplacementResponseChannel
         measured source charge contact with
     measured :=
       boundedOneBodyOperator
-        (heisenbergEvolution hbar
+        (properCurrent hbar
           (finiteRashbaMomentumHamiltonian params momentum)
-          (finiteRashbaMomentumSpinDisplacement spinScale component position)) }
+          position (spinOneBodyLinear spinScale component)) }
 
 /-- At finite momentum-grid/Fock cutoff, under the explicitly assumed
 `δ_H X_i = v_i` identity, the *retarded* spin-displacement/charge kernel
@@ -236,9 +161,9 @@ theorem finiteRashbaMomentumSpinDisplacement_retardedKernel_eq_conventional_add_
         (spinOneBodyLinear spinScale component)))
   change QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation
       (boundedOneBodyOperator
-        (heisenbergEvolution hbar
+        (properCurrent hbar
           (finiteRashbaMomentumHamiltonian params momentum)
-          (finiteRashbaMomentumSpinDisplacement spinScale component position)))
+          position (spinOneBodyLinear spinScale component)))
       B t s =
     QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation J B t s +
       QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation T B t s
@@ -265,8 +190,7 @@ theorem realSpaceRashbaSpinDisplacement_fock_decomposition
     let X := (spinfulGeometry geometry).directionalPosition direction
     let S := spinOneBodyLinear (Site := Site) spinScale component
     boundedOneBodyOperator
-        (heisenbergEvolution hbar H
-          (LinearMap.symmetrizedProduct (K := ℂ) X S)) =
+        (properCurrent hbar H X S) =
       SecondQuantization.Fermionic.Transport.boundedSpinCurrentLinear
           (heisenbergEvolution hbar H X) spinScale component +
         boundedOneBodyOperator
