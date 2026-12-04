@@ -40,21 +40,5 @@ noncomputable def quarticLegEquiv (S : Finset (Fin N)) :
 noncomputable def vertexOfLeg {S : Finset (Fin N)} (leg : Fin (2 * (2 * S.card))) : ↥S :=
   (quarticLegEquiv S leg).1
 
-/-- Local leg index of a flattened quartic leg. -/
-noncomputable def localLegOfLeg {S : Finset (Fin N)} (leg : Fin (2 * (2 * S.card))) : Fin 4 :=
-  (quarticLegEquiv S leg).2
-
-/-- Flatten a vertex and local leg index into the global leg index. -/
-noncomputable def legOfVertexLocal {S : Finset (Fin N)} (v : ↥S) (l : Fin 4) :
-    Fin (2 * (2 * S.card)) :=
-  (quarticLegEquiv S).symm (v, l)
-
-@[simp] theorem vertexOfLeg_legOfVertexLocal {S : Finset (Fin N)} (v : ↥S) (l : Fin 4) :
-    vertexOfLeg (legOfVertexLocal v l) = v := by simp [vertexOfLeg, legOfVertexLocal]
-
-@[simp] theorem localLegOfLeg_legOfVertexLocal {S : Finset (Fin N)} (v : ↥S) (l : Fin 4) :
-    localLegOfLeg (legOfVertexLocal v l) = l := by simp [localLegOfLeg, legOfVertexLocal]
-
 end Common
-
 end SecondQuantization
