@@ -405,7 +405,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
             (fun i j : Fin 2 =>
               finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
                 1 v m probeEnergy broadening disorderStrength hbar pMax radius p i j) : Matrix2) *
-        inPlaneSpinRotationInverse angle := by
+        inPlaneSpinRotation (-angle) := by
   have hcosSq :
       (((Real.cos angle : ℝ) : ℂ) ^ 2) =
         1 - (((Real.sin angle : ℝ) : ℂ) ^ 2) := by
@@ -425,7 +425,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     | rw [inPlaneSpinRotation_conjugate_apply]
   all_goals
     simp [gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
-      inPlaneSpinRotation, inPlaneSpinRotationInverse,
+      inPlaneSpinRotation,
       sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
       InternalSpace.pauliZ, Matrix.smul_apply, Matrix.add_apply,
       smul_eq_mul]
@@ -564,7 +564,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
           (((Real.cos angle : ℝ) : ℂ)) •
             finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
               1 v m probeEnergy broadening disorderStrength hbar pMax radius) *
-        inPlaneSpinRotationInverse angle := by
+        inPlaneSpinRotation (-angle) := by
   let radial : Fin 2 → ℝ → Matrix2 := fun src p i j =>
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
       src v m probeEnergy broadening disorderStrength hbar pMax radius p i j
@@ -585,7 +585,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
         inPlaneSpinRotation angle *
           (if source = 0 then c • radial 0 p - s • radial 1 p
           else s • radial 0 p + c • radial 1 p) *
-          inPlaneSpinRotationInverse angle := by
+          inPlaneSpinRotation (-angle) := by
     exact gaussianCrossedAngularCurrentEntryKernel_sourceRotation
       source v m probeEnergy broadening disorderStrength hbar pMax radius angle p
   ext i j
@@ -602,7 +602,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
       angular p i j = inPlaneSpinRotation angle i i *
         (if source = 0 then c * radial 0 p i j - s * radial 1 p i j
           else s * radial 0 p i j + c * radial 1 p i j) *
-        inPlaneSpinRotationInverse angle j j := by
+        inPlaneSpinRotation (-angle) j j := by
     have h := congrArg (fun A : Matrix2 => A i j) (hpoint p)
     rw [inPlaneSpinRotation_conjugate_apply] at h
     split_ifs at h ⊢ <;> exact h

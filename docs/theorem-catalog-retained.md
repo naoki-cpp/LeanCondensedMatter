@@ -656,7 +656,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent_zero` — Canonical `@[simp]` evaluation of the same-direction Peierls current at zero source, where the source-dependent current reduces to the directional current.
 
 - `ContinuousLinearMap.hasSum_norm_sq_matrix_coeff` — Two-basis Parseval identity for the squared matrix coefficients of a bounded operator under the stated square-summability hypothesis; used for both factors in the Hilbert–Schmidt product estimate.
-- `InternalSpace.inPlaneSpinRotationInverse_mul` — The left-inverse law of the concrete spin rotation, paired with the right-inverse law; both multiplication orders are useful for matrix conjugation and trace cyclicity.
 - `InternalSpace.inPlaneSpinRotation_conjugate_diagonal` — Diagonal matrix entries are invariant under the concrete spinor conjugation, independently of the off-diagonal phase factors.
 - `FiniteAngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
 - `Finset.orderEmbOfFin_comp_image` — Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.
