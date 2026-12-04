@@ -67,7 +67,7 @@ theorem coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectatio
     PowerSeries.coeff n
         (PowerSeries.normalizeByConstantCoeff (dysonTraceSeries energy β V)) =
       finiteGibbsExpectation energy β (dysonCoeff energy V n β) := by
-  rw [PowerSeries.coeff_normalizeByConstantCoeff,
+  rw [PowerSeries.normalizeByConstantCoeff, PowerSeries.coeff_C_mul,
     constantCoeff_dysonTraceSeries, dysonTraceSeries, PowerSeries.coeff_mk,
     dysonTraceCoeff, ← traceFock_diagonalEvolution_eq_weightSum]
   simpa only [div_eq_mul_inv, mul_comm] using
