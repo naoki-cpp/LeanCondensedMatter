@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Combinatorics.Cumulant.Inversion
+import LeanCondensedMatter.Combinatorics.SetPartition.MobiusFormula
 
 set_option linter.style.header false
 
@@ -145,16 +146,10 @@ theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b)
     ext π
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
     exact (eq_bot_or_eq_top_of_card_two hcard π).elim Or.inr Or.inl
-  have hI : Finset.Icc (⊥ : Finpartition T) ⊤ = Finset.univ := by
-    ext π
-    simp
-  have hmu := sum_Icc_mu_left (𝕜 := R) (⊥ : Finpartition T) ⊤
-  rw [hI, hu, Finset.sum_insert (by simpa using Ne.symm hne),
-    Finset.sum_singleton, mu_self, ite_eq_right hne] at hmu
   have hm : mu R (⊥ : Finpartition T) ⊤ = -1 := by
-    calc
-      _ = (1 + mu R (⊥ : Finpartition T) ⊤) - 1 := by rw [add_comm, add_sub_cancel_right]
-      _ = -1 := by rw [hmu]; simp
+    have h := map_mu_apply (Int.castRingHom R) (⊥ : Finpartition T) ⊤
+    rw [mu_bot_top_eq_factorial hT, hcard] at h
+    simpa using h.symm
   change cumulantFromMoment m T = _
   rw [cumulantFromMoment, hu, Finset.sum_insert (by simpa using Ne.symm hne),
     Finset.sum_singleton, mu_self, one_mul, partitionProduct_top hT, hm, neg_one_mul]

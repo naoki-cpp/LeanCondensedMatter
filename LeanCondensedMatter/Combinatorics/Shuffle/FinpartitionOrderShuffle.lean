@@ -283,18 +283,6 @@ theorem sum_order_eq_mul_prod_sum_partOrders
               Finset (Fin (B : Finset α).card ≃ ↥(B : Finset α))))
           localWeight).symm
 
-private theorem sum_offDiag_eq_sum_sum {ι : Type*} [Fintype ι] (f : ι → ι → ℕ)
-    (h : ∀ i, f i i = 0) :
-    (∑ p ∈ (Finset.univ : Finset ι).offDiag, f p.1 p.2) = ∑ i, ∑ j, f i j := by
-  classical
-  rw [← Fintype.sum_prod_type]
-  apply Finset.sum_subset (Finset.subset_univ _)
-  intro p _ hp
-  have he : p.1 = p.2 := by
-    by_contra hn
-    exact hp (Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, hn⟩)
-  rw [he, h]
-
 private theorem sum_blockInversionCount_eq_sum_sum [LinearOrder α]
     (π : Finpartition s) (r : π.parts → π.parts → Prop) [DecidableRel r]
     (hirr : ∀ B, ¬ r B B) :
@@ -304,15 +292,19 @@ private theorem sum_blockInversionCount_eq_sum_sum [LinearOrder α]
         if r B C then ∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0
         else 0 := by
   classical
-  rw [sum_offDiag_eq_sum_sum _ (fun B => by simp [hirr B])]
-  apply Finset.sum_congr rfl
-  intro B _
-  apply Finset.sum_congr rfl
-  intro C _
-  split_ifs with h
-  · exact shuffleOfIncreasingOrder_blockInversionCount s π B C
-      (fun he => hirr C (he ▸ h))
-  · rfl
+  rw [← Fintype.sum_prod_type]
+  refine (Finset.sum_subset (Finset.subset_univ _) ?_).trans ?_
+  · intro p _ hp
+    have h : p.1 = p.2 := by
+      by_contra hn
+      exact hp (Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, hn⟩)
+    simp [h, hirr]
+  · apply Finset.sum_congr rfl
+    intro p _
+    split_ifs with h
+    · exact shuffleOfIncreasingOrder_blockInversionCount s π p.1 p.2
+        (fun he => hirr p.2 (he ▸ h))
+    · rfl
 
 private theorem orderedBlockInversionCount_eq_sum_sum [LinearOrder α]
     (π : Finpartition s) (o : π.parts ≃ Fin (Fintype.card π.parts)) :
@@ -321,22 +313,6 @@ private theorem orderedBlockInversionCount_eq_sum_sum [LinearOrder α]
         if o B < o C then ∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0
         else 0 :=
   sum_blockInversionCount_eq_sum_sum π (fun B C => o B < o C) (fun B => lt_irrefl _)
-
-private theorem pow_orderedBlockInversionCount_eq_pow_sum_of_orientation
-    [LinearOrder α] {M : Type*} [Monoid M]
-    (π : Finpartition s) (o : π.parts ≃ Fin (Fintype.card π.parts))
-    (r : π.parts → π.parts → Prop) [DecidableRel r]
-    (hirr : ∀ B, ¬ r B B)
-    (horient : ∀ B C, B ≠ C → r B C ↔ ¬ r C B)
-    (heven : ∀ B : π.parts, Even (B : Finset α).card)
-    {ζ : M} (hζ : ζ * ζ = 1) :
-    ζ ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount o =
-      ζ ^ (∑ B : π.parts, ∑ C : π.parts,
-        if r B C then ∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0
-        else 0) := by
-  rw [← sum_blockInversionCount_eq_sum_sum π r hirr]
-  exact Combinatorics.pow_eq_of_mod_two_eq hζ
-    (π.shuffleOfIncreasingOrder.orderedBlockInversionCount_modEq_of_orientation o r horient heven)
 
 private theorem sum_parts_elements {A : Finset α} (π : Finpartition A) (f : α → ℕ) :
     (∑ B : π.parts, ∑ x ∈ B.1, f x) = ∑ x ∈ A, f x := by
@@ -395,22 +371,20 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
   let e := Equiv.ofBijective f hf
   let before (p q : Σ B : σ.parts, ↥(Q B).parts) : Prop :=
     o p.1 < o q.1 ∨ p.1 = q.1 ∧ (u p.1 p.2).val < (u q.1 q.2).val
-  have hirr (p : Σ B : σ.parts, ↥(Q B).parts) : ¬ before p p := by
-    simp [before]
   have horient (p q : Σ B : σ.parts, ↥(Q B).parts) (hne : p ≠ q) :
       before p q ↔ ¬ before q p := by
     rcases p with ⟨B, C⟩
     rcases q with ⟨D, E⟩
     by_cases h : B = D
     · subst D
-      have hn : C ≠ E := fun h => hne (by cases h; rfl)
-      have hval : (u B C).val ≠ (u B E).val :=
-        fun h => hn ((u B).injective (Fin.ext h))
+      have hval : (u B C).val ≠ (u B E).val := by
+        intro h
+        exact hne (by cases (u B).injective (Fin.ext h); rfl)
       simp only [before, lt_irrefl, false_or, true_and]
-      rcases lt_or_gt_of_ne hval with hlt | hlt <;> simp [hlt, asymm hlt]
+      omega
     · have hn : o B ≠ o D := o.injective.ne h
       simp only [before, h, h.symm, false_and, or_false]
-      rcases lt_or_gt_of_ne hn with hlt | hlt <;> simp [hlt, asymm hlt]
+      omega
   have hπ (C : π.parts) : Even (C : Finset α).card := by
     obtain ⟨B, hB, hC⟩ := Finpartition.mem_bind.mp C.2
     exact heven ⟨B, hB⟩ ⟨C.1, hC⟩
@@ -421,10 +395,11 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
   change ζ ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin _) =
     ζ ^ σ.shuffleOfIncreasingOrder.orderedBlockInversionCount o *
       ∏ B : σ.parts, ζ ^ (Q B).shuffleOfIncreasingOrder.orderedBlockInversionCount (u B)
-  rw [pow_orderedBlockInversionCount_eq_pow_sum_of_orientation π (Fintype.equivFin _)
-    (fun C D => before (e.symm C) (e.symm D))
-    (fun C => hirr (e.symm C))
-    (fun C D h => horient (e.symm C) (e.symm D) (e.symm.injective.ne h)) hπ hζ]
+  have hp := π.shuffleOfIncreasingOrder.orderedBlockInversionCount_modEq_of_orientation
+    (Fintype.equivFin _) (fun C D => before (e.symm C) (e.symm D))
+    (fun C D h => horient (e.symm C) (e.symm D) (e.symm.injective.ne h)) hπ
+  rw [sum_blockInversionCount_eq_sum_sum π _ (fun C => by simp [before])] at hp
+  rw [Combinatorics.pow_eq_of_mod_two_eq hζ hp]
   have hsum :
       (∑ C : π.parts, ∑ D : π.parts,
         if before (e.symm C) (e.symm D) then inv C.1 D.1 else 0) =
