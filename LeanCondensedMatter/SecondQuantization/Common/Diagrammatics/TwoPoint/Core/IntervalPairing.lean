@@ -76,7 +76,7 @@ noncomputable def TwoPointDiagram.intervalInteractionLegEquiv
     cases h : twoPointLegEquiv S leg with
     | inl e =>
         have hv : twoPointVertexOfLeg leg = (Sum.inl e : TwoPointVertex S) := by
-          simp [twoPointVertexOfLeg, h]
+          simp [externalInsertionVertexOfLeg, h]
         fin_cases e
         · exact False.elim
             (d.externalZero_not_mem_verticesBetweenCuts earlier later (hv ▸ hleg))
@@ -85,7 +85,7 @@ noncomputable def TwoPointDiagram.intervalInteractionLegEquiv
     | inr p =>
         obtain ⟨v, l⟩ := p
         have hv : twoPointVertexOfLeg leg = (Sum.inr v : TwoPointVertex S) := by
-          simp [twoPointVertexOfLeg, h]
+          simp [externalInsertionVertexOfLeg, h]
         have hmem : (v : Fin N) ∈
             interactionSector (d.verticesBetweenCuts earlier later) :=
           (mem_interactionSector_subtype (d.verticesBetweenCuts earlier later) v).2

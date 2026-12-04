@@ -50,21 +50,19 @@ noncomputable def twoPointInteractionLeg {S : Finset (Fin N)} (v : ↥S) (l : Fi
   (twoPointLegEquiv S).symm (Sum.inr (v, l))
 
 /-- The vertex incident to a flattened two-point leg. -/
-noncomputable def twoPointVertexOfLeg {S : Finset (Fin N)}
+noncomputable abbrev twoPointVertexOfLeg {S : Finset (Fin N)}
     (leg : Fin (2 * (2 * S.card + 1))) : TwoPointVertex S :=
-  match twoPointLegEquiv S leg with
-  | Sum.inl e => Sum.inl e
-  | Sum.inr p => Sum.inr p.1
+  externalInsertionVertexOfLeg (E := 1) leg
 
 @[simp]
 theorem twoPointVertexOfLeg_externalLeg (S : Finset (Fin N)) (e : Fin 2) :
     twoPointVertexOfLeg (twoPointExternalLeg S e) = (Sum.inl e : TwoPointVertex S) := by
-  simp [twoPointVertexOfLeg, twoPointExternalLeg]
+  exact externalInsertionVertexOfLeg_externalLeg 1 S e
 
 @[simp]
 theorem twoPointVertexOfLeg_interactionLeg {S : Finset (Fin N)} (v : ↥S) (l : Fin 4) :
     twoPointVertexOfLeg (twoPointInteractionLeg v l) = (Sum.inr v : TwoPointVertex S) := by
-  simp [twoPointVertexOfLeg, twoPointInteractionLeg]
+  exact externalInsertionVertexOfLeg_interactionLeg (E := 1) v l
 
 /-- A two-point diagram is an external-insertion diagram with two external legs. -/
 abbrev TwoPointDiagram (ExternalLabel InternalLabel : Type*) (N : ℕ)

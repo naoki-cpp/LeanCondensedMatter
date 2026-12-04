@@ -55,7 +55,7 @@ theorem TwoPointDiagram.intervalBlock_external_adjacent_interaction
       refine ⟨by simp, twoPointExternalLeg T i, ?_, ?_⟩
       · exact twoPointVertexOfLeg_externalLeg T i
       · change twoPointVertexOfLeg p = Sum.inr vl.1
-        simp [twoPointVertexOfLeg, hz]
+        simp [externalInsertionVertexOfLeg, hz]
 
 
 /-- An ambient interior propagator between two interval interaction slots
