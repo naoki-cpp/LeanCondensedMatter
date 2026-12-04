@@ -97,19 +97,13 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
         (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order))
       (fun orders shuffle => by
         funext τ
-        simpa only [flatVertexLegPairingEvaluation, FamilySlotShuffleTo.ambientIntegrand] using
+        simp only [flatVertexLegPairingEvaluation, FamilySlotShuffleTo.ambientIntegrand]
+        delta flatVertexLegPairValue
+        delta quarticLegFieldForSequence FamilySlotShuffleTo.timeAssignment
+        simpa only [orderedQuarticLegFamily] using
           d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
-            (flatVertexLegPairValue ε β (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ)
-            (fun B => flatVertexLegPairValue ε β
-              (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
-              (shuffle.timeAssignment τ B))
-            (fun B a b => by
-              dsimp only
-              unfold flatVertexLegPairValue quarticLegFieldForSequence
-              simp only [SecondQuantization.Common.orderedQuarticLegEquiv,
-                Combinatorics.FiniteIndex.blockEquiv_blockMap,
-                Combinatorics.FamilySlotShuffleTo.timeAssignment_apply,
-                d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]))
+            (fun q l t => (⟨t, Common.quarticLocalLeg q l⟩ : TimedField Mode))
+            (grandCanonicalTimedFieldPairContraction ε β 0) τ)
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
         (continuous_quarticLegPairingEvaluation ε β 0
           (fun i => (d.restrictComponent B.2).vertexLabel (order i))

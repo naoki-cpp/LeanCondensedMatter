@@ -17,28 +17,33 @@ open Combinatorics
 variable {Label : Type*} {N : ℕ}
 
 /-- The scalar evaluation of an assembled ordered quartic pairing factors over connected components
-whenever the pair kernel is local under the canonical component leg embeddings. -/
+for fields determined by a vertex label, a local leg, and the assigned time. -/
 theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
-    (s : Statistics) {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
+    {Field : Type*} (s : Statistics) {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (pairValue : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) → ℂ)
-    (localPairValue : ∀ B : d.vertexGraph.componentPartitionOn.parts,
-      Fin (2 * (2 * (B : Finset (Fin N)).card)) →
-      Fin (2 * (2 * (B : Finset (Fin N)).card)) → ℂ)
-    (hvalue : ∀ B a b,
-      let f := FiniteIndex.blockMap
-        (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
-        (by ring : 2 * (2 * S.card) = S.card * 4)
-        (fun i => shuffle.slotEquiv ⟨B, i⟩)
-      pairValue (f a) (f b) = localPairValue B a b) :
+    (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
+    (τ : Fin S.card → ℝ) :
+    let value {k : ℕ} (q : Fin k → Label) (t : Fin k → ℝ) :=
+      fun (a b : Fin (2 * (2 * k))) => kernel (orderedQuarticLegFamily (fun i l => field (q i) l (t i)) a)
+        (orderedQuarticLegFamily (fun i l => field (q i) l (t i)) b)
     (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).evaluation
-        ((d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).weight s) pairValue =
+        ((d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).weight s)
+        (value (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ) =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).evaluation
           ((QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).weight s)
-          (localPairValue B) := by
+          (value (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) (fun i => τ (shuffle.slotEquiv ⟨B, i⟩))) := by
   classical
+  intro value
+  let pairValue := value (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ
+  let localPairValue := fun B : d.vertexGraph.componentPartitionOn.parts =>
+    value (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) (fun i => τ (shuffle.slotEquiv ⟨B, i⟩))
+  change (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).evaluation
+      ((d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).weight s) pairValue =
+    ∏ B : d.vertexGraph.componentPartitionOn.parts,
+      (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).evaluation
+        ((QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).weight s) (localPairValue B)
   let e (n : ℕ) : Fin (2 * (2 * n)) ≃ Lex (Σ _ : Fin n, Fin 4) :=
     (orderedQuarticLegEquiv n).trans ((Equiv.sigmaEquivProd (Fin n) (Fin 4)).symm.trans toLex)
   have hmono (n : ℕ) : StrictMono (e n) := by
@@ -92,7 +97,9 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     (fun B pr => by
       rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
       simp only [hcoord]
-      exact hvalue B _ _)
+      dsimp only [f, pairValue, localPairValue, value, orderedQuarticLegFamily]
+      simp only [orderedQuarticLegEquiv, FiniteIndex.blockEquiv_blockMap,
+        d.restrictComponent_vertexLabel_assembleOrder orders shuffle B])
 
 
 end Common
