@@ -33,6 +33,12 @@ export function renderStatement(container, entry) {
     wrapper.append(formula);
     container.append(wrapper);
   }
+  const hasConclusion = entry.kind === "theorem" || entry.kind === "axiom";
+  function result(title) {
+    container.append(element("h4", title, "statement-section-title statement-result-title"));
+    row(model.conclusion, { named: false, conclusion: true });
+  }
+  if (hasConclusion) result("Conclusion");
   if (model.settings.length) {
     section("Setting");
     for (const setting of model.settings) {
@@ -48,9 +54,7 @@ export function renderStatement(container, entry) {
     section("Assumptions");
     for (const assumption of model.assumptions) row(assumption, { named: assumption.role !== "instance" });
   }
-  container.append(element("h4", entry.kind === "theorem" || entry.kind === "axiom" ? "Conclusion" : "Result type",
-    "statement-section-title statement-result-title"));
-  row(model.conclusion, { named: false, conclusion: true });
+  if (!hasConclusion) result("Result type");
   if (model.fields.length) {
     section("Structure fields");
     container.append(element("p", "Field types are shown for a value named self.", "math-fallback-note"));
