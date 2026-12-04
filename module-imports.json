@@ -881,7 +881,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing",
@@ -7140,9 +7140,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/ConductivityNormalization.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.State",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density",
+        "LeanCondensedMatter.Crystal.PointGroup",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
@@ -7658,7 +7656,10 @@
       "name": "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
       "sourceFile": "LeanCondensedMatter/Transport/KuboSymmetry/FiniteTime.lean",
       "imports": [
-        "LeanCondensedMatter.Crystal.PointGroup",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.State",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor"

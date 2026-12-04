@@ -11627,6 +11627,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex)\n  (cut leg : Leg),\n  leg ≠ cut →\n    pairing.partner leg ≠ cut →\n      (pairing.vertexGraphWithoutPair vertexOfLeg cut).Reachable (vertexOfLeg leg) (vertexOfLeg (pairing.partner leg))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.reachable_partner_withoutPair",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "The endpoints of any surviving pair remain connected after cutting another line. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (P : Combinatorics.PairingOn α) (p : α → Prop)\n  (hp : ∀ (i : α), p i ↔ p (P.partner i)) (e : { i // p i } ≃ β) (f : { i // p i } ≃ γ),\n  (P.restrictAlongEquiv p hp e).transport (e.symm.trans f).symm = P.restrictAlongEquiv p hp f",
     "standardAxioms": [
       "Classical.choice",
@@ -12748,6 +12790,86 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraphWithoutPair vertexOfLeg cut ≤ pairing.vertexGraph vertexOfLeg",
+    "standardAxioms": [
+      "Quot.sound"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraphWithoutPair_le_vertexGraph",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "Cutting a single pair cannot introduce a new vertex adjacency. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff",
+      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff",
+      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Quot.sound"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraphWithoutPair vertexOfLeg (pairing.partner cut) = pairing.vertexGraphWithoutPair vertexOfLeg cut",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraphWithoutPair_partner",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "Removing a pair does not depend on which of its two legs represents it.\nThe statement is graph equality, so all subsequent connectivity tests inherit this invariance. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.strictCuts_boundaryData"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.strictCuts_boundaryData"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Leg : Type u_1} {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (pairing : Combinatorics.PairingOn Leg)\n  (vertexOfLeg : Leg → ↥s) (leg : Leg),\n  (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg leg) =\n    (pairing.vertexGraph vertexOfLeg).componentBlockOn (vertexOfLeg (pairing.partner leg))",
     "standardAxioms": [
       "Classical.choice",
@@ -12826,6 +12948,48 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraph vertexOfLeg =\n    pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔\n      SimpleGraph.edge (vertexOfLeg cut) (vertexOfLeg (pairing.partner cut))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "The original vertex graph is recovered by adjoining the edge underlying the removed\npair. This equality retains any parallel pairs in the cut graph and lets\nstandard `SimpleGraph` edge-deletion and bridge theory be used downstream. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.vertexGraph_eq_withoutPropagator_sup_edge"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.vertexGraph_eq_withoutPropagator_sup_edge"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56054,7 +56218,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.adjointConjugate",
@@ -56066,7 +56230,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -61299,7 +61463,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.freePropagator_eq_exp"
@@ -61307,7 +61471,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -63218,7 +63382,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
@@ -63227,7 +63391,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -96060,20 +96224,16 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.ConductivityTensor.longitudinal_zero_eq_one_of_isQuarterTurnInvariant",
-      "QuantumTheory.Transport.ConductivityTensor.symmetricComponent_zero_one_eq_zero_of_isQuarterTurnInvariant",
-      "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_isPlanarIsotropic_of_pointGroup_quarterTurn",
-      "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn"
+      "QuantumTheory.Transport.ConductivityTensor.symmetricComponent_zero_one_eq_zero_of_isQuarterTurnInvariant"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.ConductivityTensor.longitudinal_zero_eq_one_of_isQuarterTurnInvariant",
-      "QuantumTheory.Transport.ConductivityTensor.symmetricComponent_zero_one_eq_zero_of_isQuarterTurnInvariant",
-      "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_isPlanarIsotropic_of_pointGroup_quarterTurn",
-      "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn"
+      "QuantumTheory.Transport.ConductivityTensor.symmetricComponent_zero_one_eq_zero_of_isQuarterTurnInvariant"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101944,6 +102104,54 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : Nontrivial H] [inst_4 : FiniteDimensional ℂ H] {I : Type u_2} [inst_5 : Fintype I]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (W : H ≃ₗᵢ[ℂ] H),\n  W.conjStarAlgEquiv ↑system.hamiltonian = ↑system.hamiltonian →\n    ∀ (measured source : I → H →L[ℂ] H) (variation : I → I → H →L[ℂ] H) (R S : I → I → ℂ)\n      (volume : QuantumTheory.Transport.PositiveVolume) (β ω η T : ℝ),\n      0 ≤ T →\n        (∀ (i : I), W.conjStarAlgEquiv (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : I), W.conjStarAlgEquiv (source j) = ∑ l, S j l • source l) →\n            (∀ (i j : I), W.conjStarAlgEquiv (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              ∀ (i j : I),\n                have σ :=\n                  QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system) measured source variation volume\n                    system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation;\n                ∑ k, ∑ l, R i k * S j l * σ.component k l = σ.component i j",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing",
+    "module": "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
+    "externalAxioms": [],
+    "docString": "For finite-dimensional Gibbs dynamics, a unitary symmetry of the\nHamiltonian gives the normalized finite-time tensor covariance whenever\nthe measured, source and contact operators transform accordingly.\nDynamical invariance, expectation invariance and interval integrability\nare consequences rather than independent hypotheses. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+    ],
+    "dependencies": [
+      "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
+      "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
+      "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
+      "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_linearMixing",
+      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {G : Type u_2} {I : Type u_3} [inst_3 : Group G] [inst_4 : Fintype I]\n  [inst_5 : DecidableEq I] (ρin ρout : Representation ℂ G (I → ℂ)) (symmetry : G → (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (measured source : I → H →L[ℂ] H) (variation : I → I → H →L[ℂ] H),\n  (∀ (g : G) (t : ℝ), (symmetry g) ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η T : ℝ)\n      (expectation : QuantumTheory.LinearResponse.NormalizedExpectation H),\n      (∀ (g : G) (A : H →L[ℂ] H),\n          expectation.toContinuousLinearMap ((symmetry g) A) = expectation.toContinuousLinearMap A) →\n        (∀ (g : G) (i : I), (symmetry g) (measured i) = ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k) →\n          (∀ (g : G) (j : I), (symmetry g) (source j) = ∑ l, LinearMap.toMatrix' (ρin g⁻¹) l j • source l) →\n            (∀ (g : G) (i j : I),\n                (symmetry g) (variation i j) =\n                  ∑ k, ∑ l, (LinearMap.toMatrix' (ρout g) i k * LinearMap.toMatrix' (ρin g⁻¹) l j) • variation k l) →\n              (∀ (k l : I),\n                  IntervalIntegrable\n                    (fun s =>\n                      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) T\n                          s)\n                    MeasureTheory.volume 0 T) →\n                ∃ F,\n                  F.toLinearMap =\n                    Matrix.toLin'\n                      (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source variation\n                          volume hbar ω η T expectation).component",
     "standardAxioms": [
@@ -101984,47 +102192,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {V : Type u_2} {E : Type u_3}\n  {Species : Type u_4} [inst_3 : NormedAddCommGroup V] [inst_4 : InnerProductSpace ℝ V] [inst_5 : MetricSpace E]\n  [inst_6 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species) (g : ↥X.pointGroup)\n  (b : OrthonormalBasis (Fin 2) ℝ V) (measured source : Fin 2 → H →L[ℂ] H) (variation : Fin 2 → Fin 2 → H →L[ℂ] H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η T : ℝ)\n      (expectation : QuantumTheory.LinearResponse.NormalizedExpectation H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (k l : Fin 2),\n            IntervalIntegrable\n              (fun s =>\n                QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) T s)\n              MeasureTheory.volume 0 T) →\n          have R := fun i k => ↑((b.repr (↑g (b k))).ofLp i);\n          R = !![0, -1; 1, 0] →\n            (∀ (i : Fin 2), Φ (measured i) = ∑ k, R i k • measured k) →\n              (∀ (j : Fin 2), Φ (source j) = ∑ l, R j l • source l) →\n                (∀ (i j : Fin 2), Φ (variation i j) = ∑ k, ∑ l, (R i k * R j l) • variation k l) →\n                  (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source variation\n                      volume hbar ω η T expectation).IsPlanarIsotropic",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_isPlanarIsotropic_of_pointGroup_quarterTurn",
-    "module": "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
-    "externalAxioms": [],
-    "docString": "A quarter-turn in the point group of the actual species-labeled configuration\nforces planar isotropy of the finite-time, normalized conductivity if that\ngeometric symmetry is realized on the microscopic dynamics, state, both polar\ncurrent/source families, and contact variation.\n\nThe matrix is read from the supplied point-group element in an orthonormal\nspatial basis, not from the potentially larger intrinsic lattice point group.\nThe operator symmetry `Φ` must realize the indicated transformation laws;\nmembership of the geometric point group alone does not imply that the\nHamiltonian or a magnetic state preserves it. No Hall-vanishing constraint,\nspace-group splitting, or DC limit follows from this proper rotation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic",
-      "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_linearMixing"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2}\n  [inst_3 : Fintype I] (measured source : I → H →L[ℂ] H) (variation : I → I → H →L[ℂ] H) (R S : I → I → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η T : ℝ)\n      (expectation : QuantumTheory.LinearResponse.NormalizedExpectation H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : I), Φ (source j) = ∑ l, S j l • source l) →\n            (∀ (i j : I), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              (∀ (k l : I),\n                  IntervalIntegrable\n                    (fun s =>\n                      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) T\n                          s)\n                    MeasureTheory.volume 0 T) →\n                ∀ (i j : I),\n                  ∑ k,\n                      ∑ l,\n                        R i k * S j l *\n                          (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source\n                                variation volume hbar ω η T expectation).component\n                            k l =\n                    (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source variation\n                          volume hbar ω η T expectation).component\n                      i j",
     "standardAxioms": [
@@ -102033,7 +102200,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -102045,8 +102212,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_isPlanarIsotropic_of_pointGroup_quarterTurn",
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_linearMixing"
@@ -102054,10 +102220,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_isPlanarIsotropic_of_pointGroup_quarterTurn",
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109188,7 +109353,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "dependencies": [
       "QuantumTheory.gibbsOp_fixed_of_hamiltonian_fixed",
@@ -109197,7 +109362,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -127346,47 +127511,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (cut leg : Fin (2 * (2 * S.card + 1))),\n  leg ≠ cut →\n    d.pairing.partner leg ≠ cut →\n      (d.vertexGraphWithoutPropagator cut).componentBlock (SecondQuantization.Common.twoPointVertexOfLeg leg) =\n        (d.vertexGraphWithoutPropagator cut).componentBlock\n          (SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner leg))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.componentBlock_partner_withoutPropagator",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
-    "externalAxioms": [],
-    "docString": "After removing one propagator, every other paired line stays within one component block. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_partner_withoutPropagator",
-      "SimpleGraph.componentBlock_eq_of_reachable"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (cut : Fin (2 * (2 * S.card + 1))),\n      ¬(d.vertexGraphWithoutPropagator cut).Reachable (Sum.inl 0) (Sum.inl 1) →\n        (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).deleteEdges\n            {s(SecondQuantization.Common.twoPointVertexOfLeg cut,\n                SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut))} =\n          d.vertexGraphWithoutPropagator cut",
     "standardAxioms": [
@@ -128948,7 +129072,7 @@
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induce_doubleCut_eq"
     ],
     "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutPropagator_le_vertexGraph",
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_le_vertexGraph",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity.0.SecondQuantization.Common.TwoPointDiagram.intervalBoundary_ne_interior_pair"
     ],
     "crossModuleDirectWrapper": false,
@@ -129586,47 +129710,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (cut leg : Fin (2 * (2 * S.card + 1))),\n  ¬(d.vertexGraphWithoutPropagator cut).Reachable (Sum.inl 0) (Sum.inl 1) →\n    leg ≠ cut →\n      d.pairing.partner leg ≠ cut →\n        ¬(SecondQuantization.Common.twoPointVertexOfLeg leg ∈\n              (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 0) ∧\n            SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner leg) ∈\n              (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 1))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.not_uncutPropagator_between_externalComponents",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
-    "externalAxioms": [],
-    "docString": "No uncut propagator connects the two distinct external component blocks of a separating cut.\n\nThe hypotheses say that the first endpoint is on the side of external vertex zero and the\nsecond endpoint is on the side of external vertex one. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_partner_withoutPropagator",
-      "SimpleGraph.mem_componentBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).Preconnected ↔ d.IsExternallyConnected",
     "standardAxioms": [
@@ -129714,52 +129797,6 @@
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target"
     ],
     "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (cut leg : Fin (2 * (2 * S.card + 1))),\n  leg ≠ cut →\n    d.pairing.partner leg ≠ cut →\n      (d.vertexGraphWithoutPropagator cut).Reachable (SecondQuantization.Common.twoPointVertexOfLeg leg)\n        (SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner leg))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.reachable_partner_withoutPropagator",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
-    "externalAxioms": [],
-    "docString": "The endpoints of any surviving propagator remain connected after cutting another line. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.componentBlock_partner_withoutPropagator",
-      "SecondQuantization.Common.TwoPointDiagram.not_uncutPropagator_between_externalComponents",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.componentBlock_partner_withoutPropagator",
-      "SecondQuantization.Common.TwoPointDiagram.not_uncutPropagator_between_externalComponents",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130024,100 +130061,14 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_partner",
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
-      "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
-      "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutPropagator_partner"
+      "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S) (cut : Fin (2 * (2 * S.card + 1))),\n  d.vertexGraphWithoutPropagator cut ≤ SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutPropagator_le_vertexGraph",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.OneParticleIrreducible",
-    "externalAxioms": [],
-    "docString": "Cutting a single paired propagator cannot introduce a new vertex adjacency. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff",
-      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff",
-      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S) (cut : Fin (2 * (2 * S.card + 1))),\n  d.vertexGraphWithoutPropagator (d.pairing.partner cut) = d.vertexGraphWithoutPropagator cut",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutPropagator_partner",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.OneParticleIrreducible",
-    "externalAxioms": [],
-    "docString": "Removing a paired propagator does not depend on which of its two legs represents it.\nThe statement is graph equality, so all subsequent connectivity tests inherit this invariance. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.strictCuts_boundaryData"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.strictCuts_boundaryData"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130187,17 +130138,19 @@
     "name": "SecondQuantization.Common.TwoPointDiagram.vertexGraph_eq_withoutPropagator_sup_edge",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
     "externalAxioms": [],
-    "docString": "The original vertex graph is recovered by adjoining the edge underlying the removed\npaired propagator. This equality retains any parallel propagators in the cut graph and lets\nstandard `SimpleGraph` edge-deletion and bridge theory be used downstream. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
+    "docString": "Recover the original vertex graph by restoring the edge of the cut pair. ",
+    "directWrapperTargetModule": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+    "directWrapperOf": "Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge",
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
     ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
+    "dependencies": [
+      "Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge"
+    ],
+    "crossModuleDirectWrapper": true,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
@@ -130419,10 +130372,10 @@
       "SecondQuantization.Common.TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts"
     ],
     "dependencies": [
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_le_vertexGraph",
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff",
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
-      "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutPropagator_le_vertexGraph",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut",
       "SimpleGraph.mem_componentBlock"
     ],
@@ -151751,7 +151704,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_3} {Species : Type u_4} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  (X : Crystal.AtomicConfiguration V Species) [inst_2 : LinearOrder ↑X.Site] [inst_3 : Fintype ↑X.Site]\n  (g : ↥X.pointGroup) (b : OrthonormalBasis (Fin 2) ℝ V) (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock ↑X.Site))\n  (K : LocallyFiniteOperator ℂ ↑X.Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      (∃ s, X.symmetryLinearPartHom s = ↑g ∧ ∀ (x y : ↑X.Site), K.amplitude (s • x) (s • y) = K.amplitude x y) →\n        (fun i k => (b.toBasis.coord i) (↑g (b k))) = !![0, -1; 1, 0] →\n          have geometry := { position := Subtype.val };\n          have direction := b.toBasis.coord;\n          (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n              (QuantumTheory.LinearResponse.freePropagatorGroup system)\n              (fun i =>\n                SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction i) (↑system.hbar)\n                  (↑q) K)\n              (fun j =>\n                SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction j) (↑system.hbar)\n                  (↑q) K)\n              (fun i j =>\n                SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (direction i) (direction j)\n                  (↑system.hbar) (↑q) K)\n              volume system.hbar ω η T\n              (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation).IsPlanarIsotropic",
+    "statement": "∀ {V : Type u_3} {Species : Type u_4} {I : Type u_5} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : Fintype I] (X : Crystal.AtomicConfiguration V Species) [inst_3 : LinearOrder ↑X.Site]\n  [inst_4 : Fintype ↑X.Site] (g : ↥X.pointGroup) (b : OrthonormalBasis I ℝ V)\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock ↑X.Site))\n  (K : LocallyFiniteOperator ℂ ↑X.Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      (∃ s, X.symmetryLinearPartHom s = ↑g ∧ ∀ (x y : ↑X.Site), K.amplitude (s • x) (s • y) = K.amplitude x y) →\n        have geometry := { position := Subtype.val };\n        have direction := b.toBasis.coord;\n        have R := fun i k => (direction i) (↑g (b k));\n        have σ :=\n          QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n            (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (fun i =>\n              SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction i) (↑system.hbar) (↑q)\n                K)\n            (fun j =>\n              SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction j) (↑system.hbar) (↑q)\n                K)\n            (fun i j =>\n              SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (direction i) (direction j)\n                (↑system.hbar) (↑q) K)\n            volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation;\n        ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151763,65 +151716,20 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
-    "externalAxioms": [],
-    "docString": "An actual quarter-turn symmetry of the finite species-labeled configuration,\npreserving the microscopic hopping Hamiltonian, forces equal longitudinal and\nopposite off-diagonal Gibbs Kubo conductivities. A proper rotation does not\nforce the Hall response to vanish. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic",
-      "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_pointGroup"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_3} {Species : Type u_4} {I : Type u_5} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : Fintype I] (X : Crystal.AtomicConfiguration V Species) [inst_3 : LinearOrder ↑X.Site]\n  [inst_4 : Fintype ↑X.Site] (g : ↥X.pointGroup) (b : OrthonormalBasis I ℝ V)\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock ↑X.Site))\n  (K : LocallyFiniteOperator ℂ ↑X.Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      (∃ s, X.symmetryLinearPartHom s = ↑g ∧ ∀ (x y : ↑X.Site), K.amplitude (s • x) (s • y) = K.amplitude x y) →\n        have geometry := { position := Subtype.val };\n        have direction := b.toBasis.coord;\n        have R := fun i k => (direction i) (↑g (b k));\n        have σ :=\n          QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n            (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (fun i =>\n              SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction i) (↑system.hbar) (↑q)\n                K)\n            (fun j =>\n              SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction j) (↑system.hbar) (↑q)\n                K)\n            (fun i j =>\n              SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (direction i) (direction j)\n                (↑system.hbar) (↑q) K)\n            volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation;\n        ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_pointGroup",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
     "externalAxioms": [],
     "docString": "The actual species-labeled configuration point group constrains the Gibbs\nKubo conductivity when a representative configuration symmetry also preserves\nthe hopping amplitudes. Its site permutation comes from the existing canonical\naction on occupied sites; neither an independent permutation nor a direction\ntransformation law is assumed. The real orthonormal coordinate matrix is that\nof the linear part, including for affine representatives with translations.\nThe finite sample itself must be preserved, not just its ambient bulk lattice. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151858,11 +151766,7 @@
       "SecondQuantization.Fermionic.Transport.finiteTimeCrystalConductivity_pointGroup"
     ],
     "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
-      "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
-      "QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor_linearMixing",
-      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
+      "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_siteCovariance",
@@ -167144,7 +167048,6 @@
     "dependents": [
       "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block",
-      "SecondQuantization.Common.TwoPointDiagram.componentBlock_partner_withoutPropagator",
       "SimpleGraph.componentBlock_eq_iff_reachable"
     ],
     "dependencies": [
@@ -167155,10 +167058,9 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block",
-      "SecondQuantization.Common.TwoPointDiagram.componentBlock_partner_withoutPropagator",
       "SimpleGraph.componentBlock_eq_iff_reachable"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167336,7 +167238,6 @@
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
-      "SecondQuantization.Common.TwoPointDiagram.not_uncutPropagator_between_externalComponents",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut",
@@ -167370,7 +167271,6 @@
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
-      "SecondQuantization.Common.TwoPointDiagram.not_uncutPropagator_between_externalComponents",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut",
@@ -167385,7 +167285,7 @@
       "SimpleGraph.self_mem_componentBlock",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
     ],
-    "compiledConsumerCount": 29,
+    "compiledConsumerCount": 28,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -188468,7 +188368,7 @@
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_partner_iff"
     ],
     "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_partner_withoutPropagator",
+      "Combinatorics.PairingOn.reachable_partner_withoutPair",
       "SimpleGraph.mem_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
