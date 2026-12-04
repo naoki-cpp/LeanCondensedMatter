@@ -28,7 +28,6 @@ namespace Validation
 
 open QuantumTheory.LinearResponse
 open QuantumTheory.Transport
-open Transport
 
 noncomputable section
 
