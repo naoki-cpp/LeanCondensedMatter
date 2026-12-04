@@ -197,7 +197,8 @@ private def selectBestDiscovered (target : PreparedCandidate)
     -- The array is sorted and contains distinct theorem names. Once full,
     -- a candidate not ranked before its last element cannot enter the top k.
     if best.size == limit then
-      unless before candidate best.back! do continue
+      let some last := best.back? | continue
+      unless before candidate last do continue
       best := best.pop
     best := (best.push candidate).qsort before
   return best
