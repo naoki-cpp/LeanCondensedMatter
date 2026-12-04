@@ -5,7 +5,6 @@ import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ChargeCurrentChannel
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.SpinCurrentResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
