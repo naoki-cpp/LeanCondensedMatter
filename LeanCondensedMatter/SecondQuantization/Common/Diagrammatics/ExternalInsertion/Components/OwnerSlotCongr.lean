@@ -162,35 +162,6 @@ theorem ExternalInsertionBlockLayout.ofFamilyShuffle_interactionBlock_card
     (fun v => (σ.slotEquiv.symm v).1 = B)).card = size B
   exact h
 
-/-- For fixed local interaction sizes, every physical owner shuffle
-standardizes its entire preconnected block-family domain into the same
-dependent family of diagrams on consecutive Fin (size B) slots. This
-eliminates the former owner-dependent codomain in the physical
-size/shuffle reindexing and includes zero-interaction blocks. -/
-noncomputable def ExternalInsertionBlockLayout.ofFamilyShuffleFixedSizeStandardizedFamilyEquiv
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ}
-    (σ : Combinatorics.FamilySlotShuffleTo size N) :
-    (ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).ConnectedBlockFamily
-      (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) ≃
-      (∀ B : π.parts,
-        {d : ExternalInsertionDiagram ExternalLabel InternalLabel
-            ((B : Finset (Fin (2 * E))).card / 2) (size B)
-            (Finset.univ : Finset (Fin (size B))) //
-          d.vertexGraph.Preconnected}) := by
-  classical
-  exact
-    ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).connectedBlockFamilyEquivPi).trans
-      (Equiv.piCongrRight (fun B =>
-        ExternalInsertionDiagram.preconnectedSlotCongrEquiv
-          (Combinatorics.standardSlotEquivOfCardEq
-            ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).interactionBlock
-              (Finset.univ : Finset (Fin N)) B)
-            (ExternalInsertionBlockLayout.ofFamilyShuffle_interactionBlock_card
-              π heven σ B))))
-
 /-- View an ambient permutation on the full Fin N slot set as a
 permutation of its corresponding full interaction slot subtype. -/
 def fullInteractionSlotEquiv (e : Fin N ≃ Fin N) :
