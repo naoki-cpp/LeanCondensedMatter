@@ -29,6 +29,10 @@ def main() -> None:
     defeq_rows: list[tuple[str, list[str]]] = []
     mathlib_replacement_rows: list[tuple[str, list[tuple[str, str]]]] = []
     mathlib_defeq_rows: list[tuple[str, list[str]]] = []
+    project_shape_matches = 0
+    project_discovery_probes = 0
+    project_dependency_defeq_targets = 0
+    project_discovery_defeq_targets = 0
     mathlib_shape_matches = 0
     mathlib_discovery_probes = 0
 
@@ -37,6 +41,8 @@ def main() -> None:
         if target in finding_targets:
             raise RuntimeError(f"duplicate replacement finding for {target}")
         finding_targets.add(target)
+        project_shape_matches += finding.get("projectDiscoveryShapeMatches", 0)
+        project_discovery_probes += finding.get("projectDiscoveryProbedCandidateCount", 0)
         mathlib_shape_matches += finding.get("mathlibDiscoveryShapeMatches", 0)
         mathlib_discovery_probes += finding.get("mathlibDiscoveryProbedCandidateCount", 0)
 
@@ -76,6 +82,9 @@ def main() -> None:
         retained = bool(entry.get("retainedMention"))
         if defeq and not retained:
             defeq_rows.append((target, defeq))
+            dependencies = set(finding.get("proofDependencies", []))
+            project_dependency_defeq_targets += bool(dependencies.intersection(defeq))
+            project_discovery_defeq_targets += bool(set(defeq) - dependencies)
         if replacements and not retained:
             replacement_rows.append((target, replacements))
         if mathlib_defeq and not retained:
@@ -97,13 +106,24 @@ def main() -> None:
         handle.write("\n## Proof-guided theorem replacement review queue\n\n")
         handle.write(
             "This advisory queue contains source-declared project theorems for which Lean can "
-            "verify a direct specialization of another project or Mathlib theorem. Mathlib candidates "
-            "include both existing proof dependencies and structurally indexed theorems not used in "
-            "the original proof. The discovery search is bounded and incomplete; these are proof "
+            "verify a direct specialization of another project or Mathlib theorem. Both searches "
+            "include existing proof dependencies and structurally indexed theorems not used in "
+            "the original proof. New project candidates are restricted to upstream imported modules; "
+            "same-module and unrelated candidates are not searched. The search is bounded and "
+            "incomplete; these are proof "
             "replacement candidates, not automatic API-deletion recommendations. Existing project "
             "direct-wrapper relations and semantically retained declarations are omitted here.\n\n"
         )
-        handle.write(f"Definitionally equivalent proof-dependency targets: {len(defeq_rows)}\n\n")
+        handle.write(
+            f"Definitionally equivalent proof-dependency targets: {project_dependency_defeq_targets}\n\n"
+        )
+        handle.write(
+            f"Definitionally equivalent discovered project targets: {project_discovery_defeq_targets}\n\n"
+        )
+        handle.write(
+            f"Project upstream structural discovery: {project_discovery_probes} candidates probed "
+            f"from {project_shape_matches} unfiltered shape matches (bounded per target).\n\n"
+        )
         handle.write(f"Replacement-candidate targets: {len(replacement_rows)}\n\n")
         for target, replacements in replacement_rows:
             rendered = ", ".join(f"`{name}`" for name in replacements)
@@ -127,6 +147,7 @@ def main() -> None:
         f"{len(replacement_rows)} project replacement targets; "
         f"{len(mathlib_defeq_rows)} Mathlib defeq targets; "
         f"{len(mathlib_replacement_rows)} Mathlib replacement targets; "
+        f"{project_discovery_probes}/{project_shape_matches} project discovery probes/shape matches; "
         f"{mathlib_discovery_probes}/{mathlib_shape_matches} Mathlib discovery probes/shape matches"
     )
     for target, replacements in replacement_rows:
