@@ -12,8 +12,7 @@ inverse SHE is the reciprocal conversion from a spin-driving source to a
 transverse charge response. The roadmap keeps the following observables
 distinct:
 
-* a bulk mixed response (the object already exposed by
-  `SecondQuantization/Fermionic/Transport/SpinCurrentResponse.lean`);
+* a bulk mixed response (the target of the existing finite mixed-response constructions);
 * boundary spin accumulation, which requires a finite sample, boundary
   conditions, and a spin-relaxation model; and
 * a device-level spin Hall angle, which additionally depends on units,
@@ -105,7 +104,7 @@ Keep broadening, volume, and charge/sign conventions as named parameters.
 
 Acceptance criteria:
 
-1. the model instantiates the existing arbitrary-spin-component `SpinCurrentResponse` API;
+1. the model uses the general bounded one-body lift with an arbitrary spin component;
 2. the conventional spin current is visibly `1/2 {v, S(n)}` for the selected spin component;
 3. no claim of a universal infinite-system value is made without an order of
    limits and a non-degeneracy/broadening hypothesis.
@@ -178,13 +177,12 @@ for arbitrary Hermitian internal matrix blocks and is consumed by
 `finiteRashbaMomentumFockHamiltonian_selfAdjoint`. The related
 `Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit` also replaces the
 older, repeated proof in `Validation.TwoSiteOrbitalResponse`.
-Its mixed response channel consumes the existing
-`Fermionic.Transport.boundedSpinCurrentLinear` API and a signed charge
-velocity source `dΓ(q v_j)`. An observable-variation/contact operator is an
+Its mixed response channel uses the bounded lift of the symmetric velocity/spin product
+and a signed charge velocity source `dΓ(q v_j)`. An observable-variation/contact operator is an
 explicit input rather than implicitly set to zero. The finite-grid retarded Kubo
 kernel is evaluated directly with the existing `ResponseChannel.retardedKernel`
 and `freePropagatorGroup` APIs. Spin-polarization linearity follows from the
-existing `boundedSpinCurrentLinear` and
+linearity of `spinOneBodyLinear`, the symmetric product, the bounded one-body lift, and
 `retardedSusceptibilityMeasuredLinearMap`; redundant model-local wrappers were
 deleted instead of introducing duplicate theorems.
 
@@ -212,7 +210,7 @@ Rashba Hamiltonian and physical spin operator `S(n)`, the exact Heisenberg ident
 If a position representation also satisfies the *explicit* assumption
 `δ_H(X_i) = v_i`, the first term is the existing conventional spin current;
 the second term is the torque dipole. `map_heisenbergEvolution_symmetrizedProduct` lifts this identity to the full finite
-fermionic Fock space, with `boundedSpinCurrentLinear` as the conventional term.
+fermionic Fock space, with the bounded lift of the symmetric velocity/spin product as the conventional term.
 
 **Important limitation:** a finite set of sampled momenta alone does not
 instantiate the physical position operator `iℏ∂_p`, and a finite-dimensional
@@ -415,9 +413,9 @@ The shared `boundedProperCurrentDirectionalResponseChannel` takes an arbitrary
 fixed one-body observable (specialized here to spin) and uses this derived contact, explicitly multiplying by the source
 profile at observation time. Its `_peierls` theorem establishes
 the zero-source value and unit-source weak algebraic derivative;
-its `_retardedKernel` theorem decomposes the mixed retarded kernel
-into conventional spin and torque-dipole contributions with the
-same charge source. Its `_contactExpectation` theorem identifies the
+the general `retardedSusceptibility_properCurrent_eq_add` decomposes the mixed retarded
+kernel into conventional spin and torque-dipole contributions with the same charge source.
+The general `retardedSusceptibility_sameTime_eq_commutatorVariation` identifies the
 contact expectation exactly with the equal-time displacement susceptibility,
 including the observation-time source factor:
 
