@@ -33,6 +33,8 @@ def main() -> None:
     project_discovery_probes = 0
     project_dependency_defeq_targets = 0
     project_discovery_defeq_targets = 0
+    project_discovery_replacement_targets = 0
+    mathlib_discovery_targets = 0
     mathlib_shape_matches = 0
     mathlib_discovery_probes = 0
 
@@ -87,10 +89,18 @@ def main() -> None:
             project_discovery_defeq_targets += bool(set(defeq) - dependencies)
         if replacements and not retained:
             replacement_rows.append((target, replacements))
+            project_discovery_replacement_targets += bool(
+                set(replacements) - set(finding.get("proofDependencies", []))
+            )
         if mathlib_defeq and not retained:
             mathlib_defeq_rows.append((target, mathlib_defeq))
         if mathlib_replacements and not retained:
             mathlib_replacement_rows.append((target, mathlib_replacements))
+        if not retained:
+            mathlib_discovery_targets += bool(
+                (set(mathlib_defeq) | {name for name, _ in mathlib_replacements})
+                - set(finding.get("mathlibProofDependencies", []))
+            )
 
     missing_findings = sorted(set(by_name) - finding_targets)
     if missing_findings:
@@ -106,9 +116,9 @@ def main() -> None:
         handle.write("\n## Proof-guided theorem replacement review queue\n\n")
         handle.write(
             "This advisory queue contains source-declared project theorems for which Lean can "
-            "verify a direct specialization of another project or Mathlib theorem. Both searches "
-            "include existing proof dependencies and structurally indexed theorems not used in "
-            "the original proof. New project candidates are restricted to upstream imported modules; "
+            "verify a specialization of another project or Mathlib theorem. Both searches "
+            "include existing proof dependencies and Lean's native library search, including "
+            "symmetry and Iff directions. New candidates are restricted to upstream imported modules; "
             "same-module and unrelated candidates are not searched. The search is bounded and "
             "incomplete; these are proof "
             "replacement candidates, not automatic API-deletion recommendations. Existing project "
@@ -121,8 +131,9 @@ def main() -> None:
             f"Definitionally equivalent discovered project targets: {project_discovery_defeq_targets}\n\n"
         )
         handle.write(
-            f"Project upstream structural discovery: {project_discovery_probes} candidates probed "
-            f"from {project_shape_matches} unfiltered shape matches (bounded per target).\n\n"
+            f"Project upstream library search: {project_discovery_probes} candidate orientations probed "
+            f"from {project_shape_matches} eligible matches (bounded per target); "
+            f"{project_discovery_replacement_targets} unresolved discovered replacement targets.\n\n"
         )
         handle.write(f"Replacement-candidate targets: {len(replacement_rows)}\n\n")
         for target, replacements in replacement_rows:
@@ -134,8 +145,9 @@ def main() -> None:
         )
         handle.write(f"Mathlib replacement-candidate targets: {len(mathlib_replacement_rows)}\n\n")
         handle.write(
-            f"Mathlib structural discovery: {mathlib_discovery_probes} candidates probed "
-            f"from {mathlib_shape_matches} shape matches (bounded per target).\n\n"
+            f"Mathlib upstream library search: {mathlib_discovery_probes} candidate orientations probed "
+            f"from {mathlib_shape_matches} eligible matches (bounded per target); "
+            f"{mathlib_discovery_targets} unresolved discovered targets.\n\n"
         )
         for target, replacements in mathlib_replacement_rows:
             rendered = ", ".join(f"`{name}` ({module})" for name, module in replacements)
@@ -147,8 +159,11 @@ def main() -> None:
         f"{len(replacement_rows)} project replacement targets; "
         f"{len(mathlib_defeq_rows)} Mathlib defeq targets; "
         f"{len(mathlib_replacement_rows)} Mathlib replacement targets; "
-        f"{project_discovery_probes}/{project_shape_matches} project discovery probes/shape matches; "
-        f"{mathlib_discovery_probes}/{mathlib_shape_matches} Mathlib discovery probes/shape matches"
+        f"{project_discovery_probes}/{project_shape_matches} project discovery probes/eligible matches "
+        f"({project_discovery_defeq_targets} unresolved defeq targets, "
+        f"{project_discovery_replacement_targets} unresolved replacement targets); "
+        f"{mathlib_discovery_probes}/{mathlib_shape_matches} Mathlib discovery probes/eligible matches "
+        f"({mathlib_discovery_targets} unresolved targets)"
     )
     for target, replacements in replacement_rows:
         rendered = ", ".join(replacements)
