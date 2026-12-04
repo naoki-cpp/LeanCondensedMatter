@@ -85,11 +85,8 @@ private theorem ExternalInsertionWickDiagram.mixedAtomicOrderSign_mul_mixedPairi
         (relativeSign * d.mixedPairingValue ε β externalTime σ) := by
       rw [hglobal]
       ring
-    _ = (∏ B, localSign B) *
-        (componentExternalOrderSign d blockOrder * ∏ B, localValue B) := by
-      rw [hlocal]
     _ = _ := by
-      rw [Finset.prod_mul_distrib]
+      rw [hlocal, Finset.prod_mul_distrib]
       ring
 
 /-- A fixed-time external-insertion amplitude is the fixed external regrouping sign times the
