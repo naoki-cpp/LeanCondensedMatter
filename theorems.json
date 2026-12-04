@@ -161801,52 +161801,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (q : Fin n → SecondQuantization.Common.QuarticVertexLabel Mode) (pairing : Combinatorics.Pairing (2 * n)),\n  Continuous fun τ => SecondQuantization.Fermionic.flatVertexLegPairingEvaluation ε β q τ pairing",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LegFamily",
-    "externalAxioms": [],
-    "docString": "Continuity of the canonical zero-chemical-potential pairing evaluation. ",
-    "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LegFamily",
-    "directWrapperOf": "SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation",
-    "dependents": [
-      "SecondQuantization.Fermionic.quarticWickDiagramAmplitude_eq_prod_components",
-      "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.quarticWickDiagramAmplitude_eq_prod_components",
-      "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {X : Type u_2} {α : Type u_3}\n  [inst_2 : TopologicalSpace X] [inst_3 : Fintype α] [inst_4 : LinearOrder α] (ε : Mode → ℝ) (β μ : ℝ)\n  (pairing : Combinatorics.PairingOn α) (weight : ℂ) (label : α → SecondQuantization.Common.FieldLabel Mode)\n  (time : α → X → ℝ),\n  (∀ (p : α), Continuous (time p)) →\n    Continuous fun x =>\n      pairing.evaluation weight fun a b =>\n        SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction ε β μ\n          { time := time a x, label := label a } { time := time b x, label := label b }",
     "standardAxioms": [
       "Classical.choice",
@@ -161995,8 +161949,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_explicitMu"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_explicitMu",
+      "SecondQuantization.Fermionic.quarticWickDiagramAmplitude_eq_prod_components",
+      "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation"
@@ -162004,10 +161959,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_explicitMu"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_explicitMu",
+      "SecondQuantization.Fermionic.quarticWickDiagramAmplitude_eq_prod_components",
+      "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168799,7 +168755,7 @@
       "Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components",
       "Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders",
       "SecondQuantization.Fermionic.QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_components",
-      "SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation",
+      "SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation",
       "intervalIntegral.Continuous.measurableLocallyBounded"
     ],
     "crossModuleDirectWrapper": false,
@@ -169266,7 +169222,7 @@
       "Combinatorics.BinaryShuffle.sum_slotShuffle_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude",
-      "SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation",
+      "SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation",
       "intervalIntegral.Continuous.measurableLocallyBounded",
       "intervalIntegral.MeasurableLocallyBounded.mul",
       "intervalIntegral.measurableLocallyBounded_const",
