@@ -228,6 +228,18 @@ noncomputable def sequenceInteractionPicture {Label : Type*} {n : ℕ}
     (q : Fin n → Label) (times : Fin n → ℝ) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   (List.ofFn fun i => interactionPicture energy (A (q i)) (times i)).prod
 
+/-- Scalar evolution factors separate from an ordered interaction-picture product. -/
+theorem sequenceInteractionPicture_eq_smul {Label : Type*} {n : ℕ}
+    (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (f : Label → ℝ → ℂ)
+    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a)
+    (q : Fin n → Label) (τ : Fin n → ℝ) :
+    sequenceInteractionPicture energy A q τ =
+      sequenceTimeFactor f q τ • orderedOperatorProduct A q := by
+  simp only [sequenceInteractionPicture, interactionPicture, sequenceTimeFactor,
+    orderedOperatorProduct, h]
+  exact ScalarExchange.prod_ofFn_smul _ _
+
 /-- At zero imaginary time, the interaction picture is the original operator. -/
 @[simp]
 theorem interactionPicture_zero (energy : Config → ℝ)

@@ -39,12 +39,15 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
             orderedOperatorProduct (quarticVertexOperator create annihilate)
               (fun i => (q i : QuarticVertexLabel Mode)) := by
   classical
-  exact dysonCoeff_eq_sum_sequences energy (quarticInteractionOn support create annihilate g)
+  unfold quarticInteractionOn
+  rw [← Finset.sum_subtype support (fun _ => Iff.rfl)
+    (fun q => g q • quarticVertexOperator create annihilate q)]
+  exact dysonCoeff_sum_smul_eq_sum_sequences energy
     (fun q : ↥support => quarticVertexOperator create annihilate q)
     (fun q : ↥support => quarticVertexTimeFactor ε q) (fun q : ↥support => g q)
     (fun q => continuous_quarticVertexTimeFactor ε q)
-    (fun τ => heisenbergEvolve_quarticInteractionOn_eq_sum energy ε create annihilate
-      support g τ (hcreate τ) (hannihilate τ))
+    (fun τ q => heisenbergEvolve_quarticVertexOperator energy ε create annihilate
+      q τ (hcreate τ) (hannihilate τ))
 
 /-- On a finite mode type, the quartic Dyson coefficient is the sum over all vertex-label
 sequences of the statistics-independent scalar ordered-simplex coefficient times the bare vertex
@@ -63,18 +66,11 @@ theorem dysonCoeff_quarticInteraction_eq_sum [Fintype Mode]
         dysonSequenceCoeff (quarticVertexTimeFactor ε) g q t •
           orderedOperatorProduct (quarticVertexOperator create annihilate) q := by
   classical
-  refine dysonCoeff_eq_sum_sequences energy (quarticInteraction create annihilate g)
+  exact dysonCoeff_sum_smul_eq_sum_sequences energy
     (quarticVertexOperator create annihilate) (quarticVertexTimeFactor ε) g
-    (fun q => continuous_quarticVertexTimeFactor ε q) ?_ n t
-  intro τ
-  change heisenbergEvolve energy τ (quarticInteraction create annihilate g) = _
-  unfold quarticInteraction quarticInteractionOn
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro q _
-  rw [map_smul, heisenbergEvolve_quarticVertexOperator energy ε create annihilate
-    q τ (hcreate τ) (hannihilate τ)]
-  simp [smul_smul]
+    (continuous_quarticVertexTimeFactor ε)
+    (fun τ q => heisenbergEvolve_quarticVertexOperator energy ε create annihilate
+      q τ (hcreate τ) (hannihilate τ)) n t
 
 end
 end Common

@@ -307,6 +307,18 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
       rw [hcoeff]
       ring
 
+/-- Finite scalar-weighted sums of eigenoperators satisfy the sequence expansion. -/
+theorem dysonCoeff_sum_smul_eq_sum_sequences [Fintype Label]
+    (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (f : Label → ℝ → ℂ) (g : Label → ℂ) (hf : ∀ a, Continuous (f a))
+    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a) :
+    ∀ (n : ℕ) (t : ℝ), dysonCoeff energy (∑ a, g a • A a) n t =
+      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • orderedOperatorProduct A q := by
+  refine dysonCoeff_eq_sum_sequences energy _ A f g hf ?_
+  intro τ
+  change heisenbergEvolve energy τ (∑ a, g a • A a) = _
+  simp only [map_sum, map_smul, h, smul_smul]
+
 end SequenceExpansion
 
 end Common
