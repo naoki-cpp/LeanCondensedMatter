@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Models.RashbaExchange.SpinDisplacementBridge
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
 
 set_option linter.style.header false
 
@@ -35,10 +36,18 @@ def geometry : LatticeGeometry Site (ℝ × ℝ) where
 /-- With unit spacing and hbar these give hopping t = 1 and SOC c = 1/2. -/
 def params : HamiltonianParameters := ⟨1 / 2, 1, 1 / 2⟩
 
+/-- The actual finite Hermitian hopping used in both Hilbert-space realizations. -/
+def hopping : LocallyFiniteOperator ℂ (SpinfulSite Site) :=
+  realSpaceRashbaHopping geometry (rectangularRashbaBonds params 1 1)
+    (fun _ => 4) (fun _ => 1 / 2)
+
+theorem hopping_isSelfAdjoint : IsSelfAdjoint (boundedHoppingHamiltonian hopping) :=
+  realSpaceRashbaHamiltonian_isSelfAdjoint geometry (rectangularRashbaBonds params 1 1)
+    (fun _ => 4) (fun _ => 1 / 2)
+
 /-- Actual one-particle Hamiltonian of the centered rectangle. -/
 def system : BoundedFreeSystem OneParticleSpace :=
-  realSpaceRashbaOneParticleFreeSystem geometry (rectangularRashbaBonds params 1 1)
-    (fun _ => 4) (fun _ => 1 / 2) 1 (by norm_num)
+  finiteHoppingOneParticleFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
 
 /-- The final index of the descending finite spectral ordering. -/
 def occupied : Fin (Module.finrank ℂ OneParticleSpace) :=
@@ -63,12 +72,10 @@ def conductivityYX : ℂ :=
   let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
   let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
     ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
-  let many := realSpaceRashbaFreeSystem geometry (rectangularRashbaBonds params 1 1)
-    (fun _ => 4) (fun _ => 1 / 2) 1 (by norm_num)
-  let channel := realSpaceRashbaSpinDisplacementResponseChannel
-    geometry (rectangularRashbaBonds params 1 1) (fun _ => 4) (fun _ => 1 / 2)
-    (LinearMap.snd ℝ ℝ ℝ) (LinearMap.fst ℝ ℝ ℝ) 1 1 1
-    (SpinHalf.cartesianBasisVector .z) 1
+  let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
+  let channel := boundedProperCurrentDirectionalResponseChannel
+    (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ) (LinearMap.fst ℝ ℝ ℝ)
+    hopping 1 1 (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z)) 1
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
@@ -77,8 +84,7 @@ def conductivityYX : ℂ :=
 /-- The actual benchmark conductivity is the one-particle Lehmann response
 of the centered displacement and geometric charge source. -/
 theorem conductivityYX_eq_finiteLehmannTable :
-    let K := realSpaceRashbaHopping geometry (rectangularRashbaBonds params 1 1)
-      (fun _ => 4) (fun _ => 1 / 2)
+    let K := hopping
     let D := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv
       (LinearMap.symmetrizedProduct (K := ℂ)
         ((spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ))
@@ -89,10 +95,10 @@ theorem conductivityYX_eq_finiteLehmannTable :
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5)
       (finiteLehmannTableOfEigenbasis system
         (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied) D B) / 6 := by
-  exact realSpaceRashbaSpinDisplacement_oneElectron_conductivity_eq_finiteLehmannTable
-    ⟨6, by norm_num⟩ geometry (rectangularRashbaBonds params 1 1)
-    (fun _ => 4) (fun _ => 1 / 2) (LinearMap.snd ℝ ℝ ℝ) (LinearMap.fst ℝ ℝ ℝ)
-    1 1 1 (by norm_num) (SpinHalf.cartesianBasisVector .z) occupied
+  exact boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_eq_finiteLehmannTable
+    ⟨6, by norm_num⟩ (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ) (LinearMap.fst ℝ ℝ ℝ)
+    hopping hopping_isSelfAdjoint 1 1 (by norm_num)
+    (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z)) occupied
     (7 / 10) (1 / 5) (by norm_num)
 
 end RectangleBenchmark
