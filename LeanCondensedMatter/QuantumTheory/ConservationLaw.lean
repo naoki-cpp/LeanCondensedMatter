@@ -165,8 +165,7 @@ theorem heisenbergLocalizedEvolution_eq_flux_add_torqueFlux
   rw [properCurrent_eq_conventional_add_torqueDipole]
   change heisenbergTransportFunctional ℏ h M m f +
       heisenbergSourceFunctional ℏ h M m f = (J + P) (d f)
-  rw [hJ, hP]
-  rfl
+  simp only [hJ, hP, LinearMap.comp_apply, LinearMap.add_apply]
 
 /-- Heisenberg evolution of a symmetrically localized quantity gives the intrinsic balance
 law as soon as its transport functional depends only on differential test data.  No extension of
