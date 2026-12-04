@@ -46,7 +46,8 @@ noncomputable def finiteKuboBastinOccupationResolvedDirectionalConductivity
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
     (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ) : ℂ :=
   finiteKuboBastinOccupationResolvedChannelResponse system data interpolation
-      (boundedDirectionalResponseChannel system geometry direction K q)
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1)
       omega eta *
     finiteVolumeConductivityNormalization convention omega eta
 
@@ -68,7 +69,8 @@ theorem finiteKuboBastinSpectralDirectionalConductivity_eq_occupationResolved
       response * finiteVolumeConductivityNormalization convention omega eta)
     (finiteKuboBastinSpectralChannelResponse_eq_occupationResolved
       system data interpolation
-      (boundedDirectionalResponseChannel system geometry direction K q)
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1)
       omega eta)
 
 /-- The occupation-resolved response remains connected directly to the upstream causal Kubo and
