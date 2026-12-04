@@ -76,34 +76,6 @@ noncomputable def quarticWickDiagramAmplitude (ε : Mode → ℝ) (β : ℝ)
   d.dysonAmplitude g (fun _ _ => 1)
     (fun q p τ => flatVertexLegPairingEvaluation ε β q τ p) β
 
-/-- A quartic Wick-diagram amplitude is the product of the amplitudes of its connected components. -/
-theorem quarticWickDiagramAmplitude_eq_prod_components
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {S : Finset (Fin N)} (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) :
-    quarticWickDiagramAmplitude ε β g d =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        quarticWickDiagramAmplitude ε β g (d.restrictComponent B.2) := by
-  exact d.dysonAmplitude_eq_prod_components g (fun _ _ => 1) (fun _ => continuous_const)
-    .fermion (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
-    (grandCanonicalTimedFieldPairContraction ε β 0) _
-    (fun _ _ _ _ => rfl)
-    (fun _ q p => continuous_quarticLegPairingEvaluation ε β 0 q p) β
-
-/-- Empty-vertex normalization follows from the same component factorization. -/
-@[simp]
-theorem quarticWickDiagramAmplitude_empty (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N (∅ : Finset (Fin N))) :
-    quarticWickDiagramAmplitude ε β g d = 1 := by
-  classical
-  let π := d.vertexGraph.componentPartitionOn
-  letI : IsEmpty (↥π.parts) := ⟨fun B => by
-    obtain ⟨x, hx⟩ := π.nonempty_of_mem_parts B.2
-    exact Finset.notMem_empty x (π.subset B.2 hx)⟩
-  rw [quarticWickDiagramAmplitude_eq_prod_components]
-  exact Finset.prod_of_isEmpty _
-
-/-! ## Multiplicative weight for connected components -/
-
 /-- The fermionic quartic Wick amplitude as a multiplicative weight on the shared connected
 quartic-diagram decomposition. -/
 noncomputable def quarticWickDiagramMultiplicativeWeight
@@ -111,10 +83,12 @@ noncomputable def quarticWickDiagramMultiplicativeWeight
     Combinatorics.MultiplicativeWeight
       (Combinatorics.VertexDiagram.connectedDecomposition (α := Fin N)
         (fun _ : QuarticVertexLabel Mode => Fin 4)) ℂ :=
-  Combinatorics.VertexDiagram.multiplicativeWeight
-    (α := Fin N) (Leg := fun _ : QuarticVertexLabel Mode => Fin 4)
-    (fun d => quarticWickDiagramAmplitude ε β g d)
-    (fun d => quarticWickDiagramAmplitude_eq_prod_components ε β g d)
+  Common.dysonAmplitudeMultiplicativeWeight g (fun _ _ => 1) (fun _ => continuous_const)
+    .fermion (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
+    (grandCanonicalTimedFieldPairContraction ε β 0)
+    (fun q p τ => flatVertexLegPairingEvaluation ε β q τ p)
+    (fun _ _ _ _ => rfl)
+    (fun _ q p => continuous_quarticLegPairingEvaluation ε β 0 q p) β
 
 end Fermionic
 end SecondQuantization

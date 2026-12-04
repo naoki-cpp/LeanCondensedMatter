@@ -95,21 +95,6 @@ noncomputable def QuarticDiagram.dysonThermalAmplitude
       (fun a b => freeThermalPairValue (fun i => ε i - μ) β
         (quarticFreeThermalFieldFamily q a) (quarticFreeThermalFieldFamily q b))) t
 
-/-- The shared vacuum amplitude factors over the connected components. -/
-theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {N : ℕ} {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) (t : ℝ) :
-    QuarticDiagram.dysonThermalAmplitude ε β μ g d t =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        QuarticDiagram.dysonThermalAmplitude ε β μ g (d.restrictComponent B.2) t := by
-  exact d.dysonAmplitude_eq_prod_components g
-    (Common.vertexTimeFactor ε Common.quarticLocalLeg)
-    (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
-    .boson (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
-    (freeThermalPairValue (fun i => ε i - μ) β) _ (fun _ _ _ _ => rfl)
-    (fun _ _ _ => continuous_const) t
-
 end
 
 variable [Finite Mode]

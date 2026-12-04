@@ -84,5 +84,23 @@ theorem QuarticDiagram.dysonAmplitude_eq_prod_components
   unfold QuarticDiagram.dysonAmplitude
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
+/-- Multiplicative weight of time-integrated vacuum diagrams for any local pairing kernel. -/
+noncomputable def dysonAmplitudeMultiplicativeWeight
+    (g : Label → ℂ) (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q))
+    (s : Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
+    (P : ∀ {k : ℕ}, (Fin k → Label) → Pairing (2 * k) → (Fin k → ℝ) → ℂ)
+    (hP : ∀ (k : ℕ) (q : Fin k → Label) (p : Pairing (2 * k)) (τ : Fin k → ℝ),
+      P q p τ = p.evaluation (p.weight s)
+        (fun a b => kernel (orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) a)
+          (orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) b)))
+    (hc : ∀ (k : ℕ) (q : Fin k → Label) (p : Pairing (2 * k)), Continuous (P q p))
+    (t : ℝ) :
+    MultiplicativeWeight
+      (VertexDiagram.connectedDecomposition (α := Fin N) (fun _ : Label => Fin 4)) ℂ :=
+  VertexDiagram.multiplicativeWeight
+    (α := Fin N) (Leg := fun _ : Label => Fin 4)
+    (fun d => QuarticDiagram.dysonAmplitude g f P d t)
+    (fun d => QuarticDiagram.dysonAmplitude_eq_prod_components g f hf s field kernel P hP hc d t)
+
 end Common
 end SecondQuantization
