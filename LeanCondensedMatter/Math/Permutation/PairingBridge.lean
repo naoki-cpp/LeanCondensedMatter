@@ -4,6 +4,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Logic.Equiv.Prod
 
 set_option linter.style.header false
 
@@ -112,13 +113,9 @@ private noncomputable def sidePairingEquiv (e : SideSplitting m) :
         rw [Equiv.apply_symm_apply] at hi
         rw [← hi, P.1.partner_partner]
 
-private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m where
-  toFun p := if p.2 = 0 then Sum.inl p.1 else Sum.inr p.1
-  invFun x := x.elim (fun i => (i, 0)) (fun i => (i, 1))
-  left_inv p := by
-    obtain ⟨i, s⟩ := p
-    fin_cases s <;> simp
-  right_inv x := by cases x <;> simp
+private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m :=
+  ((Equiv.prodComm (Fin m) (Fin 2)).trans
+    (Equiv.prodCongr finTwoEquiv (Equiv.refl (Fin m)))).trans (Equiv.boolProdEquivSum (Fin m))
 
 private noncomputable def sideEndpointEquiv (σ : Equiv.Perm (Fin m)) :
     Fin m × Fin 2 ≃ Fin m ⊕ Fin m :=
@@ -128,7 +125,7 @@ private theorem sidePairing_partner_sideEndpoint
     (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     (sidePairing e σ).partner (e (sideEndpointEquiv σ (i, 0))) =
       e (sideEndpointEquiv σ (i, 1)) := by
-  simp [sideEndpointEquiv, blockSideEquiv, sidePairing_partner_inl]
+  simp [sideEndpointEquiv, blockSideEquiv, finTwoEquiv, sidePairing_partner_inl]
 
 private noncomputable def sidePairEquiv (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
     Fin m ≃ (sidePairing e σ).NormalizedPair :=
@@ -147,7 +144,7 @@ private theorem sidePair_eq (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) (i :
   have hpair : sidePair e σ i = (e (Sum.inl i), e (Sum.inr (σ i))) ∨
       sidePair e σ i = (e (Sum.inr (σ i)), e (Sum.inl i)) := by
     unfold sidePair sidePairEquiv
-    simpa [sideEndpointEquiv, blockSideEquiv] using
+    simpa [sideEndpointEquiv, blockSideEquiv, finTwoEquiv] using
       (sidePairing e σ).normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
         ((sideEndpointEquiv σ).trans e) (sidePairing_partner_sideEndpoint e σ) i
   have hn : (sidePair e σ i).1 < (sidePair e σ i).2 :=
@@ -171,13 +168,7 @@ private theorem blockPair_sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm
     (k : Fin m) :
     blockPair (sideListingPerm e σ) k = (e (Sum.inl k), e (Sum.inr (σ k))) := by
   rw [blockPair_apply]
-  simp [sideListingPerm, sideListingEquiv, blockSideEquiv]
-
-private theorem sidePairing_presentsPairs (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
-    (sidePairing e σ).PresentsPairs (sideListingPerm e σ) := by
-  refine (sidePairing e σ).presentsPairs_of_partner_blockPair (sideListingPerm e σ) ?_
-  intro k
-  rw [blockPair_sideListingPerm, sidePairing_partner_inl]
+  simp [sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
 
 private noncomputable def baseListingPerm (e : SideSplitting m) : Equiv.Perm (Fin (2 * m)) :=
   (sideListingEquiv m).trans e
@@ -194,7 +185,8 @@ private theorem neg_one_pow_crossingCount_eq_of_sidePairing (e : SideSplitting m
       (-1 : ℤˣ) ^ sideReversedCount e σ * (-1) ^ (sidePairing e σ).crossingCount := by
     simpa only [blockPair_sideListingPerm, sideReversedCount] using
       (sidePairing e σ).sign_eq_of_presentsPairs (sideListingPerm e σ)
-        (sidePairing_presentsPairs e σ)
+        ((sidePairing e σ).presentsPairs_of_partner_blockPair (sideListingPerm e σ)
+          (fun k => by rw [blockPair_sideListingPerm, sidePairing_partner_inl]))
   have hlisting :
       Equiv.Perm.sign (sideListingPerm e σ) =
         Equiv.Perm.sign (baseListingPerm e) * Equiv.Perm.sign σ := by
