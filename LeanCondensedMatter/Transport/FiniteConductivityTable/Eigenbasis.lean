@@ -1,7 +1,8 @@
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 
 set_option linter.style.header false
 
@@ -48,6 +49,27 @@ theorem finiteConductivityTableValue_ofEigenbasis
         finiteVolumeConductivityNormalization volume omega eta := by
   unfold finiteConductivityTableValue finiteConductivityTableOfEigenbasis
   rw [finiteLehmannTableResponse_ofEigenbasis]
+
+/-- At positive switching rate the normalized infinite-observation-time response
+of any channel in a finite eigenbasis state is exactly its scalar conductivity
+table evaluation (the finite Kubo–Greenwood representation).
+No current realization or particle statistics enters the identity. -/
+theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
+    [Fintype ι]
+    (volume : PositiveVolume)
+    (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι)
+    (channel : ResponseChannel H) (ω η : ℝ) (hη : 0 < η) :
+    finiteVolumeConductivityFromVectorPotential volume ω η
+      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
+        system.hbar (eigenbasisNormalizedExpectation system data) ω η) =
+      finiteConductivityTableValue volume system.hbar ω η
+        (finiteConductivityTableOfEigenbasis system data channel) := by
+  rw [finiteVolumeConductivityFromVectorPotential, finiteConductivityTableValue_ofEigenbasis,
+    ResponseChannel.infiniteTimeAdiabaticResponse,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
+    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
+      system data _ _ ω η hη]
 
 end
 end QuantumTheory.Transport
