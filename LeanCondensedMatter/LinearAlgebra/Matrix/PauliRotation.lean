@@ -44,7 +44,7 @@ theorem inPlaneSpinRotation_mul_inverse (angle : ℝ) :
     inPlaneSpinRotation angle * inPlaneSpinRotationInverse angle = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, Matrix.diagonal_mul_diagonal]
+    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse]
   simpa [sub_eq_add_neg] using inPlaneSpinRotation_phases_mul angle
 
 /-- The inverse spinor can also be placed on the left. -/
@@ -80,8 +80,7 @@ private theorem inPlaneSpinRotation_pauliX (angle : ℝ) :
         (((Real.sin angle : ℝ) : ℂ)) • pauliY := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation_conjugate_apply, inPlaneSpinRotation,
-      inPlaneSpinRotationInverse, pauliX, pauliY, smul_eq_mul]
+    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, pauliX, pauliY, smul_eq_mul]
   all_goals ring_nf
 
 /-- Rotating the Pauli-y axis gives its oriented orthogonal partner. -/
@@ -91,8 +90,7 @@ private theorem inPlaneSpinRotation_pauliY (angle : ℝ) :
         (((Real.cos angle : ℝ) : ℂ)) • pauliY := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation_conjugate_apply, inPlaneSpinRotation,
-      inPlaneSpinRotationInverse, pauliX, pauliY, smul_eq_mul]
+    simp [inPlaneSpinRotation, inPlaneSpinRotationInverse, pauliX, pauliY, smul_eq_mul]
   all_goals ring_nf
   all_goals simp only [Complex.I_sq]
   all_goals ring
