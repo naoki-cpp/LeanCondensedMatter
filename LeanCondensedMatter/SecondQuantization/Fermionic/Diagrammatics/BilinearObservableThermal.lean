@@ -1,21 +1,21 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.CurrentInsertions
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
 
 /-!
-# Free thermal boundary of the connected current Dyson series
+# Free thermal boundary of the connected observable Dyson series
 
 The constant coefficient is the free grand-canonical Gibbs connected
-correlation of the two current insertions in stable imaginary-time order.
-At equal times the first current precedes the second, rather than using a
+correlation of the two observable insertions in stable imaginary-time order.
+At equal times the first observable precedes the second, rather than using a
 half-symmetrized product. The disconnected subtraction uses the same Gibbs
-state as the two-current expectation. No analytic continuation or
+state as the two-observable expectation. No analytic continuation or
 interacting-series convergence is assumed.
 -/
 
-namespace SecondQuantization.Fermionic.Transport
+namespace SecondQuantization.Fermionic
 
 open scoped BigOperators
 
@@ -46,26 +46,26 @@ private theorem orderedTwoPointTimedEvents_zero (τ τ' : ℝ) :
     simp [Common.orderedTwoPointTimedEvents, Common.twoPointInteractionEventList,
       List.insertionSort_nil, hrel, h]
 
-private theorem constantCoeff_bilinearCurrentDysonSeries
+private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) :
-    PowerSeries.constantCoeff (bilinearCurrentDysonSeries ε β μ τ τ' g jx jy) =
+    (g : QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    PowerSeries.constantCoeff (bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-        (if τ < τ' then bilinearCurrentInsertion ε τ' jy * bilinearCurrentInsertion ε τ jx
-          else bilinearCurrentInsertion ε τ jx * bilinearCurrentInsertion ε τ' jy) := by
+        (if τ < τ' then bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel
+          else bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ' rightKernel) := by
   classical
   letI : Unique (Fin 0 → QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
-  rw [bilinearCurrentDysonSeries, PowerSeries.constantCoeff_mk,
-    bilinearCurrentDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
+  rw [bilinearObservableDysonSeries, PowerSeries.constantCoeff_mk,
+    bilinearObservableDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
     Fintype.sum_unique]
   simp only [pow_zero, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
   have ht : (fun e : Fin 2 => if e = 0 then τ else τ') =
       Common.twoPointExternalTimes τ τ' := rfl
   rw [ht, ← Common.orderedTwoPointTimedEvents_eq_externalInsertion τ τ'
     (Fin.elim0 : Fin 0 → ℝ), orderedTwoPointTimedEvents_zero]
-  by_cases h : τ < τ' <;> simp [h, bilinearCurrentTimedEventOperator]
+  by_cases h : τ < τ' <;> simp [h, bilinearObservableTimedEventOperator]
 
-private theorem constantCoeff_externalInsertionVertexDysonSeries_currentPair
+private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair
     (ε : Mode → ℝ) (β μ τ : ℝ) (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) :
     PowerSeries.constantCoeff (externalInsertionVertexDysonSeries (E := 1) ε β μ g
         (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
@@ -86,47 +86,47 @@ private theorem constantCoeff_externalInsertionVertexDysonSeries_currentPair
     orderedTwoPointTimedEvents_zero]
   simp [twoPointExternalOrderSign, externalInsertionTimedEventOperator, Module.End.mul_eq_comp]
 
-private theorem constantCoeff_normalizedSingleCurrentDysonSeries
+private theorem constantCoeff_normalizedSingleObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ) :
-    PowerSeries.constantCoeff (normalizedSingleCurrentDysonSeries ε β μ τ g j) =
+    PowerSeries.constantCoeff (normalizedSingleObservableDysonSeries ε β μ τ g j) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-        (bilinearCurrentInsertion ε τ j) := by
-  rw [← normalizedSingleCurrentDysonSeries_eq_normalizedVertexSeries ε β μ τ hβ g j,
+        (bilinearObservableInsertion ε τ j) := by
+  rw [← normalizedSingleObservableDysonSeries_eq_normalizedVertexSeries ε β μ τ hβ g j,
     map_mul, PowerSeries.constantCoeff_inv,
     PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero
         (fermionEnergy (fun i => ε i - μ)) β (quarticInteraction g)),
     inv_one, mul_one]
   simp only [map_sum, map_mul, PowerSeries.constantCoeff_C,
-    constantCoeff_externalInsertionVertexDysonSeries_currentPair]
-  exact (bilinearCurrent_expectation_eq_two_fields ε τ
+    constantCoeff_externalInsertionVertexDysonSeries_observablePair]
+  exact (bilinearObservable_expectation_eq_two_fields ε τ
     (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun i => ε i - μ)) β) j).symm
 
-/-- At zero perturbative order the normalized connected two-current series
+/-- At zero perturbative order the normalized connected two-observable series
 is the stable time-ordered free grand-canonical Gibbs cumulant. This uses
 physical time evolution at the unshifted dispersion and the thermal energy
 shifted by the chemical potential. -/
-theorem constantCoeff_connectedBilinearCurrentDysonSeries_eq_gibbs
+theorem constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ) (jx jy : Mode → Mode → ℂ) :
-    PowerSeries.constantCoeff (connectedBilinearCurrentDysonSeries ε β μ τ τ' g jx jy) =
+    (g : QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-        (if τ < τ' then bilinearCurrentInsertion ε τ' jy * bilinearCurrentInsertion ε τ jx
-          else bilinearCurrentInsertion ε τ jx * bilinearCurrentInsertion ε τ' jy) -
+        (if τ < τ' then bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel
+          else bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ' rightKernel) -
         Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-          (bilinearCurrentInsertion ε τ jx) *
+          (bilinearObservableInsertion ε τ leftKernel) *
         Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-          (bilinearCurrentInsertion ε τ' jy) := by
-  rw [connectedBilinearCurrentDysonSeries, map_sub, map_mul,
-    constantCoeff_normalizedSingleCurrentDysonSeries ε β μ τ hβ,
-    constantCoeff_normalizedSingleCurrentDysonSeries ε β μ τ' hβ,
-    partitionFunctionNormalizedBilinearCurrentDysonSeries, map_mul,
+          (bilinearObservableInsertion ε τ' rightKernel) := by
+  rw [connectedBilinearObservableDysonSeries, map_sub, map_mul,
+    constantCoeff_normalizedSingleObservableDysonSeries ε β μ τ hβ,
+    constantCoeff_normalizedSingleObservableDysonSeries ε β μ τ' hβ,
+    partitionFunctionNormalizedBilinearObservableDysonSeries, map_mul,
     PowerSeries.constantCoeff_inv,
     PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero
         (fermionEnergy (fun i => ε i - μ)) β (quarticInteraction g)),
-    inv_one, mul_one, constantCoeff_bilinearCurrentDysonSeries]
+    inv_one, mul_one, constantCoeff_bilinearObservableDysonSeries]
 
 end
-end SecondQuantization.Fermionic.Transport
+end SecondQuantization.Fermionic
