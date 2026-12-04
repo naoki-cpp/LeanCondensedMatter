@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
+import LeanCondensedMatter.Math.OperatorAlgebra.Polar
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
 
 set_option linter.style.header false

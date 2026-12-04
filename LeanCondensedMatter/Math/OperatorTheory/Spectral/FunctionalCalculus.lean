@@ -12,7 +12,7 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 
 /-!
-# Continuous functional calculus on eigenvectors
+# Continuous functional calculus and diagonal expectations
 
 For a self-adjoint bounded operator `T` on a Hilbert space, the continuous
 functional calculus acts on an eigenvector by evaluating the scalar function
@@ -113,3 +113,35 @@ theorem diagonalExpectationValue_abs_of_diagonal (b : HilbertBasis ι ℂ H)
   simp
 
 end HilbertBasis
+
+namespace ContinuousLinearMap
+
+/-- The lossless diagonal expectation of the operator absolute value scales by the norm
+of a complex scalar. -/
+theorem diagonalExpectationValue_abs_smul
+    (c : ℂ) (T : H →L[ℂ] H) (x : H) :
+    diagonalExpectationValue (CFC.abs (c • T)) (CFC.abs_nonneg (c • T)).isSelfAdjoint x =
+      ‖c‖ * diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x := by
+  apply Complex.ofReal_injective
+  rw [coe_diagonalExpectationValue_right, Complex.ofReal_mul,
+    coe_diagonalExpectationValue_right, CFC.abs_smul]
+  rw [smul_apply]
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ) ‖c‖ ((CFC.abs T) x)]
+  rw [inner_smul_right]
+  rfl
+
+/-- The diagonal expectation of a positive operator is the squared norm of its square root
+applied to the same vector. -/
+theorem diagonalExpectationValue_eq_norm_sq_sqrt
+    (T : H →L[ℂ] H) (hT : 0 ≤ T) (x : H) :
+    diagonalExpectationValue T hT.isSelfAdjoint x = ‖CFC.sqrt T x‖ ^ 2 := by
+  let S : H →L[ℂ] H := CFC.sqrt T
+  have hsq : (ContinuousLinearMap.adjoint S).comp S = T := by
+    change ContinuousLinearMap.adjoint S * S = T
+    rw [(CFC.sqrt_nonneg T).isSelfAdjoint.adjoint_eq]
+    exact CFC.sqrt_mul_sqrt_self T hT
+  have h := apply_norm_sq_eq_inner_adjoint_right S x
+  rw [hsq, ← coe_diagonalExpectationValue_right T hT.isSelfAdjoint x] at h
+  exact h.symm
+
+end ContinuousLinearMap
