@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ChargeCurrentChannel
 
 set_option linter.style.header false
 
@@ -95,11 +96,29 @@ theorem conductivityYX_eq_finiteLehmannTable :
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5)
       (finiteLehmannTableOfEigenbasis system
         (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied) D B) / 6 := by
-  exact boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_eq_finiteLehmannTable
-    ⟨6, by norm_num⟩ (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ) (LinearMap.fst ℝ ℝ ℝ)
-    hopping hopping_isSelfAdjoint 1 1 (by norm_num)
-    (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z)) occupied
+  intro K D B
+  let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
+  let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
+  have hH : many.hamiltonian.1 = finiteSecondQuantization system.hamiltonian.1 :=
+    (finiteSecondQuantization_ofAlgebraic hopping.operator).symm
+  have hD : finiteSecondQuantization D = boundedOneBodyOperator
+      (LinearMap.symmetrizedProduct (K := ℂ)
+        ((spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ))
+        (spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z))) :=
+    finiteSecondQuantization_ofAlgebraic _
+  have hB : finiteSecondQuantization B = boundedDirectionalCurrent
+      (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ) 1 1 hopping := by
+    rw [boundedDirectionalCurrent_eq_positionCommutator]
+    exact (finiteSecondQuantization_ofAlgebraic _).trans
+      (map_smul (boundedOneBodyOperator (Site := SpinfulSite Site)) _ _)
+  have hoccupied : data.probability occupied = 1 := by
+    simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied]
+  have h := displacementConductivity_oneParticleFock_eq_finiteLehmannTable
+    ⟨6, by norm_num⟩ system many hH rfl data occupied hoccupied D B
     (7 / 10) (1 / 5) (by norm_num)
+  dsimp only at h
+  rw [hD, hB] at h
+  exact h
 
 end RectangleBenchmark
 end
