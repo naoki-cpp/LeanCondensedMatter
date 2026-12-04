@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Factorization
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.DysonExpansion.Pairing
+import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Factorization
+import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries
 
 set_option linter.style.header false

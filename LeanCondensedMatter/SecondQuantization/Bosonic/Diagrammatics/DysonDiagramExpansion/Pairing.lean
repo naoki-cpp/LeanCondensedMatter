@@ -1,18 +1,24 @@
-import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
+import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Thermal.Amplitude
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries
 import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticDysonExpansion
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion
 
 set_option linter.style.header false
+set_option linter.unusedFintypeInType false
 
 /-!
 # Bosonic Dyson-to-Wick pairing and diagram expansion
 
-Convergence-aware Gibbs expectation of finite quartic Dyson coefficients is expanded into
-free-thermal pairings and reindexed as ordered quartic diagrams. The scalar
-`Common.dysonSequenceCoeff` already includes ordered-simplex integration.
+Flattened thermal fields, ordered diagram amplitudes and the convergence-aware finite-order
+Dyson expansion. The scalar sequence coefficient contains the ordered-simplex integration.
 -/
 
 namespace SecondQuantization
@@ -22,10 +28,75 @@ open Common Combinatorics
 
 noncomputable section
 
-variable {Mode : Type*} [Finite Mode]
+variable {Mode : Type*}
 
-/-- File-local classical equality matches the concrete free-thermal pair kernel. -/
-local instance instDecidableEqQuarticDysonExpansion : DecidableEq Mode := Classical.decEq Mode
+local instance : DecidableEq Mode := Classical.decEq Mode
+
+/-- Flatten `n` ordered quartic vertices into their `4 n` free thermal field labels. -/
+noncomputable def quarticFreeThermalFieldFamily {n : ℕ}
+    (q : Fin n → QuarticVertexLabel Mode) : Fin (2 * (2 * n)) → FreeThermalField Mode :=
+  Common.orderedQuarticLegFamily fun i l => Common.quarticLocalLeg (q i) l
+
+/-- Ordered algebraic product of all local legs of a finite list of quartic vertices. -/
+private noncomputable def quarticFreeThermalOrderedProduct {n : ℕ}
+    (q : Fin n → QuarticVertexLabel Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
+  FreeThermalField.orderedProduct (List.ofFn (quarticFreeThermalFieldFamily q))
+
+/-- The flattened bosonic free-thermal-field product is exactly the Common bare quartic
+vertex-sequence operator. This is the operator bridge from the quartic Dyson expansion to the
+bosonic Gibbs/Wick layer. -/
+private theorem quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct {n : ℕ}
+    (q : Fin n → QuarticVertexLabel Mode) :
+    quarticFreeThermalOrderedProduct q =
+      Common.orderedOperatorProduct (Common.quarticVertexOperator Bosonic.create Bosonic.annihilate) q := by
+  simp only [quarticFreeThermalOrderedProduct, FreeThermalField.orderedProduct, List.map_ofFn,
+    quarticFreeThermalFieldFamily, Common.orderedOperatorProduct]
+  exact Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
+    (show 2 * (2 * n) = n * 4 by ring)
+    (fun i l => (Common.quarticLocalLeg (q i) l).ladderOperator Bosonic.create Bosonic.annihilate)
+
+section
+
+variable {N : ℕ}
+
+/-- The concrete free thermal contraction value of one ordered bosonic quartic diagram. -/
+noncomputable def QuarticDiagram.orderedThermalPairingValue
+    (ε : Mode → ℝ) (β μ : ℝ) {S : Finset (Fin N)}
+    (d : Common.QuarticDiagram (Common.QuarticVertexLabel Mode) N S)
+    (order : Common.QuarticVertexOrder S) : ℂ :=
+  (d.pairingInOrder order).evaluation
+    ((d.pairingInOrder order).weight .boson)
+    (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+      (quarticFreeThermalFieldFamily (fun i => d.vertexLabel (order i)) a)
+      (quarticFreeThermalFieldFamily (fun i => d.vertexLabel (order i)) b))
+
+/-! ## Time-integrated Dyson amplitudes -/
+
+/-- Fixed-order physical quartic Dyson diagram amplitude. The scalar Dyson sequence coefficient
+contains the ordered-simplex time integration and coupling product, while the diagram contributes
+one concrete bosonic thermal pairing value in the same vertex order. -/
+noncomputable def QuarticDiagram.orderedDysonThermalAmplitude
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    {N : ℕ} {S : Finset (Fin N)}
+    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S)
+    (order : Common.QuarticVertexOrder S) (t : ℝ) : ℂ :=
+  Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g (fun i => d.vertexLabel (order i)) t *
+    QuarticDiagram.orderedThermalPairingValue ε β μ d order
+
+/-- Physical bosonic quartic Dyson diagram amplitude, summed over all global vertex orders.
+The ordered-simplex regions associated with these orders are the pieces that shuffle-factorize over
+connected components, so this physical amplitude is a sum over orders, with no factorial
+averaging. -/
+noncomputable def QuarticDiagram.dysonThermalAmplitude
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    {N : ℕ} {S : Finset (Fin N)}
+    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) (t : ℝ) : ℂ :=
+  ∑ order : Common.QuarticVertexOrder S,
+    QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t
+
+end
+
+variable [Finite Mode]
 
 /-- Every finite Dyson coefficient of a finitely supported quartic interaction belongs to the
 free-Gibbs domain. This is proved coefficientwise from the finite vertex-sequence expansion and does

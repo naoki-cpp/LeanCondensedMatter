@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Interaction
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
