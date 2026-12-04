@@ -311,13 +311,13 @@ private theorem tendsto_resolventApproximationEvolutionAtScale_comp_apply
   have hrs' :
       dist (resolventApproximationEvolutionAtScale A hA r s x)
           (stoneEvolution A hA s x) < ε / 2 := by
-    simpa using hrs
+    exact hrs
   have hrt' :
       dist (resolventApproximationEvolutionAtScale A hA r t
           (stoneEvolution A hA s x))
         (stoneEvolution A hA t
           (stoneEvolution A hA s x)) < ε / 2 := by
-    simpa using hrt
+    exact hrt
   have htri := dist_triangle
     (resolventApproximationEvolutionAtScale A hA r t
       (resolventApproximationEvolutionAtScale A hA r s x))
@@ -367,7 +367,7 @@ theorem stoneEvolution_add
       stoneEvolution A hA t *
         stoneEvolution A hA s := by
   ext x
-  simpa using resolventEvolutionStrongLimit_add_time_apply A hA t s x
+  exact resolventEvolutionStrongLimit_add_time_apply A hA t s x
 
 /-- Star/adjoint reverses time for the limiting evolution. -/
 theorem stoneEvolution_star
@@ -377,7 +377,7 @@ theorem stoneEvolution_star
   have hleft : star (stoneEvolution A hA t) * stoneEvolution A hA t = 1 := by
     rw [ContinuousLinearMap.star_eq_adjoint]
     exact (ContinuousLinearMap.norm_map_iff_adjoint_comp_self (stoneEvolution A hA t)).mp
-      (fun x => by simpa using resolventEvolutionStrongLimit_apply_norm A hA t x)
+      (fun x => resolventEvolutionStrongLimit_apply_norm A hA t x)
   have hright : stoneEvolution A hA t * stoneEvolution A hA (-t) = 1 := by
     rw [← stoneEvolution_add]
     simp
@@ -448,7 +448,7 @@ theorem norm_stoneEvolution_apply_sub_le_domain
           ‖resolventApproximationEvolutionAtScale A hA r t (x : H) - (x : H)‖)
         atTop
         (𝓝 ‖stoneEvolution A hA t (x : H) - (x : H)‖) := by
-    simpa using
+    exact
       ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).sub_const
         (x : H)).norm
   exact le_of_tendsto hconv <|
@@ -484,6 +484,7 @@ private theorem stoneEvolution_apply_continuous_domain
       (stoneEvolution A hA s).continuous.continuousAt.comp hshift
   convert hmapped using 1
   funext t
+  change resolventEvolutionStrongLimit A hA t (x : H) = _
   simpa only [show s + (t - s) = t by ring] using
     resolventEvolutionStrongLimit_add_time_apply A hA s (t - s) (x : H)
 
@@ -500,7 +501,7 @@ theorem stoneEvolution_joint_continuous
     apply (isometry_iff_dist_eq.mpr ?_).lipschitzWith
     intro x y
     rw [dist_eq_norm, dist_eq_norm, ← (stoneEvolution A hA t).map_sub]
-    simpa using resolventEvolutionStrongLimit_apply_norm A hA t (x - y)
+    exact resolventEvolutionStrongLimit_apply_norm A hA t (x - y)
 
 /-- The limiting unitary group is strongly continuous: every orbit `t ↦ U(t)x` is continuous. -/
 theorem stoneEvolution_apply_continuous
