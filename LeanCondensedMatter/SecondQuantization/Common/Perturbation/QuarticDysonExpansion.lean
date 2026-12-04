@@ -40,7 +40,7 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
               (fun i => (q i : QuarticVertexLabel Mode)) := by
   classical
   unfold quarticInteractionOn
-  rw [← Finset.sum_subtype support (fun _ => Iff.rfl)
+  rw [Finset.sum_subtype support (fun _ => Iff.rfl)
     (fun q => g q • quarticVertexOperator create annihilate q)]
   exact dysonCoeff_sum_smul_eq_sum_sequences energy
     (fun q : ↥support => quarticVertexOperator create annihilate q)
