@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Combinatorics.SetPartition.Reindexing
+import LeanCondensedMatter.Combinatorics.Cumulant.Grouped
 import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
 
@@ -413,6 +414,52 @@ theorem externalSubsetMomentSeries_eq_signedConnected
         externalSubsetSignedConnectedMomentSeries ε β g labels times S :=
   externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even ε β g labels times
     (externalSubsetMomentSeries_eq_signedConnected_nonempty_even ε β hβ g labels times)
+
+open Classical in
+/-- The ordinary cumulant of vacuum-normalized even composite insertions is
+the signed elementary connected-partition sum selected by connectivity of
+the composite grouping. Pairwise separated even grouping blocks guarantee
+unit coarse signs, while odd refined blocks vanish termwise. -/
+theorem externalSubsetMomentSeries_grouped_cumulant
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    {S : Finset (Fin (2 * E))} (ρ : Finpartition S)
+    (heven : ∀ B : ρ.parts, Even (B : Finset (Fin (2 * E))).card)
+    (hsep : ∀ B C : ρ.parts, B ≠ C →
+      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
+      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
+    Finpartition.cumulantFromMoment
+      (fun C : Finset (Finset (Fin (2 * E))) =>
+        externalSubsetMomentSeries ε β g labels times (C.biUnion id)) ρ.parts =
+      ∑ π ∈ Finset.univ.filter
+        (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤),
+        PowerSeries.C (externalPartitionSourceSign π) *
+          Finpartition.partitionProduct
+            (externalSubsetConnectedDiagramSeries ε β g labels times) π := by
+  classical
+  let κ := externalSubsetConnectedDiagramSeries ε β g labels times
+  simp_rw [externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times]
+  unfold externalSubsetSignedConnectedMomentSeries
+  apply Finpartition.cumulantFromMoment_grouped_weightedMomentFromCumulant
+  intro σ hσ Q
+  change PowerSeries.C (externalPartitionSourceSign (σ.bind fun B hB => Q ⟨B, hB⟩)) *
+    Finpartition.partitionProduct κ (σ.bind fun B hB => Q ⟨B, hB⟩) =
+      ∏ B : σ.parts, PowerSeries.C (externalPartitionSourceSign (Q B)) *
+        Finpartition.partitionProduct κ (Q B)
+  rw [Finpartition.partitionProduct_bind, ← Finset.univ_eq_attach]
+  by_cases hE : ∀ (B : σ.parts) (D : (Q B).parts), Even (D : Finset (Fin (2 * E))).card
+  · rw [externalPartitionSourceSign_bind σ Q hE,
+      externalPartitionSourceSign_eq_one_of_coarsening_separated hσ heven hsep,
+      one_mul, map_prod, Finset.prod_mul_distrib]
+  · push_neg at hE
+    obtain ⟨B, D, hD⟩ := hE
+    have hz : Finpartition.partitionProduct κ (Q B) = 0 := by
+      unfold Finpartition.partitionProduct
+      exact Finset.prod_eq_zero D.2
+        (externalSubsetSeries_eq_zero_of_odd (E := E) ε β g labels times D.1 hD).2
+    rw [Finset.prod_eq_zero (Finset.mem_univ B) hz, mul_zero]
+    symm
+    exact Finset.prod_eq_zero (Finset.mem_univ B) (by rw [hz, mul_zero])
 
 /-- The *physical* signed external-source moment identity holds
 unconditionally for two external fermion insertions. A nonempty even
