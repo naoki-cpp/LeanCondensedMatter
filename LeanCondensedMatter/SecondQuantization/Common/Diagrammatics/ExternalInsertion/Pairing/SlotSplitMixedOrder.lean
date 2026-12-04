@@ -111,7 +111,9 @@ private theorem flatPairing_transport_eq_pairingInOrder
       ((orderedQuarticLegEquiv k).trans ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex))
   rw [QuarticDiagram.flatPairing, PairingOn.transport_trans, PairingOn.transport_trans]
   apply congrArg d.pairing.transport
-  simp [orderedLegToDiagramLeg, Equiv.trans_assoc]
+  apply Equiv.ext
+  intro p
+  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
 
 /-- Reassembling with the vacuum pairing transported to the increasing
 complementary vertex order gives the same actual mixed-time pairing.
