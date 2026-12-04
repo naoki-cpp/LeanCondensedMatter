@@ -238,21 +238,7 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
           refine Fin.cases ?_ ?_ i <;> simp
         rw [hseq]
         rfl
-      rw [show
-        (fun σ : ℝ =>
-          matrixCoeff
-            ((interactionPicture energy (quarticInteractionOn support create annihilate g) σ).comp
-              (dysonCoeff energy (quarticInteractionOn support create annihilate g) n σ)) m k) =
-        (fun σ : ℝ =>
-          ∑ q : Fin (n + 1) → ↥support,
-            ((g (q 0) * quarticVertexTimeFactor ε (q 0) σ) *
-                quarticDysonSequenceCoeff ε g
-                  (fun i => (q i.succ : QuarticVertexLabel Mode)) σ) *
-              matrixCoeff
-                (quarticVertexSequenceOperator create annihilate
-                  (fun i => (q i : QuarticVertexLabel Mode))) m k) by
-          funext σ
-          exact hpoint σ]
+      simp_rw [hpoint]
       have hintegrability : ∀ q : Fin (n + 1) → ↥support,
           IntervalIntegrable
             (fun σ : ℝ =>
@@ -270,38 +256,17 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
               (fun i => (q i.succ : QuarticVertexLabel Mode)))).mul
               continuous_const).intervalIntegrable 0 t)
       rw [intervalIntegral.integral_finsetSum (fun q _ => hintegrability q)]
-      have hright :
-          matrixCoeff
-            (∑ q : Fin (n + 1) → ↥support,
-              quarticDysonSequenceCoeff ε g
-                  (fun i => (q i : QuarticVertexLabel Mode)) t •
-                quarticVertexSequenceOperator create annihilate
-                  (fun i => (q i : QuarticVertexLabel Mode))) m k =
-            ∑ q : Fin (n + 1) → ↥support,
-              quarticDysonSequenceCoeff ε g
-                  (fun i => (q i : QuarticVertexLabel Mode)) t *
-                matrixCoeff
-                  (quarticVertexSequenceOperator create annihilate
-                    (fun i => (q i : QuarticVertexLabel Mode))) m k := by
-        change (matrixCoeffLinear m k)
-            (∑ q : Fin (n + 1) → ↥support,
-              quarticDysonSequenceCoeff ε g
-                  (fun i => (q i : QuarticVertexLabel Mode)) t •
-                quarticVertexSequenceOperator create annihilate
-                  (fun i => (q i : QuarticVertexLabel Mode))) = _
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun q _ => ?_
-        rw [map_smul, matrixCoeffLinear_apply]
-        rfl
-      rw [hright, ← Finset.sum_neg_distrib]
+      change _ = matrixCoeffLinear m k _
+      rw [map_sum]
+      simp only [map_smul, smul_eq_mul, matrixCoeffLinear_apply]
+      rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun q _ => ?_
       rw [intervalIntegral.integral_mul_const]
       have hq :
           Fin.cons (q 0 : QuarticVertexLabel Mode)
               (fun i => (q i.succ : QuarticVertexLabel Mode)) =
-            (fun i => (q i : QuarticVertexLabel Mode)) := by
-        funext i
-        refine Fin.cases ?_ ?_ i <;> simp
+            (fun i => (q i : QuarticVertexLabel Mode)) :=
+        Fin.cons_self_tail (fun i : Fin (n + 1) => (q i : QuarticVertexLabel Mode))
       have hcoeff :=
         quarticDysonSequenceCoeff_cons ε g (q 0 : QuarticVertexLabel Mode)
           (fun i => (q i.succ : QuarticVertexLabel Mode)) t
