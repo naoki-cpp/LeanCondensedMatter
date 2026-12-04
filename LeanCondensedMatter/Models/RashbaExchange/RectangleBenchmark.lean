@@ -61,8 +61,8 @@ the specified positive switching rate. This is the physical Fock response,
 including the Peierls contact term. -/
 def conductivityYX : ℂ :=
   let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
-  let ψ : StateVector OneParticleSpace :=
-    ⟨data.basis occupied, data.basis.orthonormal.1 occupied⟩
+  let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
+    ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
   let many := realSpaceRashbaFreeSystem geometry (rectangularRashbaBonds params 1 1)
     (fun _ => 4) (fun _ => 1 / 2) 1 (by norm_num)
   let channel := realSpaceRashbaSpinDisplacementResponseChannel
