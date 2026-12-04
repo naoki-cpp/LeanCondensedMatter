@@ -513,14 +513,14 @@ the complex driving rate is nonzero. Thus for η > 0,
 σ^a_ij(ω,η) = R_J/(V z) = −χ^R_{D_i^a,B_j}(ω,η)/V.
 ```
 
-`boundedProperCurrentDirectionalResponseChannel_conductivity_eq` instantiates this
-identity for any fixed one-body observable, the matching finite hopping
-Hamiltonian, geometric charge source and stationary expectation. Its spin
-specialization gives the proper spin Hall component for transverse directions.
+`ResponseChannel.ofDisplacement` packages the derivative and unit-source contact for any
+bounded displacement and source. `displacementConductivity_eq` applies to any stationary
+bounded free system. The finite hopping channel instantiates it using the second-quantized
+displacement and geometric charge source; the spin specialization gives the proper spin Hall component.
 The sign follows the repository's source and Fourier conventions.
 
 For supplied finite energy-eigenbasis data,
-`boundedProperCurrentDirectionalResponseChannel_conductivity_eq_finiteLehmannTable`
+`displacementConductivity_eq_finiteLehmannTable`
 uses the existing `finiteLehmannTableOfEigenbasis` and
 `finiteLehmannTableResponse` for D and B, rather than defining another
 spectral sum or conductivity table. The contact is already accounted
