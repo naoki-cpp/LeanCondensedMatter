@@ -89,7 +89,7 @@ theorem infiniteTimeAdiabaticResponse_eq_bastinSpectral
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
         (eigenbasisNormalizedExpectation system data) omega eta =
       finiteKuboBastinSpectralChannelResponse system data channel omega eta := by
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse, finiteKuboBastinSpectralChannelResponse,
     infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
     adiabaticFrequencyDomainSusceptibility_eq_bastinSpectralVertexSum
       system data channel.measured channel.source omega eta heta]
