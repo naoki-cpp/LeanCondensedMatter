@@ -171,7 +171,8 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dy
         grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
       ∑ _order : Common.QuarticVertexOrder S,
         grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t := by
-          rw [Finset.sum_const, Finset.card_univ, Common.card_quarticVertexOrder]
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (Common.quarticVertexEquiv S),
+            Fintype.card_fin]
           simp [nsmul_eq_mul]
     _ = ∑ order : Common.QuarticVertexOrder S,
         ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,

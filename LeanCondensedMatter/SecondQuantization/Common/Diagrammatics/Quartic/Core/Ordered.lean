@@ -70,11 +70,5 @@ noncomputable def quarticDiagramEquivOrderedData {S : Finset (Fin N)} {k : ℕ}
           ((quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)).trans
           (PairingOn.transportEquiv (orderedLegToDiagramLeg S order)))))
 
-
-/-- The number of vertex orders is `S.card!`. -/
-theorem card_quarticVertexOrder (S : Finset (Fin N)) :
-    Fintype.card (QuarticVertexOrder S) = S.card.factorial := by
-  rw [Fintype.card_equiv (quarticVertexEquiv S), Fintype.card_fin]
-
 end Common
 end SecondQuantization
