@@ -202,30 +202,55 @@ private def selectBestDiscovered (target : PreparedCandidate)
     best := (best.push candidate).qsort before
   return best
 
+-- Cache rankings only for identical result sketches and binder counts. The Boolean
+-- distinguishes the exact bucket from the coarse bucket with exact matches removed.
+private abbrev DiscoveryCache :=
+  Std.HashMap (Bool × Option Name × Nat × Array (Option Name) × Nat)
+    (Array PreparedCandidate)
+
+/-- Cache the unexcluded top candidates, not a target-specific exclusion result.
+If any needed prefix member is excluded, rescan with the actual exclusions.
+Otherwise the prefix is exactly the result of the original bounded selection. -/
+private def selectCachedDiscovered (cache : DiscoveryCache) (target : PreparedCandidate)
+    (coarse : Bool) (excluded : NameSet) (candidates : Array PreparedCandidate)
+    (limit : Nat) (accept : PreparedCandidate → Bool) :
+    Array PreparedCandidate × DiscoveryCache := Id.run do
+  let key := (coarse, target.resultHead, target.resultArity,
+    target.argumentHeads, target.binderCount)
+  let (ranked, cache) := match cache.get? key with
+    | some ranked => (ranked, cache)
+    | none =>
+      let ranked := selectBestDiscovered target NameSet.empty candidates
+        maxMathlibDiscoveryProbesPerTarget accept
+      (ranked, cache.insert key ranked)
+  let selected := ranked.extract 0 limit
+  if selected.any (fun candidate => excluded.contains candidate.candidate.name) then
+    return (selectBestDiscovered target excluded candidates limit accept, cache)
+  return (selected, cache)
+
 /-- Return the bounded, highest-ranked candidate set and the number of structural matches.
 Exact fingerprints are preferred, and the broad fallback is only probed when slots remain.
 Direct proof dependencies are excluded because they are probed separately below. -/
-private def discoverMathlibCandidates (index : MathlibDiscoveryIndex)
+private def discoverMathlibCandidates (index : MathlibDiscoveryIndex) (cache : DiscoveryCache)
     (target : PreparedCandidate) (directDependencies : Array Name) :
-    Array PreparedCandidate × Nat := Id.run do
+    Array PreparedCandidate × Nat × DiscoveryCache := Id.run do
   unless target.resultHead.isSome && target.argumentHeads.any Option.isSome do
-    return (#[], 0)
+    return (#[], 0, cache)
   let exactKey := discoveryExactKey target
   let exactCandidates := index.exact.getD exactKey #[]
-  let coarseCandidates := match discoveryCoarseKey target with
+  let coarseKey := discoveryCoarseKey target
+  let coarseCandidates := match coarseKey with
     | none => #[]
     | some key => index.coarse.getD key #[]
-  let shapeMatches :=
-    if (discoveryCoarseKey target).isSome then coarseCandidates.size else exactCandidates.size
+  let shapeMatches := if coarseKey.isSome then coarseCandidates.size else exactCandidates.size
   let excluded := directDependencies.foldl (init := NameSet.empty) fun names name => names.insert name
-  let selectedExact := selectBestDiscovered target excluded exactCandidates
+  let (selectedExact, cache) := selectCachedDiscovered cache target false excluded exactCandidates
     maxMathlibDiscoveryProbesPerTarget (fun _ => true)
   let slots := maxMathlibDiscoveryProbesPerTarget - selectedExact.size
-  let selectedCoarse :=
-    if slots == 0 then #[]
-    else selectBestDiscovered target excluded coarseCandidates slots
-      (fun candidate => discoveryExactKey candidate != exactKey)
-  return (selectedExact ++ selectedCoarse, shapeMatches)
+  if slots == 0 then return (selectedExact, shapeMatches, cache)
+  let (selectedCoarse, cache) := selectCachedDiscovered cache target true excluded coarseCandidates
+    slots (fun candidate => discoveryExactKey candidate != exactKey)
+  return (selectedExact ++ selectedCoarse, shapeMatches, cache)
 
 private def sameArgumentHeadSketch
     (left right : Array (Option Name)) : Bool := Id.run do
@@ -335,6 +360,7 @@ private def collectAuditEntries
     CommandElabM (Array AuditEntry × Nat × Nat × Nat) := do
   let env ← getEnv
   let byName := candidateMap prepared
+  let mut discoveryCache : DiscoveryCache := {}
   let mut entries := #[]
   let mut totalProjectProbed := 0
   let mut totalMathlibProbed := 0
@@ -368,8 +394,9 @@ private def collectAuditEntries
             sources
           else
             sources.push preparedSource
-    let (discovered, shapeMatches) :=
-      discoverMathlibCandidates mathlibIndex target mathlibDependencyNames
+    let (discovered, shapeMatches, updatedCache) :=
+      discoverMathlibCandidates mathlibIndex discoveryCache target mathlibDependencyNames
+    discoveryCache := updatedCache
     let mathlibSources := mathlibDependencySources ++ discovered
     totalProjectProbed := totalProjectProbed + sources.size
     totalMathlibProbed := totalMathlibProbed + mathlibSources.size
