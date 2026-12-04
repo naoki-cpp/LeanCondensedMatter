@@ -622,7 +622,7 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
     (by decide : ({0, 1} : Finset (Fin 4)) ≠ {2, 3})]
   have hu : ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))).biUnion id = Finset.univ := by decide
   rw [hu]
-  simp only [Finset.biUnion_singleton, id_eq]
+  simp only [Finset.singleton_biUnion, id_eq]
   rw [← currentFullSubsetMoment_eq_vacuumFree]
   change M Finset.univ - _ = M Finset.univ - M {0, 1} * M {2, 3}
   congr 1
