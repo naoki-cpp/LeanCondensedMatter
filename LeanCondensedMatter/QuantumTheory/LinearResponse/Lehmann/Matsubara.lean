@@ -86,9 +86,6 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
   have hf : ∀ mn, Continuous (f mn) := by intro mn; unfold f; fun_prop
   have hconst : Continuous (fun τ : ℝ =>
       c * Complex.exp ((0 + Complex.I * (ν : ℂ)) * (τ : ℂ))) := by fun_prop
-  change (∫ τ in (0 : ℝ)..β,
-    Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
-      finiteLehmannTableConnectedEuclidean table τ) = _
   have hfun (τ : ℝ) :
       Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
         finiteLehmannTableConnectedEuclidean table τ =
@@ -97,12 +94,11 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
     unfold finiteLehmannTableConnectedEuclidean
     rw [mul_sub, Finset.mul_sum]
     congr 1
-    · apply Finset.sum_congr rfl
-      intro mn _
-      unfold f w d
-      push_cast
-      rw [add_mul, Complex.exp_add]
-      ring
+    · exact Finset.sum_congr rfl fun mn _ => by
+        unfold f w d
+        push_cast
+        rw [add_mul, Complex.exp_add]
+        ring
     · simp [c, mul_comm]
   simp_rw [hfun]
   rw [intervalIntegral.integral_sub
