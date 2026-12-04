@@ -29,30 +29,6 @@ variable {Site E : Type*}
 variable [LinearOrder Site] [Fintype Site]
 variable [AddCommGroup E] [Module ℝ E]
 
-/-- Mixed charge-current response channel: independent measured and Peierls-source
-directions, with the contact fixed by the mixed Peierls derivative. -/
-noncomputable def boundedMixedDirectionalResponseChannel
-    (system : QuantumTheory.LinearResponse.BoundedFreeSystem
-      (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
-    QuantumTheory.LinearResponse.ResponseChannel (FiniteLatticeHilbertFock Site) where
-  measured := boundedDirectionalCurrent geometry measured
-    (system.hbar : ℂ) (q : ℂ) K
-  source := boundedDirectionalCurrent geometry source
-    (system.hbar : ℂ) (q : ℂ) K
-  observableVariation := boundedMixedDirectionalContact geometry measured source
-    (system.hbar : ℂ) (q : ℂ) K
-
-/-- The existing directional channel is the diagonal mixed channel. -/
-noncomputable def boundedDirectionalResponseChannel
-    (system : QuantumTheory.LinearResponse.BoundedFreeSystem
-      (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
-    QuantumTheory.LinearResponse.ResponseChannel (FiniteLatticeHilbertFock Site) :=
-  boundedMixedDirectionalResponseChannel system geometry direction direction K q
-
 /-- Proper-current/charge response for an arbitrary fixed one-body observable
 on a finite hopping lattice. The contact coefficient includes the source profile at observation
 time, as required by `ResponseChannel.observableVariation`. Set
@@ -116,11 +92,14 @@ theorem boundedProperCurrentDirectionalResponseChannel_peierls
 the scalar one-body charge observable. Both the measured current and the
 Peierls contact agree, not just the retarded kernel. The identity uses the
 actual finite lattice position, not a momentum-diagonal position ansatz. -/
-theorem boundedMixedDirectionalResponseChannel_eq_properCurrent
+theorem boundedChargeResponseData_eq_properCurrent
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
     (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
-    boundedMixedDirectionalResponseChannel system geometry measured source K q =
+    ({ measured := boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K
+       source := boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K
+       observableVariation := boundedMixedDirectionalContact geometry measured source
+         (system.hbar : ℂ) (q : ℂ) K } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
       boundedProperCurrentDirectionalResponseChannel geometry measured source K
         system.hbar q ((q : ℂ) • 1) 1 := by
   let X := geometry.directionalPosition measured
@@ -157,7 +136,7 @@ theorem boundedMixedDirectionalResponseChannel_eq_properCurrent
         _ = z * (-(z * (q : ℂ)) * (q : ℂ)) := by ring
         _ = _ := by rw [hz]
     rw [hcoeff]
-  unfold boundedMixedDirectionalResponseChannel boundedProperCurrentDirectionalResponseChannel
+  unfold boundedProperCurrentDirectionalResponseChannel
   change { measured := boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K
            source := boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K
            observableVariation := boundedMixedDirectionalContact geometry measured source
