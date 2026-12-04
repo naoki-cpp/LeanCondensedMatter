@@ -73,8 +73,9 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
 /-- The quartic Wick-diagram amplitude, including the Dyson sign and all vertex orders. -/
 noncomputable def quarticWickDiagramAmplitude (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ) {S : Finset (Fin N)} (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) : ℂ :=
-  d.dysonAmplitude g (fun _ _ => 1)
-    (fun q p τ => flatVertexLegPairingEvaluation ε β q τ p) β
+  Common.vertexDysonAmplitude g (fun _ _ => 1)
+    .fermion (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
+    (grandCanonicalTimedFieldPairContraction ε β 0) d β
 
 /-- The fermionic quartic Wick amplitude as a multiplicative weight on the shared connected
 quartic-diagram decomposition. -/
@@ -83,12 +84,18 @@ noncomputable def quarticWickDiagramMultiplicativeWeight
     Combinatorics.MultiplicativeWeight
       (Combinatorics.VertexDiagram.connectedDecomposition (α := Fin N)
         (fun _ : QuarticVertexLabel Mode => Fin 4)) ℂ :=
-  Common.dysonAmplitudeMultiplicativeWeight g (fun _ _ => 1) (fun _ => continuous_const)
+  Common.dysonAmplitudeMultiplicativeWeight
+    (Leg := fun _ : QuarticVertexLabel Mode => Fin 4) (fun _ => by decide)
+    g (fun _ _ => 1) (fun _ => continuous_const)
     .fermion (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
-    (fun q p τ => flatVertexLegPairingEvaluation ε β q τ p)
-    (fun _ _ _ _ => rfl)
-    (fun _ q p => continuous_quarticLegPairingEvaluation ε β 0 q p) β
+    (fun {_} d order => by
+      change Continuous (fun τ => Common.orderedVertexPairingEvaluation .fermion
+        (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
+        (grandCanonicalTimedFieldPairContraction ε β 0) d order τ)
+      simp_rw [Common.orderedVertexPairingEvaluation_eq_quartic]
+      exact continuous_quarticLegPairingEvaluation ε β 0
+        (fun i => d.vertexLabel (order i)) (Common.QuarticDiagram.pairingInOrder d order)) β
 
 end Fermionic
 end SecondQuantization

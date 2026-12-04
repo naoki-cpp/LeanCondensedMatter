@@ -87,7 +87,8 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude 
             d.vertexWeight g * intervalIntegral.orderedSimplexIntegral S.card β
           (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
             (d.pairingInOrder order)) := by
-      simp_rw [quarticWickDiagramAmplitude, Common.QuarticDiagram.dysonAmplitude,
+      simp_rw [quarticWickDiagramAmplitude, Common.vertexDysonAmplitude,
+        Common.orderedVertexPairingEvaluation_eq_quartic,
         Common.sequenceTimeFactor, Finset.prod_const_one, mul_one, mul_assoc, Finset.mul_sum]
       rw [Finset.sum_comm]
     _ = (-1 : ℂ) ^ S.card * ∑ order : Common.QuarticVertexOrder S,
