@@ -71,7 +71,7 @@ noncomputable abbrev fieldVertexOperator {Label : Type*} {r : ℕ}
   orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate) (legs q)
 
 /-- Interaction on a finite set of labels, with no restriction on the ambient label type. -/
-def fieldInteractionOn {Label : Type*} {r : ℕ} (support : Finset Label)
+noncomputable def fieldInteractionOn {Label : Type*} {r : ℕ} (support : Finset Label)
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (legs : Label → Fin r → FieldLabel Mode) (g : Label → ℂ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
