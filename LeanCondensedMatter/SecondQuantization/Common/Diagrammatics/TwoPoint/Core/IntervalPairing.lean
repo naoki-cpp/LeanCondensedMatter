@@ -224,14 +224,6 @@ noncomputable def TwoPointDiagram.intervalBoundaryInteriorLegEquiv
       apply Subtype.ext
       simpa [f] using hright.symm
 
-/-- The fixed-point-free involution pairing the two new external ends
-with their two corresponding boundary legs. -/
-private def intervalBoundaryPairing : PairingOn (Fin 2 ⊕ Fin 2) :=
-  PairingOn.ofPartner (Equiv.sumComm (Fin 2) (Fin 2)) (by
-    constructor
-    · rintro (i | i) <;> rfl
-    · rintro (i | i) <;> simp)
-
 /-- Reindex the two new external ports, the two boundary ends and the
 unchanged interior legs into the augmented two-point leg domain. This
 equivalence also specifies the conjugation used by the pairing. -/
@@ -262,7 +254,7 @@ noncomputable def TwoPointDiagram.intervalAugmentedPairing
     PairingOn (Fin 2 ⊕
       {leg : Fin (2 * (2 * S.card + 1)) //
         twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) := by
-  exact (intervalBoundaryPairing.sumCongr
+  exact ((PairingOn.sumSwap (Fin 2)).sumCongr
     (d.interiorPairing earlier later)).transport
       (d.intervalAugmentedLegEquiv earlier later hEarlier hLater hne hpne).symm
 
@@ -371,10 +363,10 @@ theorem TwoPointDiagram.intervalAugmentedPairing_partner_external (i : Fin 2) :
       Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
         hEarlier hLater hne hpne) (Sum.inl i)) := rfl
   rw [← hl, ← hr]
-  change ((intervalBoundaryPairing.sumCongr
+  change (((PairingOn.sumSwap (Fin 2)).sumCongr
     (d.interiorPairing earlier later)).transport e.symm).partner
       (e (Sum.inl (Sum.inl i))) = e (Sum.inl (Sum.inr i))
-  simp [PairingOn.transport_partner, intervalBoundaryPairing]; rfl
+  simp [PairingOn.transport_partner, PairingOn.sumSwap]; rfl
 
 /-- The augmented pairing preserves the restricted interior partner. -/
 theorem TwoPointDiagram.intervalAugmentedPairing_partner_interior
@@ -394,7 +386,7 @@ theorem TwoPointDiagram.intervalAugmentedPairing_partner_interior
         hEarlier hLater hne hpne)
         (Sum.inr ((d.interiorPairing earlier later).partner i))) := rfl
   rw [← hl, ← hr]
-  change ((intervalBoundaryPairing.sumCongr
+  change (((PairingOn.sumSwap (Fin 2)).sumCongr
     (d.interiorPairing earlier later)).transport e.symm).partner
       (e (Sum.inr i)) = e (Sum.inr ((d.interiorPairing earlier later).partner i))
   simp [PairingOn.transport_partner]

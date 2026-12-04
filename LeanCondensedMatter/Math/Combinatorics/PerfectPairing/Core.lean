@@ -87,6 +87,13 @@ def PairingOn.ofPartner {α : Type*} (partner : Equiv.Perm α) (hpartner : IsPai
   partner_involutive := hpartner.1
   partner_ne := hpartner.2
 
+/-- Pair corresponding elements of two copies of an arbitrary type. -/
+def PairingOn.sumSwap (α : Type*) : PairingOn (α ⊕ α) :=
+  PairingOn.ofPartner (Equiv.sumComm α α) (by
+    constructor
+    · rintro (i | i) <;> rfl
+    · rintro (i | i) <;> simp)
+
 /-- The disjoint sum of two pairings. -/
 def PairingOn.sumCongr {α β : Type*} (left : PairingOn α) (right : PairingOn β) :
     PairingOn (α ⊕ β) :=
