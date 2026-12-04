@@ -9264,7 +9264,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs"
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap"
@@ -9272,7 +9272,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs"
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -125819,7 +125819,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexWeight",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -125828,7 +125828,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexWeight",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -137154,7 +137154,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_eq_of_orderSignature_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
     ],
     "dependencies": [
       "Combinatorics.stableTimedEventBeforeOrEqual_congr",
@@ -137165,7 +137165,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_eq_of_orderSignature_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -137695,7 +137695,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_eq_of_orderSignature_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ImaginaryTimeOrderSignature.0.SecondQuantization.Common.strictOrderSignature_eq_iff"
@@ -137704,7 +137704,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_eq_of_orderSignature_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -150217,7 +150217,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_referenceOrdered",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Orbit",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "At fixed physical external partition and interaction sizes, the\n**actual global source-label-constrained Dyson sum** for one owner shuffle\nis the transported-order sum for a fixed reference owner shuffle. ",
     "directWrapperTargetModule": null,
@@ -150262,7 +150262,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordered_globalLabels",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Orbit",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "Reindex **all physically connected Wick-block families** while\npreserving the external source labels of the assembled physical diagram,\nindependently of a block-dependent source-label type. The canonical\nDyson integral becomes its corresponding transported-order integral.\nNo local ordered-simplex integral is factorized in isolation. ",
     "directWrapperTargetModule": null,
@@ -150309,7 +150309,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrdered",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Orbit",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "The actual finite physical Dyson coefficient in a prescribed\nexternal-component partition and a prescribed interaction-size vector\nequals the complete owner-shuffle orbit on a single reference connected family.\nThe left side is the genuine physical Wick-diagram fiber, not a\ndefinition in terms of separately assembled blocks.\n\nThe right side retains the true integrated, transported global orders:\nthere is no symmetry assumption on an individual canonical ordered\nsimplex. This is the fixed-size physical coefficient identity; summing\nall size vectors and comparing with the graph-component shuffle orbit\nremain separate operations. ",
     "directWrapperTargetModule": null,
@@ -150449,7 +150449,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Amplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "A canonical Dyson integral of one **physical** diagram is the\nordered-simplex amplitude of its relabeled diagram with the global\ninteraction order transported accordingly. This is the exact termwise\nbridge needed before reindexing the physical fixed-partition fiber:\nit does **not** assert invariance of individual canonical Dyson\nintegrals under arbitrary interaction-slot permutations. ",
     "directWrapperTargetModule": null,
@@ -150629,7 +150629,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
     "externalAxioms": [],
     "docString": "The arbitrary-external fermionic Dyson fixed-time integrand is measurable\nand uniformly bounded on each finite interaction-time cube. ",
     "directWrapperTargetModule": null,
@@ -150643,7 +150643,7 @@
     "dependencies": [
       "SecondQuantization.Common.measurableSet_externalInsertionOrderSignatureFiber",
       "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber",
       "intervalIntegral.finiteSignatureBase_signature_eq",
       "intervalIntegral.measurableLocallyBounded_of_finite_continuous_signature"
     ],
@@ -150683,7 +150683,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentPairingValue",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude",
     "externalAxioms": [],
     "docString": "The concrete mixed pairing evaluation factors into the residual mixed inter-component fermionic\nsign and the standalone mixed pairing values of all connected components. ",
     "directWrapperTargetModule": null,
@@ -150732,7 +150732,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude_canonicalOrder",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Amplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "The physical Dyson amplitude is the ordered-simplex amplitude for\nthe increasing ambient interaction order. No factorial is introduced. ",
     "directWrapperTargetModule": null,
@@ -150779,7 +150779,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude_slotCongr",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Amplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "The *integrated* physical Dyson contribution is invariant when\ninteraction-vertex slots are relabeled together with the global\ninteraction order.\n\nThe key input is exact equality of the **full** Dyson-signed Wick\namplitudes on injective-time assignments. On the ordered simplex,\ninjectivity follows from strict antitonicity almost everywhere; the\nstrict-chamber congruence already accounts for the lower-dimensional\ntime-collision set. Importantly, the order must be transported along\n`e`: the canonical-order integral need not be invariant under an\narbitrary permutation when the order is held fixed. ",
     "directWrapperTargetModule": null,
@@ -150824,7 +150824,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Amplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "Integrating the Dyson-signed fixed-time amplitude is the integrated Dyson amplitude. ",
     "directWrapperTargetModule": null,
@@ -150876,7 +150876,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentPairingValue",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude",
     "externalAxioms": [],
     "docString": "The relative permutation between fixed and mixed component shuffles carries exactly the fixed\nexternal regrouping sign and the residual mixed inter-component crossing sign. ",
     "directWrapperTargetModule": null,
@@ -150925,7 +150925,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentPairingValue",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude",
     "externalAxioms": [],
     "docString": "Multiplying the mixed pairing value by the sign that carries fixed component-leg order to\nmixed-time component-leg order leaves the fixed external-component sign times the component-local\nmixed pairing values. This is a pairing-level identity; it does not assert factorization of the\nfull fixed-time amplitude. ",
     "directWrapperTargetModule": null,
@@ -150970,7 +150970,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_dysonAmplitude_eq_orderedDysonAmplitude",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral.Orbit",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
     "externalAxioms": [],
     "docString": "Relabeling the **physical** interaction vertices converts its canonical\nDyson integral into the corresponding transported-order integral of the\noriginal Wick diagram. This is the reverse direction of\n`dysonAmplitude_eq_slotCongr_orderedDysonAmplitude`, and notably it does\n*not* identify the two canonical-order integrals. ",
     "directWrapperTargetModule": null,
@@ -151060,7 +151060,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedAtomicFieldFamily_eq_of_injective",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.TimedField",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
     "externalAxioms": [],
     "docString": "Under an injective interaction-time assignment, the *actual*\nmixed-time field at each atomic position is unchanged by a permutation\nof quartic interaction vertices. External times may coincide with\ninteraction times: the mixed-time ordering is still preserved by the\nexternal-first tie convention.\n\nThis is an identity of `TimedField` values, before Gibbs contraction\nor fermionic crossing weights are applied. ",
     "directWrapperTargetModule": null,
@@ -151105,7 +151105,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedPairingValue_eq_of_injective",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.TimedField",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
     "externalAxioms": [],
     "docString": "Under distinct interaction times, both the actual physical\nmixed-time Wick pairing and its oriented free-Gibbs pair kernel agree\npointwise after arbitrary vertex reindexing. Consequently the full\nfermionic pairing evaluation, including its crossing weight, agrees. ",
     "directWrapperTargetModule": null,
@@ -161744,7 +161744,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionDysonCoefficient_eq_sum_externalSupportFiber",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FixedExternalFiberSum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries",
     "externalAxioms": [],
     "docString": "Reindex the integrated arbitrary-external Dyson coefficient by the externally supported\ninteraction slots and the vacuum-free external / quartic diagram pair. Only the external\nfactor carries the fixed-label constraint. ",
     "directWrapperTargetModule": null,
@@ -161788,7 +161788,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFiber",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FixedExternalFiberSum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries",
     "externalAxioms": [],
     "docString": "Group the external-support fibers by their number of interaction vertices.\n\nThis is the fixed-external coefficient in the cardinality coordinates needed for the binary\nexternal/vacuum slot-shuffle decomposition. No amplitude product is asserted here. ",
     "directWrapperTargetModule": null,
@@ -161877,7 +161877,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FixedExternalFiberSum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.CauchySeries",
     "externalAxioms": [],
     "docString": "Fixing external order `m` and vacuum order `k`, the integrated Dyson-amplitude\nsupport fibers can be summed in standard coordinates independent of the shuffle.\n\nThe external-label constraint and the full integrated amplitude are retained; identifying\nthe shuffle sum with a product of separate integrals is the subsequent analytic step. ",
     "directWrapperTargetModule": null,
@@ -162015,7 +162015,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.MixedAtomicDysonIntegral",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FreeGibbsWickExpansion",
     "externalAxioms": [],
     "docString": "At μ = 0, the mixed-atomic grand-canonical Dyson coefficient equals the existing\nintegrated fixed-external Wick-diagram coefficient at every perturbative\norder. The finite-sum/integral interchange follows from the proved\nchamberwise regularity of each diagram's Dyson integrand. ",
     "directWrapperTargetModule": null,
@@ -162153,14 +162153,14 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.TimedField",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
     "externalAxioms": [],
     "docString": "The actual finite-mode free-Gibbs contraction is invariant under the induced\nrelabeling of atomic legs, with both times and field labels pulled back along the\nsame slot maps. The endpoints retain the order `a, b`; reversing an *ambient\nnormalized pair* is a separate issue when transporting fermionic signs. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_position",
@@ -162170,7 +162170,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -162343,7 +162343,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumStandalone",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization",
     "externalAxioms": [],
     "docString": "Pointwise Dyson factorization with the external-support sector expressed as\na standalone diagram on its canonical consecutive slots. The vacuum factor\nretains its increasing complementary slot order and oriented Wick evaluation.\nThe vacuum-time chamber hypothesis preserves the orientation of the vacuum pairing. ",
     "directWrapperTargetModule": null,
@@ -162389,7 +162389,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_globalSign_mul_mixedPairingEvaluation_eq_localSign_mul",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization",
     "externalAxioms": [],
     "docString": "The ambient mixed-time permutation sign cancels the inter-sector pairing\ncrossing sign on a strictly antitone vacuum chamber. The remaining sign is\nexactly the genuine external-support local reordering sign; the two standalone\npairing evaluations keep their normalized endpoint orientations. ",
     "directWrapperTargetModule": null,
@@ -162434,7 +162434,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization",
     "externalAxioms": [],
     "docString": "The actual physical mixed-time pairing evaluation splits into its standalone\nexternal-support and ordered-vacuum evaluations, up to the fermionic sign of\nthe right-before-left inter-sector positions. The external pairing is first\ntransported into its own mixed-time atomic order; the vacuum vertices are in\na strictly antitone chamber. Neither kernel is assumed symmetric under\nreversal of the pair endpoints. ",
     "directWrapperTargetModule": null,
@@ -162452,7 +162452,7 @@
       "SecondQuantization.Common.externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_orderedMixedPosition",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_strictMono_of_localOrder",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -162582,7 +162582,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumStandalone",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization",
     "externalAxioms": [],
     "docString": "The external-support Dyson factor in a slot split is precisely the Dyson\namplitude of the canonical standalone diagram on its consecutive support slots.\nThe complementary vacuum sector occurs only in the identity permutation used\nto express the local fermionic sign. ",
     "directWrapperTargetModule": null,
@@ -162719,7 +162719,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_shiftedDispersion",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.MixedAtomicDysonIntegral",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.FreeGibbsWickExpansion",
     "externalAxioms": [],
     "docString": "Physical-H Dyson coefficients at explicit μ are transported to the effective\ndispersion with a scalar independent of the integration coordinates and order. ",
     "directWrapperTargetModule": null,
@@ -162951,7 +162951,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign",
     "externalAxioms": [],
     "docString": "For every vacuum-free physical Wick diagram, its source external-partition\nshuffle sign equals the sign obtained from the actual full-graph connected\ncomponents, with any chosen component order.\n\nThe proof uses the *sets of occupied ambient external slots*, rather than\ncasting between separately indexed local `Fin` types. The occupied sets agree\nby the exact connected-component/external-block equivalence, and the order\nindependence uses even external component sizes. ",
     "directWrapperTargetModule": null,
@@ -163000,7 +163000,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSourceSign",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign",
     "externalAxioms": [],
     "docString": "Grouping an external set into a single source block has trivial\nfermionic shuffle sign. This is the diagonal normalization needed for the\ntriangular source moment-to-cumulant transform. ",
     "directWrapperTargetModule": null,
@@ -166863,7 +166863,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.orderedExternalInsertionLegField_map",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.TimedField",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
     "externalAxioms": [],
     "docString": "Relabeling external and interaction slots preserves the concrete time-labelled field\non each canonical atomic leg. The maps need not be order preserving: this identity\nconcerns the identity of the field, not the fermionic permutation sign. ",
     "directWrapperTargetModule": null,
@@ -180925,8 +180925,8 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -180938,8 +180938,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs"
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
     ],
     "dependencies": [
       "Combinatorics.blockPair_apply"
@@ -180947,10 +180946,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs"
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181161,9 +181159,10 @@
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.pairingWeight_sidePairing"
     ],
     "dependencies": [
+      "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
       "Combinatorics.Pairing.sign_eq_of_presentsPairs",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.blockPair_sideListingPerm",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs"
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -181341,8 +181340,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_sideEndpoint",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs"
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing",
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_sideEndpoint"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.transport_partner"
@@ -181350,8 +181349,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_sideEndpoint",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs"
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing",
+      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_sideEndpoint"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -181439,52 +181438,6 @@
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePair_eq"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) (σ : Equiv.Perm (Fin m)),\n  (Combinatorics.sidePairing✝ e σ).PresentsPairs (Combinatorics.sideListingPerm✝ e σ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_presentsPairs",
-    "module": "LeanCondensedMatter.Math.Permutation.PairingBridge",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
-    ],
-    "dependencies": [
-      "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.blockPair_sideListingPerm",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -195088,6 +195041,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (externalTime : Fin (2 * E) → ℝ) (σ₀ σ : Fin n → ℝ),\n  SecondQuantization.Common.externalInsertionOrderSignature externalTime σ₀ =\n      SecondQuantization.Common.externalInsertionOrderSignature externalTime σ →\n    SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative✝ d ε β g externalTime\n        σ₀ σ =\n      d.dysonFixedTimeAmplitude ε β g externalTime σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
+      "SecondQuantization.Common.externalInsertionOrderSignature_eq_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)\n  (blockOrder :\n    ↥(SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).componentPartition.parts ≃\n      Fin (Fintype.card ↥(SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).componentPartition.parts)),\n  SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign externalTime σ *\n      d.mixedPairingValue ε β externalTime σ =\n    SecondQuantization.Fermionic.componentExternalOrderSign d blockOrder *\n      ∏ B,\n        SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign\n            (SecondQuantization.Common.ExternalInsertionDiagram.componentExternalTime d externalTime B)\n            (SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionTime d σ B) *\n          SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue\n            (SecondQuantization.Common.ExternalInsertionDiagram.componentOrderedDiagram d B) ε β\n            (SecondQuantization.Common.ExternalInsertionDiagram.componentExternalTime d externalTime B)\n            (SecondQuantization.Common.ExternalInsertionDiagram.componentInteractionTime d σ B)",
     "standardAxioms": [
       "Classical.choice",
@@ -195117,51 +195115,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (externalTime : Fin (2 * E) → ℝ) (σ₀ σ : Fin n → ℝ),\n  SecondQuantization.Common.externalInsertionOrderSignature externalTime σ₀ =\n      SecondQuantization.Common.externalInsertionOrderSignature externalTime σ →\n    SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative✝ d ε β g externalTime\n        σ₀ σ =\n      d.dysonFixedTimeAmplitude ε β g externalTime σ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DiagramRegularity",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons",
-      "SecondQuantization.Common.externalInsertionOrderSignature_eq_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -195448,6 +195401,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * (2 * T.card + E))),\n  have f := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have leg := SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f);\n  SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg a)))\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg b))) =\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ f) a b",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization",
+    "externalAxioms": [],
+    "docString": "The concrete mixed-time free-Gibbs contraction on the external half of an assembled\nslot split equals the contraction of its standalone external half. This compares the ordered\nendpoints, before normalized pair orientation and crossing signs are transported. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem",
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {E N m : ℕ} (T : Finset (Fin N)) (h : T.card = m)\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E N T)\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ),\n  have e := (T.orderIsoOfFin ⋯).symm.trans (Equiv.subtypeUnivEquiv ⋯).symm;\n  have e' := (T.orderIsoOfFin h).symm.trans (Equiv.subtypeUnivEquiv ⋯).symm;\n  (SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude\n      (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e ext) ε β g externalTime fun i =>\n      σ ↑((T.orderIsoOfFin ⋯) i)) =\n    SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude\n      (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e' ext) ε β g externalTime fun i =>\n      σ ↑((T.orderIsoOfFin h) i)",
     "standardAxioms": [
       "Classical.choice",
@@ -195518,51 +195516,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * (2 * T.card + E))),\n  have f := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have leg := SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f);\n  SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg a)))\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg b))) =\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ f) a b",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing",
-    "externalAxioms": [],
-    "docString": "The concrete mixed-time free-Gibbs contraction on the external half of an assembled\nslot split equals the contraction of its standalone external half. This compares the ordered\nendpoints, before normalized pair orientation and crossing signs are transported. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem",
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
