@@ -234,7 +234,7 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
     (intervalIntegral.measurableLocallyBounded_const
       ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)))).mul
       (intervalIntegral.Continuous.measurableLocallyBounded
-        (continuous_flatVertexLegPairingEvaluation ε β x.1 x.2))
+        (continuous_quarticLegPairingEvaluation ε β 0 x.1 x.2))
   calc
     _ = intervalIntegral.orderedSimplexIntegral m β
           (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) *

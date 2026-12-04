@@ -66,12 +66,5 @@ theorem continuous_quarticLegPairingEvaluation {n : ℕ}
       (fun p (τ : Fin n → ℝ) => τ (Common.orderedQuarticLegEquiv n p).1)
       (fun p => continuous_apply _))
 
-/-- Continuity of the canonical zero-chemical-potential pairing evaluation. -/
-theorem continuous_flatVertexLegPairingEvaluation {n : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (q : Fin n → QuarticVertexLabel Mode)
-    (pairing : Pairing (2 * n)) :
-    Continuous (fun τ : Fin n → ℝ => flatVertexLegPairingEvaluation ε β q τ pairing) :=
-  continuous_quarticLegPairingEvaluation ε β 0 q pairing
-
 end Fermionic
 end SecondQuantization

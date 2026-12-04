@@ -169,10 +169,7 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
                 quarticVertexSequenceOperator create annihilate
                   (fun i => (q i : QuarticVertexLabel Mode))) m k
       let e : ↥support × (Fin n → ↥support) ≃ (Fin (n + 1) → ↥support) :=
-        { toFun := fun p => Fin.cons p.1 p.2
-          invFun := fun q => (q 0, fun i => q i.succ)
-          left_inv := fun p => by simp
-          right_inv := fun q => by funext i; refine Fin.cases ?_ ?_ i <;> simp }
+        Fin.consEquiv (fun _ : Fin (n + 1) => ↥support)
       have hcomp (σ : ℝ) :
           (interactionPicture energy (quarticInteractionOn support create annihilate g) σ).comp
               (dysonCoeff energy (quarticInteractionOn support create annihilate g) n σ) =
@@ -343,23 +340,8 @@ theorem dysonCoeff_quarticInteraction_eq_sum [Fintype Mode]
     (Finset.univ : Finset (QuarticVertexLabel Mode)) g hcreate hannihilate n t
   calc
     dysonCoeff energy (quarticInteraction create annihilate g) n t =
-        dysonCoeff energy
-          (quarticInteractionOn (Finset.univ : Finset (QuarticVertexLabel Mode))
-            create annihilate g) n t := by
-      rfl
-    _ = ∑ q : Fin n → ↥(Finset.univ : Finset (QuarticVertexLabel Mode)),
-        quarticDysonSequenceCoeff ε g
-            (fun i => (q i : QuarticVertexLabel Mode)) t •
-          quarticVertexSequenceOperator create annihilate
-            (fun i => (q i : QuarticVertexLabel Mode)) := h
-    _ = ∑ q : Fin n → ↥(Finset.univ : Finset (QuarticVertexLabel Mode)), F (e q) := by
-      apply Finset.sum_congr rfl
-      intro q _
-      rfl
+        ∑ q : Fin n → ↥(Finset.univ : Finset (QuarticVertexLabel Mode)), F (e q) := h
     _ = ∑ q : Fin n → QuarticVertexLabel Mode, F q := Equiv.sum_comp e F
-    _ = ∑ q : Fin n → QuarticVertexLabel Mode,
-        quarticDysonSequenceCoeff ε g q t •
-          quarticVertexSequenceOperator create annihilate q := rfl
 
 
 end
