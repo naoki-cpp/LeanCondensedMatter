@@ -21,17 +21,17 @@ export Common (QuarticVertexLabel)
 /-- The quartic vertex operator, in fixed creation-creation-annihilation-annihilation order. -/
 noncomputable def quarticVertexOperator (q : Common.QuarticVertexLabel Mode) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.quarticVertexOperator create annihilate q
+  Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q
 
 /-- A fermionic quartic interaction supported on a finite set of vertex labels. -/
 noncomputable def quarticInteractionOn (support : Finset (Common.QuarticVertexLabel Mode))
     (g : Common.QuarticVertexLabel Mode → ℂ) : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.quarticInteractionOn support create annihilate g
+  Common.fieldInteractionOn support create annihilate Common.quarticLocalLeg g
 
 /-- The all-label quartic interaction on a finite mode type. -/
 noncomputable def quarticInteraction [Fintype Mode] (g : Common.QuarticVertexLabel Mode → ℂ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.quarticInteraction create annihilate g
+  Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
 
 end Fermionic
 end SecondQuantization

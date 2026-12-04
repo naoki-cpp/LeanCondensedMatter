@@ -1,8 +1,8 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.TwoPoint
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel
+import Mathlib.Tactic.LinearCombination
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
 
@@ -12,10 +12,9 @@ set_option linter.unusedFintypeInType false
 /-!
 # Concrete mixed free-boson Gibbs contractions
 
-Under the standard positive one-mode Boltzmann exponent assumption, summability of the mixed product
-`aᵢ aⱼ†` follows from the general finite ordered-product summability theorem on the infinite
-occupation space. The Bose denominator is nonzero under the same positivity hypothesis. The reverse
-contraction follows from the uniform free-field KMS rotation.
+The mixed contractions follow from CCR exchange, the uniform ladder KMS rotation, and linearity
+on the Gibbs domain of finite ordered products. No separate two-point double-series estimate is
+needed. The Bose denominator is nonzero under the positive Boltzmann exponent hypothesis.
 -/
 
 namespace SecondQuantization
@@ -40,44 +39,65 @@ theorem grandCanonicalGibbsExpectation_annihilate_comp_create_concrete
       if i = j then
         (1 - Complex.exp (((-(ε i - μ) * β : ℝ) : ℂ)))⁻¹ else 0 := by
   let ξ : Mode → ℝ := fun k => ε k - μ
-  change grandCanonicalGibbsExpectation ε β μ ((annihilate i).comp (create j)) =
-    if i = j then (1 - Complex.exp (((-(ξ i) * β : ℝ) : ℂ)))⁻¹ else 0
-  have hden : 1 - Complex.exp (((-(ξ i) * β : ℝ) : ℂ)) ≠ 0 := by
+  have hden : 1 - Complex.exp (((-(ξ j) * β : ℝ) : ℂ)) ≠ 0 := by
     apply sub_ne_zero.mpr
     intro heq
     have hre := Complex.re_eq_re_of_cexp_eq_cexp
       (heq.symm.trans Complex.exp_zero.symm)
-    have hzero : -(ξ i) * β = 0 := by simpa using hre
-    nlinarith [hpos i]
-  have hvalue :
-      grandCanonicalGibbsExpectation ε β μ ((annihilate i).comp (create j)) =
-        (if i = j then (1 : ℂ) else 0) /
-          (1 - Complex.exp ((-(ξ i) * β : ℝ) : ℂ)) := by
-    have hC1 : Common.heisenbergEvolve (freeEigenvalue ξ) (-β) (annihilate i) =
-        Complex.exp ((-(ξ i) * (-β) : ℝ) : ℂ) • annihilate i := by
-      have h := imaginaryTimeEvolve_annihilate ξ (-β) i
-      rwa [show ((-(ξ i) * (-β) : ℝ) : ℂ) = -((-β : ℝ) : ℂ) * (ξ i : ℂ) by push_cast; ring]
-    have hcomm : ScalarExchange.zetaCommutator (1 : ℂ) (annihilate i) (create j) =
-        (if i = j then (1 : ℂ) else 0) •
-          (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) := by
-      simpa using comm_annihilate_create i j
-    have hSummD := summable_imaginaryTimeEvolveFree_self ξ β hpos
-    have hRotate :=
-      summable_imaginaryTimeEvolveFree_comp_create_mul_annihilate ξ β hpos i j
-    have hpartition : Finsupp.tsumTrace
-        (Common.diagonalEvolution (freeEigenvalue ξ) (-β)) ≠ 0 := by
-      have hZ := grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos
-      simpa only [grandCanonicalAlgebraicPartition, imaginaryTimeEvolveFree] using hZ
-    simpa only [grandCanonicalGibbsExpectation, grandCanonicalAlgebraicPartition,
-      imaginaryTimeEvolveFree, one_mul] using
-      Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator
-        (freeEigenvalue ξ) β (-(ξ i)) (1 : ℂ)
-        (if i = j then (1 : ℂ) else 0) (annihilate i) (create j)
-        hC1 hcomm (by simpa only [imaginaryTimeEvolveFree] using hSummD)
-        (by simpa only [imaginaryTimeEvolveFree] using hRotate)
-        hpartition (by simpa only [one_mul] using hden)
+    have hzero : -(ξ j) * β = 0 := by simpa using hre
+    nlinarith [hpos j]
+  have hcomm : (annihilate i).comp (create j) =
+      (if i = j then (1 : ℂ) else 0) •
+        (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) +
+        (create j).comp (annihilate i) := by
+    simpa [FreeThermalField.operator, FreeThermalField.exchangeValue,
+      Common.FieldLabel.ladderOperator] using
+      (FreeThermalField.operator_comp_operator_eq_exchangeValue
+        (.annihilation i) (.creation j))
+  have hRmem : (create j).comp (annihilate i) ∈ grandCanonicalGibbsDomain ε β μ := by
+    simpa [FreeThermalField.operator, Common.FieldLabel.ladderOperator] using
+      (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
+        [(.creation j : FreeThermalField Mode), .annihilation i])
+  have hPmem : (if i = j then (1 : ℂ) else 0) •
+      (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) ∈
+        grandCanonicalGibbsDomain ε β μ :=
+    (grandCanonicalGibbsDomain ε β μ).smul_mem _
+      (by simpa using
+        (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
+          ([] : List (FreeThermalField Mode))))
+  have hpeel : grandCanonicalGibbsExpectation ε β μ ((annihilate i).comp (create j)) =
+      (if i = j then (1 : ℂ) else 0) +
+        grandCanonicalGibbsExpectation ε β μ ((create j).comp (annihilate i)) := by
+    calc
+      _ = (if i = j then (1 : ℂ) else 0) *
+          grandCanonicalGibbsExpectation ε β μ
+            (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) +
+          grandCanonicalGibbsExpectation ε β μ ((create j).comp (annihilate i)) := by
+        rw [hcomm]
+        unfold grandCanonicalGibbsExpectation
+        rw [LinearMap.comp_add, Finsupp.tsumTrace_add hPmem hRmem,
+          LinearMap.comp_smul, Finsupp.tsumTrace_smul, add_div, mul_div_assoc]
+      _ = _ := by rw [grandCanonicalGibbsExpectation_id ε β μ hpos, mul_one]
+  have hrotate := FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate
+    ε β μ (.creation j) (annihilate i)
+  simp only [FreeThermalField.operator, Common.FieldLabel.ladderOperator,
+    FreeThermalField.kmsFactor] at hrotate
+  have harg : -(β : ℂ) * ((ε j - μ : ℝ) : ℂ) =
+      ((-(ξ j) * β : ℝ) : ℂ) := by
+    dsimp [ξ]
+    push_cast
+    ring
+  rw [harg] at hrotate
+  have hvalue : grandCanonicalGibbsExpectation ε β μ ((annihilate i).comp (create j)) =
+      (if i = j then (1 : ℂ) else 0) /
+        (1 - Complex.exp (((-(ξ j) * β : ℝ) : ℂ))) := by
+    apply (eq_div_iff hden).2
+    linear_combination hpeel + hrotate
   rw [hvalue]
-  by_cases hij : i = j <;> simp [hij]
+  by_cases hij : i = j
+  · subst j
+    simp [ξ]
+  · simp [hij]
 
 /-- Grand-canonical creation/annihilation contraction under the KMS rotation
 generated by `K = H - μ N̂`, rather than physical time evolution under `H`.

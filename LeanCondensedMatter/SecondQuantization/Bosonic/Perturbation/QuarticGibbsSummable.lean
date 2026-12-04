@@ -33,7 +33,7 @@ theorem quarticInteractionOn_mem_grandCanonicalGibbsDomain
   exact Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun q hq =>
     (grandCanonicalGibbsDomain ε β μ).smul_mem (g q) (by
       simpa only [FreeThermalField.orderedProduct, List.map_ofFn, Function.comp_def,
-        FreeThermalField.operator, quarticVertexOperator, Common.quarticVertexOperator,
+        FreeThermalField.operator, quarticVertexOperator, Common.fieldVertexOperator,
         Common.orderedOperatorProduct] using
         (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
           (List.ofFn (Common.quarticLocalLeg q))))

@@ -452,9 +452,8 @@ Normalized two-point trace algebra is owned by
 `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean`. Its theorem accepts arbitrary
 configuration types, a summable partition diagonal and rotated double series, and explicit nonzero
 partition and exchange denominators. The finite Gibbs expectation specializes it using automatic
-finite summability and the density-state trace bridge. The concrete bosonic two-point expectation
-supplies its occupation-space summability proofs; no countability or product-domain closure is
-assumed by the common theorem.
+finite summability and the density-state trace bridge. The concrete bosonic contractions instead use ladder trace cyclicity and CCR exchange with
+summability of finite ordered products. No arbitrary product-domain closure is assumed.
 
 ## Finite operator realizations
 

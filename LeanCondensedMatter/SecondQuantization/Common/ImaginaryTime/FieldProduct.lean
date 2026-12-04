@@ -41,11 +41,9 @@ theorem heisenbergEvolve_fieldProduct
     (hannihilate : ∀ i, heisenbergEvolve energy τ (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
     heisenbergEvolve energy τ
-        (orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate)
-          (legs q)) =
+        (fieldVertexOperator create annihilate legs q) =
       vertexTimeFactor ε legs q τ •
-        orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate)
-          (legs q) := by
+        fieldVertexOperator create annihilate legs q := by
   exact heisenbergEvolve_prod_ofFn_eq_smul energy τ
     (fun l => (legs q l).ladderOperator create annihilate)
     (fun l => (legs q l).energyShift ε) (fun l => by

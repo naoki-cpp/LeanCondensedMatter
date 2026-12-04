@@ -39,10 +39,10 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
         ∑ q : Fin n → ↥support,
           Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
               (fun i => (q i : QuarticVertexLabel Mode)) t •
-            Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate)
+            Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg)
               (fun i => (q i : QuarticVertexLabel Mode)) := by
   exact Common.dysonCoeff_finset_sum_smul_eq_sum_sequences (freeEigenvalue ε)
-    (Common.quarticVertexOperator create annihilate) support
+    (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) support
     (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
     (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
     (fun τ q => Common.heisenbergEvolve_fieldProduct (freeEigenvalue ε) ε

@@ -83,26 +83,26 @@ private theorem prod_timedFieldOperator_quarticLegFieldForSequence
     ∀ (n : ℕ) (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ),
       List.prod (List.ofFn (fun p => timedFieldOperator ε (quarticLegFieldForSequence q τ p))) =
         Common.sequenceInteractionPicture (fermionEnergy ε)
-                (Common.quarticVertexOperator create annihilate) q τ := by
+                (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q τ := by
   intro n q τ
   simp_rw [quarticLegFieldForSequence, timedFieldOperator_eq_imaginaryTimeEvolve]
   change
     (List.ofFn (Common.orderedQuarticLegFamily
       (fun i : Fin n => fun l : Fin 4 =>
         Common.heisenbergEvolve (fermionEnergy ε) (τ i)
-          (Common.quarticLocalLegOperator create annihilate (q i) l)))).prod =
+          ((Common.quarticLocalLeg (q i) l).ladderOperator create annihilate)))).prod =
       (List.ofFn (fun i : Fin n =>
         Common.heisenbergEvolve (fermionEnergy ε) (τ i)
-          (Common.quarticVertexOperator create annihilate (q i)))).prod
+          (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q i)))).prod
   refine (Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
     (show 2 * (2 * n) = n * 4 by ring)
     (fun i l => Common.heisenbergEvolve (fermionEnergy ε) (τ i)
-      (Common.quarticLocalLegOperator create annihilate (q i) l))).trans ?_
+      ((Common.quarticLocalLeg (q i) l).ladderOperator create annihilate))).trans ?_
   apply congrArg List.prod
   apply congrArg List.ofFn
   funext i
-  simp only [Common.quarticVertexOperator, Common.orderedOperatorProduct,
-        map_list_prod, List.map_ofFn, Function.comp_def, Common.quarticLocalLegOperator]
+  simp only [Common.fieldVertexOperator, Common.orderedOperatorProduct,
+        map_list_prod, List.map_ofFn, Function.comp_def]
 
 variable [Fintype Mode]
 
@@ -147,7 +147,7 @@ theorem finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_expl
         intervalIntegral.orderedSimplexIntegral S.card β
           (fun τ => Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
             (Common.sequenceInteractionPicture (fermionEnergy ε)
-                (Common.quarticVertexOperator create annihilate) q τ))) =
+                (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q τ))) =
       ∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
         ∑ pairing : Pairing (2 * S.card),
           intervalIntegral.orderedSimplexIntegral S.card β
@@ -162,7 +162,7 @@ theorem finiteGibbsExpectation_dysonCoeff_quarticInteraction_eq_sum_pairing_expl
     have hpoint (τ : Fin S.card → ℝ) :
         Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
           (Common.sequenceInteractionPicture (fermionEnergy ε)
-                (Common.quarticVertexOperator create annihilate) q τ) =
+                (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q τ) =
           ∑ pairing : Pairing (2 * S.card),
             pairing.evaluation (pairing.weight Common.Statistics.fermion)
               (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
