@@ -27,14 +27,11 @@ noncomputable def orderedQuarticLegFamily {α : Type*} {n : ℕ}
     let vl := orderedQuarticLegEquiv n p
     f vl.1 vl.2
 
-/-- Equivalence between ordered vertex slots and vertices of a finite vertex set. -/
-noncomputable def quarticVertexEquiv (S : Finset (Fin N)) : Fin S.card ≃ (↥S) :=
-  (finCongr (Fintype.card_coe S)).symm.trans (Fintype.equivFin (↥S)).symm
-
 /-- A flattened position is a vertex of `S` together with a local leg. -/
 noncomputable def quarticLegEquiv (S : Finset (Fin N)) :
     Fin (2 * (2 * S.card)) ≃ (↥S) × Fin 4 :=
-  (orderedQuarticLegEquiv S.card).trans ((quarticVertexEquiv S).prodCongr (Equiv.refl (Fin 4)))
+  (orderedQuarticLegEquiv S.card).trans (((finCongr (Fintype.card_coe S)).symm.trans
+    (Fintype.equivFin (↥S)).symm).prodCongr (Equiv.refl (Fin 4)))
 
 end Common
 end SecondQuantization
