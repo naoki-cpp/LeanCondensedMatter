@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant
-import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Factorization
 import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries
 

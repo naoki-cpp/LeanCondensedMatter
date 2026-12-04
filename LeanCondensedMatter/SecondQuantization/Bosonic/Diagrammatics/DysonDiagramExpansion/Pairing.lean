@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.DysonAmplitude
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
@@ -84,16 +85,30 @@ noncomputable def QuarticDiagram.orderedDysonThermalAmplitude
   Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g (fun i => d.vertexLabel (order i)) t *
     QuarticDiagram.orderedThermalPairingValue ε β μ d order
 
-/-- Physical bosonic quartic Dyson diagram amplitude, summed over all global vertex orders.
-The ordered-simplex regions associated with these orders are the pieces that shuffle-factorize over
-connected components, so this physical amplitude is a sum over orders, with no factorial
-averaging. -/
+/-- Physical bosonic vacuum amplitude using the shared Dyson integral with static thermal fields. -/
 noncomputable def QuarticDiagram.dysonThermalAmplitude
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {N : ℕ} {S : Finset (Fin N)}
     (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) (t : ℝ) : ℂ :=
-  ∑ order : Common.QuarticVertexOrder S,
-    QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t
+  d.dysonAmplitude g (Common.vertexTimeFactor ε Common.quarticLocalLeg)
+    (fun q p _ => p.evaluation (p.weight .boson)
+      (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+        (quarticFreeThermalFieldFamily q a) (quarticFreeThermalFieldFamily q b))) t
+
+/-- The shared vacuum amplitude factors over the connected components. -/
+theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
+    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    {N : ℕ} {S : Finset (Fin N)}
+    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) (t : ℝ) :
+    QuarticDiagram.dysonThermalAmplitude ε β μ g d t =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        QuarticDiagram.dysonThermalAmplitude ε β μ g (d.restrictComponent B.2) t := by
+  exact d.dysonAmplitude_eq_prod_components g
+    (Common.vertexTimeFactor ε Common.quarticLocalLeg)
+    (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
+    .boson (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
+    (freeThermalPairValue (fun i => ε i - μ) β) _ (fun _ _ _ _ => rfl)
+    (fun _ _ _ => continuous_const) t
 
 end
 
@@ -259,7 +274,18 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dy
           QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t := by
       rw [Finset.sum_comm]
     _ = ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        QuarticDiagram.dysonThermalAmplitude ε β μ g d t := rfl
+        QuarticDiagram.dysonThermalAmplitude ε β μ g d t := by
+      apply Finset.sum_congr rfl
+      intro d _
+      unfold QuarticDiagram.dysonThermalAmplitude Common.QuarticDiagram.dysonAmplitude
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro order _
+      unfold QuarticDiagram.orderedDysonThermalAmplitude Common.dysonSequenceCoeff
+      rw [intervalIntegral.orderedSimplexIntegral_smul,
+        Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
+      unfold QuarticDiagram.orderedThermalPairingValue
+      ring
 
 end
 end Bosonic
