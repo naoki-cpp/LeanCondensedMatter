@@ -461,6 +461,29 @@ theorem externalSubsetMomentSeries_grouped_cumulant
     symm
     exact Finset.prod_eq_zero (Finset.mem_univ B) (by rw [hz, mul_zero])
 
+/-- A two-slot subset has only a single connected component after vacuum
+normalization. -/
+theorem externalSubsetMomentSeries_eq_connected_of_card_two
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    (S : Finset (Fin (2 * E))) (hcard : S.card = 2) :
+    externalSubsetMomentSeries ε β g labels times S =
+      externalSubsetConnectedDiagramSeries ε β g labels times S := by
+  have hEmpty : S ≠ ∅ := by
+    intro h
+    simp [h] at hcard
+  have hEven : Even S.card := by rw [hcard]; decide
+  simp only [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries,
+    hEmpty, hEven, dite_eq_left]
+  have hK : S.card / 2 = 1 := by omega
+  have htwo : ∀ (ls : Fin (2 * (S.card / 2)) → Common.FieldLabel Mode)
+      (ts : Fin (2 * (S.card / 2)) → ℝ),
+      vacuumFreeExternalInsertionDysonSeries ε β g ls ts =
+        connectedExternalInsertionDysonSeries ε β g ls ts := by
+    rw [hK]
+    exact vacuumFreeExternalInsertionDysonSeries_eq_connected_two ε β g
+  exact htwo _ _
+
 /-- The *physical* signed external-source moment identity holds
 unconditionally for two external fermion insertions. A nonempty even
 subset of two slots has cardinality two, and every proper nonempty
@@ -494,17 +517,8 @@ theorem externalSubsetMomentSeries_eq_signedConnected_two
     · exact (externalSubsetSeries_eq_zero_of_odd (E := 1)
         ε β g labels times B (by simp [hone])).2
   calc
-    _ = externalSubsetConnectedDiagramSeries (E := 1) ε β g labels times S := by
-      simp only [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries,
-        hEmpty, hEven, dite_eq_left]
-      have hK : S.card / 2 = 1 := by omega
-      have htwo : ∀ (ls : Fin (2 * (S.card / 2)) → Common.FieldLabel Mode)
-          (ts : Fin (2 * (S.card / 2)) → ℝ),
-          vacuumFreeExternalInsertionDysonSeries ε β g ls ts =
-            connectedExternalInsertionDysonSeries ε β g ls ts := by
-        rw [hK]
-        exact vacuumFreeExternalInsertionDysonSeries_eq_connected_two ε β g
-      exact htwo _ _
+    _ = externalSubsetConnectedDiagramSeries (E := 1) ε β g labels times S :=
+      externalSubsetMomentSeries_eq_connected_of_card_two (E := 1) ε β g labels times S hcard
     _ = _ :=
       (Finpartition.weightedMomentFromCumulant_eq_of_proper_zero
         (fun _ π => PowerSeries.C (externalPartitionSourceSign (E := 1) π))

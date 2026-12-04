@@ -548,21 +548,6 @@ def currentPairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
-private theorem currentPairPartition_card :
-    ∀ B ∈ currentPairPartition.parts, B.card = 2 := by decide
-
-/-- The two adjacent current pairs are separated even blocks. -/
-private theorem externalPartitionSourceSign_currentPairPartition :
-    externalPartitionSourceSign (E := 2) currentPairPartition = 1 := by
-  have hsep : ∀ B ∈ currentPairPartition.parts, ∀ C ∈ currentPairPartition.parts,
-      B ≠ C → (∀ x ∈ B, ∀ y ∈ C, x < y) ∨ (∀ x ∈ B, ∀ y ∈ C, y < x) := by decide
-  apply externalPartitionSourceSign_eq_one_of_separated
-  · intro B
-    rw [currentPairPartition_card B.1 B.2]
-    decide
-  · intro B C hne
-    exact hsep B.1 B.2 C.1 C.2 (fun h => hne (Subtype.ext h))
-
 /-- Vacuum normalization with four external slots, expressed in the ambient
 subset-moment API. -/
 private theorem currentFullSubsetMoment_eq_vacuumFree
@@ -612,29 +597,43 @@ theorem vacuumFreePairedCurrentSeries_sub_singleCurrentProduct_eq_sum
             (externalSubsetConnectedDiagramSeries (E := 2) ε β g
               (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π := by
   classical
-  let κ := externalSubsetConnectedDiagramSeries (E := 2) ε β g
+  let M := externalSubsetMomentSeries (E := 2) ε β g
     (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
-  have hodd : ∀ B : Finset (Fin 4), ¬ Even B.card → κ B = 0 := by
-    intro B hB
-    exact (externalSubsetSeries_eq_zero_of_odd (E := 2) ε β g
-      (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ') B hB).2
-  rw [← Finpartition.sum_sub_pair_partition_eq_sum_filter_not_le currentPairPartition κ
-    (fun π => PowerSeries.C (externalPartitionSourceSign (E := 2) π)) currentPairPartition_card hodd,
-    ← currentFullSubsetMoment_eq_vacuumFree,
-    externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
-    externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
+  have hcard : ∀ B ∈ currentPairPartition.parts, B.card = 2 := by decide
+  have hsep : ∀ B ∈ currentPairPartition.parts, ∀ C ∈ currentPairPartition.parts,
+      B ≠ C → (∀ x ∈ B, ∀ y ∈ C, x < y) ∨ (∀ x ∈ B, ∀ y ∈ C, y < x) := by decide
+  have hgroup := externalSubsetMomentSeries_grouped_cumulant (E := 2) ε β hβ g
+    (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
+    currentPairPartition (fun B => by rw [hcard B.1 B.2]; decide)
+    (fun B C hne => hsep B.1 B.2 C.1 C.2 (fun h => hne (Subtype.ext h)))
+  have hselect : (Finset.univ.filter (fun π : Finpartition (Finset.univ : Finset (Fin 4)) =>
+      ∀ σ, currentPairPartition ≤ σ → π ≤ σ → σ = ⊤)) =
+      Finset.univ.filter (fun π => ¬ π ≤ currentPairPartition) := by
+    ext π
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Finpartition.common_coarsening_eq_top_iff_not_le_of_card_two
+      currentPairPartition π (by decide)
+  rw [hselect] at hgroup
+  rw [← hgroup]
+  change _ = Finpartition.cumulantFromMoment
+    (fun C : Finset (Finset (Fin 4)) => M (C.biUnion id))
+    ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4)))
+  rw [Finpartition.cumulantFromMoment_pair _
+    (by decide : ({0, 1} : Finset (Fin 4)) ≠ {2, 3})]
+  have hu : ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))).biUnion id = Finset.univ := by decide
+  rw [hu]
+  simp only [Finset.biUnion_singleton, id_eq]
+  rw [← currentFullSubsetMoment_eq_vacuumFree]
+  change M Finset.univ - _ = M Finset.univ - M {0, 1} * M {2, 3}
   congr 1
-  symm
-  rw [externalPartitionSourceSign_currentPairPartition, map_one, one_mul]
-  change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
-  rw [Finset.prod_insert (by decide :
-    ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
-  simp only [Finset.prod_singleton, κ]
-  rw [externalSubsetConnectedDiagramSeries_pair (E := 2) ε β g
-      (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
+  unfold M
+  rw [externalSubsetMomentSeries_eq_connected_of_card_two (E := 2) ε β g _ _
+      {0, 1} (by decide),
+    externalSubsetMomentSeries_eq_connected_of_card_two (E := 2) ε β g _ _
+      {2, 3} (by decide),
+    externalSubsetConnectedDiagramSeries_pair (E := 2) ε β g _ _
       (by decide : (0 : Fin 4) < 1),
-    externalSubsetConnectedDiagramSeries_pair (E := 2) ε β g
-      (pairedCurrentExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
+    externalSubsetConnectedDiagramSeries_pair (E := 2) ε β g _ _
       (by decide : (2 : Fin 4) < 3)]
   unfold singleCurrentDiagramSeries
   congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl

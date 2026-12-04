@@ -145,4 +145,19 @@ theorem restrict_self_part_eq_top (σ : Finpartition a) {B : Finset α} (hB : B 
   subst D
   exact ⟨B, mem_restrict_iff.2 ⟨σ.ne_bot hB, B, hB, inf_idem B⟩, le_rfl⟩
 
+/-- A two-element set has only its discrete and indiscrete partitions. -/
+theorem eq_bot_or_eq_top_of_card_two {S : Finset α} (hcard : S.card = 2)
+    (π : Finpartition S) : π = ⊥ ∨ π = ⊤ := by
+  classical
+  by_cases h : π = ⊤
+  · exact Or.inr h
+  · left
+    apply le_antisymm _ bot_le
+    intro B hB
+    have hlt := Finset.card_lt_card (part_ssubset_of_ne_top π h hB)
+    have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts hB)
+    have hc : B.card = 1 := by omega
+    obtain ⟨x, rfl⟩ := Finset.card_eq_one.mp hc
+    exact ⟨{x}, Finpartition.mem_bot_iff.mpr ⟨x, π.le hB (by simp), rfl⟩, le_rfl⟩
+
 end Finpartition

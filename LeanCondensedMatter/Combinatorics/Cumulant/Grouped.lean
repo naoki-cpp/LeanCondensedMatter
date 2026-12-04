@@ -151,43 +151,72 @@ theorem cumulantFromMoment_grouped_weightedMomentFromCumulant
     _ = _ := sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected ρ
       (fun π => w S π * partitionProduct κ π)
 
-open Classical in
-/-- If the grouping consists of pairs and odd block weights vanish, a refinement
-of the grouping other than the grouping itself contributes zero. Thus subtracting
-the separated-pair term removes every nonmixing partition. For a grouping of two
-pairs this is the connected composite two-point moment. For more than two groups
-it is not in general the full grouped cumulant. -/
-theorem sum_sub_pair_partition_eq_sum_filter_not_le
-    (ρ : Finpartition S) (κ : Finset α → R) (w : Finpartition S → R)
-    (hpair : ∀ B ∈ ρ.parts, B.card = 2)
-    (hodd : ∀ B : Finset α, ¬ Even B.card → κ B = 0) :
-    (∑ π : Finpartition S, w π * partitionProduct κ π) - w ρ * partitionProduct κ ρ =
-      ∑ π ∈ Finset.univ.filter (fun π => ¬ π ≤ ρ), w π * partitionProduct κ π := by
+/-- A two-block grouping is connected precisely when the elementary partition
+does not refine the grouping. -/
+theorem common_coarsening_eq_top_iff_not_le_of_card_two
+    (ρ π : Finpartition S) (hcard : ρ.parts.card = 2) :
+    (∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤) ↔ ¬ π ≤ ρ := by
   classical
-  rw [← Finset.sum_erase_add Finset.univ (fun π => w π * partitionProduct κ π)
-    (Finset.mem_univ ρ), add_sub_cancel_right]
-  symm
-  apply Finset.sum_subset
-  · intro π hπ
-    exact Finset.mem_erase.mpr
-      ⟨fun h => (Finset.mem_filter.mp hπ).2 (h ▸ le_rfl), Finset.mem_univ _⟩
-  · intro π hπ hn
-    have href : π ≤ ρ := by
-      by_contra h
-      exact hn (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-    obtain ⟨A, hA, hAodd⟩ : ∃ A ∈ π.parts, ¬ Even A.card := by
-      by_contra! heven
-      have heq : π = ρ := by
-        apply le_antisymm href
-        intro B hB
-        obtain ⟨A, hA, hAB⟩ := exists_le_of_le href hB
-        have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts hA)
-        have hle := Finset.card_le_card hAB
-        have hBcard := hpair B hB
-        obtain ⟨k, hk⟩ := heven A hA
-        have hBA : B ≤ A := (Finset.eq_of_subset_of_card_le hAB (by omega)).ge
-        exact ⟨A, hA, hBA⟩
-      exact (Finset.mem_erase.mp hπ).1 heq
-    rw [partitionProduct, Finset.prod_eq_zero hA (hodd A hAodd), mul_zero]
+  have hn : ρ ≠ ⊤ := by
+    intro h
+    have hc := Finset.card_le_card (parts_top_subset S)
+    rw [← h, hcard, Finset.card_singleton] at hc
+    omega
+  constructor
+  · intro h hp
+    exact hn (h ρ le_rfl hp)
+  · intro h σ hρ hπ
+    let e := coarseningsOrderIsoBlockPartitions ρ
+    let b : {τ : Finpartition S // ρ ≤ τ} := ⟨ρ, le_rfl⟩
+    let t : {τ : Finpartition S // ρ ≤ τ} := ⟨⊤, le_top⟩
+    have hb : e b = ⊥ := by
+      apply le_antisymm _ bot_le
+      have hle : b ≤ e.symm ⊥ := (e.symm ⊥).2
+      simpa using e.monotone hle
+    have ht : e t = ⊤ := by
+      apply le_antisymm le_top
+      have hle : e.symm ⊤ ≤ t := by
+        change (e.symm ⊤).1 ≤ (⊤ : Finpartition S)
+        exact le_top
+      simpa using e.monotone hle
+    rcases eq_bot_or_eq_top_of_card_two hcard (e ⟨σ, hρ⟩) with hs | hs
+    · have he := congrArg Subtype.val (e.injective (hs.trans hb.symm))
+      exact (h (he ▸ hπ)).elim
+    · exact congrArg Subtype.val (e.injective (hs.trans ht.symm))
+
+/-- The ordinary second cumulant is the joint moment minus the product of the
+two one-variable moments. -/
+theorem cumulantFromMoment_pair (m : Finset α → R) {a b : α} (hab : a ≠ b) :
+    cumulantFromMoment m {a, b} = m {a, b} - m {a} * m {b} := by
+  classical
+  let T : Finset α := {a, b}
+  have hcard : T.card = 2 := by simp [T, hab]
+  have hT : T ≠ ∅ := by simp [T]
+  have hne : (⊥ : Finpartition T) ≠ ⊤ := by
+    intro h
+    have hc := Finset.card_le_card (parts_top_subset T)
+    rw [← h, card_bot, hcard, Finset.card_singleton] at hc
+    omega
+  have hu : (Finset.univ : Finset (Finpartition T)) = {⊤, ⊥} := by
+    ext π
+    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    exact (eq_bot_or_eq_top_of_card_two hcard π).elim Or.inr Or.inl
+  have hI : Finset.Icc (⊥ : Finpartition T) ⊤ = Finset.univ := by
+    ext π
+    simp
+  have hmu := sum_Icc_mu_left (𝕜 := R) (⊥ : Finpartition T) ⊤
+  rw [hI, hu, Finset.sum_insert (by simpa using Ne.symm hne),
+    Finset.sum_singleton, mu_self, ite_eq_right hne] at hmu
+  have hm : mu R (⊥ : Finpartition T) ⊤ = -1 := by
+    calc
+      _ = (1 + mu R (⊥ : Finpartition T) ⊤) - 1 := by rw [add_comm, add_sub_cancel_right]
+      _ = -1 := by rw [hmu]; simp
+  change cumulantFromMoment m T = _
+  rw [cumulantFromMoment, hu, Finset.sum_insert (by simpa using Ne.symm hne),
+    Finset.sum_singleton, mu_self, one_mul, partitionProduct_top hT, hm, neg_one_mul]
+  have hp : partitionProduct m (⊥ : Finpartition T) = m {a} * m {b} := by
+    rw [partitionProduct, parts_bot, Finset.prod_map]
+    simp [T, hab]
+  rw [hp, sub_eq_add_neg]
 
 end Finpartition
