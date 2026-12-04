@@ -40,7 +40,7 @@ namespace Validation
 
 open QuantumTheory.PeierlsPhase
 
-open _root_.SecondQuantization.Fermionic.Lattice Transport
+open _root_.SecondQuantization.Fermionic.Lattice
 
 noncomputable section
 
