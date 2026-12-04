@@ -131,7 +131,7 @@ private theorem completedQuarticVertexOperator_algebraicCore_aux
     (q : Common.QuarticVertexLabel Mode) (x : FockSpace Mode) :
     ∃ h : algebraicToCompleted x ∈ (completedQuarticVertexOperator q).domain,
       completedQuarticVertexOperator q ⟨algebraicToCompleted x, h⟩ =
-        algebraicToCompleted (Common.quarticVertexOperator create annihilate q x) := by
+        algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q x) := by
   let p1 := (completedAnnihilate q.annihilate₂).compOnDomain
     (completedAnnihilate q.annihilate₁)
   let a1 := (annihilate q.annihilate₂).comp (annihilate q.annihilate₁)
@@ -175,7 +175,7 @@ theorem completedQuarticVertexOperator_algebraicCore
     completedQuarticVertexOperator q
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticVertexOperator_domain q x⟩ =
-      algebraicToCompleted (Common.quarticVertexOperator create annihilate q x) := by
+      algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q x) := by
   exact (completedQuarticVertexOperator_algebraicCore_aux q x).choose_spec
 
 /-- The exact domain of every completed quartic vertex is dense. -/
@@ -262,7 +262,7 @@ theorem completedQuarticInteractionOn_algebraicCore
     completedQuarticInteractionOn support g
         ⟨algebraicToCompleted x,
           algebraicToCompleted_mem_completedQuarticInteractionDomain support x⟩ =
-      algebraicToCompleted (Common.quarticInteractionOn support create annihilate g x) := by
+      algebraicToCompleted (Common.fieldInteractionOn support create annihilate Common.quarticLocalLeg g x) := by
   classical
   change
     (∑ q ∈ support.attach, g q.1 •
@@ -271,7 +271,7 @@ theorem completedQuarticInteractionOn_algebraicCore
           algebraicToCompleted_mem_completedQuarticInteractionDomain support x⟩ =
       _
   simp only [LinearMap.sum_apply, LinearMap.smul_apply]
-  rw [Common.quarticInteractionOn, LinearMap.sum_apply, map_sum]
+  rw [Common.fieldInteractionOn, LinearMap.sum_apply, map_sum]
   conv_rhs => rw [← Finset.sum_attach]
   apply Finset.sum_congr rfl
   intro q hq
@@ -283,7 +283,7 @@ theorem completedQuarticInteractionOn_algebraicCore
           completedQuarticInteractionDomain_le support q
             (algebraicToCompleted_mem_completedQuarticInteractionDomain support x)⟩ =
       algebraicToCompleted
-        (Common.quarticVertexOperator create annihilate q.1 x)
+        (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q.1 x)
   simpa using completedQuarticVertexOperator_algebraicCore q.1 x
 
 end

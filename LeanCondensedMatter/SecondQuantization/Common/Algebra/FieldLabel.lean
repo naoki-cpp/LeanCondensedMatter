@@ -1,4 +1,5 @@
 import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.BigOperators.Fin
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 
@@ -61,6 +62,20 @@ def totalEnergyShift {n : ℕ} (ε : Mode → ℝ) (fields : Fin n → FieldLabe
   ∑ i, (fields i).energyShift ε
 
 end FieldLabel
+
+/-- Ordered product for a vertex described by any finite family of ladder fields. -/
+noncomputable abbrev fieldVertexOperator {Label : Type*} {r : ℕ}
+    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (legs : Label → Fin r → FieldLabel Mode) (q : Label) :
+    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate) (legs q)
+
+/-- Interaction on a finite set of labels, with no restriction on the ambient label type. -/
+def fieldInteractionOn {Label : Type*} {r : ℕ} (support : Finset Label)
+    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (legs : Label → Fin r → FieldLabel Mode) (g : Label → ℂ) :
+    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  ∑ q ∈ support, g q • fieldVertexOperator create annihilate legs q
 
 /-- The canonical external labels for `T c_i(τ) c_j†(τ')`: external slot `0` is annihilation
 mode `i`, and external slot `1` is creation mode `j`. -/

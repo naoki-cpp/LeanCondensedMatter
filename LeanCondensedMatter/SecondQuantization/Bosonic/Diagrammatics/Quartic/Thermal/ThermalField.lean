@@ -41,7 +41,7 @@ bosonic Gibbs/Wick layer. -/
 theorem quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct {n : ℕ}
     (q : Fin n → QuarticVertexLabel Mode) :
     quarticFreeThermalOrderedProduct q =
-      Common.orderedOperatorProduct (Common.quarticVertexOperator Bosonic.create Bosonic.annihilate) q := by
+      Common.orderedOperatorProduct (Common.fieldVertexOperator Bosonic.create Bosonic.annihilate Common.quarticLocalLeg) q := by
   simp only [quarticFreeThermalOrderedProduct, FreeThermalField.orderedProduct, List.map_ofFn,
     quarticFreeThermalFieldFamily, Common.orderedOperatorProduct]
   exact Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
