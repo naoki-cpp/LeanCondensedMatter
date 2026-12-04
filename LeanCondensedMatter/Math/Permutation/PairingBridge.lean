@@ -93,11 +93,12 @@ private noncomputable def sidePairingEquiv (e : SideSplitting m) :
   left_inv σ := by
     apply Equiv.ext
     intro i
-    change (sidePairing e σ).sideMatching e
-      (fun j => ⟨σ j, sidePairing_partner_inl e σ j⟩) i = σ i
-    apply Sum.inr.inj
-    apply e.injective
-    rw [← Pairing.partner_sideMatching, sidePairing_partner_inl]
+    have hB : (sidePairing e σ).IsBipartite e :=
+      fun j => ⟨σ j, sidePairing_partner_inl e σ j⟩
+    change (sidePairing e σ).sideMatching e hB i = σ i
+    have h := Pairing.partner_sideMatching e hB i
+    rw [sidePairing_partner_inl] at h
+    exact (Sum.inr.inj (e.injective h)).symm
   right_inv P := by
     apply Subtype.ext
     change sidePairing e (P.1.sideMatching e P.2) = P.1
