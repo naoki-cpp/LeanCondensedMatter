@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorTheory.Diagonal
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 
 /-!
@@ -22,7 +23,8 @@ def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (hZ : 0 < ∑' i, a i) : DensityOperator H := by
   let T := HilbertBasis.diagonalOp b (fun i => (a i : ℂ))
   let hpos := HilbertBasis.diagonalOp_isPositive b a ha ha_nonneg
-  let htrace := HilbertBasis.diagonalOp_isTraceClass b (fun i => (a i : ℂ)) (by simpa using ha)
+  let htrace := (isTraceClass_iff_summable_diagonal_weights b (fun i => (a i : ℂ))
+    (b.diagonalOp_apply_basis _ (by simpa using ha))).2 (by simpa using ha)
   have hsum : htrace.realTrace hpos.isSelfAdjoint = ∑' i, a i :=
     (htrace.hasSum_diagonal_weights hpos.isSelfAdjoint b a
       (HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha))).tsum_eq.symm
@@ -68,7 +70,8 @@ theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι 
     (hZ : 0 < ∑' i, a i) (i : ι) :
     (diagonalDensityOperator b a ha ha_nonneg hZ).op (b i) =
       (Real.normalizedWeight a i : ℂ) • b i := by
-  have htrace := HilbertBasis.diagonalOp_isTraceClass b (fun i => (a i : ℂ)) (by simpa using ha)
+  have htrace := (isTraceClass_iff_summable_diagonal_weights b (fun i => (a i : ℂ))
+    (b.diagonalOp_apply_basis _ (by simpa using ha))).2 (by simpa using ha)
   have hsum := (htrace.hasSum_diagonal_weights
     (HilbertBasis.diagonalOp_isPositive b a ha ha_nonneg).isSelfAdjoint b a
     (HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha))).tsum_eq.symm
