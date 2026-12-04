@@ -229,22 +229,19 @@ theorem hasSum_eigenvectorFamily (hT : IsCompactOperator T) (hT' : T.IsSymmetric
   have hg : HasSum g (T x) := by
     simpa only [g, b.repr_apply_apply, ContinuousLinearMap.map_smul] using
       (b.hasSum_repr x).mapL T
-  have hsupp : Function.support g ⊆ Set.range j := by
-    intro i hi
-    by_contra hn
-    exact hi (by simp [g, hzero i hn])
-  have h : HasSum (fun a => g (j a)) (T x) :=
-    (hj.hasSum_range_iff).mp ((hasSum_subtype_iff_of_support_subset hsupp).mpr hg)
-  have heq (a : EigenvectorIndex T) : g (j a) =
-      (a.1.1 : ℂ) • (inner ℂ (eigenvectorFamily hT a) x : ℂ) • eigenvectorFamily hT a := by
-    dsimp [g]
-    rw [hb a]
-    change (inner ℂ (eigenvectorFamily hT a) x : ℂ) •
-      (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a) = _
-    rw [apply_eigenvectorFamily hT a]
-    exact smul_comm (inner ℂ (eigenvectorFamily hT a) x : ℂ)
-      (a.1.1 : ℂ) (eigenvectorFamily hT a)
-  simpa only [heq] using h
+  have hgzero (i : u) (hi : i ∉ Set.range j) : g i = 0 := by
+    change (inner ℂ (b i) x : ℂ) • T (b i) = 0
+    rw [hzero i hi, smul_zero]
+  have h : HasSum (g ∘ j) (T x) := (hj.hasSum_iff hgzero).mpr hg
+  refine h.congr_fun fun a => ?_
+  change (a.1.1 : ℂ) • (inner ℂ (eigenvectorFamily hT a) x : ℂ) •
+    eigenvectorFamily hT a = (inner ℂ (b (j a)) x : ℂ) • T (b (j a))
+  rw [hb a]
+  change _ = (inner ℂ (eigenvectorFamily hT a) x : ℂ) •
+    (T : H →ₗ[ℂ] H) (eigenvectorFamily hT a)
+  rw [apply_eigenvectorFamily hT a]
+  exact smul_comm (a.1.1 : ℂ) (inner ℂ (eigenvectorFamily hT a) x : ℂ)
+    (eigenvectorFamily hT a)
 
 /-- Every compact self-adjoint operator is diagonal in a Hilbert basis. The basis extends the canonical
 orthonormal family of nonzero spectral eigenvectors; all additional basis vectors lie in the
