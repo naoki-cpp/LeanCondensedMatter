@@ -87,15 +87,11 @@ theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
   rw [symmetrizedProduct_eq, ← hab.eq, ← two_smul K (a * b), smul_smul]
   rw [one_div, inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
 
-/-- Scalar multiples of the algebra unit behave as scalar quantities under symmetrization. -/
+/-- Symmetrization with the algebra unit leaves the other factor unchanged. -/
 @[simp]
-theorem symmetrizedProduct_smul_one {A : Type*} [Ring A] [Algebra K A]
-    (a : A) (q : K) :
-    symmetrizedProduct (K := K) a (q • 1) = q • a := by
-  have hcomm : Commute a (q • (1 : A)) := by
-    rw [← Algebra.algebraMap_eq_smul_one]
-    exact (Algebra.commutes q a).symm
-  rw [symmetrizedProduct_eq_mul_of_commutes a _ hcomm, Algebra.mul_smul_comm, mul_one]
+theorem symmetrizedProduct_one_right {A : Type*} [Ring A] [Algebra K A]
+    (a : A) : symmetrizedProduct (K := K) a 1 = a := by
+  rw [symmetrizedProduct_eq_mul_of_commutes a 1 (Commute.one_right a), mul_one]
 
 end Half
 
