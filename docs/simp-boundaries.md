@@ -36,7 +36,6 @@ homomorphic normalization rules:
 - `symmetrizedProduct_apply`
 - `symmetrizedProduct_one_right`
 - `coe_diagonalExpectationValue_right`
-- `coe_diagonalExpectationNNReal`
 - `diagonalExpectationValue_add`
 - `FiniteComponents.internalOperator_apply`
 - `SchwartzComponents1D.multiplicationOperator_apply`

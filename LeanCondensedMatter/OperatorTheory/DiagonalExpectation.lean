@@ -73,17 +73,10 @@ theorem diagonalExpectationValue_nonneg
   exact_mod_cast hcomplex
 
 /-- The diagonal expectation of a positive operator, with nonnegativity carried in the codomain. -/
-noncomputable def diagonalExpectationNNReal
+noncomputable abbrev diagonalExpectationNNReal
     (T : H →L[ℂ] H) (hT : T.IsPositive) (x : H) : NNReal :=
   NNReal.mk (diagonalExpectationValue T hT.isSelfAdjoint x)
     (diagonalExpectationValue_nonneg T hT x)
-
-@[simp]
-theorem coe_diagonalExpectationNNReal
-    (T : H →L[ℂ] H) (hT : T.IsPositive) (x : H) :
-    (diagonalExpectationNNReal T hT x : ℝ) =
-      diagonalExpectationValue T hT.isSelfAdjoint x := by
-  simp [diagonalExpectationNNReal]
 
 /-- Lossless diagonal expectation is additive in the operator. -/
 @[simp]
