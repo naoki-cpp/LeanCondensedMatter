@@ -319,6 +319,22 @@ theorem dysonCoeff_sum_smul_eq_sum_sequences [Fintype Label]
   change heisenbergEvolve energy τ (∑ a, g a • A a) = _
   simp only [map_sum, map_smul, h, smul_smul]
 
+/-- A finitely supported sum of eigenoperators has the same sequence expansion,
+without requiring a finite ambient label type. -/
+theorem dysonCoeff_finset_sum_smul_eq_sum_sequences
+    (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (support : Finset Label) (f : Label → ℝ → ℂ) (g : Label → ℂ)
+    (hf : ∀ a, Continuous (f a))
+    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a) :
+    ∀ (n : ℕ) (t : ℝ), dysonCoeff energy (∑ a ∈ support, g a • A a) n t =
+      ∑ q : Fin n → ↥support, dysonSequenceCoeff f g (fun i => (q i : Label)) t •
+        orderedOperatorProduct A (fun i => (q i : Label)) := by
+  classical
+  rw [Finset.sum_subtype support (fun _ => Iff.rfl) (fun a => g a • A a)]
+  exact dysonCoeff_sum_smul_eq_sum_sequences energy
+    (fun a : ↥support => A a) (fun a : ↥support => f a) (fun a : ↥support => g a)
+    (fun a => hf a) (fun τ a => h τ a)
+
 end SequenceExpansion
 
 end Common

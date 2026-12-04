@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.QuarticDysonExpansion
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
@@ -103,10 +103,12 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
         ∑ q : Fin n → QuarticVertexLabel Mode,
           Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t •
             Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q := by
-    simpa only [quarticInteraction] using
-      (Common.dysonCoeff_quarticInteraction_eq_sum
-        (energy := fermionEnergy ε) (ε := ε) (create := create) (annihilate := annihilate)
-        g hcreate hannihilate n t)
+    exact Common.dysonCoeff_sum_smul_eq_sum_sequences (fermionEnergy ε)
+      (Common.quarticVertexOperator create annihilate)
+      (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
+      (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
+      (fun τ a => Common.heisenbergEvolve_fieldProduct (fermionEnergy ε) ε
+        create annihilate Common.quarticLocalLeg a τ (hcreate τ) (hannihilate τ)) n t
   rw [hdyson]
   have hcomp :
       L.comp

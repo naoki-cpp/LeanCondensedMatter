@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.Quartic.Interaction
 import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.QuarticDysonExpansion
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 
 set_option linter.style.header false
 
@@ -9,7 +10,7 @@ set_option linter.style.header false
 
 For a finitely supported bosonic quartic interaction, each vertex is an eigenoperator of the free
 imaginary-time evolution. The statistics-independent ordered-simplex expansion is owned by
-`SecondQuantization.Common.Perturbation.QuarticDysonExpansion`; this module supplies the bosonic
+`SecondQuantization.Common.Perturbation.DysonExpansion`; this module supplies the bosonic
 free-energy and ladder-evolution specialization.
 
 The resulting operator identity is proved before any Gibbs expectation is taken, so it does not
@@ -40,14 +41,13 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
               (fun i => (q i : QuarticVertexLabel Mode)) t •
             Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate)
               (fun i => (q i : QuarticVertexLabel Mode)) := by
-  intro n t
-  simpa [quarticInteractionOn] using
-    (Common.dysonCoeff_quarticInteractionOn_eq_sum
-      (energy := freeEigenvalue ε) (ε := ε) (create := create) (annihilate := annihilate)
-      support g
-      (fun τ i => imaginaryTimeEvolve_create ε τ i)
-      (fun τ i => imaginaryTimeEvolve_annihilate ε τ i)
-      n t)
+  exact Common.dysonCoeff_finset_sum_smul_eq_sum_sequences (freeEigenvalue ε)
+    (Common.quarticVertexOperator create annihilate) support
+    (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
+    (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
+    (fun τ q => Common.heisenbergEvolve_fieldProduct (freeEigenvalue ε) ε
+      create annihilate Common.quarticLocalLeg q τ
+      (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ))
 
 end
 end Bosonic
