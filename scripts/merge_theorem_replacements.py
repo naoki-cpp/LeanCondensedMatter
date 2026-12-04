@@ -120,8 +120,8 @@ def main() -> None:
         handle.write(
             "This advisory queue contains source-declared project theorems for which Lean can "
             "verify a specialization of another project or Mathlib theorem. Both searches "
-            "include existing proof dependencies and Lean's native library search, including "
-            "symmetry and Iff directions. New candidates are restricted to upstream imported modules; "
+            "include existing proof dependencies and a theorem-only imported discrimination tree, "
+            "including Iff directions. New candidates are restricted to upstream imported modules; "
             "same-module and unrelated candidates are not searched. The search is bounded and "
             "incomplete; these are proof "
             "replacement candidates, not automatic API-deletion recommendations. Existing project "
@@ -134,13 +134,13 @@ def main() -> None:
             f"Definitionally equivalent discovered project targets: {project_discovery_defeq_targets}\n\n"
         )
         handle.write(
-            f"Project upstream library search: {project_discovery_probes} candidate orientations probed "
+            f"Project upstream theorem-tree search: {project_discovery_probes} candidate orientations probed "
             f"from {project_shape_matches} eligible matches (bounded per target); "
             f"{project_discovery_replacement_targets} unresolved discovered replacement targets.\n\n"
         )
         handle.write(f"Resource-limited targets: {len(resource_limited)} (partial audit).\n\n")
         for target, phases in resource_limited:
-            handle.write(f"- `{target}`: {\", \".join(phases)}\n")
+            handle.write(f"- `{target}`: {', '.join(phases)}\n")
         if resource_limited:
             handle.write("\n")
         handle.write(f"Replacement-candidate targets: {len(replacement_rows)}\n\n")
@@ -153,7 +153,7 @@ def main() -> None:
         )
         handle.write(f"Mathlib replacement-candidate targets: {len(mathlib_replacement_rows)}\n\n")
         handle.write(
-            f"Mathlib upstream library search: {mathlib_discovery_probes} candidate orientations probed "
+            f"Mathlib upstream theorem-tree search: {mathlib_discovery_probes} candidate orientations probed "
             f"from {mathlib_shape_matches} eligible matches (bounded per target); "
             f"{mathlib_discovery_targets} unresolved discovered targets.\n\n"
         )
