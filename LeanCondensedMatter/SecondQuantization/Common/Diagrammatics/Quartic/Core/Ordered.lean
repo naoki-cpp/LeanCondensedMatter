@@ -36,24 +36,6 @@ noncomputable def QuarticDiagram.pairingInOrder {S : Finset (Fin N)} {k : ℕ}
     Combinatorics.Pairing (2 * k) :=
   d.flatPairing.transport (orderedLegToDiagramLeg S order)
 
-/-- The existing flattened ordered pairing is the constant four-leg specialization
-of the lexicographically ordered dependent pairing. -/
-theorem QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv
-    {S : Finset (Fin N)} {k : ℕ} (d : QuarticDiagram Label N S)
-    (order : Fin k ≃ ↥S) :
-    d.pairingInOrder order =
-      ((VertexDiagram.orderedDataEquiv order) d).2.transport
-        ((orderedQuarticLegEquiv k).trans
-          ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex)) := by
-  rw [pairingInOrder, flatPairing, PairingOn.transport_trans]
-  change d.pairing.transport _ =
-    (d.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4) d.vertexLabel order)).transport _
-  rw [PairingOn.transport_trans]
-  apply congrArg d.pairing.transport
-  apply Equiv.ext
-  intro p
-  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
-
 /-- Slot-indexed labels together with a pairing in the same slot enumeration. -/
 abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
   (Fin n → Label) × Combinatorics.Pairing (2 * n)
