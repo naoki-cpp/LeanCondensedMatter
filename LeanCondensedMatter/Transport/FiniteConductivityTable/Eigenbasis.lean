@@ -80,8 +80,9 @@ theorem displacementConductivity_eq
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
-      ((ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1).
-        infiniteTimeAdiabaticResponse (freePropagatorGroup system)
+      (ResponseChannel.infiniteTimeAdiabaticResponse
+          (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
+          (freePropagatorGroup system)
           system.hbar expectation ω η) =
       -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
         system.hbar expectation D B ω η / (volume.volume : ℂ) := by
@@ -105,8 +106,9 @@ theorem displacementConductivity_eq_finiteLehmannTable
     (data : EnergyEigenbasisLehmannData system ι)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
-      ((ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1).
-        infiniteTimeAdiabaticResponse (freePropagatorGroup system)
+      (ResponseChannel.infiniteTimeAdiabaticResponse
+          (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
+          (freePropagatorGroup system)
           system.hbar (eigenbasisNormalizedExpectation system data) ω η) =
       -finiteLehmannTableResponse system.hbar ω η
         (finiteLehmannTableOfEigenbasis system data D B) / (volume.volume : ℂ) := by
