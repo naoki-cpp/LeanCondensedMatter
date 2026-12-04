@@ -87,33 +87,22 @@ private theorem familyBlockDisagreementCount_add_swap_mod_two
         else 0 := by
     rw [Finset.sum_comm]
   rw [hswap]
-  have hsum :
-      Nat.ModEq 2
-        (∑ p : Fin (size i), ∑ q : Fin (size j),
-          ((if σ.slotEquiv ⟨i, p⟩ < σ.slotEquiv ⟨j, q⟩ then
-              if τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩ then 1 else 0
-            else 0) +
-          (if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then
-              if τ.slotEquiv ⟨i, p⟩ < τ.slotEquiv ⟨j, q⟩ then 1 else 0
-            else 0)))
-        (∑ p : Fin (size i), ∑ q : Fin (size j),
-          ((if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then 1 else 0) +
-          (if τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩ then 1 else 0))) := by
-    refine Nat.ModEq.sum ?_
-    intro p _
-    refine Nat.ModEq.sum ?_
-    intro q _
-    have htag : (⟨i, p⟩ : Σ k, Fin (size k)) ≠ ⟨j, q⟩ := by
-      intro h
-      exact hij (congrArg Sigma.fst h)
-    have hσne : σ.slotEquiv ⟨i, p⟩ ≠ σ.slotEquiv ⟨j, q⟩ :=
-      σ.slotEquiv.injective.ne htag
-    have hτne : τ.slotEquiv ⟨i, p⟩ ≠ τ.slotEquiv ⟨j, q⟩ :=
-      τ.slotEquiv.injective.ne htag
-    rcases lt_or_gt_of_ne hσne with hσ | hσ <;>
-      rcases lt_or_gt_of_ne hτne with hτ | hτ <;>
-      simp [hσ, hτ, asymm hσ, asymm hτ, Nat.ModEq]
-  simpa only [Finset.sum_add_distrib] using hsum
+  simp_rw [← Finset.sum_add_distrib]
+  refine Nat.ModEq.sum ?_
+  intro p _
+  refine Nat.ModEq.sum ?_
+  intro q _
+  have htag : (⟨i, p⟩ : Σ k, Fin (size k)) ≠ ⟨j, q⟩ := by
+    intro h
+    exact hij (congrArg Sigma.fst h)
+  have hσne : σ.slotEquiv ⟨i, p⟩ ≠ σ.slotEquiv ⟨j, q⟩ :=
+    σ.slotEquiv.injective.ne htag
+  have hτne : τ.slotEquiv ⟨i, p⟩ ≠ τ.slotEquiv ⟨j, q⟩ :=
+    τ.slotEquiv.injective.ne htag
+  rcases lt_or_gt_of_ne hσne with hσ | hσ <;>
+    rcases lt_or_gt_of_ne hτne with hτ | hτ <;>
+    simp [hσ, hτ, asymm hσ, asymm hτ, Nat.ModEq]
+
 
 private theorem sum_blockDisagreementCount_mod_two
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}

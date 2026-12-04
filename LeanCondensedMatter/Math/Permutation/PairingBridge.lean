@@ -187,12 +187,9 @@ private theorem prod_sidePairing_pairs {R : Type*} [CommMonoid R] (e : SideSplit
     (σ : Equiv.Perm (Fin m)) (f : Fin (2 * m) → Fin (2 * m) → R) :
     (∏ pr ∈ (sidePairing e σ).pairs, f pr.1 pr.2) =
       ∏ i : Fin m, f (sidePair e σ i).1 (sidePair e σ i).2 := by
-  classical
-  letI : Fintype (sidePairing e σ).NormalizedPair := Fintype.ofFinite _
-  rw [Finset.prod_subtype (sidePairing e σ).pairs (fun _ => Iff.rfl)
-    (fun pr => f pr.1 pr.2)]
-  simpa [sidePair] using
-    (Equiv.prod_comp (sidePairEquiv e σ) (fun pr => f pr.1.1 pr.1.2)).symm
+  exact (sidePairing e σ).prod_pairs_eq_prod_of_equiv
+    (sidePairEquiv e σ) f (fun i => f (sidePair e σ i).1 (sidePair e σ i).2)
+    (fun _ => rfl)
 
 /-! ## Private side-listing sign machinery -/
 
