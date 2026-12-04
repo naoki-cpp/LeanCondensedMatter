@@ -26,6 +26,43 @@ noncomputable section
 
 variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 
+/-- Free dynamics of a self-adjoint finite hopping Hamiltonian in Fock space. -/
+noncomputable def finiteHoppingFreeSystem
+    (K : LocallyFiniteOperator ℂ Site)
+    (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
+    (hbar : ℝ) (hhbar : 0 < hbar) :
+    BoundedFreeSystem (FiniteLatticeHilbertFock Site) where
+  hamiltonian := ⟨boundedHoppingHamiltonian K, hK⟩
+  hbar := hbar
+  hbar_pos := hhbar
+
+/-- The one-particle realization of the same finite hopping Hamiltonian.
+Self-adjointness follows by restricting the Fock Hamiltonian to degree one. -/
+noncomputable def finiteHoppingOneParticleFreeSystem
+    (K : LocallyFiniteOperator ℂ Site)
+    (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
+    (hbar : ℝ) (hhbar : 0 < hbar) :
+    BoundedFreeSystem (EuclideanSpace ℂ Site) where
+  hamiltonian := ⟨Common.finiteHilbertOperatorAlgEquiv K.operator, by
+    let A := Common.finiteHilbertOperatorAlgEquiv K.operator
+    change IsSelfAdjoint A
+    have hA : IsSelfAdjoint (finiteSecondQuantization A) := by
+      rw [show finiteSecondQuantization A = boundedHoppingHamiltonian K from
+        finiteSecondQuantization_ofAlgebraic K.operator]
+      exact hK
+    apply ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
+    intro x y
+    let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
+      (Common.finiteHilbertOrthonormalBasis (Config := Site))
+    have h := (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hA) (j x) (j y)
+    change inner ℂ (finiteSecondQuantization A (j x)) (j y) =
+      inner ℂ (j x) (finiteSecondQuantization A (j y)) at h
+    change inner ℂ (A x) y = inner ℂ x (A y)
+    simpa only [j, finiteSecondQuantization_apply_oneParticle,
+      LinearIsometry.inner_map_map] using h⟩
+  hbar := hbar
+  hbar_pos := hhbar
+
 /-- The physical one-electron state in the actual finite lattice Fock space. -/
 def oneParticleFockState (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) :
     ↥(Metric.sphere (0 : FiniteLatticeHilbertFock Site) 1) :=
