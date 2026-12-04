@@ -638,13 +638,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
           sigmaZ) := by
   have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
   ext i j
-  fin_cases source <;> fin_cases i <;> fin_cases j <;>
+  fin_cases i <;> fin_cases j <;>
     simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.neg_apply,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
       Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, harg] <;>
-    simp [gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
+    simp [polarPauliInPlaneHarmonics,
       sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
       InternalSpace.pauliZ]
 
