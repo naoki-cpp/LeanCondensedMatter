@@ -62,7 +62,8 @@ noncomputable def finiteKuboGreenwoodDirectionalConductivity
     (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) : ℂ :=
   finiteConductivityTableValue volume system.hbar ω η
     (finiteConductivityTableOfEigenbasis system data
-      (boundedDirectionalResponseChannel system geometry direction K q))
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1))
 
 /-- The named finite Kubo–Greenwood expression is exactly the conductivity derived from the
 upstream Kubo response chain, at fixed positive switching rate. -/
