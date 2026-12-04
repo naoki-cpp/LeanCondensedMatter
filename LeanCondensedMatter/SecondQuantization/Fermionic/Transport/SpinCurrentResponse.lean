@@ -29,7 +29,7 @@ bond current, so the response kernel is genuinely mixed:
 No equality between spin current and charge current is assumed. The conventional
 current uses a supplied velocity. A separate spin-displacement channel uses
 the position and Hamiltonian of the same finite hopping lattice, with
-`D = dΓ({X,S}/2)`, `J = (i/ℏ)[H,D]`, geometric charge source `B` and
+`D = dΓ({X,S}/2)`, `J = dΓ(properCurrent(ℏ,h,X,S))`, geometric charge source `B` and
 unit-source contact `(i/ℏ)[D,B]`. Its retarded kernel splits into conventional
 and torque-dipole contributions. The equal-time displacement susceptibility
 identifies its contact expectation. Conductivity normalization and bulk/DC
@@ -114,7 +114,7 @@ noncomputable def boundedSpinDisplacementDirectionalResponseChannel
   let B := boundedDirectionalCurrent (spinfulGeometry geometry) source
     (hbar : ℂ) (q : ℂ) K
   { measured := boundedOneBodyOperator
-      (QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator D)
+      (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S)
     source := B
     observableVariation := (sourceValue : ℂ) •
       (QuantumTheory.ConservationLaw.heisenbergScale hbar • ⁅-B, boundedOneBodyOperator D⁆) }
@@ -144,7 +144,7 @@ theorem boundedSpinDisplacementDirectionalResponseChannel_peierls
   let B := boundedDirectionalCurrent G source (hbar : ℂ) (q : ℂ) K
   change c • ⁅boundedDirectionalPeierlsHamiltonian G source
       (hbar : ℂ) (q : ℂ) K 0, boundedOneBodyOperator D⁆ =
-    boundedOneBodyOperator (QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator D) ∧
+    boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S) ∧
     HasAlgebraicDerivAt
       (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian G source
         (hbar : ℂ) (q : ℂ) K A, boundedOneBodyOperator D⁆)
@@ -222,12 +222,10 @@ theorem boundedSpinDisplacementDirectionalResponseChannel_retardedKernel
   let J := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) v S)
   let T := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ) X torque)
   change retardedSusceptibility U hbar expectation
-    (boundedOneBodyOperator (QuantumTheory.ConservationLaw.heisenbergEvolution hbar K.operator
-      (LinearMap.symmetrizedProduct (K := ℂ) X S))) B t s =
+    (boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S)) B t s =
     retardedSusceptibility U hbar expectation J B t s +
       retardedSusceptibility U hbar expectation T B t s
-  have hsplit : boundedOneBodyOperator (QuantumTheory.ConservationLaw.heisenbergEvolution
-      hbar K.operator (LinearMap.symmetrizedProduct (K := ℂ) X S)) = J + T :=
+  have hsplit : boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X S) = J + T :=
     QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct
       (boundedOneBodyOperator (Site := SpinfulSite Site)).toLinearMap hbar K.operator X S
   rw [hsplit]
