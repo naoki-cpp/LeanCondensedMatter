@@ -1,6 +1,6 @@
 import Lean
 import LeanCondensedMatter
-import Lean.Meta.Tactic.Apply
+import Lean.Meta.Tactic.LibrarySearch
 
 open Lean Elab Command Meta
 
@@ -40,7 +40,7 @@ structure AuditEntry where
 private def maxReplacementCandidatesPerTarget : Nat := 4
 
 /-- Bound the extra proof search for each target; proof dependencies remain unbounded. -/
-private def maxDiscoveryProbesPerTarget : Nat := 3
+private def maxDiscoveryProbesPerTarget : Nat := 8
 
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "LeanCondensedMatter"
@@ -115,48 +115,6 @@ private def prepareCandidate (candidate : Candidate) : PreparedCandidate :=
   }
 
 
-
--- Structural keys avoid repeatedly rendering Lean names as strings.
-private abbrev ExactKey := Option Name × Array (Option Name)
-private abbrev CoarseKey := Name × Nat × Name
-
-/-- Prioritize identical result sketches before relaxed structural matches. -/
-private def discoveryExactKey (candidate : PreparedCandidate) : ExactKey :=
-  (candidate.resultHead, candidate.argumentHeads)
-
-private def discoveryCoarseKey (candidate : PreparedCandidate) : Option CoarseKey := do
-  let head ← candidate.resultHead
-  let first ← candidate.argumentHeads[0]?.getD none
-  return (head, candidate.argumentHeads.size, first)
-
-private structure DiscoveryIndex where
-  exact : Std.HashMap ExactKey (Array PreparedCandidate) := {}
-  coarse : Std.HashMap CoarseKey (Array PreparedCandidate) := {}
-  indexedCount : Nat := 0
-
-private def DiscoveryIndex.insert (index : DiscoveryIndex) (candidate : PreparedCandidate) :
-    DiscoveryIndex := Id.run do
-  if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then return index
-  let exactKey := discoveryExactKey candidate
-  let exact := index.exact.insert exactKey
-    ((index.exact.getD exactKey #[]).push candidate)
-  let coarse := match discoveryCoarseKey candidate with
-    | none => index.coarse
-    | some key => index.coarse.insert key ((index.coarse.getD key #[]).push candidate)
-  return { exact, coarse, indexedCount := index.indexedCount + 1 }
-
-/-- Index all imported Mathlib theorems, not just the theorems named in project proofs.
-The index is constructed once, instead of scanning every Mathlib theorem for every target. -/
-private def collectMathlibDiscoveryIndex : CommandElabM DiscoveryIndex := do
-  let env ← getEnv
-  env.constants.foldM (init := ({} : DiscoveryIndex)) fun index name info => do
-    let .thmInfo theoremInfo := info | return index
-    let some moduleName := declarationModule? env name | return index
-    unless mathlibModule? moduleName do return index
-    if privateDeclarationName? name || extensionTheoremName? name ||
-        env.isProjectionFn name then return index
-    return index.insert (prepareCandidate { name, moduleName, theoremInfo })
-
 /-- Only search modules already imported by the target, never its own module or a
 downstream or unrelated module. Read the actual compiled import graph. -/
 private def upstreamModules (env : Environment) (moduleName : Name) : NameSet := Id.run do
@@ -172,98 +130,6 @@ private def upstreamModules (env : Environment) (moduleName : Name) : NameSet :=
     for imp in data.imports do
       pending := pending.push imp.module
   return seen.erase moduleName
-
-private def argumentHeadAgreement (source target : PreparedCandidate) : Nat := Id.run do
-  let mut count := 0
-  for i in [:min source.argumentHeads.size target.argumentHeads.size] do
-    if let some head := source.argumentHeads[i]! then
-      if target.argumentHeads[i]! == some head then
-        count := count + 1
-  return count
-
-private def binderDistance (a b : Nat) : Nat :=
-  if a ≤ b then b - a else a - b
-
-private def discoveryBefore (target source₁ source₂ : PreparedCandidate) : Bool :=
-  let agreement₁ := argumentHeadAgreement source₁ target
-  let agreement₂ := argumentHeadAgreement source₂ target
-  if agreement₁ != agreement₂ then agreement₁ > agreement₂
-  else
-    let distance₁ := binderDistance source₁.binderCount target.binderCount
-    let distance₂ := binderDistance source₂.binderCount target.binderCount
-    if distance₁ != distance₂ then distance₁ < distance₂
-    else source₁.candidate.name.toString < source₂.candidate.name.toString
-
-/-- Maintain only the highest-ranked candidates while scanning a bucket.
-Avoid sorting and allocating every matching equation from Mathlib for each target. -/
-private def selectBestDiscovered (target : PreparedCandidate)
-    (directDependencies : NameSet) (candidates : Array PreparedCandidate)
-    (limit : Nat) (accept : PreparedCandidate → Bool) : Array PreparedCandidate := Id.run do
-  if limit == 0 then return #[]
-  let before := discoveryBefore target
-  let mut best : Array PreparedCandidate := #[]
-  for candidate in candidates do
-    if directDependencies.contains candidate.candidate.name || !accept candidate then
-      continue
-    -- The array is sorted and contains distinct theorem names. Once full,
-    -- a candidate not ranked before its last element cannot enter the top k.
-    if best.size == limit then
-      let some last := best.back? | continue
-      unless before candidate last do continue
-      best := best.pop
-    best := (best.push candidate).qsort before
-  return best
-
--- Cache rankings only for identical result sketches and binder counts. The Boolean
--- distinguishes the exact bucket from the coarse bucket with exact matches removed.
-private abbrev DiscoveryCache :=
-  Std.HashMap (Bool × ExactKey × Nat) (Array PreparedCandidate)
-
-/-- Cache the unexcluded top candidates, not a target-specific exclusion result.
-If any needed prefix member is excluded, rescan with the actual exclusions.
-Otherwise the prefix is exactly the result of the original bounded selection. -/
-private def selectCachedDiscovered (cache : DiscoveryCache) (target : PreparedCandidate)
-    (coarse : Bool) (excluded : NameSet) (candidates : Array PreparedCandidate)
-    (limit : Nat) (accept eligible : PreparedCandidate → Bool) :
-    Array PreparedCandidate × DiscoveryCache := Id.run do
-  let key := (coarse, discoveryExactKey target, target.binderCount)
-  let (ranked, cache) := match cache.get? key with
-    | some ranked => (ranked, cache)
-    | none =>
-      let ranked := selectBestDiscovered target NameSet.empty candidates
-        maxDiscoveryProbesPerTarget accept
-      (ranked, cache.insert key ranked)
-  let selected := ranked.extract 0 limit
-  if selected.any (fun candidate => excluded.contains candidate.candidate.name ||
-      !eligible candidate) then
-    return (selectBestDiscovered target excluded candidates limit
-      (fun candidate => accept candidate && eligible candidate), cache)
-  return (selected, cache)
-
-/-- Return the bounded, highest-ranked candidate set and the number of structural matches.
-Exact fingerprints are preferred, and the broad fallback is only probed when slots remain.
-Direct proof dependencies are excluded because they are probed separately below. -/
-private def discoverCandidates (index : DiscoveryIndex) (cache : DiscoveryCache)
-    (target : PreparedCandidate) (directDependencies : Array Name)
-    (eligible : PreparedCandidate → Bool := fun _ => true) :
-    Array PreparedCandidate × Nat × DiscoveryCache := Id.run do
-  unless target.resultHead.isSome && target.argumentHeads.any Option.isSome do
-    return (#[], 0, cache)
-  let exactKey := discoveryExactKey target
-  let exactCandidates := index.exact.getD exactKey #[]
-  let coarseKey := discoveryCoarseKey target
-  let coarseCandidates := match coarseKey with
-    | none => #[]
-    | some key => index.coarse.getD key #[]
-  let shapeMatches := if coarseKey.isSome then coarseCandidates.size else exactCandidates.size
-  let excluded := directDependencies.foldl (init := NameSet.empty) fun names name => names.insert name
-  let (selectedExact, cache) := selectCachedDiscovered cache target false excluded exactCandidates
-    maxDiscoveryProbesPerTarget (fun _ => true) eligible
-  let slots := maxDiscoveryProbesPerTarget - selectedExact.size
-  if slots == 0 then return (selectedExact, shapeMatches, cache)
-  let (selectedCoarse, cache) := selectCachedDiscovered cache target true excluded coarseCandidates
-    slots (fun candidate => discoveryExactKey candidate != exactKey) eligible
-  return (selectedExact ++ selectedCoarse, shapeMatches, cache)
 
 private def compatibleResultShape (source target : PreparedCandidate) : Bool :=
   source.resultHead == target.resultHead &&
@@ -327,11 +193,8 @@ private def closeReplacementSubgoals
         loop remaining.reverse fuel
   loop goals (goals.length + 1)
 
-/-- Check whether a source theorem discharges the target by direct specialization.
-For upstream discovery, also check the generated proof's constant references: instance
-synthesis in the audit's full environment must not introduce a downstream dependency. -/
-private def replacementCloses (source target : Candidate)
-    (allowed : Option (Name → Bool) := none) : MetaM Bool :=
+/-- Check whether a proof dependency discharges the target by direct specialization. -/
+private def replacementCloses (source target : Candidate) : MetaM Bool :=
   withoutModifyingState do
     withTransparency .reducible do
       let targetConst ← mkConstWithFreshMVarLevels target.name
@@ -340,16 +203,13 @@ private def replacementCloses (source target : Candidate)
         let goal ← mkFreshExprSyntheticOpaqueMVar targetResult
         try
           let subgoals ← goal.mvarId!.applyConst source.name { allowSynthFailures := true }
-          unless ← closeReplacementSubgoals subgoals locals do return false
-          let some allows := allowed | return true
-          let proof ← instantiateMVars goal
-          return !proof.hasExprMVar && proof.foldConsts true (fun name ok => ok && allows name)
+          closeReplacementSubgoals subgoals locals
         catch _ =>
           return false
 
 private def auditTarget
     (target : PreparedCandidate)
-    (sources : Array PreparedCandidate) (allowed : Option (Name → Bool) := none) :
+    (sources : Array PreparedCandidate) :
     MetaM (Array String × Array ReplacementCandidate) := do
   let mut defEq := #[]
   let mut replacements := #[]
@@ -363,7 +223,7 @@ private def auditTarget
     if equivalent then
       defEq := defEq.push source.candidate.name.toString
     else if replacements.size < maxReplacementCandidatesPerTarget &&
-        (← replacementCloses source.candidate target.candidate allowed) then
+        (← replacementCloses source.candidate target.candidate) then
       replacements := replacements.push {
         name := source.candidate.name.toString
         moduleName := source.candidate.moduleName.toString
@@ -372,19 +232,84 @@ private def auditTarget
     defEq.qsort fun left right => left < right,
     replacements.qsort fun left right => left.name < right.name)
 
+private structure DiscoveryResult where
+  matches : Nat := 0
+  probes : Nat := 0
+  equivalent : Array String := #[]
+  replacements : Array ReplacementCandidate := #[]
+
+/-- Verify the actual candidate orientation, including symmetry and Iff projections.
+Check the instantiated proof, not just its leading theorem: instance synthesis may
+otherwise select constants from outside the target module's import closure. -/
+private def nativeCandidateCloses (root : Expr) (locals : Array Expr)
+    (allowed : Name → Bool) (candidate : LibrarySearch.Candidate) : MetaM Bool :=
+  withoutModifyingState do
+    let ((goal, mctx), (name, modifier)) := candidate
+    setMCtx mctx
+    try
+      let lemma ← LibrarySearch.mkLibrarySearchLemma name modifier
+      let subgoals ← goal.apply lemma { allowSynthFailures := true }
+      unless ← closeReplacementSubgoals subgoals locals do return false
+      let proof ← instantiateMVars root
+      return !proof.hasExprMVar && proof.foldConsts true (fun name ok => ok && allowed name)
+    catch _ =>
+      return false
+
+/-- One native discrimination-tree query serves both project and Mathlib discovery.
+Each category has an independent verification budget, so Mathlib cannot crowd out
+project candidates. Direct proof dependencies are audited separately. -/
+private def discoverReplacements (target : Candidate)
+    (projectTheorems : NameMap PreparedCandidate) (upstream : NameSet)
+    (dependencies mathlibDependencies : Array Name) :
+    MetaM (DiscoveryResult × DiscoveryResult) :=
+  withoutModifyingState do
+    let env ← getEnv
+    let allowed := fun name => (declarationModule? env name).any upstream.contains
+    let excluded := (dependencies ++ mathlibDependencies).foldl
+      (init := NameSet.empty.insert target.name) fun names name => names.insert name
+    let targetConst ← mkConstWithFreshMVarLevels target.name
+    forallTelescopeReducing (← inferType targetConst) fun locals result => do
+      let root ← mkFreshExprSyntheticOpaqueMVar result
+      let candidates ← LibrarySearch.librarySearchSymm LibrarySearch.libSearchFindDecls root.mvarId!
+      let mut project : DiscoveryResult := {}
+      let mut mathlib : DiscoveryResult := {}
+      let mut found : NameSet := {}
+      for candidate in candidates do
+        let (name, _) := candidate.2
+        if excluded.contains name || privateDeclarationName? name ||
+            extensionTheoremName? name || env.isProjectionFn name || !allowed name then
+          continue
+        let isProject := (projectTheorems.find? name).isSome
+        let some source := theoremCandidate? env name | continue
+        unless isProject || mathlibModule? source.moduleName do continue
+        let mut stats := if isProject then project else mathlib
+        stats := { stats with matches := stats.matches + 1 }
+        if stats.probes < maxDiscoveryProbesPerTarget && !found.contains name then
+          stats := { stats with probes := stats.probes + 1 }
+          if ← withTransparency .reducible <| nativeCandidateCloses root locals allowed candidate then
+            found := found.insert name
+            if ← statementDefEq source target then
+              stats := { stats with equivalent := stats.equivalent.push name.toString }
+            else
+              stats := { stats with replacements := stats.replacements.push {
+                name := name.toString, moduleName := source.moduleName.toString } }
+        if isProject then
+          project := stats
+        else
+          mathlib := stats
+      return (project, mathlib)
+
 private def collectAuditEntries
-    (prepared : Array PreparedCandidate) (mathlibIndex projectIndex : DiscoveryIndex) :
+    (prepared : Array PreparedCandidate) :
     CommandElabM (Array AuditEntry) := do
   let env ← getEnv
   let byName : NameMap PreparedCandidate :=
     prepared.foldl (init := {}) fun map candidate => map.insert candidate.candidate.name candidate
-  let mut discoveryCache : DiscoveryCache := {}
-  let mut projectCache : DiscoveryCache := {}
   let mut currentModule : Option Name := none
   let mut upstream : NameSet := {}
   let mut entries := #[]
   let mut discoveryMs := 0
-  let mut verificationMs := 0
+  let mut dependencyMs := 0
   -- Group targets so only one module's transitive import closure is kept at a time.
   for target in prepared.qsort (fun a b =>
       a.candidate.moduleName.toString < b.candidate.moduleName.toString) do
@@ -392,59 +317,40 @@ private def collectAuditEntries
     if currentModule != some target.candidate.moduleName then
       currentModule := some target.candidate.moduleName
       upstream := upstreamModules env target.candidate.moduleName
-    let imported := upstream
-    let allowed := fun name => (declarationModule? env name).any imported.contains
     let (dependencyNames, mathlibDependencyNames) := directTheoremDependencyNames
       env byName target.candidate.name target.candidate.theoremInfo.value
     let sources := dependencySources target dependencyNames fun name => byName.find? name
     let mathlibDependencySources := dependencySources target mathlibDependencyNames fun name =>
       (theoremCandidate? env name).map prepareCandidate
-    let (discovered, shapeMatches, updatedCache) :=
-      discoverCandidates mathlibIndex discoveryCache target mathlibDependencyNames
-    discoveryCache := updatedCache
-    let (projectDiscovered, projectShapeMatches, updatedProjectCache) :=
-      discoverCandidates projectIndex projectCache target dependencyNames
-        (fun source => imported.contains source.candidate.moduleName)
-    projectCache := updatedProjectCache
-    let mathlibSources := mathlibDependencySources ++ discovered
-    let verificationStart ← IO.monoMsNow
-    discoveryMs := discoveryMs + (verificationStart - discoveryStart)
     let (defEq, replacements) ←
-      if sources.isEmpty then
-        pure (#[], #[])
-      else
-        liftTermElabM <| liftMetaM <| auditTarget target sources
-    let (discoveredDefEq, discoveredReplacements) ←
-      if projectDiscovered.isEmpty then
-        pure (#[], #[])
-      else
-        liftTermElabM <| liftMetaM <| auditTarget target projectDiscovered (some allowed)
+      liftTermElabM <| liftMetaM <| auditTarget target sources
     let (mathlibDefEq, mathlibReplacements) ←
-      if mathlibSources.isEmpty then
-        pure (#[], #[])
-      else
-        liftTermElabM <| liftMetaM <| auditTarget target mathlibSources
-    let verificationEnd ← IO.monoMsNow
-    verificationMs := verificationMs + (verificationEnd - verificationStart)
+      liftTermElabM <| liftMetaM <| auditTarget target mathlibDependencySources
+    let dependencyEnd ← IO.monoMsNow
+    dependencyMs := dependencyMs + (dependencyEnd - discoveryStart)
+    let (projectDiscovery, mathlibDiscovery) ← liftTermElabM <| liftMetaM <|
+      discoverReplacements target.candidate byName upstream dependencyNames mathlibDependencyNames
+    discoveryMs := discoveryMs + ((← IO.monoMsNow) - dependencyEnd)
     entries := entries.push {
       target := target.candidate.name.toString
       moduleName := target.candidate.moduleName.toString
       proofDependencies := (dependencyNames.map Name.toString).qsort fun left right => left < right
-      probedCandidateCount := sources.size + projectDiscovered.size
-      projectDiscoveryShapeMatches := projectShapeMatches
-      projectDiscoveryProbedCandidateCount := projectDiscovered.size
-      definitionallyEquivalentTo := (defEq ++ discoveredDefEq).qsort (· < ·)
-      replacementCandidates := (replacements ++ discoveredReplacements).qsort
+      probedCandidateCount := sources.size + projectDiscovery.probes
+      projectDiscoveryShapeMatches := projectDiscovery.matches
+      projectDiscoveryProbedCandidateCount := projectDiscovery.probes
+      definitionallyEquivalentTo := (defEq ++ projectDiscovery.equivalent).qsort (· < ·)
+      replacementCandidates := (replacements ++ projectDiscovery.replacements).qsort
         (fun a b => a.name < b.name)
       mathlibProofDependencies :=
         (mathlibDependencyNames.map Name.toString).qsort fun left right => left < right
-      mathlibProbedCandidateCount := mathlibSources.size
-      mathlibDiscoveryShapeMatches := shapeMatches
-      mathlibDiscoveryProbedCandidateCount := discovered.size
-      mathlibDefinitionallyEquivalentTo := mathlibDefEq
-      mathlibReplacementCandidates := mathlibReplacements
+      mathlibProbedCandidateCount := mathlibDependencySources.size + mathlibDiscovery.probes
+      mathlibDiscoveryShapeMatches := mathlibDiscovery.matches
+      mathlibDiscoveryProbedCandidateCount := mathlibDiscovery.probes
+      mathlibDefinitionallyEquivalentTo := (mathlibDefEq ++ mathlibDiscovery.equivalent).qsort (· < ·)
+      mathlibReplacementCandidates := (mathlibReplacements ++ mathlibDiscovery.replacements).qsort
+        (fun a b => a.name < b.name)
     }
-  logInfo m!"Replacement phases: dependency and candidate selection {discoveryMs} ms; proof verification {verificationMs} ms."
+  logInfo m!"Replacement phases: proof dependencies {dependencyMs} ms; native discovery and verification {discoveryMs} ms."
   return entries.qsort fun left right => left.target < right.target
 
 private def jsonReplacement (candidate : ReplacementCandidate) : Json :=
@@ -482,15 +388,9 @@ run_cmd do
   let prepared := candidates.map prepareCandidate
   let count := prepared.size
   let collected ← IO.monoMsNow
-  let mathlibIndex ← collectMathlibDiscoveryIndex
-  let projectIndex := prepared.foldl (init := ({} : DiscoveryIndex)) fun index candidate =>
-    if privateDeclarationName? candidate.candidate.name ||
-        extensionTheoremName? candidate.candidate.name then index
-    else index.insert candidate
-  let indexed ← IO.monoMsNow
-  let entries ← collectAuditEntries prepared mathlibIndex projectIndex
+  let entries ← collectAuditEntries prepared
   let analyzed ← IO.monoMsNow
-  logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; discovery indexes {indexed - collected} ms; probing {analyzed - indexed} ms."
+  logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; auditing {analyzed - collected} ms."
   let totalProjectProbed := entries.foldl (init := 0) fun n e => n + e.probedCandidateCount
   let totalProjectDiscoveredProbed :=
     entries.foldl (init := 0) fun n e => n + e.projectDiscoveryProbedCandidateCount
@@ -510,5 +410,5 @@ run_cmd do
   let outputDir : System.FilePath := "docs" / "generated"
   liftIO <| IO.FS.createDirAll outputDir
   liftIO <| IO.FS.writeFile (outputDir / "theorem-replacements.json") (json entries).pretty
-  logInfo m!"Generated proof-guided replacement audit for {entries.size} declarations; indexed {mathlibIndex.indexedCount} Mathlib and {projectIndex.indexedCount} project theorems; probed {totalProjectProbed} project pairs ({totalProjectDiscoveredProbed} newly discovered) and {totalMathlibProbed} Mathlib candidate pairs ({totalMathlibDiscoveredProbed} newly discovered); {defEqTargets.size} targets have definitionally equivalent project candidates; {replacementTargets.size} targets have verified project replacements ({replacementEdges} edges); {mathlibDefEqTargets.size} targets have definitionally equivalent Mathlib candidates; {mathlibReplacementTargets.size} targets have verified Mathlib replacements ({mathlibReplacementEdges} edges)"
+  logInfo m!"Generated proof-guided replacement audit for {entries.size} declarations; using native library search; probed {totalProjectProbed} project pairs ({totalProjectDiscoveredProbed} newly discovered) and {totalMathlibProbed} Mathlib candidate pairs ({totalMathlibDiscoveredProbed} newly discovered); {defEqTargets.size} targets have definitionally equivalent project candidates; {replacementTargets.size} targets have verified project replacements ({replacementEdges} edges); {mathlibDefEqTargets.size} targets have definitionally equivalent Mathlib candidates; {mathlibReplacementTargets.size} targets have verified Mathlib replacements ({mathlibReplacementEdges} edges)"
 end LeanCondensedMatter.TheoremReplacementAudit
