@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.TwoPoint
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable
 
 set_option linter.style.header false
 set_option linter.unusedFintypeInType false
@@ -33,6 +33,15 @@ namespace Bosonic
 noncomputable section
 
 variable {Mode : Type*} [Fintype Mode]
+
+omit [Fintype Mode] in
+/-- The diagonal matrix coefficient of `e^{τH₀}` is its basis eigenvalue. -/
+theorem matrixCoeff_imaginaryTimeEvolveFree_self (ε : Mode → ℝ) (τ : ℝ) (n : Occupation Mode) :
+    Common.matrixCoeff (imaginaryTimeEvolveFree ε τ) n n =
+      Complex.exp ((τ * freeEigenvalue ε n : ℝ) : ℂ) := by
+  simpa using
+    (Common.matrixCoeff_eq_ite_of_basisState_smul
+      (m := n) (imaginaryTimeEvolveFree_basisState ε τ n))
 
 /-- The free-boson Gibbs numerator domain as a specialization of the common diagonal trace domain. -/
 noncomputable def grandCanonicalGibbsDomain (ε : Mode → ℝ) (β μ : ℝ) :
