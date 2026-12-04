@@ -61,18 +61,6 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     refine BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono s _ _
       (e T.card) ?_ (hmono T.card) v
     intro p
-    have htransport : q.pairingInOrder order =
-        ((VertexDiagram.orderedDataEquiv order) q).2.transport (e T.card) := by
-      rw [QuarticDiagram.pairingInOrder, QuarticDiagram.flatPairing, PairingOn.transport_trans]
-      change q.pairing.transport _ =
-        (q.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4)
-          q.vertexLabel order)).transport _
-      rw [PairingOn.transport_trans]
-      apply congrArg q.pairing.transport
-      apply Equiv.ext
-      intro p
-      simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv, e]
-    rw [htransport]
     change ((VertexDiagram.orderedDataEquiv order) q).2.partner (e T.card p) =
       e T.card ((e T.card).symm (((VertexDiagram.orderedDataEquiv order) q).2.partner (e T.card p)))
     exact ((e T.card).apply_symm_apply _).symm

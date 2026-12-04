@@ -131,9 +131,19 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orde
     _ = PairingOn.ofSplit ambient ext.pairing vac.flatPairing := by
       rw [PairingOn.ofSplit, PairingOn.transport_trans]
       rfl
-    _ = _ :=
+    _ = PairingOn.ofSplit splitting ext.pairing (vac.flatPairing.transport leg) :=
       (PairingOn.ofSplit_reindex ambient ext.pairing vac.flatPairing
         (Equiv.refl (Fin (2 * (2 * T.card + E)))) leg).symm
+    _ = _ := by
+      congr 1
+      rw [QuarticDiagram.flatPairing, PairingOn.transport_trans]
+      change vac.pairing.transport _ =
+        (vac.pairing.transport (VertexDiagram.orderedLegEquiv vac.vertexLabel order)).transport _
+      rw [PairingOn.transport_trans]
+      apply congrArg vac.pairing.transport
+      apply Equiv.ext
+      intro p
+      simp [leg, orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
 
 /-- The external-half mixed-position embedding preserves mixed time order, because
 the support slots have been enumerated increasingly. -/
