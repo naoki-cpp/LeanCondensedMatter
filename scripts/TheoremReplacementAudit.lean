@@ -339,7 +339,10 @@ private def collectAuditEntries
   let mut totalProjectProbed := 0
   let mut totalMathlibProbed := 0
   let mut totalMathlibDiscoveredProbed := 0
+  let mut discoveryMs := 0
+  let mut verificationMs := 0
   for target in prepared do
+    let discoveryStart ← IO.monoMsNow
     let dependencyNames := directProjectTheoremDependencyNames
       projectTheorems target.candidate.name target.candidate.theoremInfo.value
     let sources := dependencyNames.foldl (init := #[]) fun sources dependency =>
@@ -371,6 +374,8 @@ private def collectAuditEntries
     totalProjectProbed := totalProjectProbed + sources.size
     totalMathlibProbed := totalMathlibProbed + mathlibSources.size
     totalMathlibDiscoveredProbed := totalMathlibDiscoveredProbed + discovered.size
+    let verificationStart ← IO.monoMsNow
+    discoveryMs := discoveryMs + (verificationStart - discoveryStart)
     let (defEq, replacements) ←
       if sources.isEmpty then
         pure (#[], #[])
@@ -381,6 +386,8 @@ private def collectAuditEntries
         pure (#[], #[])
       else
         liftTermElabM <| liftMetaM <| auditTarget target mathlibSources
+    let verificationEnd ← IO.monoMsNow
+    verificationMs := verificationMs + (verificationEnd - verificationStart)
     entries := entries.push {
       target := target.candidate.name.toString
       moduleName := target.candidate.moduleName.toString
@@ -396,6 +403,7 @@ private def collectAuditEntries
       mathlibDefinitionallyEquivalentTo := mathlibDefEq
       mathlibReplacementCandidates := mathlibReplacements
     }
+  logInfo m!"Replacement phases: dependency and candidate selection {discoveryMs} ms; proof verification {verificationMs} ms."
   return (
     entries.qsort fun left right => left.target < right.target,
     totalProjectProbed,
