@@ -301,7 +301,7 @@ X_i = Σ_x r_i(x) |x><x|.
 
 The latter identity is proved by
 `LatticeGeometry.lie_directionalPosition_latticeKet` for any finite
-`LocallyFiniteHopping` model and direction. This fixes the algebraic
+`LocallyFiniteOperator` model and direction. This fixes the algebraic
 real-space velocity as `(i/ℏ)[H,X_i]` with the same oriented displacement
 used by geometric bond currents. It does not assert equality with the
 momentum-derivative velocity of the previously sampled clean Rashba model.
@@ -367,7 +367,7 @@ the Hamiltonian construction or current APIs. Matching continuum
 dispersion requires geometry-specific coefficients and a separate
 limit theorem; it is not asserted for arbitrary bond tables.
 
-The shared `LocallyFiniteHopping.ofFiniteAmplitudes` uses actual nonzero
+The shared `LocallyFiniteOperator.ofFiniteAmplitudes` uses actual nonzero
 amplitude support. Position and charge current consume the same model
 via `spinfulGeometry`, `LatticeGeometry.directionalPosition` and
 `boundedDirectionalCurrent_eq_positionCommutator`. No periodic-boundary

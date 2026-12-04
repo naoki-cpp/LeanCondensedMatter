@@ -44,7 +44,7 @@ noncomputable def finiteKuboBastinOccupationResolvedDirectionalConductivity
     (data : EnergyEigenbasisLehmannData system ι)
     (interpolation : EigenbasisOccupationInterpolation system data)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q omega eta : ℝ) : ℂ :=
+    (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ) : ℂ :=
   finiteKuboBastinOccupationResolvedChannelResponse system data interpolation
       (boundedDirectionalResponseChannel system geometry direction K q)
       omega eta *
@@ -56,7 +56,7 @@ theorem finiteKuboBastinSpectralDirectionalConductivity_eq_occupationResolved
     (data : EnergyEigenbasisLehmannData system ι)
     (interpolation : EigenbasisOccupationInterpolation system data)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q omega eta : ℝ) :
+    (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ) :
     finiteKuboBastinSpectralDirectionalConductivity
         system data geometry direction K q omega eta convention =
       finiteKuboBastinOccupationResolvedDirectionalConductivity
@@ -79,7 +79,7 @@ theorem infiniteTimeAdiabaticDirectionalConductivity_eq_occupationResolved
     (data : EnergyEigenbasisLehmannData system ι)
     (interpolation : EigenbasisOccupationInterpolation system data)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q omega eta : ℝ) (heta : 0 < eta) :
+    (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ) (heta : 0 < eta) :
     infiniteTimeAdiabaticDirectionalConductivity convention
         system (eigenbasisNormalizedExpectation system data)
           geometry direction K q omega eta =

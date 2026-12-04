@@ -98,8 +98,8 @@ theorem twoSiteDimerCurrent_one_eq_matrixUnits :
           boundedDgammaMatrixUnit (1 : TwoSite) 0) := by
   unfold twoSiteDimerCurrent
   rw [boundedBondCurrent_eq_peierlsCoupling_smul]
-  rw [LocallyFiniteHopping.boundedBondOperator_eq]
-  norm_num [peierlsCoupling, LocallyFiniteHopping.amplitude_eq, twoSiteDimerHopping]
+  rw [LocallyFiniteOperator.boundedBondOperator_eq]
+  norm_num [peierlsCoupling, LocallyFiniteOperator.amplitude_eq, twoSiteDimerHopping]
 
 /-- The oriented unit current sends `|0⟩` to `-i |1⟩`. -/
 @[simp]
@@ -145,14 +145,14 @@ theorem twoSiteDimerContact_one_eq_hamiltonian :
   rw [Lattice.boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero]
   norm_num [peierlsCoupling]
   unfold Lattice.boundedPeierlsBondHamiltonian
-  rw [LocallyFiniteHopping.peierlsBondHamiltonian_zero]
+  rw [LocallyFiniteOperator.peierlsBondHamiltonian_zero]
   have hdGammaAdd (S T : (TwoSite →₀ ℂ) →ₗ[ℂ] (TwoSite →₀ ℂ)) :
       AlgebraicFock.dGamma ((TwoSite →₀ ℂ)) (S + T) =
         AlgebraicFock.dGamma ((TwoSite →₀ ℂ)) S +
           AlgebraicFock.dGamma ((TwoSite →₀ ℂ)) T := by
     simpa only [AlgebraicFock.dGammaLinear_apply] using
       (AlgebraicFock.dGammaLinear ((TwoSite →₀ ℂ))).map_add S T
-  simp [LocallyFiniteHopping.amplitude_eq, twoSiteDimerHopping,
+  simp [LocallyFiniteOperator.amplitude_eq, twoSiteDimerHopping,
     twoSiteDimerHamiltonian, Lattice.boundedOneBodyOperator_eq,
     hdGammaAdd, boundedDgammaMatrixUnit, boundedLatticeOperator, add_comm]
 

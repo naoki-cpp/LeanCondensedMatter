@@ -84,7 +84,7 @@ noncomputable def boundedSpinCurrentBondSourceResponseChannel
     (velocity : (SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ))
     (spinScale : ℝ) (spinComponent : QuantumTheory.SpinHalf.SpinSpace)
     (ℏ q : ℂ)
-    (K : LocallyFiniteHopping (SpinfulSite Site))
+    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
     (u v : SpinfulSite Site) :
     ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) :=
   ResponseChannel.fixed
@@ -104,7 +104,7 @@ physical hbar. The displacement is symmetrized before second quantization. -/
 noncomputable def boundedSpinDisplacementDirectionalResponseChannel
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping (SpinfulSite Site))
+    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
     (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
     (sourceValue : ℝ) :
     ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) :=
@@ -125,7 +125,7 @@ for unit source profile; no independent contact observable is assumed. -/
 theorem boundedSpinDisplacementDirectionalResponseChannel_peierls
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping (SpinfulSite Site))
+    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
     (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) :
     let D := boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
       ((spinfulGeometry geometry).directionalPosition measured)
@@ -164,7 +164,7 @@ for this algebraic identity. -/
 theorem boundedSpinDisplacementDirectionalResponseChannel_contactExpectation
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping (SpinfulSite Site))
+    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
     (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
     (sourceValue : ℝ)
     (U : Multiplicative ℝ →* unitary
@@ -193,7 +193,7 @@ hypothesis. Both terms couple to the same geometric charge source. -/
 theorem boundedSpinDisplacementDirectionalResponseChannel_retardedKernel
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping (SpinfulSite Site))
+    (K : LocallyFiniteOperator ℂ (SpinfulSite Site))
     (hbar q spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
     (sourceValue : ℝ)
     (U : Multiplicative ℝ →* unitary

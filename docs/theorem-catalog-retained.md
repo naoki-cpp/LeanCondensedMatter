@@ -54,7 +54,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal` — finite-time Kubo conductivity theorem deriving Onsager reciprocity from operator time-reversal covariance, a stationary density operator, and the microscopic current/contact hypotheses.
 - `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` — explicit-chemical-potential free-boson Wick/Bloch–de Dominicis factorization for the named grand-canonical Gibbs expectation; retain the physically meaningful pairing endpoint.
 - `SecondQuantization.Common.grandCanonicalPartitionFunction_pos` — grand-canonical partition-function positivity for an occupation basis with a vacuum; this is the normalization boundary for full-Fock Gibbs states and sector probabilities.
-- `siteProjector_apply` — canonical `[simp]` evaluation of the one-particle lattice-site projector on a finitely supported wavefunction; retain the named normal form even though it specializes the matrix-unit rule.
 
 - `Dyson.hasSum_intervalIntegral_integrand_of_bound` — generic dominated-convergence result exchanging an interacting Dyson/Volterra series with the Bochner interval integral under explicit continuous bounded-interaction hypotheses; this is an independent analytic endpoint, not a disposable one-consumer proof wrapper.
 - `Dyson.majorant_norm_mul_le_sq_mul_majorant` — independent unit-coupling-ball termwise factorial-majorant inequality factoring out two powers of coupling; retain the reusable estimate rather than inlining its nontrivial proof into the only current evolution-remainder consumer.
@@ -430,20 +429,15 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude` — The local external-support factor is the standalone Dyson amplitude on the consecutive support slots.
 - `SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum` — The full Dyson-signed amplitude factors into the standalone external-support amplitude and the ordered complementary vacuum factor on strictly antitone vacuum chambers.
 - `SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData` — The complementary vacuum factor agrees with the ordered vacuum data of the support shuffle.
-- `LocallyFiniteHopping.operator_latticeKet` — canonical
-  `[simp]` evaluation of the hopping operator on a localized site ket.
-- `LocallyFiniteHopping.amplitude_eq` — canonical `[simp]`
+- `LocallyFiniteOperator.operator_single` — canonical `[simp]` evaluation of a locally finite
+  operator on a scaled coordinate basis vector.
+- `LocallyFiniteOperator.amplitude_eq` — canonical `[simp]`
   normalization of the named hopping matrix element to the corresponding column coefficient.
   Source-level validation proofs use this rule even when simplification erases the compiled
   dependency edge.
-- `LocallyFiniteHopping.amplitude_eq_zero_of_not_mem` —
-  canonical incoming-locality consequence: hopping amplitudes vanish outside the finite incident
-  neighborhood.
-- `LocallyFiniteHopping.amplitude_swap_eq_zero_of_not_mem` —
-  canonical outgoing-locality companion to `amplitude_eq_zero_of_not_mem`.
-- `LocallyFiniteHopping.bondOperator_swap` — canonical
+- `LocallyFiniteOperator.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
-- `LocallyFiniteHopping.lie_siteProjector` —
+- `LocallyFiniteOperator.lie_matrixUnit_self` —
   one-particle local continuity identity expressing the hopping/projector commutator as the finite
   outgoing bond-operator sum.
 - `SecondQuantization.Fermionic.Lattice.bondCurrent_swap` — physical orientation-reversal law for
@@ -502,7 +496,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.pairingSum_eq_permutationSum_of_inl_vanishing` — the central exchange-statistics bridge from crossing-weighted perfect pairings to a cycle-weighted permutation sum under the left-pair selection rule and `ζ² = 1`. The module explicitly identifies this as its canonical public theorem.
 - `ConservationLaw.FluxBalanceLaw.evolution_eq_source_of_differential_eq_zero` — A localized quantity whose differential test vanishes evolves only through the explicit source term; this general balance-law criterion includes nonconserved quantities without assuming a local source-free current.
 - `LatticeGeometry.lie_directionalPosition_eq_bondSum` — The finite position commutator is half the displacement-weighted sum of oriented hopping bond operators; the factor removes double counting, providing the algebraic bridge to geometric charge current.
-- `LatticeGeometry.lie_directionalPosition_latticeKet` — Exact finite real-space matrix element of the position commutator: the hopping amplitude is multiplied by the oriented coordinate difference. This is independent of a momentum-derivative velocity representation.
+- `LatticeGeometry.lie_directionalPosition_latticeKet` — Exact real-space matrix element of the position commutator: the hopping amplitude is multiplied by the oriented coordinate difference. This is independent of a momentum-derivative velocity representation.
 - `QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian` — A density operator commuting with the bounded free Hamiltonian is stationary under its Schrödinger evolution, without requiring a Gibbs state.
 - `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian` — Conservation of the complex density-state expectation of any bounded operator commuting with the bounded free Hamiltonian, not just its energy.
 - `QuantumTheory.Models.RashbaExchange.realSpaceRashbaSpinDisplacement_finiteTimeAdiabaticResponse` — For stationary finite real-space Rashba dynamics, the source-normalized finite-time proper-current response equals the upper displacement-susceptibility boundary minus the adiabatic exponent times its transform; the derived contact cancels the lower boundary.
@@ -692,7 +686,7 @@ for theorem-audit suppression. Lean compiles proof-valued structure-field projec
 audit. The definition listed here also lies outside that audit.
 
 - **`QuantumTheory.Transport.FiniteDisorderEnsemble.probability_sum`** — structure-field normalization of the finite disorder ensemble: all configuration probability weights sum to one.
-- **`LocallyFiniteHopping.self_mem`** — structure-field locality invariant: each site belongs to its own finite incident neighborhood.
+- **`LocallyFiniteOperator.self_mem`** — structure-field locality invariant: each site belongs to its own finite incident neighborhood.
 - **`Combinatorics.SlotShuffle.sdiffLeftSlotsOrderEquiv`** — public finite-set order equivalence used by two independent diagram-standardization modules.
 - **`Finpartition.blockContainingEquivPowerset`** — canonical equivalence between subsets of a finite set containing a distinguished element and subsets of its complement. Its current counting consumer uses the equivalence internally, but the bijection is a standalone combinatorial fact, not a proof-stage forwarding wrapper.
 - **`Combinatorics.Pairing.eraseZeroPairEmbedding`** — canonical embedding of the smaller pairing's ordered pair positions into the ambient pairing; unlike a caller-specific cast it preserves the pair index abstraction.
