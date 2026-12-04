@@ -15,6 +15,11 @@ nonzero current correction: the velocity must fail to commute with the
 localization obstruction. These are algebraic operator identities, not
 a unique local current density, unbounded continuum realization, or
 torque-dipole (proper-current) identity.
+
+The proper orbital current instead specializes the general dipole derivative
+`QuantumTheory.ConservationLaw.properCurrent ℏ h (X w) (orbitalAngularMomentum X P u v)`.
+Here `w` is the flow direction and `(u,v)` specifies the oriented orbital plane.
+This construction does not require a new orbital-specific current definition.
 -/
 
 namespace QuantumMechanics
