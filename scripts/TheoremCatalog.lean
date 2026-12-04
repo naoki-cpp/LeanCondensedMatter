@@ -450,8 +450,10 @@ private def chainText (chain : Array String) : String :=
   chain.foldl (init := "") fun text name =>
     if text == "" then s!"`{name}`" else text ++ s!" → `{name}`"
 
-private def markdown
-    (entries : Array CatalogEntry) (chains : Array (Array String)) (retained : String) : String := Id.run do
+/-- Render the report and its CI summary from the same review queues. -/
+private def catalogReport
+    (entries : Array CatalogEntry) (chains : Array (Array String)) (retained : String) :
+    String × Array String := Id.run do
   let retainedEntries := entries.filter fun entry => entry.retainedMention
   let retainedNames := retainedDeclarationNames retained
   let missingRetained := missingRetainedDeclarations entries retainedNames
@@ -581,7 +583,11 @@ private def markdown
     output := output ++ s!"```lean\n{entry.statement}\n```\n\n"
     if let some docString := entry.docString then
       output := output ++ docString.trimAscii.toString ++ "\n\n"
-  return output
+  return (output, #[
+    s!"Retained catalog consistency: {missingRetained.size} missing declaration(s); {retainedWithoutSignal.size} retained declaration(s) without a current structural audit signal",
+    s!"Retained re-audit queue: {retainedReviewQueue.size} declaration(s)",
+    s!"Generated theorem catalog with {entries.size} declarations, {dependencyEdgeCount entries} dependency edges, and {terminals.size} terminal theorems ({retainedEntries.size} retained audit declarations; {completedTerminals.size} terminal theorems mentioned in completed.md; {retainedTerminals.size} retained terminal theorems; {terminalsWithCompiledConsumers.size} terminal theorems with compiled project consumers; {priorityReviewQueue.size} priority terminal review candidates; {retainedSingleConsumers.size} retained single-consumer theorems; {singleConsumerReviewQueue.size} single-consumer review candidates; {privateSingleConsumerReviewQueue.size} priority public non-simp theorems with sole private compiled consumers; {projectAxiomEntries.size} theorems depending on project axioms; {externalAxiomEntries.size} theorems depending on external nonstandard axioms; {directWrappers.size} direct-wrapper candidates; {retainedDirectWrappers.size} retained direct-wrapper candidates; {directWrapperReviewQueue.size} direct-wrapper review candidates; {crossModuleDirectWrappers.size} cross-module direct-wrapper candidates; {crossModuleDirectWrapperReviewQueue.size} cross-module direct-wrapper review candidates; {chains.size} multi-step single-consumer chains)"
+  ])
 
 private def json (entries : Array CatalogEntry) : Json :=
   .arr <| entries.map fun entry =>
@@ -899,49 +905,16 @@ run_cmd do
   let completed ← liftIO <| IO.FS.readFile ("docs" / "completed.md")
   let retained ← liftIO <| IO.FS.readFile ("docs" / "theorem-catalog-retained.md")
   let catalog := annotateEntries entries theoremDependents compiledConsumers completed retained
-  let retainedEntries := catalog.filter fun entry => entry.retainedMention
-  let terminals := terminalEntries catalog
-  let completedTerminals := terminals.filter fun entry => entry.completedMention
-  let retainedTerminals := terminals.filter fun entry => entry.retainedMention
-  let reviewQueue :=
-    terminals.filter fun entry =>
-      !extensionTheoremString? entry.name && !entry.completedMention && !entry.retainedMention
-  let priorityReviewQueue := compiledConsumerFreeEntries reviewQueue
-  let singleConsumerEntries := singleCompiledConsumerEntries catalog
-  let retainedSingleConsumers :=
-    singleConsumerEntries.filter fun entry => entry.retainedMention
-  let singleConsumerReviewQueue :=
-    singleConsumerEntries.filter fun entry =>
-      !extensionTheoremString? entry.name && !entry.retainedMention
-  let privateSingleConsumerReviewQueue := privateSingleConsumerReviewEntries catalog
-  let directWrappers := directWrapperEntries catalog
-  let retainedDirectWrappers :=
-    directWrappers.filter fun entry => entry.retainedMention
-  let directWrapperReviewQueue :=
-    directWrappers.filter fun entry =>
-      !extensionTheoremString? entry.name && !entry.retainedMention
-  let crossModuleDirectWrappers :=
-    directWrappers.filter fun entry => entry.crossModuleDirectWrapper
-  let crossModuleDirectWrapperReviewQueue :=
-    directWrapperReviewQueue.filter fun entry => entry.crossModuleDirectWrapper
   let chains := singleConsumerChains catalog
-  let terminalsWithCompiledConsumers :=
-    terminals.filter fun entry => !entry.compiledConsumers.isEmpty
-  let projectAxiomEntries := catalog.filter fun entry => !entry.projectAxioms.isEmpty
-  let externalAxiomEntries := catalog.filter fun entry => !entry.externalAxioms.isEmpty
+  let (report, summary) := catalogReport catalog chains retained
   let outputDir : System.FilePath := "docs" / "generated"
   liftIO <| IO.FS.createDirAll outputDir
-  let retainedNames := retainedDeclarationNames retained
-  let missingRetained := missingRetainedDeclarations catalog retainedNames
-  let retainedWithoutSignal := retainedWithoutCurrentAuditSignal catalog
-  let retainedReviewQueue := retainedReviewEntries catalog
-  liftIO <| IO.FS.writeFile (outputDir / "theorems.md") (markdown catalog chains retained)
+  liftIO <| IO.FS.writeFile (outputDir / "theorems.md") report
   liftIO <| IO.FS.writeFile (outputDir / "theorems.json") (json catalog).pretty
   if mode != some "audit" then
     let declarations ← declarationGraph (json catalog)
     liftIO <| IO.FS.writeFile (outputDir / "declarations.json") declarations.pretty
-  logInfo m!"Retained catalog consistency: {missingRetained.size} missing declaration(s); {retainedWithoutSignal.size} retained declaration(s) without a current structural audit signal"
-  logInfo m!"Retained re-audit queue: {retainedReviewQueue.size} declaration(s)"
-  logInfo m!"Generated theorem catalog with {catalog.size} declarations, {dependencyEdgeCount catalog} dependency edges, and {terminals.size} terminal theorems ({retainedEntries.size} retained audit declarations; {completedTerminals.size} terminal theorems mentioned in completed.md; {retainedTerminals.size} retained terminal theorems; {terminalsWithCompiledConsumers.size} terminal theorems with compiled project consumers; {priorityReviewQueue.size} priority terminal review candidates; {retainedSingleConsumers.size} retained single-consumer theorems; {singleConsumerReviewQueue.size} single-consumer review candidates; {privateSingleConsumerReviewQueue.size} priority public non-simp theorems with sole private compiled consumers; {projectAxiomEntries.size} theorems depending on project axioms; {externalAxiomEntries.size} theorems depending on external nonstandard axioms; {directWrappers.size} direct-wrapper candidates; {retainedDirectWrappers.size} retained direct-wrapper candidates; {directWrapperReviewQueue.size} direct-wrapper review candidates; {crossModuleDirectWrappers.size} cross-module direct-wrapper candidates; {crossModuleDirectWrapperReviewQueue.size} cross-module direct-wrapper review candidates; {chains.size} multi-step single-consumer chains)"
+  for message in summary do
+    logInfo m!"{message}"
 
 end LeanCondensedMatter.TheoremCatalog
