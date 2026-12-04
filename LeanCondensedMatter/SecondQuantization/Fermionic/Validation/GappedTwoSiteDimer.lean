@@ -38,7 +38,6 @@ namespace Validation
 
 open _root_.SecondQuantization.Fermionic.Lattice
 open QuantumTheory.LinearResponse QuantumTheory.Transport
-open Transport
 
 noncomputable section
 
