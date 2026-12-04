@@ -85,7 +85,7 @@ theorem QuarticDiagram.dysonAmplitude_eq_prod_components
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
 /-- Multiplicative weight of time-integrated vacuum diagrams for any local pairing kernel. -/
-noncomputable def dysonAmplitudeMultiplicativeWeight
+noncomputable def dysonAmplitudeMultiplicativeWeight [Fintype Label]
     (g : Label → ℂ) (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q))
     (s : Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
     (P : ∀ {k : ℕ}, (Fin k → Label) → Pairing (2 * k) → (Fin k → ℝ) → ℂ)
