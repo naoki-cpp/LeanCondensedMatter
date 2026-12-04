@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
-import LeanCondensedMatter.Math.OperatorAlgebra.FunctionalCalculus
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order

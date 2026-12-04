@@ -93,8 +93,9 @@ This does not yet define a Fredholm determinant for arbitrary trace-class operat
 
 ## Functional calculus and bounded Dyson theory
 
-`Math/OperatorAlgebra/FunctionalCalculus.lean` owns reusable bounded self-adjoint functional-calculus facts used by
-Gibbs and entropy constructions.
+`Math/OperatorTheory/Spectral/FunctionalCalculus.lean` owns the eigenvector functional-calculus laws used by
+Gibbs and entropy constructions. `Math/OperatorAlgebra/Ideals/Compact.lean` owns preservation of compactness
+under continuous functional calculus for functions vanishing at zero.
 
 `Math/Analysis/Dyson/` owns generic Banach-algebra Dyson coefficients, factorial bounds, summability,
 Volterra equations, uniqueness, and constant-generator exponential identification. Its canonical

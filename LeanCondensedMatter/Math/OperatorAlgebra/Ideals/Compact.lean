@@ -3,16 +3,23 @@ module
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.RCLike.Lemmas
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.NonUnital
+import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 public section
 
 set_option linter.style.header false
 
 /-!
-# Compact rank-one operators
+# Compact operators
 
-Generic compactness facts for rank-one continuous linear maps. These facts are shared by
-the neutral diagonal-operator construction and the spectral-trace density-state layer.
+Compactness of rank-one continuous linear maps and preservation of compactness under
+continuous functional calculus for functions vanishing at zero.
 -/
 
 variable {𝕜 E F : Type*} [RCLike 𝕜]
@@ -30,3 +37,37 @@ theorem isCompactOperator_rankOne (x : E) (y : F) :
     (ContinuousLinearMap.toSpanSingleton 𝕜 x)
 
 end InnerProductSpace
+
+section FunctionalCalculus
+
+attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+open Filter Topology
+
+/-- If `T` is a compact self-adjoint operator and a continuous real function vanishes at zero,
+then its continuous functional calculus is compact. The non-unital CFC induction principle
+reduces the proof to algebraic closure and norm-closedness of the compact operators. -/
+theorem isCompactOperator_cfc_of_zero {T : H →L[ℂ] H} (hT : IsSelfAdjoint T)
+    (hcompact : IsCompactOperator T) {f : ℝ → ℝ} (hf : Continuous f) (hf0 : f 0 = 0) :
+    IsCompactOperator (cfc f T : H →L[ℂ] H) := by
+  open scoped NonUnitalContinuousFunctionalCalculus ContinuousMapZero in
+  have h (g : C(quasispectrum ℝ T, ℝ)₀) : IsCompactOperator (cfcₙHom hT g : H →L[ℂ] H) := by
+    induction g using ContinuousMapZero.induction_on_of_compact with
+    | zero => rw [map_zero]; exact isCompactOperator_zero
+    | id => rwa [cfcₙHom_id hT]
+    | star_id => rwa [map_star, cfcₙHom_id hT, hT.star_eq]
+    | add g k hg hk => rw [map_add]; exact hg.add hk
+    | mul g k hg hk =>
+      rw [map_mul]
+      exact hg.comp_clm (cfcₙHom hT k)
+    | smul r g hg => rw [map_smul]; exact hg.smul r
+    | frequently g hg =>
+      change cfcₙHom hT g ∈ {x : H →L[ℂ] H | IsCompactOperator x}
+      rw [← isClosed_setOfPred_isCompactOperator.closure_eq]
+      exact mem_closure_of_frequently_of_tendsto hg ((cfcₙHom_continuous hT).tendsto g)
+  rw [← cfcₙ_eq_cfc hf.continuousOn hf0, cfcₙ_apply f T hf.continuousOn hf0 hT]
+  exact h _
+
+end FunctionalCalculus
