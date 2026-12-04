@@ -209,6 +209,15 @@ owns `fluxRetardedResponse` and the corrected-current response laws for an arbit
 into bounded observables. The bounded fermionic one-body lift is one instance of this realization;
 the laws only identify the current on exact differentials, not arbitrary global currents.
 
+The finite-dimensional Gibbs covariance theorem
+`finiteTimeGibbsConductivity_linearMixing` derives dynamical and state invariance
+from Hamiltonian invariance under a unitary conjugation, and derives finite-time
+integrability for nonnegative observation time. Its lattice specialization
+`finiteTimeCrystalConductivity_pointGroup` supplies the microscopic operator
+covariance from a hopping-preserving configuration symmetry. For a planar
+quarter-turn, apply `ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic`
+to the resulting tensor constraint. A proper rotation does not forbid Hall response.
+
 ## Static response identification
 
 `Streda.StaticChannelIdentification` owns the conditional identification of a complete static
