@@ -34,27 +34,6 @@ theorem twoPointDysonSeries_eq_externalInsertionVertexDysonSeries
     ε β μ g i j τ τ'
 
 open Common in
-/-- Both constructions cancel the same normalized grand-canonical vacuum
-series. The remaining physical external-field factor multiplies the actual
-vacuum-free diagram sum at effective dispersion. -/
-theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_shiftedVacuumFree
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) :
-    partitionFunctionNormalizedTwoPointDysonSeries ε β μ g i j τ τ' =
-      PowerSeries.C (twoPointChemicalPotentialFactor μ τ τ') *
-        vacuumFreeExternalInsertionDysonSeries (E := 1) (fun k => ε k - μ) β g
-          (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') := by
-  rw [partitionFunctionNormalizedTwoPointDysonSeries,
-    twoPointDysonSeries_eq_externalInsertionVertexDysonSeries]
-  refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
-  · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero
-        (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g))]
-    exact one_ne_zero
-  · rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      ε β μ hβ, externalFieldFamilyChemicalPotentialFactor_twoPoint]
-
-open Common in
 /-- At every real β, the actual connected two-point sum is the E=1
 connected external-insertion sum with the physical external-field factor.
 The proof transports each diagram, rather than cancelling a vacuum series. -/
