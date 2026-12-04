@@ -372,8 +372,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Real.tendsto_integral_radialQuadraticLorentzian_atTop` — For nonzero radial
   scale and positive width, the radial quadratic Lorentzian integral converges as the upper cutoff
   tends to `+∞`.
-- `SecondQuantization.Bosonic.QuarticDiagram.orderedThermalAmplitude_eq_prod_components` — The
-  coefficientwise bosonic ordered thermal amplitude factors over connected components.
 - `SecondQuantization.Common.prod_componentParts_eq_external_mul_prod_vacuum` — For any finite external/internal graph with mutually connected external vertices, a commutative-monoid product over component weights splits into the anchor component and the vacuum components, independent of the diagram representation.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition_strictMono` —
   The general component-local mixed-position embedding preserves endpoint order, and hence
