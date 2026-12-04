@@ -92,9 +92,9 @@ theorem schwartzOperatorProbabilityCurrentRepresentation1D_currentDensity
       SchwartzSchrodinger1D.velocityOperator ℏ κ := by
   change _root_.LinearMap.symmetrizedProduct (K := ℂ)
       (SchwartzSchrodinger1D.velocityOperator ℏ κ) LinearMap.id = _
-  simpa only [Module.End.one_eq_id, one_smul] using
-    (_root_.LinearMap.symmetrizedProduct_smul_one
-      (SchwartzSchrodinger1D.velocityOperator ℏ κ) (1 : ℂ))
+  simpa only [Module.End.one_eq_id] using
+    (_root_.LinearMap.symmetrizedProduct_one_right (K := ℂ)
+      (SchwartzSchrodinger1D.velocityOperator ℏ κ))
 
 /-- Charge transport (`m = q I`) on the Schwartz Schrödinger model is locally represented by
 `q v`. -/
@@ -124,9 +124,8 @@ theorem schwartzOperatorChargeCurrentRepresentation1D_currentDensity
       q • SchwartzSchrodinger1D.velocityOperator ℏ κ := by
   change _root_.LinearMap.symmetrizedProduct (K := ℂ)
       (SchwartzSchrodinger1D.velocityOperator ℏ κ) (q • LinearMap.id) = _
-  simpa only [Module.End.one_eq_id] using
-    (_root_.LinearMap.symmetrizedProduct_smul_one
-      (SchwartzSchrodinger1D.velocityOperator ℏ κ) q)
+  rw [← Module.End.one_eq_id]
+  simp only [map_smul, _root_.LinearMap.symmetrizedProduct_one_right]
 
 end
 end Continuum
