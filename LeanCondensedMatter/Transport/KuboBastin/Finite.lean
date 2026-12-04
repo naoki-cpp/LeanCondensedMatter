@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.Transport.KuboBastin.Eigenbasis
 
 set_option linter.style.header false
@@ -80,22 +80,19 @@ theorem finiteKuboBastinSpectralChannelResponse_eq_vertexSum
         eigenbasisNormalizedExpectation system data channel.observableVariation := by
   rfl
 
-/-- At positive switching rate, the frequency-domain response carried by a `ResponseChannel` is
-exactly its finite Kubo–Bastin spectral response. -/
-theorem adiabaticFrequencyDomainResponseChannel_eq_bastinSpectral
+/-- The infinite-observation-time response of any channel in a finite eigenbasis state
+is exactly its spectral Kubo–Bastin representation at positive switching rate.
+The same scalar normalization can be applied to both sides for conductivity. -/
+theorem infiniteTimeAdiabaticResponse_eq_bastinSpectral
     (channel : ResponseChannel H)
     (omega eta : ℝ) (heta : 0 < eta) :
-    adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-          (eigenbasisNormalizedExpectation system data)
-          channel.measured channel.source omega eta +
-        eigenbasisNormalizedExpectation system data channel.observableVariation =
+    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedExpectation system data) omega eta =
       finiteKuboBastinSpectralChannelResponse system data channel omega eta := by
-  simpa only [finiteKuboBastinSpectralChannelResponse] using
-    congrArg
-      (fun response : ℂ =>
-        response + eigenbasisNormalizedExpectation system data channel.observableVariation)
-      (adiabaticFrequencyDomainSusceptibility_eq_bastinSpectralVertexSum
-        system data channel.measured channel.source omega eta heta)
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse, finiteKuboBastinSpectralChannelResponse,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
+    adiabaticFrequencyDomainSusceptibility_eq_bastinSpectralVertexSum
+      system data channel.measured channel.source omega eta heta]
 
 end
 end Transport

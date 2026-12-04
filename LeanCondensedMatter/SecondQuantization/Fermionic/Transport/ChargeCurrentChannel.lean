@@ -29,30 +29,6 @@ variable {Site E : Type*}
 variable [LinearOrder Site] [Fintype Site]
 variable [AddCommGroup E] [Module ℝ E]
 
-/-- Mixed charge-current response channel: independent measured and Peierls-source
-directions, with the contact fixed by the mixed Peierls derivative. -/
-noncomputable def boundedMixedDirectionalResponseChannel
-    (system : QuantumTheory.LinearResponse.BoundedFreeSystem
-      (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
-    QuantumTheory.LinearResponse.ResponseChannel (FiniteLatticeHilbertFock Site) where
-  measured := boundedDirectionalCurrent geometry measured
-    (system.hbar : ℂ) (q : ℂ) K
-  source := boundedDirectionalCurrent geometry source
-    (system.hbar : ℂ) (q : ℂ) K
-  observableVariation := boundedMixedDirectionalContact geometry measured source
-    (system.hbar : ℂ) (q : ℂ) K
-
-/-- The existing directional channel is the diagonal mixed channel. -/
-noncomputable def boundedDirectionalResponseChannel
-    (system : QuantumTheory.LinearResponse.BoundedFreeSystem
-      (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
-    QuantumTheory.LinearResponse.ResponseChannel (FiniteLatticeHilbertFock Site) :=
-  boundedMixedDirectionalResponseChannel system geometry direction direction K q
-
 /-- Proper-current/charge response for an arbitrary fixed one-body observable
 on a finite hopping lattice. The contact coefficient includes the source profile at observation
 time, as required by `ResponseChannel.observableVariation`. Set
@@ -111,6 +87,76 @@ theorem boundedProperCurrentDirectionalResponseChannel_peierls
   · rw [Complex.ofReal_one, one_smul]
     exact hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
       G source (hbar : ℂ) (q : ℂ) K c (boundedOneBodyOperator D)
+
+/-- The unit-source charge-current response is the proper-current response of
+the scalar one-body charge observable. Both the measured current and the
+Peierls contact agree, not just the retarded kernel. The identity uses the
+actual finite lattice position, not a momentum-diagonal position ansatz. -/
+theorem boundedChargeResponseData_eq_properCurrent
+    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
+    ({ measured := boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K
+       source := boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K
+       observableVariation := boundedMixedDirectionalContact geometry measured source
+         (system.hbar : ℂ) (q : ℂ) K } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
+      boundedProperCurrentDirectionalResponseChannel geometry measured source K
+        system.hbar q ((q : ℂ) • 1) 1 := by
+  let X := geometry.directionalPosition measured
+  let Y := geometry.directionalPosition source
+  let c := QuantumTheory.PeierlsPhase.peierlsCoupling (system.hbar : ℂ) (q : ℂ)
+  let z := QuantumTheory.ConservationLaw.heisenbergScale system.hbar
+  let F := boundedOneBodyOperator (Site := Site)
+  have hz : z * (q : ℂ) = c := by
+    dsimp [z, c, QuantumTheory.ConservationLaw.heisenbergScale,
+      QuantumTheory.PeierlsPhase.peierlsCoupling]
+    ring
+  have hD : LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1) = (q : ℂ) • X := by
+    calc
+      _ = (q : ℂ) • LinearMap.symmetrizedProduct (K := ℂ) X 1 :=
+        (LinearMap.symmetrizedProductBilinear (K := ℂ) _ X).map_smul (q : ℂ) 1
+      _ = _ := congrArg ((q : ℂ) • ·) (LinearMap.symmetrizedProduct_one_right (K := ℂ) X)
+  have hJ : boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K =
+      F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1)) := by
+    rw [boundedDirectionalCurrent_eq_positionCommutator,
+      QuantumTheory.ConservationLaw.properCurrent, hD,
+      QuantumTheory.ConservationLaw.heisenbergEvolution_apply]
+    change c • F ⁅K.operator, X⁆ = F (z • ⁅K.operator, (q : ℂ) • X⁆)
+    rw [lie_smul, map_smul, map_smul, smul_smul, hz]
+  have hC : boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K =
+      z • ⁅-boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K,
+        F ((q : ℂ) • X)⁆ := by
+    let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K.operator, Y⁆
+    have hcontact :
+        boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K =
+          (-(c ^ 2)) • F ⁅P, X⁆ :=
+      boundedMixedDirectionalContact_eq_doublePositionCommutator
+        geometry measured source (system.hbar : ℂ) (q : ℂ) K
+    have hsource : boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K =
+        c • F P :=
+      boundedDirectionalCurrent_eq_positionCommutator
+        geometry source (system.hbar : ℂ) (q : ℂ) K
+    have hL : F ⁅P, X⁆ = ⁅F P, F X⁆ := F.map_lie P X
+    have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
+    have hcoeff : c ^ 2 = z * ((q : ℂ) * c) := by
+      calc
+        _ = (z * (q : ℂ)) ^ 2 := by rw [hz]
+        _ = z * ((q : ℂ) * (z * (q : ℂ))) := by ring
+        _ = _ := by rw [hz]
+    rw [hcontact, hsource, hq, hL]
+    simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hcoeff]
+  unfold boundedProperCurrentDirectionalResponseChannel
+  change ResponseChannel.mk
+      (boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K)
+      (boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K)
+      (boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K) =
+    ResponseChannel.mk
+      (F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1)))
+      (boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K)
+      ((((1 : ℝ) : ℂ) •
+        (z • ⁅-boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K,
+          F (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))⁆)))
+  rw [hD, Complex.ofReal_one, one_smul, hJ, hC]
 
 end
 end Transport

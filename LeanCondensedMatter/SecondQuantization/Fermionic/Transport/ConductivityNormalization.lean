@@ -203,69 +203,6 @@ theorem boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_
   exact congrArg (fun z : ℂ => -z / (volume.volume : ℂ)) hresponse
 
 
-/-- Finite-observation-time, finite-volume regularized conductivity. -/
-noncomputable def finiteTimeAdiabaticDirectionalConductivity
-    (volume : QuantumTheory.Transport.PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
-    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q ω η T : ℝ) : ℂ :=
-  finiteVolumeConductivityFromVectorPotential volume ω η
-    ((boundedDirectionalResponseChannel system geometry direction K q).finiteTimeAdiabaticResponse
-      (freePropagatorGroup system) system.hbar expectation ω η T)
-
-/-- Infinite-observation-time, finite-volume regularized conductivity at fixed `ω` and `η`. -/
-noncomputable def infiniteTimeAdiabaticDirectionalConductivity
-    (volume : QuantumTheory.Transport.PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
-    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) : ℂ :=
-  finiteVolumeConductivityFromVectorPotential volume ω η
-    ((boundedDirectionalResponseChannel system geometry direction K q).infiniteTimeAdiabaticResponse
-      (freePropagatorGroup system) system.hbar expectation ω η)
-
-/-- Stationarity and `η > 0` give the observation-time limit for the explicitly normalized
-finite-volume conductivity. -/
-theorem hasInfiniteObservationTimeLimit_directionalConductivity_of_stationary_pos
-    (volume : QuantumTheory.Transport.PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
-    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
-    (hstationary : IsStationary (freePropagatorGroup system) expectation)
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) (hη : 0 < η) :
-    HasInfiniteObservationTimeLimit
-      (finiteTimeAdiabaticDirectionalConductivity volume
-        system expectation geometry direction K q ω η)
-      (infiniteTimeAdiabaticDirectionalConductivity volume
-        system expectation geometry direction K q ω η) := by
-  let channel := boundedDirectionalResponseChannel system geometry direction K q
-  have hMeas := measurable_retardedTimeDifferenceKernel
-    (freePropagatorGroup system) system.hbar expectation channel.measured channel.source
-    (continuous_commutatorSusceptibility_timeDifference
-      (freePropagatorGroup system) system.hbar expectation channel.measured channel.source
-      (continuous_heisenbergEvolution system channel.measured)).measurable
-  have hlimit :=
-    ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos
-      channel (freePropagatorGroup system) system.hbar expectation hstationary ω η hη hMeas
-  unfold HasInfiniteObservationTimeLimit at hlimit ⊢
-  change Filter.Tendsto
-    (fun T : ℝ =>
-      (boundedDirectionalResponseChannel system geometry direction K q).finiteTimeAdiabaticResponse
-          (freePropagatorGroup system) system.hbar expectation ω η T *
-        finiteVolumeConductivityNormalization volume ω η)
-    Filter.atTop
-    (nhds
-      ((boundedDirectionalResponseChannel system geometry direction K q).infiniteTimeAdiabaticResponse
-          (freePropagatorGroup system) system.hbar expectation ω η *
-        finiteVolumeConductivityNormalization volume ω η))
-  exact hlimit.mul
-    (tendsto_const_nhds :
-      Filter.Tendsto
-        (fun _ : ℝ => finiteVolumeConductivityNormalization volume ω η)
-        Filter.atTop
-        (nhds (finiteVolumeConductivityNormalization volume ω η)))
-
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
 the physically normalized Gibbs Kubo conductivity, including the mixed Peierls
 contact. The real matrix R describes pullback on the chosen directional

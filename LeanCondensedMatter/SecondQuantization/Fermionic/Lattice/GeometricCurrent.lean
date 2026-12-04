@@ -119,6 +119,71 @@ noncomputable def boundedMixedDirectionalContact
       ((geometry.bondCoordinate measured x y : ℂ) *
         (geometry.bondCoordinate source x y : ℂ)) • boundedBondContact K ℏ q x y
 
+/-- The mixed geometric contact is the negative square of the Peierls
+coupling times the bounded lift of the double position commutator.
+This is an exact finite-lattice identity, including both bond orientations. -/
+theorem boundedMixedDirectionalContact_eq_doublePositionCommutator
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
+    boundedMixedDirectionalContact geometry measured source ℏ q K =
+      (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
+        boundedOneBodyOperator
+          ⁅⁅K.operator, geometry.directionalPosition source⁆,
+            geometry.directionalPosition measured⁆ := by
+  let X := geometry.directionalPosition measured
+  let Y := geometry.directionalPosition source
+  let w (x y : Site) := (geometry.bondCoordinate measured x y : ℂ)
+  let u (x y : Site) := (geometry.bondCoordinate source x y : ℂ)
+  let c := QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q
+  let A (x y : Site) := (w x y * u x y) •
+    boundedOneBodyOperator (K.amplitude x y • Finsupp.matrixUnit x y)
+  have hentry (x y : Site) :
+      ⁅⁅K.operator, Y⁆, X⁆ (Finsupp.single y 1) x =
+        w x y * (u x y * K.amplitude x y) := by
+    calc
+      _ = w x y * ⁅K.operator, Y⁆ (Finsupp.single y 1) x := by
+        simpa only [X, w, LatticeGeometry.directionalPosition,
+          LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
+          map_sub, Complex.ofReal_sub] using
+          Finsupp.lie_diagonalOperator_single_apply (⁅K.operator, Y⁆)
+            (fun i => (measured (geometry.position i) : ℂ)) x y
+      _ = _ := by
+        change w x y * ⁅K.operator, geometry.directionalPosition source⁆
+          (latticeKet y) x = _
+        rw [geometry.lie_directionalPosition_latticeKet source K x y]
+  have hcomm : boundedOneBodyOperator ⁅⁅K.operator, Y⁆, X⁆ =
+      ∑ x : Site, ∑ y : Site, A x y := by
+    rw [Finsupp.eq_sum_matrixUnit (⁅⁅K.operator, Y⁆, X⁆)]
+    simp only [map_sum, map_smul, hentry, A, smul_smul, mul_assoc]
+  have hpair (x y : Site) :
+      (w x y * u x y) • boundedBondContact K ℏ q x y =
+        (-c ^ 2) • (A x y + A y x) := by
+    have hw : w y x = -w x y := by
+      simp [w, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
+        map_sub, Complex.ofReal_sub, neg_sub]
+    have hu : u y x = -u x y := by
+      simp [u, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
+        map_sub, Complex.ofReal_sub, neg_sub]
+    rw [boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero]
+    simp only [boundedPeierlsBondHamiltonian, LocallyFiniteOperator.peierlsBondHamiltonian_zero,
+      map_add, A, hw, hu, neg_mul_neg]
+    change (w x y * u x y) • ((-c ^ 2) •
+      (boundedOneBodyOperator (K.amplitude x y • Finsupp.matrixUnit x y) +
+        boundedOneBodyOperator (K.amplitude y x • Finsupp.matrixUnit y x))) =
+      (-c ^ 2) • ((w x y * u x y) •
+        boundedOneBodyOperator (K.amplitude x y • Finsupp.matrixUnit x y) +
+        (w x y * u x y) •
+          boundedOneBodyOperator (K.amplitude y x • Finsupp.matrixUnit y x))
+    module
+  change (2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site,
+    (w x y * u x y) • boundedBondContact K ℏ q x y) =
+      (-c ^ 2) • boundedOneBodyOperator ⁅⁅K.operator, Y⁆, X⁆
+  rw [hcomm]
+  simp only [hpair, ← Finset.smul_sum, Finset.sum_add_distrib]
+  rw [show (∑ x : Site, ∑ y : Site, A y x) =
+    ∑ x : Site, ∑ y : Site, A x y from Finset.sum_comm]
+  module
+
 /-- The original same-direction contact is the diagonal mixed contact. -/
 noncomputable def boundedDirectionalContact
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)

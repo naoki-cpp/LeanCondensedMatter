@@ -36,7 +36,6 @@ namespace Fermionic
 namespace Validation
 
 open QuantumTheory.LinearResponse QuantumTheory.Transport
-open Transport
 
 noncomputable section
 

@@ -65,26 +65,26 @@ the finite-volume electric-field conversion. Consumers use that owner directly; 
 volume is independent of Hilbert-space dimension or a particular response representation.
 
 The zero-frequency normalization identity also belongs to `Core.ConductivityNormalization`.
-The fermionic normalization module consumes channel response and observation-time convergence
-without importing an eigenbasis representation. Its spectral conductivity identities belong to
-the consuming `Fermionic.Transport.KuboGreenwood` module, whose final conductivity identification
-uses the generic eigenbasis Lehmann theorem directly. `Fermionic.Transport.KuboBastinSpectral`
-identifies the causal conductivity with the spectral Bastin representation at arbitrary frequency
-and positive switching rate. Static consumers set the frequency to zero in that same representation;
-this does not take a zero-switching or DC limit. Fermionic common-energy and spectral conductivity
-use the generic channel response and vertex-term identities directly.
+The fermionic normalization module handles the actual finite proper-current realization and
+geometric symmetry. The statistics-independent `ResponseChannel` supplies the finite and
+infinite observation-time responses; bounded free dynamics and stationarity at positive
+switching rate give convergence via
+`hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos`.
+A fixed volume/electric-field normalization preserves that limit.
 
 `FiniteConductivityTable.Eigenbasis` constructs the scalar data from a supplied eigenbasis and
-`ResponseChannel`: measured and source operators supply the two Lehmann matrix factors, while
-the observable variation supplies the contact expectation. The scalar table/evaluator module
-remains independent of operator data and channel construction. Neither module depends on particle
-statistics, Fock space, lattice geometry, or a concrete current realization.
+response channel: measured and source operators supply the two Lehmann matrix factors, while
+the observable variation supplies the contact expectation. The scalar evaluator remains
+independent of operator data and channel construction.
+`infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable` identifies the normalized causal
+response with that finite Kubo–Greenwood table at positive switching rate.
 
-The Greenwood definition evaluates this generic data with `finiteConductivityTableValue`, supplying
-only the fermionic charge-current channel. Its finite spectral index is required by the evaluator;
-`finiteConductivityTableValue_ofEigenbasis` identifies the result with the aggregate Lehmann
-response plus contact and the explicit normalization. The scalar evaluation and Bastin conversion
-consume the aggregate identities without expanding individual transitions downstream.
+`Transport.KuboBastin.Finite.infiniteTimeAdiabaticResponse_eq_bastinSpectral` identifies the
+same unnormalized channel response with its spectral resolvent representation.
+The existing generic occupation-resolved and common-energy response equalities then apply
+without any lattice, spin, charge or Fock-specific conductivity wrapper. Apply
+`finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
+Setting the driving frequency to zero is not a zero-switching or DC limit.
 
 The main semantic boundaries are:
 
@@ -196,9 +196,13 @@ either from explicit lag integrability or from a positive switching rate for bou
 The observation-time source value is factored out; real harmonic quadratures retain their own
 source-dependent contact factors.
 
-`Fermionic.Transport.ChargeCurrentChannel` supplies `boundedDirectionalResponseChannel`: measured and source operators
-are the directional current, and observable variation is the Peierls contact operator. Spectral
-response and finite-volume conductivity consume the channel directly. Frequency, switching-rate,
+`Fermionic.Transport.ChargeCurrentChannel` supplies the common
+`boundedProperCurrentDirectionalResponseChannel`. The charge conductivity, Kubo–Greenwood and
+Kubo–Bastin consumers instantiate it directly with the scalar one-body observable `q • 1`,
+equal measured/source directions, and unit source profile.
+`boundedChargeResponseData_eq_properCurrent` identifies its three fields with the original
+bond-sum charge response data, including the mixed Peierls contact. The bond-level operators
+remain available for geometric covariance and other operator-level identities. Frequency, switching-rate,
 and volume limits remain distinct, and the finite stationary lag identity requires nonnegative
 observation time.
 
@@ -220,7 +224,8 @@ representation consumed by `Streda.GeneralizedStatic`. Nonzero switching rate su
 normalization cancellation; the spectral integral identification requires positive switching rate.
 
 For finite disorder ensembles, apply `FiniteDisorderEnsemble.average` directly to the
-configuration-wise `finiteKuboBastinSpectralDirectionalConductivity` at zero driving frequency.
+configuration-wise `finiteKuboBastinSpectralChannelResponse` with the common finite-volume
+normalization at zero driving frequency.
 A per-configuration `StaticChannelTracedBastinIdentity`, if available, can be applied under that
 finite average without a second-quantization-specific averaging wrapper. The Ward/f-sum identity
 is still a model-dependent assumption, not established by ensemble averaging.

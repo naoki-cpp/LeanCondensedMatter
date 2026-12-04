@@ -25,9 +25,9 @@ namespace SecondQuantization
 namespace Fermionic
 namespace Validation
 
-open _root_.SecondQuantization.Fermionic.Lattice Transport
+open _root_.SecondQuantization.Fermionic.Lattice
 
-open QuantumTheory LinearResponse Transport
+open QuantumTheory.LinearResponse QuantumTheory.Transport
 
 noncomputable section
 

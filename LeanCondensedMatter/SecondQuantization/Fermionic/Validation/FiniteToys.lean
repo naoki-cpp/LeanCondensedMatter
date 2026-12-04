@@ -1,4 +1,5 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.KuboBastinSpectral
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
 import LeanCondensedMatter.Transport.Streda.TraceSpectral
 
 set_option linter.style.header false
@@ -24,7 +25,7 @@ namespace SecondQuantization
 namespace Fermionic
 namespace Validation
 
-open _root_.SecondQuantization.Fermionic.Lattice Transport
+open _root_.SecondQuantization.Fermionic.Lattice
 
 open QuantumTheory.LinearResponse QuantumTheory.Transport
 

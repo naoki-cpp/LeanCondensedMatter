@@ -219,6 +219,27 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
         U hbar expectation channel.measured channel.source (le_of_lt hτ)]
   · exact measurableSet_Ioi
 
+/-- For a bounded free system the lag kernel is automatically measurable, so
+stationarity and positive switching rate alone give the observation-time limit
+for any response channel. A fixed scalar normalization preserves this limit. -/
+theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos
+    (channel : ResponseChannel H) (system : BoundedFreeSystem H)
+    (expectation : NormalizedExpectation H)
+    (hstationary : IsStationary (freePropagatorGroup system) expectation)
+    (ω η : ℝ) (hη : 0 < η) :
+    HasInfiniteObservationTimeLimit
+      (channel.finiteTimeAdiabaticResponse (freePropagatorGroup system)
+        system.hbar expectation ω η)
+      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
+        system.hbar expectation ω η) :=
+  channel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos
+    (freePropagatorGroup system) system.hbar expectation hstationary ω η hη
+    (measurable_retardedTimeDifferenceKernel
+      (freePropagatorGroup system) system.hbar expectation channel.measured channel.source
+      (continuous_commutatorSusceptibility_timeDifference
+        (freePropagatorGroup system) system.hbar expectation channel.measured channel.source
+        (continuous_heisenbergEvolution system channel.measured)).measurable)
+
 /-- A stationary bounded response satisfying the finite displacement boundary
 identity has a fixed-positive-rate infinite-time value equal to minus the
 adiabatic exponent times the displacement susceptibility. This consumes
