@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.Core
 import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.Analysis.Matrix.PauliRotation
+import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.Ring
 

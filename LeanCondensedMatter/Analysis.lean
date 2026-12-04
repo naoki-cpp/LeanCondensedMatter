@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Analysis.Fourier
-import LeanCondensedMatter.Analysis.Matrix
 import LeanCondensedMatter.Analysis.PowerSeries
 import LeanCondensedMatter.Analysis.ODE
 import LeanCondensedMatter.Analysis.SpecialFunctions
@@ -16,7 +15,7 @@ set_option linter.style.header false
 /-!
 # Analysis
 
-General mathematical infrastructure: matrices, Fourier analysis, special functions,
+General mathematical infrastructure: Fourier analysis, special functions,
 analytic power-series bridges, differential equations, Dyson expansions,
 ordered-simplex integration, infinite sums, calculus,
 conservation laws, and inequalities.
