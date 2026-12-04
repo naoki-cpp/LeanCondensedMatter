@@ -445,8 +445,8 @@ theorem externalSubsetMomentSeries_grouped_cumulant
       PowerSeries.C (c T) * externalSubsetMomentSeries ε β g labels times T =
         Finpartition.weightedMomentFromCumulant w κ T := by
     rw [externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times T,
-      externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant,
-      Finpartition.weightedMomentFromCumulant, Finset.mul_sum]
+      externalSubsetSignedConnectedMomentSeries]
+    simp only [Finpartition.weightedMomentFromCumulant, Finset.mul_sum]
     exact Finset.sum_congr rfl fun π _ => by simp [w, κ, map_mul, mul_assoc]
   have hc : c S = externalPartitionSourceSign ρ := by
     simp [c, Finpartition.restrict_self]

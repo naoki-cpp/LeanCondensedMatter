@@ -313,16 +313,19 @@ theorem FamilySlotShuffleTo.blockInversionCount_add_swap
       · simp [hlt, (asymm hlt)]
     _ = size i * size j := by simp
 
-/-- When every block has even size, the inter-block inversion parity is
-independent of the arbitrary order used to list the blocks. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
+/-- For even blocks, the inversion parity depends only on the unordered block
+pairs. Any orientation selecting exactly one of the two directions for each
+distinct pair gives the same parity as an enumerated block order. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_orientation
     [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (shuffle : FamilySlotShuffleTo size total)
-    (order₁ order₂ : ι ≃ Fin (Fintype.card ι))
+    (order : ι ≃ Fin (Fintype.card ι))
+    (r : ι → ι → Prop) [DecidableRel r]
+    (horient : ∀ i j, i ≠ j → r i j ↔ ¬ r j i)
     (heven : ∀ i, Even (size i)) :
-    Nat.ModEq 2
-      (shuffle.orderedBlockInversionCount order₁)
-      (shuffle.orderedBlockInversionCount order₂) := by
+    Nat.ModEq 2 (shuffle.orderedBlockInversionCount order)
+      (∑ p ∈ (Finset.univ : Finset ι).offDiag,
+        if r p.1 p.2 then shuffle.blockInversionCount p.1 p.2 else 0) := by
   classical
   have hflip (i j : ι) (hij : i ≠ j) :
       Nat.ModEq 2 (shuffle.blockInversionCount i j)
@@ -333,19 +336,31 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
       shuffle.blockInversionCount j i % 2
     omega
   unfold FamilySlotShuffleTo.orderedBlockInversionCount
-  refine finset_sum_offDiag_modEq_of_pair_add_modEq 2 (Finset.univ : Finset ι)
-    (fun i j => if order₁ i < order₁ j then shuffle.blockInversionCount i j else 0)
-    (fun i j => if order₂ i < order₂ j then shuffle.blockInversionCount i j else 0)
-    ?_
+  apply finset_sum_offDiag_modEq_of_pair_add_modEq
   intro i _ j _ hij
-  rcases lt_or_gt_of_ne (order₁.injective.ne hij) with h₁ | h₁ <;>
-    rcases lt_or_gt_of_ne (order₂.injective.ne hij) with h₂ | h₂
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using
-      (Nat.ModEq.refl (n := 2) (shuffle.blockInversionCount i j))
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using hflip i j hij
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using (hflip i j hij).symm
-  · simpa [h₁, h₂, (asymm h₁), (asymm h₂)] using
-      (Nat.ModEq.refl (n := 2) (shuffle.blockInversionCount j i))
+  rcases lt_or_gt_of_ne (order.injective.ne hij) with ho | ho <;>
+    by_cases hr : r i j
+  · simp [ho, asymm ho, hr, (horient i j hij).mp hr]
+  · have hr' : r j i := (horient j i hij.symm).mpr hr
+    simpa [ho, asymm ho, hr, hr'] using hflip i j hij
+  · simpa [ho, asymm ho, hr, (horient i j hij).mp hr] using (hflip i j hij).symm
+  · have hr' : r j i := (horient j i hij.symm).mpr hr
+    simp [ho, asymm ho, hr, hr']
+
+/-- When every block has even size, the inter-block inversion parity is
+independent of the arbitrary order used to list the blocks. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes
+    [Fintype ι] {size : ι → ℕ} {total : ℕ}
+    (shuffle : FamilySlotShuffleTo size total)
+    (order₁ order₂ : ι ≃ Fin (Fintype.card ι))
+    (heven : ∀ i, Even (size i)) :
+    Nat.ModEq 2
+      (shuffle.orderedBlockInversionCount order₁)
+      (shuffle.orderedBlockInversionCount order₂) := by
+  apply shuffle.orderedBlockInversionCount_modEq_of_orientation order₁
+    (fun i j => order₂ i < order₂ j) _ heven
+  intro i j hij
+  rcases lt_or_gt_of_ne (order₂.injective.ne hij) with h | h <;> simp [h, asymm h]
 
 /-- The regrouping weight of even-sized blocks is independent of block order
 for any involutive exchange scalar. -/
