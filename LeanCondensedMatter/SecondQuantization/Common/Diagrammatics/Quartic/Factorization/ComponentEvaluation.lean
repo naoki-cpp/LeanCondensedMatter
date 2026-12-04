@@ -33,12 +33,12 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).evaluation
           ((QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B)).weight s)
-          (value (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) (shuffle.timeAssignment τ B)) := by
+          (value (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) (fun i => τ (shuffle.slotEquiv ⟨B, i⟩))) := by
   classical
   intro value
   let pairValue := value (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ
   let localPairValue := fun B : d.vertexGraph.componentPartitionOn.parts =>
-    value (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) (shuffle.timeAssignment τ B)
+    value (fun i => (d.restrictComponent B.2).vertexLabel (orders B i)) (fun i => τ (shuffle.slotEquiv ⟨B, i⟩))
   change (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).evaluation
       ((d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)).weight s) pairValue =
     ∏ B : d.vertexGraph.componentPartitionOn.parts,
@@ -99,7 +99,6 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
       simp only [hcoord]
       dsimp only [f, pairValue, localPairValue, value, orderedQuarticLegFamily]
       simp only [orderedQuarticLegEquiv, FiniteIndex.blockEquiv_blockMap,
-        FamilySlotShuffleTo.timeAssignment_apply,
         d.restrictComponent_vertexLabel_assembleOrder orders shuffle B])
 
 
