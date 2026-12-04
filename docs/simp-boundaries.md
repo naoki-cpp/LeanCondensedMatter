@@ -35,8 +35,6 @@ homomorphic normalization rules:
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_transport`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_source`
 - `symmetrizedProduct_apply`
-- `symmetrizedProduct_zero_left`
-- `symmetrizedProduct_zero_right`
 - `symmetrizedProduct_smul_one`
 - `coe_diagonalExpectationValue_right`
 - `coe_diagonalExpectationNNReal`
