@@ -44,8 +44,6 @@ homomorphic normalization rules:
 - `nonrealShiftLinearEquiv_apply`
 - `nonrealShiftInverseDomain_apply`
 - `nonrealResolvent_apply`
-- `ConservationLaw.nestedSymmetrizedCurrentFlux_apply`
-- `ConservationLaw.symmetrizedCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`
 - `diagonalDet_zero`
