@@ -105,10 +105,21 @@ theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ
       (orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
       (orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)
   symm
-  refine BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono s _ _
-    (e S.card) ?_ (hmono S.card) v
-  intro p
-  exact ((e S.card).apply_symm_apply (((VertexDiagram.orderedDataEquiv order) d).2.partner (e S.card p))).symm
+  calc
+    (d.pairingInOrder order).evaluation ((d.pairingInOrder order).weight s) v =
+        (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
+          (((VertexDiagram.orderedDataEquiv order) d).2.weight s)
+          (fun a b => v ((e S.card).symm a) ((e S.card).symm b)) := by
+      refine BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono s _ _
+        (e S.card) ?_ (hmono S.card) v
+      intro p
+      exact ((e S.card).apply_symm_apply (((VertexDiagram.orderedDataEquiv order) d).2.partner (e S.card p))).symm
+    _ = orderedVertexPairingEvaluation s field kernel d order τ := by
+      unfold orderedVertexPairingEvaluation
+      apply congrArg (fun K => (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
+        (((VertexDiagram.orderedDataEquiv order) d).2.weight s) K)
+      funext a b
+      simp only [v, e, orderedQuarticLegFamily, Equiv.symm_trans_apply, Equiv.apply_symm_apply] <;> rfl
 
 end Common
 end SecondQuantization
