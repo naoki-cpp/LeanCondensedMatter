@@ -41,89 +41,89 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
     (n : Occupation Mode) :
     ‖Common.matrixCoeff (quarticVertexOperator q) n n‖ ≤ ((particleNumber n : ℝ) + 2) ^ 2 := by
   classical
-  by_cases h1 : n q.annihilate₁ = 0
+  by_cases h1 : n (q.annihilationModes 0) = 0
   · rw [Common.matrixCoeff]
     change ‖(quarticVertexOperator q (basisState n)) n‖ ≤ _
     simp only [quarticVertexOperator, Common.quarticVertexOperator_eq_comp, LinearMap.comp_apply]
     rw [annihilate_basisState_of_zero h1]
     simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
     positivity
-  · let n1 := removeOccupation q.annihilate₁ n
+  · let n1 := removeOccupation (q.annihilationModes 0) n
     have hN1 : particleNumber n1 + 1 = particleNumber n := by
       simpa [n1] using particleNumber_removeOccupation_of_pos h1
-    by_cases h2 : n1 q.annihilate₂ = 0
+    by_cases h2 : n1 (q.annihilationModes 1) = 0
     · rw [Common.matrixCoeff]
       change ‖(quarticVertexOperator q (basisState n)) n‖ ≤ _
       simp only [quarticVertexOperator, Common.quarticVertexOperator_eq_comp, LinearMap.comp_apply]
       rw [annihilate_basisState_of_pos h1, map_smul]
-      change ‖(create q.create₁
-        (create q.create₂ ((Real.sqrt (n q.annihilate₁ : ℝ) : ℂ) •
-          annihilate q.annihilate₂ (basisState n1)))) n‖ ≤ _
+      change ‖(create (q.creationModes 0)
+        (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
+          annihilate (q.annihilationModes 1) (basisState n1)))) n‖ ≤ _
       rw [annihilate_basisState_of_zero h2]
       simp only [smul_zero, map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
       positivity
-    · let n2 := removeOccupation q.annihilate₂ n1
-      let n3 := createOccupation q.create₂ n2
-      let n4 := createOccupation q.create₁ n3
+    · let n2 := removeOccupation (q.annihilationModes 1) n1
+      let n3 := createOccupation (q.creationModes 1) n2
+      let n4 := createOccupation (q.creationModes 0) n3
       have hN2 : particleNumber n2 + 1 = particleNumber n1 := by
         simpa [n2] using particleNumber_removeOccupation_of_pos h2
       have hN3 : particleNumber n3 = particleNumber n2 + 1 := by
         simp [n3]
-      have ha1N : n q.annihilate₁ ≤ particleNumber n := occupation_le_particleNumber n _
-      have ha2N : n1 q.annihilate₂ ≤ particleNumber n1 := occupation_le_particleNumber n1 _
-      have hc2N : n2 q.create₂ ≤ particleNumber n2 := occupation_le_particleNumber n2 _
-      have hc1N : n3 q.create₁ ≤ particleNumber n3 := occupation_le_particleNumber n3 _
-      have ha1 : (n q.annihilate₁ : ℝ) ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n q.annihilate₁ ≤ particleNumber n + 2 by omega)
-      have ha2 : (n1 q.annihilate₂ : ℝ) ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n1 q.annihilate₂ ≤ particleNumber n + 2 by omega)
-      have hc2 : (n2 q.create₂ : ℝ) + 1 ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n2 q.create₂ + 1 ≤ particleNumber n + 2 by omega)
-      have hc1 : (n3 q.create₁ : ℝ) + 1 ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n3 q.create₁ + 1 ≤ particleNumber n + 2 by omega)
+      have ha1N : n (q.annihilationModes 0) ≤ particleNumber n := occupation_le_particleNumber n _
+      have ha2N : n1 (q.annihilationModes 1) ≤ particleNumber n1 := occupation_le_particleNumber n1 _
+      have hc2N : n2 (q.creationModes 1) ≤ particleNumber n2 := occupation_le_particleNumber n2 _
+      have hc1N : n3 (q.creationModes 0) ≤ particleNumber n3 := occupation_le_particleNumber n3 _
+      have ha1 : (n (q.annihilationModes 0) : ℝ) ≤ (particleNumber n : ℝ) + 2 := by
+        exact_mod_cast (show n (q.annihilationModes 0) ≤ particleNumber n + 2 by omega)
+      have ha2 : (n1 (q.annihilationModes 1) : ℝ) ≤ (particleNumber n : ℝ) + 2 := by
+        exact_mod_cast (show n1 (q.annihilationModes 1) ≤ particleNumber n + 2 by omega)
+      have hc2 : (n2 (q.creationModes 1) : ℝ) + 1 ≤ (particleNumber n : ℝ) + 2 := by
+        exact_mod_cast (show n2 (q.creationModes 1) + 1 ≤ particleNumber n + 2 by omega)
+      have hc1 : (n3 (q.creationModes 0) : ℝ) + 1 ≤ (particleNumber n : ℝ) + 2 := by
+        exact_mod_cast (show n3 (q.creationModes 0) + 1 ≤ particleNumber n + 2 by omega)
       have hR0 : 0 ≤ (particleNumber n : ℝ) + 2 := by positivity
       have hsqrt := sqrt_four_mul_le_sq hR0 ha1 ha2 hc2 hc1
       let r : ℝ :=
-        Real.sqrt (n q.annihilate₁ : ℝ) *
-          (Real.sqrt (n1 q.annihilate₂ : ℝ) *
-            (Real.sqrt (n2 q.create₂ + 1 : ℝ) *
-              Real.sqrt (n3 q.create₁ + 1 : ℝ)))
+        Real.sqrt (n (q.annihilationModes 0) : ℝ) *
+          (Real.sqrt (n1 (q.annihilationModes 1) : ℝ) *
+            (Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) *
+              Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ)))
       have hr0 : 0 ≤ r := by
         dsimp [r]
         positivity
       have hscalar :
-          (Real.sqrt (n q.annihilate₁ : ℝ) : ℂ) *
-              ((Real.sqrt (n1 q.annihilate₂ : ℝ) : ℂ) *
-                ((Real.sqrt (n2 q.create₂ + 1 : ℝ) : ℂ) *
-                  (Real.sqrt (n3 q.create₁ + 1 : ℝ) : ℂ))) = (r : ℂ) := by
+          (Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) *
+              ((Real.sqrt (n1 (q.annihilationModes 1) : ℝ) : ℂ) *
+                ((Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) : ℂ) *
+                  (Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ) : ℂ))) = (r : ℂ) := by
         norm_cast
         simp [r]
       have haction : quarticVertexOperator q (basisState n) =
           (r : ℂ) • basisState n4 := by
         simp only [quarticVertexOperator, Common.quarticVertexOperator_eq_comp, LinearMap.comp_apply]
         rw [annihilate_basisState_of_pos h1, map_smul]
-        change create q.create₁
-          (create q.create₂ ((Real.sqrt (n q.annihilate₁ : ℝ) : ℂ) •
-            annihilate q.annihilate₂ (basisState n1))) = _
+        change create (q.creationModes 0)
+          (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
+            annihilate (q.annihilationModes 1) (basisState n1))) = _
         rw [annihilate_basisState_of_pos h2]
         simp only [map_smul]
         rw [create_basisState_eq]
         simp only [map_smul]
         rw [create_basisState_eq]
         simp only [smul_smul]
-        change ((Real.sqrt (n q.annihilate₁ : ℝ) : ℂ) *
-            ((Real.sqrt (n1 q.annihilate₂ : ℝ) : ℂ) *
-              ((Real.sqrt (n2 q.create₂ + 1 : ℝ) : ℂ) *
-                (Real.sqrt (n3 q.create₁ + 1 : ℝ) : ℂ)))) • basisState n4 = _
+        change ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) *
+            ((Real.sqrt (n1 (q.annihilationModes 1) : ℝ) : ℂ) *
+              ((Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) : ℂ) *
+                (Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ) : ℂ)))) • basisState n4 = _
         rw [hscalar]
       rw [Common.matrixCoeff_eq_ite_of_basisState_smul haction]
       split_ifs
       · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0]
         calc
-          r = Real.sqrt (n q.annihilate₁ : ℝ) *
-              Real.sqrt (n1 q.annihilate₂ : ℝ) *
-              Real.sqrt (n2 q.create₂ + 1 : ℝ) *
-              Real.sqrt (n3 q.create₁ + 1 : ℝ) := by
+          r = Real.sqrt (n (q.annihilationModes 0) : ℝ) *
+              Real.sqrt (n1 (q.annihilationModes 1) : ℝ) *
+              Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) *
+              Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ) := by
                 dsimp [r]
                 ring
           _ ≤ ((particleNumber n : ℝ) + 2) ^ 2 := hsqrt
