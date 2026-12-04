@@ -3,8 +3,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagr
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
 
-import LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.DysonAmplitude
 
 set_option linter.style.header false
 
@@ -74,10 +73,8 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
 /-- The quartic Wick-diagram amplitude, including the Dyson sign and all vertex orders. -/
 noncomputable def quarticWickDiagramAmplitude (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ) {S : Finset (Fin N)} (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) : ℂ :=
-  (-1 : ℂ) ^ S.card * d.vertexWeight g *
-    ∑ order : Common.QuarticVertexOrder S, intervalIntegral.orderedSimplexIntegral S.card β
-      (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
-        (d.pairingInOrder order))
+  d.dysonAmplitude g (fun _ _ => 1)
+    (fun q p τ => flatVertexLegPairingEvaluation ε β q τ p) β
 
 /-- A quartic Wick-diagram amplitude is the product of the amplitudes of its connected components. -/
 theorem quarticWickDiagramAmplitude_eq_prod_components
@@ -86,30 +83,11 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
     quarticWickDiagramAmplitude ε β g d =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         quarticWickDiagramAmplitude ε β g (d.restrictComponent B.2) := by
-  classical
-  have hsum :=
-    Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders
-      d.vertexGraph.componentPartitionOn β
-      (fun order τ => flatVertexLegPairingEvaluation ε β
-        (fun i => d.vertexLabel (order i)) τ (d.pairingInOrder order))
-      (fun B order τ => flatVertexLegPairingEvaluation ε β
-        (fun i => (d.restrictComponent B.2).vertexLabel (order i)) τ
-        (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order))
-      (fun orders shuffle => by
-        funext τ
-        simp only [flatVertexLegPairingEvaluation, FamilySlotShuffleTo.ambientIntegrand]
-        delta flatVertexLegPairValue
-        delta quarticLegFieldForSequence FamilySlotShuffleTo.timeAssignment
-        simpa only [orderedQuarticLegFamily] using
-          d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
-            (fun q l t => (⟨t, Common.quarticLocalLeg q l⟩ : TimedField Mode))
-            (grandCanonicalTimedFieldPairContraction ε β 0) τ)
-      (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
-        (continuous_quarticLegPairingEvaluation ε β 0
-          (fun i => (d.restrictComponent B.2).vertexLabel (order i))
-          (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order)))
-  unfold quarticWickDiagramAmplitude
-  rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
+  exact d.dysonAmplitude_eq_prod_components g (fun _ _ => 1) (fun _ => continuous_const)
+    .fermion (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
+    (grandCanonicalTimedFieldPairContraction ε β 0) _
+    (fun _ _ _ _ => rfl)
+    (fun _ q p => continuous_quarticLegPairingEvaluation ε β 0 q p) β
 
 /-- Empty-vertex normalization follows from the same component factorization. -/
 @[simp]

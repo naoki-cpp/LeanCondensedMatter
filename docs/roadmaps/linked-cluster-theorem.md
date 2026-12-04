@@ -106,10 +106,10 @@ moment functions over a commutative ring; no choice of quantum ensemble or Wick/
 enters their proofs. A concrete state must separately establish the moment-factorization hypothesis.
 
 The bosonic physical Dyson connected theorem uses the same normalized finite-set and
-`MultiplicativeWeight` machinery directly. Its Dyson-to-diagram expansion, component
-factorization, and series-to-object-moment identity are separated under
-`Bosonic.Diagrammatics.DysonDiagramExpansion` as `Pairing` and `Factorization`,
-with the physical endpoint in `Bosonic.Diagrammatics.LinkedCluster`. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
+`MultiplicativeWeight` machinery directly. The Dyson-to-diagram expansion and series-to-object-moment identity are in
+`Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing`, with the physical endpoint in
+`Bosonic.Diagrammatics.LinkedCluster`. Both statistics use the shared vacuum amplitude and
+component factorization in `Common.Diagrammatics.Quartic.Factorization.DysonAmplitude`. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
 every fixed perturbation order through finite thermal-field expansions. Statistics
 enter only in concrete moment realizations, pairing weights, and amplitudes. This does not yet give a
 genuine analytic bosonic partition function: the missing step is all-order interacting convergence
