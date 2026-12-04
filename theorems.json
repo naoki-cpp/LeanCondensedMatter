@@ -118776,7 +118776,7 @@
       "SecondQuantization.Bosonic.particleNumber_createOccupation",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos",
       "SecondQuantization.Common.matrixCoeff_eq_ite_of_basisState_smul",
-      "SecondQuantization.Common.quarticVertexOperator_eq_comp",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound.0.SecondQuantization.Bosonic.quarticVertexOperator_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound.0.SecondQuantization.Bosonic.sqrt_four_mul_le_sq"
     ],
     "crossModuleDirectWrapper": false,
@@ -127118,24 +127118,24 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.NumberConservingVertexLabel.localLeg_two",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.quarticVertexOperator_eq_comp",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedAtomicFieldFamily_eq_of_injective",
       "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound.0.SecondQuantization.Bosonic.quarticVertexOperator_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.prod_externalInsertionTimedEventAtomicOperators"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.quarticVertexOperator_eq_comp",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedAtomicFieldFamily_eq_of_injective",
       "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound.0.SecondQuantization.Bosonic.quarticVertexOperator_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.prod_externalInsertionTimedEventAtomicOperators"
     ],
     "compiledConsumerCount": 4,
@@ -144801,50 +144801,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2}\n  (create annihilate :\n    Mode → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (q : SecondQuantization.Common.QuarticVertexLabel Mode),\n  SecondQuantization.Common.fieldVertexOperator create annihilate SecondQuantization.Common.quarticLocalLeg q =\n    create (q.creationModes 0) ∘ₗ\n      create (q.creationModes 1) ∘ₗ annihilate (q.annihilationModes 1) ∘ₗ annihilate (q.annihilationModes 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.quarticVertexOperator_eq_comp",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic",
-    "externalAxioms": [],
-    "docString": "Explicit four-ladder composition, for coordinate calculations on a quartic vertex. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.NumberConservingVertexLabel.localLeg_two"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -189308,6 +189264,50 @@
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (q : SecondQuantization.Common.QuarticVertexLabel Mode),\n  SecondQuantization.Bosonic.quarticVertexOperator q =\n    SecondQuantization.Bosonic.create (q.creationModes 0) ∘ₗ\n      SecondQuantization.Bosonic.create (q.creationModes 1) ∘ₗ\n        SecondQuantization.Bosonic.annihilate (q.annihilationModes 1) ∘ₗ\n          SecondQuantization.Bosonic.annihilate (q.annihilationModes 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound.0.SecondQuantization.Bosonic.quarticVertexOperator_eq_comp",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound",
+    "externalAxioms": [],
+    "docString": "Explicit four-ladder composition, for coordinate calculations on a quartic vertex. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.NumberConservingVertexLabel.localLeg_two"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
