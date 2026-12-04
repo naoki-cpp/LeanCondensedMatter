@@ -29,11 +29,11 @@ private theorem QuarticDiagram.sequenceTimeFactor_assembleVertexOrder
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (τ : Fin S.card → ℝ) :
-    Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε)
+    Common.sequenceTimeFactor (Common.vertexTimeFactor ε Common.quarticLocalLeg)
         (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
       shuffle.ambientIntegrand
         (fun B : d.vertexGraph.componentPartitionOn.parts =>
-          Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε)
+          Common.sequenceTimeFactor (Common.vertexTimeFactor ε Common.quarticLocalLeg)
             (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))) τ := by
   classical
   unfold Common.sequenceTimeFactor Combinatorics.FamilySlotShuffleTo.ambientIntegrand
@@ -54,7 +54,7 @@ private noncomputable def QuarticDiagram.dysonThermalIntegrand
     (order : Common.QuarticVertexOrder S) (τ : Fin S.card → ℝ) : ℂ :=
   ((-1 : ℂ) ^ S.card * d.vertexWeight g *
     QuarticDiagram.orderedThermalPairingValue ε β μ d order) *
-      Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε) (fun i => d.vertexLabel (order i)) τ
+      Common.sequenceTimeFactor (Common.vertexTimeFactor ε Common.quarticLocalLeg) (fun i => d.vertexLabel (order i)) τ
 
 private theorem QuarticDiagram.orderedDysonThermalAmplitude_eq_integral
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
@@ -103,8 +103,8 @@ theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
         Finset.prod_mul_distrib])
     (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
       (continuous_const.mul
-        (Common.continuous_sequenceTimeFactor (Common.quarticVertexTimeFactor ε)
-          (Common.continuous_quarticVertexTimeFactor ε)
+        (Common.continuous_sequenceTimeFactor (Common.vertexTimeFactor ε Common.quarticLocalLeg)
+          (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
           (fun i => (d.restrictComponent B.2).vertexLabel (order i)))))
 
 end

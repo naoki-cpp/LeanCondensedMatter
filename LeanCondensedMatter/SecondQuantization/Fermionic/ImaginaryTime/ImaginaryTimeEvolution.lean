@@ -1,7 +1,8 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
@@ -106,9 +107,9 @@ theorem interactionPicture_quarticVertexOperator_sub_chemicalPotential
         (quarticVertexOperator q) τ := by
   have hevolve (η : Mode → ℝ) :
       Common.interactionPicture (fermionEnergy η) (quarticVertexOperator q) τ =
-        Common.quarticVertexTimeFactor η q τ • quarticVertexOperator q :=
-    Common.heisenbergEvolve_quarticVertexOperator (fermionEnergy η) η
-      create annihilate q τ (imaginaryTimeEvolve_create η τ)
+        Common.vertexTimeFactor η Common.quarticLocalLeg q τ • quarticVertexOperator q :=
+    Common.heisenbergEvolve_fieldProduct (fermionEnergy η) η
+      create annihilate Common.quarticLocalLeg q τ (imaginaryTimeEvolve_create η τ)
       (imaginaryTimeEvolve_annihilate η τ)
   have hshift :
       Common.FieldLabel.totalEnergyShift (fun k => ε k - μ) (Common.quarticLocalLeg q) =
@@ -116,7 +117,7 @@ theorem interactionPicture_quarticVertexOperator_sub_chemicalPotential
     simp [Common.FieldLabel.totalEnergyShift, Fin.sum_univ_succ]
     ring
   rw [hevolve ε, hevolve (fun k => ε k - μ)]
-  simp only [Common.quarticVertexTimeFactor, hshift]
+  simp only [Common.vertexTimeFactor, hshift]
 
 end Fermionic
 end SecondQuantization

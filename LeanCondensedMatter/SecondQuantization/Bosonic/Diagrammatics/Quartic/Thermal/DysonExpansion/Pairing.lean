@@ -54,7 +54,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
     (g : QuarticVertexLabel Mode → ℂ) (n : ℕ) (t : ℝ) :
     grandCanonicalGibbsDysonCoeff ε β μ (quarticInteractionOn support g) n t =
       ∑ q : Fin n → ↥support,
-        Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g
+        Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
             (fun i => (q i : QuarticVertexLabel Mode)) t *
           ∑ pairing : Pairing (2 * n),
             pairing.evaluation (pairing.weight .boson)
@@ -68,7 +68,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
   classical
   rw [grandCanonicalGibbsDysonCoeff, dysonCoeff_quarticInteractionOn_eq_sum support ε g n t]
   have hsumm : ∀ q : Fin n → ↥support,
-      Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g
+      Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
           (fun i => (q i : QuarticVertexLabel Mode)) t •
         Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate)
           (fun i => (q i : QuarticVertexLabel Mode)) ∈
@@ -87,7 +87,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
     (2 * n) (quarticFreeThermalFieldFamily
       (fun i => (q i : QuarticVertexLabel Mode)))
   simpa only [PairingOn.evaluation, grandCanonicalGibbsExpectation] using congrArg
-    (fun z => Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g
+    (fun z => Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
       (fun i => (q i : QuarticVertexLabel Mode)) t * z) hwick
 
 
@@ -108,7 +108,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonTher
     Equiv.arrowCongr (Equiv.refl (Fin S.card))
       (Equiv.subtypeUnivEquiv (fun x => Finset.mem_univ x))
   let F : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card → ℂ := fun x =>
-    Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g x.1 t *
+    Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g x.1 t *
       x.2.evaluation (x.2.weight .boson)
         (fun a b =>
           freeThermalPairValue (fun i => ε i - μ) β
@@ -117,7 +117,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonTher
   calc
     grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
       ∑ q : Fin S.card → QuarticVertexLabel Mode,
-        Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t *
+        Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t *
           ∑ pairing : Pairing (2 * S.card),
             pairing.evaluation (pairing.weight .boson)
               (fun a b =>
@@ -131,7 +131,7 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonTher
             (Finset.univ : Finset (QuarticVertexLabel Mode)) ε β μ hpos g S.card t)
     _ = ∑ q : Fin S.card → QuarticVertexLabel Mode,
         ∑ pairing : Pairing (2 * S.card),
-          Common.dysonSequenceCoeff (Common.quarticVertexTimeFactor ε) g q t *
+          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t *
             pairing.evaluation (pairing.weight .boson)
               (fun a b =>
                 freeThermalPairValue (fun i => ε i - μ) β
