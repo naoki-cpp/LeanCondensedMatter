@@ -345,10 +345,9 @@ by the exchange coefficient.
 
 The finite Gibbs two-point theorem supplies automatic finite summability and the canonical
 density-state trace bridge. `Bosonic/Thermal/BlochDeDominicis/ConcreteMixedTwoPoint.lean`
-consumes the same common theorem with occupation-space summability and denominator proofs;
-`TwoPoint.lean` owns the supporting analytic estimates. Neither consumer defines another normalized
-state. This shared trace identity does not imply closure of arbitrary summable operators under
-composition.
+uses ladder KMS rotation, CCR exchange, and the general finite ordered-product Gibbs-domain theorem
+instead of a separate rotated double-series argument. Neither consumer defines another normalized
+state, and neither assumes closure of arbitrary summable operators under composition.
 
 ## Exponential denominators
 
