@@ -3,7 +3,6 @@ import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt
 import LeanCondensedMatter.Math.OperatorAlgebra.Polar
 import Mathlib.Analysis.InnerProductSpace.Trace
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
-import LeanCondensedMatter.Math.OperatorTheory.Diagonal
 
 set_option linter.style.header false
 

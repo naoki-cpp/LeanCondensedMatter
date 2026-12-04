@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
-import LeanCondensedMatter.Math.OperatorTheory.Diagonal
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
@@ -234,16 +234,3 @@ theorem orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
 end IsTraceClass
 
 end ContinuousLinearMap
-
-namespace HilbertBasis
-
-open ContinuousLinearMap
-
-variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- A diagonal operator with absolutely summable complex coefficients is trace class. -/
-theorem diagonalOp_isTraceClass (b : HilbertBasis ι ℂ H) (a : ι → ℂ)
-    (ha : Summable fun i => ‖a i‖) : IsTraceClass (diagonalOp b a) :=
-  (isTraceClass_iff_summable_diagonal_weights b a (diagonalOp_apply_basis b a ha)).2 ha
-
-end HilbertBasis
