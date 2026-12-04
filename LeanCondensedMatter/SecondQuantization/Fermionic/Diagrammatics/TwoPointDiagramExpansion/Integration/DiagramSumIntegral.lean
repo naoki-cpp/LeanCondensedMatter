@@ -22,25 +22,6 @@ open Common
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- The signed pointwise amplitude of one diagram is measurably locally bounded. -/
-theorem FixedExternalTwoPointWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
-    {n : ℕ} {i j : Mode} (d : FixedExternalTwoPointWickDiagram Mode n i j)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ) (τ τ' : ℝ) :
-    intervalIntegral.MeasurableLocallyBounded
-      (fun σ : Fin n → ℝ => d.dysonFixedTimeAmplitude ε β g τ τ' σ) := by
-  let D := twoPointDiagramExternalInsertionEquiv Finset.univ d.1
-  have heq : (fun σ : Fin n → ℝ => d.dysonFixedTimeAmplitude ε β g τ τ' σ) =
-      fun σ : Fin n → ℝ =>
-        ExternalInsertionWickDiagram.dysonFixedTimeAmplitude D ε β g
-          (twoPointExternalTimes τ τ') σ := by
-    funext σ
-    unfold FixedExternalTwoPointWickDiagram.dysonFixedTimeAmplitude
-      ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-    rw [d.fixedTimeAmplitude_eq_externalInsertion]
-  rw [heq]
-  exact ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
-    D ε β g (twoPointExternalTimes τ τ')
-
 /-- **The order-`n` two-point coefficient is the sum of the integrated diagram amplitudes.**
 
 This is the bridge from the public coefficient, defined as the ordered-simplex integral of the
@@ -55,17 +36,22 @@ theorem twoPointDiagramCoefficient_eq_sum_dysonAmplitude {n : ℕ}
       intervalIntegral.MeasurableLocallyBounded
         (fun σ : Fin n → ℝ => d.fixedTimeAmplitude ε β g τ τ' σ) := by
     intro d
+    let D := twoPointDiagramExternalInsertionEquiv Finset.univ d.1
     have hsign : ((-1 : ℂ) ^ n) * ((-1 : ℂ) ^ n) = 1 := by
       rw [← mul_pow]
       norm_num
     have heq : (fun σ : Fin n → ℝ => d.fixedTimeAmplitude ε β g τ τ' σ) =
-        fun σ : Fin n → ℝ => (-1 : ℂ) ^ n * d.dysonFixedTimeAmplitude ε β g τ τ' σ := by
+        fun σ : Fin n → ℝ => (-1 : ℂ) ^ n *
+          ExternalInsertionWickDiagram.dysonFixedTimeAmplitude D ε β g
+            (twoPointExternalTimes τ τ') σ := by
       funext σ
-      unfold FixedExternalTwoPointWickDiagram.dysonFixedTimeAmplitude
+      rw [d.fixedTimeAmplitude_eq_externalInsertion]
+      unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
       rw [← mul_assoc, hsign, one_mul]
     rw [heq]
     exact (intervalIntegral.measurableLocallyBounded_const _).mul
-      (d.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g τ τ')
+      (ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
+        D ε β g (twoPointExternalTimes τ τ'))
   unfold twoPointDiagramCoefficient twoPointDiagramIntegrand
   rw [intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
     Finset.univ n β (fun d : FixedExternalTwoPointWickDiagram Mode n i j =>
