@@ -52,8 +52,8 @@ product of exponentials, without a finite-mode assumption. -/
 theorem continuous_matrixCoeff_quarticVertexSequenceInteractionPicture (ε : Mode → ℝ) :
     ∀ (n : ℕ) (q : Fin n → QuarticVertexLabel Mode) (k n' : Occupation Mode),
       Continuous (fun τ : Fin n → ℝ => Common.matrixCoeff
-        (Common.quarticVertexSequenceInteractionPicture
-          (fermionEnergy ε) create annihilate n q τ) k n') := by
+        (Common.sequenceInteractionPicture (fermionEnergy ε)
+                (Common.quarticVertexOperator create annihilate) q τ) k n') := by
   intro n q k n'
   have hcreate : ∀ τ i, Common.heisenbergEvolve (fermionEnergy ε) τ (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i := by
@@ -85,8 +85,8 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
         (-1 : ℂ) ^ n * ∑ q : Fin n → QuarticVertexLabel Mode,
           (∏ i, g (q i)) * intervalIntegral.orderedSimplexIntegral n t
             (fun τ => Common.finiteGibbsExpectation energy β
-              (L.comp (Common.quarticVertexSequenceInteractionPicture
-                (fermionEnergy ε) create annihilate n q τ))) := by
+              (L.comp (Common.sequenceInteractionPicture (fermionEnergy ε)
+                (Common.quarticVertexOperator create annihilate) q τ))) := by
   intro n t L
   have hcreate : ∀ τ i, Common.heisenbergEvolve (fermionEnergy ε) τ (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i := by
@@ -128,8 +128,8 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
   have hintegral : ∀ q : Fin n → QuarticVertexLabel Mode,
       intervalIntegral.orderedSimplexIntegral n t
           (fun τ => Common.finiteGibbsExpectation energy β
-            (L.comp (Common.quarticVertexSequenceInteractionPicture
-              (fermionEnergy ε) create annihilate n q τ))) =
+            (L.comp (Common.sequenceInteractionPicture (fermionEnergy ε)
+                (Common.quarticVertexOperator create annihilate) q τ))) =
         Common.finiteGibbsExpectation energy β
             (L.comp (Common.orderedOperatorProduct (Common.quarticVertexOperator create annihilate) q)) *
           intervalIntegral.orderedSimplexIntegral n t

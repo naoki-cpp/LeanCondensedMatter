@@ -222,6 +222,12 @@ noncomputable def interactionPicture (energy : Config → ℝ)
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   heisenbergEvolve energy τ V
 
+/-- Ordered product of interaction-picture operators at their respective times. -/
+noncomputable def sequenceInteractionPicture {Label : Type*} {n : ℕ}
+    (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (q : Fin n → Label) (times : Fin n → ℝ) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  (List.ofFn fun i => interactionPicture energy (A (q i)) (times i)).prod
+
 /-- At zero imaginary time, the interaction picture is the original operator. -/
 @[simp]
 theorem interactionPicture_zero (energy : Config → ℝ)

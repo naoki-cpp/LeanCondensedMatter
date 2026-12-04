@@ -55,16 +55,6 @@ theorem heisenbergEvolve_quarticVertexOperator
           simpa only [FieldLabel.ladderOperator, FieldLabel.energyShift,
             Complex.ofReal_neg, mul_neg, neg_mul] using hannihilate i)
 
-/-- Ordered interaction-picture product of a finite quartic-vertex sequence. Coordinate zero is
-the outermost/latest operator, matching the ordered-simplex convention used by Dyson expansion. -/
-noncomputable def quarticVertexSequenceInteractionPicture
-    (energy : Config → ℝ)
-    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (n : ℕ) (q : Fin n → QuarticVertexLabel Mode) (times : Fin n → ℝ) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  (List.ofFn (fun i : Fin n =>
-    interactionPicture energy (quarticVertexOperator create annihilate (q i)) (times i))).prod
-
 /-- A quartic interaction-picture vertex sequence built from ladder eigenoperators is its bare
 ordered vertex product multiplied by the product of the scalar imaginary-time factors. -/
 theorem quarticVertexSequenceInteractionPicture_eq_smul
@@ -75,11 +65,11 @@ theorem quarticVertexSequenceInteractionPicture_eq_smul
     (hannihilate : ∀ τ i, heisenbergEvolve energy τ (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
     ∀ (n : ℕ) (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ),
-      quarticVertexSequenceInteractionPicture energy create annihilate n q τ =
+      sequenceInteractionPicture energy (quarticVertexOperator create annihilate) q τ =
         sequenceTimeFactor (quarticVertexTimeFactor ε) q τ •
           orderedOperatorProduct (quarticVertexOperator create annihilate) q := by
   intro n q τ
-  simp only [quarticVertexSequenceInteractionPicture, interactionPicture,
+  simp only [sequenceInteractionPicture, interactionPicture,
     sequenceTimeFactor, orderedOperatorProduct]
   simp_rw [heisenbergEvolve_quarticVertexOperator energy ε create annihilate _ _
     (hcreate _) (hannihilate _)]
