@@ -415,13 +415,17 @@ conductivity, and Středa mathematics belongs upstream under `QuantumTheory` or 
 `Fermionic.Transport` contains statistics/model-specific bounded adapters and physical current
 response specializations.
 
-In `Fermionic.Transport.CurrentInsertions`, finite two- and four-leg current expansions and
-the disconnected two-current subtraction take any complex-linear functional on algebraic-Fock
+In `Fermionic.ImaginaryTime.BilinearObservable`, finite two- and four-leg observable expansions and
+the disconnected two-observable subtraction take any complex-linear functional on algebraic-Fock
 endomorphisms. Their proofs use linearity, not Gibbs, KMS, Wick factorization, or a fixed particle
 number. The disconnected subtraction uses `connectedCorrelation`
-directly rather than a one-use current-specific definition. To interpret it as a physical
+directly rather than a one-use observable-specific definition. To interpret it as a physical
 second cumulant, the functional must be normalized on the identity. Thermal or other
 concrete state realizations remain separate.
+`Fermionic.Diagrammatics.BilinearObservable` owns the associated normalized connected Dyson
+series and finite weighted configuration sum. `BilinearObservableThermal` identifies its constant
+coefficient with the stable time-ordered free Gibbs correlation; this does not establish interacting
+convergence. The basis-coordinate insertion theorem accepts an arbitrary one-particle linear map.
 
 The generic bounded one-body response module does not assume a current-density convention.
 The symmetrized velocity current `1/2 {v,m}` is a downstream realization, while corrected,
