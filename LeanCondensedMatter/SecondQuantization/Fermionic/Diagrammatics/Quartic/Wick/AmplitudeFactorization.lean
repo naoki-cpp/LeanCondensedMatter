@@ -8,8 +8,8 @@ set_option linter.style.header false
 # Component factorization of quartic Wick-diagram amplitudes
 
 The statistics-independent component embeddings and pairing-evaluation factorization live in
-`SecondQuantization.Common`. This module supplies locality of the time-labelled fermionic fields and continuity of the
-contraction integrand to the Common integrated-amplitude factorization.
+`SecondQuantization.Common`. This module combines locality of the time-labelled fermionic fields
+with the ordered-simplex partition identity and continuity of the contraction integrand.
 -/
 
 namespace SecondQuantization
@@ -18,36 +18,6 @@ namespace Fermionic
 variable {Mode : Type*} {N : ℕ}
 
 variable [LinearOrder Mode] [Fintype Mode]
-
-/-! ## Component contraction integrand -/
-
-/-- The Wick contraction integrand of an assembled vertex order is the product of the contraction
-integrands of its connected components, evaluated on the corresponding restricted time
-assignments. -/
-theorem QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_components
-    (ε : Mode → ℝ) (β : ℝ) {S : Finset (Fin N)} (d : QuarticWickDiagram Mode N S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (τ : Fin S.card → ℝ) :
-    d.contractionIntegrand ε β (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        QuarticWickDiagram.contractionIntegrand ε β
-          (d.restrictComponent B.2) (orders B)
-          (shuffle.timeAssignment τ B) := by
-  classical
-  simpa only [QuarticWickDiagram.contractionIntegrand, flatVertexLegPairingEvaluation] using
-    d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
-      (flatVertexLegPairValue ε β (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ)
-      (fun B => flatVertexLegPairValue ε β
-        (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
-        (shuffle.timeAssignment τ B))
-      (fun B a b => by
-        dsimp only
-        unfold flatVertexLegPairValue quarticLegFieldForSequence
-        simp only [SecondQuantization.Common.orderedQuarticLegEquiv,
-          Combinatorics.FiniteIndex.blockEquiv_blockMap,
-          Combinatorics.FamilySlotShuffleTo.timeAssignment_apply,
-          d.restrictComponent_vertexLabel_assembleOrder orders shuffle B])
 
 /-! ## Wick amplitude factorization -/
 
@@ -64,8 +34,21 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
       d.vertexGraph.componentPartitionOn β
       (fun order => d.contractionIntegrand ε β order)
       (fun B order => QuarticWickDiagram.contractionIntegrand ε β (d.restrictComponent B.2) order)
-      (fun orders shuffle => funext
-        (d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle))
+      (fun orders shuffle => by
+        funext τ
+        simpa only [QuarticWickDiagram.contractionIntegrand, flatVertexLegPairingEvaluation] using
+          d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
+            (flatVertexLegPairValue ε β (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ)
+            (fun B => flatVertexLegPairValue ε β
+              (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
+              (shuffle.timeAssignment τ B))
+            (fun B a b => by
+              dsimp only
+              unfold flatVertexLegPairValue quarticLegFieldForSequence
+              simp only [SecondQuantization.Common.orderedQuarticLegEquiv,
+                Combinatorics.FiniteIndex.blockEquiv_blockMap,
+                Combinatorics.FamilySlotShuffleTo.timeAssignment_apply,
+                d.restrictComponent_vertexLabel_assembleOrder orders shuffle B]))
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
         (continuous_quarticLegPairingEvaluation ε β 0
           (fun i => (d.restrictComponent B.2).vertexLabel (order i))

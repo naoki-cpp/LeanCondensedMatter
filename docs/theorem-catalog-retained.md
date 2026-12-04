@@ -415,10 +415,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.FixedExternalTwoPointWickDiagram.mixedPairContractionValue_eq_orderedTwoPointLegPairContraction` —
   The contraction used by a normalized mixed pair is the density-state contraction of the two fixed
   standard legs represented by its endpoints.
-- `SecondQuantization.Fermionic.QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_components` —
-  The Wick contraction integrand of an assembled vertex order is the product of the contraction
-  integrands of its connected components, evaluated on the corresponding restricted time
-  assignments.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
 - `SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation` — continuity of the common flattened-leg evaluator at arbitrary chemical potential.
