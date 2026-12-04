@@ -290,28 +290,27 @@ and the mixed-position equivalence and order-preserving component shuffle for ar
 `Pairing.ComponentMixedPairEquiv` owns the normalized-pair equivalence and its ordered-endpoint
 evaluation, using the generic `PairingOn.normalizedPairSigmaEquiv` construction.
 Full-slot label and leg-partner coordinates live in `Core.Ordered`; mixed-time partner coherence
-lives in `Pairing.MixedOrder`. The Fermionic `Diagram` module supplies the concrete
+lives in `Pairing.MixedOrder`. The Fermionic `Amplitude` module supplies the concrete
 `ExternalInsertionWickDiagram` label specialization, while thermal kernels, amplitudes, and exchange
 signs remain Fermionic consumers.
 The generic `Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount`
 identifies residual crossing parity with the ordered block-inversion parity for both fixed and
 mixed component shuffles. Fermionic `ComponentSign` defines the fixed external regrouping
-exchange sign; `ComponentPairingValue` applies the generic crossing-parity identity directly for
+exchange sign; `ComponentAmplitude` applies the generic crossing-parity identity directly for
 the mixed pairing coordinates. Fermionic pairing evaluation applies
 `PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` for the exact crossing decomposition,
 then uses the exchange-weight identity in `Common.Thermal.BlochDeDominicis.PairingWeight`.
 `MixedComponentShuffle` owns the relative fixed/mixed permutation and its integer-unit sign
 decomposition. The Fermionic component modules attach the concrete exchange sign and thermal
 pair values.
-`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing` owns thermal pair locality,
+`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` owns thermal pair locality,
 normalized-endpoint transport, crossing signs, and pairing factorization for the external-support
-and vacuum slot split. `ExternalVacuumShuffleIntegral` owns the independent binary ordered-simplex
+and vacuum slot split. `ExternalVacuumFiberShuffleIntegral` owns the binary ordered-simplex
 integral product identity. `Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum`
 owns the vacuum-only ordered quartic Dyson integrand and its sum-to-normalized-partition
 coefficient identity, shared directly by TwoPoint and ExternalInsertion fiber consumers.
-The binary shuffle-integral module consumes these vacuum data and regularity directly,
-without importing the
-slot-split pairing factorization module.
+The binary shuffle-integral module consumes these vacuum data, fixed-time factorization,
+and regularity.
 `Fermionic.Diagrammatics.ExternalInsertion.Integral` owns the basic ordered-simplex and Dyson
 amplitudes of one diagram, including explicitly ordered interaction slots. `ComponentIntegral`
 consumes these amplitudes for the component interaction-order shuffle factorization. `DysonSeries`
