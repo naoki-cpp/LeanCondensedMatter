@@ -229,7 +229,8 @@ theorem correctedChargeCurrentFlux_eq [NeZero (2 : K)]
       localizedQuantityFunctional N (q • velocity) := by
   rw [nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
     localizationCorrectionCurrentFlux_smul_one velocity N q, add_zero,
-    symmetrizedCurrentFlux, LinearMap.symmetrizedProduct_smul_one]
+    symmetrizedCurrentFlux]
+  simp only [map_smul, LinearMap.symmetrizedProduct_one_right]
 
 end CorrectedCurrent
 
