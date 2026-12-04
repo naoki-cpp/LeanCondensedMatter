@@ -67,7 +67,7 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
       (fun orders shuffle => funext
         (d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle))
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
-        (continuous_flatVertexLegPairingEvaluation ε β
+        (continuous_quarticLegPairingEvaluation ε β 0
           (fun i => (d.restrictComponent B.2).vertexLabel (order i))
           (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order)))
   unfold quarticWickDiagramAmplitude QuarticWickDiagram.orderedSimplexContribution
