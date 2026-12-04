@@ -38,12 +38,12 @@ noncomputable def quarticFreeThermalOrderedProduct {n : ℕ}
 /-- The flattened bosonic free-thermal-field product is exactly the Common bare quartic
 vertex-sequence operator. This is the operator bridge from the quartic Dyson expansion to the
 bosonic Gibbs/Wick layer. -/
-theorem quarticFreeThermalOrderedProduct_eq_quarticVertexSequenceOperator {n : ℕ}
+theorem quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct {n : ℕ}
     (q : Fin n → QuarticVertexLabel Mode) :
     quarticFreeThermalOrderedProduct q =
-      Common.quarticVertexSequenceOperator Bosonic.create Bosonic.annihilate q := by
+      Common.orderedOperatorProduct (Common.quarticVertexOperator Bosonic.create Bosonic.annihilate) q := by
   simp only [quarticFreeThermalOrderedProduct, FreeThermalField.orderedProduct, List.map_ofFn,
-    quarticFreeThermalFieldFamily, Common.quarticVertexSequenceOperator]
+    quarticFreeThermalFieldFamily, Common.orderedOperatorProduct]
   exact Combinatorics.FiniteIndex.prod_ofFn_blockEquiv
     (show 2 * (2 * n) = n * 4 by ring)
     (fun i l => (Common.quarticLocalLeg (q i) l).ladderOperator Bosonic.create Bosonic.annihilate)

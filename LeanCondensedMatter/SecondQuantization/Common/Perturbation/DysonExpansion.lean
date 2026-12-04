@@ -146,34 +146,20 @@ section SequenceExpansion
 
 variable {Label : Type*}
 
-/-- Scalar factor of an ordered sequence of time-dependent vertices. -/
-noncomputable def dysonSequenceTimeFactor {n : ℕ}
-    (f : Label → ℝ → ℂ) (q : Fin n → Label) (τ : Fin n → ℝ) : ℂ :=
-  ∏ i, f (q i) (τ i)
-
 /-- Scalar ordered-simplex coefficient of a fixed sequence. -/
 noncomputable def dysonSequenceCoeff {n : ℕ}
     (f : Label → ℝ → ℂ) (g : Label → ℂ) (q : Fin n → Label) (t : ℝ) : ℂ :=
   ((-1 : ℂ) ^ n * ∏ i, g (q i)) *
-    intervalIntegral.orderedSimplexIntegral n t (dysonSequenceTimeFactor f q)
-
-/-- Ordered product of the bare operators in a sequence. -/
-noncomputable def dysonSequenceOperator {n : ℕ}
-    (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (q : Fin n → Label) :
-    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  (List.ofFn fun i => A (q i)).prod
+    intervalIntegral.orderedSimplexIntegral n t (sequenceTimeFactor f q)
 
 private theorem continuous_dysonSequenceCoeff {n : ℕ}
     (f : Label → ℝ → ℂ) (g : Label → ℂ) (hf : ∀ q, Continuous (f q))
     (q : Fin n → Label) : Continuous (dysonSequenceCoeff f g q) := by
-  have h : Continuous (dysonSequenceTimeFactor f q) := by
-    unfold dysonSequenceTimeFactor
-    exact continuous_finsetProd _ fun i _ => (hf (q i)).comp (continuous_apply i)
   unfold dysonSequenceCoeff
   exact continuous_const.mul
     (intervalIntegral.continuous_orderedSimplexIntegral_of_continuous n id
-      (fun (_ : ℝ) τ => dysonSequenceTimeFactor f q τ) continuous_id
-      (h.comp continuous_snd))
+      (fun (_ : ℝ) τ => sequenceTimeFactor f q τ) continuous_id
+      ((continuous_sequenceTimeFactor f hf q).comp continuous_snd))
 
 /-- Prepending a vertex gives the outer-time recursion for a fixed-sequence Dyson coefficient. -/
 private theorem dysonSequenceCoeff_cons {n : ℕ}
@@ -185,29 +171,29 @@ private theorem dysonSequenceCoeff_cons {n : ℕ}
           dysonSequenceCoeff f g q σ := by
   have hsimplex :
       intervalIntegral.orderedSimplexIntegral (n + 1) t
-          (dysonSequenceTimeFactor f (Fin.cons q0 q)) =
+          (sequenceTimeFactor f (Fin.cons q0 q)) =
         ∫ σ in (0 : ℝ)..t,
           f q0 σ *
             intervalIntegral.orderedSimplexIntegral n σ
-              (dysonSequenceTimeFactor f q) := by
+              (sequenceTimeFactor f q) := by
     rw [intervalIntegral.orderedSimplexIntegral_succ]
     apply intervalIntegral.integral_congr
     intro σ _
     calc
       intervalIntegral.orderedSimplexIntegral n σ
-          (fun rest => dysonSequenceTimeFactor f (Fin.cons q0 q)
+          (fun rest => sequenceTimeFactor f (Fin.cons q0 q)
             (Fin.cons σ rest)) =
         intervalIntegral.orderedSimplexIntegral n σ
           (fun rest =>
-            f q0 σ * dysonSequenceTimeFactor f q rest) := by
+            f q0 σ * sequenceTimeFactor f q rest) := by
               apply intervalIntegral.orderedSimplexIntegral_congr
               intro rest
-              simp [dysonSequenceTimeFactor, Fin.prod_univ_succ]
+              simp [sequenceTimeFactor, Fin.prod_univ_succ]
       _ = f q0 σ *
           intervalIntegral.orderedSimplexIntegral n σ
-            (dysonSequenceTimeFactor f q) :=
+            (sequenceTimeFactor f q) :=
         intervalIntegral.orderedSimplexIntegral_smul n σ
-          (f q0 σ) (dysonSequenceTimeFactor f q)
+          (f q0 σ) (sequenceTimeFactor f q)
   simp only [dysonSequenceCoeff]
   rw [Fin.prod_univ_succ]
   simp only [Fin.cons_zero, Fin.cons_succ]
@@ -217,12 +203,12 @@ private theorem dysonSequenceCoeff_cons {n : ℕ}
         (g q0 * f q0 σ) *
           (((-1 : ℂ) ^ n * ∏ i, g (q i)) *
             intervalIntegral.orderedSimplexIntegral n σ
-              (dysonSequenceTimeFactor f q))) =
+              (sequenceTimeFactor f q))) =
       (fun σ : ℝ =>
         (g q0 * ((-1 : ℂ) ^ n * ∏ i, g (q i))) *
           (f q0 σ *
             intervalIntegral.orderedSimplexIntegral n σ
-              (dysonSequenceTimeFactor f q))) := by
+              (sequenceTimeFactor f q))) := by
     funext σ
     ring
   rw [hrewrite, intervalIntegral.integral_const_mul]
@@ -239,7 +225,7 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
     (f : Label → ℝ → ℂ) (g : Label → ℂ) (hf : ∀ q, Continuous (f q))
     (hV : ∀ τ, interactionPicture energy V τ = ∑ q, (g q * f q τ) • A q) :
     ∀ (n : ℕ) (t : ℝ), dysonCoeff energy V n t =
-      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • dysonSequenceOperator A q := by
+      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • orderedOperatorProduct A q := by
   classical
   intro n
   induction n with
@@ -248,7 +234,7 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
       rw [dysonCoeff_zero]
       have huniq : Unique (Fin 0 → Label) := Pi.uniqueOfIsEmpty _
       rw [Fintype.sum_unique]
-      simp [dysonSequenceCoeff, dysonSequenceOperator, dysonSequenceTimeFactor,
+      simp [dysonSequenceCoeff, orderedOperatorProduct, sequenceTimeFactor,
         Module.End.one_eq_id]
   | succ n ih =>
       intro t
@@ -256,23 +242,23 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
       intro m k
       change dysonCoeff energy V (n + 1) t (basisState k) m =
         matrixCoeff (∑ q : Fin (n + 1) → Label,
-          dysonSequenceCoeff f g q t • dysonSequenceOperator A q) m k
+          dysonSequenceCoeff f g q t • orderedOperatorProduct A q) m k
       rw [dysonCoeff_succ_basisState_apply]
       change -∫ σ in (0 : ℝ)..t,
           matrixCoeff ((interactionPicture energy V σ).comp
             (dysonCoeff energy V n σ)) m k =
         matrixCoeff (∑ q : Fin (n + 1) → Label,
-          dysonSequenceCoeff f g q t • dysonSequenceOperator A q) m k
+          dysonSequenceCoeff f g q t • orderedOperatorProduct A q) m k
       let e := Fin.consEquiv (fun _ : Fin (n + 1) => Label)
       have hcomp (σ : ℝ) :
           (interactionPicture energy V σ).comp (dysonCoeff energy V n σ) =
             ∑ q0 : Label, ∑ q' : Fin n → Label,
               ((g q0 * f q0 σ) * dysonSequenceCoeff f g q' σ) •
-                dysonSequenceOperator A (Fin.cons q0 q') := by
+                orderedOperatorProduct A (Fin.cons q0 q') := by
         rw [hV σ, ih σ]
         ext x
         simp only [LinearMap.sum_apply, LinearMap.comp_apply, map_sum,
-          Finsupp.finsetSum_apply, dysonSequenceOperator, List.ofFn_succ,
+          Finsupp.finsetSum_apply, orderedOperatorProduct, List.ofFn_succ,
           Fin.cons_zero, Fin.cons_succ, List.prod_cons, Module.End.mul_eq_comp]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun q0 _ => ?_
@@ -284,18 +270,18 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
             (dysonCoeff energy V n σ)) m k =
             ∑ q : Fin (n + 1) → Label,
               ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) *
-                matrixCoeff (dysonSequenceOperator A q) m k := by
+                matrixCoeff (orderedOperatorProduct A q) m k := by
         rw [hcomp σ]
         change (matrixCoeffLinear m k)
           (∑ q0 : Label, ∑ q' : Fin n → Label,
             ((g q0 * f q0 σ) * dysonSequenceCoeff f g q' σ) •
-              dysonSequenceOperator A (Fin.cons q0 q')) = _
+              orderedOperatorProduct A (Fin.cons q0 q')) = _
         rw [map_sum]
         simp only [map_sum, map_smul, matrixCoeffLinear_apply, smul_eq_mul]
         rw [← Fintype.sum_prod_type']
         rw [← Equiv.sum_comp e (fun q : Fin (n + 1) → Label =>
           ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) *
-            matrixCoeff (dysonSequenceOperator A q) m k)]
+            matrixCoeff (orderedOperatorProduct A q) m k)]
         refine Finset.sum_congr rfl fun p _ => ?_
         obtain ⟨q0, q'⟩ := p
         rfl
@@ -304,7 +290,7 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
           IntervalIntegrable
             (fun σ : ℝ =>
               ((g (q 0) * f (q 0) σ) * dysonSequenceCoeff f g (Fin.tail q) σ) *
-                matrixCoeff (dysonSequenceOperator A q) m k)
+                matrixCoeff (orderedOperatorProduct A q) m k)
             MeasureTheory.volume 0 t :=
         ((((continuous_const.mul (hf (q 0))).mul
           (continuous_dysonSequenceCoeff f g hf (Fin.tail q))).mul
@@ -320,6 +306,18 @@ theorem dysonCoeff_eq_sum_sequences [Fintype Label]
       rw [Fin.cons_self_tail] at hcoeff
       rw [hcoeff]
       ring
+
+/-- Finite scalar-weighted sums of eigenoperators satisfy the sequence expansion. -/
+theorem dysonCoeff_sum_smul_eq_sum_sequences [Fintype Label]
+    (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (f : Label → ℝ → ℂ) (g : Label → ℂ) (hf : ∀ a, Continuous (f a))
+    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a) :
+    ∀ (n : ℕ) (t : ℝ), dysonCoeff energy (∑ a, g a • A a) n t =
+      ∑ q : Fin n → Label, dysonSequenceCoeff f g q t • orderedOperatorProduct A q := by
+  refine dysonCoeff_eq_sum_sequences energy _ A f g hf ?_
+  intro τ
+  change heisenbergEvolve energy τ (∑ a, g a • A a) = _
+  simp only [map_sum, map_smul, h, smul_smul]
 
 end SequenceExpansion
 

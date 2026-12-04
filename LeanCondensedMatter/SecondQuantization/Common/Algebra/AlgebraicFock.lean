@@ -29,6 +29,12 @@ on `Config`, i.e. finite `ℂ`-linear combinations of basis states. An `abbrev` 
 own `AddCommGroup`/`Module ℂ` instances transfer automatically. -/
 abbrev AlgebraicFock (Config : Type*) := Config →₀ ℂ
 
+/-- Ordered product of a finite sequence of operators, with the leftmost operator acting last. -/
+noncomputable def orderedOperatorProduct {Config Label : Type*} {n : ℕ}
+    (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (q : Fin n → Label) :
+    AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  (List.ofFn fun i => A (q i)).prod
+
 /-- **The basis vector** corresponding to occupation state `c`. -/
 noncomputable abbrev basisState {Config : Type*} (c : Config) : AlgebraicFock Config :=
   Finsupp.single c 1

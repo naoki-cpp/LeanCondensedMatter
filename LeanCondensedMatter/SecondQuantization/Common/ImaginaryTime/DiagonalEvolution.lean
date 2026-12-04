@@ -35,6 +35,18 @@ open scoped Classical
 
 variable {Config : Type*}
 
+/-- Product of the scalar time factors of a finite sequence. -/
+noncomputable def sequenceTimeFactor {Label : Type*} {n : ℕ}
+    (f : Label → ℝ → ℂ) (q : Fin n → Label) (τ : Fin n → ℝ) : ℂ :=
+  ∏ i, f (q i) (τ i)
+
+/-- Continuous scalar factors give a jointly continuous sequence time factor. -/
+theorem continuous_sequenceTimeFactor {Label : Type*} {n : ℕ}
+    (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q)) (q : Fin n → Label) :
+    Continuous (sequenceTimeFactor f q) := by
+  unfold sequenceTimeFactor
+  exact continuous_finsetProd _ fun i _ => (hf (q i)).comp (continuous_apply i)
+
 /-- **The algebraic, basis-diagonal realization of `e^{τH₀}`** for a free Hamiltonian diagonal in
 the `basisState` eigenbasis with eigenvalue `energy`. It is the specialization of the canonical
 `Finsupp.diagonalOperator` representation to eigenvalues `c ↦ exp (τ * energy c)`. -/
@@ -209,6 +221,24 @@ noncomputable def interactionPicture (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   heisenbergEvolve energy τ V
+
+/-- Ordered product of interaction-picture operators at their respective times. -/
+noncomputable def sequenceInteractionPicture {Label : Type*} {n : ℕ}
+    (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (q : Fin n → Label) (times : Fin n → ℝ) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  (List.ofFn fun i => interactionPicture energy (A (q i)) (times i)).prod
+
+/-- Scalar evolution factors separate from an ordered interaction-picture product. -/
+theorem sequenceInteractionPicture_eq_smul {Label : Type*} {n : ℕ}
+    (energy : Config → ℝ) (A : Label → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (f : Label → ℝ → ℂ)
+    (h : ∀ τ a, heisenbergEvolve energy τ (A a) = f a τ • A a)
+    (q : Fin n → Label) (τ : Fin n → ℝ) :
+    sequenceInteractionPicture energy A q τ =
+      sequenceTimeFactor f q τ • orderedOperatorProduct A q := by
+  simp only [sequenceInteractionPicture, interactionPicture, sequenceTimeFactor,
+    orderedOperatorProduct, h]
+  exact ScalarExchange.prod_ofFn_smul _ _
 
 /-- At zero imaginary time, the interaction picture is the original operator. -/
 @[simp]

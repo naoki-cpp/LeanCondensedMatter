@@ -23,20 +23,20 @@ variable {Mode : Type*}
 
 /-- The scalar quartic imaginary-time factor of an assembled global order is the family-shuffle
 integrand of the corresponding component-local time factors. -/
-private theorem QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrder
+private theorem QuarticDiagram.sequenceTimeFactor_assembleVertexOrder
     (ε : Mode → ℝ) {N : ℕ} {S : Finset (Fin N)}
     (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (τ : Fin S.card → ℝ) :
-    Common.quarticVertexSequenceTimeFactor ε
+    Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε)
         (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
       shuffle.ambientIntegrand
         (fun B : d.vertexGraph.componentPartitionOn.parts =>
-          Common.quarticVertexSequenceTimeFactor ε
+          Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε)
             (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))) τ := by
   classical
-  unfold Common.quarticVertexSequenceTimeFactor Combinatorics.FamilySlotShuffleTo.ambientIntegrand
+  unfold Common.sequenceTimeFactor Combinatorics.FamilySlotShuffleTo.ambientIntegrand
   rw [← Equiv.prod_comp shuffle.slotEquiv]
   rw [Finset.prod_sigma']
   apply Fintype.prod_congr
@@ -54,7 +54,7 @@ private noncomputable def QuarticDiagram.dysonThermalIntegrand
     (order : Common.QuarticVertexOrder S) (τ : Fin S.card → ℝ) : ℂ :=
   ((-1 : ℂ) ^ S.card * d.vertexWeight g *
     QuarticDiagram.orderedThermalPairingValue ε β μ d order) *
-      Common.quarticVertexSequenceTimeFactor ε (fun i => d.vertexLabel (order i)) τ
+      Common.sequenceTimeFactor (Common.quarticVertexTimeFactor ε) (fun i => d.vertexLabel (order i)) τ
 
 private theorem QuarticDiagram.orderedDysonThermalAmplitude_eq_integral
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
@@ -64,7 +64,7 @@ private theorem QuarticDiagram.orderedDysonThermalAmplitude_eq_integral
     QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t =
       intervalIntegral.orderedSimplexIntegral S.card t
         (QuarticDiagram.dysonThermalIntegrand ε β μ g d order) := by
-  unfold QuarticDiagram.orderedDysonThermalAmplitude Common.quarticDysonSequenceCoeff
+  unfold QuarticDiagram.orderedDysonThermalAmplitude Common.dysonSequenceCoeff
     QuarticDiagram.dysonThermalIntegrand
   rw [intervalIntegral.orderedSimplexIntegral_smul,
     Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
@@ -98,12 +98,13 @@ theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
       dsimp only [QuarticDiagram.dysonThermalIntegrand]
       rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g,
         QuarticDiagram.orderedThermalPairingValue_eq_prod_components ε β μ d orders shuffle,
-        QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrder ε d orders shuffle τ]
+        QuarticDiagram.sequenceTimeFactor_assembleVertexOrder ε d orders shuffle τ]
       simp only [FamilySlotShuffleTo.ambientIntegrand, QuarticDiagram.dysonThermalIntegrand,
         Finset.prod_mul_distrib])
     (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
       (continuous_const.mul
-        (Common.continuous_quarticVertexSequenceTimeFactor ε
+        (Common.continuous_sequenceTimeFactor (Common.quarticVertexTimeFactor ε)
+          (Common.continuous_quarticVertexTimeFactor ε)
           (fun i => (d.restrictComponent B.2).vertexLabel (order i)))))
 
 end
