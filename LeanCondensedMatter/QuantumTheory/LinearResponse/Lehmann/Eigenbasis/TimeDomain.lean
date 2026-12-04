@@ -104,6 +104,29 @@ theorem summable_eigenbasisBackwardTimeTerm
   intro mn
   simp [eigenbasisBackwardTimeTerm, eigenbasisBackwardWeight, eigenbasisForwardWeight]
 
+/-- Expand the expectation of an arbitrary ordered operator product in the
+energy basis. No time evolution or self-adjointness of the factors is required. -/
+theorem eigenbasisExpectation_mul_eq_tsum
+    (data : EnergyEigenbasisLehmannData system ι)
+    (A B : H →L[ℂ] H) :
+    eigenbasisNormalizedExpectation system data (A * B) =
+      ∑' mn : ι × ι, eigenbasisForwardWeight system data A B mn := by
+  rw [eigenbasisNormalizedExpectation_apply]
+  have hs := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)
+  rw [hs.tsum_prod]
+  apply tsum_congr
+  intro m
+  simp only [mul_apply_eq_comp]
+  have hinner := data.basis.hasSum_inner_mul_inner
+    (A† (data.basis m)) (B (data.basis m))
+  have hscaled := hinner.mul_left (data.probability m : ℂ)
+  rw [← ContinuousLinearMap.adjoint_inner_left, ← hscaled.tsum_eq]
+  apply tsum_congr
+  intro n
+  rw [ContinuousLinearMap.adjoint_inner_left]
+  unfold eigenbasisForwardWeight
+  ring
+
 /-- Expansion of `ω(A_I(τ) B)` into the forward ordered transition series. -/
 theorem eigenbasisExpectation_heisenberg_mul_eq_tsum
     (data : EnergyEigenbasisLehmannData system ι)
@@ -112,25 +135,14 @@ theorem eigenbasisExpectation_heisenberg_mul_eq_tsum
         (heisenbergEvolution (freePropagatorGroup system) τ A * B) =
       ∑' mn : ι × ι,
         eigenbasisForwardTimeTerm system data A B τ mn := by
-  rw [eigenbasisNormalizedExpectation_apply]
-  have htime := summable_eigenbasisForwardTimeTerm system data A B τ
-  rw [htime.tsum_prod]
+  rw [eigenbasisExpectation_mul_eq_tsum]
   apply tsum_congr
-  intro m
-  simp only [mul_apply_eq_comp]
-  have hinner := data.basis.hasSum_inner_mul_inner
-    (((heisenbergEvolution (freePropagatorGroup system) τ A)†) (data.basis m))
-    (B (data.basis m))
-  have hscaled := hinner.mul_left (data.probability m : ℂ)
-  rw [← ContinuousLinearMap.adjoint_inner_left]
-  rw [← hscaled.tsum_eq]
-  apply tsum_congr
-  intro n
-  rw [ContinuousLinearMap.adjoint_inner_left]
+  intro mn
+  simp only [eigenbasisForwardWeight, eigenbasisForwardTimeTerm,
+    eigenbasisTransitionPhase, orderedLehmannEnergyGap]
   rw [inner_heisenbergEvolution_of_eigenvectors system
-    (data.basis n) (data.basis m) (data.energy n) (data.energy m)
-    (data.hamiltonian_apply_basis n) (data.hamiltonian_apply_basis m) A τ]
-  simp [eigenbasisForwardTimeTerm, eigenbasisForwardWeight, eigenbasisTransitionPhase]
+    (data.basis mn.2) (data.basis mn.1) (data.energy mn.2) (data.energy mn.1)
+    (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1) A τ]
   ring
 
 /-- Expansion of `ω(B A_I(τ))` into the backward ordered transition series. -/
@@ -141,25 +153,14 @@ theorem eigenbasisExpectation_mul_heisenberg_eq_tsum
         (B * heisenbergEvolution (freePropagatorGroup system) τ A) =
       ∑' mn : ι × ι,
         eigenbasisBackwardTimeTerm system data A B τ mn := by
-  rw [eigenbasisNormalizedExpectation_apply]
-  have htime := summable_eigenbasisBackwardTimeTerm system data A B τ
-  rw [htime.tsum_prod]
+  rw [eigenbasisExpectation_mul_eq_tsum]
   apply tsum_congr
-  intro m
-  simp only [mul_apply_eq_comp]
-  have hinner := data.basis.hasSum_inner_mul_inner
-    ((B†) (data.basis m))
-    (heisenbergEvolution (freePropagatorGroup system) τ A (data.basis m))
-  have hscaled := hinner.mul_left (data.probability m : ℂ)
-  rw [← ContinuousLinearMap.adjoint_inner_left]
-  rw [← hscaled.tsum_eq]
-  apply tsum_congr
-  intro n
-  rw [ContinuousLinearMap.adjoint_inner_left]
+  intro mn
+  simp only [eigenbasisForwardWeight, eigenbasisBackwardWeight,
+    eigenbasisBackwardTimeTerm, eigenbasisTransitionPhase, orderedLehmannEnergyGap]
   rw [inner_heisenbergEvolution_of_eigenvectors system
-    (data.basis m) (data.basis n) (data.energy m) (data.energy n)
-    (data.hamiltonian_apply_basis m) (data.hamiltonian_apply_basis n) A τ]
-  simp [eigenbasisBackwardTimeTerm, eigenbasisBackwardWeight, eigenbasisTransitionPhase]
+    (data.basis mn.1) (data.basis mn.2) (data.energy mn.1) (data.energy mn.2)
+    (data.hamiltonian_apply_basis mn.1) (data.hamiltonian_apply_basis mn.2) A τ]
   ring
 
 /-- The two ordered transition sums combine into the physical `(pₘ - pₙ)` transition series. -/
