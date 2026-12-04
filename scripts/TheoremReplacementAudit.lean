@@ -15,7 +15,6 @@ structure PreparedCandidate where
   candidate : Candidate
   binderCount : Nat
   resultHead : Option Name
-  resultArity : Nat
   argumentHeads : Array (Option Name)
 
 structure ReplacementCandidate where
@@ -110,29 +109,27 @@ private def prepareCandidate (candidate : Candidate) : PreparedCandidate :=
     candidate
     binderCount
     resultHead := result.getAppFn.constName?
-    resultArity := arguments.size
     argumentHeads := arguments.map fun argument => argument.getAppFn.constName?
   }
 
 
 
-/-- Only a coarse, syntactic fingerprint: successful matches are still kernel-checked below.
-The full key prioritizes exact result shapes, and the relaxed key permits a different
-right-hand side of an equality or equivalence. -/
-private def discoveryExactKey (candidate : PreparedCandidate) : String :=
-  let head := candidate.resultHead.map Name.toString |>.getD "_"
-  let args := candidate.argumentHeads.toList.map fun name? =>
-    name?.map Name.toString |>.getD "_"
-  s!"{head}:{candidate.resultArity}:{String.intercalate ":" args}"
+-- Structural keys avoid repeatedly rendering Lean names as strings.
+private abbrev ExactKey := Option Name × Array (Option Name)
+private abbrev CoarseKey := Name × Nat × Name
 
-private def discoveryCoarseKey (candidate : PreparedCandidate) : Option String := do
+/-- Prioritize identical result sketches before relaxed structural matches. -/
+private def discoveryExactKey (candidate : PreparedCandidate) : ExactKey :=
+  (candidate.resultHead, candidate.argumentHeads)
+
+private def discoveryCoarseKey (candidate : PreparedCandidate) : Option CoarseKey := do
   let head ← candidate.resultHead
   let first ← candidate.argumentHeads[0]?.getD none
-  return s!"{head}:{candidate.resultArity}:{first}"
+  return (head, candidate.argumentHeads.size, first)
 
 private structure MathlibDiscoveryIndex where
-  exact : Std.HashMap String (Array PreparedCandidate) := {}
-  coarse : Std.HashMap String (Array PreparedCandidate) := {}
+  exact : Std.HashMap ExactKey (Array PreparedCandidate) := {}
+  coarse : Std.HashMap CoarseKey (Array PreparedCandidate) := {}
   indexedCount : Nat := 0
 
 /-- Index all imported Mathlib theorems, not just the theorems named in project proofs.
@@ -199,8 +196,7 @@ private def selectBestDiscovered (target : PreparedCandidate)
 -- Cache rankings only for identical result sketches and binder counts. The Boolean
 -- distinguishes the exact bucket from the coarse bucket with exact matches removed.
 private abbrev DiscoveryCache :=
-  Std.HashMap (Bool × Option Name × Nat × Array (Option Name) × Nat)
-    (Array PreparedCandidate)
+  Std.HashMap (Bool × ExactKey × Nat) (Array PreparedCandidate)
 
 /-- Cache the unexcluded top candidates, not a target-specific exclusion result.
 If any needed prefix member is excluded, rescan with the actual exclusions.
@@ -209,8 +205,7 @@ private def selectCachedDiscovered (cache : DiscoveryCache) (target : PreparedCa
     (coarse : Bool) (excluded : NameSet) (candidates : Array PreparedCandidate)
     (limit : Nat) (accept : PreparedCandidate → Bool) :
     Array PreparedCandidate × DiscoveryCache := Id.run do
-  let key := (coarse, target.resultHead, target.resultArity,
-    target.argumentHeads, target.binderCount)
+  let key := (coarse, discoveryExactKey target, target.binderCount)
   let (ranked, cache) := match cache.get? key with
     | some ranked => (ranked, cache)
     | none =>
@@ -247,7 +242,8 @@ private def discoverMathlibCandidates (index : MathlibDiscoveryIndex) (cache : D
   return (selectedExact ++ selectedCoarse, shapeMatches, cache)
 
 private def compatibleResultShape (source target : PreparedCandidate) : Bool :=
-  source.resultHead == target.resultHead && source.resultArity == target.resultArity
+  source.resultHead == target.resultHead &&
+    source.argumentHeads.size == target.argumentHeads.size
 
 private def dependencySources (target : PreparedCandidate)
     (dependencies : Array Name) (lookup : Name → Option PreparedCandidate) :
@@ -349,15 +345,12 @@ private def auditTarget
 
 private def collectAuditEntries
     (prepared : Array PreparedCandidate) (mathlibIndex : MathlibDiscoveryIndex) :
-    CommandElabM (Array AuditEntry × Nat × Nat × Nat) := do
+    CommandElabM (Array AuditEntry) := do
   let env ← getEnv
   let byName : NameMap PreparedCandidate :=
     prepared.foldl (init := {}) fun map candidate => map.insert candidate.candidate.name candidate
   let mut discoveryCache : DiscoveryCache := {}
   let mut entries := #[]
-  let mut totalProjectProbed := 0
-  let mut totalMathlibProbed := 0
-  let mut totalMathlibDiscoveredProbed := 0
   let mut discoveryMs := 0
   let mut verificationMs := 0
   for target in prepared do
@@ -371,9 +364,6 @@ private def collectAuditEntries
       discoverMathlibCandidates mathlibIndex discoveryCache target mathlibDependencyNames
     discoveryCache := updatedCache
     let mathlibSources := mathlibDependencySources ++ discovered
-    totalProjectProbed := totalProjectProbed + sources.size
-    totalMathlibProbed := totalMathlibProbed + mathlibSources.size
-    totalMathlibDiscoveredProbed := totalMathlibDiscoveredProbed + discovered.size
     let verificationStart ← IO.monoMsNow
     discoveryMs := discoveryMs + (verificationStart - discoveryStart)
     let (defEq, replacements) ←
@@ -404,11 +394,7 @@ private def collectAuditEntries
       mathlibReplacementCandidates := mathlibReplacements
     }
   logInfo m!"Replacement phases: dependency and candidate selection {discoveryMs} ms; proof verification {verificationMs} ms."
-  return (
-    entries.qsort fun left right => left.target < right.target,
-    totalProjectProbed,
-    totalMathlibProbed,
-    totalMathlibDiscoveredProbed)
+  return entries.qsort fun left right => left.target < right.target
 
 private def jsonReplacement (candidate : ReplacementCandidate) : Json :=
   .mkObj [
@@ -445,10 +431,13 @@ run_cmd do
   let collected ← IO.monoMsNow
   let mathlibIndex ← collectMathlibDiscoveryIndex
   let indexed ← IO.monoMsNow
-  let (entries, totalProjectProbed, totalMathlibProbed, totalMathlibDiscoveredProbed) ←
-    collectAuditEntries prepared mathlibIndex
+  let entries ← collectAuditEntries prepared mathlibIndex
   let analyzed ← IO.monoMsNow
   logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; Mathlib index {indexed - collected} ms; probing {analyzed - indexed} ms."
+  let totalProjectProbed := entries.foldl (init := 0) fun n e => n + e.probedCandidateCount
+  let totalMathlibProbed := entries.foldl (init := 0) fun n e => n + e.mathlibProbedCandidateCount
+  let totalMathlibDiscoveredProbed :=
+    entries.foldl (init := 0) fun n e => n + e.mathlibDiscoveryProbedCandidateCount
   let defEqTargets := entries.filter fun entry => !entry.definitionallyEquivalentTo.isEmpty
   let replacementTargets := entries.filter fun entry => !entry.replacementCandidates.isEmpty
   let replacementEdges := replacementTargets.foldl (init := 0) fun count entry =>
