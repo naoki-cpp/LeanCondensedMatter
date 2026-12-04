@@ -487,7 +487,10 @@ theorem TwoPointDiagram.strictCuts_boundaryData
   have hpne : d.pairing.partner earlier ≠ later := by
     intro heq
     subst later
-    rw [d.vertexGraphWithoutPropagator_partner] at hstrict
+    have hcut : d.vertexGraphWithoutPropagator (d.pairing.partner earlier) =
+        d.vertexGraphWithoutPropagator earlier :=
+      d.pairing.vertexGraphWithoutPair_partner twoPointVertexOfLeg earlier
+    rw [hcut] at hstrict
     exact (lt_irrefl _) hstrict
   have hpne' : d.pairing.partner later ≠ earlier := by
     intro heq

@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import Mathlib.Combinatorics.SimpleGraph.Sum
+import Mathlib.Combinatorics.SimpleGraph.Operations
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 
 set_option linter.style.header false
@@ -165,5 +166,122 @@ theorem PairingOn.vertexGraph_componentBlockOn_partner
         (vertexOfLeg (pairing.partner leg)) :=
   (PairingOn.vertexGraph pairing vertexOfLeg).componentBlockOn_eq_of_reachable
     (PairingOn.vertexGraph_reachable_partner pairing vertexOfLeg leg).symm
+
+/-- The vertex graph after removing the unique pair containing `cut`.
+
+Excluding both legs in the selected pair keeps any other pairs between the same
+vertices intact, unlike deleting an edge from the simple `vertexGraph`. -/
+noncomputable def PairingOn.vertexGraphWithoutPair
+    {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
+    (cut : Leg) : SimpleGraph Vertex where
+  Adj v w := v ≠ w ∧
+    ∃ leg : Leg,
+      leg ≠ cut ∧ pairing.partner leg ≠ cut ∧
+        vertexOfLeg leg = v ∧
+        vertexOfLeg (pairing.partner leg) = w
+  symm := ⟨by
+    rintro v w ⟨hne, leg, hleg, hpartner, hv, hw⟩
+    refine ⟨hne.symm, pairing.partner leg, hpartner, ?_, hw, ?_⟩
+    · rw [pairing.partner_involutive leg]
+      exact hleg
+    · rw [pairing.partner_involutive leg]
+      exact hv⟩
+  loopless := ⟨by
+    rintro v ⟨hvv, -⟩
+    exact hvv rfl⟩
+
+/-- Cutting a single pair cannot introduce a new vertex adjacency. -/
+theorem PairingOn.vertexGraphWithoutPair_le_vertexGraph
+    {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
+    (cut : Leg) :
+    pairing.vertexGraphWithoutPair vertexOfLeg cut ≤ pairing.vertexGraph vertexOfLeg := by
+  intro v w h
+  rcases h with ⟨hne, leg, _, _, hv, hw⟩
+  exact ⟨hne, leg, hv, hw⟩
+
+/-- Removing a pair does not depend on which of its two legs represents it.
+The statement is graph equality, so all subsequent connectivity tests inherit this invariance. -/
+theorem PairingOn.vertexGraphWithoutPair_partner
+    {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
+    (cut : Leg) :
+    pairing.vertexGraphWithoutPair vertexOfLeg (pairing.partner cut) =
+      pairing.vertexGraphWithoutPair vertexOfLeg cut := by
+  apply SimpleGraph.ext
+  funext v w
+  apply propext
+  constructor
+  · rintro ⟨hvw, leg, hleg, hpartner, hv, hw⟩
+    refine ⟨hvw, leg, ?_, ?_, hv, hw⟩
+    · intro heq
+      exact hpartner (congrArg pairing.partner heq)
+    · intro heq
+      apply hleg
+      calc
+        leg = pairing.partner (pairing.partner leg) :=
+          (pairing.partner_involutive leg).symm
+        _ = pairing.partner cut := by rw [heq]
+  · rintro ⟨hvw, leg, hleg, hpartner, hv, hw⟩
+    refine ⟨hvw, leg, ?_, ?_, hv, hw⟩
+    · intro heq
+      apply hpartner
+      rw [heq, pairing.partner_involutive cut]
+    · intro heq
+      exact hleg (pairing.partner.injective heq)
+
+/-- The original vertex graph is recovered by adjoining the edge underlying the removed
+pair. This equality retains any parallel pairs in the cut graph and lets
+standard `SimpleGraph` edge-deletion and bridge theory be used downstream. -/
+theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
+    {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
+    (cut : Leg) :
+    pairing.vertexGraph vertexOfLeg =
+      pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔
+        SimpleGraph.edge (vertexOfLeg cut)
+          (vertexOfLeg (pairing.partner cut)) := by
+  apply SimpleGraph.ext
+  funext v w
+  apply propext
+  simp only [SimpleGraph.sup_adj]
+  constructor
+  · rintro ⟨hne, leg, hv, hw⟩
+    by_cases hleg : leg = cut
+    · right
+      subst leg
+      exact (SimpleGraph.edge_adj _ _ _ _).2
+        ⟨Or.inl ⟨hv.symm, hw.symm⟩, hne⟩
+    · by_cases hpartner : pairing.partner leg = cut
+      · right
+        have hlegEq : leg = pairing.partner cut := by
+          calc
+            leg = pairing.partner (pairing.partner leg) :=
+              (pairing.partner_involutive leg).symm
+            _ = pairing.partner cut := congrArg pairing.partner hpartner
+        exact (SimpleGraph.edge_adj _ _ _ _).2
+          ⟨Or.inr ⟨hv.symm.trans (congrArg vertexOfLeg hlegEq),
+            hw.symm.trans (congrArg vertexOfLeg hpartner)⟩, hne⟩
+      · left
+        exact ⟨hne, leg, hleg, hpartner, hv, hw⟩
+  · rintro (hremaining | hedge)
+    · rcases hremaining with ⟨hne, leg, _, _, hv, hw⟩
+      exact ⟨hne, leg, hv, hw⟩
+    · obtain ⟨hh, hne⟩ := (SimpleGraph.edge_adj _ _ _ _).1 hedge
+      rcases hh with ⟨hv, hw⟩ | ⟨hv, hw⟩
+      · exact ⟨hne, cut, hv.symm, hw.symm⟩
+      · refine ⟨hne, pairing.partner cut, hv.symm, ?_⟩
+        rw [pairing.partner_involutive cut]
+        exact hw.symm
+
+/-- The endpoints of any surviving pair remain connected after cutting another line. -/
+theorem PairingOn.reachable_partner_withoutPair
+    {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
+    (cut leg : Leg)
+    (hleg : leg ≠ cut) (hpartner : pairing.partner leg ≠ cut) :
+    (pairing.vertexGraphWithoutPair vertexOfLeg cut).Reachable
+      (vertexOfLeg leg) (vertexOfLeg (pairing.partner leg)) := by
+  by_cases h : vertexOfLeg leg =
+      vertexOfLeg (pairing.partner leg)
+  · rw [h]
+  · exact SimpleGraph.Adj.reachable
+      ⟨h, leg, hleg, hpartner, rfl, rfl⟩
 
 end Combinatorics

@@ -217,7 +217,7 @@ theorem TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts
   let e : Sym2 (TwoPointVertex S) := s(a, b)
   let source : TwoPointVertex S := Sum.inl (0 : Fin 2)
   let target : TwoPointVertex S := Sum.inl (1 : Fin 2)
-  have hle : H₁ ≤ G := d.vertexGraphWithoutPropagator_le_vertexGraph earlier
+  have hle : H₁ ≤ G := d.pairing.vertexGraphWithoutPair_le_vertexGraph twoPointVertexOfLeg earlier
   have hG₂ : H₂ = G.deleteEdges {e} :=
     (d.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut
       hconnected later hsepLater).symm
@@ -370,7 +370,7 @@ private theorem sourceSide_mem_partner_iff
   let root : TwoPointVertex S := Sum.inl (0 : Fin 2)
   have hlink : H.Reachable (twoPointVertexOfLeg leg)
       (twoPointVertexOfLeg (d.pairing.partner leg)) :=
-    d.reachable_partner_withoutPropagator cut leg hleg hpartner
+    d.pairing.reachable_partner_withoutPair twoPointVertexOfLeg cut leg hleg hpartner
   constructor
   · intro hm
     apply (H.mem_componentBlock root (twoPointVertexOfLeg (d.pairing.partner leg))).2
