@@ -122,7 +122,7 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
         (kuboBastinEnergyBroadening system.hbar eta) - (data.energy mn.2 : ℂ) by
     apply Complex.ext <;>
       simp [retardedSpectralParameter, kuboBastinRetardedEnergy,
-        kuboBastinEnergyBroadening] <;> ring]
+        kuboBastinEnergyBroadening]; ring]
   push_cast
   ring
 

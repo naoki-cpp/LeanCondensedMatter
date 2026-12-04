@@ -174,7 +174,7 @@ theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
     Complex.I * ((hbar : ℂ) * (eta : ℂ))
   have hd : lehmannDenominator hbar omega eta (energyM - energyN) =
       (-Complex.I / (hbar : ℂ)) * z := by
-    apply Complex.ext <;> simp [lehmannDenominator, z] <;> field_simp [hhbar] <;> ring
+    apply Complex.ext <;> simp [lehmannDenominator, z] <;> field_simp [hhbar]; ring
   have hc : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar
   have hi : (Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹ = -1 := by
     rw [neg_div, inv_neg, mul_neg, mul_inv_cancel₀ (div_ne_zero Complex.I_ne_zero hc)]

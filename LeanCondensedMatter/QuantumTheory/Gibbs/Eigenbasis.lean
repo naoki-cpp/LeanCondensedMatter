@@ -55,7 +55,7 @@ theorem eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift [Nonempt
   rintro _ ⟨i, rfl⟩
   rcases hT i with hi | ⟨j, c, hj, hgap⟩
   · simp [ContinuousLinearMap.comp_apply, hi]
-  · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply,
+  · simp only [ContinuousLinearMap.comp_apply, smul_apply,
       eigenbasisGibbsDensityOperator_apply_basis, map_smul, hj, smul_smul]
     rw [eigenbasisGibbsProbability_eq_exp_gap_mul E β i j, hgap]
     simp only [Complex.ofReal_mul, Complex.ofReal_exp]

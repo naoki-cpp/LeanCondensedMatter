@@ -105,7 +105,7 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
       finiteLehmannTableConnectedEuclidean table τ) = _
   simp_rw [hfun]
   rw [intervalIntegral.integral_sub
-    ((continuous_finset_sum _ fun mn _ => hf mn).intervalIntegrable _ _)
+    ((continuous_finsetSum _ fun mn _ => hf mn).intervalIntegrable _ _)
     (hconst.intervalIntegrable _ _),
     intervalIntegral.integral_finsetSum (fun mn _ => (hf mn).intervalIntegrable _ _),
     intervalIntegral.integral_const_mul]
@@ -123,14 +123,15 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
     have h := (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
     simpa only [d, Complex.ofReal_mul, Complex.ofReal_exp, mul_comm] using
       congrArg (fun x : ℝ => (x : ℂ)) h
-  have hbarC : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar.ne'
+  have hscale : (hbar : ℂ) * ((ν / hbar : ℝ) : ℂ) = (ν : ℂ) := by
+    rw [← Complex.ofReal_mul, mul_div_cancel₀ _ hhbar.ne']
   rw [finiteLehmannTableTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
     _ _ _ _ _ _ _ _ _ hhbar.ne']
   change _ = ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
     table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
       ((d mn : ℂ) + (hbar : ℂ) * (0 : ℂ) +
         Complex.I * ((hbar : ℂ) * ((ν / hbar : ℝ) : ℂ)))
-  rw [mul_zero, add_zero, Complex.ofReal_div, mul_div_cancel₀ _ hbarC]
+  rw [mul_zero, add_zero, hscale]
   unfold w
   rw [show (table.probability mn.1 : ℂ) *
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 *
