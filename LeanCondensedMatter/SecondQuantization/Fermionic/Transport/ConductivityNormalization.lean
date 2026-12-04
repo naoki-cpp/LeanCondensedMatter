@@ -61,7 +61,7 @@ theorem boundedChargeResponseData_eq_properCurrent
       z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
     have hcurrent : boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K =
         c • F ⁅K.operator, X⁆ :=
-      boundedDirectionalCurrent_eq_positionCommutator geometry measured (hbar : ℂ) (q : ℂ) K
+      rfl
     have hL : F ⁅K.operator, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
       F.map_lie K.operator X
     rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
@@ -72,12 +72,10 @@ theorem boundedChargeResponseData_eq_properCurrent
     have hcontact :
         boundedMixedDirectionalContact geometry measured source (hbar : ℂ) (q : ℂ) K =
           (-(c ^ 2)) • F ⁅P, X⁆ :=
-      boundedMixedDirectionalContact_eq_doublePositionCommutator
-        geometry measured source (hbar : ℂ) (q : ℂ) K
+      rfl
     have hsource : boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K =
         c • F P :=
-      boundedDirectionalCurrent_eq_positionCommutator
-        geometry source (hbar : ℂ) (q : ℂ) K
+      rfl
     have hL : F ⁅P, X⁆ = ⁅F P, F X⁆ := F.map_lie P X
     have hcoeff : c ^ 2 = z * ((q : ℂ) * c) := by
       calc
