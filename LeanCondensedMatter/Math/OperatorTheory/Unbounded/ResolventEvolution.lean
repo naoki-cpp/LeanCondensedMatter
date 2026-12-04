@@ -259,12 +259,6 @@ noncomputable def stoneEvolution
       intro x
       rw [resolventApproximationEvolutionAtScale_apply_norm, one_mul])
 
-@[simp]
-theorem stoneEvolution_apply
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H) :
-    stoneEvolution A hA t x =
-      resolventEvolutionStrongLimit A hA t x := by
-  rfl
 
 
 end
@@ -292,8 +286,7 @@ theorem stoneEvolution_zero
         atTop (𝓝 x) := by
     simpa [resolventApproximationEvolutionAtScale] using
       (tendsto_const_nhds : Tendsto (fun _ : ℝ => x) atTop (𝓝 x))
-  simpa only [stoneEvolution_apply, one_apply_eq_self] using
-    tendsto_nhds_unique hlimit hconst
+  exact tendsto_nhds_unique hlimit hconst
 
 /-- Applying the same varying isometry to a convergent varying vector preserves convergence.  This
 is the only extra analytic input needed to pass the approximating group law to the strong limit. -/
@@ -491,7 +484,7 @@ private theorem stoneEvolution_apply_continuous_domain
       (stoneEvolution A hA s).continuous.continuousAt.comp hshift
   convert hmapped using 1
   funext t
-  simpa only [stoneEvolution_apply, show s + (t - s) = t by ring] using
+  simpa only [show s + (t - s) = t by ring] using
     resolventEvolutionStrongLimit_add_time_apply A hA s (t - s) (x : H)
 
 /-- The limiting Stone evolution is jointly continuous in the vector and time variables.
