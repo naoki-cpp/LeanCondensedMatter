@@ -1,14 +1,10 @@
+import LeanCondensedMatter.Crystal.PointGroup
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
-import LeanCondensedMatter.QuantumTheory.Gibbs.State
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 
 set_option linter.style.header false
-
-open scoped Matrix
 
 /-!
 # Fermionic finite-volume directional conductivity
@@ -138,7 +134,6 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (system.hbar : ℂ) (q : ℂ) K
   let C := fun i j => boundedMixedDirectionalContact geometry (direction i) (direction j)
     (system.hbar : ℂ) (q : ℂ) K
-  let ρ := QuantumTheory.gibbsState system.hamiltonian β
   have hH : Φ system.hamiltonian.1 = system.hamiltonian.1 := by
     rw [hHamiltonian]
     exact boundedHoppingHamiltonian_siteCovariance K p Φ.toAlgEquiv.toLinearMap hK hUnit
@@ -146,16 +141,6 @@ theorem finiteTimeGeometricConductivity_linearMixing
     calc
       _ = Φ.symm (Φ system.hamiltonian.1) := congrArg Φ.symm hH.symm
       _ = _ := Φ.symm_apply_apply _
-  have hU := freePropagatorGroup_fixed_of_hamiltonian_fixed system Φ.symm hHinv
-  have hρ : Φ.symm ρ.op = ρ.op :=
-    QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed system.hamiltonian β Φ.symm hHinv
-  have hω (A : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :
-      ρ.toNormalizedExpectation (Φ.symm A) = ρ.toNormalizedExpectation A := by
-    have hρ' : W.symm.conjStarAlgEquiv ρ.op = ρ.op := by
-      simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hρ
-    simpa only [QuantumTheory.DensityOperator.toNormalizedExpectation_apply,
-      Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using
-      ρ.expectation_conjStarAlgEquiv_of_fixed W.symm hρ' A
   have hJ (i : I) : Φ.symm (J i) = ∑ k, (R i k : ℂ) • J k := by
     have hcov := boundedDirectionalCurrent_siteCovariance geometry (direction i)
       (system.hbar : ℂ) (q : ℂ) K p L a hposition Φ.toAlgEquiv.toLinearMap hK hUnit
@@ -184,12 +169,13 @@ theorem finiteTimeGeometricConductivity_linearMixing
         exact boundedMixedDirectionalContact_sum geometry direction direction (R i) (R j)
           (system.hbar : ℂ) (q : ℂ) K
   intro σ i j
-  exact finiteTimeVectorPotentialConductivityTensor_linearMixing
-    (freePropagatorGroup system) Φ.symm J J C
-    (fun i k => (R i k : ℂ)) (fun j l => (R j l : ℂ)) hU volume
-    system.hbar ω η T ρ.toNormalizedExpectation hω hJ hJ hC
-    (fun k l => intervalIntegrable_finiteTimeRetardedIntegrand
-      system ρ.toNormalizedExpectation (J k) (J l) ω η T hT) i j
+  exact finiteTimeGibbsConductivity_linearMixing system W.symm
+    (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hHinv)
+    J J C (fun i k => (R i k : ℂ)) (fun j l => (R j l : ℂ))
+    volume β ω η T hT
+    (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hJ)
+    (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hJ)
+    (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hC) i j
 
 
 /-- The actual species-labeled configuration point group constrains the Gibbs
@@ -252,51 +238,6 @@ theorem finiteTimeCrystalConductivity_pointGroup
   exact finiteTimeGeometricConductivity_linearMixing volume system geometry direction
     K q β ω η T hT hHamiltonian p L (e 0) hposition hK R hDirection
 
-/-- An actual quarter-turn symmetry of the finite species-labeled configuration,
-preserving the microscopic hopping Hamiltonian, forces equal longitudinal and
-opposite off-diagonal Gibbs Kubo conductivities. A proper rotation does not
-force the Hall response to vanish. -/
-theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_quarterTurn
-    {V Species : Type*}
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    (X : LeanCondensedMatter.Crystal.AtomicConfiguration V Species)
-    [LinearOrder X.Site] [Fintype X.Site]
-    (g : X.pointGroup (V := V)) (b : OrthonormalBasis (Fin 2) ℝ V)
-    (volume : PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock X.Site))
-    (K : LocallyFiniteOperator ℂ X.Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
-    (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
-    (hLift : ∃ s : X.symmetryGroup,
-      X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
-      ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y)
-    (hQuarter : (fun i k => b.toBasis.coord i ((g : V ≃ₗᵢ[ℝ] V) (b k)) :
-        Matrix (Fin 2) (Fin 2) ℝ) = !![0, -1; 1, 0]) :
-    let geometry : LatticeGeometry X.Site V := ⟨Subtype.val⟩
-    let direction := b.toBasis.coord
-    (finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
-      (fun i => boundedDirectionalCurrent geometry (direction i) (system.hbar : ℂ) (q : ℂ) K)
-      (fun j => boundedDirectionalCurrent geometry (direction j) (system.hbar : ℂ) (q : ℂ) K)
-      (fun i j => boundedMixedDirectionalContact geometry (direction i) (direction j)
-        (system.hbar : ℂ) (q : ℂ) K)
-      volume system.hbar ω η T
-      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation).IsPlanarIsotropic := by
-  classical
-  intro geometry direction
-  apply (ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic _).mp
-  dsimp only [ConductivityTensor.IsQuarterTurnInvariant]
-  intro i j
-  have h := finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T
-    hT hHamiltonian hLift i j
-  dsimp only at h
-  have hentry (i k : Fin 2) : b.toBasis.coord i ((g : V ≃ₗᵢ[ℝ] V) (b k)) =
-      (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) i k :=
-    congrFun (congrFun hQuarter i) k
-  have hcast (i k : Fin 2) :
-      (((!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) i k : ℝ) : ℂ) =
-        (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℂ) i k := by
-    fin_cases i <;> fin_cases k <;> simp
-  simp only [hentry, hcast] at h
-  simpa only [mul_right_comm] using h
 
 end
 end Transport
