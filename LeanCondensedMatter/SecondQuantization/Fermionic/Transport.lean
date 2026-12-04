@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ChargeCurrentChannel
 
 set_option linter.style.header false
 
