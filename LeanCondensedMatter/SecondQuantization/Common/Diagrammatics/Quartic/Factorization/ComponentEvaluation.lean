@@ -61,7 +61,18 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     refine BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono s _ _
       (e T.card) ?_ (hmono T.card) v
     intro p
-    rw [q.pairingInOrder_eq_transport_orderedDataEquiv]
+    have htransport : q.pairingInOrder order =
+        ((VertexDiagram.orderedDataEquiv order) q).2.transport (e T.card) := by
+      rw [QuarticDiagram.pairingInOrder, QuarticDiagram.flatPairing, PairingOn.transport_trans]
+      change q.pairing.transport _ =
+        (q.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4)
+          q.vertexLabel order)).transport _
+      rw [PairingOn.transport_trans]
+      apply congrArg q.pairing.transport
+      apply Equiv.ext
+      intro p
+      simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv, e]
+    rw [htransport]
     change ((VertexDiagram.orderedDataEquiv order) q).2.partner (e T.card p) =
       e T.card ((e T.card).symm (((VertexDiagram.orderedDataEquiv order) q).2.partner (e T.card p)))
     exact ((e T.card).apply_symm_apply _).symm
@@ -70,23 +81,21 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
       (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
       (by ring : 2 * (2 * S.card) = S.card * 4)
       (fun i => shuffle.slotEquiv ⟨B, i⟩)
-  have hmap (B : d.vertexGraph.componentPartitionOn.parts)
-      (p : Fin (2 * (2 * B.1.card))) :
-      e S.card (f B p) =
-        d.componentOrderedLegEquiv orders shuffle ⟨B, e B.1.card p⟩ := by
-    have hproj :
-        orderedQuarticLegEquiv S.card (f B p) =
-          (shuffle.slotEquiv ⟨B, (orderedQuarticLegEquiv B.1.card p).1⟩,
-            (orderedQuarticLegEquiv B.1.card p).2) :=
-      FiniteIndex.blockEquiv_blockMap _ _ _ p
-    apply ofLex.injective
-    exact congrArg (Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm hproj
   have hcoord (B : d.vertexGraph.componentPartitionOn.parts)
       (p : Lex (Σ _ : Fin B.1.card, Fin 4)) :
       (e S.card).symm (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
         f B ((e B.1.card).symm p) := by
+    obtain ⟨p, rfl⟩ := (e B.1.card).surjective p
+    rw [Equiv.symm_apply_apply]
     apply (e S.card).injective
-    rw [Equiv.apply_symm_apply, hmap, Equiv.apply_symm_apply]
+    rw [Equiv.apply_symm_apply]
+    symm
+    apply ofLex.injective
+    exact congrArg (Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm
+      (FiniteIndex.blockEquiv_blockMap
+        (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
+        (by ring : 2 * (2 * S.card) = S.card * 4)
+        (fun i => shuffle.slotEquiv ⟨B, i⟩) p)
   simp_rw [heval]
   simpa only [one_mul] using PairingOn.evaluation_eq_mul_prod_components
     (((VertexDiagram.orderedDataEquiv
