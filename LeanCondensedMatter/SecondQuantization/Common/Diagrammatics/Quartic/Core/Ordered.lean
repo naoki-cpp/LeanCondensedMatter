@@ -28,7 +28,9 @@ noncomputable def orderedLegToDiagramLeg (S : Finset (Fin N)) {k : ℕ}
     (order : Fin k ≃ ↥S) :
     Fin (2 * (2 * k)) ≃ Fin (2 * (2 * S.card)) :=
   (orderedQuarticLegEquiv k).trans
-    ((order.prodCongr (Equiv.refl (Fin 4))).trans (quarticLegEquiv S).symm)
+    (((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex).trans
+      ((VertexDiagram.orderedLegEquiv (Leg := fun _ : Unit => Fin 4) (fun _ => ()) order).trans
+        ((quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm).symm))
 
 /-- Slot-indexed labels together with a pairing in the same slot enumeration. -/
 abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=

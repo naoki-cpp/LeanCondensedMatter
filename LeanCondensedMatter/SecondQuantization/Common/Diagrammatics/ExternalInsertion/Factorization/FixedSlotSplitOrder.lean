@@ -55,7 +55,7 @@ private theorem externalInsertionSlotLegSplitting_fixedRight_apply
       orderedLegToDiagramLeg S order
           ((orderedQuarticLegEquiv S.card).symm (v, l)) =
         (quarticLegEquiv S).symm (order v, l) := by
-    simp [orderedLegToDiagramLeg, Prod.map]
+    simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
   rw [hleg]
   exact externalInsertionSlotLegSplitting_right_interaction
     (E := E) (Finset.subset_univ T) (order v) l

@@ -106,18 +106,12 @@ private theorem flatPairing_transport_eq_pairingInOrder
     (d : QuarticDiagram Label N S) (order : Fin k ≃ ↥S) :
     d.flatPairing.transport (orderedLegToDiagramLeg S order) = d.pairingInOrder order := by
   change d.flatPairing.transport (orderedLegToDiagramLeg S order) =
-    ((VertexDiagram.orderedDataEquiv order) d).2.transport
-      ((orderedQuarticLegEquiv k).trans
-        ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex))
-  rw [QuarticDiagram.flatPairing, PairingOn.transport_trans]
-  change d.pairing.transport _ =
     (d.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4)
-      d.vertexLabel order)).transport _
-  rw [PairingOn.transport_trans]
+      d.vertexLabel order)).transport
+      ((orderedQuarticLegEquiv k).trans ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex))
+  rw [QuarticDiagram.flatPairing, PairingOn.transport_trans, PairingOn.transport_trans]
   apply congrArg d.pairing.transport
-  apply Equiv.ext
-  intro p
-  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
+  simp [orderedLegToDiagramLeg, Equiv.trans_assoc]
 
 /-- Reassembling with the vacuum pairing transported to the increasing
 complementary vertex order gives the same actual mixed-time pairing.
