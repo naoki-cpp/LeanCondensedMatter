@@ -78,53 +78,6 @@ private theorem externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_lef
   exact hmap
 
 
-/-- The actual quartic vacuum half of an assembled external-insertion diagram has
-the standalone free-Gibbs pair kernel when its vertex slots are reindexed into the
-ambient diagram. The arguments retain their given order; normalization of ambient
-pairs after reassembly is a separate assertion. -/
-theorem externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality
-    (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
-      (QuarticVertexLabel Mode) E n T)
-    (vac : QuarticDiagram (QuarticVertexLabel Mode) n
-      ((Finset.univ : Finset (Fin n)) \ T))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (a b : Fin (2 * (2 * ((Finset.univ : Finset (Fin n)) \ T).card))) :
-    let S := (Finset.univ : Finset (Fin n)) \ T
-    let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
-    let d : ExternalInsertionWickDiagram Mode E n :=
-      ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
-    externalInsertionMixedTimeOrderedAtomicPairValue ε β
-        d.externalLabel externalTime d.vertexLabelSequence σ
-        (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap (E₁ := 0) (E₂ := E)
-            (Fin.elim0 : Fin (2 * 0) → Fin (2 * E)) f
-            (Sum.inr (⟨(orderedQuarticLegEquiv S.card a).1, Finset.mem_univ _⟩,
-              (orderedQuarticLegEquiv S.card a).2))))
-        (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap (E₁ := 0) (E₂ := E)
-            (Fin.elim0 : Fin (2 * 0) → Fin (2 * E)) f
-            (Sum.inr (⟨(orderedQuarticLegEquiv S.card b).1, Finset.mem_univ _⟩,
-              (orderedQuarticLegEquiv S.card b).2)))) =
-      flatVertexLegPairValue ε β
-        (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v))
-        (σ ∘ f) a b := by
-  intro S f d
-  have hvertices :
-      d.vertexLabelSequence ∘ f =
-        (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) := by
-    funext v
-    let w := S.orderIsoOfFin rfl v
-    exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
-      (Finset.subset_univ T) ext vac
-      ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
-  rw [← hvertices]
-  simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
-    externalInsertionMixedTimeOrderedAtomicFieldFamily,
-    externalInsertionMixedTimeOrderedAtomicLegEquiv_position,
-    flatVertexLegPairValue]
-  rfl
-
 /-- The actual physical mixed-time pairing evaluation splits into its standalone
 external-support and ordered-vacuum evaluations, up to the fermionic sign of
 the right-before-left inter-sector positions. The external pairing is first
@@ -221,8 +174,24 @@ theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversion
         (mixedSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
     intro pr
     rw [hposRight, hposRight]
-    exact externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality
-      ε β T ext vac externalTime σ pr.1.1 pr.1.2
+    have hvertices :
+        d.vertexLabelSequence ∘ f =
+          (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) := by
+      funext v
+      let w := S.orderIsoOfFin rfl v
+      exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
+        (Finset.subset_univ T) ext vac
+        ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
+    change externalInsertionMixedTimeOrderedAtomicPairValue ε β
+      d.externalLabel externalTime d.vertexLabelSequence σ _ _ =
+        flatVertexLegPairValue ε β
+          (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f) pr.1.1 pr.1.2
+    rw [← hvertices]
+    simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
+      externalInsertionMixedTimeOrderedAtomicFieldFamily,
+      externalInsertionMixedTimeOrderedAtomicLegEquiv_position,
+      flatVertexLegPairValue]
+    rfl
   have hpairing :
       d.pairingInMixedOrder externalTime σ =
         PairingOn.ofSplit mixedSplit localPairing (vac.pairingInOrder order) :=
