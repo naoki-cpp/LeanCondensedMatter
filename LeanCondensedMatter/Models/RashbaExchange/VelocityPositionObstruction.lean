@@ -16,7 +16,7 @@ there is therefore no 2×2 matrix `X_i(p)` satisfying
 This is a *single momentum block* obstruction. It does not rule out a
 non-diagonal operator mixing momentum sectors, a real-space lattice position,
 or a momentum derivative on a suitable function space. It shows why the
-position/velocity hypothesis of `SpinDisplacementBridge` cannot simply be
+position/velocity hypothesis for proper-current response cannot simply be
 discharged by a pointwise 2×2 position matrix.
 -/
 
