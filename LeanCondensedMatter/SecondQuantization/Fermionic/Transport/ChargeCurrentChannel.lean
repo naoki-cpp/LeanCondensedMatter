@@ -126,22 +126,25 @@ theorem boundedChargeResponseData_eq_properCurrent
   have hC : boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K =
       z • ⁅-boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K,
         F ((q : ℂ) • X)⁆ := by
-    rw [boundedMixedDirectionalContact_eq_doublePositionCommutator,
-      boundedDirectionalCurrent_eq_positionCommutator]
-    change (-c ^ 2) • F ⁅⁅K.operator, Y⁆, X⁆ =
-      z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆
-    have hL : ⁅F ⁅K.operator, Y⁆, F X⁆ = F ⁅⁅K.operator, Y⁆, X⁆ :=
-      (LieHom.map_lie F ⁅K.operator, Y⁆ X).symm
-    have hcoeff : -c ^ 2 = z * (-c * (q : ℂ)) := by
+    let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K.operator, Y⁆
+    have hcontact :
+        boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K =
+          (-(c ^ 2)) • F ⁅P, X⁆ :=
+      boundedMixedDirectionalContact_eq_doublePositionCommutator
+        geometry measured source (system.hbar : ℂ) (q : ℂ) K
+    have hsource : boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K =
+        c • F P :=
+      boundedDirectionalCurrent_eq_positionCommutator
+        geometry source (system.hbar : ℂ) (q : ℂ) K
+    have hL : F ⁅P, X⁆ = ⁅F P, F X⁆ := F.map_lie P X
+    have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
+    have hcoeff : c ^ 2 = z * (c * (q : ℂ)) := by
       calc
-        _ = -(z * (q : ℂ)) ^ 2 := by rw [hz]
-        _ = z * (-(z * (q : ℂ)) * (q : ℂ)) := by ring
+        _ = (z * (q : ℂ)) ^ 2 := by rw [hz]
+        _ = z * ((z * (q : ℂ)) * (q : ℂ)) := by ring
         _ = _ := by rw [hz]
-    calc
-      _ = (z * (-c * (q : ℂ))) • F ⁅⁅K.operator, Y⁆, X⁆ :=
-        congrArg (fun k : ℂ => k • F ⁅⁅K.operator, Y⁆, X⁆) hcoeff
-      _ = z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆ := by
-        simp only [map_smul, neg_smul, smul_lie, lie_smul, hL, smul_smul]
+    rw [hcontact, hsource, hq, hL]
+    simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hcoeff]
   unfold boundedProperCurrentDirectionalResponseChannel
   change ResponseChannel.mk
       (boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K)
