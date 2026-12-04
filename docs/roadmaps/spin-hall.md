@@ -201,10 +201,9 @@ hypothesis described in R4; it is not inferred from the grid.
 ## Spin displacement and torque-dipole specialization (partial R4)
 
 `Models.RashbaExchange.SpinDisplacementBridge` reuses
-`QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct` and
-`QuantumTheory.ConservationLaw.heisenbergTransportFunctional` /
-`heisenbergSourceFunctional` instead of defining another generic
-proper-current algebra. For the existing finite momentum-grid Rashba
+`QuantumTheory.ConservationLaw.properCurrent` and its generic
+conventional-current/torque-dipole decomposition instead of defining another
+spin-specific displacement derivative. For the existing finite momentum-grid Rashba
 Hamiltonian and physical spin operator `S(n)`, it proves the exact
 Heisenberg identity for a **supplied** one-body position-like observable
 `X_i`:
@@ -377,8 +376,9 @@ spacing and ℏ, though Hermiticity itself requires no positivity.
 
 ## Unconditional finite real-space spin-displacement identity (partial R4)
 
-The common `QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct`
-is obtained from the existing symmetric-product commutator rule.
+The common `QuantumTheory.ConservationLaw.properCurrent` is the Heisenberg
+derivative of a symmetrized position–observable dipole, with its decomposition
+obtained from the existing symmetric-product commutator rule.
 `QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct` lifts it through
 any linear observable realization (including the bounded one-body lift), forming the
 symmetric products **before** second quantization. The earlier momentum
