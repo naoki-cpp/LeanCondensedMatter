@@ -50,13 +50,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.anticomm_create_annihilate` — physical creation-first canonical anticommutation relation; the symmetric operator-order identity remains part of the public fermionic algebra API.
 - `SecondQuantization.Fermionic.toggleOccupationEquiv_symm` — canonical `@[simp]` involution law for the occupation-toggle equivalence, providing a public normalization rule for reversed toggles.
 
-- `QuantumTheory.DensityOperator.eigenvalue_nonneg` — canonical positivity theorem for the nonzero spectral eigenvalues of a density operator; downstream spectral probability identities use this physical state-level API.
 - `QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.totalProbability_eq_initial` — named conservation-of-Born-probability endpoint for the Schwartz representative of a unitary continuum evolution.
 - `QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal` — finite-time Kubo conductivity theorem deriving Onsager reciprocity from operator time-reversal covariance, a stationary density operator, and the microscopic current/contact hypotheses.
 - `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` — explicit-chemical-potential free-boson Wick/Bloch–de Dominicis factorization for the named grand-canonical Gibbs expectation; retain the physically meaningful pairing endpoint.
 - `SecondQuantization.Common.grandCanonicalPartitionFunction_pos` — grand-canonical partition-function positivity for an occupation basis with a vacuum; this is the normalization boundary for full-Fock Gibbs states and sector probabilities.
-- `siteProjector_apply` — canonical `[simp]` evaluation of the one-particle lattice-site projector on a finitely supported wavefunction; retain the named normal form even though it specializes the matrix-unit rule.
-- `ContinuousLinearMap.SpectralTraceClass.compact` — canonical projection of the bundled spectral trace-class condition to general trace-class compactness; retain the named property of the spectral bundle.
 
 - `Dyson.hasSum_intervalIntegral_integrand_of_bound` — generic dominated-convergence result exchanging an interacting Dyson/Volterra series with the Bochner interval integral under explicit continuous bounded-interaction hypotheses; this is an independent analytic endpoint, not a disposable one-consumer proof wrapper.
 - `Dyson.majorant_norm_mul_le_sq_mul_majorant` — independent unit-coupling-ball termwise factorial-majorant inequality factoring out two powers of coupling; retain the reusable estimate rather than inlining its nontrivial proof into the only current evolution-remainder consumer.
@@ -116,7 +113,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Pairing.partner_sideMatching` — canonical `[simp]` characterization of the permutation extracted from a bipartite pairing: its image is exactly the right-side partner of each left position.
 - `Combinatorics.Pairing.prod_pairs_eq_firstPair_mul` — general multiplicative decomposition of a product over normalized pairs into the first-pair factor and the erased-pairing product.
 - `Combinatorics.Pairing.sum_eq_sum_sum_insertFirstPair` — general additive reindexing theorem decomposing a sum over larger pairings by the partner of zero and the erased smaller pairing.
-- `Combinatorics.Pairing.vertexGraph_componentBlockOn_partner` — semantic finite-subtype endpoint stating that paired legs occupy the same ambient connected-component block in the induced vertex graph.
+- `Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner` — semantic finite-subtype endpoint stating that paired legs occupy the same ambient connected-component block in the induced vertex graph.
 - `Combinatorics.Pairing.eraseZeroPair_insertFirstPair` — canonical inverse law showing that erasing a freshly inserted first pair recovers the original pairing.
 - `Combinatorics.Pairing.even_card_of_partner_mem` — general parity theorem stating that any finite partner-closed subset of pairing positions has even cardinality.
 - `Combinatorics.PairingOn.mem_pairs_map_iff` — canonical membership equivalence for normalized pairs under a partner-intertwining order embedding.
@@ -124,7 +121,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.NormalizedSetFunction.moment_cumulant` — retain public: one half of the moment–cumulant inverse laws and the right-inverse theorem used to build `momentCumulantEquiv`.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq` — reusable transport theorem lifting pairwise modular agreement of block inversion counts to the total ordered inversion count.
 - `Combinatorics.FamilySlotShuffleTo.timeAssignment_apply` — canonical `[simp]` evaluation rule for restricting an ambient time assignment to one local shuffled block; it is an established simplification boundary used by diagrammatic consumers.
-- `Finpartition.partOrdersCompatible_assembleOrder` — canonical compatibility law for a global order assembled from part-local orders and a partition shuffle.
 - `Combinatorics.FamilySlotShuffle.cons_slotEquiv_zero` — canonical `[simp]` computation rule for the head-block coordinates of the recursive family-shuffle constructor.
 - `Combinatorics.FamilySlotShuffleTo.continuous_ambientIntegrand` — general closure theorem that a finite product of continuous local integrands remains continuous after embedding into an arbitrary ambient total; this is a reusable ordered-simplex analysis API.
 - `Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv_succ` — canonical `[simp]` normalization rule for the tail branch of the dependent head/tail local-slot equivalence.
@@ -184,9 +180,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Lorentzian.tendsto_spectralTailMass_zero` — model-independent analytic
   approximate-identity result for the vanishing difference of Lorentzian masses
   on any two fixed positive symmetric windows, without a nesting assumption.
-- `SecondQuantization.Fermionic.orderedSimplexContribution_eq_pairingEvaluation` — canonical
-  representation theorem identifying one Wick diagram's fixed-order ordered-simplex contribution
-  with the flattened pairing evaluator after transport to a chosen vertex order.
 - `SecondQuantization.Fermionic.sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation`
   — canonical reindexing theorem converting the full fixed-order Wick-diagram sum into the
   vertex-label/pairing double sum used by the Dyson-to-Wick expansion.
@@ -228,15 +221,15 @@ using a zero-consumer signal as grounds for changing its retention.
   generic complex-multiplier proof does not make the real-potential endpoint redundant.
 - `SecondQuantization.Bosonic.annihilate_fockVacuum` — canonical `[simp]` vacuum identity stating that
   every bosonic annihilation operator kills the Fock vacuum.
-- `SecondQuantization.Bosonic.particleNumber_vacuum` — canonical `[simp]` statement that the bosonic
-  vacuum has zero total occupation number.
+- `SecondQuantization.Common.particleNumber_vacuum` — statistics-independent canonical `[simp]`
+  statement that the occupation vacuum has zero total particle number.
 - `SecondQuantization.Fermionic.annihilate_fockVacuum` — canonical `[simp]` CAR vacuum identity that
   every fermionic annihilation operator kills the Fock vacuum.
 - `ContinuousLinearMap.adjointConjugate_rankOne` — canonical rank-one covariance identity under
   bounded adjoint conjugation. The current single consumer is a density-operator specialization,
   while the statement itself is general operator infrastructure.
-- `ContinuousLinearMap.eigenspace_adjointConjugate` — canonical eigenspace transport theorem under
-  unitary conjugation. It identifies the full eigenspace submodule, not merely the finite-dimensional
+- `Module.End.eigenspace_conj` — canonical eigenspace transport theorem under
+  linear equivalence. It identifies the full eigenspace submodule, not merely the finite-dimensional
   rank consequence used downstream.
 - `ContinuousLinearMap.IsTraceClass.adjointConjugate` — canonical closure of general
   trace-class membership under bounded adjoint conjugation `T ↦ U T U†`.
@@ -244,7 +237,7 @@ using a zero-consumer signal as grounds for changing its retention.
   endpoint `Tr(U T U†) = Tr(T)` under `U†U = 1`, derived directly from general trace cyclicity.
 - `Combinatorics.PairingOn.pairEndpoint_ne_of_normalizedPair_ne` — canonical indexed endpoint-separation
   theorem: distinct normalized pairs have distinct endpoints for arbitrary `Fin 2` endpoint choices.
-  The coordinate four-inequality theorem is a downstream specialization used by crossing arguments.
+  Crossing and first-pair arguments specialize the indexed theorem directly.
 - `Combinatorics.BinaryShuffle.toSlotShuffle_injective` — injectivity of the public map from
   recursive binary shuffles to ambient slot shuffles. `BinaryShuffle.slotShuffleEquiv` uses this
   theorem together with the separately proved cardinality formulas to establish bijectivity;
@@ -288,15 +281,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —
   canonical closed numerator/denominator form of the arbitrary-regulator Massive Dirac Green
   operator.
-- `SecondQuantization.Common.QuarticDiagram.blockVertex_subtypeSubtypeEquivSubtype` — one direction of the
-  canonical inverse laws between the public block-vertex embedding and `Equiv.subtypeSubtypeEquivSubtype`, paired
-  with `subtypeSubtypeEquivSubtype_blockVertex` rather than one-use proof routing.
-- `SecondQuantization.Common.QuarticDiagram.restrictComponentConnected_reassemble` — round-trip law
-  for connected component restriction after reassembly; it forms the semantic right-inverse layer
-  underlying the public component-decomposition equivalence.
-- `SecondQuantization.Common.QuarticDiagram.restrictComponent_vertexGraph_adj_iff` — canonical graph
-  transport characterization identifying adjacency in a restricted component with ambient adjacency
-  through `blockVertex`.
+- `Combinatorics.VertexDiagram.restrictComponent_reassemble` — round-trip law for component restriction after
+  reassembly for arbitrary dependent leg types; the quartic equivalence is transported from the general
+  component decomposition.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner` — Component-local pairing partners intertwine with ambient partners through the canonical leg inclusion.
 - `SecondQuantization.Common.ExternalInsertionDiagram.externalBearingDiagram_partner` — Partner-map compatibility of the canonical external-bearing restriction and ambient pairing, for arbitrary external arity and without mutual external connectivity.
 - `SecondQuantization.Common.orderedTwoPointTimedEvents_pairwise` — structural invariant that the
@@ -387,8 +374,6 @@ using a zero-consumer signal as grounds for changing its retention.
   tends to `+∞`.
 - `SecondQuantization.Bosonic.QuarticDiagram.orderedThermalAmplitude_eq_prod_components` — The
   coefficientwise bosonic ordered thermal amplitude factors over connected components.
-- `SecondQuantization.Common.QuarticDiagram.fixedOrderComponentPairEmbedding_crosses_iff` — The
-  fixed-order component-pair embedding preserves and reflects crossings.
 - `SecondQuantization.Common.prod_componentParts_eq_external_mul_prod_vacuum` — For any finite external/internal graph with mutually connected external vertices, a commutative-monoid product over component weights splits into the anchor component and the vacuum components, independent of the diagram representation.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition_strictMono` —
   The general component-local mixed-position embedding preserves endpoint order, and hence
@@ -436,8 +421,7 @@ using a zero-consumer signal as grounds for changing its retention.
   assignments.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
-- `SecondQuantization.Fermionic.continuous_contractionIntegrand` — The fixed-order contraction
-  integrand is continuous.
+- `SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation` — continuity of the common flattened-leg evaluator at arbitrary chemical potential.
 - `SecondQuantization.Fermionic.fermionSign_toggleOccupation` — Toggling mode `k` flips the
   fermionic sign at `i` exactly when `k` lies before `i`.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
@@ -445,20 +429,15 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude` — The local external-support factor is the standalone Dyson amplitude on the consecutive support slots.
 - `SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum` — The full Dyson-signed amplitude factors into the standalone external-support amplitude and the ordered complementary vacuum factor on strictly antitone vacuum chambers.
 - `SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData` — The complementary vacuum factor agrees with the ordered vacuum data of the support shuffle.
-- `LocallyFiniteHopping.operator_latticeKet` — canonical
-  `[simp]` evaluation of the hopping operator on a localized site ket.
-- `LocallyFiniteHopping.amplitude_eq` — canonical `[simp]`
+- `LocallyFiniteOperator.operator_single` — canonical `[simp]` evaluation of a locally finite
+  operator on a scaled coordinate basis vector.
+- `LocallyFiniteOperator.amplitude_eq` — canonical `[simp]`
   normalization of the named hopping matrix element to the corresponding column coefficient.
   Source-level validation proofs use this rule even when simplification erases the compiled
   dependency edge.
-- `LocallyFiniteHopping.amplitude_eq_zero_of_not_mem` —
-  canonical incoming-locality consequence: hopping amplitudes vanish outside the finite incident
-  neighborhood.
-- `LocallyFiniteHopping.amplitude_swap_eq_zero_of_not_mem` —
-  canonical outgoing-locality companion to `amplitude_eq_zero_of_not_mem`.
-- `LocallyFiniteHopping.bondOperator_swap` — canonical
+- `LocallyFiniteOperator.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
-- `LocallyFiniteHopping.lie_siteProjector` —
+- `LocallyFiniteOperator.lie_matrixUnit_self` —
   one-particle local continuity identity expressing the hopping/projector commutator as the finite
   outgoing bond-operator sum.
 - `SecondQuantization.Fermionic.Lattice.bondCurrent_swap` — physical orientation-reversal law for
@@ -473,13 +452,11 @@ using a zero-consumer signal as grounds for changing its retention.
   — finite full-Fock grand-canonical Gibbs entropy at explicit chemical potential, expressed
   as a sum of binary Fermi–Dirac mode entropies using the generic pure-point density state.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_nonneg` — Canonical nonnegativity of the trace norm of a general trace-class operator. Although its proof reuses Hilbert–Schmidt norm-square, the trace-norm invariant deserves its own operator-facing API.
-- `ContinuousLinearMap.IsTraceClass.trace_add` — General additivity of the canonical complex trace on trace-class operators. Its present private density-expectation consumer does not make the operator theorem proof plumbing.
 - `ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt` — Hilbert-basis independence of the Hilbert–Schmidt inner product, independently meaningful even when its current consumer is the private basis-independence proof for trace.
 - `LinearPMap.mem_compOnDomain_domain_iff` — Canonical operator-product domain-membership statement. The reduction to `mem_naturalCompDomain_iff` is intentional: it exposes the condition through the public `compOnDomain` construction.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply` — Canonical `[simp]` evaluation of the component mixed-position shuffle. Its proof connects the family shuffle to the component-position API and fixes the normal form used by crossing parity.
 - `ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm` — Fundamental trace-ideal inequality `‖Tr T‖ ≤ ‖T‖₁`, valid for general trace-class bounded operators; retain as an independently useful analytic bound.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le` — The trace norm is bounded under composition with an arbitrary bounded right factor; this is the trace-ideal inequality rather than a consumer-specific estimate.
-- `LinearPMap.boundedUnitaryEvolution_eq_exp` — Canonical explicit Schrödinger-exponential formula for the bounded evolution API; the definitional proof provides a stable operator-facing statement.
 - `LinearPMap.compOnDomain_apply` — Canonical evaluation rule for partial-map composition on its natural domain. The equation expresses the public composition API even when its proof is definitional.
 - `SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore` — Compatibility of completed bosonic annihilation with the finite-support algebraic core, an independent domain-and-operator bridge.
 - `SecondQuantization.Bosonic.completedCreate_comp_algebraicCore` — Compatibility of completed bosonic creation with the finite-support algebraic core; keep separate from annihilation because its weighted domain differs.
@@ -503,7 +480,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn` — intrinsic finite-permutation formula identifying the connected contribution on the full index set with the sum over full cycles. Retain the combinatorial identity independently of its current private assignment-to-trace bridge.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvatureComplex_isSelfAdjoint` — geometric realness statement for the gauge-invariant complex projector-curvature trace, using self-adjointness and finite trace cyclicity. Its private scalar-wrapper consumer does not make the mathematically meaningful reality theorem proof-only plumbing.
 - `SecondQuantization.Common.TwoPointDiagram.slotCongr_partner` — canonical transport compatibility for a two-point diagram's paired legs under interaction-slot relabeling. Retain as a reusable geometric law of the distinct two-point leg coordinates.
-- `SecondQuantization.Common.QuarticDiagram.legOfVertexLocal_vertexOfLeg_localLegOfLeg` — canonical reconstruction identity for flattened quartic legs from vertex and local-leg coordinates. The simple proof delegates to the quartic-leg equivalence, but the named equation exposes the coordinate reconstruction law used by component restriction and reassembly.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero` — reusable fixed-cutoff RA boundary nonvanishing criterion under explicit metallic, disorder, cutoff, and renormalization assumptions. Its current private limit-proof consumer needs precisely this denominator condition.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary` — canonical complex-conjugation symmetry exchanging retarded and advanced Born–Dyson denominator boundaries; this model-level spectral-side identity is meaningful independently of its single private algebraic consumer.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero` — general fixed-cutoff current-rung integral convergence theorem assuming only boundary denominator nonvanishing along the radial interval, without the stronger model-specific renormalization bound. Retain the reusable weaker-hypothesis limit boundary.
@@ -520,7 +496,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.pairingSum_eq_permutationSum_of_inl_vanishing` — the central exchange-statistics bridge from crossing-weighted perfect pairings to a cycle-weighted permutation sum under the left-pair selection rule and `ζ² = 1`. The module explicitly identifies this as its canonical public theorem.
 - `ConservationLaw.FluxBalanceLaw.evolution_eq_source_of_differential_eq_zero` — A localized quantity whose differential test vanishes evolves only through the explicit source term; this general balance-law criterion includes nonconserved quantities without assuming a local source-free current.
 - `LatticeGeometry.lie_directionalPosition_eq_bondSum` — The finite position commutator is half the displacement-weighted sum of oriented hopping bond operators; the factor removes double counting, providing the algebraic bridge to geometric charge current.
-- `LatticeGeometry.lie_directionalPosition_latticeKet` — Exact finite real-space matrix element of the position commutator: the hopping amplitude is multiplied by the oriented coordinate difference. This is independent of a momentum-derivative velocity representation.
+- `LatticeGeometry.lie_directionalPosition_latticeKet` — Exact real-space matrix element of the position commutator: the hopping amplitude is multiplied by the oriented coordinate difference. This is independent of a momentum-derivative velocity representation.
 - `QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian` — A density operator commuting with the bounded free Hamiltonian is stationary under its Schrödinger evolution, without requiring a Gibbs state.
 - `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian` — Conservation of the complex density-state expectation of any bounded operator commuting with the bounded free Hamiltonian, not just its energy.
 - `QuantumTheory.Models.RashbaExchange.realSpaceRashbaSpinDisplacement_finiteTimeAdiabaticResponse` — For stationary finite real-space Rashba dynamics, the source-normalized finite-time proper-current response equals the upper displacement-susceptibility boundary minus the adiabatic exponent times its transform; the derived contact cancels the lower boundary.
@@ -613,7 +589,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `IncidenceAlgebra.map_mu_apply` — naturality of the Möbius function under a ring homomorphism, independent of any specific coefficient ring or combinatorial lattice.
 - `IncidenceAlgebra.mu_subtype_le_apply` — restriction of the Möbius function to a principal lower interval, a generic interval-closure property used in partition refinements.
 - `IncidenceAlgebra.mu_subtype_ge_apply` — restriction of the Möbius function to a principal upper interval, complementary to the lower-interval result and used by partition coarsenings.
-- `IncidenceAlgebra.mu_pi_finset_apply` — finite dependent-product factorization of the Möbius function, providing the reusable product decomposition behind partition-lattice Möbius factorization.
+- `IncidenceAlgebra.mu_pi_apply` — finite dependent-product factorization of the Möbius function, providing the reusable product decomposition behind partition-lattice Möbius factorization.
 - `Finpartition.mu_bot_top_eq_factorial_ite` — total signed-factorial Möbius formula including the exceptional empty finite set, avoiding an implicit nonemptiness side condition.
 - `Finpartition.mu_to_top_eq_factorial` — explicit signed-factorial formula from an arbitrary finite partition to top, indexed by its block count.
 - `Finpartition.mu_eq_prod_factorial` — closed integer-valued Möbius formula for any interval of the finite-partition lattice, as a product over coarser blocks.
@@ -623,7 +599,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount` — parity identification of inter-component crossings with ordered family-shuffle block inversions, retaining explicit block order.
 - `Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` — additive crossing decomposition into local pairing counts and an inter-component residual, under strict local position monotonicity.
 - `Combinatorics.PairingOn.prod_pairs_eq_prod_components` — generic product factorization over normalized pairing components, assuming kernel compatibility; independent of scalar evaluation weights.
-- `Finpartition.assembleOrder_shuffleOfOrder` — reconstruction equation for a global order from its compatible local block orders and induced shuffle.
 - `Finpartition.sum_order_eq_mul_prod_sum_partOrders` — general finite-order sum factorization into a scalar, shuffle contribution, and block-local order sums under weight factorization.
 - `Combinatorics.PairingOn.ofSplitInterSectorCrossingCount_mod_two_eq_positionInversions` — terminal binary pairing-split parity formula reducing inter-sector crossing parity to position inversions; used by thermal pairing weights.
 - `Combinatorics.PairingOn.ofSplit_crossingCount_eq_left_add_right_add_inter` — terminal exact crossing-count decomposition for an order-preserving binary pairing split, retaining local counts and the residual.
@@ -639,7 +614,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FamilySlotShuffle.outerSlotEquiv_apply_inr` — simp evaluation of the same outer equivalence on the tail component through its increasing finite-set enumeration.
 - `Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap` — pairwise inversion-complement identity: the two block orientations together count every cross-block slot pair exactly once.
 - `Finpartition.bind_le` — independently refining every block always yields a refinement of the starting partition; this defines the inverse of the refinement-fiber equivalence.
-- `Combinatorics.PairingOn.normalizedPairSubtypeEndpointEquiv_apply_val` — simp projection formula for the endpoint equivalence restricted to partner-invariant position subsets; used by mixed diagram components.
 
 - `Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution` — generic connected-object Möbius-inversion identity under commutative-ring coefficients. The power-series cumulant bridge specializes this endpoint; inlining it into that analytic consumer would lose the statistics-independent combinatorial statement.
 - `SecondQuantization.Common.occupationEnergy_add_const` — energy-shift identity relating a uniform one-particle offset to total occupation number; the existing subtraction theorem supplies its proof but not its directly usable physical statement.
@@ -666,6 +640,43 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.componentBlock_slotSplitVacuumVertex_mem_vacuumComponentParts` — identifies any quartic-side vertex component as an ambient vacuum component. It supplies the well-typed vacuum-component embedding.
 - `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right` — geometric characterization that every leg in an ambient vacuum component of a reassembled external-insertion diagram lies in the quartic side when the left piece is vacuum-free. A graph/leg support invariant distinct from pairing-order identities.
 
+- `AddAction.exists_finite_orbit_representatives` — Finite orbit quotient implies a finite orbit-covering set without assuming a free action; the existence statement is strictly more general than the unique normal-form result.
+- `AddAction.exists_finite_orbit_normal_form` — Free additive actions with finite orbit quotient admit unique group-element/representative decompositions; this is the general mathematical endpoint for lattice/motif normal forms.
+- `CartesianProjectors.outer_add_transverse` — Canonical longitudinal/transverse numerator decomposition, valid over a commutative ring including at the zero vector; used in the orbital-relaxation spectral decomposition.
+- `CartesianProjectors.outer_mul_transverse` — Canonical annihilation of the transverse numerator by the longitudinal rank-one matrix; independent of division or a nonzero norm.
+- `CartesianProjectors.transverse_mul_outer` — The reverse annihilation identity is the other order of the longitudinal/transverse orthogonality law.
+- `CartesianProjectors.transverse_mul_self` — Canonical squared-norm-scaled idempotence of the transverse numerator, without a nonzero-norm hypothesis.
+- `Combinatorics.NormalizedSetFunction.cumulant_moment` — Left-inverse law of the normalized moment/cumulant transforms; together with `moment_cumulant` it characterizes the bundled `momentCumulantEquiv`.
+- `Combinatorics.SumEquiv.card_rightImage` — Canonical `@[simp]` cardinality rule for the right image of a sum equivalence; users need not exchange the two summands to normalize this expression.
+- `Combinatorics.SumEquiv.mem_rightImage_iff` — Canonical `@[simp]` membership characterization of the right image, paired with the left-image rule.
+- `BesselSecondKind.realWronskianCondition_concreteSeries` — Instantiates the real-argument Wronskian condition with the concrete second-kind series; this bundles the analytic normalization used by the crossed-X benchmark endpoints.
+- `QuantumTheory.DensityOperator.expectation_nonneg_of_isPositive` — Canonical positivity law of the density-state expectation on positive bounded observables; its complex-valued statement uses the ordered complex scalar structure and does not merely assert positivity of a real-part projection.
+- `PVM.ofEffects_E` — Canonical `@[simp]` singleton-effect computation rule for a discrete PVM constructed from effects, even though its proof uses the underlying POVM rule.
+- `QuantumTheory.bornPMF_apply` — Canonical `@[simp]` bridge from evaluation of the discrete Born PMF to the measurable-event probability at a singleton.
+- `SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent_zero` — Canonical `@[simp]` evaluation of the same-direction Peierls current at zero source, where the source-dependent current reduces to the directional current.
+
+- `ContinuousLinearMap.hasSum_norm_sq_matrix_coeff` — Two-basis Parseval identity for the squared matrix coefficients of a bounded operator under the stated square-summability hypothesis; used for both factors in the Hilbert–Schmidt product estimate.
+- `InternalSpace.inPlaneSpinRotation_conjugate_diagonal` — Diagonal matrix entries are invariant under the concrete spinor conjugation, independently of the off-diagonal phase factors.
+- `FiniteAngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
+- `Finset.orderEmbOfFin_comp_image` — Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.
+- `SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsDensityOperator_apply_basis` — Spectral action of the finite-mode truncated Gibbs density operator in the occupation basis, with the normalized truncated probability as eigenvalue.
+- `Finpartition.weightedMomentFromCumulant_mul_elementWeights` — Covariance of the weighted moment transform under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.
+- `Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift` — Grading selection rule: a nonzero homogeneous shift has zero diagonal trace after any diagonal weighting.
+- `SecondQuantization.Bosonic.hasSum_particleNumber_boltzmannWeight` — Exact particle-number-weighted Boltzmann series and its product value under positive thermal energies; a free-boson thermal observable boundary.
+- `SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair` — Statistics-independent reindexing of the exchange recurrence to the first-pair sum under the explicit scalar exchange-to-pair hypothesis.
+- `SecondQuantization.Common.interactionSector_component_unique` — Uniqueness of the connected component containing an interaction vertex, expressed in terms of the projected interaction sector.
+
+- `Combinatorics.Pairing.sign_eq_of_presentsPairs` — Permutation sign for any presentation of a normalized pairing, including arbitrary endpoint reversals; separates the within-pair orientation contribution from the crossing parity.
+- `Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber` — Representation-independent crossing-parity theorem for distinct components with uniform relative order on even-sized fibers; the quartic diagram is one specialization.
+- `ContinuousLinearMap.IsTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm` — Completeness criterion for an orthonormal family saturating the trace norm of a positive trace-class operator with strictly positive unit-vector diagonal values, independent of the Gibbs application.
+- `ContinuousLinearMap.vectorSpectralMeasure_univ` — Normalization of the scalar spectral measure of a bounded self-adjoint operator at an arbitrary vector; no eigenbasis or unit-vector assumption is needed.
+- `PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second` — Integrated first-harmonic recurrence for arbitrary radial weights, retaining the zero-argument case and finite cutoff without dividing by the Fourier argument.
+- `QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature` — Model-level identification of the isolated, unweighted ordered interband pole integral limit with the Berry-curvature coefficient under the explicit nondegeneracy and window hypotheses; not a full conductivity limit.
+- `QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self` — Signed-regulator resolvent quadratic-form identity for a bounded self-adjoint Hamiltonian, with explicit inner-product orientation; the disorder ensemble is only a downstream application.
+- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue` — Grand-canonical KMS exchange factor identifies the normalized free two-field contraction under positive shifted thermal energies; a physical bridge rather than a proof-only scalar rearrangement.
+- `SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono` — Order preservation of the canonical external-support inclusion into the flattened fixed-order slot array; needed independently of any chosen pairing or sign.
+- `SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono` — Order preservation of the canonically enumerated vacuum-sector inclusion into the flattened ambient slot array; complements the external-support inclusion.
+
 ## Other retained API contracts (outside theorem audit)
 
 These structural interfaces are worth retaining, but they are not independent proof declarations
@@ -674,7 +685,6 @@ for theorem-audit suppression. Lean compiles proof-valued structure-field projec
 audit. The definition listed here also lies outside that audit.
 
 - **`QuantumTheory.Transport.FiniteDisorderEnsemble.probability_sum`** — structure-field normalization of the finite disorder ensemble: all configuration probability weights sum to one.
-- **`LocallyFiniteHopping.self_mem`** — structure-field locality invariant: each site belongs to its own finite incident neighborhood.
 - **`Combinatorics.SlotShuffle.sdiffLeftSlotsOrderEquiv`** — public finite-set order equivalence used by two independent diagram-standardization modules.
 - **`Finpartition.blockContainingEquivPowerset`** — canonical equivalence between subsets of a finite set containing a distinguished element and subsets of its complement. Its current counting consumer uses the equivalence internally, but the bijection is a standalone combinatorial fact, not a proof-stage forwarding wrapper.
 - **`Combinatorics.Pairing.eraseZeroPairEmbedding`** — canonical embedding of the smaller pairing's ordered pair positions into the ambient pairing; unlike a caller-specific cast it preserves the pair index abstraction.

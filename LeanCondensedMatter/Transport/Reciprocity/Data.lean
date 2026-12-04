@@ -1,7 +1,7 @@
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
-import LeanCondensedMatter.Analysis.Operator.Conjugation.Antiunitary
+import LeanCondensedMatter.OperatorAlgebra.Conjugation.Antiunitary
 
 set_option linter.style.header false
 
@@ -52,7 +52,7 @@ structure KuboTimeReversalData (M d H : Type*)
   density : M → DensityOperator H
   density_stationary : ∀ m, Commute (system m).hamiltonian.1 (density m).op
   /-- Microscopic antiunitary on Hilbert-space vectors; no square constraint. -/
-  timeReversal : AntiunitaryMap H
+  timeReversal : H ≃ₗᵢ⋆[ℂ] H
   hamiltonian_reverse : ∀ m,
     timeReversal.conjugateOperator (system m).hamiltonian.1 =
       (system (reverse m)).hamiltonian.1
@@ -79,8 +79,11 @@ finite trace imply the transformation law for arbitrary expectations. -/
 theorem expectation_reverse (m : M) (A : H →L[ℂ] H) :
     (data.density (data.reverse m)).expectation (data.timeReversal.conjugateOperator A) =
       star ((data.density m).expectation A) := by
-  rw [(data.density (data.reverse m)).expectation_eq_finiteDimensionalOperatorTrace,
-    (data.density m).expectation_eq_finiteDimensionalOperatorTrace]
+  rw [(data.density (data.reverse m)).expectation_eq_linearMap_trace,
+    (data.density m).expectation_eq_linearMap_trace]
+  change finiteDimensionalOperatorTrace
+      ((data.density (data.reverse m)).op * data.timeReversal.conjugateOperator A) =
+    star (finiteDimensionalOperatorTrace ((data.density m).op * A))
   rw [← data.density_reverse m, ← data.timeReversal.conjugateOperator_mul]
   exact data.timeReversal.conjugateOperator_trace _
 

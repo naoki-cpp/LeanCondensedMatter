@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
-import LeanCondensedMatter.Analysis.Operator.Unbounded.ResolventEvolution
+import LeanCondensedMatter.OperatorTheory.Unbounded.ResolventEvolution
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.DensitySusceptibility
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability
 

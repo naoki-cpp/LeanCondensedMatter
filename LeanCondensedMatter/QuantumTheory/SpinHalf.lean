@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 set_option linter.style.header false
@@ -56,7 +56,7 @@ noncomputable def spinMatrix (ℏ : ℝ) :
             (fun axis => (pauliComponent v axis : ℂ)) := by
       funext axis
       cases axis <;> simp [pauliComponent]
-    rw [hcoeff, InternalSpace.pauliCombination_add, smul_add]
+    rw [hcoeff, map_add, smul_add]
   map_smul' := by
     intro c u
     have hcoeff :
@@ -64,7 +64,7 @@ noncomputable def spinMatrix (ℏ : ℝ) :
           (c : ℂ) • (fun axis => (pauliComponent u axis : ℂ)) := by
       funext axis
       cases axis <;> simp [pauliComponent]
-    rw [hcoeff, InternalSpace.pauliCombination_smul]
+    rw [hcoeff, map_smul]
     ext i j
     simp
     ring

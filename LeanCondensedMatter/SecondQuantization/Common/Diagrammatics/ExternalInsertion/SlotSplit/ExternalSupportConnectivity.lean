@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportDecomposition
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Connected
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 
 set_option linter.style.header false
@@ -61,17 +61,17 @@ private theorem supportSlotVertex_of_right_leg (h : T ⊆ S)
     (i : Fin (2 * (2 * (S \ T).card))) :
     externalInsertionVertexOfLeg
         (externalInsertionSlotLegSplitting (E := E) h (Sum.inr i)) =
-      supportSlotVertexEquiv (E := E) h (Sum.inr (vertexOfLeg i)) := by
+      supportSlotVertexEquiv (E := E) h (Sum.inr ((quarticLegEquiv (S \ T) i).1)) := by
   change
     externalInsertionVertexOfLeg
         (externalInsertionSlotLegSplitting (E := E) h (Sum.inr i)) =
-      (Sum.inr (subsetSumSdiffEquiv h (Sum.inr (vertexOfLeg i))) :
+      (Sum.inr (subsetSumSdiffEquiv h (Sum.inr ((quarticLegEquiv (S \ T) i).1))) :
         ExternalInsertionVertex E S)
   rw [subsetSumSdiffEquiv_inr_apply]
   obtain ⟨p, rfl⟩ := (quarticLegEquiv (S \ T)).symm.surjective i
   obtain ⟨v, l⟩ := p
   rw [externalInsertionSlotLegSplitting_right_interaction]
-  simp [externalInsertionVertexOfLeg, vertexOfLeg]
+  simp [externalInsertionVertexOfLeg]
 
 variable (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
@@ -81,10 +81,18 @@ variable (h : T ⊆ S)
 and vacuum vertex graphs. -/
 noncomputable def supportSlotVertexGraphIso :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
-      (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph :=
-  Pairing.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
-    ext.pairing vac.pairing
-    (externalInsertionVertexOfLeg (E := E) (S := T)) (vertexOfLeg (S := S \ T))
+      (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph := by
+  have hvac : vac.flatPairing.vertexGraph (fun p => (quarticLegEquiv (S \ T) p).1) = vac.vertexGraph := by
+    let e := (quarticLegEquiv (S \ T)).trans
+      (Equiv.sigmaEquivProd ↥(S \ T) (Fin 4)).symm
+    ext u v
+    exact (PairingOn.vertexGraphTransportIso vac.pairing e.symm Sigma.fst
+      (fun p => (quarticLegEquiv (S \ T) p).1) (Equiv.refl _) (fun p => by
+        change (quarticLegEquiv (S \ T) (e.symm p)).1 = p.1
+        simp [e])).map_rel_iff'
+  let iso := PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
+    ext.pairing vac.flatPairing
+    (externalInsertionVertexOfLeg (E := E) (S := T)) (fun p => (quarticLegEquiv (S \ T) p).1)
     (supportSlotVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
     (by
       intro i
@@ -92,6 +100,10 @@ noncomputable def supportSlotVertexGraphIso :
     (by
       intro i
       exact supportSlotVertex_of_right_leg h i)
+  refine { toEquiv := supportSlotVertexEquiv h, map_rel_iff' := ?_ }
+  intro x y
+  rw [← hvac]
+  exact iso.map_rel_iff'
 
 /-- Reachability in the external-bearing piece is reflected by the disjoint graph sum. -/
 private theorem supportSlotVertex_reachable_iff (x y : ExternalInsertionVertex E T) :

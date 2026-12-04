@@ -1,7 +1,8 @@
-import LeanCondensedMatter.Combinatorics.Common.FiniteOrder
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Fintype.BigOperators
 
 set_option linter.style.header false
 
@@ -223,28 +224,15 @@ theorem familyOrder_eq_of_strictMono {total : ℕ} (size : ι → ℕ)
     localOrder = familyOrderOfOrder F size hcard ambientEquiv order i := by
   apply Equiv.ext
   intro j
-  have hmem : ∀ k, order.symm (ambientEquiv.symm ⟨i, localOrder k⟩) ∈
-      familyGlobalSlots F ambientEquiv order i := by
-    intro k
-    simp [familyGlobalSlots]
-  have hunique := Finset.orderEmbOfFin_unique
-    (s := familyGlobalSlots F ambientEquiv order i)
-    (h := (card_familyGlobalSlots F ambientEquiv order i).trans (hcard i))
-    (f := fun k => order.symm (ambientEquiv.symm ⟨i, localOrder k⟩))
-    hmem hlocal
-  have hj := congrFun hunique j
-  have hcanonical :
-      order.symm
-          (ambientEquiv.symm
-            ⟨i, familyOrderOfOrder F size hcard ambientEquiv order i j⟩) =
-        ((familyGlobalSlots F ambientEquiv order i).orderEmbOfFin
-          ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i))) j := by
-    simpa only [Finset.coe_orderIsoOfFin_apply] using
-      familyOrderOfOrder_slot F size hcard ambientEquiv order i j
-  have hslot := hj.trans hcanonical.symm
-  have h₁ := order.symm.injective hslot
-  have h₂ := ambientEquiv.symm.injective h₁
-  exact eq_of_heq (Sigma.mk.inj_iff.mp h₂).2
+  apply familyGlobalSlot_injective F ambientEquiv order i
+  have hcanonical : StrictMono (fun k => order.symm
+      (ambientEquiv.symm ⟨i, familyOrderOfOrder F size hcard ambientEquiv order i k⟩)) :=
+    familyOrdersOfOrder_strictMono F size hcard ambientEquiv order i
+  refine congrFun (hlocal.eq_of_fin_range_subset hcanonical ?_) j
+  intro k
+  obtain ⟨q, hq⟩ := localOrder.surjective
+    (familyOrderOfOrder F size hcard ambientEquiv order i k)
+  exact ⟨q, congrArg (fun x : F i => order.symm (ambientEquiv.symm ⟨i, x⟩)) hq⟩
 
 /-- A global order on a finite family is equivalent to local fiber orders together with an
 order-preserving family shuffle. Empty fibers are retained as zero-size shuffle blocks. -/
@@ -271,13 +259,8 @@ noncomputable def familyOrderDecompositionEquivOfSize {total : ℕ} (size : ι �
       intro a b hab
       have hslot (j : Fin (size i)) :
           order.symm (ambientEquiv.symm ⟨i, orders i j⟩) =
-            shuffle.slotEquiv ⟨i, j⟩ := by
-        have hsigma :
-            (Equiv.sigmaCongrRight orders).symm ⟨i, orders i j⟩ = ⟨i, j⟩ := by
-          rw [show (⟨i, orders i j⟩ : Σ i, F i) =
-            (Equiv.sigmaCongrRight orders) ⟨i, j⟩ by rfl]
-          exact (Equiv.sigmaCongrRight orders).symm_apply_apply ⟨i, j⟩
-        simp [order, assembleFamilyOrderOfSize, familyOrderedEquiv, hsigma]
+            shuffle.slotEquiv ⟨i, j⟩ :=
+        assembleFamilyOrderOfSize_symm_apply F size ambientEquiv orders shuffle i j
       change
         order.symm (ambientEquiv.symm ⟨i, orders i a⟩) <
           order.symm (ambientEquiv.symm ⟨i, orders i b⟩)
@@ -532,5 +515,23 @@ theorem sum_familyShuffles_eq_sum_fixedSizeOwners
   · intro x _ y _ h
     exact (familyShuffleOwnerEquiv (ι := ι) (size := size)
       (total := total)).injective h
+
+/-- A family shuffle exists exactly when its local sizes sum to the ambient size. -/
+theorem FamilySlotShuffleTo.nonempty_iff_sum
+    {ι : Type*} [Fintype ι] {size : ι → ℕ} {n : ℕ} :
+    Nonempty (FamilySlotShuffleTo size n) ↔ ∑ i : ι, size i = n := by
+  classical
+  constructor
+  · rintro ⟨σ⟩
+    simpa [Fintype.card_sigma] using (Fintype.card_congr σ.slotEquiv)
+  · intro hsum
+    let α := Σ i : ι, Fin (size i)
+    have hcard : Fintype.card (Fin n) = Fintype.card α := by
+      simpa [α] using hsum.symm
+    let order : Fin n ≃ α := Fintype.equivOfCardEq hcard
+    let dec := familyOrderDecompositionEquivOfSize
+      (F := fun i : ι => Fin (size i)) (α := α) (total := n)
+      size (fun i => by simp) (Equiv.refl α)
+    exact ⟨(dec order).2⟩
 
 end Combinatorics

@@ -1,9 +1,10 @@
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
-import LeanCondensedMatter.Combinatorics.Common.StableOrder
+import LeanCondensedMatter.Combinatorics.Order.Stable
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleSign
-import LeanCondensedMatter.Combinatorics.Common.ListFlatMapOrder
+import LeanCondensedMatter.Combinatorics.Order.ListFlatMap
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.List.NodupEquivFin
 import Mathlib.Data.Fintype.EquivFin
@@ -375,22 +376,8 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of
     fun i j => Sum.inr (⟨i, Finset.mem_univ _⟩, j)
   change (List.ofFn (fun i : Fin n => List.ofFn (g i))).flatten =
     List.ofFn (orderedQuarticLegFamily g)
-  have hcard : 2 * (2 * n) = n * 4 := by omega
-  rw [List.ofFn_congr hcard (orderedQuarticLegFamily g), List.ofFn_mul]
-  apply congrArg List.flatten
-  apply congrArg List.ofFn
-  funext i
-  apply congrArg List.ofFn
-  funext j
-  change g i j =
-    g (orderedQuarticLegEquiv n
-      (Fin.cast hcard.symm
-        ⟨(i : ℕ) * 4 + (j : ℕ), Combinatorics.FiniteIndex.blockCoordinate_lt i j⟩)).1
-      (orderedQuarticLegEquiv n
-        (Fin.cast hcard.symm
-          ⟨(i : ℕ) * 4 + (j : ℕ), Combinatorics.FiniteIndex.blockCoordinate_lt i j⟩)).2
-  exact (congrArg (fun p : Fin n × Fin 4 => g p.1 p.2)
-    (Combinatorics.FiniteIndex.blockEquiv_cast_mul_add hcard i j)).symm
+  exact (Combinatorics.FiniteIndex.ofFn_blockEquiv
+    (show 2 * (2 * n) = n * 4 by omega) g).symm
 
 /-- The general mixed atomic-leg order has no duplicate identities. -/
 theorem externalInsertionMixedTimeOrderedAtomicLegs_nodup {E n : ℕ}
@@ -802,16 +789,16 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
   letI : BEq (ExternalInsertionTimedEvent E n) := instBEqOfDecidableEq
   let f := externalInsertionFixedEventShuffle E n
   let m := externalInsertionMixedEventShuffle externalTime σ
-  have hrel : f.relativePerm m =
+  have hrel : f.ambientRelabel m =
       externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ := by
     apply Equiv.ext
     intro i
-    simp [f, m, Combinatorics.FamilySlotShuffleTo.relativePerm,
+    simp [f, m, Combinatorics.FamilySlotShuffleTo.ambientRelabel,
       externalInsertionFixedEventShuffle, externalInsertionMixedEventShuffle,
       externalInsertionEventShuffle, externalInsertionFixedEventSlotEquiv, externalInsertionMixedEventSlotEquiv,
       externalInsertionStandardToMixedAtomicPositionEquiv, Equiv.trans_apply]
     rfl
-  rw [← hrel, Combinatorics.FamilySlotShuffleTo.relativePerm_sign_eq_oddBlockInversions
+  rw [← hrel, Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
     f m externalInsertionTimedEventRank
     (fun e => (orderedExternalInsertionTimedEvents externalTime σ).idxOf e)
     externalInsertionFixedEventShuffle_lt_iff

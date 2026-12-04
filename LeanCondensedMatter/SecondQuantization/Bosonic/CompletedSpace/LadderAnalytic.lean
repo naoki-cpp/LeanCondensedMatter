@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder
-import LeanCondensedMatter.Analysis.Operator.Unbounded.Adjoint
+import LeanCondensedMatter.OperatorTheory.Unbounded.Adjoint
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
 import Mathlib.Analysis.InnerProductSpace.LinearPMap
 

@@ -8,14 +8,11 @@ Index eigenvectors over the nonzero eigenspaces and use a Hilbert basis of their
 
 The kernel contributes zero to the operator's action and spectral trace but may have infinite, even nonseparable, dimension. Excluding it avoids an irrelevant requirement to enumerate a basis there. The cost is explicit projection and reconstruction proofs: the supported eigenvector family is not a basis of the whole space when the kernel is nontrivial. A vectorwise convergent spectral reconstruction also does not by itself assert trace-classness or absolute summability of eigenvalues.
 
-Evidence: [current spectral family and index](../../LeanCondensedMatter/Analysis/Operator/Spectral/EigenvectorFamily.lean) and [spectral-trace-class bundle](../../LeanCondensedMatter/Analysis/Operator/TraceClass/Spectral.lean).
+Evidence: [current spectral family and index](../../LeanCondensedMatter/OperatorTheory/Spectral/EigenvectorFamily.lean) and [spectral trace formulas](../../LeanCondensedMatter/OperatorAlgebra/TraceClass/Spectral.lean).
 
 ## Relation to general trace class
 
-`SpectralTraceClass T` bundles general trace-class membership and symmetry. Compactness and
-absolute summability of nonzero real eigenvalues are derived. This is a self-adjoint spectral
-interface to the general trace-class theory, not the representation stored in density states.
-The general complex trace agrees with the real spectral trace on this interface.
+Self-adjoint trace-class operators use `IsTraceClass T` and `IsSelfAdjoint T` directly. Compactness and spectral summability are derived; the complex trace agrees with the real spectral sum.
 
 When comparing different operators, use a common Hilbert basis and explicit `HasSum` witnesses
 for trace-series arguments. An equality of totalized `tsum` expressions alone does not justify

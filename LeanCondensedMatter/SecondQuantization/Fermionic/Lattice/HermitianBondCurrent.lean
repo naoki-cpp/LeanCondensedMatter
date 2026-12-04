@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 
@@ -27,7 +28,7 @@ Response theorems consuming these self-adjoint currents live downstream in `Ferm
 
 noncomputable section
 
-namespace LocallyFiniteHopping
+namespace LocallyFiniteOperator
 
 open QuantumTheory.PeierlsPhase
 open SecondQuantization.Fermionic
@@ -38,28 +39,28 @@ variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 
 /-- Bounded realization of the second-quantized oriented hopping difference before multiplication
 by `i q / ℏ`. -/
-noncomputable def boundedBondOperator (K : LocallyFiniteHopping Site) (x y : Site) :
+noncomputable def boundedBondOperator (K : LocallyFiniteOperator ℂ Site) (x y : Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedLatticeOperator (AlgebraicFock.dGamma ((Site →₀ ℂ)) (K.bondOperator x y))
 
 /-- Expand the bounded oriented hopping difference into bounded matrix units. -/
-theorem boundedBondOperator_eq (K : LocallyFiniteHopping Site) (x y : Site) :
+theorem boundedBondOperator_eq (K : LocallyFiniteOperator ℂ Site) (x y : Site) :
     K.boundedBondOperator x y =
       K.amplitude x y • boundedDgammaMatrixUnit x y -
         K.amplitude y x • boundedDgammaMatrixUnit y x := by
-  unfold boundedBondOperator LocallyFiniteHopping.bondOperator
+  unfold boundedBondOperator LocallyFiniteOperator.bondOperator
   have hdGamma :
       AlgebraicFock.dGamma ((Site →₀ ℂ))
-          (K.amplitude x y • matrixUnit x y -
-            K.amplitude y x • matrixUnit y x) =
+          (K.amplitude x y • Finsupp.matrixUnit x y -
+            K.amplitude y x • Finsupp.matrixUnit y x) =
         K.amplitude x y •
-            AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit x y) -
+            AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y) -
           K.amplitude y x •
-            AlgebraicFock.dGamma ((Site →₀ ℂ)) (matrixUnit y x) := by
+            AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit y x) := by
     change
       AlgebraicFock.dGammaLinear ((Site →₀ ℂ))
-          (K.amplitude x y • matrixUnit x y -
-            K.amplitude y x • matrixUnit y x) = _
+          (K.amplitude x y • Finsupp.matrixUnit x y -
+            K.amplitude y x • Finsupp.matrixUnit y x) = _
     rw [map_sub, map_smul, map_smul]
     rfl
   rw [hdGamma]
@@ -69,14 +70,14 @@ theorem boundedBondOperator_eq (K : LocallyFiniteHopping Site) (x y : Site) :
 
 /-- Under Hermitian hopping amplitudes, the oriented hopping difference is skew-adjoint. -/
 theorem star_boundedBondOperator
-    (K : LocallyFiniteHopping Site) (hK : K.HasHermitianAmplitudes)
+    (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes)
     (x y : Site) :
     star (K.boundedBondOperator x y) = -K.boundedBondOperator x y := by
   rw [K.boundedBondOperator_eq]
   simp only [star_sub, star_smul, star_boundedDgammaMatrixUnit, hK x y, hK y x]
   abel
 
-end LocallyFiniteHopping
+end LocallyFiniteOperator
 
 end
 namespace SecondQuantization
@@ -89,17 +90,17 @@ variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 /-- The bounded current is the pure-imaginary Peierls coefficient times the bounded oriented
 hopping difference. -/
 theorem boundedBondCurrent_eq_peierlsCoupling_smul
-    (K : LocallyFiniteHopping Site) (ℏ q : ℂ) (x y : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     boundedBondCurrent ℏ q K x y =
       peierlsCoupling ℏ q • K.boundedBondOperator x y := by
-  unfold boundedBondCurrent bondCurrent LocallyFiniteHopping.boundedBondOperator peierlsCoupling
+  unfold boundedBondCurrent bondCurrent LocallyFiniteOperator.boundedBondOperator peierlsCoupling
   change (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne) (_ • _) = _
   rw [map_smul]
   rfl
 
 /-- Physical real parameters automatically give a self-adjoint bounded bond current. -/
 theorem isSelfAdjoint_boundedBondCurrent_ofReal
-    (K : LocallyFiniteHopping Site) (hK : K.HasHermitianAmplitudes)
+    (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes)
     (ℏ q : ℝ) (x y : Site) :
     IsSelfAdjoint (boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y) := by
   rw [isSelfAdjoint_iff, boundedBondCurrent_eq_peierlsCoupling_smul]

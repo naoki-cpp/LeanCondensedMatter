@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Combinatorics.Common.FintypeProduct
+import LeanCondensedMatter.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Permutation.OrbitPartition
 
@@ -483,9 +483,9 @@ private theorem kernelProduct_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
       ∏ B : (orbitFinpartitionOn S σ.1).parts,
         ∏ i : (B : Finset α), K i ((restrictOrbitBlockConnected σ B).1 i) := by
   classical
-  simpa [Finpartition.equivSigmaParts, restrictOrbitBlockConnected_apply] using
-    (Fintype.prod_equiv_sigma (orbitFinpartitionOn S σ.1).equivSigmaParts
-      (fun i : S => K i (σ.1 i)))
+  simpa [Fintype.prod_sigma, Finpartition.equivSigmaParts, restrictOrbitBlockConnected_apply] using
+    (Equiv.prod_comp (orbitFinpartitionOn S σ.1).equivSigmaParts.symm
+      (fun i : S => K i (σ.1 i))).symm
 
 private noncomputable def permutationMultiplicativeWeight {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) :

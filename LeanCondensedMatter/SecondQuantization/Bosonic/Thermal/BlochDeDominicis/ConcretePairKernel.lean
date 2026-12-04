@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
-import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
+import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteMixedTwoPoint
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
@@ -53,27 +53,27 @@ theorem grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairVal
     grandCanonicalGibbsExpectation ε β μ (FreeThermalField.orderedProduct [f, g]) =
       freeThermalPairValue (fun i => ε i - μ) β f g := by
   cases f with
-  | annihilate i =>
+  | annihilation i =>
       cases g with
-      | annihilate j =>
+      | annihilation j =>
           simpa [FreeThermalField.orderedProduct, FreeThermalField.operator,
             freeThermalPairValue, Module.End.mul_eq_comp] using
             (grandCanonicalGibbsExpectation_eq_zero_of_charge ε β μ
               ((carriesParticleNumberCharge_annihilate i).comp
                 (carriesParticleNumberCharge_annihilate j)) (by norm_num))
-      | create j =>
+      | creation j =>
           simpa [FreeThermalField.orderedProduct, FreeThermalField.operator,
             freeThermalPairValue, Module.End.mul_eq_comp] using
             (grandCanonicalGibbsExpectation_annihilate_comp_create_concrete
               ε β μ hpos i j)
-  | create i =>
+  | creation i =>
       cases g with
-      | annihilate j =>
+      | annihilation j =>
           simpa [FreeThermalField.orderedProduct, FreeThermalField.operator,
             freeThermalPairValue, Module.End.mul_eq_comp] using
             (grandCanonicalGibbsExpectation_create_comp_annihilate_concrete
               ε β μ hpos i j)
-      | create j =>
+      | creation j =>
           simpa [FreeThermalField.orderedProduct, FreeThermalField.operator,
             freeThermalPairValue, Module.End.mul_eq_comp] using
             (grandCanonicalGibbsExpectation_eq_zero_of_charge ε β μ

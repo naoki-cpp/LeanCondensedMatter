@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Combinatorics.Shuffle.FamilySlotShuffleInversions
@@ -47,84 +48,58 @@ noncomputable def assembleOrder (π : Finpartition s) (orders : π.PartOrders)
     (size := fun B : π.parts => (B : Finset α).card)
     π.equivSigmaParts orders shuffle
 
-/-- A family of part-local orders is compatible with a global order when every part appears in the
-ambient slots in precisely that local order. -/
-noncomputable def PartOrdersCompatible (π : Finpartition s) (order : Fin s.card ≃ ↥s)
-    (orders : π.PartOrders) : Prop :=
-  ∀ B, StrictMono (fun i => order.symm (π.partEquiv orders ⟨B, i⟩))
+/-- Assembling the orders sends a shuffled slot to its original vertex. -/
+theorem assembleOrder_apply_slot (π : Finpartition s) (orders : π.PartOrders)
+    (shuffle : π.PartShuffle) (B : π.parts) (i : Fin (B : Finset α).card) :
+    π.assembleOrder orders shuffle (shuffle.slotEquiv ⟨B, i⟩) =
+      π.equivSigmaParts.symm ⟨B, orders B i⟩ := by
+  apply (π.assembleOrder orders shuffle).symm.injective
+  rw [Equiv.symm_apply_apply]
+  exact (Combinatorics.assembleFamilyOrderOfSize_symm_apply
+    (F := fun C : π.parts => ↥(C : Finset α))
+    (size := fun C : π.parts => (C : Finset α).card)
+    π.equivSigmaParts orders shuffle B i).symm
 
-/-- Read off the unique part shuffle from a global order and compatible part-local orders. -/
-noncomputable def shuffleOfOrder (π : Finpartition s) (order : Fin s.card ≃ ↥s)
-    (orders : π.PartOrders) (h : π.PartOrdersCompatible order orders) : π.PartShuffle where
-  slotEquiv := (π.partEquiv orders).trans order.symm
-  strictMono := h
-
-/-- The local orders used to assemble a global order are compatible with that assembled order. -/
-theorem partOrdersCompatible_assembleOrder (π : Finpartition s) (orders : π.PartOrders)
-    (shuffle : π.PartShuffle) :
-    π.PartOrdersCompatible (π.assembleOrder orders shuffle) orders := by
-  intro B
-  have hslot (i : Fin (B : Finset α).card) :
-      (π.assembleOrder orders shuffle).symm (π.partEquiv orders ⟨B, i⟩) =
-        shuffle.slotEquiv ⟨B, i⟩ := by
-    simpa [Finpartition.assembleOrder, Finpartition.partEquiv] using
-      (Combinatorics.assembleFamilyOrderOfSize_symm_apply
-        (F := fun B : π.parts => ↥(B : Finset α))
-        (size := fun B : π.parts => (B : Finset α).card)
-        π.equivSigmaParts orders shuffle B i)
-  intro i j hij
-  simpa only [hslot i, hslot j] using shuffle.strictMono B hij
-
-/-- Reassembling a global order from compatible part-local orders and its extracted shuffle is the
-original global order. -/
-@[simp]
-theorem assembleOrder_shuffleOfOrder (π : Finpartition s) (order : Fin s.card ≃ ↥s)
-    (orders : π.PartOrders) (h : π.PartOrdersCompatible order orders) :
-    π.assembleOrder orders (π.shuffleOfOrder order orders h) = order := by
-  apply Combinatorics.assembleFamilyOrderOfSize_eq_order
+/-- A global finite-set order is equivalent to part-local orders together with an order-preserving
+shuffle of their slots. -/
+noncomputable def orderDecompositionEquiv (π : Finpartition s) :
+    (Fin s.card ≃ ↥s) ≃ π.PartOrders × π.PartShuffle :=
+  Combinatorics.familyOrderDecompositionEquivOfSize
     (F := fun B : π.parts => ↥(B : Finset α))
     (size := fun B : π.parts => (B : Finset α).card)
-    π.equivSigmaParts orders (π.shuffleOfOrder order orders h) order
-  intro B j
-  rfl
+    (hcard := fun B => Fintype.card_coe (B : Finset α))
+    π.equivSigmaParts
 
 /-- The canonical family of part-local orders induced by an ambient order. -/
 noncomputable def partOrdersOfOrder (π : Finpartition s) (order : Fin s.card ≃ ↥s) :
     π.PartOrders :=
-  Combinatorics.familyOrdersOfOrder
-    (F := fun B : π.parts => ↥(B : Finset α))
-    (size := fun B : π.parts => (B : Finset α).card)
-    (hcard := fun B => Fintype.card_coe (B : Finset α))
-    π.equivSigmaParts order
-
-/-- The canonical part-local orders are compatible with the ambient order. -/
-theorem partOrdersCompatible_partOrdersOfOrder (π : Finpartition s)
-    (order : Fin s.card ≃ ↥s) :
-    π.PartOrdersCompatible order (π.partOrdersOfOrder order) := by
-  intro B
-  simpa only [Finpartition.PartOrdersCompatible, Finpartition.partEquiv,
-    Finpartition.partOrdersOfOrder, Equiv.trans_apply, Equiv.sigmaCongrRight_apply] using
-    (Combinatorics.familyOrdersOfOrder_strictMono
-      (F := fun B : π.parts => ↥(B : Finset α))
-      (size := fun B : π.parts => (B : Finset α).card)
-      (hcard := fun B => Fintype.card_coe (B : Finset α))
-      π.equivSigmaParts order B)
+  (π.orderDecompositionEquiv order).1
 
 /-- The canonical partition shuffle preserves the increasing order of
 elements within each block. -/
 noncomputable def shuffleOfIncreasingOrder [LinearOrder α]
-    (π : Finpartition s) : π.PartShuffle := by
-  let order := (s.orderIsoOfFin rfl).toEquiv
-  exact π.shuffleOfOrder order (π.partOrdersOfOrder order)
-    (π.partOrdersCompatible_partOrdersOfOrder order)
+    (π : Finpartition s) : π.PartShuffle :=
+  (π.orderDecompositionEquiv (s.orderIsoOfFin rfl).toEquiv).2
+
+/-- The increasing partition shuffle on a full finite index type, with its ambient size normalized. -/
+noncomputable def shuffleOfIncreasingOrderFull {n : ℕ}
+    (π : Finpartition (Finset.univ : Finset (Fin n))) :
+    Combinatorics.FamilySlotShuffleTo (fun B : π.parts => (B : Finset (Fin n)).card) n :=
+  (Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp)) π.shuffleOfIncreasingOrder
+
+theorem shuffleOfIncreasingOrderFull_orderedBlockInversionCount {n : ℕ}
+    (π : Finpartition (Finset.univ : Finset (Fin n)))
+    (order : π.parts ≃ Fin (Fintype.card π.parts)) :
+    π.shuffleOfIncreasingOrderFull.orderedBlockInversionCount order =
+      π.shuffleOfIncreasingOrder.orderedBlockInversionCount order :=
+  π.shuffleOfIncreasingOrder.castTotalEquiv_orderedBlockInversionCount (by simp) order
 
 /-- For a partition of the full `Fin n` family, the canonical increasing
 shuffle occupies precisely the slots belonging to each block. -/
 theorem shuffleOfIncreasingOrderFull_blockSlotSet
     {n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin n)))
     (B : π.parts) :
-    ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv (by simp))
-      π.shuffleOfIncreasingOrder).blockSlotSet B =
+    π.shuffleOfIncreasingOrderFull.blockSlotSet B =
         (B : Finset (Fin n)) := by
   classical
   let s : Finset (Fin n) := Finset.univ
@@ -135,8 +110,7 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
     apply Fin.ext
     exact Combinatorics.univ_orderIsoOfFin_symm_val rfl z
   have hslot (i : Fin (B : Finset (Fin n)).card) :
-      ((Combinatorics.FamilySlotShuffleTo.castTotalEquiv hcard)
-        π.shuffleOfIncreasingOrder).slotEquiv ⟨B, i⟩ =
+      π.shuffleOfIncreasingOrderFull.slotEquiv ⟨B, i⟩ =
         (orders B i).1 := by
     calc
       _ = Fin.cast hcard (o.symm (π.equivSigmaParts.symm ⟨B, orders B i⟩)) := rfl
@@ -151,15 +125,115 @@ theorem shuffleOfIncreasingOrderFull_blockSlotSet
   · intro hx
     exact ⟨(orders B).symm ⟨x, hx⟩, by simp⟩
 
-/-- A global finite-set order is equivalent to part-local orders together with an order-preserving
-shuffle of their slots. -/
-noncomputable def orderDecompositionEquiv (π : Finpartition s) :
-    (Fin s.card ≃ ↥s) ≃ π.PartOrders × π.PartShuffle :=
-  Combinatorics.familyOrderDecompositionEquivOfSize
-    (F := fun B : π.parts => ↥(B : Finset α))
-    (size := fun B : π.parts => (B : Finset α).card)
-    (hcard := fun B => Fintype.card_coe (B : Finset α))
-    π.equivSigmaParts
+/-- The positions of a block in the increasing-order shuffle are the preimage of that block. -/
+theorem shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
+    (S : Finset α)
+    (σ : Finpartition S) (B : σ.parts) :
+    σ.shuffleOfIncreasingOrder.blockSlotSet B =
+      Finset.univ.filter (fun i : Fin S.card =>
+        ((S.orderIsoOfFin rfl) i).1 ∈ (B : Finset α)) := by
+  classical
+  let o : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
+  let orders := σ.partOrdersOfOrder o
+  have hslot (j : Fin (B : Finset α).card) :
+      σ.shuffleOfIncreasingOrder.slotEquiv ⟨B, j⟩ =
+        o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩) := by
+    rfl
+  ext i
+  simp only [Combinatorics.FamilySlotShuffleTo.blockSlotSet, Finset.mem_image,
+    Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨j, hj⟩
+    rw [← hj, hslot]
+    change (o (o.symm (σ.equivSigmaParts.symm ⟨B, orders B j⟩))).1 ∈
+      (B : Finset α)
+    simpa [Finpartition.equivSigmaParts] using (orders B j).2
+  · intro hi
+    let t : ↥(B : Finset α) :=
+      ⟨((S.orderIsoOfFin rfl) i).1, hi⟩
+    let j := (orders B).symm t
+    refine ⟨j, ?_⟩
+    rw [hslot]
+    have ht : σ.equivSigmaParts.symm ⟨B, orders B j⟩ = o i := by
+      apply Subtype.ext
+      change (orders B j).1 = (o i).1
+      simp [j, t, o]
+    rw [ht]
+    exact o.symm_apply_apply i
+
+/-- In the canonical increasing shuffle, block inversions are precisely inversions of the ambient labels. -/
+theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
+    (S : Finset α)
+    (σ : Finpartition S) (C D : σ.parts) (hCD : C ≠ D) :
+    σ.shuffleOfIncreasingOrder.blockInversionCount C D =
+      ∑ x ∈ (C : Finset α),
+        ∑ y ∈ (D : Finset α),
+          if y < x then (1 : ℕ) else 0 := by
+  classical
+  let o := S.orderIsoOfFin rfl
+  let emb : Fin S.card ↪ α :=
+    ⟨fun i => (o i).1, fun i j h => o.injective (Subtype.ext h)⟩
+  let idx (T : Finset α) : Finset (Fin S.card) :=
+    Finset.univ.filter (fun i => emb i ∈ T)
+  have hmem (T : σ.parts) : (idx T.1).map emb = (T : Finset α) := by
+    ext x
+    constructor
+    · rintro hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hx
+      exact (Finset.mem_filter.mp hi).2
+    · intro hx
+      let i := o.symm ⟨x, σ.le T.2 hx⟩
+      have hi : emb i = x := by
+        change (o (o.symm ⟨x, σ.le T.2 hx⟩)).1 = x
+        simp
+      exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, hi.symm ▸ hx⟩, hi⟩
+  have horder (i j : Fin S.card) : emb j < emb i ↔ j < i := o.lt_iff_lt
+  rw [σ.shuffleOfIncreasingOrder.blockInversionCount_eq_sum_blockSlotSet hCD,
+    shuffleOfIncreasingOrder_blockSlotSet S σ C,
+    shuffleOfIncreasingOrder_blockSlotSet S σ D]
+  change (∑ x ∈ idx C.1, ∑ y ∈ idx D.1, if y < x then 1 else 0) = _
+  calc
+    _ = ∑ x ∈ idx C.1, ∑ y ∈ idx D.1,
+          if emb y < emb x then 1 else 0 := by
+      simp only [horder]
+    _ = ∑ x ∈ (idx C.1).map emb,
+          ∑ y ∈ (idx D.1).map emb, if y < x then 1 else 0 := by
+      simp only [Finset.sum_map]
+    _ = _ := by rw [hmem C, hmem D]
+
+/-- Increasing reindexing of a partition preserves its ordered inter-block inversion
+count when the block order is transported along the induced block equivalence. -/
+theorem reindexUniv_orderedBlockInversionCount
+    {ι β : Type*} [Fintype ι] [LinearOrder ι] [LinearOrder β]
+    (S : Finset β) (e : ι ≃o ↥S)
+    (π : Finpartition (Finset.univ : Finset ι))
+    (order : π.parts ≃ Fin (Fintype.card π.parts)) :
+    let σ := reindexUnivEquiv S e.toEquiv π
+    let be := reindexUnivPartsEquiv S e.toEquiv π
+    π.shuffleOfIncreasingOrder.orderedBlockInversionCount order =
+      σ.shuffleOfIncreasingOrder.orderedBlockInversionCount
+        ((be.symm.trans order).trans (finCongr (Fintype.card_congr be))) := by
+  classical
+  let σ := reindexUnivEquiv S e.toEquiv π
+  let be : π.parts ≃ σ.parts := reindexUnivPartsEquiv S e.toEquiv π
+  let emb : ι ↪ β :=
+    ⟨fun i => (e i).1, fun i j h => e.injective (Subtype.ext h)⟩
+  let orderσ : σ.parts ≃ Fin (Fintype.card σ.parts) :=
+    (be.symm.trans order).trans (finCongr (Fintype.card_congr be))
+  have hInv (B C : π.parts) (hBC : B ≠ C) :
+      π.shuffleOfIncreasingOrder.blockInversionCount B C =
+        σ.shuffleOfIncreasingOrder.blockInversionCount (be B) (be C) := by
+    rw [shuffleOfIncreasingOrder_blockInversionCount _ π B C hBC,
+      shuffleOfIncreasingOrder_blockInversionCount S σ (be B) (be C)
+        (be.injective.ne hBC)]
+    change (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
+      ∑ x ∈ B.1.map emb, ∑ y ∈ C.1.map emb, if y < x then 1 else 0
+    have hlt (i j : ι) : emb i < emb j ↔ i < j := e.lt_iff_lt
+    simp only [Finset.sum_map, hlt]
+  exact π.shuffleOfIncreasingOrder.orderedBlockInversionCount_eq_of_blockInversionCount
+    σ.shuffleOfIncreasingOrder be hInv order orderσ
+    (fun B C => by simp [orderσ, Fin.cast_lt_cast])
 
 /-- Summing a weight over all global orders factors through component-local order sums whenever,
 for each fixed family of local orders, the shuffle sum is a common scalar times the product of

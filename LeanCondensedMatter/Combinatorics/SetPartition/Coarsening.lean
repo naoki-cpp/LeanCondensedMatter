@@ -54,12 +54,10 @@ private def liftBlockPartition (π : Finpartition a) (Q : Finpartition π.parts)
     (Q.parts.image flattenBlock) ?_ ?_ ?_
   · intro B hB
     obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
-    intro x hx
-    obtain ⟨A, hAC, hxA⟩ := Finset.mem_biUnion.mp hx
-    exact π.le (Q.le hC hAC) hxA
+    exact Finset.biUnion_subset.mpr (fun A hA => π.le (Q.le hC hA))
   · intro x hx
-    obtain ⟨A, ⟨hA, hxA⟩, hAuniq⟩ := π.existsUnique_mem hx
-    obtain ⟨C, ⟨hC, hAC⟩, hCuniq⟩ := Q.existsUnique_mem hA
+    obtain ⟨A, hA, hxA⟩ := π.exists_mem hx
+    obtain ⟨C, hC, hAC⟩ := Q.exists_mem hA
     refine ⟨flattenBlock C, ⟨Finset.mem_image.mpr ⟨C, hC, rfl⟩,
       Finset.mem_biUnion.mpr ⟨A, hAC, hxA⟩⟩, ?_⟩
     intro D hD
@@ -67,18 +65,15 @@ private def liftBlockPartition (π : Finpartition a) (Q : Finpartition π.parts)
     obtain ⟨C', hC', rfl⟩ := Finset.mem_image.mp hD
     obtain ⟨A', hA'C', hxA'⟩ := Finset.mem_biUnion.mp hxD
     have hA' : A' ∈ π.parts := Q.le hC' hA'C'
-    have hAA' : A' = A := hAuniq A' ⟨hA', hxA'⟩
+    have hAA' : A' = A := π.eq_of_mem_parts hA' hA hxA' hxA
     subst A'
-    rw [hCuniq C' ⟨hC', hA'C'⟩]
+    rw [Q.eq_of_mem_parts hC' hC hA'C' hAC]
   · intro h0
     obtain ⟨C, hC, hflatten⟩ := Finset.mem_image.mp h0
-    have hC0 : C ≠ ∅ := Q.ne_bot hC
-    obtain ⟨A, hAC⟩ := Finset.nonempty_iff_ne_empty.mpr hC0
-    have hA : A ∈ π.parts := Q.le hC hAC
-    obtain ⟨x, hxA⟩ := Finset.nonempty_iff_ne_empty.mpr (π.ne_bot hA)
-    have hx : x ∈ flattenBlock C := Finset.mem_biUnion.mpr ⟨A, hAC, hxA⟩
-    rw [hflatten] at hx
-    simpa using hx
+    obtain ⟨A, hAC⟩ := Q.nonempty_of_mem_parts hC
+    have hne : (flattenBlock C).Nonempty :=
+      Finset.biUnion_nonempty.mpr ⟨A, hAC, π.nonempty_of_mem_parts (Q.le hC hAC)⟩
+    exact hne.ne_empty hflatten
 
 private theorem flatten_blockFiber_eq {π σ : Finpartition a} (hπσ : π ≤ σ)
     {B : Finset α} (hB : B ∈ σ.parts) :
@@ -93,15 +88,15 @@ private theorem flatten_blockFiber_eq {π σ : Finpartition a} (hπσ : π ≤ �
     have hxa : x ∈ a := σ.le hB hxB
     obtain ⟨A, hA, hxA⟩ := π.exists_mem hxa
     obtain ⟨C, hC, hAC⟩ := hπσ hA
-    have hCB : C = B := by
-      obtain ⟨D, ⟨hD, hxD⟩, hDuniq⟩ := σ.existsUnique_mem hxa
-      exact (hDuniq C ⟨hC, hAC hxA⟩).trans (hDuniq B ⟨hB, hxB⟩).symm
+    have hCB : C = B := σ.eq_of_mem_parts hC hB (hAC hxA) hxB
     subst C
     exact Finset.mem_biUnion.mpr
       ⟨A, Finset.mem_filter.mpr ⟨hA, hAC⟩, hxA⟩
 
-private theorem blockFiber_flatten_eq (π : Finpartition a) (Q : Finpartition π.parts)
-    {C : Finset (Finset α)} (hC : C ∈ Q.parts) :
+/-- Taking the union of any subfamily of partition blocks and recovering the blocks
+contained in that union are inverse operations. -/
+private theorem blockFiber_flatten_eq (π : Finpartition a)
+    {C : Finset (Finset α)} (hC : C ⊆ π.parts) :
     blockFiber π (flattenBlock C) = C := by
   classical
   ext A
@@ -110,23 +105,18 @@ private theorem blockFiber_flatten_eq (π : Finpartition a) (Q : Finpartition π
     obtain ⟨hAπ, hAle⟩ := Finset.mem_filter.mp hA
     obtain ⟨x, hxA⟩ := Finset.nonempty_iff_ne_empty.mpr (π.ne_bot hAπ)
     obtain ⟨A', hA'C, hxA'⟩ := Finset.mem_biUnion.mp (hAle hxA)
-    have hA'π : A' ∈ π.parts := Q.le hC hA'C
-    have hxa : x ∈ a := π.le hAπ hxA
-    obtain ⟨D, ⟨hD, hxD⟩, hDuniq⟩ := π.existsUnique_mem hxa
-    have hAA' : A = A' :=
-      (hDuniq A ⟨hAπ, hxA⟩).trans (hDuniq A' ⟨hA'π, hxA'⟩).symm
+    have hAA' : A = A' := π.eq_of_mem_parts hAπ (hC hA'C) hxA hxA'
     rwa [hAA']
   · intro hAC
-    exact Finset.mem_filter.mpr ⟨Q.le hC hAC, fun x hxA =>
-      Finset.mem_biUnion.mpr ⟨A, hAC, hxA⟩⟩
+    exact Finset.mem_filter.mpr ⟨hC hAC, Finset.subset_biUnion_of_mem id hAC⟩
 
 private theorem le_liftBlockPartition (π : Finpartition a) (Q : Finpartition π.parts) :
     π ≤ liftBlockPartition π Q := by
   classical
   intro A hA
   obtain ⟨C, hC, hAC⟩ := Q.exists_mem hA
-  refine ⟨flattenBlock C, ?_, fun x hxA => Finset.mem_biUnion.mpr ⟨A, hAC, hxA⟩⟩
-  exact Finset.mem_image.mpr ⟨C, hC, rfl⟩
+  exact ⟨flattenBlock C, Finset.mem_image.mpr ⟨C, hC, rfl⟩,
+    Finset.subset_biUnion_of_mem id hAC⟩
 
 private theorem quotientByCoarsening_mono {π σ τ : Finpartition a}
     (hπσ : π ≤ σ) (hπτ : π ≤ τ) (hστ : σ ≤ τ) :
@@ -146,42 +136,26 @@ private theorem liftBlockPartition_mono (π : Finpartition a) {Q Q' : Finpartiti
   intro B hB
   obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
   obtain ⟨C', hC', hCC'⟩ := hQQ' hC
-  refine ⟨flattenBlock C', Finset.mem_image.mpr ⟨C', hC', rfl⟩, ?_⟩
-  intro x hx
-  obtain ⟨A, hAC, hxA⟩ := Finset.mem_biUnion.mp hx
-  exact Finset.mem_biUnion.mpr ⟨A, hCC' hAC, hxA⟩
+  exact ⟨flattenBlock C', Finset.mem_image.mpr ⟨C', hC', rfl⟩,
+    Finset.biUnion_subset_biUnion_of_subset_left id hCC'⟩
 
 private theorem lift_quotientByCoarsening_eq {π σ : Finpartition a} (hπσ : π ≤ σ) :
     liftBlockPartition π (quotientByCoarsening π σ hπσ) = σ := by
   classical
   apply Finpartition.ext
   change (σ.parts.image (blockFiber π)).image flattenBlock = σ.parts
-  ext B
-  constructor
-  · intro hB
-    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
-    obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hC
-    simpa [flatten_blockFiber_eq hπσ hD] using hD
-  · intro hB
-    refine Finset.mem_image.mpr ⟨blockFiber π B,
-      Finset.mem_image.mpr ⟨B, hB, rfl⟩, ?_⟩
-    exact flatten_blockFiber_eq hπσ hB
+  rw [Finset.image_image]
+  exact (Finset.image_congr (g := id) (fun B hB => flatten_blockFiber_eq hπσ hB)).trans
+    Finset.image_id
 
 private theorem quotient_liftBlockPartition_eq (π : Finpartition a) (Q : Finpartition π.parts) :
     quotientByCoarsening π (liftBlockPartition π Q) (le_liftBlockPartition π Q) = Q := by
   classical
   apply Finpartition.ext
   change (Q.parts.image flattenBlock).image (blockFiber π) = Q.parts
-  ext C
-  constructor
-  · intro hC
-    obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
-    obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hB
-    simpa [blockFiber_flatten_eq π Q hD] using hD
-  · intro hC
-    refine Finset.mem_image.mpr ⟨flattenBlock C,
-      Finset.mem_image.mpr ⟨C, hC, rfl⟩, ?_⟩
-    exact blockFiber_flatten_eq π Q hC
+  rw [Finset.image_image]
+  exact (Finset.image_congr (g := id) (fun C hC => blockFiber_flatten_eq π (Q.le hC))).trans
+    Finset.image_id
 
 /-- Coarsenings of `π` are equivalent to partitions of the block set of `π`. -/
 def coarseningsEquivBlockPartitions (π : Finpartition a) :

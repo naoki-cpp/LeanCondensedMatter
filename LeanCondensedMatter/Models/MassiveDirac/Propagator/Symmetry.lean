@@ -39,7 +39,7 @@ def pauliAxisMomentumInversionSign : PauliAxis → ℝ
       pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator := by
   simp [pauliGreenScalarCoefficientOfRegulator]
 
-@[simp] theorem pauliGreenPauliCoefficientOfRegulator_neg_momentum
+theorem pauliGreenPauliCoefficientOfRegulator_neg_momentum
     (axis : PauliAxis) (v m px py probeEnergy regulator : ℝ) :
     pauliGreenPauliCoefficientOfRegulator
         axis v m (-px) (-py) probeEnergy regulator =
@@ -60,7 +60,8 @@ theorem pauliGreenOperatorOfRegulator_add_neg_momentum
         (pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +
           pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator •
             matrixOperator sigmaZ) := by
-  simp [pauliGreenOperatorOfRegulator, pauliAxisMomentumInversionSign, two_smul]
+  simp [pauliGreenOperatorOfRegulator, pauliGreenPauliCoefficientOfRegulator_neg_momentum,
+    pauliAxisMomentumInversionSign, two_smul]
   module
 
 /-- Clean Green operator at arbitrary regulator averaged with its momentum-inverted partner. -/

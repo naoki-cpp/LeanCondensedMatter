@@ -21,24 +21,9 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open QuantumTheory.Transport QuantumTheory.TwoBand
 
 open MeasureTheory
-
-/-- The Lorentzian-weighted radial spectator integrand inherits the uniform spectator bound. -/
-theorem norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-    (band : TwoBand) (e v m p offset radius broadening : ℝ)
-    (hm : m ≠ 0) (hradius : radius < 2 * |m|) (hoffset : |offset| ≤ radius)
-    (hbroadening : 0 ≤ broadening) :
-    ‖(Lorentzian.spectralKernel offset broadening : ℂ) *
-        targetCenteredInterbandSpectatorCurrentFactor
-          band e v m p 0 (offset, broadening)‖ ≤
-      radialInterbandSpectatorUniformBound e v m radius *
-        Lorentzian.spectralKernel offset broadening := by
-  exact Lorentzian.norm_spectralKernel_mul_le offset broadening
-    (radialInterbandSpectatorUniformBound e v m radius) _ hbroadening
-    (norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-      band e v m p offset radius broadening hm hradius hoffset)
 
 /-- Uniform norm bound for the complete energy-integrated radial Bastin pair. -/
 def radialInterbandBastinPairUniformBound
@@ -62,18 +47,19 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     ‖targetCenteredInterbandBastinPairIntegral
         band e v m p 0 radius broadening‖ ≤
       radialInterbandBastinPairUniformBound e v m radius := by
-  rw [targetCenteredInterbandBastinPairIntegral_eq_neg_two_i_mul_poleIntegral
-    band e v m p 0 radius broadening hbroadening.ne']
-  unfold targetCenteredInterbandSpectatorCurrentPoleIntegral radialInterbandBastinPairUniformBound
-  have hfactor : ‖(-2 * Complex.I : ℂ)‖ = 2 := by norm_num
-  rw [← hfactor]
-  apply Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
-    _ _ radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-    hradiusPos.le hbroadening.ne' (radialInterbandSpectatorUniformBound_nonneg e v m radius)
-  intro offset hoffset
-  exact norm_lorentzian_mul_targetCenteredInterbandSpectatorCurrentFactor_radial_le
-    band e v m p offset radius broadening hm hradius
-    (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩) hbroadening.le
+  simpa only [targetCenteredInterbandBastinPairIntegral, bastinBandPairContribution,
+    radialInterbandBastinPairUniformBound, one_mul] using
+    (norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
+      (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
+      radius broadening (radialInterbandSpectatorUniformBound e v m radius)
+      (currentBandBlockTrace 0 1 (oppositeBand band) band e v m p 0)
+      (currentBandBlockTrace 1 0 (oppositeBand band) band e v m p 0)
+      (fun _ => 1) hradiusPos.le hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
+      (fun _ _ => by simp)
+      (fun offset hoffset =>
+        norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
+          band e v m p offset radius broadening hm hradius
+          (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩)))
 
 end
 

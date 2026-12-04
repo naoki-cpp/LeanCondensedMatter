@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LocalLeg
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LegFamily
 
 set_option linter.style.header false
 
@@ -15,7 +15,7 @@ namespace Fermionic
 
 /-- Fermionic external-insertion diagrams with ordered interaction slots. -/
 abbrev ExternalInsertionWickDiagram (Mode : Type*) (E n : ℕ) : Type _ :=
-  Common.ExternalInsertionDiagram (ExternalFieldLabel Mode) (QuarticVertexLabel Mode)
+  Common.ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
     E n (Finset.univ : Finset (Fin n))
 
 end Fermionic

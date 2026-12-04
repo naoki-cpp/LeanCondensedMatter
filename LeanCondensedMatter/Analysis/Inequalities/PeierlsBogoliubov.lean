@@ -1,11 +1,11 @@
-import LeanCondensedMatter.Analysis.Operator.DiagonalExpectation
+import LeanCondensedMatter.OperatorTheory.DiagonalExpectation
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.InnerProductSpace.Positive
-import LeanCondensedMatter.Analysis.FunctionalCalculus.CFC
+import LeanCondensedMatter.OperatorAlgebra.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 set_option linter.style.header false

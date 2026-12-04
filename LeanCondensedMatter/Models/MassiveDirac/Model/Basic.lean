@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -150,14 +150,7 @@ theorem abs_mass_le_energy (v m px py : ℝ) :
 /-- Any nonzero Dirac mass keeps the model uniformly away from the Dirac degeneracy. -/
 theorem energy_pos_of_mass_ne_zero (v m px py : ℝ) (hm : m ≠ 0) :
     0 < energy v m px py := by
-  have hmSq : 0 < m ^ 2 := sq_pos_of_ne_zero hm
-  have hsq : 0 < energy v m px py ^ 2 := by
-    rw [energy_sq]
-    unfold energySq
-    have hkin : 0 ≤ v ^ 2 * (px ^ 2 + py ^ 2) := by positivity
-    linarith
-  have hE := energy_nonneg v m px py
-  nlinarith
+  exact lt_of_lt_of_le (abs_pos.mpr hm) (abs_mass_le_energy v m px py)
 
 /-- The massive-Dirac Hamiltonian squares to `E² I`. -/
 theorem hamiltonian_mul_self (v m px py : ℝ) :

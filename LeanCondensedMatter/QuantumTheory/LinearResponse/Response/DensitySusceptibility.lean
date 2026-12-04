@@ -43,10 +43,12 @@ theorem continuous_commutatorSusceptibility_of_diagonal_density
       ContinuousLinearMap.star_eq_adjoint]
     rw [ContinuousLinearMap.adjoint_inner_right,
       ← ContinuousLinearMap.adjoint_inner_left B, ContinuousLinearMap.adjoint_inner_right]
-  have hexpect := ρ.continuous_expectation_of_diagonal b w hρ
-    (fun t : ℝ => ⁅heisenbergEvolution U t A, B⁆) (2 * ‖A‖ * ‖B‖)
-    (fun t => by simpa only [heisenbergEvolution_zero] using
-      norm_lie_heisenbergEvolution_le U A B t 0) hcoeff
+  have hexpect : Continuous (fun t : ℝ => ρ.expectation ⁅heisenbergEvolution U t A, B⁆) := by
+    simpa only [DensityOperator.expectation_apply] using
+      ρ.isTraceClass.continuous_trace_comp_right_of_diagonal b (fun i => (w i : ℂ)) hρ
+        (fun t : ℝ => ⁅heisenbergEvolution U t A, B⁆) (2 * ‖A‖ * ‖B‖)
+        (fun t => by simpa only [heisenbergEvolution_zero] using
+          norm_lie_heisenbergEvolution_le U A B t 0) hcoeff
   convert (continuous_const : Continuous (fun _ : ℝ => Complex.I / (hbar : ℂ))).mul
     hexpect using 1
   funext t

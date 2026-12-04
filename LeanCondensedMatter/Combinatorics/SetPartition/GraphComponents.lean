@@ -31,6 +31,15 @@ theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
     rw [← he, ← h x hx]
     exact π.part_mem.2 hx
 
+/-- Families indexed by the parts of equal partitions agree heterogeneously
+when their values agree at every common part. -/
+theorem partFamily_heq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
+    {T : Finset α → Type*} (π σ : Finpartition s) (h : π = σ)
+    (F : ∀ B : π.parts, T B.1) (G : ∀ B : σ.parts, T B.1)
+    (hFG : ∀ B hB hB', F ⟨B, hB⟩ = G ⟨B, hB'⟩) : HEq F G := by
+  subst σ
+  exact heq_of_eq (funext fun B => hFG B.1 B.2 B.2)
+
 end Finpartition
 
 namespace SimpleGraph
@@ -251,6 +260,27 @@ theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}
   change G.componentPartitionOn.part (v : α) = G.componentPartitionOn.part (w : α)
   exact (G.componentPartitionOn.mem_part_iff_part_eq_part v.2 w.2).1
     ((G.mem_componentBlockOn w).2 ⟨v.2, h⟩)
+
+/-- A graph has the given component partition if reachability is exactly
+membership in the same part. -/
+theorem componentPartitionOn_eq_of_reachable_iff_same_part
+    (G : SimpleGraph ↥s) (π : Finpartition s)
+    (hreach : ∀ u v : ↥s, G.Reachable u v ↔
+      (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1) :
+    G.componentPartitionOn = π := by
+  apply Finpartition.eq_of_part_eq_on
+  intro v hv
+  change G.componentBlockOn ⟨v, hv⟩ = π.part v
+  ext x
+  rw [G.mem_componentBlockOn]
+  constructor
+  · rintro ⟨hx, hr⟩
+    exact (π.mem_part_iff_part_eq_part hx hv).2
+      (congrArg Subtype.val ((hreach ⟨x, hx⟩ ⟨v, hv⟩).1 hr))
+  · intro hx
+    have hxS := π.le (π.part_mem.2 hv) hx
+    exact ⟨hxS, (hreach ⟨x, hxS⟩ ⟨v, hv⟩).2
+      (Subtype.ext ((π.mem_part_iff_part_eq_part hxS hv).1 hx))⟩
 
 end AmbientFinset
 

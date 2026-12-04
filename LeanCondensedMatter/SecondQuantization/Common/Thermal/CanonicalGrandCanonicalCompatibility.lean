@@ -108,7 +108,8 @@ theorem grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical
     simpa only [ρ, a, b, completedHilbertBasis_apply] using
       (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum i).symm
   have hfull : HasSum (fun c : Config => b.diagonalTerm a c) ρ.op :=
-    hop ▸ HilbertBasis.hasSum_diagonalTerm b a ha
+    hop ▸ (show HasSum (b.diagonalTerm a) (b.diagonalOp a) from
+      (HilbertBasis.summable_diagonalTerm b a ha).hasSum)
   calc
     ρ.op = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
         b.diagonalTerm a n.val :=
@@ -161,14 +162,15 @@ theorem grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical
     intro c
     simpa only [ρ, completedHilbertBasis_apply] using
       (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum c)
+  have hfull : HasSum f (ρ.expectation A) := by
+    simpa only [f, completedHilbertBasis_apply] using
+      ρ.hasSum_expectation_diagonal A (completedHilbertBasis (Config := Config))
+        (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β) hdiag
   calc
     ρ.expectation A = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
-        f n.val := by
-      simpa only [f, completedHilbertBasis_apply] using
-        (ρ.expectation_eq_tsum_fiberwise A
-          (completedHilbertBasis (Config := Config))
-          (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β) hdiag
-          (particleNumber (Mode := Mode) (Config := Config)))
+        f n.val :=
+      (hfull.tsum_fiberwise
+        (particleNumber (Mode := Mode) (Config := Config))).tsum_eq.symm
     _ = _ := by
       apply tsum_congr
       intro N

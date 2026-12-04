@@ -62,7 +62,7 @@ directly. No new generic infinite-product theorem was needed for the current ver
 ## Project-specific compact spectral packaging
 
 Mathlib supplies eigenspaces and compact-operator primitives but not the complete package required by
-the repository. `Analysis/Operator/Spectral/` provides:
+the repository. `OperatorTheory/Spectral/` provides:
 
 - the nonzero real eigenvalue index with multiplicity;
 - a countable orthonormal eigenvector family;
@@ -77,42 +77,34 @@ membership predicate. It is defined by Hilbert--Schmidt membership of
 `CFC.sqrt (CFC.abs T)` and is equivalent, in every Hilbert basis, to summability of the
 nonnegative diagonal of `|T|`.
 
-The compact self-adjoint spectral specialization remains
+The spectral specialization uses `IsTraceClass T` with explicit self-adjointness. Compactness and absolute spectral summability are derived, and `spectralTrace` is the real eigenvalue sum.
 
-```lean
-ContinuousLinearMap.SpectralTraceClass T
-```
-
-which bundles general trace-class membership and symmetry. Compactness is derived from
-`IsTraceClass.isCompact`, and summability of the nonzero real eigenvalues is derived from the
-compact self-adjoint characterization. Its associated `spectralTrace` is the real spectral sum.
-
-`Analysis/Operator/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
+`OperatorAlgebra/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
 the canonical trace norm, and its diagonal and polar-factor formulas.
-`Analysis/Operator/TraceClass/Trace.lean` owns the characterization `T = A† B`,
+`OperatorAlgebra/TraceClass/Trace.lean` owns the characterization `T = A† B`,
 the bound `‖T‖₁ ≤ (‖A‖²_HS + ‖B‖²_HS) / 2`, the sharp factorization with both squared
 Hilbert--Schmidt norms equal to the trace norm, and compactness, together with the direct diagonal
 `Summable`/`HasSum`/`tsum` API, basis independence, and the canonical complex trace.
-`Analysis/Operator/TraceClass/Ops.lean` owns additive/scalar/adjoint closure, bounded left/right
+`OperatorAlgebra/TraceClass/Ops.lean` owns additive/scalar/adjoint closure, bounded left/right
 ideal closure, complex-trace linearity and cyclicity, adjoint-conjugation invariance, and the
 corresponding trace-norm identities, ideal bounds, triangle inequality, and trace modulus bound.
-`Analysis/Operator/TraceClass/Spectral.lean` owns spectral summability, the bundled
+`OperatorAlgebra/TraceClass/Spectral.lean` owns spectral summability, the bundled
 self-adjoint specialization, spectral trace identities, and the compact self-adjoint characterizations
 of general trace-class membership, trace norm, and complex trace.
 
-`Analysis/Operator/Diagonal.lean` owns the neutral Hilbert-basis diagonal construction, including
+`OperatorTheory/Diagonal.lean` owns the neutral Hilbert-basis diagonal construction, including
 the absolutely summable rank-one series, basis action, and compactness.
 
 The basis-independent general complex trace is `IsTraceClass.trace`. For self-adjoint
 trace-class operators, `IsTraceClass.realTrace` transports that proved-real scalar losslessly to
 `ℝ` through `Complex.selfAdjointEquiv`. The real-valued `spectralTrace` remains the
 eigenvalue-sum representation for compact self-adjoint operators rather than the canonical trace API.
-On the overlap, `IsTraceClass.trace_eq_spectralTrace` identifies the general complex trace with the
-coercion of that spectral sum to `ℂ`.
+On the overlap, `IsTraceClass.realTrace_eq_spectralTrace` and `IsTraceClass.coe_realTrace`
+identify the general complex trace with the coercion of the spectral sum to `ℂ`.
 
 ## Hilbert–Schmidt API
 
-`Analysis/Operator/Ideals/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
+`OperatorAlgebra/Ideals/HilbertSchmidt.lean` contains the project-local Hilbert–Schmidt predicate,
 basis-independence results, adjoint and bounded-composition closure, compactness, inner product, and
 trace reconciliation used by current proofs. No pinned-Mathlib replacement covers the same package.
 
@@ -124,7 +116,7 @@ complex trace; completeness remains a separate downstream result.
 
 ## Diagonal Fredholm determinant API
 
-`Analysis/Operator/Fredholm.lean` provides the project-specific interpretation of Mathlib's
+`OperatorAlgebra/Fredholm.lean` provides the project-specific interpretation of Mathlib's
 infinite product as a Fredholm determinant for explicit diagonal data:
 
 ```lean
@@ -161,9 +153,10 @@ equation for either sign of the endpoint, independently of the nonnegative-inter
 
 ## Special functions and formal Wronskians
 
-`Analysis/PowerSeries/FrobeniusWronskian.lean` owns the algebraic invariant of the paired
-formal Frobenius equations over a commutative rational algebra; no convergence hypothesis is
-needed. `Analysis/SpecialFunctions/Bessel.lean` exports the four special-function owners:
+`RingTheory/Derivation/FrobeniusWronskian.lean` owns the first integral of the paired equations
+for an arbitrary derivation on a commutative ring. `RingTheory/PowerSeries/FrobeniusWronskian.lean`
+identifies its constant value for formal series over a commutative rational algebra; neither
+result requires convergence. `Analysis/SpecialFunctions/Bessel.lean` exports the four special-function owners:
 
 - `HypergeometricSeries.lean`: Mathlib's `Complex.besselJ` and regularized hypergeometric
   coefficients, with recurrence and derivative identities for natural-number orders.
@@ -205,8 +198,8 @@ canonical project API; the statements, hypotheses, and in-repository consumers m
 
 | Mathlib 4.35 API | Project area | Current disposition |
 |---|---|---|
-| `Finset.prod_extend`, `Finset.prod_extend_one_of_injective`, `Finset.prod_eq_prod_extend` | `Combinatorics/Common/FintypeProduct` and finite-product factorization clients | **Inspect as a possible simplification**, not a direct deletion: the new results extend functions along injections with a unit default, while `Fintype.prod_equiv_sigma` reindexes an equivalence and splits a dependent sum. |
-| `List.Interleaves` and its order lemmas | `Combinatorics/Common/ListFlatMapOrder` and shuffle/order modules | **Different interface**: interleaving two lists with a relation is not automatically the ordering of arbitrary blocks of a duplicate-free `List.flatMap`. A reusable bridge would be needed before dropping the existing theorems. |
+| `Finset.prod_extend`, `Finset.prod_extend_one_of_injective`, `Finset.prod_eq_prod_extend` | finite-product factorization clients | **Different interface**: extensions along injections with a unit default are not needed for equivalence reindexing; use `Equiv.prod_comp` with `Fintype.prod_sigma` directly. |
+| `List.Interleaves` and its order lemmas | `Combinatorics/Order/ListFlatMap` and shuffle/order modules | **Different interface**: interleaving two lists with a relation is not automatically the ordering of arbitrary blocks of a duplicate-free `List.flatMap`. A reusable bridge would be needed before dropping the existing theorems. |
 | `lp.hasSum_norm`, `HilbertBasis.repr_apply_apply` | Hilbert-basis Parseval | **Reuse the shared bridge**: `HilbertBasis.hasSum_norm_sq_inner` specializes Mathlib's `lp.hasSum_norm` at `p = 2` through the Hilbert basis isometry. Consumers normalize inner-product orientation with `norm_inner_symm` as needed. |
 | `HasSum.prod_fiberwise`, `Equiv.hasSum_iff` | Hilbert–Schmidt and Born probability sums | **Use directly**: reindex the product sum with `Equiv.prodComm` and identify each fiber via `HasSum.prod_fiberwise`; consumers keep the sum witness rather than reconstruct it from summability and a total equality. |
 | Existing product-of-series primitives | `Analysis/InfiniteSum/FinsuppProduct` | **Retain** `Finsupp.hasSum_prod`: no theorem with their finite-`Finsupp` multisum statement was found in the pinned Mathlib product/sum APIs surveyed. |
@@ -273,7 +266,7 @@ These are future analysis targets rather than gaps to be hidden by compatibility
 
 ## Matrix characteristic polynomials and interval support
 
-- `Analysis/Matrix/FinTwoCharpoly` already uses Mathlib's `Matrix.charpoly_fin_two` and `Matrix.aeval_self_charpoly` for the crystallographic finite-order identities. Keep the specialized conclusions used by the crystal classification; the fourth-power step can use a squared negative identity directly.
+- `LinearAlgebra/Matrix/FinTwoCharpoly` already uses Mathlib's `Matrix.charpoly_fin_two` and `Matrix.aeval_self_charpoly` for the crystallographic finite-order identities. Keep the specialized conclusions used by the crystal classification; the fourth-power step can use a squared negative identity directly.
 - `Analysis/Calculus/CompactSupportInterval` uses `Function.support_mul_subset_left` and `tsupport_deriv_subset` rather than reconstructing pointwise support arguments. The oriented full-line indicator construction and its integral laws are no longer complex-specific. Equality of total integrals does not itself imply integrability.
 
 ## Finite Fourier character orthogonality

@@ -131,7 +131,10 @@ theorem tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors
   have hbound : ∀ s ∈ Icc (0 : ℝ) time,
       ‖timeDependentInteractionPerturbation (freePropagatorGroup system) (fun _ => V) s‖ ≤ ‖V‖ := by
     intro s _
-    exact (norm_heisenbergEvolution (freePropagatorGroup system) V s).le
+    change ‖heisenbergEvolution (freePropagatorGroup system) s V‖ ≤ ‖V‖
+    have hn : ‖heisenbergEvolution (freePropagatorGroup system) s V‖ = ‖V‖ :=
+      norm_heisenbergEvolution (freePropagatorGroup system) V s
+    exact hn.le
   have hlimit := tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (freePropagatorGroup system) system.hbar initial final horthogonal
     (norm_nonneg V) hbound ⟨htime, le_rfl⟩

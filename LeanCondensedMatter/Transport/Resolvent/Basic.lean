@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.Spectral.Resolvent
+import LeanCondensedMatter.OperatorTheory.Spectral.Resolvent
 import Mathlib.Tactic.Linarith
 
 set_option linter.style.header false
@@ -168,13 +168,12 @@ theorem spectralShift_mul_resolvent_spectralParameterOfRegulator
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) *
         resolvent hamiltonian (spectralParameterOfRegulator energy regulator) = 1 := by
-  exact QuantumTheory.spectralShift_mul_resolvent_of_not_mem
-    hamiltonian (spectralParameterOfRegulator energy regulator)
-    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
+  have hres : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
+    spectrum.notMem_iff.mp (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
       hamiltonian hself (spectralParameterOfRegulator energy regulator)
-      (by
-        rw [spectralParameterOfRegulator_im]
-        exact hregulator))
+      (by rw [spectralParameterOfRegulator_im]; exact hregulator))
+  rw [spectrum.resolvent_eq hres]
+  exact hres.mul_val_inv
 
 /-- For an arbitrary nonzero signed regulator, its resolvent multiplied by the spectral shift is
 the identity. -/
@@ -184,13 +183,12 @@ theorem resolvent_spectralParameterOfRegulator_mul_spectralShift
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) *
         (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) =
       1 := by
-  exact QuantumTheory.resolvent_mul_spectralShift_of_not_mem
-    hamiltonian (spectralParameterOfRegulator energy regulator)
-    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
+  have hres : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
+    spectrum.notMem_iff.mp (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
       hamiltonian hself (spectralParameterOfRegulator energy regulator)
-      (by
-        rw [spectralParameterOfRegulator_im]
-        exact hregulator))
+      (by rw [spectralParameterOfRegulator_im]; exact hregulator))
+  rw [spectrum.resolvent_eq hres]
+  exact hres.val_inv_mul
 
 /-- The resolvent quadratic form has the signed-regulator Herglotz identity in the orientation
 `⟪Gv,v⟫`. -/
@@ -201,18 +199,14 @@ theorem im_inner_resolvent_spectralParameterOfRegulator_apply_self
       (resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v) v).im =
       regulator *
         ‖resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v‖ ^ 2 := by
-  let G := resolvent hamiltonian (spectralParameterOfRegulator energy regulator)
-  have h := congrArg (fun A : H →L[ℂ] H => A v)
-    (spectralShift_mul_resolvent_spectralParameterOfRegulator
-      hamiltonian hself energy regulator hregulator)
-  have hG : (algebraMap ℂ (H →L[ℂ] H)
-      (spectralParameterOfRegulator energy regulator) - hamiltonian) (G v) = v := by
-    simpa [G] using h
-  have him := QuantumTheory.im_inner_spectralShift_sub_apply hamiltonian 0 hself
-    (spectralParameterOfRegulator energy regulator) (G v)
-  rw [sub_zero, hG] at him
-  simpa [G] using him
-
+  have him := QuantumTheory.im_inner_rightInverse_apply_self hamiltonian 0
+    (resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) hself
+    (spectralParameterOfRegulator energy regulator)
+    (by
+      rw [sub_zero]
+      exact spectralShift_mul_resolvent_spectralParameterOfRegulator
+        hamiltonian hself energy regulator hregulator) v
+  simpa using him
 
 /-- Uniform resolvent norm bound for a bounded self-adjoint Hamiltonian at any nonzero
 signed regulator: no spectral gap or finite-dimensionality is needed. -/

@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints
-import LeanCondensedMatter.Combinatorics.PerfectPairing.Core
 
 set_option linter.style.header false
 
@@ -25,21 +24,6 @@ private noncomputable def PairingOn.componentPairEndpointEquiv
   ((Equiv.sigmaProdDistrib (fun B => (componentPairing B).NormalizedPair) (Fin 2)).trans
     (Equiv.sigmaCongrRight fun B => (componentPairing B).pairEndpointEquiv)).trans positionEquiv
 
-omit [Fintype α] [LinearOrder α] in
-private theorem PairingOn.componentPairEndpointEquiv_partner
-    (global : PairingOn α) (componentPairing : ∀ B, PairingOn (β B))
-    (positionEquiv : (Σ B, β B) ≃ α)
-    (hpartner : ∀ B p,
-      global.partner (positionEquiv ⟨B, p⟩) =
-        positionEquiv ⟨B, (componentPairing B).partner p⟩)
-    (x : Σ B, (componentPairing B).NormalizedPair) :
-    global.partner
-        (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv (x, 0)) =
-      PairingOn.componentPairEndpointEquiv componentPairing positionEquiv (x, 1) := by
-  rcases x with ⟨B, pr⟩
-  exact (componentPairing B).partner_map_normalizedPair global
-    (fun p => positionEquiv ⟨B, p⟩) (hpartner B) pr
-
 /-- Component-local normalized pairs are equivalent to the normalized pairs of a global pairing
 when the component position fibers partition the ambient positions and intertwine partner maps. -/
 noncomputable def PairingOn.normalizedPairSigmaEquiv
@@ -51,7 +35,8 @@ noncomputable def PairingOn.normalizedPairSigmaEquiv
     (Σ B, (componentPairing B).NormalizedPair) ≃ global.NormalizedPair :=
   global.normalizedPairEquivOfEndpointEquiv
     (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv)
-    (global.componentPairEndpointEquiv_partner componentPairing positionEquiv hpartner)
+    (fun ⟨B, pr⟩ => (componentPairing B).partner_map_normalizedPair global
+      (fun p => positionEquiv ⟨B, p⟩) (hpartner B) pr)
 
 /-- If each component position map is strictly monotone, the component-pair equivalence preserves
 normalized endpoint order exactly. -/
@@ -65,9 +50,9 @@ theorem PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
     (B : ι) (pr : (componentPairing B).NormalizedPair) :
     (global.normalizedPairSigmaEquiv componentPairing positionEquiv hpartner ⟨B, pr⟩).1 =
       (positionEquiv ⟨B, pr.1.1⟩, positionEquiv ⟨B, pr.1.2⟩) := by
+  unfold PairingOn.normalizedPairSigmaEquiv
   exact global.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
-    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv)
-    (global.componentPairEndpointEquiv_partner componentPairing positionEquiv hpartner)
+    (PairingOn.componentPairEndpointEquiv componentPairing positionEquiv) _
     ⟨B, pr⟩ (hmono B ((componentPairing B).pairs_normalized pr.2))
 
 
@@ -87,17 +72,10 @@ theorem PairingOn.prod_pairs_eq_prod_components [Fintype ι]
     (∏ pr ∈ global.pairs, pairValue pr.1 pr.2) =
       ∏ B, ∏ pr ∈ (componentPairing B).pairs,
         localPairValue B pr.1 pr.2 := by
-  classical
-  calc
-    _ = ∏ pr : (Σ B, (componentPairing B).NormalizedPair),
-        localPairValue pr.1 pr.2.1.1 pr.2.1.2 :=
-      global.prod_pairs_eq_prod_of_equiv componentPairEquiv pairValue _
-        (fun pr => hvalue pr.1 pr.2)
-    _ = _ := by
-      rw [Fintype.prod_sigma]
-      apply Fintype.prod_congr
-      intro B
-      exact (componentPairing B).prod_normalizedPair_eq_prod_pairs (localPairValue B)
+  simpa only [Fintype.prod_sigma, PairingOn.prod_normalizedPair_eq_prod_pairs] using
+    global.prod_pairs_eq_prod_of_equiv componentPairEquiv pairValue
+      (fun pr => localPairValue pr.1 pr.2.1.1 pr.2.1.2)
+      (fun pr => hvalue pr.1 pr.2)
 
 /-- Scalar pairing evaluation factors into a residual factor and component evaluations when both
 its weight and its pair kernel respect the component-pair decomposition. -/

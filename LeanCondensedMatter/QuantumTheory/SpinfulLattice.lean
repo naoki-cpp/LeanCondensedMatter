@@ -1,5 +1,6 @@
-import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Geometry.Lattice.Discrete
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import Mathlib.Order.Prod.Lex.Basic
 
@@ -44,7 +45,7 @@ noncomputable def internalOneBodyLinear
     InternalSpace.PauliMatrix →ₗ[ℂ]
       ((SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ)) where
   toFun := fun S => ∑ x : Site, ∑ a : Fin 2, ∑ b : Fin 2,
-    S a b • matrixUnit (spinfulSite x a) (spinfulSite x b)
+    S a b • Finsupp.matrixUnit (spinfulSite x a) (spinfulSite x b)
   map_add' := by
     classical
     intro S T

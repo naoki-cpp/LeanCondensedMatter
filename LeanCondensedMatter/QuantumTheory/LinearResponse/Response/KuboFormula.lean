@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Analysis.Operator.Conjugation.AdjointConjugation
+import LeanCondensedMatter.OperatorAlgebra.Conjugation.AdjointConjugation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Hermitian
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -92,7 +92,7 @@ theorem timeDependentPerturbedObservableMap_apply
     timeDependentPerturbedObservableMap U hbar V lam t A =
       timeDependentPerturbedObservable U hbar V A lam t := by
   simp [timeDependentPerturbedObservableMap, timeDependentPerturbedObservable,
-    ContinuousLinearMap.adjointConjugate, heisenbergEvolution_apply, mul_assoc]
+    ContinuousLinearMap.adjointConjugate, mul_assoc]
 
 /-- The perturbed expectation functional derived from the ordinary expectation by pullback along
 `A ↦ U_I† A_I U_I`. -/

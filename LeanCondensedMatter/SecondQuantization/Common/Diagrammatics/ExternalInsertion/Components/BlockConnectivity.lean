@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Combinatorics.Order.Finite
 import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockLayout
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Core
@@ -676,7 +677,10 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_externalLabel_eq_iff
     (layout.assembleDiagram S F).externalLabel = labels ↔
       ∀ B : layout.partition.parts,
         (F B).externalLabel =
-          fun i => labels (layout.sourceEquiv.symm ⟨B, i⟩) := by
+          Finset.restrictEvenOrder labels B.1 (layout.evenBlocks B) := by
+  change (layout.assembleDiagram S F).externalLabel = labels ↔
+    ∀ B : layout.partition.parts, (F B).externalLabel =
+      fun i => labels (layout.sourceEquiv.symm ⟨B, i⟩)
   constructor
   · intro h B
     funext i
@@ -916,6 +920,104 @@ theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interac
       change (externalComponentPartition d.vertexGraph).part e = _
       rw [layout.externalComponentPartition_assembleDiagram S F hconnected]
     _ = _ := (layout.sourceEquiv_fst e).symm.trans (congrArg Subtype.val hsource)
+
+
+/-- Restriction of any external-slot family to a component of an assembly agrees
+with the independently assigned block enumeration. -/
+theorem ExternalInsertionBlockLayout.assembleDiagram_componentExternalFamily_heq
+    {ExternalLabel InternalLabel Value : Type*}
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (F : ∀ B : layout.partition.parts,
+      ExternalInsertionDiagram ExternalLabel InternalLabel
+        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
+    (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
+    (e : Fin (2 * E)) (f : Fin (2 * E) → Value) :
+    let d := layout.assembleDiagram S F
+    let C : d.vertexGraph.componentPartition.parts :=
+      ⟨d.vertexGraph.componentBlock (Sum.inl e),
+        d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
+    HEq (fun i => f (d.externalSectorOrderIso C i).1)
+      (fun i => f (layout.sourceEquiv.symm ⟨(layout.sourceEquiv e).1, i⟩)) := by
+  classical
+  let B := (layout.sourceEquiv e).1
+  let d := layout.assembleDiagram S F
+  let C : d.vertexGraph.componentPartition.parts :=
+    ⟨d.vertexGraph.componentBlock (Sum.inl e),
+      d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
+  change HEq (fun i => f (d.externalSectorOrderIso C i).1)
+    (fun i => f (layout.sourceEquiv.symm ⟨B, i⟩))
+  exact (Finset.restrictEvenOrder_heq_of_eq f (d.externalSector_card_even C)
+    (layout.evenBlocks B)
+    (layout.assembleDiagram_componentExternalSector_external S F hconnected e)).trans
+    (heq_of_eq (funext fun i => congrArg f (layout.sourceEquiv_symm_apply B i).symm))
+
+/-- Restricting an assembled diagram to a connected component recovers its original
+local diagram, including the labels and pairing, up to the dependent indices. -/
+theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
+    {ExternalLabel InternalLabel : Type*}
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (F : ∀ B : layout.partition.parts,
+      ExternalInsertionDiagram ExternalLabel InternalLabel
+        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
+    (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
+    (e : Fin (2 * E)) :
+    let d := layout.assembleDiagram S F
+    let C : d.vertexGraph.componentPartition.parts :=
+      ⟨d.vertexGraph.componentBlock (Sum.inl e),
+        d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
+    HEq (d.restrictComponent C) (F (layout.sourceEquiv e).1) := by
+  classical
+  let B := (layout.sourceEquiv e).1
+  let d := layout.assembleDiagram S F
+  let C : d.vertexGraph.componentPartition.parts :=
+    ⟨d.vertexGraph.componentBlock (Sum.inl e),
+      d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
+  let T := interactionSector (C : Finset (ExternalInsertionVertex E S))
+  have hsector : T = layout.interactionBlock S B :=
+    layout.assembleDiagram_componentInteractionSector_external S F hconnected e
+  have hcount : d.externalPairCount C = B.1.card / 2 :=
+    layout.assembleDiagram_componentExternalPairCount_external S F hconnected e
+  have hcards : 2 * T.card + d.externalPairCount C =
+      2 * (layout.interactionBlock S B).card + B.1.card / 2 := by
+    rw [hsector, hcount]
+  have hpair :
+      (d.restrictComponent C).pairing.transport
+        (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm =
+      (F B).pairing := by
+    have hp := layout.physicalComponentCanonicalPairing_eq_local S F hconnected e
+    change (d.restrictComponent C).pairing.transport
+      ((d.componentBlockLegEquiv C).symm.trans
+        (layout.physicalComponentLegEquiv S F hconnected e)).symm =
+      (F B).pairing at hp
+    rw [layout.physicalComponentCanonicalLegEquiv_eq_finCongr S F hconnected e] at hp
+    exact hp
+  have hpairHeq : HEq (d.restrictComponent C).pairing (F B).pairing :=
+    Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
+  have hsrc : HEq (d.restrictComponent C).externalLabel (F B).externalLabel := by
+    exact (layout.assembleDiagram_componentExternalFamily_heq S F hconnected e
+      d.externalLabel).trans (heq_of_eq (funext
+        (layout.assembleDiagram_externalLabel S F B)))
+  have hvertex : HEq (d.restrictComponent C).vertexLabel (F B).vertexLabel :=
+    (layout.assembleDiagram_restrictComponent_vertexLabel_heq S F hconnected e).symm
+  exact ExternalInsertionDiagram.heq_of_fields hcount hsector
+    (d.restrictComponent C) (F B) hsrc hvertex hpairHeq
+
+/-- Canonical increasing interaction-slot standardization respects
+heterogeneous equality of diagrams with equal external-pair counts and interaction supports. -/
+theorem ExternalInsertionDiagram.standardSlotCongr_heq
+    {ExternalLabel InternalLabel : Type*} {E₁ E₂ n : ℕ}
+    {S₁ S₂ : Finset (Fin n)}
+    (hE : E₁ = E₂) (hS : S₁ = S₂)
+    (p : ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)
+    (q : ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂)
+    (hp : HEq p q) :
+    HEq (p.slotCongr (Combinatorics.standardSlotEquiv S₁))
+      (q.slotCongr (Combinatorics.standardSlotEquiv S₂)) := by
+  cases hE
+  cases hS
+  exact heq_of_eq (congrArg
+    (fun d : ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁ =>
+      d.slotCongr (Combinatorics.standardSlotEquiv S₁)) (eq_of_heq hp))
 
 
 end Common

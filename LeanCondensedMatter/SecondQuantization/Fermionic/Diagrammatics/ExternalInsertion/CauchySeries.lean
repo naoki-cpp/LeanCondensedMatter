@@ -25,22 +25,6 @@ open Combinatorics
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- Reordering the two subtype predicates retains precisely the fixed-label
-vacuum-free diagrams. -/
-private def vacuumFreeFixedExternalSubtypeEquiv {E m : ℕ}
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode) :
-    {d : {d : ExternalInsertionWickDiagram Mode E m //
-      HasNoVacuumComponent d.vertexGraph} // d.1.externalLabel = externalLabel} ≃
-      VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel where
-  toFun d := ⟨⟨d.1.1, d.2⟩, d.1.2⟩
-  invFun d := ⟨⟨d.1.1, d.2⟩, d.1.2⟩
-  left_inv d := by
-    rcases d with ⟨⟨d, hd⟩, hl⟩
-    rfl
-  right_inv d := by
-    rcases d with ⟨⟨d, hl⟩, hd⟩
-    rfl
-
 open Classical in
 /-- A fixed-external-label vacuum-free diagram sum is the same as the
 unrestricted vacuum-free sum with an exact external-label indicator.
@@ -48,7 +32,7 @@ The weight may already impose an independent condition, such as fixing
 the physical external-component partition. -/
 theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
     {E m : ℕ} {M : Type*} [AddCommMonoid M]
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     [Fintype (VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel)]
     (weight : ExternalInsertionWickDiagram Mode E m → M) :
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel,
@@ -60,12 +44,16 @@ theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
   let X := {d : ExternalInsertionWickDiagram Mode E m //
     HasNoVacuumComponent d.vertexGraph}
   let P : X → Prop := fun d => d.1.externalLabel = externalLabel
-  let e := vacuumFreeFixedExternalSubtypeEquiv (Mode := Mode) (m := m) externalLabel
+  let L (d : ExternalInsertionWickDiagram Mode E m) := d.externalLabel = externalLabel
+  let V (d : ExternalInsertionWickDiagram Mode E m) := HasNoVacuumComponent d.vertexGraph
+  let e : VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel ≃
+      {d : X // P d} :=
+    (Equiv.subtypeSubtypeEquivSubtypeInter L V).trans
+      ((Equiv.subtypeEquivRight (fun _ => and_comm)).trans
+        (Equiv.subtypeSubtypeEquivSubtypeInter V L).symm)
   calc
-    _ = ∑ d : {d : X // P d}, weight d.1.1 := by
-      exact (Equiv.sum_comp e
-        (fun d : VacuumFreeFixedExternalInsertionWickDiagram Mode E m externalLabel =>
-          weight d.1.1)).symm
+    _ = ∑ d : {d : X // P d}, weight d.1.1 :=
+      Fintype.sum_equiv e _ _ (fun _ => rfl)
     _ = _ := by
       simpa only [Finset.sum_filter] using
         (Finset.sum_subtype
@@ -76,7 +64,7 @@ open Classical in
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if
     {E m : ℕ} (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     vacuumFreeExternalInsertionDysonCoefficient ε β g externalLabel externalTime m =
       ∑ ext : {d : ExternalInsertionWickDiagram Mode E m //
@@ -93,11 +81,11 @@ of the Cauchy convolution with the normalized vacuum Dyson series. -/
 theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (m k : ℕ) :
     (∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))),
       ∑ p : {ext : ExternalInsertionDiagram
-        (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
+        (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
         HasNoVacuumComponent ext.vertexGraph} ×
         QuarticDiagram (QuarticVertexLabel Mode) (m + k)
           ((Finset.univ : Finset (Fin (m + k))) \ T),
@@ -147,18 +135,9 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       intro ext _
       apply Finset.sum_congr rfl
       intro x _
-      have hl :
-          ((ExternalInsertionDiagram.externalSupportFiberEquiv
-              (Finset.subset_univ shuffle.leftSlots)).symm
-            ((ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
-              (E := E) shuffle).symm (ext, x))).1.externalLabel =
-            ext.1.externalLabel := rfl
-      dsimp only
-      rw [hl]
-      split_ifs with h
-      · exact externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
-          ε β hβ g shuffle (ext, x) externalTime
-      · rfl
+      exact if_congr Iff.rfl
+        (externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
+          ε β hβ g shuffle (ext, x) externalTime) rfl
     _ = ∑ ext : X, ∑ x : Y,
           ∑ shuffle : SlotShuffle m k,
             if ext.1.externalLabel = externalLabel then
@@ -202,7 +181,7 @@ vacuum-free external-insertion coefficients and normalized vacuum coefficients. 
 theorem externalInsertionDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     externalInsertionDysonCoefficient ε β g externalLabel externalTime n =
       ∑ m ∈ Finset.range (n + 1),
@@ -227,7 +206,7 @@ part and the normalized vacuum partition series. -/
 theorem externalInsertionDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     externalInsertionDysonSeries ε β g externalLabel externalTime =
       vacuumFreeExternalInsertionDysonSeries ε β g externalLabel externalTime *
@@ -247,7 +226,7 @@ meeting the external sector need not be connected to one another. -/
 theorem partitionFunctionNormalizedExternalInsertionDysonSeries_eq_vacuumFreeExternalInsertionDysonSeries
     {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) :
     partitionFunctionNormalizedExternalInsertionDysonSeries ε β g externalLabel externalTime =
       vacuumFreeExternalInsertionDysonSeries ε β g externalLabel externalTime := by

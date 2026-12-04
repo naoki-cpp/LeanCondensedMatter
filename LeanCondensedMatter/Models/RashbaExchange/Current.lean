@@ -2,7 +2,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Transport.Core.FiniteResponseParameters
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 
 set_option linter.style.header false
 

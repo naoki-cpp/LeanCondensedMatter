@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Bessel
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics
 import Mathlib.Tactic.Ring
@@ -275,15 +276,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq
     rw [hneg] <;>
     simp only [finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq,
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq]
-
-/-- The radial `Psi` trace kernel is real because its definition includes the
-Hermitian-conjugate partner. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel_psi_im
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) :
-    (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel
-      .psi v m probeEnergy broadening disorderStrength hbar pMax radius).im = 0 := by
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel
-  exact gaussianCrossedTraceKernel_psi_im _ _ _ radius
 
 
 end

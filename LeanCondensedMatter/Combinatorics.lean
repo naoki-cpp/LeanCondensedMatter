@@ -1,7 +1,9 @@
 import LeanCondensedMatter.Combinatorics.FiniteIndex
+import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.Combinatorics.FiniteSumModEq
-import LeanCondensedMatter.Combinatorics.Common.FintypeProduct
-import LeanCondensedMatter.Combinatorics.Common.OrbitRepresentatives
+import LeanCondensedMatter.Combinatorics.FintypeProduct
+import LeanCondensedMatter.Combinatorics.OrbitRepresentatives
+import LeanCondensedMatter.Combinatorics.StirlingPolynomial
 import LeanCondensedMatter.Combinatorics.Shuffle
 import LeanCondensedMatter.Combinatorics.IncidenceAlgebra.Mobius
 import LeanCondensedMatter.Combinatorics.SetPartition
@@ -13,6 +15,6 @@ set_option linter.style.header false
 /-!
 # Combinatorics
 
-Finite-index operations, shuffles and their signs, incidence algebra, set partitions, cumulants,
+Finite-index operations, finite-set decompositions, shuffles and their signs, incidence algebra, set partitions, cumulants,
 and perfect pairings. Exchange-weighted permutation theory is exposed separately by `Permutation`.
 -/

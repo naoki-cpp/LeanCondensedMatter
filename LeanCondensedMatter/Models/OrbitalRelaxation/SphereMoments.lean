@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
-import LeanCondensedMatter.Analysis.Geometry.SphericalMoments
+import LeanCondensedMatter.Geometry.SphericalMoments
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -9,7 +9,7 @@ set_option linter.style.header false
 # Orbital fourth-moment cubature and physical spherical averages
 
 Generic continuous spherical-coordinate integrals and fourth moments are proved in
-`Analysis.Geometry.SphericalMoments`. The general even-quartic formula evaluates
+`Geometry.SphericalMoments`. The general even-quartic formula evaluates
 the continuous double-commutator average. The finite cubature evaluation gives
 the same orbital relaxation rate for this integrand.
 -/

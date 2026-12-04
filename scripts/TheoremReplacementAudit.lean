@@ -47,9 +47,12 @@ private def projectModule? (moduleName : Name) : Bool :=
 private def mathlibModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "Mathlib"
 
+-- The header already stores imports in ModuleIdx order. Read that array
+-- directly: moduleNames maps over every import and must not be reconstructed.
 private def declarationModule? (env : Environment) (declName : Name) : Option Name := do
   let moduleIdx ← env.const2ModIdx.get? declName
-  env.header.moduleNames[moduleIdx]?
+  let imported ← env.header.modules[moduleIdx.toNat]?
+  return imported.module
 
 private def privateDeclarationName? (declName : Name) : Bool :=
   declName.toString.startsWith "_private."
@@ -63,19 +66,17 @@ private def extensionTheoremName? (declName : Name) : Bool :=
 
 private def collectCandidates : CommandElabM (Array Candidate × NameSet) := do
   let env ← getEnv
-  let mut candidates := #[]
-  let mut theoremNames := NameSet.empty
-  for (declName, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := declarationModule? env declName | continue
-    unless projectModule? moduleName do continue
-    -- Match TheoremCatalog.collectCandidates: theorem-valued structure projections are
+  env.constants.foldM (init := ((#[] : Array Candidate), NameSet.empty)) fun acc declName info => do
+    let .thmInfo theoremInfo := info | return acc
+    let some moduleName := declarationModule? env declName | return acc
+    unless projectModule? moduleName do return acc
+    -- Match TheoremCatalog.collectInputs: theorem-valued structure projections are
     -- assumptions of their structure, not independently proved audit targets.
-    if env.isProjectionFn declName then continue
-    unless (← findDeclarationRanges? declName).isSome do continue
-    candidates := candidates.push { name := declName, moduleName, theoremInfo }
-    theoremNames := theoremNames.insert declName
-  return (candidates, theoremNames)
+    if env.isProjectionFn declName then return acc
+    unless (← findDeclarationRanges? declName).isSome do return acc
+    let (candidates, theoremNames) := acc
+    return (candidates.push { name := declName, moduleName, theoremInfo },
+      theoremNames.insert declName)
 
 private def directProjectTheoremDependencyNames
     (projectTheorems : NameSet) (declName : Name) (value : Expr) : Array Name :=
@@ -144,23 +145,21 @@ private structure MathlibDiscoveryIndex where
 The index is constructed once, instead of scanning every Mathlib theorem for every target. -/
 private def collectMathlibDiscoveryIndex : CommandElabM MathlibDiscoveryIndex := do
   let env ← getEnv
-  let mut index : MathlibDiscoveryIndex := {}
-  for (name, info) in env.constants.toList do
-    let .thmInfo theoremInfo := info | continue
-    let some moduleName := declarationModule? env name | continue
-    unless mathlibModule? moduleName do continue
+  env.constants.foldM (init := ({} : MathlibDiscoveryIndex)) fun index name info => do
+    let .thmInfo theoremInfo := info | return index
+    let some moduleName := declarationModule? env name | return index
+    unless mathlibModule? moduleName do return index
     if privateDeclarationName? name || extensionTheoremName? name ||
-        env.isProjectionFn name then continue
+        env.isProjectionFn name then return index
     let candidate := prepareCandidate { name, moduleName, theoremInfo }
-    if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then continue
+    if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then return index
     let exactKey := discoveryExactKey candidate
     let exact := index.exact.insert exactKey
       ((index.exact.getD exactKey #[]).push candidate)
     let coarse := match discoveryCoarseKey candidate with
       | none => index.coarse
       | some key => index.coarse.insert key ((index.coarse.getD key #[]).push candidate)
-    index := { exact, coarse, indexedCount := index.indexedCount + 1 }
-  return index
+    return { exact, coarse, indexedCount := index.indexedCount + 1 }
 
 private def argumentHeadAgreement (source target : PreparedCandidate) : Nat := Id.run do
   let mut count := 0
@@ -186,40 +185,72 @@ private def discoveryBefore (target source₁ source₂ : PreparedCandidate) : B
 /-- Maintain only the highest-ranked candidates while scanning a bucket.
 Avoid sorting and allocating every matching equation from Mathlib for each target. -/
 private def selectBestDiscovered (target : PreparedCandidate)
-    (directDependencies : Array Name) (candidates : Array PreparedCandidate)
+    (directDependencies : NameSet) (candidates : Array PreparedCandidate)
     (limit : Nat) (accept : PreparedCandidate → Bool) : Array PreparedCandidate := Id.run do
+  if limit == 0 then return #[]
+  let before := discoveryBefore target
   let mut best : Array PreparedCandidate := #[]
   for candidate in candidates do
     if directDependencies.contains candidate.candidate.name || !accept candidate then
       continue
-    best := (best.push candidate).qsort (discoveryBefore target)
-    if best.size > limit then
-      best := (best.toList.take limit).toArray
+    -- The array is sorted and contains distinct theorem names. Once full,
+    -- a candidate not ranked before its last element cannot enter the top k.
+    if best.size == limit then
+      let some last := best.back? | continue
+      unless before candidate last do continue
+      best := best.pop
+    best := (best.push candidate).qsort before
   return best
+
+-- Cache rankings only for identical result sketches and binder counts. The Boolean
+-- distinguishes the exact bucket from the coarse bucket with exact matches removed.
+private abbrev DiscoveryCache :=
+  Std.HashMap (Bool × Option Name × Nat × Array (Option Name) × Nat)
+    (Array PreparedCandidate)
+
+/-- Cache the unexcluded top candidates, not a target-specific exclusion result.
+If any needed prefix member is excluded, rescan with the actual exclusions.
+Otherwise the prefix is exactly the result of the original bounded selection. -/
+private def selectCachedDiscovered (cache : DiscoveryCache) (target : PreparedCandidate)
+    (coarse : Bool) (excluded : NameSet) (candidates : Array PreparedCandidate)
+    (limit : Nat) (accept : PreparedCandidate → Bool) :
+    Array PreparedCandidate × DiscoveryCache := Id.run do
+  let key := (coarse, target.resultHead, target.resultArity,
+    target.argumentHeads, target.binderCount)
+  let (ranked, cache) := match cache.get? key with
+    | some ranked => (ranked, cache)
+    | none =>
+      let ranked := selectBestDiscovered target NameSet.empty candidates
+        maxMathlibDiscoveryProbesPerTarget accept
+      (ranked, cache.insert key ranked)
+  let selected := ranked.extract 0 limit
+  if selected.any (fun candidate => excluded.contains candidate.candidate.name) then
+    return (selectBestDiscovered target excluded candidates limit accept, cache)
+  return (selected, cache)
 
 /-- Return the bounded, highest-ranked candidate set and the number of structural matches.
 Exact fingerprints are preferred, and the broad fallback is only probed when slots remain.
 Direct proof dependencies are excluded because they are probed separately below. -/
-private def discoverMathlibCandidates (index : MathlibDiscoveryIndex)
+private def discoverMathlibCandidates (index : MathlibDiscoveryIndex) (cache : DiscoveryCache)
     (target : PreparedCandidate) (directDependencies : Array Name) :
-    Array PreparedCandidate × Nat := Id.run do
+    Array PreparedCandidate × Nat × DiscoveryCache := Id.run do
   unless target.resultHead.isSome && target.argumentHeads.any Option.isSome do
-    return (#[], 0)
+    return (#[], 0, cache)
   let exactKey := discoveryExactKey target
   let exactCandidates := index.exact.getD exactKey #[]
-  let coarseCandidates := match discoveryCoarseKey target with
+  let coarseKey := discoveryCoarseKey target
+  let coarseCandidates := match coarseKey with
     | none => #[]
     | some key => index.coarse.getD key #[]
-  let shapeMatches :=
-    if (discoveryCoarseKey target).isSome then coarseCandidates.size else exactCandidates.size
-  let selectedExact := selectBestDiscovered target directDependencies exactCandidates
+  let shapeMatches := if coarseKey.isSome then coarseCandidates.size else exactCandidates.size
+  let excluded := directDependencies.foldl (init := NameSet.empty) fun names name => names.insert name
+  let (selectedExact, cache) := selectCachedDiscovered cache target false excluded exactCandidates
     maxMathlibDiscoveryProbesPerTarget (fun _ => true)
   let slots := maxMathlibDiscoveryProbesPerTarget - selectedExact.size
-  let selectedCoarse :=
-    if slots == 0 then #[]
-    else selectBestDiscovered target directDependencies coarseCandidates slots
-      (fun candidate => discoveryExactKey candidate != exactKey)
-  return (selectedExact ++ selectedCoarse, shapeMatches)
+  if slots == 0 then return (selectedExact, shapeMatches, cache)
+  let (selectedCoarse, cache) := selectCachedDiscovered cache target true excluded coarseCandidates
+    slots (fun candidate => discoveryExactKey candidate != exactKey)
+  return (selectedExact ++ selectedCoarse, shapeMatches, cache)
 
 private def sameArgumentHeadSketch
     (left right : Array (Option Name)) : Bool := Id.run do
@@ -329,11 +360,15 @@ private def collectAuditEntries
     CommandElabM (Array AuditEntry × Nat × Nat × Nat) := do
   let env ← getEnv
   let byName := candidateMap prepared
+  let mut discoveryCache : DiscoveryCache := {}
   let mut entries := #[]
   let mut totalProjectProbed := 0
   let mut totalMathlibProbed := 0
   let mut totalMathlibDiscoveredProbed := 0
+  let mut discoveryMs := 0
+  let mut verificationMs := 0
   for target in prepared do
+    let discoveryStart ← IO.monoMsNow
     let dependencyNames := directProjectTheoremDependencyNames
       projectTheorems target.candidate.name target.candidate.theoremInfo.value
     let sources := dependencyNames.foldl (init := #[]) fun sources dependency =>
@@ -359,12 +394,15 @@ private def collectAuditEntries
             sources
           else
             sources.push preparedSource
-    let (discovered, shapeMatches) :=
-      discoverMathlibCandidates mathlibIndex target mathlibDependencyNames
+    let (discovered, shapeMatches, updatedCache) :=
+      discoverMathlibCandidates mathlibIndex discoveryCache target mathlibDependencyNames
+    discoveryCache := updatedCache
     let mathlibSources := mathlibDependencySources ++ discovered
     totalProjectProbed := totalProjectProbed + sources.size
     totalMathlibProbed := totalMathlibProbed + mathlibSources.size
     totalMathlibDiscoveredProbed := totalMathlibDiscoveredProbed + discovered.size
+    let verificationStart ← IO.monoMsNow
+    discoveryMs := discoveryMs + (verificationStart - discoveryStart)
     let (defEq, replacements) ←
       if sources.isEmpty then
         pure (#[], #[])
@@ -375,6 +413,8 @@ private def collectAuditEntries
         pure (#[], #[])
       else
         liftTermElabM <| liftMetaM <| auditTarget target mathlibSources
+    let verificationEnd ← IO.monoMsNow
+    verificationMs := verificationMs + (verificationEnd - verificationStart)
     entries := entries.push {
       target := target.candidate.name.toString
       moduleName := target.candidate.moduleName.toString
@@ -390,6 +430,7 @@ private def collectAuditEntries
       mathlibDefinitionallyEquivalentTo := mathlibDefEq
       mathlibReplacementCandidates := mathlibReplacements
     }
+  logInfo m!"Replacement phases: dependency and candidate selection {discoveryMs} ms; proof verification {verificationMs} ms."
   return (
     entries.qsort fun left right => left.target < right.target,
     totalProjectProbed,
@@ -424,11 +465,17 @@ private def json (entries : Array AuditEntry) : Json :=
   .arr <| entries.map jsonEntry
 
 run_cmd do
+  let start ← IO.monoMsNow
   let (candidates, projectTheorems) ← collectCandidates
   let prepared := candidates.map prepareCandidate
+  let count := prepared.size
+  let collected ← IO.monoMsNow
   let mathlibIndex ← collectMathlibDiscoveryIndex
+  let indexed ← IO.monoMsNow
   let (entries, totalProjectProbed, totalMathlibProbed, totalMathlibDiscoveredProbed) ←
     collectAuditEntries prepared projectTheorems mathlibIndex
+  let analyzed ← IO.monoMsNow
+  logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; Mathlib index {indexed - collected} ms; probing {analyzed - indexed} ms."
   let defEqTargets := entries.filter fun entry => !entry.definitionallyEquivalentTo.isEmpty
   let replacementTargets := entries.filter fun entry => !entry.replacementCandidates.isEmpty
   let replacementEdges := replacementTargets.foldl (init := 0) fun count entry =>

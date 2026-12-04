@@ -19,7 +19,7 @@ forwarding theorems.
 Basis-independent algebraic rank-one one-particle maps use Mathlib's `LinearMap.smulRight`: the map
 `g ↦ d(g) • f` is represented directly as `d.smulRight f`. For finitely supported lattice states,
 coordinate duals use `Finsupp.lapply` directly; the lattice layer only owns the semantic bridge from
-these canonical rank-one maps to lattice `matrixUnit` operators.
+these canonical rank-one maps to lattice `Finsupp.matrixUnit` operators.
 
 A chosen ordered mode basis gives the occupation representation `Fermionic.OccupationFock Mode`, with
 an explicit linear equivalence to `AlgebraicFock` that intertwines the ladder operators.
@@ -32,7 +32,7 @@ operators as adjoints. `finiteHilbertEquiv` supplies the vector coordinates used
 operator realization.
 
 Mathlib's `ExteriorAlgebra.map` is the canonical lift of a one-particle linear map; no parallel
-Fock-map definition is needed. `AlgebraicFock.SecondQuantizationNaturality` supplies its compatibility
+Fock-map definition is needed. `AlgebraicFock.SecondQuantizationLinearity` supplies its compatibility
 with `dGamma`: one-particle intertwiners lift to Fock-space intertwiners, and linear equivalences
 give covariance under conjugation. This algebraic transport does not by itself establish a Hilbert
 isometry or a transformation law for Gibbs density operators.
@@ -63,7 +63,7 @@ themselves imply boundedness or domain properties on that completion.
 Particle-statistics-independent one-body balance and current semantics stay upstream:
 
 ```text
-Analysis.Algebra.SymmetrizedProduct
+Algebra.SymmetrizedProduct
         ↓
 Analysis.ConservationLaw (representation and balance)
         ↓

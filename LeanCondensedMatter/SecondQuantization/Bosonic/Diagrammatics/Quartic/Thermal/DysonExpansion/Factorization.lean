@@ -26,10 +26,11 @@ integrand of the corresponding component-local time factors. -/
 private theorem QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrder
     (ε : Mode → ℝ) {N : ℕ} {S : Finset (Fin N)}
     (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S)
-    (orders : d.ComponentVertexOrders) (shuffle : d.ComponentShuffle)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (τ : Fin S.card → ℝ) :
     Common.quarticVertexSequenceTimeFactor ε
-        (fun i => d.vertexLabel (d.assembleVertexOrder orders shuffle i)) τ =
+        (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
       shuffle.ambientIntegrand
         (fun B : d.vertexGraph.componentPartitionOn.parts =>
           Common.quarticVertexSequenceTimeFactor ε
@@ -42,7 +43,7 @@ private theorem QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrd
   intro x
   obtain ⟨B, i⟩ := x
   simp only [Combinatorics.FamilySlotShuffleTo.timeAssignment_apply]
-  rw [← d.restrictComponent_vertexLabel_componentOrder orders shuffle B i]
+  rw [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
 
 /-- Complete fixed-order integrand, with the time-independent Dyson prefactor and
 thermal pairing value included in the scalar multiplying the time factor. -/
@@ -66,7 +67,7 @@ private theorem QuarticDiagram.orderedDysonThermalAmplitude_eq_integral
   unfold QuarticDiagram.orderedDysonThermalAmplitude Common.quarticDysonSequenceCoeff
     QuarticDiagram.dysonThermalIntegrand
   rw [intervalIntegral.orderedSimplexIntegral_smul,
-    Common.QuarticDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
+    Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
   ring
 
 /-- The physical bosonic quartic Dyson diagram amplitude factors over the connected components of
@@ -89,17 +90,17 @@ theorem QuarticDiagram.dysonThermalAmplitude_eq_prod_components
       (d.restrictComponent B.2) order)
     (fun orders shuffle => by
       change QuarticDiagram.dysonThermalIntegrand ε β μ g d
-          (d.assembleVertexOrder orders shuffle) =
+          (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) =
         shuffle.ambientIntegrand
           (fun B : d.vertexGraph.componentPartitionOn.parts =>
             QuarticDiagram.dysonThermalIntegrand ε β μ g (d.restrictComponent B.2) (orders B))
       funext τ
       dsimp only [QuarticDiagram.dysonThermalIntegrand]
-      rw [Common.QuarticDiagram.dysonSign_mul_vertexWeight_eq_prod_components d g,
+      rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g,
         QuarticDiagram.orderedThermalPairingValue_eq_prod_components ε β μ d orders shuffle,
         QuarticDiagram.quarticVertexSequenceTimeFactor_assembleVertexOrder ε d orders shuffle τ]
       simp only [FamilySlotShuffleTo.ambientIntegrand, QuarticDiagram.dysonThermalIntegrand,
-        Common.QuarticDiagram.restrictComponentConnected, Finset.prod_mul_distrib])
+        Finset.prod_mul_distrib])
     (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
       (continuous_const.mul
         (Common.continuous_quarticVertexSequenceTimeFactor ε

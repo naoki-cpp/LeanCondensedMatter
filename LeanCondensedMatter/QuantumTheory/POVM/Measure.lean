@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.POVM.Moment
+import LeanCondensedMatter.OperatorTheory.POVM.Moment
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -26,7 +26,7 @@ namespace QuantumTheory
 /-- Construct the Born measure as the spectral mixture of the vector measures. -/
 def bornMeasure (P : POVM H Ω) (ρ : DensityOperator H) : Measure Ω :=
   Measure.sum fun a : EigenvectorIndex ρ.op =>
-    ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.spectralTraceClass.compact a)
+    ENNReal.ofReal a.1.1 • P.vectorMeasure (eigenvectorFamily ρ.isTraceClass.isCompact a)
 
 /-- The Born measure is normalized. -/
 instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator H) :
@@ -34,8 +34,8 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
   measure_univ := by
     rw [bornMeasure, Measure.sum_apply _ MeasurableSet.univ]
     simp only [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_univ,
-      eigenvectorFamily_norm_eq_one ρ, one_pow, ENNReal.ofReal_one, mul_one]
-    rw [← ENNReal.ofReal_tsum_of_nonneg ρ.eigenvalue_nonneg
+      (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1, one_pow, ENNReal.ofReal_one, mul_one]
+    rw [← ENNReal.ofReal_tsum_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos)
       ρ.hasSum_eigenvalues_eq_one.summable, ρ.hasSum_eigenvalues_eq_one.tsum_eq]
     simp
 
@@ -58,7 +58,7 @@ theorem measurementExpectation_eq_real_expectation
   rw [integral_sum_measure hf, ← hsum.tsum_eq]
   apply tsum_congr
   intro a
-  rw [integral_smul_measure, ENNReal.toReal_ofReal (ρ.eigenvalue_nonneg a), smul_eq_mul, (hA _).2]
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (eigenvalue_nonneg_of_isPositive ρ.pos a), smul_eq_mul, (hA _).2]
 
 /-- The complex embedding of Born's probability is its defining trace. -/
 theorem coe_bornProbability (P : POVM H Ω) (ρ : DensityOperator H)
@@ -146,11 +146,5 @@ theorem measurementExpectation_map {N : Type*} [MeasurableSpace N] (P : POVM H �
   rw [bornMeasure_map P ρ g hg, integral_map_of_stronglyMeasurable hg hf]
   rfl
 
-/-- Pure-state means are diagonal matrix elements of any represented first moment. -/
-theorem measurementExpectation_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1))
-    (f : Ω → ℝ) (A : Observable H) (hA : P.RepresentsFirstMoment f A) :
-    (measurementExpectation P (pure ψ) f : ℂ) = inner ℂ ψ.1 (A.1 ψ.1) := by
-  rw [measurementExpectation, bornMeasure_pure P, (hA ψ.1).2,
-    coe_diagonalExpectationValue_right]
 
 end QuantumTheory

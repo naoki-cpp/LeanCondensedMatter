@@ -84,8 +84,8 @@ actual amplitude table. The corresponding geometry is `spinfulGeometry geometry`
 noncomputable def realSpaceRashbaHopping [Fintype Site] [DecidableEq Site]
     (geometry : LatticeGeometry Site (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ) : LocallyFiniteHopping (SpinfulSite Site) :=
-  LocallyFiniteHopping.ofFiniteAmplitudes (realSpaceRashbaAmplitude geometry bond onsite exchange)
+    (onsite exchange : Site → ℝ) : LocallyFiniteOperator ℂ (SpinfulSite Site) :=
+  LocallyFiniteOperator.ofFiniteAmplitudes (realSpaceRashbaAmplitude geometry bond onsite exchange)
 
 /-- Hermitian amplitudes for arbitrary finite planar geometry. -/
 theorem realSpaceRashbaHopping_hasHermitianAmplitudes [Fintype Site] [DecidableEq Site]
@@ -94,8 +94,8 @@ theorem realSpaceRashbaHopping_hasHermitianAmplitudes [Fintype Site] [DecidableE
     (onsite exchange : Site → ℝ) :
     (realSpaceRashbaHopping geometry bond onsite exchange).HasHermitianAmplitudes := by
   intro x y
-  simpa only [realSpaceRashbaHopping, LocallyFiniteHopping.amplitude_eq,
-    LocallyFiniteHopping.ofFiniteAmplitudes_column_apply]
+  simpa only [realSpaceRashbaHopping, LocallyFiniteOperator.amplitude_eq,
+    LocallyFiniteOperator.ofFiniteAmplitudes_column_apply]
     using star_realSpaceRashbaAmplitude geometry bond onsite exchange x y
 
 /-- The full finite Fock Hamiltonian is self-adjoint for any such planar lattice. -/
@@ -135,7 +135,7 @@ geometry-independent construction. Physical applications take positive
 mass, spacing and ℏ. -/
 noncomputable def rectangularRashbaHopping (nx ny : ℕ)
     (params : HamiltonianParameters) (hbar spacing : ℝ) :
-    LocallyFiniteHopping (SpinfulSite (RectangularSite nx ny)) :=
+    LocallyFiniteOperator ℂ (SpinfulSite (RectangularSite nx ny)) :=
   realSpaceRashbaHopping (rectangularGeometry nx ny spacing)
     (rectangularRashbaBonds params hbar spacing)
     (fun _ => 2 * hbar ^ 2 / (params.effectiveMass * spacing ^ 2))

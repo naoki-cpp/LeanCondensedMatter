@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
-import LeanCondensedMatter.Analysis.Operator.BerryGeometry
+import LeanCondensedMatter.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -65,17 +65,12 @@ theorem forceMatrixTraceNumerator_xy_eq
   let u : InternalSpace.PauliAxis → ℂ :=
     (((bandSign band / spinOrbitEnergy params px py : ℝ) : ℂ)) •
       rashbaPauliCoefficients params px py
-  have hProjector :
-      bandProjector params band px py =
-        (1 / 2 : ℂ) •
-          ((1 : InternalSpace.PauliMatrix) + InternalSpace.pauliCombination u) := by
-    simpa only [u] using bandProjector_eq_pauliCombination params band px py
   have hOppositeProjector :
       bandProjector params (oppositeBand band) px py =
         (1 / 2 : ℂ) •
           ((1 : InternalSpace.PauliMatrix) - InternalSpace.pauliCombination u) := by
     simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
-      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+      Complex.ofReal_neg, map_smul, sub_eq_add_neg, u]
     simp only [neg_smul]
   have hEc : (((spinOrbitEnergy params px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
@@ -98,11 +93,12 @@ theorem forceMatrixTraceNumerator_xy_eq
   have h := InternalSpace.trace_oppositePauliProjectors u x y
     ((px / params.effectiveMass : ℝ) : ℂ) ((py / params.effectiveMass : ℝ) : ℂ)
   simp only [hx, hy, ← sub_eq_add_neg] at h
-  rw [← hOppositeProjector, ← hProjector] at h
+  rw [← hOppositeProjector] at h
+  simp only [u, ← bandProjector_eq_pauliCombination params band px py] at h
   change forceMatrixTraceNumerator params 0 1 band px py = _ at h
   rw [h, hnorm]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
-    cross_apply, InternalSpace.pauliAxisComponent, u, rashbaPauliCoefficients]
+    cross_apply, InternalSpace.pauliAxisComponent, rashbaPauliCoefficients]
   cases band <;> simp [bandSign] <;> field_simp [hEc]
 
 /-- The force-matrix expression for the x-y Berry curvature. -/

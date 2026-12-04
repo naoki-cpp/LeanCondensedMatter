@@ -139,13 +139,13 @@ theorem ExternalInsertionDiagram.externalSector_card_even {S : Finset (Fin N)}
     Even (Finset.toLeft
       (B : Finset (ExternalInsertionVertex E S))).card := by
   classical
-  simpa only [Fintype.card_coe] using
-    d.pairing.even_card_left_of_invariant_subtype
-      (d.legInComponent (B : Finset (ExternalInsertionVertex E S)))
-      (fun leg => d.legInComponent_partner_iff
-        (B : Finset (ExternalInsertionVertex E S)) leg)
-      (d.componentBlockLegDataEquiv B)
-      (by simpa only [Fintype.card_fin] using (show Even 4 from ⟨2, rfl⟩))
+  let P := (d.pairing.restrict
+    (d.legInComponent (B : Finset (ExternalInsertionVertex E S)))
+    (d.legInComponent_partner_iff (B : Finset (ExternalInsertionVertex E S)))).transport
+      (d.componentBlockLegDataEquiv B).symm
+  simpa only [Fintype.card_coe] using P.even_card_left (by
+    rw [Fintype.card_prod, Fintype.card_fin]
+    exact Nat.even_mul.mpr (Or.inr (show Even 4 from ⟨2, rfl⟩)))
 
 /-- All blocks of the induced external partition have even cardinality. -/
 theorem ExternalInsertionDiagram.externalComponentPartition_block_card_even

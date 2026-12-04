@@ -1,4 +1,6 @@
-import LeanCondensedMatter.Analysis.PowerSeries.FrobeniusWronskian
+import LeanCondensedMatter.RingTheory.PowerSeries.FrobeniusWronskian
+import LeanCondensedMatter.RingTheory.Derivation.FrobeniusWronskian
+import Mathlib.Tactic.LinearCombination
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -134,15 +136,11 @@ logarithm is hidden in the formal correction. -/
 the factorial and harmonic coefficients. No Wronskian
 hypothesis and no imported special-function identity. -/
 theorem besselFormalJ0H0_wronskian :
-    FrobeniusWronskian.invariant besselFormalJ0 besselFormalH0 = 1 := by
+    FrobeniusWronskian.invariant PowerSeries.derivative PowerSeries.X besselFormalJ0 besselFormalH0 = 1 := by
   rw [FrobeniusWronskian.invariant_eq_C_square, besselFormalJ0_constantCoeff]
   · simp
-  · simpa only [Derivation.leibniz,
-      PowerSeries.derivative_X, smul_eq_mul, mul_one, one_mul, add_comm] using
-        besselFormalJ0_frobenius
-  · simpa only [Derivation.leibniz,
-      PowerSeries.derivative_X, smul_eq_mul, mul_one, one_mul, add_comm] using
-        besselFormalH0_frobenius
+  · exact besselFormalJ0_frobenius
+  · exact besselFormalH0_frobenius
 
 end
 

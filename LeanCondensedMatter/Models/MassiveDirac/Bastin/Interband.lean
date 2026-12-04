@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.Limit
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import Mathlib.Tactic.FieldSimp

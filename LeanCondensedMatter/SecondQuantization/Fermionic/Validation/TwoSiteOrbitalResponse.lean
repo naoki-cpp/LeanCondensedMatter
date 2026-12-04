@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.Models.OrbitalTransport.TwoSite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
@@ -42,7 +43,7 @@ second-quantization Lie homomorphism, using canonical matrix units. -/
 noncomputable def boundedOrbitalMatrix (A : OrbitalMatrix) :
     OrbitalFock →L[ℂ] OrbitalFock :=
   boundedOneBodyOperator
-    (∑ i : Fin 4, ∑ j : Fin 4, A i j • matrixUnit i j)
+    (∑ i : Fin 4, ∑ j : Fin 4, A i j • Finsupp.matrixUnit i j)
 
 /-- Recover the former matrix-unit expansion directly from linearity of
 the canonical one-body second quantization. -/

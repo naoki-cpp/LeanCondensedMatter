@@ -211,17 +211,6 @@ theorem create_fockVacuum (i : Mode) :
     one_smul, insertOccupation, vacuum]
   congr 1
 
-/-- **Creating twice in the same mode annihilates the state**, the basis-level shadow of Pauli
-exclusion (`{aᵢ†, aᵢ†} = 0`, before the full CAR are stated in
-`CanonicalAnticommutationRelations.lean`). -/
-@[simp]
-theorem create_create_basisState_self (i : Mode) (n : Occupation Mode) :
-    create i (create i (basisState n)) = 0 := by
-  by_cases h : i ∈ n
-  · rw [create_basisState_of_mem h, map_zero]
-  · have hmem : i ∈ insertOccupation i n := Finset.mem_insert_self i n
-    rw [create_basisState_of_not_mem h, map_smul, create_basisState_of_mem hmem, smul_zero]
-
 /-- Creation and annihilation have conjugate-transpose occupation coefficients, for arbitrary modes. -/
 theorem star_matrixCoeff_create_eq_matrixCoeff_annihilate
     (i : Mode) (m n : Occupation Mode) :

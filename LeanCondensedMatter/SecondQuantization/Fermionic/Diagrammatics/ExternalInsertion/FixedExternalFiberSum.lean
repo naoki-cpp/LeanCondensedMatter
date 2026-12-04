@@ -29,12 +29,12 @@ factor carries the fixed-label constraint. -/
 theorem externalInsertionDysonCoefficient_eq_sum_externalSupportFiber
     {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     externalInsertionDysonCoefficient ε β g externalLabel externalTime n =
       ∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ},
         ∑ p : {ext : ExternalInsertionDiagram
-              (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) E n T.1 //
+              (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T.1 //
               HasNoVacuumComponent ext.vertexGraph} ×
               QuarticDiagram (QuarticVertexLabel Mode) n
                 ((Finset.univ : Finset (Fin n)) \ T.1),
@@ -61,16 +61,9 @@ theorem externalInsertionDysonCoefficient_eq_sum_externalSupportFiber
         (fun _ => by simp)
         (fun d => d.dysonAmplitude ε β g externalTime)).symm
   unfold externalInsertionDysonCoefficient
-  rw [hfixed]
-  rw [ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber]
-  apply Finset.sum_congr rfl
-  intro T _
-  apply Finset.sum_congr rfl
-  intro p _
-  have hlabel :
-      ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm p).1.externalLabel =
-        p.1.1.externalLabel := rfl
-  rw [hlabel]
+  rw [hfixed, ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber]
+  exact Finset.sum_congr rfl (fun T _ =>
+    Finset.sum_congr rfl (fun p _ => rfl))
 
 open Classical in
 /-- Group the external-support fibers by their number of interaction vertices.
@@ -80,13 +73,13 @@ external/vacuum slot-shuffle decomposition. No amplitude product is asserted her
 theorem externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFiber
     {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
     externalInsertionDysonCoefficient ε β g externalLabel externalTime n =
       ∑ m ∈ Finset.range (n + 1),
         ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)),
           ∑ p : {ext : ExternalInsertionDiagram
-                (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) E n T //
+                (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T //
                 HasNoVacuumComponent ext.vertexGraph} ×
                 QuarticDiagram (QuarticVertexLabel Mode) n
                   ((Finset.univ : Finset (Fin n)) \ T),
@@ -101,7 +94,7 @@ theorem externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFib
   rw [externalInsertionDysonCoefficient_eq_sum_externalSupportFiber]
   let F : Finset (Fin n) → ℂ := fun T =>
     ∑ p : {ext : ExternalInsertionDiagram
-          (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) E n T //
+          (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T //
           HasNoVacuumComponent ext.vertexGraph} ×
           QuarticDiagram (QuarticVertexLabel Mode) n
             ((Finset.univ : Finset (Fin n)) \ T),
@@ -133,11 +126,11 @@ the shuffle sum with a product of separate integrals is the subsequent analytic 
 theorem externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle
     {E : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ) (m k : ℕ) :
     (∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin (m + k))),
       ∑ p : {ext : ExternalInsertionDiagram
-            (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
+            (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
             HasNoVacuumComponent ext.vertexGraph} ×
             QuarticDiagram (QuarticVertexLabel Mode) (m + k)
               ((Finset.univ : Finset (Fin (m + k))) \ T),
@@ -150,7 +143,7 @@ theorem externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSuppor
         else 0) =
       ∑ shuffle : Combinatorics.SlotShuffle m k,
         ∑ q : {ext : ExternalInsertionDiagram
-              (ExternalFieldLabel Mode) (QuarticVertexLabel Mode) E m
+              (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
               (Finset.univ : Finset (Fin m)) //
               HasNoVacuumComponent ext.vertexGraph} ×
               OrderedQuarticDiagramData (QuarticVertexLabel Mode) k,

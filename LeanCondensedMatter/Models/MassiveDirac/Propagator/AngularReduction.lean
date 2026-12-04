@@ -41,19 +41,19 @@ open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
-@[simp] theorem pauliGreenDenominatorOfRegulator_polar
+theorem pauliGreenDenominatorOfRegulator_polar
     (v m p θ probeEnergy regulator : ℝ) :
     pauliGreenDenominatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy regulator =
       pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator := by
   simp [pauliGreenDenominatorOfRegulator]
 
-@[simp] theorem pauliGreenScalarCoefficientOfRegulator_polar
+theorem pauliGreenScalarCoefficientOfRegulator_polar
     (v m p θ probeEnergy regulator : ℝ) :
     pauliGreenScalarCoefficientOfRegulator v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy regulator =
       pauliGreenScalarCoefficientOfRegulator v m p 0 probeEnergy regulator := by
-  simp [pauliGreenScalarCoefficientOfRegulator]
+  simp [pauliGreenScalarCoefficientOfRegulator, pauliGreenDenominatorOfRegulator_polar]
 
 /-- Polar-angle dependence of every Pauli-vector Green coefficient. The `y` channel shares the
 positive-x-axis radial amplitude of the `x` channel, while the `z` channel is angle independent. -/

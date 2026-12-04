@@ -189,20 +189,20 @@ for the mechanism, not consequences of the finite kinetic benchmark.
 
 ## Existing repository boundary
 
-`Analysis.Matrix.CartesianProjectors` uses Mathlib's finite-coordinate outer products
+`LinearAlgebra.Matrix.CartesianProjectors` uses Mathlib's finite-coordinate outer products
 and owns their unnormalized transverse complements over commutative rings, with scaled
 idempotence and mutual annihilation even at zero momentum. The spherical `t₂g` realization
 under `Models.OrbitalRelaxation.Finite` supplies `transverse_eq_orbitalHamiltonian`
 and `t2gHamiltonian_spectral_decomposition` for the assumed Cartesian matrix model.
 
-`Analysis.Geometry.FiniteAngularKernel` owns the gain-minus-loss collision action,
+`Geometry.FiniteAngularKernel` owns the gain-minus-loss collision action,
 `AngularKernelMoments`, and the conditional coordinate and traceless-quadratic eigenmode
 identities. The octahedral model proves the moment hypotheses for its six-direction kernel
 and consumes this general finite algebra; neither module proves the continuous all-directions
 Funk–Hecke theorem.
 
 The normalized continuous spherical-coordinate average and its Cartesian fourth moments
-live in `Analysis.Geometry.SphericalMoments`.
+live in `Geometry.SphericalMoments`.
 [`Models/OrbitalRelaxation/SphereMoments.lean`](../../LeanCondensedMatter/Models/OrbitalRelaxation/SphereMoments.lean)
 proves `sphericalAverage_orbitalDoubleCommutator` and
 `orbitalRate_eq_sphericalAverage`: the physical double commutator has its
@@ -223,7 +223,7 @@ incoming directions, or a microscopic kinetic closure.
 
 `QuantumTheory.DensityOperator` and finite-dimensional expectations provide
 state-level foundations. `QuantumTheory.SpinHalf.spinMatrix` provides the
-physical spin-1/2 normalization, while `Analysis.Matrix.Pauli` provides
+physical spin-1/2 normalization, while `LinearAlgebra.Matrix.Pauli` provides
 dimensionless representation matrices. The existing
 `Analysis.Fourier.AngularHarmonics` API concerns a two-dimensional polar
 angle; it does not supply the three-dimensional sphere moments needed here.

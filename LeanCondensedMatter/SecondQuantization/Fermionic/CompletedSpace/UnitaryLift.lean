@@ -29,7 +29,7 @@ private def completedExteriorRepresentation :
   ExteriorAlgebra.lift ℂ ⟨completedCreateField.toLinearMap, fun v => by
     have h := completedAnticomm_createField_createField v v
     have htwo : (2 : ℂ) • (completedCreateField v * completedCreateField v) = 0 := by
-      simpa only [ScalarExchange.zetaCommutator, neg_one_smul, sub_neg_eq_add,
+      simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add,
         two_smul] using h
     exact (smul_eq_zero.mp htwo).resolve_left (by norm_num)⟩
 
@@ -76,7 +76,7 @@ private theorem completedExterior_annihilate (v : Common.CompletedFock Mode)
       rw [completedExterior_create]
       have h := congrArg (fun T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode =>
         T (completedExterior x)) (completedAnticomm_adjoint_createField v w)
-      simp only [ScalarExchange.zetaCommutator, neg_one_smul, sub_neg_eq_add, add_apply,
+      simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
         mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply, hx] at h
       have hc : AlgebraicFock.annihilate _ v (AlgebraicFock.create _ w x) =
           inner ℂ v w • x - AlgebraicFock.create _ w (AlgebraicFock.annihilate _ v x) :=
@@ -91,15 +91,6 @@ private theorem inner_completedExterior_create (v : Common.CompletedFock Mode)
         (completedExterior (AlgebraicFock.annihilate _ v y)) := by
   rw [completedExterior_create, ← ContinuousLinearMap.adjoint_inner_right,
     ← ContinuousLinearMap.star_eq_adjoint, completedExterior_annihilate]
-
-/-- Exterior transport by a one-particle isometry preserves the realized Fock inner product. -/
-theorem inner_completedExterior_map (e : Common.CompletedFock Mode →ₗᵢ[ℂ]
-    Common.CompletedFock Mode) (x y : AlgebraicFock (Common.CompletedFock Mode)) :
-    inner ℂ (completedExterior (ExteriorAlgebra.map e.toLinearMap x))
-      (completedExterior (ExteriorAlgebra.map e.toLinearMap y)) =
-        inner ℂ (completedExterior x) (completedExterior y) := by
-  exact AlgebraicFock.inner_realization_map_eq completedExterior completedExterior e
-    inner_completedExterior_create inner_completedExterior_create rfl x y
 
 private theorem completedExterior_denseRange :
     DenseRange (completedExterior (Mode := Mode)) := by
@@ -145,7 +136,8 @@ private theorem norm_completedExterior_map
     (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode)
     (x : AlgebraicFock (Common.CompletedFock Mode)) :
     ‖completedExterior (exteriorUnitary e x)‖ = ‖completedExterior x‖ := by
-  have h := inner_completedExterior_map e.toLinearIsometry x x
+  have h := AlgebraicFock.inner_realization_map_eq completedExterior completedExterior
+    e.toLinearIsometry inner_completedExterior_create inner_completedExterior_create rfl x x
   change inner ℂ (completedExterior (exteriorUnitary e x))
     (completedExterior (exteriorUnitary e x)) = inner ℂ (completedExterior x)
       (completedExterior x) at h

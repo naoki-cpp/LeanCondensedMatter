@@ -89,10 +89,13 @@ theorem heisenbergTransportOrbitalAngularMomentum_apply
   calc
     _ = _root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity
         (orbitalAngularMomentum X P u v) N (d f) := by
-          exact congrArg
-            (fun L : Test →ₗ[ℂ] (V →ₗ[ℂ] V) =>
-              _root_.ConservationLaw.localizedQuantityFunctional L
-                (orbitalAngularMomentum X P u v) f) hvelocity
+          have hf : heisenbergEvolution ℏ h (M f) =
+              LinearMap.symmetrizedProduct (K := ℂ) (N (d f)) velocity := by
+            simpa only [LinearMap.comp_apply,
+              _root_.ConservationLaw.localizedQuantityFunctional_apply] using
+              LinearMap.congr_fun hvelocity f
+          simp only [heisenbergTransportFunctional_apply,
+            _root_.ConservationLaw.localizedQuantityFunctional_apply, hf]
     _ = _ := by
       rw [_root_.ConservationLaw.nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction]
       simp only [LinearMap.add_apply]

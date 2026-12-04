@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 import Mathlib.Tactic.Abel
@@ -69,7 +69,7 @@ theorem numberOperator_eq_diagonalOperator (i : Mode) :
 /-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
 theorem numberOperator_comp_self (i : Mode) :
     (numberOperator i).comp (numberOperator i) = numberOperator i := by
-  simp only [numberOperator_eq_diagonalOperator, Finsupp.diagonalOperator_comp]
+  simp only [numberOperator_eq_diagonalOperator, ← Module.End.mul_eq_comp, ← map_mul]
   congr 1
   funext n
   by_cases hi : i ∈ n <;> simp [hi]

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
+import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation
@@ -91,8 +91,9 @@ theorem grandCanonicalGibbsExpectation_create_comp_annihilate_concrete
           (1 - Complex.exp (((-(ε j - μ) * β : ℝ) : ℂ)))⁻¹
       else 0 := by
   have hrotate := FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate
-    ε β μ (.create i) (annihilate j)
-  simp only [FreeThermalField.operator, FreeThermalField.kmsFactor] at hrotate
+    ε β μ (.creation i) (annihilate j)
+  simp only [FreeThermalField.operator, Common.FieldLabel.ladderOperator,
+    FreeThermalField.kmsFactor] at hrotate
   rw [hrotate,
     grandCanonicalGibbsExpectation_annihilate_comp_create_concrete ε β μ hpos j i]
   by_cases hij : i = j

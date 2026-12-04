@@ -5,20 +5,18 @@ second quantization.
 
 ## Quadratic normalization
 
-`Analysis/Algebra/QuadraticNormalization.lean` owns
-`Algebra.inv_smul_mul_self_eq_one`: if `H * H = E ^ 2 • 1` and `E ≠ 0`,
-then `E⁻¹ • H` squares to the identity in a semiring algebra over a field.
-The same module owns `Algebra.quadratic_shift_mul_projector` and
-`Algebra.quadratic_projector_isIdempotent`, together with the complementary-projector
-identity and complete orthogonal family theorem, for associative ring algebras over
-characteristic-zero fields. Massive Dirac and Rashba-exchange models supply
-their respective quadratic-energy identities as hypotheses, without a Pauli-specific wrapper.
+`RingTheory/Idempotents/Involution.lean` owns quadratic normalization to an involution and shifted
+projector eigenvalue identities. Half-sums of involutions are idempotent whenever two is invertible
+in the scalar field; complementary half-sums resolve the identity for arbitrary algebra elements.
+`Algebra.involution_half_sums_completeOrthogonalIdempotents` gives orthogonality for complete
+families of pairwise opposite involutions. The two-band API supplies the normalized involutions
+from the quadratic-energy identity.
 
 ## Fixed-sign commutator algebra
 
 The ordinary associative commutator is available through Mathlib's
 Lie bracket `⁅A, B⁆ = A * B - B * A`. The project-specific
-`ScalarExchange.zetaCommutator` in `Analysis/Algebra/ScalarExchange.lean`
+`ScalarExchange.zetaCommutator` in `Algebra/ScalarExchange.lean`
 expresses `A * B - ζ • (B * A)` for complex algebras, with the ordinary
 bracket recovered at `ζ = 1`. Second-quantization consumers select
 the exchange scalar through `Statistics.zetaInt`.
@@ -29,7 +27,7 @@ the exchange scalar through `Statistics.zetaInt`.
 and normalization of summable real weights (`Normalization.lean`). Reindexing, fiberwise sums,
 and justified countable-sum exchange use Mathlib directly.
 
-`Analysis/Operator/Spectral/` provides compact self-adjoint spectral decomposition with countable
+`OperatorTheory/Spectral/` provides compact self-adjoint spectral decomposition with countable
 nonzero spectrum, finite multiplicities, eigenvector reconstruction, kernel completion, arbitrary
 Hilbert-basis comparison, and positivity results.
 
@@ -49,25 +47,19 @@ Basis independence is reduced to the existing Hilbert--Schmidt layer: the diagon
 chosen Hilbert basis. Basis choices remain witnesses rather than mathematical data stored in the
 operator property.
 
-`ContinuousLinearMap.SpectralTraceClass` is the self-adjoint specialization of the general
-trace-class API: it stores `IsTraceClass T` and symmetry, while compactness is derived from general
-trace-class compactness and spectral summability is derived from the compact self-adjoint
-characterization. Its real-valued `spectralTrace` supplies eigenvalue-sum formulas, positivity,
-and Hilbert-basis formulas; it does not define a second
-bundled trace value. The neutral Hilbert-basis diagonal operator construction is owned by
-`Analysis/Operator/Diagonal.lean`.
+The self-adjoint spectral formulas use `IsTraceClass T` and explicit self-adjointness. The real-valued `spectralTrace` supplies eigenvalue-sum formulas, not a second bundled trace value. The neutral Hilbert-basis diagonal operator construction is owned by
+`OperatorTheory/Diagonal.lean`.
 
 For `hT : IsTraceClass T`, `hT.traceNorm` is the basis-independent trace norm, defined from the
 canonical squared Hilbert--Schmidt norm of `sqrt(|T|)`. Its Hilbert-basis diagonal formula is
 exposed directly, without a second basis-relative trace-norm wrapper. The compact self-adjoint specialization identifies general trace-class membership with absolute
-spectral summability and the general trace norm with the absolute eigenvalue sum. For positive bundled
-spectral trace-class operators, that trace norm agrees with the spectral trace. The basis-independent
+spectral summability and the general trace norm with the absolute eigenvalue sum. For positive trace-class operators, that trace norm agrees with the spectral trace. The basis-independent
 general complex trace is the absolutely convergent Hilbert-basis diagonal sum and agrees, on compact
 self-adjoint operators, with the real spectral trace after coercion to `ℂ`.
 
 ## Hilbert--Schmidt operators
 
-`Analysis/Operator/Ideals/HilbertSchmidt.lean` provides basis-independent Hilbert--Schmidt membership, adjoint
+`OperatorAlgebra/Ideals/HilbertSchmidt.lean` provides basis-independent Hilbert--Schmidt membership, adjoint
 invariance, closure under bounded composition, compactness, the canonical squared norm with direct
 Hilbert-basis `Summable`/`HasSum` formulas, the pairing `innerHS`, and comparison with spectral trace
 on the compact self-adjoint overlap.
@@ -101,7 +93,7 @@ This does not yet define a Fredholm determinant for arbitrary trace-class operat
 
 ## Functional calculus and bounded Dyson theory
 
-`Analysis/FunctionalCalculus/` owns reusable bounded self-adjoint functional-calculus facts used by
+`OperatorAlgebra/FunctionalCalculus.lean` owns reusable bounded self-adjoint functional-calculus facts used by
 Gibbs and entropy constructions.
 
 `Analysis/Dyson/` owns generic Banach-algebra Dyson coefficients, factorial bounds, summability,
@@ -129,7 +121,7 @@ domains, with a dense algebraic core and algebraic/completed compatibility.
 These results do not amount to a general unbounded spectral theory. Mathlib's
 `LinearPMap.comp` requires the full inner domain to map into the outer domain;
 the project-local `LinearPMap.compOnDomain` instead restricts to the natural
-operator-product domain in `Analysis/Operator/Unbounded/Composition.lean`.
+operator-product domain in `LinearAlgebra/LinearPMap/Composition.lean`.
 The current project has not established a general unbounded functional calculus,
 spectral-measure calculus, semibounded quadratic-form framework, or positive
 heat-semigroup construction from arbitrary self-adjoint unbounded generators.
@@ -139,7 +131,7 @@ continuous unitary evolution from a self-adjoint `LinearPMap` without an unbound
 calculus, and it does not define `exp (-β H)`. In particular, the heat operator must not be
 introduced by formally analytically continuing Stone evolution or by a power series of unbounded
 operator products.
-The public package is `Analysis/Operator/Unbounded.lean`. `BoundedResolvent.lean` owns
+The public package is `OperatorTheory/Unbounded.lean`. `BoundedResolvent.lean` owns
 bounded nonreal resolvents and Cayley theory; `ResolventApproximation.lean` owns bounded
 resolvent approximations; `ResolventEvolution.lean` owns the construction of strongly continuous
 unitary evolution, its convergence, domain transport and generator proofs. The package also
@@ -164,7 +156,7 @@ Kβ (b i) = exp (-β E i) • b i
 ```
 
 The quantum Gibbs layer now uses this basis action at the general trace-class boundary:
-`isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action` identifies `IsTraceClass Kβ` exactly
+`ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights` identifies `IsTraceClass Kβ` exactly
 with Boltzmann summability, and
 `heatTrace_eq_eigenbasisPartitionFunction_of_basis_action` identifies the canonical complex trace
 with the pure-point partition function. For explicit pure-point heat data,

@@ -15,5 +15,5 @@ set_option linter.style.header false
 
 Second-quantized hopping Hamiltonians, bounded finite-lattice realizations and evolution,
 Peierls currents and contacts, rank-one operators, and geometric current aggregation.
-One-particle hopping geometry is provided by `Analysis.Geometry.DiscreteLattice`.
+One-particle hopping geometry is provided by `Geometry.Lattice.Discrete`.
 -/

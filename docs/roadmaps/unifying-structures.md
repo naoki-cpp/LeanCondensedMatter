@@ -68,7 +68,7 @@ existing zero-source formal partition series, the new object must carry physical
 external-insertion semantics.
 
 Current anchors: [finite connected decompositions](../../LeanCondensedMatter/Combinatorics/Cumulant/ConnectedDecomposition.lean),
-[formal-log/cumulant bridge](../../LeanCondensedMatter/Analysis/PowerSeries/Cumulant.lean),
+[formal-log/cumulant bridge](../../LeanCondensedMatter/RingTheory/PowerSeries/Cumulant.lean),
 and [linked-cluster roadmap](linked-cluster-theorem.md).
 
 Implementation gate: first exhibit pre-normalized external-insertion moments and a
@@ -152,7 +152,7 @@ up to the chosen connection and sign convention. Such a construction does
 not require a globally smooth eigenvector frame.
 
 Current anchors: [periodic Bloch projectors](../../LeanCondensedMatter/Transport/Topology.lean)
-and [pointwise Berry curvature](../../LeanCondensedMatter/Analysis/Operator/BerryGeometry.lean).
+and [pointwise Berry curvature](../../LeanCondensedMatter/Geometry/Berry/Pointwise.lean).
 
 Implementation gate: first bridge an existing projector consumer to a
 frame-independent curvature theorem, fixing signs and identifying whether

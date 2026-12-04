@@ -1,0 +1,136 @@
+import Mathlib.Order.Partition.Finpartition
+
+set_option linter.style.header false
+
+/-!
+# Reindexing finite set partitions
+
+Partitions transported along embeddings of finite supports, with a specialization to partitions
+of a finite type and its equivalent finite subset.
+-/
+
+namespace Finpartition
+
+variable {α β : Type*} [DecidableEq α] [DecidableEq β]
+
+/-- An embedding of ambient types transports partitions of any finite support onto partitions
+of its image. No finiteness assumption on either ambient type is needed. -/
+noncomputable def reindexEmbeddingEquiv
+    (s : Finset α) (t : Finset β) (emb : α ↪ β) (ht : s.map emb = t) :
+    Finpartition s ≃ Finpartition t := by
+  classical
+  let part := (Finset.mapEmbedding emb).toEmbedding
+  let g : Finset β → Finset α := fun T => s.filter (fun i => emb i ∈ T)
+  have hgf (B : Finset α) (hB : B ⊆ s) : g (part B) = B := by
+    ext i
+    change i ∈ s.filter (fun j => emb j ∈ B.map emb) ↔ i ∈ B
+    rw [Finset.mem_filter, Finset.mem_map']
+    exact ⟨And.right, fun hi => ⟨hB hi, hi⟩⟩
+  have hfg (T : Finset β) (hT : T ⊆ t) : part (g T) = T := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hx
+      exact (Finset.mem_filter.mp hi).2
+    · intro hx
+      have hxt := hT hx
+      rw [← ht] at hxt
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hxt
+      exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, hx⟩, rfl⟩
+  let forward (π : Finpartition s) : Finpartition t :=
+    Finpartition.ofExistsUnique (π.parts.map part)
+      (by
+        intro T hT
+        obtain ⟨B, hB, rfl⟩ := Finset.mem_map.mp hT
+        rw [← ht]
+        exact (Finset.map_subset_map).2 (π.le hB))
+      (by
+        intro x hx
+        rw [← ht] at hx
+        obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hx
+        obtain ⟨B, hB, hiB⟩ := π.exists_mem hi
+        refine ⟨part B, ⟨Finset.mem_map.mpr ⟨B, hB, rfl⟩,
+          (Finset.mem_map' emb).2 hiB⟩, ?_⟩
+        rintro T ⟨hT, hiT⟩
+        obtain ⟨C, hC, rfl⟩ := Finset.mem_map.mp hT
+        exact congrArg part (π.eq_of_mem_parts hC hB ((Finset.mem_map' emb).1 hiT) hiB))
+      (by
+        intro hEmpty
+        obtain ⟨B, hB, hBEmpty⟩ := Finset.mem_map.mp hEmpty
+        exact π.ne_empty hB (Finset.map_eq_empty.mp hBEmpty))
+  let backward (σ : Finpartition t) : Finpartition s :=
+    Finpartition.ofExistsUnique (σ.parts.image g)
+      (by
+        intro T hT
+        obtain ⟨B, _, rfl⟩ := Finset.mem_image.mp hT
+        exact Finset.filter_subset _ _)
+      (by
+        intro i hi
+        have hit : emb i ∈ t := ht ▸ (Finset.mem_map' emb).2 hi
+        obtain ⟨B, hB, hiB⟩ := σ.exists_mem hit
+        refine ⟨g B, ⟨Finset.mem_image.mpr ⟨B, hB, rfl⟩,
+          Finset.mem_filter.mpr ⟨hi, hiB⟩⟩, ?_⟩
+        rintro T ⟨hT, hiT⟩
+        obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hT
+        exact congrArg g (σ.eq_of_mem_parts hC hB (Finset.mem_filter.mp hiT).2 hiB))
+      (by
+        intro hEmpty
+        obtain ⟨B, hB, h⟩ := Finset.mem_image.mp hEmpty
+        apply σ.ne_empty hB
+        rw [← hfg B (σ.le hB), h]
+        rfl)
+  refine ⟨forward, backward, ?_, ?_⟩
+  · intro π
+    apply Finpartition.ext
+    change (π.parts.map part).image g = π.parts
+    rw [Finset.map_eq_image, Finset.image_image]
+    exact (Finset.image_congr (g := id) (fun B hB => hgf B (π.le hB))).trans Finset.image_id
+  · intro σ
+    apply Finpartition.ext
+    change (σ.parts.image g).map part = σ.parts
+    rw [Finset.map_eq_image, Finset.image_image]
+    exact (Finset.image_congr (g := id) (fun T hT => hfg T (σ.le hT))).trans Finset.image_id
+
+variable [Fintype α]
+
+/-- Transport partitions of a finite type to partitions of an equivalent finite subset. -/
+noncomputable def reindexUnivEquiv
+    (S : Finset β) (e : α ≃ ↥S) :
+    Finpartition (Finset.univ : Finset α) ≃ Finpartition S := by
+  let emb : α ↪ β :=
+    ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
+  refine reindexEmbeddingEquiv Finset.univ S emb ?_
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp hx
+    exact (e i).2
+  · intro hx
+    refine Finset.mem_map.mpr ⟨e.symm ⟨x, hx⟩, Finset.mem_univ _, ?_⟩
+    exact congrArg Subtype.val (e.apply_symm_apply ⟨x, hx⟩)
+
+/-- The induced equivalence between the individual block families. -/
+noncomputable def reindexUnivPartsEquiv
+    (S : Finset β) (e : α ≃ ↥S)
+    (π : Finpartition (Finset.univ : Finset α)) :
+    π.parts ≃ (reindexUnivEquiv S e π).parts := by
+  classical
+  let emb : α ↪ β :=
+    ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
+  exact Finset.equivMap (Finset.mapEmbedding emb).toEmbedding π.parts
+
+/-- Reindexing preserves the cardinality of each block. -/
+theorem reindexUnivPartsEquiv_card
+    (S : Finset β) (e : α ≃ ↥S) (π : Finpartition (Finset.univ : Finset α))
+    (B : π.parts) : (reindexUnivPartsEquiv S e π B).1.card = B.1.card :=
+  Finset.card_map _
+
+/-- Every predicate on block cardinalities is invariant under reindexing. -/
+theorem reindexUniv_forall_part_card
+    (S : Finset β) (e : α ≃ ↥S) (π : Finpartition (Finset.univ : Finset α))
+    (P : ℕ → Prop) :
+    (∀ B : π.parts, P B.1.card) ↔ ∀ T : (reindexUnivEquiv S e π).parts, P T.1.card :=
+  (reindexUnivPartsEquiv S e π).forall_congr fun B => by
+    rw [reindexUnivPartsEquiv_card]
+
+end Finpartition

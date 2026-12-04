@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Spectral
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Ops
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
 
 /-!
@@ -19,25 +19,10 @@ open scoped ComplexOrder
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-private theorem trace_comp_right_norm_le
-    (ρ : DensityOperator H) (A : H →L[ℂ] H) :
-    ‖(ρ.isTraceClass.comp_right A).trace‖ ≤ ‖A‖ := by
-  simpa only [ρ.traceNorm_eq_one, mul_one] using
-    ρ.isTraceClass.norm_trace_comp_right_le A
-
-/-- The normalized complex expectation functional associated with a density operator.
-Its canonical value on `A` is the general trace-class trace `Tr(ρA)`. -/
+/-- The normalized trace pairing of a density operator. -/
 noncomputable def DensityOperator.expectation (ρ : DensityOperator H) :
     (H →L[ℂ] H) →L[ℂ] ℂ :=
-  IsBoundedLinearMap.toContinuousLinearMap
-    (fun A : H →L[ℂ] H => (ρ.isTraceClass.comp_right A).trace)
-    { map_add := fun A B => by
-        simpa only [mul_add] using
-          (ρ.isTraceClass.comp_right A).trace_add (ρ.isTraceClass.comp_right B)
-      map_smul := fun c A => by
-        simpa only [smul_eq_mul, mul_smul_comm] using
-          (ρ.isTraceClass.comp_right A).trace_smul c
-      bound := ⟨1, zero_lt_one, fun A => by simpa using trace_comp_right_norm_le ρ A⟩ }
+  ρ.isTraceClass.tracePairing
 
 /-- The canonical expectation is the general trace-class trace `Tr(ρA)`. -/
 theorem DensityOperator.expectation_apply (ρ : DensityOperator H) (A : H →L[ℂ] H) :
@@ -52,13 +37,18 @@ theorem DensityOperator.expectation_comp_rotate_of_intertwine
     ρ.expectation (C.comp A) = q * ρ.expectation (A.comp C) := by
   change ρ.op * C = q • (C * ρ.op) at hcomm
   rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
+  let X : traceClassSubmodule (H := H) :=
+    ⟨C * (ρ.op * A), (ρ.isTraceClass.comp_right A).comp_left C⟩
   calc
-    _ = (((ρ.isTraceClass.comp_right A).comp_left C).smul q).trace := by
-      apply IsTraceClass.trace_congr
+    _ = traceClassTrace (q • X) := by
+      change traceClassTrace (⟨ρ.op * (C * A), ρ.isTraceClass.comp_right (C.comp A)⟩ :
+        traceClassSubmodule (H := H)) = traceClassTrace (q • X)
+      apply congrArg (traceClassTrace (H := H))
+      apply Subtype.ext
       change ρ.op * (C * A) = q • (C * (ρ.op * A))
       rw [← mul_assoc, hcomm, smul_mul_assoc, mul_assoc]
     _ = q * ((ρ.isTraceClass.comp_right A).comp_left C).trace :=
-      ((ρ.isTraceClass.comp_right A).comp_left C).trace_smul q
+      map_smul (traceClassTrace (H := H)) q X
     _ = _ := by
       simpa only [← ContinuousLinearMap.mul_def, mul_assoc] using
         congrArg (fun z : ℂ => q * z) ((ρ.isTraceClass.comp_right A).trace_comp_comm C).symm
@@ -66,19 +56,10 @@ theorem DensityOperator.expectation_comp_rotate_of_intertwine
 /-- The spectral series of a bounded operator sums to its density-state expectation. -/
 theorem DensityOperator.hasSum_expectation_term (ρ : DensityOperator H) (A : H →L[ℂ] H) :
     HasSum (fun a : EigenvectorIndex ρ.op => (a.1.1 : ℂ) *
-      (inner ℂ (eigenvectorFamily ρ.spectralTraceClass.compact a)
-        (A (eigenvectorFamily ρ.spectralTraceClass.compact a)) : ℂ)) (ρ.expectation A) := by
+      (inner ℂ (eigenvectorFamily ρ.isTraceClass.isCompact a)
+        (A (eigenvectorFamily ρ.isTraceClass.isCompact a)) : ℂ)) (ρ.expectation A) := by
   rw [ρ.expectation_apply]
   exact ρ.isTraceClass.hasSum_trace_comp_right_eigenvector ρ.isSelfAdjoint A
-
-/-- The canonical trace expectation has the usual spectral eigenvalue expansion. -/
-theorem DensityOperator.expectation_eq_spectral_tsum
-    (ρ : DensityOperator H) (A : H →L[ℂ] H) :
-    ρ.expectation A =
-      ∑' a : EigenvectorIndex ρ.op, (a.1.1 : ℂ) *
-        (inner ℂ (eigenvectorFamily ρ.spectralTraceClass.compact a)
-          (A (eigenvectorFamily ρ.spectralTraceClass.compact a)) : ℂ) :=
-  (ρ.hasSum_expectation_term A).tsum_eq.symm
 
 /-- The rank-one density expectation of any bounded operator is its vector
 matrix element. Self-adjointness of the operator is not required. -/
@@ -100,8 +81,9 @@ theorem DensityOperator.expectation_pure
 
 /-- Expectations are contractive in the operator norm. -/
 theorem DensityOperator.norm_expectation_le (ρ : DensityOperator H) (A : H →L[ℂ] H) :
-    ‖ρ.expectation A‖ ≤ ‖A‖ :=
-  trace_comp_right_norm_le ρ A
+    ‖ρ.expectation A‖ ≤ ‖A‖ := by
+  rw [ρ.expectation_apply]
+  simpa only [ρ.traceNorm_eq_one, mul_one] using ρ.isTraceClass.norm_trace_comp_right_le A
 
 /-- The expectation of the identity operator is one. -/
 @[simp]
@@ -138,13 +120,13 @@ theorem DensityOperator.expectation_nonneg_of_isPositive
 theorem DensityOperator.hasSum_real_expectation (ρ : DensityOperator H) (A : Observable H) :
     HasSum (fun a : EigenvectorIndex ρ.op =>
       a.1.1 * diagonalExpectationValue A.1 A.2
-        (eigenvectorFamily ρ.spectralTraceClass.compact a))
+        (eigenvectorFamily ρ.isTraceClass.isCompact a))
       (Complex.selfAdjointEquiv ⟨ρ.expectation A.1,
         ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩) := by
-  exact ρ.isTraceClass.hasSum_real_trace_comp_right_eigenvector ρ.isSelfAdjoint A.1 A.2
-    (by simpa only [DensityOperator.expectation_apply] using
-      (Complex.coe_selfAdjointEquiv
-        ⟨ρ.expectation A.1, ρ.expectation_isSelfAdjoint_of_isSymmetric A.2.isSymmetric⟩).symm)
+  apply Complex.hasSum_ofReal.mp
+  rw [Complex.coe_selfAdjointEquiv]
+  simpa only [Complex.ofReal_mul, coe_diagonalExpectationValue_right] using
+    ρ.hasSum_expectation_term A.1
 
 /-- Schrödinger and Heisenberg trace pairings agree for every unitary. -/
 theorem DensityOperator.expectation_unitaryConjugate (ρ : DensityOperator H)

@@ -36,8 +36,7 @@ Compactness, self-adjointness, spectral summability, and spectral trace `1` are 
 
 The model is dimension-independent. Purity is the lossless real trace `Tr(ρ²)`. Its characterization is
 `QuantumTheory.isPureDensity_iff_purity_eq_one`; in finite dimensions,
-`QuantumTheory.DensityOperator.linearMap_trace_sq_eq_purity` identifies the ordinary matrix-trace
-quantity `Tr(ρ²)` with the same dimension-independent purity API.
+`DensityOperator.expectation_op` together with `DensityOperator.expectation_eq_linearMap_trace` identifies the ordinary matrix trace `Tr(ρ²)` with the same dimension-independent purity API.
 
 `QuantumTheory.pure` embeds a normalized state-vector representative as the rank-one projector
 `|ψ⟩⟨ψ|`. This is not purification of a mixed state on an enlarged Hilbert space.
@@ -231,7 +230,7 @@ and later thermodynamic limits is documented in
 | Born event probability | `QuantumTheory.bornProbability` | `QuantumTheory/Postulates.lean` |
 | Density-state expectation | `DensityOperator.expectation` | `QuantumTheory/DensityOperator/Expectation.lean` |
 | Pure-state projector | `QuantumTheory.pure` | `QuantumTheory/DensityOperator/Pure.lean` |
-| Measurable POVM | `POVM H M` | `Analysis/Operator/POVM/Basic.lean` |
+| Measurable POVM | `POVM H M` | `OperatorTheory/POVM/Basic.lean` |
 | Von Neumann entropy | `QuantumTheory.vonNeumannEntropy` | `QuantumTheory/Entropy.lean` |
 | Gibbs operator | `QuantumTheory.gibbsOp` | `QuantumTheory/Gibbs/State.lean` |
 | Gibbs state | `QuantumTheory.gibbsState` | `QuantumTheory/Gibbs/State.lean` |

@@ -59,7 +59,7 @@ noncomputable def finiteKuboGreenwoodDirectionalConductivity
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (data : EnergyEigenbasisLehmannData system ι)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q ω η : ℝ) : ℂ :=
+    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) : ℂ :=
   finiteConductivityTableValue volume system.hbar ω η
     (finiteConductivityTableOfEigenbasis system data
       (boundedDirectionalResponseChannel system geometry direction K q))
@@ -72,7 +72,7 @@ theorem infiniteTimeAdiabaticDirectionalConductivity_eq_finiteKuboGreenwood
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (data : EnergyEigenbasisLehmannData system ι)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q ω η : ℝ) (hη : 0 < η) :
+    (K : LocallyFiniteOperator ℂ Site) (q ω η : ℝ) (hη : 0 < η) :
     infiniteTimeAdiabaticDirectionalConductivity volume
         system (eigenbasisNormalizedExpectation system data)
           geometry direction K q ω η =
@@ -85,7 +85,7 @@ theorem infiniteTimeAdiabaticDirectionalConductivity_eq_finiteKuboGreenwood
   unfold ResponseChannel.infiniteTimeAdiabaticResponse
   rw [infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-    system data _ _ ω η hη (eigenbasisTimeDomainSummable_of_finite system data _ _)]
+    system data _ _ ω η hη]
 end
 end Transport
 end Fermionic

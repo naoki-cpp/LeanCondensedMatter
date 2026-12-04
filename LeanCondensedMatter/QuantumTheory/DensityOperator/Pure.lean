@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.TraceClass.Trace
+import LeanCondensedMatter.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
 
 /-!
@@ -41,7 +41,7 @@ theorem pure_smul_of_norm_eq_one (ψ : ↥(Metric.sphere (0 : H) 1)) {c : ℂ} (
   change InnerProductSpace.rankOne ℂ (c • ψ.1) (c • ψ.1) =
     InnerProductSpace.rankOne ℂ ψ.1 ψ.1
   have hunit : (starRingEnd ℂ) c * c = 1 := by
-    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hc]
+    rw [Complex.conj_mul', hc]
     norm_num
   ext x
   simp only [InnerProductSpace.rankOne_apply, inner_smul_left, smul_smul]

@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints
-import LeanCondensedMatter.Combinatorics.PerfectPairing.Core
 
 set_option linter.style.header false
 
@@ -92,17 +91,10 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
       match pr with
       | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
       | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2)) := by
-  have h :=
-    (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
+  cases pr <;>
+    exact (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
       (PairingOn.splitPairEndpointEquiv e P Q)
-      (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) pr (by
-        cases pr with
-        | inl p => exact horder
-        | inr p => exact horder)
-  unfold PairingOn.ofSplitNormalizedPairEquiv
-  cases pr with
-  | inl p => simpa [PairingOn.splitPairEndpointEquiv] using h
-  | inr p => simpa [PairingOn.splitPairEndpointEquiv] using h
+      (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) _ horder
 
 /-- The contraction product of a pairing reassembled from two independent parts splits into
 two local contraction products when the corresponding normalized pair values agree.
@@ -127,21 +119,15 @@ theorem PairingOn.prod_pairs_ofSplit
     (∏ pr ∈ (PairingOn.ofSplit e P Q).pairs, value pr.1 pr.2) =
       (∏ pr ∈ P.pairs, leftValue pr.1 pr.2) *
       ∏ pr ∈ Q.pairs, rightValue pr.1 pr.2 := by
-  classical
-  calc
-    _ = ∏ pr : P.NormalizedPair ⊕ Q.NormalizedPair,
-        Sum.elim (fun p => leftValue p.1.1 p.1.2)
-          (fun q => rightValue q.1.1 q.1.2) pr := by
-      apply (PairingOn.ofSplit e P Q).prod_pairs_eq_prod_of_equiv
-        (PairingOn.ofSplitNormalizedPairEquiv e P Q) value
-      intro pr
-      cases pr with
+  have h := (PairingOn.ofSplit e P Q).prod_pairs_eq_prod_of_equiv
+    (PairingOn.ofSplitNormalizedPairEquiv e P Q) value
+    (Sum.elim (fun p => leftValue p.1.1 p.1.2) (fun q => rightValue q.1.1 q.1.2))
+    (fun pr => by cases pr with
       | inl p => exact hleft p
-      | inr q => exact hright q
-    _ = _ := by
-      rw [Fintype.prod_sum_type]
-      exact congrArg₂ (· * ·)
-        (P.prod_normalizedPair_eq_prod_pairs leftValue)
-        (Q.prod_normalizedPair_eq_prod_pairs rightValue)
+      | inr q => exact hright q)
+  rw [Fintype.prod_sum_type] at h
+  exact h.trans (congrArg₂ (· * ·)
+    (P.prod_normalizedPair_eq_prod_pairs leftValue)
+    (Q.prod_normalizedPair_eq_prod_pairs rightValue))
 
 end Combinatorics

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
+import LeanCondensedMatter.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import Mathlib.Analysis.Normed.Ring.Basic

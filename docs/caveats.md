@@ -6,17 +6,16 @@ applies.
 ## Quantum and operator analysis
 
 - **The real spectral trace is not the canonical trace API.**
-  `ContinuousLinearMap.SpectralTraceClass` is the self-adjoint specialization of general trace-class
-  membership; compactness and absolute spectral summability are derived. The canonical trace on
+  Self-adjoint trace-class operators use the general membership predicate with self-adjointness as a separate hypothesis; compactness and absolute spectral summability are derived. The canonical trace on
   general trace-class bounded operators is `IsTraceClass.trace : ℂ`. For self-adjoint trace-class
   operators, `IsTraceClass.realTrace : ℝ` is the lossless real form of that same trace.
   `spectralTrace` remains the eigenvalue sum with multiplicity and agrees, after coercion to `ℂ`,
   with the canonical complex trace on the self-adjoint specialization.
 
 - **Hilbert-basis diagonal operators are not trace-class-specific.**
-  `Analysis/Operator/Diagonal.lean` constructs the absolutely summable rank-one series and proves
-  its basis action and compactness. Positivity and spectral-trace packaging are separate adapters
-  under `Analysis/Operator/TraceClass/`.
+  `OperatorTheory/Diagonal.lean` constructs the absolutely summable rank-one series and proves
+  its basis action and compactness. Positivity and trace-class membership are separate adapters
+  under `OperatorAlgebra/TraceClass/`.
 
 - **The general trace-class API is not yet complete as a normed operator ideal.**
   `ContinuousLinearMap.IsTraceClass T` is implemented through Hilbert–Schmidt membership of
@@ -28,7 +27,7 @@ applies.
   left/right multiplication; completeness remains missing.
 
 - **Fredholm determinant support is diagonal, not general.**
-  `Analysis/Operator/Fredholm.lean` provides a genuinely infinite-dimensional determinant
+  `OperatorAlgebra/Fredholm.lean` provides a genuinely infinite-dimensional determinant
   for explicit absolutely summable diagonal coefficients `coeff i`, using the convergent product
   `∏' i, (1 + coeff i)`. This does not define a determinant for arbitrary compact, normal, or
   trace-class operators. Reindexing invariance is proved, but independence from an unrelated

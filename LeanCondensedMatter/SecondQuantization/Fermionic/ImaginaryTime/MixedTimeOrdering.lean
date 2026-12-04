@@ -1,10 +1,10 @@
-import LeanCondensedMatter.Combinatorics.Common.StableOrder
+import LeanCondensedMatter.Combinatorics.Order.Stable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TwoPoint
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 
 set_option linter.style.header false
 
@@ -44,7 +44,7 @@ theorem externalInsertionMixedAtomicOrderSign_eq_of_externalTimes {E n m : ℕ}
 restoring the fixed external/interaction atomic order. -/
 noncomputable def externalInsertionMixedTimeOrderedVertexComp {E n : ℕ}
     (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
@@ -56,7 +56,7 @@ noncomputable def externalInsertionMixedTimeOrderedVertexComp {E n : ℕ}
 factors. The number-conserving interaction vertices and the ordering sign are unchanged. -/
 theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : ℕ}
     (ε : Mode → ℝ) (μ : ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     externalInsertionMixedTimeOrderedVertexComp ε externalLabel externalTime q σ =
@@ -86,7 +86,8 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : 
     simp [a, externalFieldFamilyChemicalPotentialFactor]
   unfold externalInsertionMixedTimeOrderedVertexComp
   rw [funext hevent]
-  rw [ScalarExchange.list_prod_map_smul, hscalar,
+  rw [List.prod_hom₂ _ (fun (c : ℂ) (T : Module.End ℂ (OccupationFock Mode)) => c • T)
+    mul_smul_mul_comm (one_smul _ _) a _, hscalar,
     smul_comm (externalInsertionMixedAtomicOrderSign externalTime σ)]
 
 /-- Fermionic operator represented by one Common mixed event: an external field for a distinguished
@@ -94,7 +95,7 @@ event and an interaction-picture quartic vertex for an interaction event. -/
 noncomputable def twoPointTimedEventOperator {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     TwoPointTimedEvent n → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  externalInsertionTimedEventOperator (E := 1) ε (twoPointExternalLabels i j)
+  externalInsertionTimedEventOperator (E := 1) ε (Common.twoPointExternalLabels i j)
     (twoPointExternalTimes τ τ') q σ
 
 @[simp]
@@ -152,7 +153,7 @@ theorem mixedTimeOrderedVertexComp_eq_externalInsertion
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ =
       externalInsertionMixedTimeOrderedVertexComp (E := 1) ε
-        (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ := by
+        (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ := by
   simp only [mixedTimeOrderedVertexComp, externalInsertionMixedTimeOrderedVertexComp,
     orderedTwoPointTimedEvents_eq_externalInsertion,
     externalInsertionMixedAtomicOrderSign_twoPoint, twoPointTimedEventOperator]
@@ -167,10 +168,10 @@ two physical external-field factors. -/
 theorem externalFieldFamilyChemicalPotentialFactor_twoPoint {M : Type*}
     (μ τ τ' : ℝ) (i j : M) :
     externalFieldFamilyChemicalPotentialFactor μ
-      (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') =
+      (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') =
         twoPointChemicalPotentialFactor μ τ τ' := by
   rw [externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
-    twoPointExternalLabels_zero, twoPointExternalLabels_one,
+    Common.twoPointExternalLabels_zero, Common.twoPointExternalLabels_one,
     twoPointExternalTimes_zero, twoPointExternalTimes_one]
   change Complex.exp (-(τ : ℂ) * (μ : ℂ)) * Complex.exp ((τ' : ℂ) * (μ : ℂ)) = _
   rw [← Complex.exp_add, twoPointChemicalPotentialFactor]

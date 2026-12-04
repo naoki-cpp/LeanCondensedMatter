@@ -1,3 +1,4 @@
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
 
 set_option linter.style.header false
@@ -42,7 +43,7 @@ variable [AddCommGroup E] [Module ℝ E]
 `A_xy = w_xy A`; the factor `1/2` removes duplicate orientations. -/
 noncomputable def boundedDirectionalPeierlsHamiltonian
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (A : ℂ) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   (2 : ℂ)⁻¹ •
     ∑ x : Site, ∑ y : Site,
@@ -54,19 +55,20 @@ Hamiltonian, including onsite contributions. -/
 @[simp]
 theorem boundedDirectionalPeierlsHamiltonian_zero
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =
       boundedHoppingHamiltonian K := by
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  let A := fun x y : Site => D (K.amplitude x y • matrixUnit x y)
+  let A := fun x y : Site => D (K.amplitude x y • Finsupp.matrixUnit x y)
   have hswap : (∑ x : Site, ∑ y : Site, A y x) =
       ∑ x : Site, ∑ y : Site, A x y := Finset.sum_comm
   have hH : boundedHoppingHamiltonian K = ∑ x : Site, ∑ y : Site, A x y := by
     change D K.operator = _
-    rw [K.operator_eq_sum_matrixUnit]
-    simp only [map_sum, A]
+    rw [Finsupp.eq_sum_matrixUnit K.operator]
+    simp only [LocallyFiniteOperator.operator_single, one_smul,
+      LocallyFiniteOperator.amplitude_eq, map_sum, A]
   unfold boundedDirectionalPeierlsHamiltonian
-  simp only [mul_zero, boundedPeierlsBondHamiltonian, LocallyFiniteHopping.peierlsBondHamiltonian_zero,
+  simp only [mul_zero, boundedPeierlsBondHamiltonian, LocallyFiniteOperator.peierlsBondHamiltonian_zero,
     map_add]
   change (2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site, (A x y + A y x)) = _
   rw [hH]
@@ -78,7 +80,7 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
 source couples along another direction. -/
 noncomputable def boundedMixedDirectionalPeierlsCurrent
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (A : ℂ) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   (2 : ℂ)⁻¹ •
     ∑ x : Site, ∑ y : Site,
@@ -89,7 +91,7 @@ noncomputable def boundedMixedDirectionalPeierlsCurrent
 /-- The original same-direction Peierls current is the diagonal mixed current. -/
 noncomputable def boundedDirectionalPeierlsCurrent
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (A : ℂ) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedMixedDirectionalPeierlsCurrent geometry direction direction ℏ q K A
 
@@ -97,7 +99,7 @@ noncomputable def boundedDirectionalPeierlsCurrent
 @[simp]
 theorem boundedMixedDirectionalPeierlsCurrent_zero
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =
       boundedDirectionalCurrent geometry measured ℏ q K := by
   simp [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent]
@@ -106,7 +108,7 @@ theorem boundedMixedDirectionalPeierlsCurrent_zero
 @[simp]
 theorem boundedDirectionalPeierlsCurrent_zero
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalPeierlsCurrent geometry direction ℏ q K 0 =
       boundedDirectionalCurrent geometry direction ℏ q K :=
   boundedMixedDirectionalPeierlsCurrent_zero geometry direction direction ℏ q K
@@ -114,7 +116,7 @@ theorem boundedDirectionalPeierlsCurrent_zero
 /-- The global geometric Peierls Hamiltonian differentiates to minus the directional current. -/
 theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     HasAlgebraicDerivAt
       (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)
       (-boundedDirectionalCurrent geometry direction ℏ q K) 0 := by
@@ -166,7 +168,7 @@ negative charge-current source. This holds for spin displacement and any
 other fixed observable. -/
 theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (c : ℂ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (c : ℂ)
     (D : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :
     HasAlgebraicDerivAt
       (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)
@@ -183,7 +185,7 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
 /-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
 theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     HasAlgebraicDerivAt
       (boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)
       (boundedMixedDirectionalContact geometry measured source ℏ q K) 0 := by
@@ -237,16 +239,6 @@ theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
   have hscaled := hsum.const_smul ((2 : ℂ)⁻¹)
   unfold boundedMixedDirectionalPeierlsCurrent boundedMixedDirectionalContact
   simpa only [smul_smul] using hscaled
-
-/-- The same-direction derivative is the diagonal specialization of the mixed derivative. -/
-theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsCurrent_zero
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteHopping Site) :
-    HasAlgebraicDerivAt
-      (boundedDirectionalPeierlsCurrent geometry direction ℏ q K)
-      (boundedDirectionalContact geometry direction ℏ q K) 0 :=
-  hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
-    geometry direction direction ℏ q K
 
 end
 end Lattice

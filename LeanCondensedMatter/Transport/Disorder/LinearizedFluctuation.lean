@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FiniteAverage
+import LeanCondensedMatter.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.TwoParticleNormBound
 import LeanCondensedMatter.Transport.Disorder.Moments
 import Mathlib.Tactic.Abel

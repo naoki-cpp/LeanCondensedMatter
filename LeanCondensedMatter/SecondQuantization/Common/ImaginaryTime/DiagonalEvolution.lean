@@ -1,5 +1,6 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
-import LeanCondensedMatter.Analysis.Algebra.FinsuppSupportShift
+import LeanCondensedMatter.Algebra.ScalarExchange
+import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -58,10 +59,10 @@ theorem diagonalEvolution_zero (energy : Config → ℝ) :
 theorem diagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
     (diagonalEvolution energy τ).comp (diagonalEvolution energy τ') =
       diagonalEvolution energy (τ + τ') := by
-  rw [diagonalEvolution, diagonalEvolution, diagonalEvolution, Finsupp.diagonalOperator_comp]
+  rw [diagonalEvolution, diagonalEvolution, diagonalEvolution, ← Module.End.mul_eq_comp, ← map_mul]
   congr 1
   funext c
-  rw [← Complex.exp_add]
+  rw [Pi.mul_apply, ← Complex.exp_add]
   congr 2
   push_cast
   ring
@@ -111,6 +112,21 @@ theorem heisenbergEvolve_eq_comp (energy : Config → ℝ) (τ : ℝ)
       (diagonalEvolution energy τ).comp (A.comp (diagonalEvolution energy (-τ))) := by
   apply LinearMap.ext
   intro x
+  rfl
+
+/-- A finite ordered product of eigenoperators evolves with the sum of their energy shifts.
+The operators need not commute, and the number of factors is arbitrary. -/
+theorem heisenbergEvolve_prod_ofFn_eq_smul
+    (energy : Config → ℝ) (τ : ℝ) {n : ℕ}
+    (A : Fin n → (AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
+    (δ : Fin n → ℝ)
+    (h : ∀ i, heisenbergEvolve energy τ (A i) =
+      Complex.exp ((τ : ℂ) * (δ i : ℂ)) • A i) :
+    heisenbergEvolve energy τ (List.ofFn A).prod =
+      Complex.exp ((τ : ℂ) * ((∑ i, δ i : ℝ) : ℂ)) • (List.ofFn A).prod := by
+  simp only [map_list_prod, List.map_ofFn, Function.comp_def, h]
+  rw [ScalarExchange.prod_ofFn_smul, ← Complex.exp_sum, ← Finset.mul_sum]
+  push_cast
   rfl
 
 /-! ## Matrix coefficients -/

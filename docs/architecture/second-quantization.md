@@ -24,7 +24,7 @@ Hamiltonians, convergence assumptions, physical specializations, and final physi
 A declaration should not remain in a statistics-specific layer merely because that is where its proof
 was first developed.
 
-Ordinary finite-dimensional operator trace is owned by `Analysis.Operator.FiniteTrace`
+Ordinary finite-dimensional operator trace is owned by `OperatorAlgebra.FiniteTrace`
 for normed spaces; its adjoint law retains the inner-product-space assumption. Common's
 finite analytic Fock adapter owns the occupation-basis formula and algebraic-trace transport,
 while the analytic Dyson partition function uses the Analysis trace directly.
@@ -35,12 +35,12 @@ with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLatti
 fermionic bounded/Fock transports remain downstream.
 
 The algebraic one-particle space, matrix units, locally finite hopping model, bond operators,
-and local continuity identity are owned by `Analysis.Geometry.DiscreteLattice`. The paired site/internal
+and local continuity identity are owned by `Geometry.Lattice.Discrete`. The paired site/internal
 index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 
-Particle-statistics-independent site geometry and bond coordinates are owned by `Analysis.Geometry.DiscreteLattice`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
+Particle-statistics-independent site geometry and bond coordinates are owned by `Geometry.Lattice.Discrete`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
 
 Particle-statistics-independent one-body current semantics are not second-quantization declarations.
 They live upstream under `Analysis` and `QuantumTheory.ConservationLaw`; second-quantized layers only
@@ -432,11 +432,11 @@ one-body observable boundary.
 
 `SecondQuantization.Common.Algebra.AlgebraicFock` owns the reusable occupation-basis coordinate API.
 The scalar-generic support selection rule `Finsupp.CarriesShift` is owned by
-`Analysis.Algebra.FinsuppSupportShift`; particle-number and energy shifts specialize it.
+`LinearAlgebra.Finsupp.SupportShift`; particle-number and energy shifts specialize it.
 For fixed basis labels, `matrixCoeffLinear m n` is the canonical complex-linear functional on
 algebraic-Fock endomorphisms; composition formulas belong there rather than in the trace layer.
 The underlying finite-support coordinate expansion is the scalar-generic theorem in
-`Analysis.Algebra.FinsuppSupportShift`; basis expansion and extensionality use Mathlib's
+`LinearAlgebra.Finsupp.SupportShift`; basis expansion and extensionality use Mathlib's
 `Finsupp` and `Basis` APIs.
 Basis-diagonal operators are represented by the algebra homomorphism
 `Finsupp.diagonalOperator : (Config → ℂ) →ₐ[ℂ] End`.

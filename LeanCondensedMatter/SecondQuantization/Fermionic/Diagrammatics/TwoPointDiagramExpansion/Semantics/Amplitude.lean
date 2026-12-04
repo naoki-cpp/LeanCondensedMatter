@@ -59,7 +59,7 @@ theorem FixedExternalTwoPointWickDiagram.fixedTimeAmplitude_eq_externalInsertion
         (twoPointExternalTimes τ τ') σ := by
   classical
   let D := twoPointDiagramExternalInsertionEquiv Finset.univ d.1
-  have hlabel : D.externalLabel = twoPointExternalLabels i j := d.2
+  have hlabel : D.externalLabel = Common.twoPointExternalLabels i j := d.2
   have hvertex : D.vertexLabelSequence = d.vertexLabelSequence := rfl
   have hweight : D.vertexWeight g = orderedTwoPointVertexWeight g d.vertexLabelSequence := by
     unfold ExternalInsertionDiagram.vertexWeight orderedTwoPointVertexWeight

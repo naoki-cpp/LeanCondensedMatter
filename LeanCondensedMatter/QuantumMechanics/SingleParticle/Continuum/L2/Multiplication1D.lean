@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.FunctionSpace.L2Multiplication
+import LeanCondensedMatter.OperatorTheory.FunctionSpace.L2Multiplication
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 set_option linter.style.header false
@@ -7,7 +7,7 @@ set_option linter.style.header false
 # Bounded multiplication operators on one-dimensional continuum `L²`
 
 This module specializes the measure-space-independent multiplication-operator infrastructure from
-`Analysis.Operator.FunctionSpace.L2Multiplication` to Lebesgue measure on `ℝ`. The names here retain the
+`OperatorTheory.FunctionSpace.L2Multiplication` to Lebesgue measure on `ℝ`. The names here retain the
 continuum quantum-mechanics vocabulary used by the Hamiltonian and probability layers.
 -/
 
@@ -51,7 +51,7 @@ noncomputable abbrev realLInfMultiplier1D
     (f : ℝ → ℝ)
     (hf : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ)) :
     ContinuumLInfMultiplier1D :=
-  L2Multiplication.realMultiplier (volume : Measure ℝ) f hf
+  hf.toLp (fun x => (f x : ℂ))
 
 /-- The `L∞` representative chosen for a real bounded function agrees almost everywhere with its
 pointwise complex embedding. -/
@@ -60,7 +60,7 @@ theorem realLInfMultiplier1D_coeFn
     (hf : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ)) :
     (realLInfMultiplier1D f hf : ℝ → ℂ) =ᵐ[volume]
       fun x => (f x : ℂ) := by
-  exact L2Multiplication.realMultiplier_coeFn (volume : Measure ℝ) f hf
+  exact hf.coeFn_toLp
 
 /-- Multiplication by a bounded real function is symmetric on one-dimensional continuum `L²`. -/
 theorem realL2MultiplicationOperator1D_symmetric

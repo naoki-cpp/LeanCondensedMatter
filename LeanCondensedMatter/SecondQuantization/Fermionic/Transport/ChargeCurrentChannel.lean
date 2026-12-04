@@ -32,7 +32,7 @@ noncomputable def boundedMixedDirectionalResponseChannel
     (system : QuantumTheory.LinearResponse.BoundedFreeSystem
       (FiniteLatticeHilbertFock Site))
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q : ℝ) :
+    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
     QuantumTheory.LinearResponse.ResponseChannel (FiniteLatticeHilbertFock Site) where
   measured := boundedDirectionalCurrent geometry measured
     (system.hbar : ℂ) (q : ℂ) K
@@ -46,7 +46,7 @@ noncomputable def boundedDirectionalResponseChannel
     (system : QuantumTheory.LinearResponse.BoundedFreeSystem
       (FiniteLatticeHilbertFock Site))
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q : ℝ) :
+    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
     QuantumTheory.LinearResponse.ResponseChannel (FiniteLatticeHilbertFock Site) :=
   boundedMixedDirectionalResponseChannel system geometry direction direction K q
 

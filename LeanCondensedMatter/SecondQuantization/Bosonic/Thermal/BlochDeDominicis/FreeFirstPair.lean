@@ -1,10 +1,11 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
+import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Tactic.Module
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel
+import Mathlib.Tactic.LinearCombination
 
 set_option linter.style.header false
 set_option linter.unusedFintypeInType false
@@ -45,7 +46,7 @@ theorem operatorPeelSum_mem_grandCanonicalGibbsDomain
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
     (C₁ : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
     C₁.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ := by
-  simp only [operatorPeelSum, ScalarExchange.peelSum_eq_sum, one_pow, one_mul]
+  simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
   refine Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun j _ => ?_
   exact (grandCanonicalGibbsDomain ε β μ).smul_mem
     (C₁.exchangeValue (l[(j : ℕ)]'j.isLt))
@@ -60,7 +61,7 @@ theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
       ∑ j : Fin l.length,
         C₁.exchangeValue (l[(j : ℕ)]'j.isLt) *
           grandCanonicalGibbsExpectation ε β μ (orderedProduct (l.eraseIdx j)) := by
-  simp only [operatorPeelSum, ScalarExchange.peelSum_eq_sum, one_pow, one_mul]
+  simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
   calc
     grandCanonicalGibbsExpectation ε β μ
         (∑ j : Fin l.length,
@@ -130,19 +131,20 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   have hden : C.kmsFactor (fun i => ε i - μ) β - 1 ≠ 0 := by
     apply sub_ne_zero.mpr
     cases C with
-    | annihilate i =>
+    | annihilation i =>
         intro heq
         have hre := Complex.re_eq_re_of_cexp_eq_cexp
           (heq.trans Complex.exp_zero.symm)
         exact (ne_of_gt (hpos i)) (by simpa using hre)
-    | create i =>
+    | creation i =>
         intro heq
         have hre := Complex.re_eq_re_of_cexp_eq_cexp
           (heq.trans Complex.exp_zero.symm)
         exact (neg_ne_zero.mpr (ne_of_gt (hpos i))) (by simpa using hre)
-  exact ScalarExchange.eq_div_mul_of_eq_add_mul_of_eq_mul E P R 1 (C.kmsFactor (fun i => ε i - μ) β)
-    (by simpa only [one_mul] using hpeel) hkms
-    hden
+  change E = (C.kmsFactor (fun i => ε i - μ) β /
+    (C.kmsFactor (fun i => ε i - μ) β - 1)) * P
+  rw [div_mul_eq_mul_div, eq_div_iff hden]
+  linear_combination (C.kmsFactor (fun i => ε i - μ) β) * hpeel - hkms
 
 /-- The KMS solution factor times the bare CCR exchange coefficient is exactly the grand-canonical
 normalized two-field free thermal kernel. -/

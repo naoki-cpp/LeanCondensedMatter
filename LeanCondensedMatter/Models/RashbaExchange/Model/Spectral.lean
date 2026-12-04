@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.QuadraticNormalization
+import LeanCondensedMatter.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import Mathlib.Tactic.Linarith
@@ -40,14 +40,6 @@ noncomputable section
 /-- The traceless spin-orbit/exchange part `d·σ` of the Hamiltonian. -/
 def spinHamiltonian (params : HamiltonianParameters) (px py : ℝ) : InternalSpace.PauliMatrix :=
   InternalSpace.pauliCombination (rashbaPauliCoefficients params px py)
-
-/-- The model Hamiltonian is a scalar kinetic shift plus the traceless spin Hamiltonian. -/
-theorem hamiltonian_eq_kinetic_add_spinHamiltonian
-    (params : HamiltonianParameters) (px py : ℝ) :
-    hamiltonian params px py =
-      (((kineticEnergy params px py : ℝ) : ℂ)) • (1 : InternalSpace.PauliMatrix) +
-        spinHamiltonian params px py := by
-  rfl
 
 /-- The Pauli-vector quadratic invariant is exactly the squared spin-orbit energy. -/
 theorem rashbaPauliCoefficients_dot_self
@@ -92,8 +84,7 @@ theorem bandProjector_eq_pauliCombination
           InternalSpace.pauliCombination
             ((((bandSign band / spinOrbitEnergy params px py : ℝ) : ℂ)) •
               rashbaPauliCoefficients params px py)) := by
-  simp [bandProjector, spinHamiltonian,
-    InternalSpace.pauliCombination_smul]
+  simp [bandProjector, spinHamiltonian]
 
 /-- Every band projector has trace one. -/
 @[simp] theorem trace_bandProjector
@@ -125,7 +116,7 @@ theorem hamiltonian_mul_bandProjector
     (by simpa only [← spinOrbitEnergy_sq, Complex.ofReal_pow] using
       spinHamiltonian_mul_self params px py)
     (by exact_mod_cast bandSign_sq band)
-  simpa [hamiltonian_eq_kinetic_add_spinHamiltonian, bandProjector, bandEnergy] using h
+  simpa [hamiltonian, spinHamiltonian, bandProjector, bandEnergy] using h
 
 /-- Away from the spin-orbit degeneracy, the matrix band projectors are
 a complete orthogonal family. Completeness alone remains valid at zero energy. -/

@@ -1,5 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentPairingValue
 
@@ -109,30 +108,6 @@ theorem ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrde
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
   classical
-  have hvertex :
-      d.vertexWeight g =
-        ∏ B : d.vertexGraph.componentPartition.parts,
-          (d.componentOrderedDiagram B).vertexWeight g := by
-    calc
-      d.vertexWeight g =
-          ∏ B : d.vertexGraph.componentPartition.parts,
-            (d.restrictComponent B).vertexWeight g := by
-        simpa only [Common.ExternalInsertionDiagram.vertexWeight,
-          Common.ExternalInsertionDiagram.restrictComponent] using
-          (Common.prod_eq_prod_interactionSectors d.vertexGraph
-            (fun v => g (d.vertexLabel v)))
-      _ = _ := by
-        apply Finset.prod_congr rfl
-        intro B _
-        let T :=
-          interactionSector
-            (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
-        let r := d.restrictComponent B
-        let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
-          (T.orderIsoOfFin rfl).toEquiv.symm.trans
-            (Equiv.subtypeUnivEquiv (fun v : Fin T.card => Finset.mem_univ v)).symm
-        change r.vertexWeight g = (r.slotCongr e).vertexWeight g
-        exact (r.slotCongr_vertexWeight e g).symm
   have horderPairing :=
     d.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components
       ε β externalTime σ blockOrder
@@ -152,7 +127,7 @@ theorem ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrde
                 ExternalInsertionWickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
                   (d.componentExternalTime externalTime B)
                   (d.componentInteractionTime σ B)) := by
-      rw [hvertex, horderPairing]
+      rw [d.vertexWeight_eq_prod_componentOrderedDiagram g, horderPairing]
       ring
     _ = _ := by
       rw [← Finset.prod_mul_distrib]
@@ -189,8 +164,7 @@ theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_componentExterna
             (B : Finset (ExternalInsertionVertex E
               (Finset.univ : Finset (Fin n))))).card) = n := by
       simpa using (sum_interactionSector_card_eq d.vertexGraph)
-    simpa only [← Finset.prod_pow_eq_pow_sum] using
-      (congrArg (fun k : ℕ => (-1 : ℂ) ^ k) hcount.symm)
+    rw [Finset.prod_pow_eq_pow_sum, hcount]
   unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
   rw [d.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
     ε β g externalTime σ blockOrder, hdyson, Finset.prod_mul_distrib]

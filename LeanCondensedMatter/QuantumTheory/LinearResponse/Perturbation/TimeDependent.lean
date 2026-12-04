@@ -1,3 +1,6 @@
+import Mathlib.Analysis.CStarAlgebra.Basic
+import Mathlib.Algebra.Star.SelfAdjoint
+import Mathlib.Algebra.Lie.OfAssociative
 import LeanCondensedMatter.Analysis.Dyson.Series
 import LeanCondensedMatter.Analysis.Dyson.Volterra
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
@@ -187,6 +190,46 @@ theorem hasDerivAt_timeDependentInteractionPropagator_zero_of_bound
     Dyson.hasDerivAt_evolution_linear_coupling_zero_of_bound
       (timeDependentDysonBoundedInteraction U hM hV) ht
       (Complex.I / (hbar : ℂ))
+
+
+/-! ## Self-adjoint perturbations and skew-adjoint first variation -/
+
+/-- A pointwise self-adjoint Schrödinger-picture perturbation remains self-adjoint in the
+interaction picture. -/
+theorem isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint
+    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
+    IsSelfAdjoint (timeDependentInteractionPerturbation U V t) :=
+  (hV t).map (heisenbergEvolution U t)
+
+/-- The interval integral of the interaction-picture perturbation is self-adjoint when `V(t)` is
+self-adjoint at every time. -/
+theorem isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdjoint
+    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
+    IsSelfAdjoint
+      (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) := by
+  rw [isSelfAdjoint_iff]
+  calc
+    star (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) =
+        ∫ s in (0 : ℝ)..t, star (timeDependentInteractionPerturbation U V s) :=
+      ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
+        (fun s => timeDependentInteractionPerturbation U V s)).symm
+    _ = _ := intervalIntegral.integral_congr fun s _ =>
+      (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV s).star_eq
+
+/-- Pointwise self-adjointness of `V(t)` is sufficient for the first propagator variation `K_V(t)`
+to be skew-adjoint. -/
+theorem star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
+    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
+    star (timeDependentPropagatorFirstVariation U hbar V t) =
+      -timeDependentPropagatorFirstVariation U hbar V t := by
+  have hInt :=
+    (isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV t).star_eq
+  unfold timeDependentPropagatorFirstVariation
+  rw [star_smul, hInt, ← neg_smul]
+  congr 1
+  rw [Complex.star_def]
+  simp
+  ring_nf
 
 end
 end LinearResponse

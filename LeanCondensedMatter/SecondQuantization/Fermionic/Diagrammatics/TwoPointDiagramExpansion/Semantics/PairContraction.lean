@@ -24,10 +24,9 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 /-- The field label carried by one fixed standard two-point leg. -/
 def orderedTwoPointLegFieldLabel {n : ℕ} (i j : Mode)
     (q : Fin n → QuarticVertexLabel Mode) :
-    OrderedTwoPointLeg n → ExternalFieldLabel Mode
-  | .inl e => twoPointExternalLabels i j e
-  | .inr leg => quarticLocalLegExternalFieldLabel
-      (Common.quarticLocalLeg (q leg.1.1) leg.2)
+    OrderedTwoPointLeg n → Common.FieldLabel Mode
+  | .inl e => Common.twoPointExternalLabels i j e
+  | .inr leg => (Common.quarticLocalLeg (q leg.1.1) leg.2)
 
 /-- The imaginary time carried by one fixed standard two-point leg. -/
 def orderedTwoPointLegTime {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
@@ -126,7 +125,7 @@ theorem mixedTimeOrderedAtomicFieldFamily_eq_externalInsertion
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     mixedTimeOrderedAtomicFieldFamily i j τ τ' q σ =
       externalInsertionMixedTimeOrderedAtomicFieldFamily (E := 1)
-        (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ := by
+        (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ := by
   funext p
   rw [mixedTimeOrderedAtomicFieldFamily_eq_orderedTwoPointLegField,
     mixedTimeOrderedAtomicLegEquiv_eq_externalInsertion]

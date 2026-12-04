@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.Combinatorics.PerfectPairing.SplitNormalizedPairs
 import LeanCondensedMatter.Combinatorics.PerfectPairing.CrossingParity
 
@@ -18,15 +17,14 @@ namespace Combinatorics
 variable {α β γ : Type*}
   [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β] [Fintype γ] [LinearOrder γ]
 
-/-- Crossings between the two independent sectors of an assembled pairing.
-Both orientations are counted because `crossingCount` uses oriented pairs. -/
+/-- Geometric crossings between the two independent sectors of an assembled pairing.
+A crossing is counted once, regardless of which normalized pair begins first. -/
 noncomputable def PairingOn.ofSplitInterSectorCrossingCount
     (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) : ℕ :=
   let emb := PairingOn.ofSplitNormalizedPairEquiv e P Q
-  (∑ p : P.NormalizedPair, ∑ q : Q.NormalizedPair,
-      if Crosses (emb (Sum.inl p)).1 (emb (Sum.inr q)).1 then 1 else 0) +
-    ∑ q : Q.NormalizedPair, ∑ p : P.NormalizedPair,
-      if Crosses (emb (Sum.inr q)).1 (emb (Sum.inl p)).1 then 1 else 0
+  ∑ x : P.NormalizedPair × Q.NormalizedPair,
+    if Crosses (emb (Sum.inl x.1)).1 (emb (Sum.inr x.2)).1 ∨
+      Crosses (emb (Sum.inr x.2)).1 (emb (Sum.inl x.1)).1 then 1 else 0
 
 /-- The only residual crossing parity of a binary split is the parity of
 the inter-sector position inversions, independently of the pairing chosen
@@ -38,15 +36,6 @@ theorem PairingOn.ofSplitInterSectorCrossingCount_mod_two_eq_positionInversions
         if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) % 2 := by
   classical
   let emb := PairingOn.ofSplitNormalizedPairEquiv e P Q
-  have hsum :
-      PairingOn.ofSplitInterSectorCrossingCount e P Q =
-        ∑ x : P.NormalizedPair × Q.NormalizedPair,
-          if Crosses (emb (Sum.inl x.1)).1 (emb (Sum.inr x.2)).1 ∨
-            Crosses (emb (Sum.inr x.2)).1 (emb (Sum.inl x.1)).1 then 1 else 0 := by
-    exact sum_sum_crosses_oriented_add
-      (fun p : P.NormalizedPair => (emb (Sum.inl p)).1)
-      (fun q : Q.NormalizedPair => (emb (Sum.inr q)).1)
-  rw [hsum]
   exact (PairingOn.ofSplit e P Q).sum_geometricCrossings_mod_two_eq_positionInversions
     (fun p => emb (Sum.inl p)) (fun q => emb (Sum.inr q))
     (fun p q h => by cases emb.injective h)
@@ -83,6 +72,9 @@ theorem PairingOn.ofSplit_crossingCount_eq_left_add_right_add_inter
       Fintype.sum_sum_type]
     simp_rw [Fintype.sum_sum_type, Finset.sum_add_distrib]
     unfold PairingOn.ofSplitInterSectorCrossingCount
+    rw [← sum_sum_crosses_oriented_add
+      (fun p : P.NormalizedPair => (emb (Sum.inl p)).1)
+      (fun q : Q.NormalizedPair => (emb (Sum.inr q)).1)]
     dsimp [emb]
     omega
   rw [hdecomp,

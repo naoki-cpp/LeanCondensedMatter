@@ -156,6 +156,10 @@ function operatorNotation(node, args, roles, renderOperand) {
     }
     if (REAL_FUNCTIONS.has(name)) return REAL_FUNCTIONS.get(name) + parenthesized(x);
     switch (name) {
+      // These predicates mean positive semidefiniteness in the operator order,
+      // even when the operand is not recognized by the Dirac role analysis.
+      case "LinearMap.IsPositive":
+      case "ContinuousLinearMap.IsPositive": return parenthesized(x) + "\\succeq 0";
       case "Neg.neg": return "-" + parenthesized(x);
       case "Inv.inv": return parenthesized(x) + "^{-1}";
       case "Norm.norm":

@@ -61,6 +61,7 @@ jobs:
               - 'lake-manifest.json'
               - 'scripts/CheckDuplicates.lean'
               - 'scripts/CheckNoSorry.lean'
+              - '.github/scripts/enable_curl_retry.sh'
               - '.github/workflows/lean_action_ci.yml'
             advisory:
               - 'scripts/check_declaration_catalog.py'
@@ -121,7 +122,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.lean == 'true' || needs.changes.outputs.advisory == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -136,7 +137,10 @@ jobs:
         with:
           path: .lake/build
           key: project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          # Prefer the exact base/previous commit in each accessible cache scope;
+          # retain the existing prefix fallback for cancelled builds and PR revisions.
           restore-keys: |
+            project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
             project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
 
       # lean-action unconditionally uses curl to fetch elan. Retry transient
@@ -155,6 +159,14 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: auto
 
+      # Save the full build before optional advisory work can fail or be cancelled.
+      - name: Save project build cache
+        if: steps.lean-build.outcome == 'success' && steps.project-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/build
+          key: ${{ steps.project-cache.outputs.cache-primary-key }}
+
       - name: Validate theorem replacement search
         if: needs.changes.outputs.advisory == 'true'
         run: lake env lean scripts/TheoremReplacementAudit.lean
@@ -172,83 +184,47 @@ jobs:
         if: needs.changes.outputs.advisory == 'true'
         run: python3 scripts/merge_theorem_replacements.py
 
-      - name: Save project build cache
-        if: steps.lean-build.outcome == 'success' && steps.project-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: .lake/build
-          key: ${{ steps.project-cache.outputs.cache-primary-key }}
+      # The declaration audits now take seconds. Reuse the built library and
+      # Mathlib installation instead of provisioning three additional runners.
+      # Run each check independently after a successful build, even if a
+      # preceding check fails, so all diagnostics are still available.
+      - name: Check duplicate declarations
+        if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
+        timeout-minutes: 15
+        run: lake env lean scripts/CheckDuplicates.lean
+
+      - name: Check compiled declarations for sorryAx
+        if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
+        timeout-minutes: 15
+        run: lake env lean scripts/CheckNoSorry.lean
+
+      - name: Lint public library
+        if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
+        timeout-minutes: 15
+        run: lake lint
 
       - name: Report Lean cache footprint
         if: always()
         shell: bash
+        env:
+          PRIMARY_KEY: ${{ steps.project-cache.outputs.cache-primary-key }}
+          MATCHED_KEY: ${{ steps.project-cache.outputs.cache-matched-key }}
+          EXACT_HIT: ${{ steps.project-cache.outputs.cache-hit }}
         run: |
           echo "## Lean cache footprint" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Requested cache: `%s`\n\nRestored cache: `%s`\n\nExact hit: `%s`\n\n' \
+            "$PRIMARY_KEY" "${MATCHED_KEY:-none}" "${EXACT_HIT:-false}" >> "$GITHUB_STEP_SUMMARY"
           for path in .lake/build .lake/packages; do
             if [ -e "$path" ]; then
               du -sh "$path" | tee -a "$GITHUB_STEP_SUMMARY"
             fi
           done
 
-  # These independent compiled checks are intentionally parallel: they all consume the same
-  # successful build and optimize pull-request wall-clock time rather than runner-minutes.
-  compiled-checks:
-    needs: [changes, build]
-    if: needs.changes.outputs.lean == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        check:
-          - duplicates
-          - no-sorry
-          - lint
-
-    name: compiled-checks (${{ matrix.check }})
-
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-
-      - name: Restore compiled project
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
-          path: .lake/build
-          key: project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
-          fail-on-cache-miss: true
-
-      # Each matrix runner installs elan afresh; protect its bootstrap too.
-      - name: Enable resilient elan downloads
-        run: bash .github/scripts/enable_curl_retry.sh
-
-      - name: Set up Lean and dependency cache
-        uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
-        with:
-          build: false
-          test: false
-          lint: false
-          use-github-cache: false
-          use-mathlib-cache: auto
-
-      - name: Check duplicate declarations
-        if: matrix.check == 'duplicates'
-        run: lake env lean scripts/CheckDuplicates.lean
-
-      - name: Check compiled declarations for sorryAx
-        if: matrix.check == 'no-sorry'
-        run: lake env lean scripts/CheckNoSorry.lean
-
-      - name: Lint public library
-        if: matrix.check == 'lint'
-        run: lake lint
-
-  # Stable aggregate status for branch protection. Keep the expensive work in parallel above,
-  # while exposing one durable required-check name.
+  # Stable aggregate status for branch protection. Source checks remain
+  # parallel with the build and its compiled checks.
   ci:
     if: always()
-    needs: [changes, source-checks, build, compiled-checks]
+    needs: [changes, source-checks, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
 
@@ -261,16 +237,12 @@ jobs:
           ADVISORY_RELATED: ${{ needs.changes.outputs.advisory }}
           SOURCE_CHECKS_RESULT: ${{ needs.source-checks.result }}
           BUILD_RESULT: ${{ needs.build.result }}
-          COMPILED_CHECKS_RESULT: ${{ needs.compiled-checks.result }}
         run: |
           test "$CHANGES_RESULT" = success
           if [ "$SOURCE_RELATED" = true ]; then
             test "$SOURCE_CHECKS_RESULT" = success
           fi
-          if [ "$LEAN_RELATED" = true ]; then
-            test "$BUILD_RESULT" = success
-            test "$COMPILED_CHECKS_RESULT" = success
-          elif [ "$ADVISORY_RELATED" = true ]; then
+          if [ "$LEAN_RELATED" = true ] || [ "$ADVISORY_RELATED" = true ]; then
             test "$BUILD_RESULT" = success
           fi
           if [ "$SOURCE_RELATED" != true ] && [ "$LEAN_RELATED" != true ] && [ "$ADVISORY_RELATED" != true ]; then

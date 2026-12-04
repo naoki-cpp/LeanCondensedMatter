@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppTrace
+import LeanCondensedMatter.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace
@@ -68,7 +68,7 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
         (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
   have hpeel :
       finiteGibbsExpectation energy β (C1.comp (List.prod (l.map Prod.fst))) =
-        finiteGibbsExpectation energy β (ScalarExchange.peelSumWithCoefficients ζ l) /
+        finiteGibbsExpectation energy β (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) /
           (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
     have h := tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1 hcomm
       Summable.of_finite Summable.of_finite
@@ -83,8 +83,8 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
   apply congrArg (fun x : ℂ =>
     x / (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)))
   change (finiteGibbsExpectationLinearMap energy β)
-    (ScalarExchange.peelSumWithCoefficients ζ l) = _
-  rw [ScalarExchange.peelSumWithCoefficients_eq_sum, map_sum]
+    (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) = _
+  rw [ScalarExchange.peelSum, map_sum]
   apply Finset.sum_congr rfl
   intro j _
   simpa only [finiteGibbsExpectation, smul_smul, smul_eq_mul, mul_assoc] using
@@ -126,9 +126,9 @@ theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ
           p.2 • (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
       intro p hp
       fin_cases hp
-      · simpa [ScalarExchange.zetaCommutator, Module.End.mul_eq_comp] using hcomm12
-      · simpa [ScalarExchange.zetaCommutator, Module.End.mul_eq_comp] using hcomm13
-      · simpa [ScalarExchange.zetaCommutator, Module.End.mul_eq_comp] using hcomm14
+      · simpa [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp] using hcomm12
+      · simpa [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp] using hcomm13
+      · simpa [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp] using hcomm14
     have hpeel := finiteGibbsExpectation_peel_indexed energy β q1 ζ C1
       [(C2, c12), (C3, c13), (C4, c14)] hC1 hmem
       (by simpa [hζ3] using hne)

@@ -34,7 +34,7 @@ noncomputable def finiteKuboBastinCommonEnergyDirectionalConductivity
     (data : EnergyEigenbasisLehmannData system ι)
     (interpolation : EigenbasisOccupationInterpolation system data)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q omega eta : ℝ) : ℂ :=
+    (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ) : ℂ :=
   finiteKuboBastinCommonEnergyChannelResponse system data interpolation
       (boundedDirectionalResponseChannel system geometry direction K q)
       omega eta *
@@ -48,7 +48,7 @@ theorem finiteKuboBastinSpectralDirectionalConductivity_eq_commonEnergy
     (data : EnergyEigenbasisLehmannData system ι)
     (interpolation : EigenbasisOccupationInterpolation system data)
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteHopping Site) (q omega eta : ℝ) :
+    (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ) :
     finiteKuboBastinSpectralDirectionalConductivity
         system data geometry direction K q omega eta convention =
       finiteKuboBastinCommonEnergyDirectionalConductivity

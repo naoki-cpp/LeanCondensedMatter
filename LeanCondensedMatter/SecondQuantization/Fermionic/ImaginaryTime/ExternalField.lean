@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 
 set_option linter.style.header false
@@ -21,9 +21,8 @@ variable {Mode : Type*} [LinearOrder Mode]
 
 /-- The imaginary-time evolved operator represented by an external field label. -/
 noncomputable def externalFieldOperator (ε : Mode → ℝ) (τ : ℝ) :
-    ExternalFieldLabel Mode → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
-  | .annihilation i => imaginaryTimeEvolve ε τ (annihilate i)
-  | .creation i => imaginaryTimeEvolve ε τ (create i)
+    Common.FieldLabel Mode → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  fun label => imaginaryTimeEvolve ε τ (label.ladderOperator create annihilate)
 
 @[simp]
 theorem externalFieldOperator_annihilation (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
@@ -50,18 +49,18 @@ theorem externalFieldOperator_creation_eq_smul (ε : Mode → ℝ) (τ : ℝ) (i
 /-- Scalar relating the physical dispersion to the dispersion shifted by μ for one
 charged external field. -/
 noncomputable def externalFieldChemicalPotentialFactor (μ τ : ℝ) :
-    ExternalFieldLabel Mode → ℂ
+    Common.FieldLabel Mode → ℂ
   | .annihilation _ => Complex.exp (-(τ : ℂ) * (μ : ℂ))
   | .creation _ => Complex.exp ((τ : ℂ) * (μ : ℂ))
 
 /-- Total physical-to-effective-dispersion scalar of a finite family of external fields. -/
 noncomputable def externalFieldFamilyChemicalPotentialFactor {ι : Type*} [Fintype ι]
-    (μ : ℝ) (labels : ι → ExternalFieldLabel Mode) (times : ι → ℝ) : ℂ :=
+    (μ : ℝ) (labels : ι → Common.FieldLabel Mode) (times : ι → ℝ) : ℂ :=
   ∏ i, externalFieldChemicalPotentialFactor μ (times i) (labels i)
 
 /-- A uniform energy shift contributes the scalar of the field's particle-number charge. -/
 theorem externalFieldOperator_eq_shiftedDispersion
-    (ε : Mode → ℝ) (μ τ : ℝ) (label : ExternalFieldLabel Mode) :
+    (ε : Mode → ℝ) (μ τ : ℝ) (label : Common.FieldLabel Mode) :
     externalFieldOperator ε τ label =
       externalFieldChemicalPotentialFactor μ τ label •
         externalFieldOperator (fun k => ε k - μ) τ label := by
@@ -90,7 +89,7 @@ theorem externalFieldOperator_eq_shiftedDispersion
 /-- One external field or one full quartic interaction-picture vertex. -/
 noncomputable def externalInsertionTimedEventOperator {E n : ℕ}
     (ε : Mode → ℝ)
-    (externalLabel : Fin (2 * E) → ExternalFieldLabel Mode)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     (Fin (2 * E) ⊕ Fin n) →
@@ -100,7 +99,7 @@ noncomputable def externalInsertionTimedEventOperator {E n : ℕ}
 
 /-- Fermionic time ordering of two labelled external fields. -/
 noncomputable def timeOrderedExternalFields (ε : Mode → ℝ)
-    (A B : ExternalFieldLabel Mode) (τA τB : ℝ) :
+    (A B : Common.FieldLabel Mode) (τA τB : ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Common.timeOrderedProduct Common.Statistics.fermion
     (externalFieldOperator ε τA A) (externalFieldOperator ε τB B) τA τB

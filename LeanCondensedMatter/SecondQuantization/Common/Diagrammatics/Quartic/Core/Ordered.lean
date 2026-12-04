@@ -23,14 +23,6 @@ variable {Label : Type*} {N : ℕ}
 /-- A bijection between ordered slots and vertices of a finite vertex set. -/
 abbrev QuarticVertexOrder (S : Finset (Fin N)) := Fin S.card ≃ ↥S
 
-/-- A diagram's commutative vertex weight reindexed along a chosen vertex order. -/
-theorem QuarticDiagram.vertexWeight_eq_prod_vertexLabel_order {M : Type*} [CommMonoid M]
-    {S : Finset (Fin N)} {k : ℕ} (d : QuarticDiagram Label N S) (w : Label → M)
-    (order : Fin k ≃ ↥S) :
-    d.vertexWeight w = ∏ i : Fin k, w (d.vertexLabel (order i)) := by
-  rw [QuarticDiagram.vertexWeight]
-  exact (Equiv.prod_comp order (fun v => w (d.vertexLabel v))).symm
-
 /-- The flattened-leg equivalence induced by a vertex order. -/
 noncomputable def orderedLegToDiagramLeg (S : Finset (Fin N)) {k : ℕ}
     (order : Fin k ≃ ↥S) :
@@ -42,7 +34,25 @@ noncomputable def orderedLegToDiagramLeg (S : Finset (Fin N)) {k : ℕ}
 noncomputable def QuarticDiagram.pairingInOrder {S : Finset (Fin N)} {k : ℕ}
     (d : QuarticDiagram Label N S) (order : Fin k ≃ ↥S) :
     Combinatorics.Pairing (2 * k) :=
-  d.pairing.transport (orderedLegToDiagramLeg S order)
+  d.flatPairing.transport (orderedLegToDiagramLeg S order)
+
+/-- The existing flattened ordered pairing is the constant four-leg specialization
+of the lexicographically ordered dependent pairing. -/
+theorem QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv
+    {S : Finset (Fin N)} {k : ℕ} (d : QuarticDiagram Label N S)
+    (order : Fin k ≃ ↥S) :
+    d.pairingInOrder order =
+      ((VertexDiagram.orderedDataEquiv order) d).2.transport
+        ((orderedQuarticLegEquiv k).trans
+          ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex)) := by
+  rw [pairingInOrder, flatPairing, PairingOn.transport_trans]
+  change d.pairing.transport _ =
+    (d.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4) d.vertexLabel order)).transport _
+  rw [PairingOn.transport_trans]
+  apply congrArg d.pairing.transport
+  apply Equiv.ext
+  intro p
+  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
 
 /-- Slot-indexed labels together with a pairing in the same slot enumeration. -/
 abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
@@ -51,31 +61,14 @@ abbrev OrderedQuarticDiagramData (Label : Type*) (n : ℕ) :=
 /-- A labelled quartic diagram is equivalent to ordered data for any fixed vertex order. -/
 noncomputable def quarticDiagramEquivOrderedData {S : Finset (Fin N)} {k : ℕ}
     (order : Fin k ≃ ↥S) :
-    QuarticDiagram Label N S ≃ OrderedQuarticDiagramData Label k where
-  toFun d := (fun i => d.vertexLabel (order i), d.pairingInOrder order)
-  invFun x :=
-    { vertexLabel := fun v => x.1 (order.symm v)
-      pairing := x.2.transport (orderedLegToDiagramLeg S order).symm }
-  left_inv d := by
-    apply QuarticDiagram.ext
-    · funext v
-      simp
-    · simp [QuarticDiagram.pairingInOrder]
-  right_inv x := by
-    obtain ⟨labels, pairing⟩ := x
-    refine Prod.ext ?_ ?_
-    · funext i
-      simp
-    · simp [QuarticDiagram.pairingInOrder]
-
-/-- A vertex order exists for every finite vertex set. -/
-noncomputable def someVertexOrder (S : Finset (Fin N)) : QuarticVertexOrder S :=
-  ((Fintype.equivFin (↥S)).trans (finCongr (Fintype.card_coe S))).symm
-
-/-- The number of vertex orders is `S.card!`. -/
-theorem card_quarticVertexOrder (S : Finset (Fin N)) :
-    Fintype.card (QuarticVertexOrder S) = S.card.factorial := by
-  rw [Fintype.card_equiv (someVertexOrder S), Fintype.card_fin]
+    QuarticDiagram Label N S ≃ OrderedQuarticDiagramData Label k :=
+  VertexDiagram.equivSigma.trans
+    ((Equiv.sigmaEquivProd (↥S → Label)
+      (PairingOn (Σ _ : ↥S, Fin 4))).trans
+      (Equiv.prodCongr (Equiv.arrowCongr order.symm (Equiv.refl Label))
+        ((PairingOn.transportEquiv
+          ((quarticLegEquiv S).trans (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)).trans
+          (PairingOn.transportEquiv (orderedLegToDiagramLeg S order)))))
 
 end Common
 end SecondQuantization

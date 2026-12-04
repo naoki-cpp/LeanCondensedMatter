@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Algebra.ScalarExchange
+import LeanCondensedMatter.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
 
 set_option linter.style.header false
@@ -8,7 +8,7 @@ set_option linter.style.header false
 
 The bosonic creation and annihilation operators satisfy `[a_i,a_j]=0`, `[a_i†,a_j†]=0`, and
 `[a_i,a_j†]=δ_ij`. The occupation-basis proofs establish these relations using the generic
-commutator algebra in `Analysis.Algebra.ScalarExchange`.
+commutator algebra in `Algebra.ScalarExchange`.
 -/
 
 namespace SecondQuantization
@@ -128,8 +128,7 @@ theorem comm_create_annihilate (i j : Mode) :
   calc
     ScalarExchange.zetaCommutator (1 : ℂ) (create i) (annihilate j) =
         (-1 : ℂ) • ScalarExchange.zetaCommutator (1 : ℂ) (annihilate j) (create i) := by
-      exact ScalarExchange.zetaCommutator_swap_of_sq_eq_one (1 : ℂ) (by norm_num)
-        (annihilate j) (create i)
+      simp only [ScalarExchange.zetaCommutator_eq, one_smul, neg_one_smul, neg_sub]
     _ = if i = j then -(LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) else 0 := by
       rw [comm_annihilate_create]
       by_cases h : i = j

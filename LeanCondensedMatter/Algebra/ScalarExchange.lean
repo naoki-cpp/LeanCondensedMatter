@@ -1,0 +1,124 @@
+import Mathlib.Algebra.Algebra.Bilinear
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Basic.Complex.Basic
+import Mathlib.Tactic.Module
+import Mathlib.Algebra.BigOperators.Fin
+
+set_option linter.style.header false
+
+/-!
+# Scalar exchange algebra
+
+This module owns the representation-independent algebra behind fixed-sign exchange relations.
+
+For an associative unital algebra over a commutative ring, the fixed-sign bracket is
+
+```text
+[A,B]_ζ = A B - ζ B A.
+```
+
+Concrete endomorphism APIs may specialize this algebra without owning a second copy of the
+exchange identities. Finite-product peeling repeatedly moves one fixed element through an
+ordered product using these exchange relations, without operator or thermal assumptions.
+-/
+
+namespace ScalarExchange
+
+variable {R : Type*} [CommRing R]
+
+open scoped BigOperators
+
+/-- The fixed-sign bracket `[A,B]_ζ = A B - ζ B A` in an associative algebra over a commutative ring. -/
+noncomputable def zetaCommutator {A : Type*} [Ring A] [Algebra R A]
+    (ζ : R) : A →ₗ[R] A →ₗ[R] A :=
+  LinearMap.mul R A - ζ • (LinearMap.mul R A).flip
+
+/-- The bilinear exchange bracket evaluated on two algebra elements. -/
+theorem zetaCommutator_eq {A : Type*} [Ring A] [Algebra R A]
+    (ζ : R) (a b : A) : zetaCommutator ζ a b = a * b - ζ • (b * a) :=
+  rfl
+
+/-- Evaluation of the generic fixed-sign bracket on R-linear endomorphisms. -/
+@[simp]
+theorem zetaCommutator_apply {V : Type*} [AddCommGroup V] [Module R V]
+    (ζ : R) (A B : V →ₗ[R] V) (v : V) :
+    zetaCommutator ζ A B v = A (B v) - ζ • B (A v) := by
+  simp [zetaCommutator_eq, Module.End.mul_eq_comp]
+
+end ScalarExchange
+
+/-! ## Finite-product peeling -/
+
+namespace ScalarExchange
+
+variable {R : Type*} [CommSemiring R]
+
+/-- Extract central scalar factors from an ordered finite product in an arbitrary algebra.
+The algebra elements themselves need not commute. -/
+theorem prod_ofFn_smul {A : Type*} [Semiring A] [Algebra R A] {n : ℕ}
+    (c : Fin n → R) (a : Fin n → A) :
+    (List.ofFn (fun i => c i • a i)).prod = (∏ i, c i) • (List.ofFn a).prod := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      simp only [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, ih,
+        smul_mul_assoc, mul_smul_comm, smul_smul]
+      rw [mul_comm (∏ i : Fin n, c i.succ) (c 0)]
+
+/-- The exchange sum over the removed position, with all other factors in their original order. -/
+noncomputable def peelSum {Label A : Type*} [Semiring A] [Algebra R A]
+    (element : Label → A) (exchangeCoeff : Label → R)
+    (ζ : R) (l : List Label) : A :=
+  ∑ j : Fin l.length,
+    (ζ ^ (j : ℕ) * exchangeCoeff (l[(j : ℕ)]'j.isLt)) •
+      ((l.eraseIdx j).map element).prod
+
+/-- Peel a fixed element through a finite product when the exchange relation holds only
+for factors appearing in the given list. No relations between the tail factors are needed. -/
+theorem mul_prod_eq_peelSum
+    {Label A : Type*} [Semiring A] [Algebra R A]
+    (element : Label → A) (exchangeCoeff : Label → R) (ζ : R)
+    (C : A) (l : List Label) :
+    (∀ D ∈ l,
+      C * element D =
+        exchangeCoeff D • (1 : A) + ζ • (element D * C)) →
+    C * (l.map element).prod =
+      peelSum element exchangeCoeff ζ l +
+        ζ ^ l.length • ((l.map element).prod * C) := by
+  induction l with
+  | nil =>
+      intro _
+      simp [peelSum]
+  | cons D t ih =>
+      intro hExchange
+      have hpeel : peelSum element exchangeCoeff ζ (D :: t) =
+          exchangeCoeff D • (t.map element).prod +
+            ζ • (element D * peelSum element exchangeCoeff ζ t) := by
+        simp only [peelSum, List.length_cons]
+        rw [Fin.sum_univ_succ]
+        simp only [Fin.val_zero, pow_zero, one_mul, List.getElem_cons_zero,
+          List.eraseIdx_cons_zero]
+        congr 1
+        rw [Finset.mul_sum, Finset.smul_sum]
+        apply Finset.sum_congr rfl
+        intro j _
+        simp only [Fin.val_succ, List.getElem_cons_succ, List.eraseIdx_cons_succ,
+          List.map_cons, List.prod_cons, pow_succ, mul_smul_comm, smul_smul]
+        congr 1
+        ring
+      have hhead := hExchange D (by simp)
+      have htail : ∀ E ∈ t,
+          C * element E =
+            exchangeCoeff E • (1 : A) + ζ • (element E * C) := by
+        intro E hE
+        exact hExchange E (List.mem_cons_of_mem D hE)
+      have iht := ih htail
+      simp only [List.map_cons, List.prod_cons, hpeel, List.length_cons]
+      rw [← mul_assoc, hhead, add_mul, smul_mul_assoc, one_mul, smul_mul_assoc]
+      rw [mul_assoc (element D) (C) _, iht, mul_add, mul_smul_comm]
+      rw [smul_add, smul_smul, pow_succ, ← mul_assoc]
+      module
+
+end ScalarExchange

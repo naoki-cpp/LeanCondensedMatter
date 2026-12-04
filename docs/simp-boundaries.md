@@ -27,32 +27,21 @@ homomorphic normalization rules:
 - `Dyson.evolution_zero`
 - `Dyson.evolution_zero_coupling`
 - `Dyson.majorant_zero`
-- `ScalarExchange.peelSum_nil`
-- `InternalSpace.pauliCombination_add`
-- `InternalSpace.pauliCombination_smul`
 - `InternalSpace.trace_pauliBasis`
 - `InternalSpace.trace_pauliCombination`
 - `InternalSpace.pauliScalarCoefficient_pauliZ_conjugate`
 - `InternalSpace.pauliVectorCoefficient_pauliZ_conjugate`
-- `InternalSpace.pauliScalarCoefficient_neg`
-- `InternalSpace.pauliVectorCoefficient_neg`
-- `PowerSeries.coeff_normalizeByConstantCoeff`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_transport`
 - `ConservationLaw.FluxBalanceLaw.shiftTransportSource_source`
 - `symmetrizedProduct_apply`
-- `symmetrizedProduct_zero_left`
-- `symmetrizedProduct_zero_right`
-- `symmetrizedProduct_smul_one`
+- `symmetrizedProduct_one_right`
 - `coe_diagonalExpectationValue_right`
-- `coe_diagonalExpectationNNReal`
 - `diagonalExpectationValue_add`
 - `FiniteComponents.internalOperator_apply`
 - `SchwartzComponents1D.multiplicationOperator_apply`
 - `nonrealShiftLinearEquiv_apply`
 - `nonrealShiftInverseDomain_apply`
 - `nonrealResolvent_apply`
-- `ConservationLaw.nestedSymmetrizedCurrentFlux_apply`
-- `ConservationLaw.symmetrizedCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`
 - `diagonalDet_zero`
@@ -82,8 +71,8 @@ All current `@[simp]` declarations under `LeanCondensedMatter/Combinatorics/` ar
 constructor equations, equivalence round trips, partner involutions, canonical membership/cardinality
 rules, or empty/zero cases. In particular this covers the current simp API in:
 
-- `SetPartition/SubsetSplit`
-- `SetPartition/SumEquivPartition`
+- `FiniteSetDecomposition`
+- `Order/Finite`
 - `Shuffle/BinaryShuffle`
 - `Shuffle/SlotShuffle`
 - `Shuffle/BinaryShuffleSlots`
@@ -103,9 +92,7 @@ rules, or empty/zero cases. In particular this covers the current simp API in:
 - `PerfectPairing/Bipartite`
 - `PerfectPairing/EraseZero`
 - `PerfectPairing/PairEndpoints`
-- `PerfectPairing/NormalizedPairRestriction`
 - `PerfectPairing/InsertFirstPair`
-- `PerfectPairing/Examples/Four`
 
 ## Green: Crystal
 
@@ -148,8 +135,6 @@ The following declaration families are deliberate API normalization boundaries:
 
 - `QuantumTheory.isPureDensity_pure`
 - all current simp rules in `LinearResponse/Dynamics/Free`
-- `heisenbergEvolution_zero`, `heisenbergEvolution_heisenbergEvolution`, and
-  `norm_heisenbergEvolution` in `LinearResponse/Dynamics/Unitary`
 - `LinearPMap.stoneEvolutionUnitaryGroup_apply`
 - `DensityOperator.normalizePositive_op`
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`
@@ -193,7 +178,6 @@ The following declaration families are deliberate API normalization boundaries:
 - `DensityOperator.toNormalizedExpectation_apply`
 - `norm_eigenbasisTransitionPhase`
 - `timeDependentPerturbedNormalizedExpectation_apply`
-- `norm_heisenbergEvolution`
 
 ## Green: SecondQuantization
 
@@ -242,25 +226,20 @@ The following current simp boundaries are Green:
 - `resummedLadderVertex_smul`
 - all current simp rules in `QuantumTheory/Occupation/ZeroTemperature`
 - all current simp rules in `QuantumTheory/Occupation/BandFilling`
-- all current simp rules in `Models/MassiveDirac/Propagator/Symmetry`
+- `pauliGreenDenominatorOfRegulator_neg_momentum`
+- `pauliGreenScalarCoefficientOfRegulator_neg_momentum`
 - all current simp rules in `Transport/Disorder/InPlaneLadder`
 - `energySq_polar`
 - `energy_polar_eq_radial`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder`
 - `finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_zero_disorder`
 - all current simp parity rules in `Analysis/PolarFourier`
-- `pauliGreenDenominatorOfRegulator_polar`
-- `pauliGreenScalarCoefficientOfRegulator_polar`
 - `trace_bandProjector`
 - `bandSign_sq`
 - `inPlanePauliVertexCLM_apply`
 - `interbandEnergyGap_oppositeBand`
 - `gaussianCrossedTraceKernel_psi_im`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder`
-- `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_zero_disorder`
 - `finiteCutoffContinuumBornDysonLadderRegular_zero_disorder`
 - `finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder`
@@ -269,13 +248,8 @@ The following current simp boundaries are Green:
 - `finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder`
 - `continuumBornRetardedAdvancedPauliXRadialIntegrand_y_massless`
 - `finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient_y_massless`
-- `finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor_zero_disorder`
-- `finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius`
-- `finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_psi_im`
-- `finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceKernel_psi_im`
 - `finiteCutoffContinuumBornDysonDenominator_zero_disorder`
 - `finiteCutoffContinuumBornDysonGreenOperator_zero_disorder`
-- `finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius`
 - `hamiltonian_eq_pauliCombination`
 - `AheScalingParameters.finiteBroadeningPair_sxx`
 - `AheScalingParameters.zeroBroadeningPairAtDisorder_sxx`
@@ -284,8 +258,6 @@ The following current simp boundaries are Green:
 - `Lorentzian.strictThresholdPoleWeight_of_above`
 - `Lorentzian.strictThresholdPoleWeight_at_cutoff`
 - `currentOperator_eq_charge_smul_velocityOperator`
-- `pauliGreenDenominator_radial_re`
-- `pauliGreenDenominator_radial_im`
 
 ## Green: completed fermionic fields
 
@@ -297,8 +269,20 @@ The following current simp boundaries are Green:
 ## Explicit-only reviewed boundaries
 
 These declarations are intentionally ordinary theorems rather than global simp rules. Their use is
-a substantive proof step, a coordinate/representation expansion, or a nontrivial analytic fact.
+a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
+or a concrete example computation.
 
+- `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder` — conditional clean-limit representation bridge; use explicitly rather than rewriting the regulated surface trace globally.
+- `finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im` — reality preserved by real-space integration; apply explicitly at the physical conductivity boundary.
+- `pauliGreenDenominator_radial_re`, `pauliGreenDenominator_radial_im` — explicit polynomial coordinate expansions of the radial Green denominator.
+- `pauliGreenDenominatorOfRegulator_polar`, `pauliGreenScalarCoefficientOfRegulator_polar` — explicit polar-to-radial reduction in the MassiveDirac model.
+- `finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius`, `finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius` — radial inversion as matrix conjugation, not a global normal form.
+- `pauliGreenPauliCoefficientOfRegulator_neg_momentum` — axis-dependent momentum inversion expands to a signed coefficient; apply explicitly.
+- `Combinatorics.crossingCount_pairingAdjacent`, `Combinatorics.crossingCount_pairingCrossing`,
+  `Combinatorics.crossingCount_pairingNested` — concrete four-position examples, not general pairing normalization rules.
+- `QuantumTheory.Models.RashbaExchange.berryCurvature_exchange_zero`,
+  `QuantumTheory.Models.RashbaExchange.berryCurvature_rashba_zero`,
+  `QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand` — model-specific parameter limits and band symmetry of the totalized curvature formula; use explicitly.
 - `SecondQuantization.Common.finiteDimensionalOperatorTrace_finiteAnalyticBasis` — occupation-basis coordinate expansion; the generic trace evaluation remains the global normal form.
 
 - `InternalSpace.dotProduct_pauliAxis` — explicit x/y/z coordinate expansion.

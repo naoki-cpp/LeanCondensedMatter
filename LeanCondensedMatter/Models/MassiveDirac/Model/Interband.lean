@@ -39,10 +39,9 @@ theorem interbandEnergyGap_eq (band : TwoBand) (v m px py : ℝ) :
 theorem two_mul_abs_mass_le_abs_interbandEnergyGap
     (band : TwoBand) (v m px py : ℝ) :
     2 * |m| ≤ |interbandEnergyGap band v m px py| := by
-  rw [interbandEnergyGap_eq]
-  have hE := energy_nonneg v m px py
-  have hmE := abs_mass_le_energy v m px py
-  cases band <;> simp [bandSign, abs_of_nonneg hE] <;> linarith
+  rw [interbandEnergyGap_eq, abs_mul, abs_mul, abs_bandSign, abs_of_nonneg (energy_nonneg v m px py),
+    abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num), mul_one]
+  exact mul_le_mul_of_nonneg_left (abs_mass_le_energy v m px py) (by norm_num)
 
 /-- A pole window narrower than the mass gap is valid simultaneously at every momentum. -/
 theorem radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass
@@ -72,15 +71,11 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   let u : PauliAxis → ℂ :=
     (((bandSign band / energy v m px py : ℝ) : ℂ)) •
       diracPauliCoefficients v m px py
-  have hProjector :
-      bandProjector band v m px py =
-        (1 / 2 : ℂ) • ((1 : Matrix2) + InternalSpace.pauliCombination u) := by
-    simpa only [u] using bandProjector_eq_pauliCombination band v m px py
   have hOppositeProjector :
       bandProjector (oppositeBand band) v m px py =
         (1 / 2 : ℂ) • ((1 : Matrix2) - InternalSpace.pauliCombination u) := by
     simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
-      Complex.ofReal_neg, InternalSpace.pauliCombination_smul, sub_eq_add_neg, u]
+      Complex.ofReal_neg, map_smul, sub_eq_add_neg, u]
     simp only [neg_smul]
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
@@ -92,11 +87,12 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     simp [y, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
   have h := InternalSpace.trace_oppositePauliProjectors u x y 0 0
   simp only [hx, hy, zero_smul, zero_add] at h
-  rw [← hOppositeProjector, ← hProjector] at h
+  rw [← hOppositeProjector] at h
+  simp only [u, ← bandProjector_eq_pauliCombination band v m px py] at h
   change forceMatrixTraceNumerator 0 1 band v m px py = _ at h
   rw [h]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
-    cross_apply, InternalSpace.pauliAxisComponent, u, diracPauliCoefficients]
+    cross_apply, InternalSpace.pauliAxisComponent, diracPauliCoefficients]
   cases band <;> simp [bandSign] <;> field_simp [hEc]
 
 end

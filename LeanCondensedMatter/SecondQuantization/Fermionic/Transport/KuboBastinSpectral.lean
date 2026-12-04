@@ -33,7 +33,7 @@ variable
 variable [LinearOrder Site]
 variable
   (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-  (K : LocallyFiniteHopping Site) (q omega eta : ℝ)
+  (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ)
 
 /-- Finite regularized directional Kubo–Bastin conductivity in spectral resolvent form, with the
 Peierls contact term retained explicitly. -/
@@ -57,7 +57,7 @@ theorem finiteKuboGreenwoodDirectionalConductivity_eq_bastinSpectral
     finiteKuboBastinSpectralDirectionalConductivity
   rw [finiteConductivityTableValue_ofEigenbasis]
   rw [← adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
-    system data _ _ omega eta heta (eigenbasisTimeDomainSummable_of_finite system data _ _)]
+    system data _ _ omega eta heta]
   exact congrArg (fun response : ℂ =>
     response * finiteVolumeConductivityNormalization convention omega eta)
     (adiabaticFrequencyDomainResponseChannel_eq_bastinSpectral system data

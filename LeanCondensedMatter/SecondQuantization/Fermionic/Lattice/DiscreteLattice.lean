@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Analysis.Geometry.DiscreteLattice
+import LeanCondensedMatter.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Geometry.Lattice.Discrete
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator
 import Mathlib.Tactic.Abel
 
@@ -8,7 +9,7 @@ set_option linter.style.header false
 # Fermionic second-quantized discrete lattice currents
 
 One-body lattice states, matrix units, hopping operators, and the local commutator identity are
-defined upstream in `Analysis.Geometry.DiscreteLattice`. This module realizes those operators on the
+defined upstream in `Geometry.Lattice.Discrete`. This module realizes those operators on the
 fermionic Fock space using `dGamma` and proves the many-body continuity equation.
 -/
 
@@ -24,7 +25,7 @@ variable {Site : Type*} [DecidableEq Site]
 
 /-- The many-particle hopping Hamiltonian obtained by second-quantizing the one-particle hopping
 operator. -/
-noncomputable def hoppingHamiltonian (K : LocallyFiniteHopping Site) :
+noncomputable def hoppingHamiltonian (K : LocallyFiniteOperator ℂ Site) :
     AlgebraicFock ((Site →₀ ℂ)) →ₗ[ℂ]
       AlgebraicFock ((Site →₀ ℂ)) :=
   AlgebraicFock.dGamma ((Site →₀ ℂ)) K.operator
@@ -33,19 +34,19 @@ noncomputable def hoppingHamiltonian (K : LocallyFiniteHopping Site) :
 noncomputable def siteChargeDensity (q : ℂ) (x : Site) :
     AlgebraicFock ((Site →₀ ℂ)) →ₗ[ℂ]
       AlgebraicFock ((Site →₀ ℂ)) :=
-  q • AlgebraicFock.dGamma ((Site →₀ ℂ)) (siteProjector x)
+  q • AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit (R := ℂ) x x)
 
 /-- The oriented many-particle bond current. The convention is
 
 `J_(x→y) = (i q / ℏ) dΓ(h_xy |x⟩⟨y| - h_yx |y⟩⟨x|)`.
 -/
-noncomputable def bondCurrent (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (x y : Site) :
+noncomputable def bondCurrent (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (x y : Site) :
     AlgebraicFock ((Site →₀ ℂ)) →ₗ[ℂ]
       AlgebraicFock ((Site →₀ ℂ)) :=
   ((Complex.I * q) / ℏ) • AlgebraicFock.dGamma ((Site →₀ ℂ)) (K.bondOperator x y)
 
 /-- Bond current is antisymmetric under orientation reversal. -/
-theorem bondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (x y : Site) :
+theorem bondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (x y : Site) :
     bondCurrent ℏ q K y x = -bondCurrent ℏ q K x y := by
   unfold bondCurrent
   rw [K.bondOperator_swap]
@@ -61,7 +62,7 @@ theorem bondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteHopping Site) (x y : Si
 
 /-- The algebraic discrete continuity equation on an arbitrary locally finite lattice. -/
 theorem discrete_continuity (ℏ q : ℂ)
-    (K : LocallyFiniteHopping Site) (x : Site) :
+    (K : LocallyFiniteOperator ℂ Site) (x : Site) :
     (Complex.I / ℏ) •
           ⁅hoppingHamiltonian K, siteChargeDensity q x⁆ +
         ∑ y ∈ K.incident x, bondCurrent ℏ q K x y = 0 := by
@@ -72,7 +73,7 @@ theorem discrete_continuity (ℏ q : ℂ)
     unfold hoppingHamiltonian siteChargeDensity
     rw [lie_smul]
     rw [AlgebraicFock.dGamma_lie]
-    rw [K.lie_siteProjector]
+    rw [K.lie_matrixUnit_self]
     have hdGamma :
         AlgebraicFock.dGamma ((Site →₀ ℂ)) (-∑ y ∈ K.incident x, K.bondOperator x y) =
           -∑ y ∈ K.incident x,

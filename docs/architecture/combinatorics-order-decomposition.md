@@ -14,8 +14,8 @@ family module.
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream
 diagrammatic APIs do not acquire cardinality casts. The adapter uses the sized family API with
 `F B := ↥(B : Finset α)` and `Fintype.card ↥B = B.card`.
-Its `partOrdersOfOrder` uses the same family extraction, and compatibility follows from the
-family monotonicity law; the adapter does not construct a second increasing enumeration.
+Its `partOrdersOfOrder` and increasing shuffle are the two projections of the same decomposition
+equivalence; reconstruction uses its inverse law instead of a separate compatibility API.
 
 The generic family index may contain empty fibers; those fibers remain zero-size blocks in the
 shuffle. A `Finpartition` instead indexes nonempty parts. The adapter retains that invariant and
@@ -25,12 +25,13 @@ the partition-facing order and shuffle types while sharing the family extraction
 ## Family-shuffle structure, inversion counts, and signs
 
 `FamilySlotShuffle` owns the order-preserving slot equivalence, finite instances, total-size
-transport, and empty-family construction. It does not define inversion counts or import modular
+transport, empty-family construction, and the relative ambient permutation `ambientRelabel`.
+It does not define inversion counts or import modular
 arithmetic for those laws.
 
 `Shuffle.FamilySlotShuffleInversions` owns the inter-block inversion counts, their total relative to an
 explicit block order, and modular transport. `Shuffle.FamilySlotShuffleSign` derives relative permutation
-signs from those counts. Pairing component crossings and external-sector parity use the counts
+signs from those counts, including the binary splitting specialization. Pairing component crossings and external-sector parity use the counts
 directly without importing the permutation-sign theorem.
 
 ## Binary ambient slots and recursive presentations
@@ -43,11 +44,12 @@ The left-slot subsets use Mathlib's `Set.powersetCard`; the ambient binomial-car
 follows from this direct equivalence and `Set.powersetCard.card`.
 
 The construction reuses Mathlib's `Finset.orderIsoOfFin` and the generic
-`Combinatorics.SetPartition.SubsetSplit` equivalence `subsetSumSdiffEquiv`, which is backed
-by `Equiv.Finset.union`. The companion `Combinatorics.SetPartition.SumEquivPartition`
-module owns the finite images and subtype reindexing induced by an equivalence of a binary sum.
-These two-part decomposition primitives do not depend on the partition lattice or on shuffles;
-consumers import their leaves directly. No dependent recursion that removes the first slot is needed.
+`Combinatorics.FiniteSetDecomposition` equivalence `subsetSumSdiffEquiv`, which is backed
+by `Equiv.Finset.union`. The same module owns owner-fiber decompositions and the finite images and
+subtype reindexing induced by an equivalence of a binary sum. These primitives do not depend on
+the partition lattice or on shuffles; consumers import the module directly.
+`Combinatorics.Order.Finite` owns the increasing enumeration and canonical finite-slot
+standardization laws used by the shuffle and diagrammatic layers. No dependent recursion that removes the first slot is needed.
 
 `Shuffle.BinaryShuffleSlots` owns the adapter from recursive binary shuffles to ambient slot shuffles:
 the slot coordinates, monotonicity, injectivity, the equivalence of presentations, and finite-sum
@@ -74,10 +76,10 @@ and owns the consecutive two-slot permutation sign calculation.
 normalized pairs, allowing either local endpoint orientation. Binary splitting and component
 crossing counts use this same identity to reindex endpoint inversions into position inversions.
 
-`PerfectPairing.ComponentCrossing` owns the relation between a pairing's residual inter-component
+`PerfectPairing.ComponentShuffleParity` owns the relation between a pairing's residual inter-component
 crossing parity and a compatible family shuffle's ordered block-inversion parity.
 `Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount` accepts the pair
-decomposition, local endpoint equivalences, the shuffle, their endpoint compatibility, and an
+decomposition, local endpoint equivalences, the shuffle, endpoint compatibility up to exchange, and an
 explicit block order. It does not assume the residual parity is zero.
 
 The generic `PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` additionally
@@ -107,7 +109,8 @@ geometry. `PerfectPairing.SplitCrossing` uses that equivalence to decompose cros
 identify the between-sector crossing parity with position-inversion parity. Strict monotonicity
 is required only when identifying within-sector counts with local pairing counts.
 
-The within-sector crossing sums use `sum_sum_crosses_eq_of_equiv` from `PerfectPairing.Crossing`.
+The within-sector crossing sums use `PairingOn.sum_sum_crosses_map_eq_crossingCount`, obtained by
+reindexing the normalized-pair crossing count and applying `crosses_map_iff`.
 The binary parity laws allow endpoint reversals; the compatible-endpoint hypotheses of family
 component crossings do not replace those laws directly.
 
@@ -141,8 +144,9 @@ and endpoint separation from `PerfectPairing.PairEndpoints`. Inverse-coordinate 
 private to that owner.
 
 `FiniteIndex.DeletedPositions` also supplies the sum equivalence separating the two removed
-positions from the remaining ordered positions. `PerfectPairing.FirstPair` transports
-the disjoint sum of a two-element pairing and the smaller pairing along that equivalence.
+positions from the remaining ordered positions. `PerfectPairing.FirstPair` specializes
+`PairingOn.splitRight` and `PairingOn.ofSplit` along that equivalence; the inverse laws reuse
+binary splitting and the uniqueness of a perfect pairing on `Bool`.
 It owns both the product decomposition of the normalized
 pair set and the additive reindexing of sums through `Pairing.equivSigma`. These structural laws
 do not depend on crossing geometry, and the product law also applies when the smaller pairing has

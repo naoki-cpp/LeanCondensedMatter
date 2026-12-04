@@ -1,7 +1,6 @@
 import Mathlib.Order.Partition.Finpartition
 import Mathlib.Data.Fintype.BigOperators
-import LeanCondensedMatter.Combinatorics.Common.FintypeProduct
-import LeanCondensedMatter.Combinatorics.SetPartition.SubsetSplit
+import LeanCondensedMatter.Combinatorics.FiniteSetDecomposition
 
 set_option linter.style.header false
 
@@ -9,7 +8,7 @@ set_option linter.style.header false
 # Products over the parts of a finite partition
 
 This module owns `partitionProduct`, the product of a finite-set function over partition blocks,
-its top-partition evaluation, and its multiplicativity under `bind`.
+its top-partition evaluation, its behavior under restriction, and its multiplicativity under `bind`.
 
 The remaining lemmas express a product over a finite set as an iterated product over the parts of a
 `Finpartition`, and factor a power whose exponent is the cardinality of the underlying set into the
@@ -36,6 +35,15 @@ theorem partitionProduct_top {S : Finset α} (hS : S ≠ ∅) (f : Finset α →
     obtain ⟨x, hx⟩ := (Finpartition.parts_nonempty_iff (P := (⊤ : Finpartition S))).2 hS
     rwa [Finset.mem_singleton.1 (Finpartition.parts_top_subset S hx)] at hx
   rw [partitionProduct, hparts, Finset.prod_singleton]
+
+/-- A restricted partition product is the product of the corresponding intersections,
+provided the empty set has weight one. -/
+theorem partitionProduct_restrict_eq_prod_inf {S : Finset α} (π : Finpartition S) {b : Finset α}
+    (hb : b ≤ S) {m : Finset α → M} (hm0 : m ⊥ = 1) :
+    partitionProduct m (π.restrict hb) = ∏ C ∈ π.parts, m (C ⊓ b) := by
+  have h := π.sum_restrict hb (fun C => Additive.ofMul (m C))
+    (show Additive.ofMul (m ⊥) = 0 from hm0)
+  exact congrArg Additive.toMul h
 
 /-- Block products factor over a partition constructed by `bind`. -/
 theorem partitionProduct_bind (f : Finset α → M) {S : Finset α} (σ : Finpartition S)
@@ -73,18 +81,10 @@ recovers the product over their full support. -/
 theorem prod_prod_parts (π : Finpartition s) (a : α → M) :
     (∏ B ∈ π.parts, ∏ x ∈ B, a x) = ∏ x ∈ s, a x := by
   classical
-  let e := π.equivSigmaSubfinsets s (fun x => x.1) (fun x => x.2)
-    (fun B => B.1) (fun B => π.le B.2) (fun _ _ => Iff.rfl)
   calc
-    _ = ∏ B : π.parts, ∏ x : (B : Finset α), a x.1 := by
-      rw [← Finset.prod_coe_sort π.parts (fun B => ∏ x ∈ B, a x)]
-      apply Finset.prod_congr rfl
-      intro B _
-      exact (Finset.prod_coe_sort B.1 a).symm
-    _ = ∏ x : s, a x.1 := by
-      symm
-      exact Fintype.prod_equiv_sigma e (fun x => a x.1)
-    _ = _ := Finset.prod_coe_sort s a
+    _ = ∏ x ∈ π.parts.biUnion id, a x :=
+      (Finset.prod_biUnion π.disjoint).symm
+    _ = _ := by rw [π.biUnion_parts]
 
 /-- A power indexed by `s.card` factors into powers indexed by the cardinalities of the partition
 parts. -/

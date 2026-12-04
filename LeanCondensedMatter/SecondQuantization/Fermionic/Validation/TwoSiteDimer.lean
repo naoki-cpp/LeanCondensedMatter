@@ -39,7 +39,7 @@ theorem twoSiteDimerHopping_hasHermitianAmplitudes (t : ℂ) :
     (twoSiteDimerHopping t).HasHermitianAmplitudes := by
   intro x y
   fin_cases x <;> fin_cases y <;>
-    simp [LocallyFiniteHopping.amplitude_eq, twoSiteDimerHopping]
+    simp [LocallyFiniteOperator.amplitude_eq, twoSiteDimerHopping]
 
 /-- Bounded second-quantized two-site hopping Hamiltonian
 ` t |1⟩⟨0| + star t |0⟩⟨1| ` on the finite Fock space. -/
@@ -53,7 +53,7 @@ theorem twoSiteDimerHamiltonian_eq_hoppingAmplitudes (t : ℂ) :
     twoSiteDimerHamiltonian t =
       (twoSiteDimerHopping t).amplitude 1 0 • boundedDgammaMatrixUnit 1 0 +
         (twoSiteDimerHopping t).amplitude 0 1 • boundedDgammaMatrixUnit 0 1 := by
-  simp [twoSiteDimerHamiltonian, LocallyFiniteHopping.amplitude_eq, twoSiteDimerHopping]
+  simp [twoSiteDimerHamiltonian, LocallyFiniteOperator.amplitude_eq, twoSiteDimerHopping]
 
 /-- Conjugate hopping amplitudes make the bounded dimer Hamiltonian self-adjoint. -/
 theorem twoSiteDimerHamiltonian_selfAdjoint (t : ℂ) :
@@ -115,16 +115,18 @@ theorem twoSiteDimerHamiltonian_zero :
 theorem twoSiteDimerCurrent_zero_hopping :
     twoSiteDimerCurrent 0 = 0 := by
   rw [twoSiteDimerCurrent, boundedBondCurrent_eq_peierlsCoupling_smul]
-  rw [LocallyFiniteHopping.boundedBondOperator_eq]
-  simp [twoSiteDimerHopping, LocallyFiniteHopping.amplitude_eq]
+  rw [LocallyFiniteOperator.boundedBondOperator_eq]
+  simp [twoSiteDimerHopping, LocallyFiniteOperator.amplitude_eq]
 
 /-- Turning off the hopping also removes the Peierls contact operator. -/
 @[simp]
 theorem twoSiteDimerContact_zero_hopping :
     twoSiteDimerContact 0 = 0 := by
+  have hzero : AlgebraicFock.dGamma (TwoSite →₀ ℂ) 0 = 0 :=
+    (AlgebraicFock.dGammaLinear _).map_zero
   unfold twoSiteDimerContact boundedBondContact
-  simp [LocallyFiniteHopping.oneParticleBondContact, twoSiteDimerHopping,
-    LocallyFiniteHopping.amplitude_eq, peierlsCoupling, boundedLatticeOperator]
+  simp [LocallyFiniteOperator.oneParticleBondContact, twoSiteDimerHopping,
+    LocallyFiniteOperator.amplitude_eq, peierlsCoupling, boundedLatticeOperator, hzero]
 
 /-- At zero charge, the dimer bond carries no Peierls current. -/
 @[simp]
@@ -137,9 +139,11 @@ theorem twoSiteDimerBondCurrent_zero_charge (t : ℂ) :
 @[simp]
 theorem twoSiteDimerBondContact_zero_charge (t : ℂ) :
     boundedBondContact (twoSiteDimerHopping t) (1 : ℂ) 0 0 1 = 0 := by
+  have hzero : AlgebraicFock.dGamma (TwoSite →₀ ℂ) 0 = 0 :=
+    (AlgebraicFock.dGammaLinear _).map_zero
   unfold boundedBondContact
-  simp [LocallyFiniteHopping.oneParticleBondContact, peierlsCoupling,
-    boundedLatticeOperator]
+  simp [LocallyFiniteOperator.oneParticleBondContact, peierlsCoupling,
+    boundedLatticeOperator, hzero]
 
 end ZeroParameterChecks
 

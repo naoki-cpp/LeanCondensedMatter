@@ -12,7 +12,6 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDepende
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.StaticTransition
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Hermitian
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Unitary
 
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response

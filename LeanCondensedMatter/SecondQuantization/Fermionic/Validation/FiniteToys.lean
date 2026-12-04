@@ -77,10 +77,9 @@ abbrev TwoSite := Fin 2
 
 /-- Hermitian two-site dimer hopping with oriented amplitudes `t` and `star t` and no on-site
 terms. -/
-noncomputable def twoSiteDimerHopping (t : ℂ) : LocallyFiniteHopping TwoSite where
+noncomputable def twoSiteDimerHopping (t : ℂ) : LocallyFiniteOperator ℂ TwoSite where
   column y := if y = 0 then Finsupp.single 1 t else Finsupp.single 0 (star t)
   incident _ := Finset.univ
-  self_mem := by simp
   outside_incident := by
     intro x y hy
     simp at hy

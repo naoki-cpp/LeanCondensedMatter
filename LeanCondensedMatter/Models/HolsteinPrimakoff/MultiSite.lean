@@ -1,7 +1,7 @@
-import LeanCondensedMatter.Analysis.Algebra.FinsuppDiagonal
+import LeanCondensedMatter.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.Models.HolsteinPrimakoff
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
-import LeanCondensedMatter.Analysis.Algebra.Restriction
+import LeanCondensedMatter.Algebra.Restriction
 import Mathlib.LinearAlgebra.Finsupp.Supported
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 
@@ -15,7 +15,7 @@ Hilbert space is identified linearly with this sector of algebraic bosonic Fock 
 This linear identification does not assert an isometry into a completed bosonic Fock space.
 The bosonic mode labels denote localized spin sites. The spin algebra preserves the simultaneous
 occupation sector, so the representation uses invariant-submodule restriction from
-`Analysis.Algebra.Restriction`.
+`Algebra.Restriction`.
 -/
 
 namespace Models.HolsteinPrimakoff

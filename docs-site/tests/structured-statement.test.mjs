@@ -502,3 +502,25 @@ test("induced covector algebra preserves order, grouping and scalar coefficients
   assert.match(render(apply(comp(B, bra(u)), v)), /coe/);
   assert.doesNotMatch(render(scale(z, bra(u))), /overline/);
 });
+
+
+test("positive operator predicates denote semidefinite rather than strict or scalar order", () => {
+  const data = expectationStatement();
+  const H = variable("H");
+  const type = (map) => app(map, app("RingHom.id", constant("Complex")), H, H);
+  data.binders.push(binder("B", "variable", type("ContinuousLinearMap")),
+    binder("L", "variable", type("LinearMap")));
+  const render = (node) => buildStatementModel({ ...data, conclusion: node }).conclusion.tex;
+  for (const [name, id] of [["ContinuousLinearMap.IsPositive", "B"], ["LinearMap.IsPositive", "L"]]) {
+    assert.equal(render(app(name, variable(id))),
+      "\\left(\\hat{\\mathrm{" + id + "}}\\right)\\succeq 0");
+    assert.equal(expressionToTex(app(name, variable("T"))), "\\left(\\mathrm{T}\\right)\\succeq 0");
+  }
+  const product = { ...app("HMul.hMul", variable("B"), variable("B")), resultType: "ContinuousLinearMap" };
+  assert.equal(render(app("ContinuousLinearMap.IsPositive", product)),
+    "\\left(\\hat{\\mathrm{B}}\\,\\hat{\\mathrm{B}}\\right)\\succeq 0");
+  assert.doesNotMatch(render(app("Custom.IsPositive", variable("B"))), /\\succeq/);
+  assert.doesNotMatch(render(app("ContinuousLinearMap.IsPositive", variable("B"), variable("L"))), /\\succeq/);
+  assert.doesNotMatch(render(app("LT.lt", { kind: "text", text: "0" }, variable("B"))), /\\succeq/);
+  assert.doesNotMatch(render(app("Matrix.PosDef", variable("B"))), /\\succeq/);
+});

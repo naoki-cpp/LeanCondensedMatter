@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Analysis.PowerSeries.Moment
+import LeanCondensedMatter.RingTheory.PowerSeries.ExponentialGeneratingFunction
+import LeanCondensedMatter.RingTheory.PowerSeries.Moment
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
@@ -40,8 +41,8 @@ theorem iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
   have hFanalytic : AnalyticAt ℂ F 0 := hseries.analyticAt
   obtain ⟨r, hseriesBall⟩ := hseries
   have hmoment (m : ℕ) :
-      iteratedDeriv m F 0 = Combinatorics.powerSeriesMomentCoeff Z m := by
-    rw [Combinatorics.powerSeriesMomentCoeff, ← hcoeff m]
+      iteratedDeriv m F 0 = PowerSeries.egfCoeff Z m := by
+    rw [PowerSeries.egfCoeff, ← hcoeff m]
     have hfactor := hseriesBall.factorial_smul (1 : ℂ) m
     rw [iteratedDeriv_eq_iteratedFDeriv, ← hfactor]
     rw [FormalMultilinearSeries.apply_eq_pow_smul_coeff]
@@ -81,15 +82,15 @@ theorem iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
     simp_rw [← iteratedDeriv_succ'] at hiter
     exact hiter.symm
   have hcumulant (m : ℕ) :
-      iteratedDeriv m G 0 = Combinatorics.powerSeriesCumulantCoeff Z m := by
+      iteratedDeriv m G 0 = PowerSeries.egfCoeff (PowerSeries.logOf Z) m := by
     induction m using Nat.strong_induction_on with
     | h m ih =>
         cases m with
         | zero =>
             rw [iteratedDeriv_zero]
             change Complex.log (F 0) =
-              Combinatorics.powerSeriesCumulantCoeff Z 0
-            rw [hF0, Complex.log_one, Combinatorics.powerSeriesCumulantCoeff,
+              PowerSeries.egfCoeff (PowerSeries.logOf Z) 0
+            rw [hF0, Complex.log_one, PowerSeries.egfCoeff,
               PowerSeries.coeff_zero_eq_constantCoeff,
               PowerSeries.constantCoeff_logOf hZ]
             simp
@@ -97,7 +98,7 @@ theorem iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
             have hA := hrecurrence m
             rw [hmoment (m + 1)] at hA
             simp_rw [hmoment] at hA
-            change Combinatorics.powerSeriesMomentCoeff Z (m + 1) = _ at hA
+            change PowerSeries.egfCoeff Z (m + 1) = _ at hA
             have hC := Combinatorics.powerSeriesMomentCoeff_succ_recurrence hZ m
             have hsum := hA.symm.trans hC
             rw [Finset.sum_range_succ, Finset.sum_range_succ] at hsum
@@ -105,19 +106,19 @@ theorem iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
                 (∑ k ∈ Finset.range m,
                   (Nat.choose m k : ℂ) *
                     iteratedDeriv (k + 1) G 0 *
-                    Combinatorics.powerSeriesMomentCoeff Z (m - k)) =
+                    PowerSeries.egfCoeff Z (m - k)) =
                 ∑ k ∈ Finset.range m,
                   (Nat.choose m k : ℂ) *
-                    Combinatorics.powerSeriesCumulantCoeff Z (k + 1) *
-                    Combinatorics.powerSeriesMomentCoeff Z (m - k) := by
+                    PowerSeries.egfCoeff (PowerSeries.logOf Z) (k + 1) *
+                    PowerSeries.egfCoeff Z (m - k) := by
               apply Finset.sum_congr rfl
               intro k hk
               have hklt : k < m := Finset.mem_range.mp hk
               rw [ih (k + 1) (Nat.succ_lt_succ hklt)]
             rw [hprefix] at hsum
             have hlast := add_left_cancel hsum
-            simpa [Combinatorics.powerSeriesMomentCoeff, hZ] using hlast
-  simpa [G, Combinatorics.powerSeriesCumulantCoeff] using hcumulant n
+            simpa [PowerSeries.egfCoeff, hZ] using hlast
+  simpa [G, PowerSeries.egfCoeff] using hcumulant n
 
 end
 

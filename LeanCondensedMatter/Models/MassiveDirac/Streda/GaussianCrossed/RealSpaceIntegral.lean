@@ -1,5 +1,7 @@
+import LeanCondensedMatter.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -42,6 +44,7 @@ open AngularHarmonics
 noncomputable section
 
 open QuantumTheory.Transport
+open PolarRadialKernels
 
 open MeasureTheory
 open scoped Interval
@@ -321,28 +324,30 @@ private theorem gaussianCrossedTraceKernel_spinRotation_conjugate
     (radius angle : ℝ) :
     gaussianCrossedTraceKernel diagram
         (fun ρ => inPlaneSpinRotation angle * greenRetarded ρ *
-          inPlaneSpinRotationInverse angle)
+          inPlaneSpinRotation (-angle))
         (fun ρ => inPlaneSpinRotation angle * greenAdvanced ρ *
-          inPlaneSpinRotationInverse angle)
+          inPlaneSpinRotation (-angle))
         (fun source ρ => inPlaneSpinRotation angle * current source ρ *
-          inPlaneSpinRotationInverse angle) radius =
+          inPlaneSpinRotation (-angle)) radius =
       gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced current radius := by
+  have hInv : inPlaneSpinRotation (-angle) * inPlaneSpinRotation angle = 1 := by
+    simpa only [neg_neg] using inPlaneSpinRotation_mul_inverse (-angle)
   have htrace (A B C D : Matrix2) :
       Matrix.trace
-        ((inPlaneSpinRotation angle * A * inPlaneSpinRotationInverse angle) *
-          (inPlaneSpinRotation angle * B * inPlaneSpinRotationInverse angle) *
-          (inPlaneSpinRotation angle * C * inPlaneSpinRotationInverse angle) *
-          (inPlaneSpinRotation angle * D * inPlaneSpinRotationInverse angle)) =
+        ((inPlaneSpinRotation angle * A * inPlaneSpinRotation (-angle)) *
+          (inPlaneSpinRotation angle * B * inPlaneSpinRotation (-angle)) *
+          (inPlaneSpinRotation angle * C * inPlaneSpinRotation (-angle)) *
+          (inPlaneSpinRotation angle * D * inPlaneSpinRotation (-angle))) =
         Matrix.trace (A * B * C * D) := by
     calc
       _ = Matrix.trace (inPlaneSpinRotation angle * (A * B * C * D) *
-          inPlaneSpinRotationInverse angle) := by
+          inPlaneSpinRotation (-angle)) := by
         simp only [Matrix.mul_assoc]
         repeat
-          rw [← Matrix.mul_assoc (inPlaneSpinRotationInverse angle)
-            (inPlaneSpinRotation angle), inPlaneSpinRotationInverse_mul, Matrix.one_mul]
+          rw [← Matrix.mul_assoc (inPlaneSpinRotation (-angle))
+            (inPlaneSpinRotation angle), hInv, Matrix.one_mul]
       _ = _ := by
-        rw [Matrix.trace_mul_cycle, inPlaneSpinRotationInverse_mul, Matrix.one_mul]
+        rw [Matrix.trace_mul_cycle, hInv, Matrix.one_mul]
   cases diagram with
   | x =>
       simpa only [gaussianCrossedTraceKernel] using
@@ -372,7 +377,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
           (tensor 0 0 - tensor 1 1) := by
   let U := inPlaneSpinRotation angle
-  let Ui := inPlaneSpinRotationInverse angle
+  let Ui := inPlaneSpinRotation (-angle)
   let greenR : ℝ → Matrix2 := fun ρ =>
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
       .retarded v m probeEnergy broadening disorderStrength hbar pMax ρ
@@ -433,9 +438,24 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         exact gaussianCrossedTraceKernel_spinRotation_conjugate
           diagram greenR greenA rotated radius angle
     _ = _ := by
+      have ht (a b : Fin 2) :
+          finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+              diagram v m probeEnergy broadening disorderStrength hbar pMax radius a b =
+            gaussianCrossedTraceKernel diagram greenR greenA
+              (fun axis ρ => if axis = 0 then current a ρ else current b ρ) radius := by
+        change gaussianCrossedTraceKernel diagram greenR greenA
+          (fun axis ρ => current (if axis = 0 then a else b) ρ) radius = _
+        apply congrArg (fun J : Fin 2 → ℝ → Matrix2 =>
+          gaussianCrossedTraceKernel diagram greenR greenA J radius)
+        funext axis ρ
+        split_ifs <;> rfl
+      have h01 : (fun (axis : Fin 2) (ρ : ℝ) =>
+          if axis = 0 then current 0 ρ else current 1 ρ) = current := by
+        funext axis ρ
+        fin_cases axis <;> rfl
       rw [gaussianCrossedTraceKernel_rotated_sources
         diagram greenR greenA current radius (Real.cos angle) (Real.sin angle)]
-      rfl
+      simp only [ht, ite_self, h01]
 
 /-- If the full angular crossed trace transforms as the `xy` component of
 its canonical radial source-pair trace tensor under SO(2), the *complete*
@@ -514,7 +534,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
     hbroadening hdisorder hpMax
 
 /-- The finite-radius `Psi` integral remains real because its pointwise trace kernel is real. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
+theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
     (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) :
     (finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
@@ -524,7 +544,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   intro radius
   apply intervalIntegral_im_eq_zero_of_forall
   intro angle
-  simp [Complex.mul_im]
+  simp [Complex.mul_im, finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel]
 
 /-- Crossed real-space trace integral with the two Gaussian disorder correlators attached.
 
@@ -538,25 +558,6 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpace
   (((disorderStrength ^ 2 : ℝ) : ℂ)) *
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       diagram v m probeEnergy broadening disorderStrength hbar pMax rMax
-
-/-- The explicit real disorder-pair weight preserves the reality of the regulated `Psi` integral. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_psi_im
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) :
-    (finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
-      .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
-  rw [Complex.mul_im,
-    finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im]
-  simp only [Complex.ofReal_im, mul_zero, zero_mul, add_zero]
-
-/-- With the two crossed disorder correlators explicit, the regulated crossed contribution vanishes
-identically at zero disorder strength. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral_zero_disorder
-    (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening hbar pMax rMax : ℝ) :
-    finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
-      diagram v m probeEnergy broadening 0 hbar pMax rMax = 0 := by
-  simp [finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral]
 
 end
 

@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Analysis.Fourier.AngularHarmonics
-import LeanCondensedMatter.Analysis.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import Mathlib.Tactic.Ring
@@ -11,7 +12,7 @@ set_option linter.style.header false
 
 The polar Pauli sandwich supplies the angular rung coefficients common to the clean, Born-dressed,
 and finite-broadening Born-Dyson retarded-advanced current rungs. The Pauli rotation algebra is
-provided by `Analysis.Matrix.PauliRotation`; the corresponding bounded-operator realization uses
+provided by `LinearAlgebra.Matrix.PauliRotation`; the corresponding bounded-operator realization uses
 `Model.Operator`. For the ordering `Gᴿ Γ Gᴬ`, the full-angle action on an arbitrary in-plane
 vertex `Γ = α σₓ + β σᵧ` closes as
 

@@ -59,13 +59,13 @@ theorem completedFreeHeatOperator_isTraceClass
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 < β) (hε : ∀ i, 0 ≤ ε i)
     (hsum : EigenbasisGibbsSummable (freeEigenvalue ε) β) :
     IsTraceClass (completedFreeHeatOperator ε β hβ hε) := by
-  apply (isTraceClass_iff_eigenbasisGibbsSummable_of_basis_action
-    (completedFreeHeatOperator ε β hβ hε)
-    completedOccupationHilbertBasis (freeEigenvalue ε) β ?_).2
-  · exact hsum
-  · intro n
-    rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
-    rfl
+  apply (isTraceClass_iff_summable_diagonal_weights
+    completedOccupationHilbertBasis
+    (fun n => (eigenbasisBoltzmannWeight (freeEigenvalue ε) β n : ℂ)) ?_).2 (by
+      simpa [EigenbasisGibbsSummable] using hsum)
+  intro n
+  rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
+  rfl
 
 /-- The trace of the physical free heat operator is the explicit grand-canonical
 partition function specialized to zero chemical potential. -/

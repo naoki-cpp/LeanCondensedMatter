@@ -44,8 +44,7 @@ theorem normalizedAnalyticDysonPartitionFunction_zero
       PowerSeries.constantCoeff (dysonTraceSeries energy β V) := by
     rw [analyticDysonPartitionFunction_zero energy β V,
       constantCoeff_dysonTraceSeries]
-    simpa [weightSum] using
-      coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β
+    exact coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β
   rw [hconstant]
   exact inv_mul_cancel₀ (constantCoeff_dysonTraceSeries_ne_zero energy β V)
 
@@ -86,8 +85,8 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_co
       (dysonTraceFPowerSeries energy β V).coeff m =
     PowerSeries.coeff m
       (PowerSeries.normalizeByConstantCoeff (dysonTraceSeries energy β V))
-  rw [coeff_dysonTraceFPowerSeries, PowerSeries.coeff_normalizeByConstantCoeff,
-    dysonTraceSeries, PowerSeries.coeff_mk]
+  rw [coeff_dysonTraceFPowerSeries, PowerSeries.normalizeByConstantCoeff,
+    PowerSeries.coeff_C_mul, dysonTraceSeries, PowerSeries.coeff_mk]
 
 end
 end Common

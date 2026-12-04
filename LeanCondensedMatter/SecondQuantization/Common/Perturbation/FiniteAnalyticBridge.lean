@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral
 import Mathlib.Algebra.Algebra.Equiv
@@ -18,8 +18,8 @@ For a finite configuration type, `AlgebraicFock Config = Config →₀ ℂ` is t
 endomorphisms are transported by the canonical conjugation algebra equivalence and the
 finite-dimensional equivalence between linear and continuous linear endomorphisms.
 
-The ordinary finite-dimensional trace from `Analysis.Operator.FiniteTrace` is proved compatible
-with the existing algebraic `traceFock`. The coefficientwise `operatorIntervalIntegral` remains the
+The ordinary finite-dimensional trace from `OperatorAlgebra.FiniteTrace` is proved compatible
+with the algebraic `LinearMap.trace`. The coefficientwise `operatorIntervalIntegral` remains the
 algebraic definition used by the Dyson and diagrammatic layers. The theorem
 `continuousOperatorIntervalIntegral_eq` proves that, for a matrix-coefficient-continuous operator
 family, its transported value agrees with Mathlib's Bochner interval integral. Thus analytic call
@@ -91,11 +91,11 @@ theorem finiteDimensionalOperatorTrace_finiteAnalyticBasis (A : FiniteContinuous
   rw [LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ Config)]
   simp [Matrix.trace, finiteAnalyticBasis, Pi.basisFun_apply]
 
-/-- The continuous trace agrees with the existing algebraic `traceFock` after transport. -/
+/-- The continuous trace agrees with the algebraic `LinearMap.trace` after transport. -/
 theorem finiteDimensionalOperatorTrace_finiteContinuousOperator
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     ContinuousLinearMap.finiteDimensionalOperatorTrace (finiteContinuousOperatorAlgEquiv A) =
-      traceFock A := by
+      LinearMap.trace ℂ (AlgebraicFock Config) A := by
   change LinearMap.trace ℂ (FiniteAnalyticFock Config)
       ((finiteAnalyticFockEquiv (Config := Config)).conjAlgEquiv ℂ A) =
     LinearMap.trace ℂ (AlgebraicFock Config) A

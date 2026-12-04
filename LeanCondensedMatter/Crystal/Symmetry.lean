@@ -131,11 +131,7 @@ theorem species_smul (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (
   have hgx : (g : E ≃ᵢ E) x ∈ X.sitesOfSpecies (X.species x) := by
     rw [← g.property (X.species x)]
     exact ⟨x, hx, rfl⟩
-  rcases hgx with ⟨hoccupied, hs⟩
-  have hsite : g • x = (⟨(g : E ≃ᵢ E) x, hoccupied⟩ : X.Site) := by
-    apply Subtype.ext
-    rfl
-  rw [hsite]
+  obtain ⟨_, hs⟩ := hgx
   exact hs
 
 /-- Sites in the same symmetry orbit have the same species label. -/
@@ -153,28 +149,20 @@ instance bondMulAction (X : AtomicConfiguration E Species) : MulAction X.symmetr
     apply Subtype.ext
     change Sym2.map (fun x : X.Site => (1 : X.symmetryGroup) • x) (b : Sym2 X.Site) =
       (b : Sym2 X.Site)
-    have hfun : (fun x : X.Site => (1 : X.symmetryGroup) • x) = id := by
-      funext x
-      exact one_smul X.symmetryGroup x
-    rw [hfun]
-    change Sym2.map id (b : Sym2 X.Site) = id (b : Sym2 X.Site)
+    rw [show (fun x : X.Site => (1 : X.symmetryGroup) • x) = id from
+      funext (one_smul X.symmetryGroup)]
     exact congrFun Sym2.map_id (b : Sym2 X.Site)
   mul_smul g h b := by
     apply Subtype.ext
     change Sym2.map (fun x : X.Site => (g * h) • x) (b : Sym2 X.Site) =
       Sym2.map (fun x : X.Site => g • x)
         (Sym2.map (fun x : X.Site => h • x) (b : Sym2 X.Site))
-    have hfun : (fun x : X.Site => (g * h) • x) =
-        (fun x : X.Site => g • x) ∘ (fun x : X.Site => h • x) := by
-      funext x
-      exact mul_smul g h x
-    rw [hfun]
-    simpa only [Function.comp_apply] using
-      congrFun
-        (Sym2.map_comp
-          (g := fun x : X.Site => g • x)
-          (f := fun x : X.Site => h • x))
-        (b : Sym2 X.Site)
+    rw [show (fun x : X.Site => (g * h) • x) =
+      (fun x : X.Site => g • x) ∘ (fun x : X.Site => h • x) from
+        funext (mul_smul g h)]
+    exact congrFun (Sym2.map_comp
+      (g := fun x : X.Site => g • x)
+      (f := fun x : X.Site => h • x)) (b : Sym2 X.Site)
 
 @[simp]
 theorem coe_smul_bond (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (b : X.Bond) :

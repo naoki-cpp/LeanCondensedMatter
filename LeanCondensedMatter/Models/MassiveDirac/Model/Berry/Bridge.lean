@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Analysis.Operator.BerryGeometry
+import LeanCondensedMatter.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -63,8 +63,9 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
           InnerProductSpace.rankOne ℂ current current * velocityOperator ν v) =
       inner ℂ opposite (velocityOperator μ v current) *
         inner ℂ current (velocityOperator ν v opposite)
-  exact finiteDimensionalOperatorTrace_rankOne_mul_rankOne_mul
-    opposite current (velocityOperator μ v) (velocityOperator ν v)
+  simp [finiteDimensionalOperatorTrace_apply, ContinuousLinearMap.mul_def,
+    InnerProductSpace.comp_rankOne, InnerProductSpace.rankOne_comp,
+    InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left]
 
 /-- The real two-band force-matrix Berry-curvature expression obtained from the Hall component of
 the generic formula `2 Im(Fˣ_mn Fʸ_nm)/(E_n-E_m)²` after using that the energy denominator is real. -/
@@ -92,16 +93,10 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
     2 * (data.hamiltonianDerivativeMatrixElement 0 (oppositeBand band) band *
       data.hamiltonianDerivativeMatrixElement 1 band (oppositeBand band)).im /
         interbandEnergyGap band v m px py ^ 2
-  have hgapEq :
-      data.energy band - data.energy (oppositeBand band) =
-        interbandEnergyGap band v m px py := by
-    rfl
   rw [data.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements
-    0 1 band hself hnondegenerate]
-  rw [sum_band_eq_add_oppositeBand _ band]
-  rw [ite_eq_left (show band = band from rfl), ite_eq_right (ne_oppositeBand band).symm, zero_add]
-  rw [div_mul_div_comm, ← Complex.ofReal_mul, Complex.div_ofReal_im, ← pow_two, hgapEq]
-  ring
+    0 1 band hself hnondegenerate, sum_band_eq_add_oppositeBand _ band,
+    ite_eq_left (show band = band from rfl), ite_eq_right (ne_oppositeBand band).symm, zero_add]
+  rfl
 
 /-- The projector/force-matrix expression equals the closed massive-Dirac Berry curvature away
 from the band degeneracy. -/

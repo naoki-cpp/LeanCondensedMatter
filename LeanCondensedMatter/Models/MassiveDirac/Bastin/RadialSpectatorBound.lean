@@ -79,19 +79,13 @@ energy ratio cannot exceed one. -/
 private theorem abs_radialInterbandCurrentCoefficient_le_velocity_sq
     (band : TwoBand) (v m p : ℝ) :
     |bandSign band * m * v ^ 2 / energy v m p 0| ≤ v ^ 2 := by
-  by_cases hm : m = 0
-  · subst m
-    simpa using (sq_nonneg v)
-  · have hE : 0 < energy v m p 0 := energy_pos_of_mass_ne_zero v m p 0 hm
-    have hmE : |m| ≤ energy v m p 0 := abs_mass_le_energy v m p 0
-    have hratio : |m| * v ^ 2 / energy v m p 0 ≤ v ^ 2 := by
-      rw [div_le_iff₀ hE]
-      calc
-        |m| * v ^ 2 ≤ energy v m p 0 * v ^ 2 :=
-          mul_le_mul_of_nonneg_right hmE (sq_nonneg v)
-        _ = v ^ 2 * energy v m p 0 := by ring
-    cases band <;>
-      simpa [bandSign, abs_div, abs_mul, abs_of_nonneg (sq_nonneg v), abs_of_pos hE] using hratio
+  rw [abs_div, abs_mul, abs_mul, abs_bandSign, one_mul,
+    abs_of_nonneg (sq_nonneg v), abs_of_nonneg (energy_nonneg v m p 0)]
+  by_cases hE : energy v m p 0 = 0
+  · simpa [hE] using sq_nonneg v
+  · rw [div_le_iff₀ (lt_of_le_of_ne (energy_nonneg v m p 0) (Ne.symm hE))]
+    simpa only [mul_comm (energy v m p 0) (v ^ 2)] using
+      mul_le_mul_of_nonneg_right (abs_mass_le_energy v m p 0) (sq_nonneg v)
 
 /-- The norm of the common radial interband current amplitude is uniformly bounded in momentum by
 `e² v²`. -/

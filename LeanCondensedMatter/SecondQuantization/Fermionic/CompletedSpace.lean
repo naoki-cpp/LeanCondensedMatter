@@ -7,7 +7,6 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.UnitaryLi
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain
-import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.FreeHamiltonianLadder
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.FiniteCompatibility
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ModeTruncation
 

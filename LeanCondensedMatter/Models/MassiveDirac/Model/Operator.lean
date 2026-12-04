@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
-import LeanCondensedMatter.Analysis.Matrix.Pauli
-import LeanCondensedMatter.Analysis.Operator.FiniteTrace
+import LeanCondensedMatter.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.LinearAlgebra.Matrix.PauliRotation
+import LeanCondensedMatter.OperatorAlgebra.FiniteTrace
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Hermitian
 
@@ -13,8 +14,8 @@ The clean massive-Dirac model is defined first by explicit `2 × 2` matrices. Th
 model-level passage from those matrices to bounded operators on the canonical two-level Hilbert
 space. It supplies the bounded Hamiltonian, velocity and current vertices, their self-adjointness,
 and the in-plane current-combination API. The polar Pauli matrices use the generic algebra in
-`Analysis.Matrix.PauliRotation`. The finite-dimensional matrix/operator trace transport is
-provided by `Analysis.Operator.FiniteTrace`.
+`LinearAlgebra.Matrix.PauliRotation`. The finite-dimensional matrix/operator trace transport is
+provided by `OperatorAlgebra.FiniteTrace`.
 
 No Kubo–Bastin or Středa kernel is defined here. Response-specific trace identities and energy
 representations remain downstream of this model realization.
