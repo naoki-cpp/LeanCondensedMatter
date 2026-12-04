@@ -36,17 +36,27 @@ private theorem sum_Ioi_eq_sum_ite {m : ℕ} (i : Fin m) (g : Fin m → ℕ) :
   ext j
   simp
 
-/-- The sign of a permutation is minus one raised to the inversion count, reindexed by
-any finite family of slots. Only the original and permuted ambient orders are compared. -/
-theorem sign_eq_neg_one_pow_sum_familyInversions
+/-- The number of order disagreements between two enumerations of a finite family,
+restricted to an ordered pair of blocks. Diagonal terms count within-block inversions. -/
+noncomputable def familyBlockDisagreementCount
+    {ι : Type*} {F : ι → Type*} [∀ i, Fintype (F i)] {n : ℕ}
+    (e f : (Σ i, F i) ≃ Fin n) (i j : ι) : ℕ :=
+  ∑ p : F i, ∑ q : F j,
+    if e ⟨i, p⟩ < e ⟨j, q⟩ then
+      if f ⟨j, q⟩ < f ⟨i, p⟩ then 1 else 0
+    else 0
+
+/-- The relative permutation sign is the parity of all blockwise order disagreements. -/
+theorem sign_relative_eq_pow_familyBlockDisagreementCount
     {ι : Type*} [Fintype ι] {F : ι → Type*} [∀ i, Fintype (F i)] {n : ℕ}
-    (e : (Σ i, F i) ≃ Fin n) (π : Equiv.Perm (Fin n)) :
-    Equiv.Perm.sign π = (-1 : ℤˣ) ^
-      (∑ i : ι, ∑ j : ι, ∑ p : F i, ∑ q : F j,
-        if e ⟨i, p⟩ < e ⟨j, q⟩ then
-          if π (e ⟨j, q⟩) < π (e ⟨i, p⟩) then 1 else 0
-        else 0) := by
+    (e f : (Σ i, F i) ≃ Fin n) :
+    Equiv.Perm.sign (e.symm.trans f) = (-1 : ℤˣ) ^
+      (∑ i : ι, ∑ j : ι, familyBlockDisagreementCount e f i j) := by
   classical
+  let π : Equiv.Perm (Fin n) := e.symm.trans f
+  change Equiv.Perm.sign π = _
+  have hπ (x : Σ i, F i) : π (e x) = f x := by simp [π]
+  simp only [familyBlockDisagreementCount, ← hπ]
   have hsign : Equiv.Perm.sign π = (-1 : ℤˣ) ^
       (∑ i : Fin n, ∑ j ∈ Finset.Ioi i, if π j < π i then 1 else 0) := by
     rw [Equiv.Perm.sign_eq_prod_prod_Ioi, ← Finset.prod_pow_eq_pow_sum]
@@ -63,5 +73,34 @@ theorem sign_eq_neg_one_pow_sum_familyInversions
   intro i _
   simp_rw [← Equiv.sum_comp e, Fintype.sum_sigma]
   exact Finset.sum_comm
+
+/-- If the source enumeration places blocks in increasing order, only diagonal
+and strictly upper-triangular block disagreements contribute to the sign.
+No order condition on the target enumeration or local slots is required. -/
+theorem sign_relative_eq_pow_orderedFamilyInversions
+    {m n : ℕ} {F : Fin m → Type*} [∀ i, Fintype (F i)]
+    (e f : (Σ i, F i) ≃ Fin n)
+    (h : ∀ i j : Fin m, j < i → ∀ (p : F i) (q : F j),
+      ¬ e ⟨i, p⟩ < e ⟨j, q⟩) :
+    Equiv.Perm.sign (e.symm.trans f) =
+      (-1 : ℤˣ) ^ (∑ i : Fin m, familyBlockDisagreementCount e f i i) *
+        (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j ∈ Finset.Ioi i,
+          familyBlockDisagreementCount e f i j) := by
+  classical
+  let d := familyBlockDisagreementCount e f
+  have hsplit (i : Fin m) : (∑ j : Fin m, d i j) =
+      d i i + ∑ j ∈ Finset.Ioi i, d i j := by
+    have hIci : (∑ j ∈ Finset.Ici i, d i j) = ∑ j : Fin m, d i j := by
+      refine Finset.sum_subset (Finset.subset_univ _) ?_
+      intro j _ hj
+      have hji : j < i := by simpa [Finset.mem_Ici, not_le] using hj
+      dsimp only [d, familyBlockDisagreementCount]
+      refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
+      rw [ite_eq_right (h i j hji p q)]
+    rw [← hIci, ← Finset.Ioi_insert, Finset.sum_insert (by simp)]
+  rw [sign_relative_eq_pow_familyBlockDisagreementCount]
+  change (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j : Fin m, d i j) = _
+  simp_rw [hsplit, Finset.sum_add_distrib]
+  rw [pow_add]
 
 end Combinatorics

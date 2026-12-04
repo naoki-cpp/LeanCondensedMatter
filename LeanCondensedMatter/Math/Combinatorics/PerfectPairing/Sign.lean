@@ -47,78 +47,52 @@ theorem blockPair_apply (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) :
         τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 1))) :=
   rfl
 
-private noncomputable def blockInversionCount (τ : Equiv.Perm (Fin (2 * n)))
-    (k l : Fin n) : ℕ :=
-  ∑ s : Fin 2, ∑ t : Fin 2,
-    if (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t) then
-      if blockPos τ (l, t) < blockPos τ (k, s) then 1 else 0
-    else 0
-
-private theorem blockInversionCount_of_gt (τ : Equiv.Perm (Fin (2 * n)))
-    {k l : Fin n} (h : l < k) : blockInversionCount τ k l = 0 := by
-  unfold blockInversionCount
-  refine Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun t _ => ?_
-  apply ite_eq_right
-  rw [pairSlotIndexEquiv_symm_lt_iff]
-  rintro (hlt | ⟨heq, -⟩)
-  · exact absurd hlt (asymm h)
-  · exact absurd heq (Ne.symm (ne_of_lt h))
-
-private theorem blockInversionCount_self (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) :
-    blockInversionCount τ k k =
-      (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) := by
-  have hnotlt : ∀ s t : Fin 2, ¬ (s < t) →
-      ¬ ((pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (k, t)) := by
-    intro s t hst hlt
-    rcases (pairSlotIndexEquiv_symm_lt_iff n (k, s) (k, t)).1 hlt with h | ⟨-, h⟩
-    · exact absurd h (lt_irrefl k)
-    · exact hst h
-  have hlt01 : (pairSlotIndexEquiv n).symm (k, 0) < (pairSlotIndexEquiv n).symm (k, 1) :=
-    (pairSlotIndexEquiv_symm_lt_iff n (k, 0) (k, 1)).2
-      (Or.inr ⟨rfl, (by decide : (0 : Fin 2) < 1)⟩)
-  simp only [blockInversionCount, Fin.sum_univ_two,
-    ite_eq_right (hnotlt 0 0 (by decide)), ite_eq_left hlt01,
-    ite_eq_right (hnotlt 1 0 (by decide)), ite_eq_right (hnotlt 1 1 (by decide)),
-    zero_add, add_zero, blockPair]
-  rfl
-
-private theorem blockInversionCount_of_lt (τ : Equiv.Perm (Fin (2 * n)))
-    {k l : Fin n} (h : k < l) :
-    blockInversionCount τ k l = pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
-  have hpos (s t : Fin 2) :
-      (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t) :=
-    (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
-  simp only [blockInversionCount, Fin.sum_univ_two, hpos, ite_true,
-    pairEndpointInversionCount, blockPair]
-  ac_rfl
-
 private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
     Equiv.Perm.sign τ =
       (-1) ^ (∑ k : Fin n, if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) *
         (-1) ^ (∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
           pairEndpointInversionCount (blockPair τ k) (blockPair τ l)) := by
   classical
-  have hsign : Equiv.Perm.sign τ =
-      (-1 : ℤˣ) ^ (∑ k : Fin n, ∑ l : Fin n, blockInversionCount τ k l) :=
-    sign_eq_neg_one_pow_sum_familyInversions
-      ((Equiv.sigmaEquivProd (Fin n) (Fin 2)).trans (pairSlotIndexEquiv n).symm) τ
-  have hsplit (k : Fin n) :
-      (∑ l : Fin n, blockInversionCount τ k l) =
-        blockInversionCount τ k k + ∑ l ∈ Finset.Ioi k, blockInversionCount τ k l := by
-    have hIci : (∑ l ∈ Finset.Ici k, blockInversionCount τ k l) =
-        ∑ l : Fin n, blockInversionCount τ k l := by
-      refine Finset.sum_subset (Finset.subset_univ _) ?_
-      intro l _ hl
-      exact blockInversionCount_of_gt τ (by simpa [Finset.mem_Ici, not_le] using hl)
-    rw [← hIci, ← Finset.Ioi_insert, Finset.sum_insert (by simp)]
-  have hcross : (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, blockInversionCount τ k l) =
-      ∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
-        pairEndpointInversionCount (blockPair τ k) (blockPair τ l) :=
-    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l hl =>
-      blockInversionCount_of_lt τ (Finset.mem_Ioi.1 hl)
+  let e := (Equiv.sigmaEquivProd (Fin n) (Fin 2)).trans (pairSlotIndexEquiv n).symm
+  let f := e.trans τ
+  have horder (k l : Fin n) (h : l < k) (s t : Fin 2) :
+      ¬ e ⟨k, s⟩ < e ⟨l, t⟩ := by
+    change ¬ (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t)
+    rw [pairSlotIndexEquiv_symm_lt_iff]
+    rintro (hlt | ⟨heq, -⟩)
+    · exact absurd hlt (asymm h)
+    · exact absurd heq (Ne.symm (ne_of_lt h))
+  have hrel : e.symm.trans f = τ := by
+    ext x
+    simp [f]
+  have hsign := sign_relative_eq_pow_orderedFamilyInversions e f horder
+  rw [hrel] at hsign
+  have hdiag (k : Fin n) : familyBlockDisagreementCount e f k k =
+      (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) := by
+    have hlt (s t : Fin 2) : (e ⟨k, s⟩ < e ⟨k, t⟩) ↔ s < t := by
+      change (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (k, t) ↔ s < t
+      simp [pairSlotIndexEquiv_symm_lt_iff]
+    simp only [familyBlockDisagreementCount, hlt, Fin.sum_univ_two,
+      show ¬ (0 : Fin 2) < 0 by decide, show (0 : Fin 2) < 1 by decide,
+      show ¬ (1 : Fin 2) < 0 by decide, show ¬ (1 : Fin 2) < 1 by decide,
+      ite_false, ite_true, zero_add, add_zero]
+    rfl
+  have hcross (k l : Fin n) (h : k < l) :
+      familyBlockDisagreementCount e f k l =
+        pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
+    have hpos (s t : Fin 2) : e ⟨k, s⟩ < e ⟨l, t⟩ :=
+      (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
+    have hf (i : Fin n) (s : Fin 2) : f ⟨i, s⟩ = blockPos τ (i, s) := rfl
+    simp only [familyBlockDisagreementCount, Fin.sum_univ_two, hpos, ite_true,
+      hf, pairEndpointInversionCount, blockPair]
+    ac_rfl
   rw [hsign]
-  simp_rw [hsplit, Finset.sum_add_distrib, blockInversionCount_self]
-  rw [hcross, pow_add]
+  simp_rw [hdiag]
+  rw [show (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, familyBlockDisagreementCount e f k l) =
+      ∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
+        pairEndpointInversionCount (blockPair τ k) (blockPair τ l) from
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l hl =>
+      hcross k l (Finset.mem_Ioi.1 hl)]
 
 /-- A permutation of ambient positions **presents** a pairing when its two-element blocks are
 exactly the normalized pairs of `pairing`, each in either endpoint order. -/
