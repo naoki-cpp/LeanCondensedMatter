@@ -1380,7 +1380,9 @@
     {
       "name": "LeanCondensedMatter.Math.OperatorAlgebra.Polar",
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/Polar.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
+      ],
       "externalImportCount": 6
     },
     {
@@ -1399,7 +1401,9 @@
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Ops.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
-        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace"
+        "LeanCondensedMatter.Math.OperatorAlgebra.Polar",
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus"
       ],
       "externalImportCount": 0
     },
@@ -5675,23 +5679,13 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.TwoPointLegEmbedding",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic/Factorization/TwoPointLegEmbedding.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointMixedLegOrder"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/Quartic.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.TwoPointLegEmbedding"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation"
       ],
       "externalImportCount": 0
     },
