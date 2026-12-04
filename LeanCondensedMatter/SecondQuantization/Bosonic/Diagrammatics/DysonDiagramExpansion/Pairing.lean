@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
-import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct

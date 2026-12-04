@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
-import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 
 set_option linter.style.header false
 

@@ -1,5 +1,7 @@
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.DeriveFintype
+import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Fin
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 
@@ -10,6 +12,7 @@ set_option linter.style.header false
 
 Statistics-independent creation and annihilation labels, finite enumeration, signed energy shifts,
 and realization by supplied ladder operators. The same labels describe external and interaction legs.
+Number-conserving vertex labels encode ordered creation and annihilation families of arbitrary size.
 -/
 
 namespace SecondQuantization
@@ -62,6 +65,35 @@ def totalEnergyShift {n : ℕ} (ε : Mode → ℝ) (fields : Fin n → FieldLabe
   ∑ i, (fields i).energyShift ε
 
 end FieldLabel
+
+/-- Labels of a number-conserving k-body vertex: k creation and k annihilation modes. -/
+structure NumberConservingVertexLabel (Mode : Type*) (k : ℕ) where
+  /-- Creation modes, in left-to-right operator order. -/
+  creationModes : Fin k → Mode
+  /-- Annihilation modes, in right-to-left operator order. -/
+  annihilationModes : Fin k → Mode
+  deriving DecidableEq, Fintype
+
+/-- The normal-ordered fields of a number-conserving vertex, with annihilation modes
+in reverse order so that the first annihilation acts first. -/
+def NumberConservingVertexLabel.localLeg {k : ℕ} (q : NumberConservingVertexLabel Mode k) :
+    Fin (k + k) → FieldLabel Mode :=
+  Fin.addCases (fun i => .creation (q.creationModes i))
+    (fun i => .annihilation (q.annihilationModes i.rev))
+
+/-- A two-body interaction vertex is the k = 2 specialization. -/
+abbrev QuarticVertexLabel (Mode : Type*) := NumberConservingVertexLabel Mode 2
+
+/-- The four semantic local legs of a two-body vertex. -/
+abbrev quarticLocalLeg (q : QuarticVertexLabel Mode) : Fin 4 → FieldLabel Mode :=
+  q.localLeg
+
+@[simp]
+theorem NumberConservingVertexLabel.localLeg_two (q : QuarticVertexLabel Mode) :
+    q.localLeg = ![.creation (q.creationModes 0), .creation (q.creationModes 1),
+      .annihilation (q.annihilationModes 1), .annihilation (q.annihilationModes 0)] := by
+  funext l
+  fin_cases l <;> rfl
 
 /-- Ordered product for a vertex described by any finite family of ladder fields. -/
 noncomputable abbrev fieldVertexOperator {Label : Type*} {r : ℕ}
