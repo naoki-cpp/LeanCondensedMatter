@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.RashbaExchange.SpinDisplacementBridge
+import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization
 
 set_option linter.style.header false
