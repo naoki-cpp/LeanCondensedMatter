@@ -36,7 +36,8 @@ noncomputable def finiteKuboBastinCommonEnergyDirectionalConductivity
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
     (K : LocallyFiniteOperator ℂ Site) (q omega eta : ℝ) : ℂ :=
   finiteKuboBastinCommonEnergyChannelResponse system data interpolation
-      (boundedDirectionalResponseChannel system geometry direction K q)
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1)
       omega eta *
     finiteVolumeConductivityNormalization convention omega eta
 
@@ -60,7 +61,8 @@ theorem finiteKuboBastinSpectralDirectionalConductivity_eq_commonEnergy
       response * finiteVolumeConductivityNormalization convention omega eta)
     (finiteKuboBastinSpectralChannelResponse_eq_commonEnergy
       system data interpolation
-      (boundedDirectionalResponseChannel system geometry direction K q)
+      (boundedProperCurrentDirectionalResponseChannel geometry direction direction K
+          system.hbar q ((q : ℂ) • 1) 1)
       omega eta)
 
 end
