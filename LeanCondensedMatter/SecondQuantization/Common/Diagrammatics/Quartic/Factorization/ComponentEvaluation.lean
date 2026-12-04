@@ -14,6 +14,67 @@ namespace Common
 
 open Combinatorics
 
+
+/-- Evaluate an ordered vertex diagram using fields attached to each local leg and vertex time. -/
+noncomputable def orderedVertexPairingEvaluation {α Label Field : Type*} {Leg : Label → Type*}
+    [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
+    (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
+    {S : Finset α} (d : VertexDiagram Leg S) {k : ℕ} (order : Fin k ≃ ↥S)
+    (τ : Fin k → ℝ) : ℂ :=
+  let p := ((VertexDiagram.orderedDataEquiv order) d).2
+  p.evaluation (p.weight s) (fun a b =>
+    kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
+
+/-- Local fields on arbitrary even-leg vertices give multiplicative ordered pairing evaluations.
+The even-cardinality hypothesis is needed for the crossing-parity factorization. -/
+theorem orderedVertexPairingEvaluation_eq_prod_components
+    {α Label Field : Type*} [DecidableEq α] {Leg : Label → Type*}
+    [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
+    (heven : ∀ a, 2 ∣ Fintype.card (Leg a))
+    (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
+    {S : Finset α} (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+    (τ : Fin S.card → ℝ) :
+    orderedVertexPairingEvaluation s field kernel d
+        (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2)
+          (orders B) (fun i => τ (shuffle.slotEquiv ⟨B, i⟩)) := by
+  classical
+  unfold orderedVertexPairingEvaluation
+  have hcast {a b : Label} (h : a = b) (l : Leg a) (t : ℝ) :
+      field b (Equiv.cast (congrArg Leg h) l) t = field a l t := by
+    subst b
+    rfl
+  have hfield (B : d.vertexGraph.componentPartitionOn.parts)
+      (p : Lex (Σ i : Fin (B : Finset α).card,
+        Leg ((d.restrictComponent B.2).vertexLabel (orders B i)))) :
+      let z := d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩
+      field (d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle z.1))
+          z.2 (τ z.1) =
+        field ((d.restrictComponent B.2).vertexLabel (orders B p.1)) p.2
+          (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
+    obtain ⟨i, l⟩ := p
+    exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
+  simpa only [one_mul] using PairingOn.evaluation_eq_mul_prod_components
+    (((VertexDiagram.orderedDataEquiv
+      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
+    (fun B => ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
+    (d.componentOrderedPairEquiv orders shuffle)
+    _ (1 : ℂ)
+    (fun B => (((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2).weight s)
+    (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
+    (fun B a b => kernel (field _ a.2 (τ (shuffle.slotEquiv ⟨B, a.1⟩)))
+      (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
+    (by
+      rw [one_mul]
+      exact BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq s _ _
+        (d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven))
+    (fun B pr => by
+      rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
+      rw [hfield B pr.1.1, hfield B pr.1.2])
+
 variable {Label : Type*} {N : ℕ}
 
 /-- The scalar evaluation of an assembled ordered quartic pairing factors over connected components
@@ -67,39 +128,11 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
       (e T.card) ?_ (hmono T.card) v
     intro p
     exact ((e T.card).apply_symm_apply (((VertexDiagram.orderedDataEquiv order) q).2.partner (e T.card p))).symm
-  let f (B : d.vertexGraph.componentPartitionOn.parts) :=
-    FiniteIndex.blockMap
-      (by ring : 2 * (2 * B.1.card) = B.1.card * 4)
-      (by ring : 2 * (2 * S.card) = S.card * 4)
-      (fun i => shuffle.slotEquiv ⟨B, i⟩)
-  have hcoord (B : d.vertexGraph.componentPartitionOn.parts)
-      (p : Lex (Σ _ : Fin B.1.card, Fin 4)) :
-      (e S.card).symm (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
-        f B ((e B.1.card).symm p) := by
-    obtain ⟨i, l⟩ := p
-    change (orderedQuarticLegEquiv S.card).symm (shuffle.slotEquiv ⟨B, i⟩, l) =
-      f B ((orderedQuarticLegEquiv B.1.card).symm (i, l))
-    simp only [f, FiniteIndex.blockMap, orderedQuarticLegEquiv, Equiv.apply_symm_apply]
   simp_rw [heval]
-  simpa only [one_mul] using PairingOn.evaluation_eq_mul_prod_components
-    (((VertexDiagram.orderedDataEquiv
-      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
-    (fun B => ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
-    (d.componentOrderedPairEquiv orders shuffle)
-    _ (1 : ℂ)
-    (fun B => (((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2).weight s)
-    (fun a b => pairValue ((e S.card).symm a) ((e S.card).symm b))
-    (fun B a b => localPairValue B ((e B.1.card).symm a) ((e B.1.card).symm b))
-    (by
-      rw [one_mul]
-      exact BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq s _ _
-        (d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (fun _ => by decide)))
-    (fun B pr => by
-      rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
-      simp only [hcoord]
-      dsimp only [f, pairValue, localPairValue, value, orderedQuarticLegFamily]
-      simp only [orderedQuarticLegEquiv, FiniteIndex.blockEquiv_blockMap,
-        d.restrictComponent_vertexLabel_assembleOrder orders shuffle B])
+  simpa only [orderedVertexPairingEvaluation, pairValue, localPairValue, value,
+    orderedQuarticLegFamily, e, Equiv.symm_trans_apply, Equiv.apply_symm_apply] using
+    (orderedVertexPairingEvaluation_eq_prod_components
+      (Leg := fun _ : Label => Fin 4) (fun _ => by decide) s field kernel d orders shuffle τ)
 
 
 end Common
