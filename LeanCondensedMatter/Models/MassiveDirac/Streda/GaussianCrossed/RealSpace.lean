@@ -99,30 +99,20 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEnt
     Continuous fun p : ℝ =>
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
         source v m probeEnergy broadening disorderStrength hbar pMax radius p i j := by
-  have haA :=
+  have ha (side : SpectralSide) :=
     continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax
+      side v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
-  have hbA :=
+  have hb (axis : PauliAxis) (side : SpectralSide) :=
     continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
-      .x .advanced v m probeEnergy broadening disorderStrength hbar pMax
+      axis side v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
-  have hdA :=
-    continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
-      .z .advanced v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
-  have haR :=
-    continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
-  have hbR :=
-    continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
-      .x .retarded v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
-  have hdR :=
-    continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
-      .z .retarded v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
+  have haA := ha .advanced
+  have hbA := hb .x .advanced
+  have hdA := hb .z .advanced
+  have haR := ha .retarded
+  have hbR := hb .x .retarded
+  have hdR := hb .z .retarded
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
     polarPauliInPlaneHarmonics, finiteCutoffContinuumBornDysonRadialPauliData,
     Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
