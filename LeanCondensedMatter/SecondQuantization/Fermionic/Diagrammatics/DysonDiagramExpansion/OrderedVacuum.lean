@@ -97,8 +97,10 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
         (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order))
       (fun orders shuffle => by
         funext τ
-        simpa only [flatVertexLegPairingEvaluation, flatVertexLegPairValue,
-          quarticLegFieldForSequence, orderedQuarticLegFamily, FamilySlotShuffleTo.ambientIntegrand] using
+        simp only [flatVertexLegPairingEvaluation, FamilySlotShuffleTo.ambientIntegrand]
+        delta flatVertexLegPairValue
+        delta quarticLegFieldForSequence FamilySlotShuffleTo.timeAssignment
+        simpa only [orderedQuarticLegFamily] using
           d.pairingInOrder_evaluation_eq_prod_components Common.Statistics.fermion orders shuffle
             (fun q l t => (⟨t, Common.quarticLocalLeg q l⟩ : TimedField Mode))
             (grandCanonicalTimedFieldPairContraction ε β 0) τ)
