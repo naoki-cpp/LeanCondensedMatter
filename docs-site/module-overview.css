@@ -162,9 +162,12 @@
   border-radius: 5px;
   overflow-wrap: anywhere;
 }
-.research-map-detail-header { display: flex; flex-wrap: wrap; align-items: start; gap: 10px 16px; margin-bottom: 16px; }
-.research-map-detail-title { flex: 1 1 18rem; min-width: 0; margin: 0; scroll-margin-block-start: 20px; }
-.research-map-open-graph { padding: 6px 12px; }
+.research-map-detail-header { padding-block-end: 12px; border-bottom: 1px solid var(--line); }
+.research-map-detail-title {
+  margin: 0;
+  font: 500 clamp(.875rem, 1.8vw, 1.125rem)/1.5 var(--code-font);
+  scroll-margin-block-start: 20px;
+}
 .research-map-relation { padding-block: 10px; border-bottom: 1px solid var(--line); }
 .research-map-relation summary { cursor: pointer; font-weight: 600; color: var(--cyan); }
 .research-map-relations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }

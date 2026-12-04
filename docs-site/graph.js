@@ -582,7 +582,7 @@ function renderDetails(name) {
   if (entry.completedMention) badges.append(badge("completed"));
   ui.detail.append(badges);
 
-  const actions = element("div", "detail-actions");
+  const actions = element("div", "declaration-detail-actions");
   if (name !== state.root) {
     const focus = element("button", "focus-button", "Focus graph here");
     focus.type = "button";
@@ -591,10 +591,9 @@ function renderDetails(name) {
   }
   const source = declarationSourceLink(entry);
   if (source) actions.append(source);
-  if (actions.childElementCount > 0) ui.detail.append(actions);
-
   ui.detail.append(element("h3", "", "Statement"));
   ui.detail.append(...declarationStatement(entry));
+  if (actions.childElementCount > 0) ui.detail.append(actions);
 
   if (entry.docString) {
     ui.detail.append(element("h3", "", "Documentation"));
