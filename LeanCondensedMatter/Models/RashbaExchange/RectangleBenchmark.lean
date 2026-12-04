@@ -111,7 +111,7 @@ theorem conductivityYX_eq_finiteLehmannTable :
     finiteSecondQuantization_ofAlgebraic _
   have hB : finiteSecondQuantization B = boundedDirectionalCurrent
       (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ) 1 1 hopping := by
-    rw [boundedDirectionalCurrent_eq_positionCommutator]
+    rw [boundedDirectionalCurrent]
     exact (finiteSecondQuantization_ofAlgebraic _).trans
       (map_smul (boundedOneBodyOperator (Site := SpinfulSite Site)) _ _)
   have hoccupied : data.probability occupied = 1 := by
