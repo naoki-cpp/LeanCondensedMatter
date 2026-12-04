@@ -36,9 +36,5 @@ noncomputable def quarticLegEquiv (S : Finset (Fin N)) :
     Fin (2 * (2 * S.card)) ≃ (↥S) × Fin 4 :=
   (orderedQuarticLegEquiv S.card).trans ((quarticVertexEquiv S).prodCongr (Equiv.refl (Fin 4)))
 
-/-- Vertex incident to a flattened quartic leg. -/
-noncomputable def vertexOfLeg {S : Finset (Fin N)} (leg : Fin (2 * (2 * S.card))) : ↥S :=
-  (quarticLegEquiv S leg).1
-
 end Common
 end SecondQuantization
