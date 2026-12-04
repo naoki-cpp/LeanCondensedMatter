@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.Interaction.Quartic
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 
 set_option linter.style.header false
@@ -34,7 +36,7 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
     ∀ (n : ℕ) (t : ℝ),
       dysonCoeff energy (quarticInteractionOn support create annihilate g) n t =
         ∑ q : Fin n → ↥support,
-          dysonSequenceCoeff (quarticVertexTimeFactor ε) g
+          dysonSequenceCoeff (vertexTimeFactor ε quarticLocalLeg) g
               (fun i => (q i : QuarticVertexLabel Mode)) t •
             orderedOperatorProduct (quarticVertexOperator create annihilate)
               (fun i => (q i : QuarticVertexLabel Mode)) := by
@@ -44,10 +46,10 @@ theorem dysonCoeff_quarticInteractionOn_eq_sum
     (fun q => g q • quarticVertexOperator create annihilate q)]
   exact dysonCoeff_sum_smul_eq_sum_sequences energy
     (fun q : ↥support => quarticVertexOperator create annihilate q)
-    (fun q : ↥support => quarticVertexTimeFactor ε q) (fun q : ↥support => g q)
-    (fun q => continuous_quarticVertexTimeFactor ε q)
-    (fun τ q => heisenbergEvolve_quarticVertexOperator energy ε create annihilate
-      q τ (hcreate τ) (hannihilate τ))
+    (fun q : ↥support => vertexTimeFactor ε quarticLocalLeg q) (fun q : ↥support => g q)
+    (fun q => continuous_vertexTimeFactor ε quarticLocalLeg q)
+    (fun τ q => heisenbergEvolve_fieldProduct energy ε create annihilate
+      quarticLocalLeg q τ (hcreate τ) (hannihilate τ))
 
 /-- On a finite mode type, the quartic Dyson coefficient is the sum over all vertex-label
 sequences of the statistics-independent scalar ordered-simplex coefficient times the bare vertex
@@ -63,14 +65,14 @@ theorem dysonCoeff_quarticInteraction_eq_sum [Fintype Mode]
     (n : ℕ) (t : ℝ) :
     dysonCoeff energy (quarticInteraction create annihilate g) n t =
       ∑ q : Fin n → QuarticVertexLabel Mode,
-        dysonSequenceCoeff (quarticVertexTimeFactor ε) g q t •
+        dysonSequenceCoeff (vertexTimeFactor ε quarticLocalLeg) g q t •
           orderedOperatorProduct (quarticVertexOperator create annihilate) q := by
   classical
   exact dysonCoeff_sum_smul_eq_sum_sequences energy
-    (quarticVertexOperator create annihilate) (quarticVertexTimeFactor ε) g
-    (continuous_quarticVertexTimeFactor ε)
-    (fun τ q => heisenbergEvolve_quarticVertexOperator energy ε create annihilate
-      q τ (hcreate τ) (hannihilate τ)) n t
+    (quarticVertexOperator create annihilate) (vertexTimeFactor ε quarticLocalLeg) g
+    (continuous_vertexTimeFactor ε quarticLocalLeg)
+    (fun τ q => heisenbergEvolve_fieldProduct energy ε create annihilate
+      quarticLocalLeg q τ (hcreate τ) (hannihilate τ)) n t
 
 end
 end Common
