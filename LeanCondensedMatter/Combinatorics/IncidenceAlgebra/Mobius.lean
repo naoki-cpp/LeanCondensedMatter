@@ -2,6 +2,8 @@ import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Pi.Interval
 
+import Mathlib.Data.Finset.Lattice.Fold
+
 set_option linter.style.header false
 
 /-!
@@ -206,5 +208,61 @@ theorem mu_pi_apply {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
       obtain ⟨i, hi⟩ := not_forall.mp hne
       exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
   exact (congrArg (fun g : IncidenceAlgebra R (∀ i, β i) => g x y) hf).symm
+
+open Classical in
+/-- Möbius summation over common upper bounds in a finite meet-semilattice
+selects exactly the pairs whose only common upper bound is top. -/
+theorem sum_Ici_mu_mul_sum_Iic_eq_sum_common_upper_top
+    {P R : Type*} [Fintype P] [SemilatticeInf P] [OrderTop P] [LocallyFiniteOrder P]
+    [DecidableEq P] [CommRing R] (ρ : P) (f : P → R) :
+    (∑ σ ∈ Finset.Ici ρ, mu R σ ⊤ * ∑ π ∈ Finset.Iic σ, f π) =
+      ∑ π ∈ Finset.univ.filter
+        (fun π => ∀ σ : P, ρ ≤ σ → π ≤ σ → σ = ⊤), f π := by
+  classical
+  have hfilter (σ : P) :
+      Finset.univ.filter (fun π : P => π ≤ σ) = Finset.Iic σ := by
+    ext π
+    simp
+  calc
+    _ = ∑ σ ∈ Finset.Ici ρ, ∑ π : P,
+          if π ≤ σ then mu R σ ⊤ * f π else 0 := by
+      apply Finset.sum_congr rfl
+      intro σ _
+      rw [← hfilter σ, Finset.sum_filter, Finset.mul_sum]
+      simp only [mul_ite, mul_zero]
+    _ = ∑ π : P, ∑ σ ∈ Finset.Ici ρ,
+          if π ≤ σ then mu R σ ⊤ * f π else 0 := Finset.sum_comm
+    _ = _ := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro π _
+      rw [← Finset.sum_filter]
+      let C := (Finset.Ici ρ).filter (fun σ => π ≤ σ)
+      let j := C.inf id
+      have hmem (σ : P) : σ ∈ C ↔ ρ ≤ σ ∧ π ≤ σ := by
+        simp [C]
+      have hjρ : ρ ≤ j :=
+        Finset.le_inf fun σ hσ => ((hmem σ).mp hσ).1
+      have hjπ : π ≤ j :=
+        Finset.le_inf fun σ hσ => ((hmem σ).mp hσ).2
+      have hC : C = Finset.Icc j ⊤ := by
+        ext σ
+        rw [hmem, Finset.mem_Icc]
+        exact ⟨fun h => ⟨Finset.inf_le ((hmem σ).mpr h), le_top⟩,
+          fun h => ⟨hjρ.trans h.1, hjπ.trans h.1⟩⟩
+      have hj : j = ⊤ ↔
+          ∀ σ : P, ρ ≤ σ → π ≤ σ → σ = ⊤ := by
+        constructor
+        · intro h σ hρ hπ
+          have hle : j ≤ σ := Finset.inf_le ((hmem σ).mpr ⟨hρ, hπ⟩)
+          rw [h] at hle
+          exact le_antisymm le_top hle
+        · intro h
+          exact h j hjρ hjπ
+      change (∑ σ ∈ C, mu R σ ⊤ * f π) = _
+      rw [hC, ← Finset.sum_mul, sum_Icc_mu_left]
+      by_cases h : j = ⊤
+      · rw [ite_eq_left h, one_mul, ite_eq_left (hj.mp h)]
+      · rw [ite_eq_right h, zero_mul, ite_eq_right (fun h' => h (hj.mpr h'))]
 
 end IncidenceAlgebra

@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Combinatorics.Cumulant.Inversion
-import Mathlib.Data.Finset.Lattice.Fold
 
 set_option linter.style.header false
 
@@ -24,62 +23,6 @@ open IncidenceAlgebra
 namespace Finpartition
 
 variable {α R : Type*} [DecidableEq α] [CommRing R] {S : Finset α}
-
-open Classical in
-/-- Möbius summation over common coarsenings selects exactly the partitions
-that connect the blocks of the grouping. No multiplicativity of the summand
-is required. -/
-theorem sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected
-    (ρ : Finpartition S) (f : Finpartition S → R) :
-    (∑ σ ∈ Finset.Ici ρ, mu R σ ⊤ * ∑ π ∈ Finset.Iic σ, f π) =
-      ∑ π ∈ Finset.univ.filter
-        (fun π => ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤), f π := by
-  classical
-  have hfilter (σ : Finpartition S) :
-      Finset.univ.filter (fun π : Finpartition S => π ≤ σ) = Finset.Iic σ := by
-    ext π
-    simp
-  calc
-    _ = ∑ σ ∈ Finset.Ici ρ, ∑ π : Finpartition S,
-          if π ≤ σ then mu R σ ⊤ * f π else 0 := by
-      apply Finset.sum_congr rfl
-      intro σ _
-      rw [← hfilter σ, Finset.sum_filter, Finset.mul_sum]
-      simp only [mul_ite, mul_zero]
-    _ = ∑ π : Finpartition S, ∑ σ ∈ Finset.Ici ρ,
-          if π ≤ σ then mu R σ ⊤ * f π else 0 := Finset.sum_comm
-    _ = _ := by
-      rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro π _
-      rw [← Finset.sum_filter]
-      let C := (Finset.Ici ρ).filter (fun σ => π ≤ σ)
-      let j := C.inf id
-      have hmem (σ : Finpartition S) : σ ∈ C ↔ ρ ≤ σ ∧ π ≤ σ := by
-        simp [C]
-      have hjρ : ρ ≤ j :=
-        Finset.le_inf fun σ hσ => ((hmem σ).mp hσ).1
-      have hjπ : π ≤ j :=
-        Finset.le_inf fun σ hσ => ((hmem σ).mp hσ).2
-      have hC : C = Finset.Icc j ⊤ := by
-        ext σ
-        rw [hmem, Finset.mem_Icc]
-        exact ⟨fun h => ⟨Finset.inf_le ((hmem σ).mpr h), le_top⟩,
-          fun h => ⟨hjρ.trans h.1, hjπ.trans h.1⟩⟩
-      have hj : j = ⊤ ↔
-          ∀ σ : Finpartition S, ρ ≤ σ → π ≤ σ → σ = ⊤ := by
-        constructor
-        · intro h σ hρ hπ
-          have hle : j ≤ σ := Finset.inf_le ((hmem σ).mpr ⟨hρ, hπ⟩)
-          rw [h] at hle
-          exact le_antisymm le_top hle
-        · intro h
-          exact h j hjρ hjπ
-      change (∑ σ ∈ C, mu R σ ⊤ * f π) = _
-      rw [hC, ← Finset.sum_mul, sum_Icc_mu_left]
-      by_cases h : j = ⊤
-      · rw [ite_eq_left h, one_mul, ite_eq_left (hj.mp h)]
-      · rw [ite_eq_right h, zero_mul, ite_eq_right (fun h' => h (hj.mpr h'))]
 
 open Classical in
 /-- Weighted Leonov–Shiryaev product formula. The grouping blocks are treated as
@@ -148,7 +91,7 @@ theorem cumulantFromMoment_grouped_weightedMomentFromCumulant
           intro Q
           exact hWeight σ (Finset.mem_Ici.mp hσ) Q
         _ = _ := Finset.prod_coe_sort σ.parts m
-    _ = _ := sum_coarsenings_mu_mul_sum_refinements_eq_sum_connected ρ
+    _ = _ := sum_Ici_mu_mul_sum_Iic_eq_sum_common_upper_top ρ
       (fun π => w S π * partitionProduct κ π)
 
 /-- A two-block grouping is connected precisely when the elementary partition
@@ -181,6 +124,7 @@ theorem common_coarsening_eq_top_iff_not_le_of_card_two
       simpa using e.monotone hle
     rcases eq_bot_or_eq_top_of_card_two hcard (e ⟨σ, hρ⟩) with hs | hs
     · have he := congrArg Subtype.val (e.injective (hs.trans hb.symm))
+      change σ = ρ at he
       exact (h (he ▸ hπ)).elim
     · exact congrArg Subtype.val (e.injective (hs.trans ht.symm))
 
