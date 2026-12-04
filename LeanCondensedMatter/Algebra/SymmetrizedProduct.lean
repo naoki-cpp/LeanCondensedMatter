@@ -27,7 +27,7 @@ noncomputable def symmetrizedProductBilinear
   (1 / 2 : K) • (LinearMap.mul K A + (LinearMap.mul K A).flip)
 
 /-- Symmetric multiplication obtained by evaluating the bilinear map. -/
-noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A]
+noncomputable abbrev symmetrizedProduct {A : Type*} [Ring A] [Algebra K A]
     (a b : A) : A :=
   symmetrizedProductBilinear (K := K) A a b
 
@@ -49,16 +49,6 @@ variable {A : Type*} [Ring A] [Algebra K A]
 theorem symmetrizedProduct_comm (a b : A) :
     symmetrizedProduct (K := K) a b = symmetrizedProduct (K := K) b a := by
   simp only [symmetrizedProduct_eq, add_comm]
-
-@[simp]
-theorem symmetrizedProduct_zero_left (a : A) :
-    symmetrizedProduct (K := K) 0 a = 0 := by
-  simp [symmetrizedProduct_eq]
-
-@[simp]
-theorem symmetrizedProduct_zero_right (a : A) :
-    symmetrizedProduct (K := K) a 0 = 0 := by
-  simp [symmetrizedProduct_eq]
 
 /-- Reassociating symmetric multiplication produces a double commutator. -/
 theorem symmetrizedProduct_nested (a v m : A) :
@@ -97,15 +87,11 @@ theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
   rw [symmetrizedProduct_eq, ← hab.eq, ← two_smul K (a * b), smul_smul]
   rw [one_div, inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
 
-/-- Scalar multiples of the algebra unit behave as scalar quantities under symmetrization. -/
+/-- Symmetrization with the algebra unit leaves the other factor unchanged. -/
 @[simp]
-theorem symmetrizedProduct_smul_one {A : Type*} [Ring A] [Algebra K A]
-    (a : A) (q : K) :
-    symmetrizedProduct (K := K) a (q • 1) = q • a := by
-  have hcomm : Commute a (q • (1 : A)) := by
-    rw [← Algebra.algebraMap_eq_smul_one]
-    exact (Algebra.commutes q a).symm
-  rw [symmetrizedProduct_eq_mul_of_commutes a _ hcomm, Algebra.mul_smul_comm, mul_one]
+theorem symmetrizedProduct_one_right {A : Type*} [Ring A] [Algebra K A]
+    (a : A) : symmetrizedProduct (K := K) a 1 = a := by
+  rw [symmetrizedProduct_eq_mul_of_commutes a 1 (Commute.one_right a), mul_one]
 
 end Half
 
