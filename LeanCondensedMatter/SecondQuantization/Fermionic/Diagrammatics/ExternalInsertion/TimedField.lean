@@ -193,8 +193,17 @@ theorem ExternalInsertionWickDiagram.slotCongr_mixedPairingValue_eq_of_injective
       d.mixedPairingValue ε β externalTime σ := by
   unfold ExternalInsertionWickDiagram.mixedPairingValue
   rw [d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
-  simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
-    d.slotCongr_mixedAtomicFieldFamily_eq_of_injective e externalTime σ hσ]
+  have hkernel :
+      externalInsertionMixedTimeOrderedAtomicPairValue ε β
+          (d.slotCongr e).externalLabel externalTime
+          (d.slotCongr e).vertexLabelSequence
+          (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
+        externalInsertionMixedTimeOrderedAtomicPairValue ε β
+          d.externalLabel externalTime d.vertexLabelSequence σ := by
+    funext a b
+    unfold externalInsertionMixedTimeOrderedAtomicPairValue
+    rw [d.slotCongr_mixedAtomicFieldFamily_eq_of_injective e externalTime σ hσ]
+  rw [hkernel]
 
 end Fermionic
 end SecondQuantization
