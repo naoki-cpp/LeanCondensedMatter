@@ -41,7 +41,7 @@ structure AuditEntry where
 private def maxReplacementCandidatesPerTarget : Nat := 4
 
 /-- Bound the extra proof search for each target; proof dependencies remain unbounded. -/
-private def maxDiscoveryProbesPerTarget : Nat := 4
+private def maxDiscoveryProbesPerTarget : Nat := 3
 
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "LeanCondensedMatter"
@@ -233,23 +233,46 @@ private def auditTarget
     defEq.qsort fun left right => left < right,
     replacements.qsort fun left right => left.name < right.name)
 
+/-- Only public theorem signatures in the two audited libraries enter the imported tree.
+Use the native lazy discrimination tree without indexing definitions, local declarations,
+or collecting generic fallback lemmas. -/
+private def discoveryEntry (name : Name) (info : AsyncConstantInfo) :
+    MetaM (Array (LazyDiscrTree.InitEntry (Name × LibrarySearch.DeclMod))) := do
+  unless info.kind == .thm do return #[]
+  let env ← getEnv
+  let some moduleName := declarationModule? env name | return #[]
+  unless projectModule? moduleName || mathlibModule? moduleName do return #[]
+  if privateDeclarationName? name || extensionTheoremName? name ||
+      env.isProjectionFn name || Linter.isDeprecated env name then return #[]
+  forallTelescope info.toConstantVal.type fun _ result => do
+    let entry ← LazyDiscrTree.InitEntry.fromExpr result (name, LibrarySearch.DeclMod.none)
+    if entry.key == .const ``Iff 2 then
+      return #[entry, ← entry.mkSubEntry 0 (name, .mp), ← entry.mkSubEntry 1 (name, .mpr)]
+    return #[entry]
+
+private abbrev DiscoveryTree := IO.Ref (Option (LazyDiscrTree (Name × LibrarySearch.DeclMod)))
+
+private def findImportedCandidates (tree : DiscoveryTree) (result : Expr) :
+    MetaM (Array (Name × LibrarySearch.DeclMod)) := do
+  let matchesFound ← LazyDiscrTree.findImportMatches tree discoveryEntry
+    (droppedKeys := LibrarySearch.droppedKeys) (constantsPerTask := 6500) result
+  return matchesFound.appendResults #[]
+
 private structure DiscoveryResult where
   matchCount : Nat := 0
   probes : Nat := 0
   equivalent : Array String := #[]
   replacements : Array ReplacementCandidate := #[]
 
-/-- Verify the actual candidate orientation, including symmetry and Iff projections.
+/-- Verify the actual candidate, including Iff projections.
 Check the instantiated proof, not just its leading theorem: instance synthesis may
 otherwise select constants from outside the target module's import closure. -/
 private def nativeCandidateCloses (root : Expr) (locals : Array Expr)
-    (allowed : Name → Bool) (candidate : LibrarySearch.Candidate) : MetaM Bool :=
+    (allowed : Name → Bool) (name : Name) (modifier : LibrarySearch.DeclMod) : MetaM Bool :=
   withoutModifyingState do
-    let ((goal, mctx), (name, modifier)) := candidate
-    setMCtx mctx
     try
       let thm ← LibrarySearch.mkLibrarySearchLemma name modifier
-      let subgoals ← goal.apply thm { allowSynthFailures := true }
+      let subgoals ← root.mvarId!.apply thm { allowSynthFailures := true }
       unless ← closeReplacementSubgoals subgoals locals do return false
       let proof ← instantiateMVars root
       return !proof.hasExprMVar && proof.foldConsts true (fun name ok => ok && allowed name)
@@ -259,8 +282,8 @@ private def nativeCandidateCloses (root : Expr) (locals : Array Expr)
 /-- One native discrimination-tree query serves both project and Mathlib discovery.
 Each category has an independent verification budget, so Mathlib cannot crowd out
 project candidates. Direct proof dependencies are audited separately. -/
-private def discoverReplacements (target : Candidate)
-    (projectTheorems : NameMap PreparedCandidate) (upstream : NameSet)
+private def discoverReplacements (tree : DiscoveryTree) (queryMs : IO.Ref Nat)
+    (target : Candidate) (projectTheorems : NameMap PreparedCandidate) (upstream : NameSet)
     (dependencies mathlibDependencies : Array Name) :
     MetaM (DiscoveryResult × DiscoveryResult) :=
   withoutModifyingState do
@@ -271,29 +294,33 @@ private def discoverReplacements (target : Candidate)
     let targetConst ← mkConstWithFreshMVarLevels target.name
     forallTelescopeReducing (← inferType targetConst) fun locals result => do
       let root ← mkFreshExprSyntheticOpaqueMVar result
-      let candidates ← LibrarySearch.librarySearchSymm LibrarySearch.libSearchFindDecls root.mvarId!
+      let start ← IO.monoMsNow
+      let candidates ← try
+        findImportedCandidates tree result
+      finally
+        let elapsed := (← IO.monoMsNow) - start
+        queryMs.modify (· + elapsed)
       let mut project : DiscoveryResult := {}
       let mut mathlib : DiscoveryResult := {}
       let mut found : NameSet := {}
-      for candidate in candidates do
-        let (name, _) := candidate.2
-        if excluded.contains name || privateDeclarationName? name ||
-            extensionTheoremName? name || env.isProjectionFn name || !allowed name then
-          continue
+      for (name, modifier) in candidates do
+        if excluded.contains name then continue
+        let some moduleName := declarationModule? env name | continue
+        unless upstream.contains moduleName do continue
         let isProject := (projectTheorems.find? name).isSome
-        let some source := theoremCandidate? env name | continue
-        unless isProject || mathlibModule? source.moduleName do continue
+        unless isProject || mathlibModule? moduleName do continue
         let mut stats := if isProject then project else mathlib
         stats := { stats with matchCount := stats.matchCount + 1 }
         if stats.probes < maxDiscoveryProbesPerTarget && !found.contains name then
           stats := { stats with probes := stats.probes + 1 }
-          if ← withTransparency .reducible <| nativeCandidateCloses root locals allowed candidate then
+          if ← withTransparency .reducible <| nativeCandidateCloses root locals allowed name modifier then
             found := found.insert name
+            let some source := theoremCandidate? env name | continue
             if ← statementDefEq source target then
               stats := { stats with equivalent := stats.equivalent.push name.toString }
             else
               stats := { stats with replacements := stats.replacements.push {
-                name := name.toString, moduleName := source.moduleName.toString } }
+                name := name.toString, moduleName := moduleName.toString } }
         if isProject then
           project := stats
         else
@@ -313,8 +340,7 @@ private def boundedAudit (target : Name) (phase : String) (fallback : α)
     logInfo m!"Replacement audit skipped {target} ({phase}): {reason}."
     return (fallback, true)
 
-private def collectAuditEntries
-    (prepared : Array PreparedCandidate) :
+private def collectAuditEntries (tree : DiscoveryTree) (prepared : Array PreparedCandidate) :
     CommandElabM (Array AuditEntry) := do
   let env ← getEnv
   let byName : NameMap PreparedCandidate :=
@@ -323,6 +349,7 @@ private def collectAuditEntries
   let mut upstream : NameSet := {}
   let mut entries := #[]
   let mut discoveryMs := 0
+  let queryMs ← IO.mkRef (0 : Nat)
   let mut dependencyMs := 0
   -- Group targets so only one module's transitive import closure is kept at a time.
   for target in prepared.qsort (fun a b =>
@@ -346,7 +373,8 @@ private def collectAuditEntries
     dependencyMs := dependencyMs + (dependencyEnd - discoveryStart)
     let ((projectDiscovery, mathlibDiscovery), discoveryLimited) ←
       boundedAudit target.candidate.name "native discovery" ({}, {})
-        (discoverReplacements target.candidate byName upstream dependencyNames mathlibDependencyNames)
+        (discoverReplacements tree queryMs target.candidate byName upstream dependencyNames
+          mathlibDependencyNames)
     discoveryMs := discoveryMs + ((← IO.monoMsNow) - dependencyEnd)
     let resourceLimitedPhases :=
       (#[(projectLimited, "projectDependencies"), (mathlibLimited, "mathlibDependencies"),
@@ -373,7 +401,8 @@ private def collectAuditEntries
       mathlibReplacementCandidates := (mathlibReplacements ++ mathlibDiscovery.replacements).qsort
         (fun a b => a.name < b.name)
     }
-  logInfo m!"Replacement phases: proof dependencies {dependencyMs} ms; native discovery and verification {discoveryMs} ms."
+  let queryTime ← queryMs.get
+  logInfo m!"Replacement phases: proof dependencies {dependencyMs} ms; imported tree queries {queryTime} ms; discovery filtering and verification {discoveryMs - queryTime} ms."
   return entries.qsort fun left right => left.target < right.target
 
 private def jsonReplacement (candidate : ReplacementCandidate) : Json :=
@@ -412,14 +441,15 @@ run_cmd do
   let prepared := candidates.map prepareCandidate
   let count := prepared.size
   let collected ← IO.monoMsNow
-  -- Initialize the shared imported-declaration tree once, outside any target's
+  let tree : DiscoveryTree ← IO.mkRef none
+  -- Initialize the shared imported-theorem tree once, outside any target's
   -- search budget. The raw Core heartbeat counter uses units of 1/1000 heartbeat.
   liftTermElabM <| liftMetaM <| mapCoreM (fun action =>
     withReader (fun ctx : Core.Context => { ctx with maxHeartbeats := 1000000000 }) action) do
-    let _ ← LibrarySearch.libSearchFindDecls (mkConst ``True)
+    let _ ← findImportedCandidates tree (mkConst ``True)
     pure ()
   let initialized ← IO.monoMsNow
-  let entries ← collectAuditEntries prepared
+  let entries ← collectAuditEntries tree prepared
   let analyzed ← IO.monoMsNow
   let limited := entries.filter fun entry => !entry.resourceLimitedPhases.isEmpty
   let limitedPhases := limited.foldl (init := 0) fun n entry => n + entry.resourceLimitedPhases.size
@@ -443,5 +473,5 @@ run_cmd do
   let outputDir : System.FilePath := "docs" / "generated"
   liftIO <| IO.FS.createDirAll outputDir
   liftIO <| IO.FS.writeFile (outputDir / "theorem-replacements.json") (json entries).pretty
-  logInfo m!"Generated proof-guided replacement audit for {entries.size} declarations; using native library search; probed {totalProjectProbed} project pairs ({totalProjectDiscoveredProbed} newly discovered) and {totalMathlibProbed} Mathlib candidate pairs ({totalMathlibDiscoveredProbed} newly discovered); {defEqTargets.size} targets have definitionally equivalent project candidates; {replacementTargets.size} targets have verified project replacements ({replacementEdges} edges); {mathlibDefEqTargets.size} targets have definitionally equivalent Mathlib candidates; {mathlibReplacementTargets.size} targets have verified Mathlib replacements ({mathlibReplacementEdges} edges)"
+  logInfo m!"Generated proof-guided replacement audit for {entries.size} declarations; using imported theorem discrimination tree; probed {totalProjectProbed} project pairs ({totalProjectDiscoveredProbed} newly discovered) and {totalMathlibProbed} Mathlib candidate pairs ({totalMathlibDiscoveredProbed} newly discovered); {defEqTargets.size} targets have definitionally equivalent project candidates; {replacementTargets.size} targets have verified project replacements ({replacementEdges} edges); {mathlibDefEqTargets.size} targets have definitionally equivalent Mathlib candidates; {mathlibReplacementTargets.size} targets have verified Mathlib replacements ({mathlibReplacementEdges} edges)"
 end LeanCondensedMatter.TheoremReplacementAudit
