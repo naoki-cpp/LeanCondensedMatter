@@ -46,34 +46,18 @@ theorem localizedQuantityFunctional_apply
 section CorrectedFlux
 
 /-- Full nested symmetrized flux on one-form-like localization data. -/
-noncomputable def nestedSymmetrizedCurrentFlux
+noncomputable abbrev nestedSymmetrizedCurrentFlux
     (velocity m : A)
     (N : OneForm →ₗ[K] A) :
     OneForm →ₗ[K] A :=
   localizedQuantityFunctional (localizedQuantityFunctional N velocity) m
 
-@[simp]
-theorem nestedSymmetrizedCurrentFlux_apply
-    (velocity m : A)
-    (N : OneForm →ₗ[K] A) (α : OneForm) :
-    nestedSymmetrizedCurrentFlux velocity m N α =
-      LinearMap.symmetrizedProduct (K := K) (LinearMap.symmetrizedProduct (K := K) (N α) velocity) m :=
-  rfl
-
 /-- Flux obtained from the symmetrized current `1/2 {v,m}`. -/
-noncomputable def symmetrizedCurrentFlux
+noncomputable abbrev symmetrizedCurrentFlux
     (velocity m : A)
     (N : OneForm →ₗ[K] A) :
     OneForm →ₗ[K] A :=
   localizedQuantityFunctional N (LinearMap.symmetrizedProduct (K := K) velocity m)
-
-@[simp]
-theorem symmetrizedCurrentFlux_apply
-    (velocity m : A)
-    (N : OneForm →ₗ[K] A) (α : OneForm) :
-    symmetrizedCurrentFlux velocity m N α =
-      LinearMap.symmetrizedProduct (K := K) (N α) (LinearMap.symmetrizedProduct (K := K) velocity m) :=
-  rfl
 
 /-- Canonical localization correction, defined as the exact difference between the nested and
 symmetrized fluxes. -/
@@ -228,8 +212,8 @@ theorem correctedChargeCurrentFlux_eq [NeZero (2 : K)]
     nestedSymmetrizedCurrentFlux velocity (q • 1) N =
       localizedQuantityFunctional N (q • velocity) := by
   rw [nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
-    localizationCorrectionCurrentFlux_smul_one velocity N q, add_zero,
-    symmetrizedCurrentFlux]
+    localizationCorrectionCurrentFlux_smul_one velocity N q, add_zero]
+  change localizedQuantityFunctional N (LinearMap.symmetrizedProduct (K := K) velocity (q • 1)) = _
   simp only [map_smul, LinearMap.symmetrizedProduct_one_right]
 
 end CorrectedCurrent
