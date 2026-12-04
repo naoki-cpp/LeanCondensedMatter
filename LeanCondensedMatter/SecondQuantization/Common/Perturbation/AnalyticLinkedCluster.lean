@@ -85,8 +85,8 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_co
       (dysonTraceFPowerSeries energy β V).coeff m =
     PowerSeries.coeff m
       (PowerSeries.normalizeByConstantCoeff (dysonTraceSeries energy β V))
-  rw [coeff_dysonTraceFPowerSeries, PowerSeries.coeff_normalizeByConstantCoeff,
-    dysonTraceSeries, PowerSeries.coeff_mk]
+  rw [coeff_dysonTraceFPowerSeries, PowerSeries.normalizeByConstantCoeff,
+    PowerSeries.coeff_C_mul, dysonTraceSeries, PowerSeries.coeff_mk]
 
 end
 end Common
