@@ -167,7 +167,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.hasStaticLimit_lehmannTerm_zero_rate` — reusable zero-rate scalar Lehmann-term static-limit result under the explicit nonresonance/zero-weight condition.
 - `QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq` — model-level angular-reduction identity removing the in-plane Pauli channels and producing the physical `2π` factor.
 - `QuantumTheory.Transport.adiabaticFrequencyDomainSusceptibility_eq_bastinSpectralVertexSum` — physical finite-system endpoint identifying the causal susceptibility with the Kubo–Bastin spectral vertex sum at positive switching rate.
-- `SecondQuantization.Common.twoPointOrderSignature_eq_iff` — agreement of strict event-time comparisons is equivalent to equality of finite signatures, including tied-time configurations.
 - `QuantumMechanics.SingleParticle.Continuum.realL2MultiplicationOperator1D_symmetric` — deliberate continuum-quantum-mechanics specialization of the measure-space-independent `L2Multiplication.realMultiplicationOperator_symmetric`; the named one-dimensional Lebesgue-space statement is the stable API used by Hamiltonian symmetry and self-adjointness proofs.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative`
   — model-level dissipativity statement for the finite-cutoff Born self-energy. It is a physical
@@ -286,8 +285,6 @@ using a zero-consumer signal as grounds for changing its retention.
   component decomposition.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner` — Component-local pairing partners intertwine with ambient partners through the canonical leg inclusion.
 - `SecondQuantization.Common.ExternalInsertionDiagram.externalBearingDiagram_partner` — Partner-map compatibility of the canonical external-bearing restriction and ambient pairing, for arbitrary external arity and without mutual external connectivity.
-- `SecondQuantization.Common.orderedTwoPointTimedEvents_pairwise` — structural invariant that the
-  canonical mixed-event list is pairwise ordered by the stable time precedence relation.
 - `SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport` — finite-order
   support/reachability theorem for Dyson coefficients, independently useful beyond the continuity
   proof that currently retains it.
@@ -392,18 +389,12 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Finsupp.finiteSupportIntervalIntegral_apply` — If every vector in the family is
   supported in `S`, the finite reconstruction agrees with the coordinatewise interval integral at
   every index.
-- `SecondQuantization.Common.measurableSet_twoPointOrderSignatureFiber` — canonical measurability
-  theorem for a mixed two-point order-signature chamber, used as an analytic boundary for
-  chamberwise integration.
-- `SecondQuantization.Common.mixedTimeOrderedAtomicLegPosition_lt_uniform` — Legs in one mixed-time
-  event block have identical comparison with every leg outside that block.
 - `Finsupp.support_finiteSupportIntervalIntegral_subset` — Coordinatewise
   reconstruction cannot create support outside the supplied finite set.
 - `SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ` —
   Applying an interaction-picture insertion to a vector supported at one reachable order produces
   only configurations reachable at the next order.
-- `SecondQuantization.Common.twoPointLegCongr_symm` — The inverse relabeling of legs is the
-  relabeling along the inverse.
+- `SecondQuantization.Common.externalInsertionLegCongr_symm` — The inverse relabeling of legs is the relabeling along the inverse for arbitrary external arity.
 - `SecondQuantization.Fermionic.AlgebraicFock.create_comp_add_swap` — Two smeared creation operators
   satisfy the creation-creation CAR.
 - `SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
@@ -456,7 +447,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.continuousOperatorIntervalIntegral_eq` — Identifies the coefficientwise algebraic interval integral with the Bochner interval integral of its continuous-operator realization; this is a reusable analytic bridge.
 - `SecondQuantization.Common.hasFPowerSeriesAt_analyticDysonPartitionFunction` — The actual finite-configuration interacting Dyson partition function has the prescribed Taylor expansion at zero coupling, serving as a stable analytic endpoint for logarithmic derivatives.
 - `SecondQuantization.Common.measurableSet_externalInsertionOrderSignatureFiber` — Borel measurability of each external-insertion order chamber, an independently meaningful regularity statement for chamberwise integration.
-- `SecondQuantization.Common.mixedTimeOrderedAtomicLegPosition_lt_iff_of_eventPosition_lt_iff` — Preservation of the flattened leg order under changes of event times that preserve the supporting-event comparison; a reusable statistics-independent ordering bridge.
 - `SecondQuantization.Fermionic.matrixCoeff_annihilate` — Occupation-basis matrix-element formula, including the fermionic sign and the removal-support condition; the matrix-coefficient presentation is a physical operator API.
 - `SecondQuantization.Fermionic.matrixCoeff_create` — Occupation-basis matrix-element formula for fermionic creation, including its Pauli-exclusion branch and sign; retain alongside the annihilation formula.
 - `QuantumTheory.Transport.continuous_resolvent_spectralParameterOfRegulator_energy` — Continuity of the self-adjoint resolvent along the real-energy axis at fixed nonzero signed regulator, a reusable spectral regularity result.
@@ -470,7 +460,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.isSplit_inr` — intrinsic closure of the right part of a split pairing, derived from the left-closure definition and the involutive partner map; retain this symmetric mathematical consequence as an independently usable split-pairing fact.
 - `Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn` — intrinsic finite-permutation formula identifying the connected contribution on the full index set with the sum over full cycles. Retain the combinatorial identity independently of its current private assignment-to-trace bridge.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvatureComplex_isSelfAdjoint` — geometric realness statement for the gauge-invariant complex projector-curvature trace, using self-adjointness and finite trace cyclicity. Its private scalar-wrapper consumer does not make the mathematically meaningful reality theorem proof-only plumbing.
-- `SecondQuantization.Common.TwoPointDiagram.slotCongr_partner` — canonical transport compatibility for a two-point diagram's paired legs under interaction-slot relabeling. Retain as a reusable geometric law of the distinct two-point leg coordinates.
+- `SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairing_partner` — Exact pairing-partner compatibility under interaction-slot relabeling, including two-point diagrams.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero` — reusable fixed-cutoff RA boundary nonvanishing criterion under explicit metallic, disorder, cutoff, and renormalization assumptions. Its current private limit-proof consumer needs precisely this denominator condition.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary` — canonical complex-conjugation symmetry exchanging retarded and advanced Born–Dyson denominator boundaries; this model-level spectral-side identity is meaningful independently of its single private algebraic consumer.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero` — general fixed-cutoff current-rung integral convergence theorem assuming only boundary denominator nonvanishing along the radial interval, without the stronger model-specific renormalization bound. Retain the reusable weaker-hypothesis limit boundary.
@@ -611,8 +601,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.AlgebraicFock.create_comp_self` — canonical `@[simp]` fermionic nilpotency law for a repeated smeared creation operator; it is a physical CAR consequence and not a disposable proof helper.
 - `SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_apply` — evaluation rule transporting an algebraic Fock endomorphism through the finite-Hilbert realization; it expresses the representation's action on vectors.
 - `SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create` — orthonormal-basis adjointness of the finite-Hilbert realizations of creation and annihilation, a substantive operator-theoretic endpoint used by the isometry construction.
-- `SecondQuantization.Common.twoPointLegDataCongr_inl` — canonical `@[simp]` evaluation of vertex relabeling on an external two-point leg; paired with the interaction-leg rule.
-- `SecondQuantization.Common.twoPointLegDataCongr_inr` — canonical `@[simp]` evaluation of vertex relabeling on an interaction leg, preserving its local slot while applying the vertex equivalence.
+- `SecondQuantization.Common.externalInsertionLegCongr_externalLeg` — Interaction-slot relabeling fixes each external leg.
+- `SecondQuantization.Common.externalInsertionLegCongr_interactionLeg` — Interaction-slot relabeling preserves the local leg number.
 - `SecondQuantization.Common.supportSlotVertexEquiv_inl` — Canonical evaluation of the general slot-splitting vertex equivalence on the external-bearing side.
 
 - `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orderedVacuum` — Reassembled mixed pairing equals the split pairing of the external sector and the ordered vacuum sector for arbitrary external arity; this retains the pairing transport identity without a chamber restriction.

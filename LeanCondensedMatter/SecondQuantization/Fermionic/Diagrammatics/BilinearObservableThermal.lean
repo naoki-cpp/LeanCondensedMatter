@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 
 set_option linter.style.header false
@@ -23,29 +23,6 @@ noncomputable section
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-private theorem orderedTwoPointTimedEvents_zero (τ τ' : ℝ) :
-    Common.orderedTwoPointTimedEvents τ τ' (Fin.elim0 : Fin 0 → ℝ) =
-      if τ < τ' then [Sum.inl 1, Sum.inl 0] else [Sum.inl 0, Sum.inl 1] := by
-  classical
-  have hrank : Common.twoPointTimedEventRank (n := 0) (Sum.inl 0) ≤
-      Common.twoPointTimedEventRank (n := 0) (Sum.inl 1) := by decide
-  have hrel : Common.twoPointTimedEventBeforeOrEqual τ τ'
-      (Fin.elim0 : Fin 0 → ℝ) (Sum.inl 0) (Sum.inl 1) ↔ ¬ τ < τ' := by
-    rw [Common.twoPointTimedEventBeforeOrEqual,
-      Combinatorics.stableTimedEventBeforeOrEqual_iff]
-    change τ' < τ ∨ (τ = τ' ∧ _) ↔ ¬ τ < τ'
-    constructor
-    · rintro (h | ⟨h, _⟩)
-      · exact not_lt_of_gt h
-      · exact not_lt_of_ge h.ge
-    · intro h
-      rcases lt_or_eq_of_le (le_of_not_gt h) with hlt | heq
-      · exact Or.inl hlt
-      · exact Or.inr ⟨heq.symm, hrank⟩
-  by_cases h : τ < τ' <;>
-    simp [Common.orderedTwoPointTimedEvents, Common.twoPointInteractionEventList,
-      List.insertionSort_nil, hrel, h]
-
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
@@ -61,8 +38,7 @@ private theorem constantCoeff_bilinearObservableDysonSeries
   simp only [pow_zero, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
   have ht : (fun e : Fin 2 => if e = 0 then τ else τ') =
       Common.twoPointExternalTimes τ τ' := rfl
-  rw [ht, ← Common.orderedTwoPointTimedEvents_eq_externalInsertion τ τ'
-    (Fin.elim0 : Fin 0 → ℝ), orderedTwoPointTimedEvents_zero]
+  rw [ht, Common.orderedExternalInsertionTimedEvents_two_zero]
   by_cases h : τ < τ' <;> simp [h, bilinearObservableTimedEventOperator]
 
 private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair
@@ -82,8 +58,7 @@ private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair
     funext e
     simp [Common.twoPointExternalTimes]
   rw [ht, externalInsertionMixedTimeOrderedVertexComp,
-    externalInsertionMixedAtomicOrderSign_twoPoint, ← Common.orderedTwoPointTimedEvents_eq_externalInsertion,
-    orderedTwoPointTimedEvents_zero]
+    externalInsertionMixedAtomicOrderSign_twoPoint, Common.orderedExternalInsertionTimedEvents_two_zero]
   simp [twoPointExternalOrderSign, externalInsertionTimedEventOperator, Module.End.mul_eq_comp]
 
 private theorem constantCoeff_normalizedSingleObservableDysonSeries

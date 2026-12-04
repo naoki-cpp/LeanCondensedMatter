@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Fintype.EquivFin
@@ -8,9 +8,8 @@ set_option linter.style.header false
 /-!
 # Two-point diagrams with external legs
 
-This module adds the statistics-independent combinatorial data needed for a two-point correlation
-function with quartic interaction vertices.  There are two distinguished one-legged external
-vertices and four legs at every interaction vertex.
+Two-point diagrams are the `E = 1` specialization of external-insertion diagrams.
+All stored pairings use the same external-first leg coordinates.
 
 Two connectedness notions are deliberately separated:
 
@@ -35,13 +34,10 @@ abbrev TwoPointVertex (S : Finset (Fin N)) : Type := Fin 2 ⊕ ↥S
 vertex. -/
 abbrev TwoPointLeg (S : Finset (Fin N)) : Type := Fin 2 ⊕ (↥S × Fin 4)
 
-/-- Flatten the two external legs and all quartic interaction legs into the ordered finite type used
-by `Pairing`. -/
-noncomputable def twoPointLegEquiv (S : Finset (Fin N)) :
+/-- The canonical external-insertion leg enumeration at E = 1. -/
+noncomputable abbrev twoPointLegEquiv (S : Finset (Fin N)) :
     Fin (2 * (2 * S.card + 1)) ≃ TwoPointLeg S :=
-  Fintype.equivOfCardEq (by
-    simp [TwoPointLeg]
-    omega)
+  externalInsertionLegEquiv 1 S
 
 /-- The flattened leg belonging to external vertex `e`. -/
 noncomputable def twoPointExternalLeg (S : Finset (Fin N)) (e : Fin 2) :
@@ -54,68 +50,24 @@ noncomputable def twoPointInteractionLeg {S : Finset (Fin N)} (v : ↥S) (l : Fi
   (twoPointLegEquiv S).symm (Sum.inr (v, l))
 
 /-- The vertex incident to a flattened two-point leg. -/
-noncomputable def twoPointVertexOfLeg {S : Finset (Fin N)}
+noncomputable abbrev twoPointVertexOfLeg {S : Finset (Fin N)}
     (leg : Fin (2 * (2 * S.card + 1))) : TwoPointVertex S :=
-  match twoPointLegEquiv S leg with
-  | Sum.inl e => Sum.inl e
-  | Sum.inr p => Sum.inr p.1
+  externalInsertionVertexOfLeg (E := 1) leg
 
 @[simp]
 theorem twoPointVertexOfLeg_externalLeg (S : Finset (Fin N)) (e : Fin 2) :
     twoPointVertexOfLeg (twoPointExternalLeg S e) = (Sum.inl e : TwoPointVertex S) := by
-  simp [twoPointVertexOfLeg, twoPointExternalLeg]
+  exact externalInsertionVertexOfLeg_externalLeg 1 S e
 
 @[simp]
 theorem twoPointVertexOfLeg_interactionLeg {S : Finset (Fin N)} (v : ↥S) (l : Fin 4) :
     twoPointVertexOfLeg (twoPointInteractionLeg v l) = (Sum.inr v : TwoPointVertex S) := by
-  simp [twoPointVertexOfLeg, twoPointInteractionLeg]
+  exact externalInsertionVertexOfLeg_interactionLeg (E := 1) v l
 
-/-- A two-point diagram with labelled external fields, labelled quartic interaction vertices, and a
-perfect pairing of all `4 |S| + 2` legs. -/
-structure TwoPointDiagram (ExternalLabel InternalLabel : Type*) (N : ℕ)
-    (S : Finset (Fin N)) where
-  /-- Labels attached to the two distinguished external vertices. -/
-  externalLabel : Fin 2 → ExternalLabel
-  /-- Labels attached to the quartic interaction vertices. -/
-  vertexLabel : ↥S → InternalLabel
-  /-- Perfect pairing of all external and interaction legs. -/
-  pairing : Pairing (2 * S.card + 1)
-
-@[ext]
-theorem TwoPointDiagram.ext {S : Finset (Fin N)}
-    {d₁ d₂ : TwoPointDiagram ExternalLabel InternalLabel N S}
-    (he : d₁.externalLabel = d₂.externalLabel)
-    (hv : d₁.vertexLabel = d₂.vertexLabel) (hp : d₁.pairing = d₂.pairing) : d₁ = d₂ := by
-  cases d₁
-  cases d₂
-  cases he
-  cases hv
-  cases hp
-  rfl
-
-/-- A two-point diagram as its two label functions and pairing. -/
-def TwoPointDiagram.equivData {S : Finset (Fin N)} :
-    TwoPointDiagram ExternalLabel InternalLabel N S ≃
-      (Fin 2 → ExternalLabel) × (↥S → InternalLabel) × Pairing (2 * S.card + 1) where
-  toFun d := (d.externalLabel, d.vertexLabel, d.pairing)
-  invFun p := ⟨p.1, p.2.1, p.2.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-instance TwoPointDiagram.instDecidableEq [DecidableEq ExternalLabel]
-    [DecidableEq InternalLabel] {S : Finset (Fin N)} :
-    DecidableEq (TwoPointDiagram ExternalLabel InternalLabel N S) :=
-  TwoPointDiagram.equivData.decidableEq
-
-noncomputable instance TwoPointDiagram.instFintype [Fintype ExternalLabel]
-    [Fintype InternalLabel] {S : Finset (Fin N)} :
-    Fintype (TwoPointDiagram ExternalLabel InternalLabel N S) :=
-  Fintype.ofEquiv _ TwoPointDiagram.equivData.symm
-
-/-- The graph joining distinct external or interaction vertices whose legs are paired. -/
-noncomputable def TwoPointDiagram.vertexGraph {S : Finset (Fin N)}
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S) : SimpleGraph (TwoPointVertex S) :=
-  d.pairing.vertexGraph twoPointVertexOfLeg
+/-- A two-point diagram is an external-insertion diagram with two external legs. -/
+abbrev TwoPointDiagram (ExternalLabel InternalLabel : Type*) (N : ℕ)
+    (S : Finset (Fin N)) :=
+  ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S
 
 /-- The two external vertices belong to the same graph component. -/
 def TwoPointDiagram.ExternalVerticesConnected {S : Finset (Fin N)}

@@ -55,7 +55,7 @@ theorem TwoPointDiagram.intervalBlock_external_adjacent_interaction
       refine ⟨by simp, twoPointExternalLeg T i, ?_, ?_⟩
       · exact twoPointVertexOfLeg_externalLeg T i
       · change twoPointVertexOfLeg p = Sum.inr vl.1
-        simp [twoPointVertexOfLeg, hz]
+        simp [externalInsertionVertexOfLeg, hz]
 
 
 /-- An ambient interior propagator between two interval interaction slots
@@ -181,6 +181,8 @@ theorem TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj
     cases heq
     exact h.1 rfl
   obtain ⟨_, leg, hleg, hpartner⟩ := h
+  change twoPointVertexOfLeg leg = _ at hleg
+  change twoPointVertexOfLeg (d.pairing.partner leg) = _ at hpartner
   have hmemLeg : twoPointVertexOfLeg leg ∈
       d.verticesBetweenCuts earlier later := by
     rw [hleg]

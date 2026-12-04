@@ -3,7 +3,6 @@ import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
 
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.ExternalInsertionBridge
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.OneParticleIrreducible
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 
@@ -746,15 +745,13 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     grandCanonicalExternalSubsetConnectedDiagramSeries_univ (by decide : 0 < 1),
     externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
-/-- Select proper 1PI diagrams using the existing cut geometry transported along the semantic
-leg equivalence. The amplitude is the general external-insertion amplitude, not an amputated
+/-- Select proper 1PI diagrams directly using the two-external-leg specialization. The amplitude is the general external-insertion amplitude, not an amputated
 self-energy. -/
 noncomputable def oneParticleIrreducibleTwoPointDysonCoefficient (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
-    if ((twoPointDiagramExternalInsertionEquiv
-      (Finset.univ : Finset (Fin n))).symm d.1).IsOneParticleIrreducible then
+    if TwoPointDiagram.IsOneParticleIrreducible d.1 then
       d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
 /-- The unamputated 1PI two-point series. -/

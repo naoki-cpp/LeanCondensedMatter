@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.Stable
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TwoPointImaginaryTimeOrder
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TwoPoint
@@ -90,34 +90,6 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : 
     mul_smul_mul_comm (one_smul _ _) a _, hscalar,
     smul_comm (externalInsertionMixedAtomicOrderSign externalTime σ)]
 
-/-- Fermionic operator represented by one Common mixed event: an external field for a distinguished
-event and an interaction-picture quartic vertex for an interaction event. -/
-noncomputable def twoPointTimedEventOperator {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
-    (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    TwoPointTimedEvent n → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  externalInsertionTimedEventOperator (E := 1) ε (Common.twoPointExternalLabels i j)
-    (twoPointExternalTimes τ τ') q σ
-
-@[simp]
-theorem twoPointTimedEventOperator_external_zero {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
-    (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    twoPointTimedEventOperator ε i j τ τ' q σ (Sum.inl 0) =
-      externalFieldOperator ε τ (.annihilation i) := by
-  simp [twoPointTimedEventOperator, externalInsertionTimedEventOperator]
-
-@[simp]
-theorem twoPointTimedEventOperator_external_one {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
-    (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    twoPointTimedEventOperator ε i j τ τ' q σ (Sum.inl 1) =
-      externalFieldOperator ε τ' (.creation j) := by
-  simp [twoPointTimedEventOperator, externalInsertionTimedEventOperator]
-
-@[simp]
-theorem twoPointTimedEventOperator_interaction {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
-    (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) (v : Fin n) :
-    twoPointTimedEventOperator ε i j τ τ' q σ (Sum.inr v) =
-      Common.interactionPicture (fermionEnergy ε) (quarticVertexOperator (q v)) (σ v) := rfl
-
 /-- Exchange prefactor from reversing the two odd fermionic external fields in the Common stable
 mixed-event order. -/
 noncomputable def twoPointExternalOrderSign (τ τ' : ℝ) : ℂ :=
@@ -129,9 +101,8 @@ and multiply by the external-field exchange sign. -/
 noncomputable def mixedTimeOrderedVertexComp {n : ℕ} (ε : Mode → ℝ) (i j : Mode)
     (τ τ' : ℝ) (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  twoPointExternalOrderSign τ τ' •
-    List.prod ((orderedTwoPointTimedEvents τ τ' σ).map
-      (twoPointTimedEventOperator ε i j τ τ' q σ))
+  externalInsertionMixedTimeOrderedVertexComp (E := 1) ε
+    (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ
 
 /-- The general atomic-order sign specializes to the two-point external-field
 exchange sign, independently of the interaction times. -/
@@ -153,10 +124,7 @@ theorem mixedTimeOrderedVertexComp_eq_externalInsertion
     (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ =
       externalInsertionMixedTimeOrderedVertexComp (E := 1) ε
-        (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ := by
-  simp only [mixedTimeOrderedVertexComp, externalInsertionMixedTimeOrderedVertexComp,
-    orderedTwoPointTimedEvents_eq_externalInsertion,
-    externalInsertionMixedAtomicOrderSign_twoPoint, twoPointTimedEventOperator]
+        (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ := rfl
 
 /-- The external-field factor relating physical-H evolution to evolution at the
 effective grand-canonical dispersion ε − μ. -/
@@ -192,38 +160,23 @@ theorem mixedTimeOrderedVertexComp_eq_shiftedDispersion
     externalFieldFamilyChemicalPotentialFactor_twoPoint,
     ← mixedTimeOrderedVertexComp_eq_externalInsertion]
 
-set_option linter.unusedSimpArgs false in
-private theorem orderedTwoPointTimedEvents_zero_of_gt (σ : Fin 0 → ℝ)
-    {τ τ' : ℝ} (h : τ' < τ) :
-    orderedTwoPointTimedEvents τ τ' σ = [Sum.inl 0, Sum.inl 1] := by
-  have hnot : ¬ τ < τ' := not_lt_of_ge h.le
-  have hne : τ' ≠ τ := ne_of_lt h
-  have hnotle : ¬ τ ≤ τ' := not_le_of_gt h
-  simp [orderedTwoPointTimedEvents, twoPointInteractionEventList, List.insertionSort,
-    List.orderedInsert, twoPointTimedEventBeforeOrEqual, twoPointTimedEventTime,
-    Combinatorics.stableTimedEventBeforeOrEqual_iff, twoPointTimedEventRank, hnot, hne, hnotle]
-
-set_option linter.unusedSimpArgs false in
-private theorem orderedTwoPointTimedEvents_zero_of_lt (σ : Fin 0 → ℝ)
-    {τ τ' : ℝ} (h : τ < τ') :
-    orderedTwoPointTimedEvents τ τ' σ = [Sum.inl 1, Sum.inl 0] := by
-  simp [orderedTwoPointTimedEvents, twoPointInteractionEventList, List.insertionSort,
-    List.orderedInsert, twoPointTimedEventBeforeOrEqual, twoPointTimedEventTime,
-    Combinatorics.stableTimedEventBeforeOrEqual_iff, twoPointTimedEventRank, h, h.le, h.ne]
-
 theorem mixedTimeOrderedVertexComp_zero_of_gt (ε : Mode → ℝ) (i j : Mode)
     (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ' < τ) :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ = twoPointTimeOrderedProduct ε i j τ τ' := by
   rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_gt _ _ _ h, mixedTimeOrderedVertexComp,
-    orderedTwoPointTimedEvents_zero_of_gt σ h]
-  simp [twoPointExternalOrderSign, not_lt_of_ge h.le, Module.End.mul_eq_comp, Module.End.one_eq_id]
+    externalInsertionMixedTimeOrderedVertexComp, externalInsertionMixedAtomicOrderSign_twoPoint,
+    orderedExternalInsertionTimedEvents_two_zero]
+  simp [twoPointExternalOrderSign, not_lt_of_ge h.le, externalInsertionTimedEventOperator,
+    Module.End.mul_eq_comp, Module.End.one_eq_id]
 
 theorem mixedTimeOrderedVertexComp_zero_of_lt (ε : Mode → ℝ) (i j : Mode)
     (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ < τ') :
     mixedTimeOrderedVertexComp ε i j τ τ' q σ = twoPointTimeOrderedProduct ε i j τ τ' := by
   rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_lt _ _ _ h, mixedTimeOrderedVertexComp,
-    orderedTwoPointTimedEvents_zero_of_lt σ h]
-  simp [twoPointExternalOrderSign, h, Module.End.mul_eq_comp, Module.End.one_eq_id]
+    externalInsertionMixedTimeOrderedVertexComp, externalInsertionMixedAtomicOrderSign_twoPoint,
+    orderedExternalInsertionTimedEvents_two_zero]
+  simp [twoPointExternalOrderSign, h, externalInsertionTimedEventOperator,
+    Module.End.mul_eq_comp, Module.End.one_eq_id]
 
 end Fermionic
 end SecondQuantization

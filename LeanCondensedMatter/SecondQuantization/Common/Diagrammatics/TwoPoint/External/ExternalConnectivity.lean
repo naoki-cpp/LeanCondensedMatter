@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.ExternalInsertionBridge
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
 
 set_option linter.style.header false
@@ -32,13 +32,8 @@ noncomputable def TwoPointDiagram.externalComponentPart {S : Finset (Fin N)}
 because every component has an even number of one-legged external vertices. -/
 theorem TwoPointDiagram.externalVerticesConnected {S : Finset (Fin N)}
     (d : TwoPointDiagram ExternalLabel InternalLabel N S) :
-    d.ExternalVerticesConnected := by
-  apply (SimpleGraph.Iso.reachable_iff
-    (φ := d.externalInsertionGraphIso)
-    (u := Sum.inl (0 : Fin 2)) (v := Sum.inl (1 : Fin 2))).mp
-  change (twoPointDiagramExternalInsertionEquiv S d).vertexGraph.Reachable
-    (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))
-  exact (twoPointDiagramExternalInsertionEquiv S d).allExternalVerticesConnected_two 0 1
+    d.ExternalVerticesConnected :=
+  ExternalInsertionDiagram.allExternalVerticesConnected_two d 0 1
 
 /-- The two external component blocks always coincide. -/
 theorem TwoPointDiagram.externalComponent_zero_eq_one {S : Finset (Fin N)}
