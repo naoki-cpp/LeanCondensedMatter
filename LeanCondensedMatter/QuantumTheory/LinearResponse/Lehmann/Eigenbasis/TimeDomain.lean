@@ -60,7 +60,7 @@ noncomputable def eigenbasisForwardTimeTerm
 noncomputable def eigenbasisBackwardTimeTerm
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (τ : ℝ) (mn : ι × ι) : ℂ :=
-  eigenbasisBackwardWeight system data A B mn *
+  eigenbasisForwardWeight system data B A mn *
     eigenbasisTransitionPhase system data mn.2 mn.1 τ
 
 /-- One physical time-domain Lehmann transition, evaluated from the canonical transition
@@ -102,30 +102,7 @@ theorem summable_eigenbasisBackwardTimeTerm
     Summable (eigenbasisBackwardTimeTerm system data A B τ) := by
   apply (summable_norm_eigenbasisForwardWeight system data B A).of_norm_bounded
   intro mn
-  simp [eigenbasisBackwardTimeTerm, eigenbasisBackwardWeight, eigenbasisForwardWeight]
-
-/-- Expand the expectation of an arbitrary ordered operator product in the
-energy basis. No time evolution or self-adjointness of the factors is required. -/
-theorem eigenbasisExpectation_mul_eq_tsum
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) :
-    eigenbasisNormalizedExpectation system data (A * B) =
-      ∑' mn : ι × ι, eigenbasisForwardWeight system data A B mn := by
-  rw [eigenbasisNormalizedExpectation_apply]
-  have hs := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)
-  rw [hs.tsum_prod]
-  apply tsum_congr
-  intro m
-  simp only [mul_apply_eq_comp]
-  have hinner := data.basis.hasSum_inner_mul_inner
-    (A† (data.basis m)) (B (data.basis m))
-  have hscaled := hinner.mul_left (data.probability m : ℂ)
-  rw [← ContinuousLinearMap.adjoint_inner_left, ← hscaled.tsum_eq]
-  apply tsum_congr
-  intro n
-  rw [ContinuousLinearMap.adjoint_inner_left]
-  unfold eigenbasisForwardWeight
-  ring
+  simp [eigenbasisBackwardTimeTerm, eigenbasisForwardWeight]
 
 /-- Expansion of `ω(A_I(τ) B)` into the forward ordered transition series. -/
 theorem eigenbasisExpectation_heisenberg_mul_eq_tsum
@@ -156,7 +133,7 @@ theorem eigenbasisExpectation_mul_heisenberg_eq_tsum
   rw [eigenbasisExpectation_mul_eq_tsum]
   apply tsum_congr
   intro mn
-  simp only [eigenbasisForwardWeight, eigenbasisBackwardWeight,
+  simp only [eigenbasisForwardWeight,
     eigenbasisBackwardTimeTerm, eigenbasisTransitionPhase, orderedLehmannEnergyGap]
   rw [inner_heisenbergEvolution_of_eigenvectors system
     (data.basis mn.1) (data.basis mn.2) (data.energy mn.1) (data.energy mn.2)
@@ -197,7 +174,7 @@ theorem eigenbasis_forward_sub_backward_eq_timeDomainSeries
   rw [eigenbasisTimeDomainTerm_eq_weight_mul_transitionPhase]
   simp [eigenbasisTransitionData,
     orderedLehmannTransitionWeight, eigenbasisForwardTimeTerm, eigenbasisForwardWeight,
-    eigenbasisBackwardTimeTerm, eigenbasisBackwardWeight]
+    eigenbasisBackwardTimeTerm]
   ring
 
 /-- The physical commutator susceptibility equals the countable time-domain Lehmann series. -/

@@ -101,6 +101,29 @@ theorem eigenbasisNormalizedExpectation_apply
   exact (eigenbasisDensityOperator system data).expectation_eq_tsum_diagonal
     A data.basis data.probability (eigenbasisDensityOperator_apply_basis system data)
 
+/-- Expand the expectation of an arbitrary ordered operator product in the
+energy basis. No time evolution or self-adjointness of the factors is required. -/
+theorem eigenbasisExpectation_mul_eq_tsum
+    (data : EnergyEigenbasisLehmannData system ι)
+    (A B : H →L[ℂ] H) :
+    eigenbasisNormalizedExpectation system data (A * B) =
+      ∑' mn : ι × ι, eigenbasisForwardWeight system data A B mn := by
+  rw [eigenbasisNormalizedExpectation_apply]
+  have hs := Summable.of_norm (summable_norm_eigenbasisForwardWeight system data A B)
+  rw [hs.tsum_prod]
+  apply tsum_congr
+  intro m
+  simp only [mul_apply_eq_comp]
+  have hinner := data.basis.hasSum_inner_mul_inner
+    ((ContinuousLinearMap.adjoint A) (data.basis m)) (B (data.basis m))
+  have hscaled := hinner.mul_left (data.probability m : ℂ)
+  rw [← ContinuousLinearMap.adjoint_inner_left, ← hscaled.tsum_eq]
+  apply tsum_congr
+  intro n
+  rw [ContinuousLinearMap.adjoint_inner_left]
+  unfold eigenbasisForwardWeight
+  ring
+
 /-- Probability one at a single basis state already forces all other weights
 to vanish. The canonical diagonal expectation is the pure vector expectation. -/
 theorem eigenbasisNormalizedExpectation_eq_pure_of_single

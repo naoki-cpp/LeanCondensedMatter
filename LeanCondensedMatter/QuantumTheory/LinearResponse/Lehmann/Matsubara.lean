@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
-import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
+import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
@@ -172,10 +173,15 @@ theorem inner_imaginaryTimeEvolution_of_eigenvectors
     (gibbsOp_isPositive hamiltonian (-τ)).isSelfAdjoint.adjoint_eq,
     gibbsOp_apply_eigenvector hamiltonian (-τ) hfinal, inner_smul_left]
   simp only [starRingEnd_apply, Complex.conj_ofReal]
-  rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, Complex.ofReal_exp]
-  congr 2
-  push_cast
-  ring
+  have hphase :
+      (Real.exp (-τ * energyInitial) : ℂ) *
+        (Real.exp (-(-τ) * energyFinal) : ℂ) =
+      Complex.exp ((energyFinal - energyInitial : ℝ) * (τ : ℂ)) := by
+    rw [← Complex.ofReal_mul, ← Real.exp_add, Complex.ofReal_exp]
+    congr 1
+    push_cast
+    ring
+  rw [← mul_assoc, hphase]
 
 /-- The connected expectation of the actual imaginary-time operator product
 equals the finite Euclidean Lehmann table, for any diagonal normalized state.

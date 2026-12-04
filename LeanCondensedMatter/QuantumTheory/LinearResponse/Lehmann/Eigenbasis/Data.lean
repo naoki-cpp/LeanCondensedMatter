@@ -95,15 +95,6 @@ noncomputable def eigenbasisForwardWeight
     inner ℂ (data.basis mn.1) (A (data.basis mn.2)) *
     inner ℂ (data.basis mn.2) (B (data.basis mn.1))
 
-/-- The ordered product with diagonal probability `pₘ` entering
-`ω(B A_I(τ))`. -/
-noncomputable def eigenbasisBackwardWeight
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (mn : ι × ι) : ℂ :=
-  (data.probability mn.1 : ℂ) *
-    inner ℂ (data.basis mn.1) (B (data.basis mn.2)) *
-    inner ℂ (data.basis mn.2) (A (data.basis mn.1))
-
 /-- Ordered matrix-coefficient products are absolutely summable for any normalized
 diagonal state and bounded observables. -/
 theorem summable_norm_eigenbasisForwardWeight
