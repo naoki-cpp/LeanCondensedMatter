@@ -15,7 +15,7 @@ real linear functional `direction : E →ₗ[ℝ] ℝ`, the oriented bond coordi
 w_xy = direction (r_y - r_x).
 ```
 
-It is antisymmetric under orientation reversal. The finite-lattice current component is the
+It is antisymmetric under orientation reversal. The position-commutator definition equals the
 half-sum over directed site pairs
 
 ```text
@@ -29,9 +29,9 @@ the explicit current derivative, so the geometric contact operator is
 C_direction = 1/2 ∑ₓ ∑ᵧ w_xy² C_xy.
 ```
 
-The final theorem combines the retarded response of the aggregated current with this geometric
-contact term. The construction remains at finite volume and does not take frequency, adiabatic,
-thermodynamic, or DC limits.
+The mixed contact is defined by the double position commutator. Its bond-sum identity
+supports the Peierls derivative and geometric covariance proofs. No frequency, adiabatic,
+thermodynamic, or DC limits are taken.
 -/
 
 namespace SecondQuantization
@@ -63,27 +63,24 @@ private theorem bondCoordinate_comp_sitePermutation
 
 variable [LinearOrder Site] [Fintype Site]
 
-/-- Spatial current component obtained by summing all directed bond currents with their oriented
-geometric coordinates. The factor `1/2` removes the duplicate orientation in the all-pairs sum. -/
+/-- Spatial charge current from the actual finite-lattice position commutator. -/
 noncomputable def boundedDirectionalCurrent
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  (2 : ℂ)⁻¹ •
-    ∑ x : Site, ∑ y : Site,
-      (geometry.bondCoordinate direction x y : ℂ) •
-        boundedBondCurrent ℏ q K x y
+  QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
+    boundedOneBodyOperator ⁅K.operator, geometry.directionalPosition direction⁆
 
-/-- The existing geometric charge-current observable is precisely the bounded
-second quantization of the position commutator with Peierls normalization.
-This identifies the bond-sum and position-derived currents without assuming
-translation symmetry or an identification with a momentum derivative. -/
-theorem boundedDirectionalCurrent_eq_positionCommutator
+/-- The position-derived current agrees with the geometric bond sum,
+including the half factor for opposite orientations. -/
+theorem boundedDirectionalCurrent_eq_bondSum
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalCurrent geometry direction ℏ q K =
-      QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
-        boundedOneBodyOperator ⁅K.operator, geometry.directionalPosition direction⁆ := by
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (geometry.bondCoordinate direction x y : ℂ) • boundedBondCurrent ℏ q K x y := by
+  symm
+  unfold boundedDirectionalCurrent
   rw [geometry.lie_directionalPosition_eq_bondSum direction K]
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
   change (2 : ℂ)⁻¹ •
@@ -108,28 +105,26 @@ theorem boundedDirectionalCurrent_eq_positionCommutator
   change D (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • K.bondOperator x y) = _
   exact D.map_smul _ _
 
-/-- Mixed geometric contact operator: one bond coordinate comes from the measured
-current, the other from differentiation with respect to the source direction. -/
+/-- Mixed geometric contact from the double position commutator. -/
 noncomputable def boundedMixedDirectionalContact
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  (2 : ℂ)⁻¹ •
-    ∑ x : Site, ∑ y : Site,
-      ((geometry.bondCoordinate measured x y : ℂ) *
-        (geometry.bondCoordinate source x y : ℂ)) • boundedBondContact K ℏ q x y
+  (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
+    boundedOneBodyOperator
+      ⁅⁅K.operator, geometry.directionalPosition source⁆,
+        geometry.directionalPosition measured⁆
 
-/-- The mixed geometric contact is the negative square of the Peierls
-coupling times the bounded lift of the double position commutator.
-This is an exact finite-lattice identity, including both bond orientations. -/
-theorem boundedMixedDirectionalContact_eq_doublePositionCommutator
+/-- The double-commutator contact agrees with the mixed geometric bond sum,
+including both bond orientations. -/
+theorem boundedMixedDirectionalContact_eq_bondSum
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalContact geometry measured source ℏ q K =
-      (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
-        boundedOneBodyOperator
-          ⁅⁅K.operator, geometry.directionalPosition source⁆,
-            geometry.directionalPosition measured⁆ := by
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        ((geometry.bondCoordinate measured x y : ℂ) *
+          (geometry.bondCoordinate source x y : ℂ)) • boundedBondContact K ℏ q x y := by
+  symm
   let X := geometry.directionalPosition measured
   let Y := geometry.directionalPosition source
   let w (x y : Site) := (geometry.bondCoordinate measured x y : ℂ)
@@ -184,20 +179,13 @@ theorem boundedMixedDirectionalContact_eq_doublePositionCommutator
     ∑ x : Site, ∑ y : Site, A x y from Finset.sum_comm]
   module
 
-/-- The original same-direction contact is the diagonal mixed contact. -/
-noncomputable def boundedDirectionalContact
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  boundedMixedDirectionalContact geometry direction direction ℏ q K
-
 /-- Mixed Peierls contacts are symmetric in their geometric directions. -/
 theorem boundedMixedDirectionalContact_swap
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalContact geometry measured source ℏ q K =
       boundedMixedDirectionalContact geometry source measured ℏ q K := by
-  unfold boundedMixedDirectionalContact
+  simp only [boundedMixedDirectionalContact_eq_bondSum]
   congr 1
   apply Finset.sum_congr rfl
   intro x _
@@ -244,7 +232,8 @@ theorem boundedDirectionalCurrent_sum
   let D := directionalBondSumLinearMap geometry (boundedBondCurrent ℏ q K)
   have hD (d : E →ₗ[ℝ] ℝ) :
       D d = boundedDirectionalCurrent geometry d ℏ q K :=
-    directionalBondSumLinearMap_apply geometry (boundedBondCurrent ℏ q K) d
+    (directionalBondSumLinearMap_apply geometry (boundedBondCurrent ℏ q K) d).trans
+      (boundedDirectionalCurrent_eq_bondSum geometry d ℏ q K).symm
   simp_rw [← hD]
   rw [map_sum D]
   apply Finset.sum_congr rfl
@@ -267,7 +256,7 @@ theorem boundedMixedDirectionalContact_sum_left
       D d = boundedMixedDirectionalContact geometry d source ℏ q K := by
     dsimp only [D]
     rw [directionalBondSumLinearMap_apply]
-    simp only [boundedMixedDirectionalContact, mul_smul]
+    simp only [boundedMixedDirectionalContact_eq_bondSum, mul_smul]
   simp_rw [← hD]
   rw [map_sum D]
   apply Finset.sum_congr rfl
@@ -312,7 +301,7 @@ theorem boundedDirectionalCurrent_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedDirectionalCurrent geometry (direction.comp L) ℏ q K) =
       boundedDirectionalCurrent geometry direction ℏ q K := by
-  unfold boundedDirectionalCurrent
+  simp only [boundedDirectionalCurrent_eq_bondSum]
   simp only [map_smul, map_sum, boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit]
   congr 1
   refine Fintype.sum_equiv e _ _ ?_
@@ -336,7 +325,7 @@ theorem boundedMixedDirectionalContact_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedMixedDirectionalContact geometry (measured.comp L) (source.comp L) ℏ q K) =
       boundedMixedDirectionalContact geometry measured source ℏ q K := by
-  unfold boundedMixedDirectionalContact
+  simp only [boundedMixedDirectionalContact_eq_bondSum]
   simp only [map_smul, map_sum, boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit]
   congr 1
   refine Fintype.sum_equiv e _ _ ?_
@@ -358,8 +347,7 @@ theorem isSelfAdjoint_boundedDirectionalCurrent
       star (boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y) =
         boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y :=
     fun x y => (isSelfAdjoint_boundedBondCurrent_ofReal K hK ℏ q x y).star_eq
-  rw [isSelfAdjoint_iff]
-  unfold boundedDirectionalCurrent
+  rw [isSelfAdjoint_iff, boundedDirectionalCurrent_eq_bondSum]
   rw [star_smul]
   have hhalf : star ((2 : ℂ)⁻¹) = (2 : ℂ)⁻¹ := by norm_num
   rw [hhalf]
