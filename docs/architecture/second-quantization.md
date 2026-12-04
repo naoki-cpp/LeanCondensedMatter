@@ -348,14 +348,8 @@ needed for orientation-sensitive embeddings and crossing comparisons, not for th
 pairing identity itself. The graph-sum geometry and vacuum-component correspondence are also owned by the general
 external-support connectivity layer; the two-point specialization uses the fixed-leg bridge.
 
-The two-point expansion has its own internal layer order:
-
-```text
-Semantics → Factorization → Analysis → Integration → Series
-```
-
-Lower layers must not import higher layers or their umbrella. The checker derives this from parsed
-Lean imports rather than source-line regexes.
+Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
+The two-point 1PI predicate still uses the Common cut geometry through the leg equivalence.
 
 The Common imaginary-time quartic sequence is the ordered product of evolved vertex operators.
 Its zero and successor equations remain available to recursive consumers; the fermionic flattened
@@ -364,7 +358,7 @@ leg product reaches the sequence through the Common row-major product theorem an
 
 The finite-mode fermionic formal and analytic partition-function endpoints belong to
 `Fermionic.Diagrammatics.LinkedCluster`; the two-point endpoint belongs to
-`Fermionic.Diagrammatics.TwoPointDiagramExpansion`. The arbitrary-external signed subset
+`Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment`. The arbitrary-external signed subset
 moment and connected source-cumulant endpoints belong to
 `Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment`. Their declarations,
 hypotheses, and analytic limitations are documented in the
@@ -522,7 +516,7 @@ in `scripts/check_architecture.py`:
 - `scripts/check_source_contracts.py` checks selected canonical files,
   directories, required imports, and forbidden import paths;
 - `scripts/check_diagrammatics_umbrella_boundaries.py` checks the focused
-  two-point and bosonic quartic public-endpoint boundaries.
+  bosonic quartic public-endpoint boundary.
 
 The primary graph disallows reverse imports from `QuantumTheory` into
 `SecondQuantization` and prevents `SecondQuantization.Common` from importing
