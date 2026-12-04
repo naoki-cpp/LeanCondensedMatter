@@ -43,7 +43,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
   *Proceedings of the Physical Society* **71**(4), 585–596 (1958). DOI:
   [10.1088/0370-1328/71/4/306](https://doi.org/10.1088/0370-1328/71/4/306).
   - **Project use:** Historical source for the Kubo–Greenwood terminology used in
-    `SecondQuantization/Fermionic/Transport/KuboGreenwood.lean`.
+    `Transport/FiniteConductivityTable/Eigenbasis.lean`.
   - **Caveat:** The project's Peierls contact term and finite-rate normalization come from its
     upstream derivation. Greenwood's disordered-metal calculation is not the source of those terms,
     the general Kubo–Bastin formula, or its Středa decomposition.
@@ -106,7 +106,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
   Physics C: Solid State Physics* **10**(12), 2153–2161 (1977). DOI:
   [10.1088/0022-3719/10/12/021](https://doi.org/10.1088/0022-3719/10/12/021).
   - **Project use:** Primary provenance for the Smrčka–Středa `I`/`II` transport terminology used
-    by `Fermionic/Transport/KuboBastinSpectral.lean` at zero driving frequency and
+    by `Transport/KuboBastin/Finite.lean` at zero driving frequency and
     `Transport/Streda/OperatorKernel.lean`.
   - **Caveat:** The cited declarations retain finite-volume and finite-broadening hypotheses; this
     entry does not supply a DC, thermodynamic-limit, or trace-per-volume theorem for the project.
