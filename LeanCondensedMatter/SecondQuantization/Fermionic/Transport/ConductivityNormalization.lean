@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Transport.Core.ConductivityNormalization
+import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
@@ -38,88 +38,6 @@ noncomputable section
 variable {Site E : Type*}
 variable [LinearOrder Site] [Fintype Site]
 variable [AddCommGroup E] [Module ℝ E]
-
-/-- At fixed positive switching rate, the proper-current conductivity of any
-fixed one-body observable is minus its displacement/charge susceptibility
-per physical volume. The source-normalized contact cancels the lower
-boundary. The free system must use the same hopping Hamiltonian; no bulk
-or zero-rate limit is asserted. -/
-theorem boundedProperCurrentDirectionalResponseChannel_conductivity_eq
-    (volume : PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q : ℝ)
-    (m : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
-    (expectation : NormalizedExpectation (FiniteLatticeHilbertFock Site))
-    (hstationary : IsStationary (freePropagatorGroup system) expectation)
-    (ω η : ℝ) (hη : 0 < η) :
-    let channel := boundedProperCurrentDirectionalResponseChannel
-      geometry measured source K system.hbar q m 1
-    let D := boundedOneBodyOperator
-      (LinearMap.symmetrizedProduct (K := ℂ) (geometry.directionalPosition measured) m)
-    finiteVolumeConductivityFromVectorPotential volume ω η
-      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar expectation ω η) =
-      -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
-        system.hbar expectation D channel.source ω η / (volume.volume : ℂ) := by
-  let channel := boundedProperCurrentDirectionalResponseChannel
-    geometry measured source K system.hbar q m 1
-  let D := LinearMap.symmetrizedProduct (K := ℂ) (geometry.directionalPosition measured) m
-  have hJ : channel.measured = (Complex.I / (system.hbar : ℂ)) •
-      ⁅system.hamiltonian.1, boundedOneBodyOperator D⁆ := by
-    rw [hHamiltonian]
-    change boundedOneBodyOperator
-        (QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar K.operator D) =
-      (Complex.I / (system.hbar : ℂ)) • ⁅boundedOneBodyOperator K.operator, boundedOneBodyOperator D⁆
-    exact QuantumTheory.ConservationLaw.map_heisenbergEvolution
-      (boundedOneBodyOperator (Site := Site)) system.hbar K.operator D
-  have hC : channel.observableVariation = (Complex.I / (system.hbar : ℂ)) •
-      ⁅-channel.source, boundedOneBodyOperator D⁆ := by
-    change (((1 : ℝ) : ℂ) • ((Complex.I / (system.hbar : ℂ)) •
-      ⁅-channel.source, boundedOneBodyOperator D⁆)) =
-        (Complex.I / (system.hbar : ℂ)) • ⁅-channel.source, boundedOneBodyOperator D⁆
-    rw [Complex.ofReal_one, one_smul]
-  change finiteVolumeConductivityFromVectorPotential volume ω η
-      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar expectation ω η) = _
-  rw [channel.infiniteTimeAdiabaticResponse_of_displacement system expectation
-    hstationary (boundedOneBodyOperator D) hJ hC ω η hη]
-  have hz : Complex.I * (ω : ℂ) - (η : ℂ) = adiabaticElectricFieldFactor ω η := by
-    rw [adiabaticElectricFieldFactor, sub_eq_add_neg, add_comm]
-  rw [hz]
-  exact finiteVolumeConductivityFromVectorPotential_neg_factor
-    volume ω η (Or.inr (ne_of_gt hη)) _
-
-/-- Evaluate the same proper-current conductivity using only the finite
-displacement/charge Lehmann table. No separate current or contact table is
-needed after the exact electric-field factor cancellation. -/
-theorem boundedProperCurrentDirectionalResponseChannel_conductivity_eq_finiteLehmannTable
-    {ι : Type*} [Fintype ι]
-    (volume : PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
-    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q : ℝ)
-    (m : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
-    (data : EnergyEigenbasisLehmannData system ι)
-    (ω η : ℝ) (hη : 0 < η) :
-    let channel := boundedProperCurrentDirectionalResponseChannel
-      geometry measured source K system.hbar q m 1
-    let D := boundedOneBodyOperator
-      (LinearMap.symmetrizedProduct (K := ℂ) (geometry.directionalPosition measured) m)
-    finiteVolumeConductivityFromVectorPotential volume ω η
-      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar (eigenbasisNormalizedExpectation system data) ω η) =
-      -finiteLehmannTableResponse system.hbar ω η
-        (finiteLehmannTableOfEigenbasis system data D channel.source) /
-        (volume.volume : ℂ) := by
-  dsimp only
-  rw [boundedProperCurrentDirectionalResponseChannel_conductivity_eq volume system
-    geometry measured source K q m hHamiltonian (eigenbasisNormalizedExpectation system data)
-    (isStationary_eigenbasisNormalizedExpectation system data) ω η hη]
-  rw [finiteLehmannTableResponse_ofEigenbasis,
-    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
 
 /-- Proper-current conductivity in a selected one-electron energy eigenstate
 of any finite hopping Hamiltonian, evaluated by the one-particle displacement/charge
@@ -187,12 +105,12 @@ theorem boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_
       (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η) =
     -finiteLehmannTableResponse hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
       (volume.volume : ℂ)
-  have hconductivity := boundedProperCurrentDirectionalResponseChannel_conductivity_eq
-    volume many geometry measured source K q m (by rfl) ρ hstationary ω η hη
+  have hconductivity := displacementConductivity_eq volume many ρ hstationary
+    (boundedOneBodyOperator D₀) channel.source ω η hη
   change QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
-      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) hbar ρ ω η) =
-      -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-        ρ (boundedOneBodyOperator D₀) channel.source ω η / (volume.volume : ℂ) at hconductivity
+      ((ResponseChannel.ofDisplacement many.hbar many.hamiltonian.1
+        (boundedOneBodyOperator D₀) channel.source 1).infiniteTimeAdiabaticResponse
+          (freePropagatorGroup many) many.hbar ρ ω η) = _
   rw [hconductivity]
   change -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       ρ (boundedOneBodyOperator D₀) channel.source ω η / (volume.volume : ℂ) = _
