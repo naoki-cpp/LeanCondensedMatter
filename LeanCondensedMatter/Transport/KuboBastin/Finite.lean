@@ -92,8 +92,7 @@ theorem infiniteTimeAdiabaticResponse_eq_bastinSpectral
   rw [ResponseChannel.infiniteTimeAdiabaticResponse,
     infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
     adiabaticFrequencyDomainSusceptibility_eq_bastinSpectralVertexSum
-      system data channel.measured channel.source omega eta heta]
-  rfl
+      system data channel.measured channel.source omega eta heta] <;> rfl
 
 end
 end Transport
