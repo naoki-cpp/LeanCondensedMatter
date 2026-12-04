@@ -36,6 +36,73 @@ variable {Site E : Type*}
 variable [LinearOrder Site] [Fintype Site]
 variable [AddCommGroup E] [Module ℝ E]
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- The unit-source charge-current response is the proper-current response of
+the charge displacement `q • X`. Both the measured current and the
+Peierls contact agree, not just the retarded kernel. The identity uses the
+actual finite lattice position, not a momentum-diagonal position ansatz. -/
+theorem boundedChargeResponseData_eq_properCurrent
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : LocallyFiniteOperator ℂ Site) (hbar q : ℝ) :
+    ({ measured := boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K
+       source := boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K
+       observableVariation := boundedMixedDirectionalContact geometry measured source
+         (hbar : ℂ) (q : ℂ) K } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
+      ResponseChannel.ofDisplacement hbar (boundedHoppingHamiltonian K)
+        (boundedOneBodyOperator ((q : ℂ) • geometry.directionalPosition measured))
+        (boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K) 1 := by
+  let X := geometry.directionalPosition measured
+  let Y := geometry.directionalPosition source
+  let c := QuantumTheory.PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
+  let z := Complex.I / (hbar : ℂ)
+  let F := boundedOneBodyOperator (Site := Site)
+  have hz : z * (q : ℂ) = c := by
+    dsimp [z, c, QuantumTheory.PeierlsPhase.peierlsCoupling]
+    ring
+  have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
+  have hJ : boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K =
+      z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
+    have hcurrent : boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K =
+        c • F ⁅K.operator, X⁆ :=
+      boundedDirectionalCurrent_eq_positionCommutator geometry measured (hbar : ℂ) (q : ℂ) K
+    have hL : F ⁅K.operator, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
+      F.map_lie K.operator X
+    rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
+  have hC : boundedMixedDirectionalContact geometry measured source (hbar : ℂ) (q : ℂ) K =
+      z • ⁅-boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K,
+        F ((q : ℂ) • X)⁆ := by
+    let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K.operator, Y⁆
+    have hcontact :
+        boundedMixedDirectionalContact geometry measured source (hbar : ℂ) (q : ℂ) K =
+          (-(c ^ 2)) • F ⁅P, X⁆ :=
+      boundedMixedDirectionalContact_eq_doublePositionCommutator
+        geometry measured source (hbar : ℂ) (q : ℂ) K
+    have hsource : boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K =
+        c • F P :=
+      boundedDirectionalCurrent_eq_positionCommutator
+        geometry source (hbar : ℂ) (q : ℂ) K
+    have hL : F ⁅P, X⁆ = ⁅F P, F X⁆ := F.map_lie P X
+    have hcoeff : c ^ 2 = z * ((q : ℂ) * c) := by
+      calc
+        _ = (z * (q : ℂ)) ^ 2 := by rw [hz]
+        _ = z * ((q : ℂ) * (z * (q : ℂ))) := by ring
+        _ = _ := by rw [hz]
+    rw [hcontact, hsource, hq, hL]
+    simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hcoeff]
+  unfold ResponseChannel.ofDisplacement
+  change ResponseChannel.mk
+      (boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K)
+      (boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K)
+      (boundedMixedDirectionalContact geometry measured source (hbar : ℂ) (q : ℂ) K) =
+    ResponseChannel.mk
+      (z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆)
+      (boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K)
+      (((1 : ℝ) : ℂ) •
+        (z • ⁅-boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K,
+          F ((q : ℂ) • X)⁆))
+  rw [Complex.ofReal_one, one_smul, hJ, hC]
+
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
 the physically normalized Gibbs Kubo conductivity, including the mixed Peierls
 contact. The real matrix R describes pullback on the chosen directional

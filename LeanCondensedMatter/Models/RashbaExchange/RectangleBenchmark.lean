@@ -1,6 +1,7 @@
+import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ChargeCurrentChannel
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
 
 set_option linter.style.header false
 
@@ -74,9 +75,11 @@ def conductivityYX : ℂ :=
   let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
     ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
   let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
-  let channel := boundedProperCurrentDirectionalResponseChannel
-    (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ) (LinearMap.fst ℝ ℝ ℝ)
-    hopping 1 1 (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z)) 1
+  let channel := ResponseChannel.ofDisplacement 1 many.hamiltonian.1
+    (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
+      ((spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ))
+      (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z))))
+    (boundedDirectionalCurrent (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ) 1 1 hopping) 1
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1

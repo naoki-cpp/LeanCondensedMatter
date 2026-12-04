@@ -196,18 +196,15 @@ either from explicit lag integrability or from a positive switching rate for bou
 The observation-time source value is factored out; real harmonic quadratures retain their own
 source-dependent contact factors.
 
-`Fermionic.Transport.ChargeCurrentChannel` supplies the common
-`boundedProperCurrentDirectionalResponseChannel`. The charge conductivity, Kubo–Greenwood and
-Kubo–Bastin consumers instantiate it directly with the scalar one-body observable `q • 1`,
-equal measured/source directions, and unit source profile.
-`boundedChargeResponseData_eq_properCurrent` identifies its three fields with the original
-bond-sum charge response data, including the mixed Peierls contact. The bond-level operators
-remain available for geometric covariance and other operator-level identities. Frequency, switching-rate,
-and volume limits remain distinct, and the finite stationary lag identity requires nonnegative
+The common `ResponseChannel.ofDisplacement` directly packages the lifted symmetrized
+displacement and the geometric source. For charge use the displacement `q • X`.
+`boundedChargeResponseData_eq_properCurrent` in the fermionic conductivity normalization module
+identifies all three bond-sum charge response fields with this specialization, including the mixed
+Peierls contact. Bond-level operators remain available for covariance. Frequency, switching-rate
+and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 
-The charge-current channel module imports the channel and free-system interfaces directly; it
-performs no frequency transform or time integration. `QuantumTheory.LinearResponse.Response.CorrectedCurrent`
+`QuantumTheory.LinearResponse.Response.CorrectedCurrent`
 owns `fluxRetardedResponse` and the corrected-current response laws for an arbitrary linear realization
 into bounded observables. The bounded fermionic one-body lift is one instance of this realization;
 the laws only identify the current on exact differentials, not arbitrary global currents.
