@@ -29,6 +29,7 @@ def main() -> None:
     defeq_rows: list[tuple[str, list[str]]] = []
     mathlib_replacement_rows: list[tuple[str, list[tuple[str, str]]]] = []
     mathlib_defeq_rows: list[tuple[str, list[str]]] = []
+    resource_limited: list[tuple[str, list[str]]] = []
     project_shape_matches = 0
     project_discovery_probes = 0
     project_dependency_defeq_targets = 0
@@ -43,6 +44,8 @@ def main() -> None:
         if target in finding_targets:
             raise RuntimeError(f"duplicate replacement finding for {target}")
         finding_targets.add(target)
+        if phases := finding.get("resourceLimitedPhases", []):
+            resource_limited.append((target, phases))
         project_shape_matches += finding.get("projectDiscoveryShapeMatches", 0)
         project_discovery_probes += finding.get("projectDiscoveryProbedCandidateCount", 0)
         mathlib_shape_matches += finding.get("mathlibDiscoveryShapeMatches", 0)
@@ -135,6 +138,11 @@ def main() -> None:
             f"from {project_shape_matches} eligible matches (bounded per target); "
             f"{project_discovery_replacement_targets} unresolved discovered replacement targets.\n\n"
         )
+        handle.write(f"Resource-limited targets: {len(resource_limited)} (partial audit).\n\n")
+        for target, phases in resource_limited:
+            handle.write(f"- `{target}`: {\", \".join(phases)}\n")
+        if resource_limited:
+            handle.write("\n")
         handle.write(f"Replacement-candidate targets: {len(replacement_rows)}\n\n")
         for target, replacements in replacement_rows:
             rendered = ", ".join(f"`{name}`" for name in replacements)
@@ -155,6 +163,7 @@ def main() -> None:
 
     print(
         "Merged theorem replacement audit: "
+        f"{len(resource_limited)} resource-limited targets; "
         f"{len(defeq_rows)} project defeq targets; "
         f"{len(replacement_rows)} project replacement targets; "
         f"{len(mathlib_defeq_rows)} Mathlib defeq targets; "
