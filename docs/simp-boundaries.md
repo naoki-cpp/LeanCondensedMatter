@@ -39,8 +39,6 @@ homomorphic normalization rules:
 - `diagonalExpectationValue_add`
 - `FiniteComponents.internalOperator_apply`
 - `SchwartzComponents1D.multiplicationOperator_apply`
-- `nonrealShiftLinearEquiv_apply`
-- `nonrealShiftInverseDomain_apply`
 - `nonrealResolvent_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`
