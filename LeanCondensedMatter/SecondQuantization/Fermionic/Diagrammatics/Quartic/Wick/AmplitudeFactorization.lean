@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Analysis.OrderedSimplex.FamilyShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.Amplitude
 
@@ -57,14 +58,20 @@ theorem quarticWickDiagramAmplitude_eq_prod_components
     quarticWickDiagramAmplitude ε β g d =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         quarticWickDiagramAmplitude ε β g (d.restrictComponent B.2) := by
-  exact Common.vertexDiagram_integratedAmplitude_eq_prod_components β g
-    (fun {_} d order => QuarticWickDiagram.contractionIntegrand ε β d order) d
-    (fun orders shuffle τ =>
-      d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle τ)
-    (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
-      (continuous_flatVertexLegPairingEvaluation ε β
-        (fun i => (d.restrictComponent B.2).vertexLabel (order i))
-        (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order)))
+  classical
+  have hsum :=
+    Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders
+      d.vertexGraph.componentPartitionOn β
+      (fun order => d.contractionIntegrand ε β order)
+      (fun B order => (d.restrictComponent B.2 : QuarticWickDiagram Mode N B.1).contractionIntegrand ε β order)
+      (fun orders shuffle => funext
+        (d.contractionIntegrand_assembleVertexOrder_eq_prod_components ε β orders shuffle))
+      (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
+        (continuous_flatVertexLegPairingEvaluation ε β
+          (fun i => (d.restrictComponent B.2).vertexLabel (order i))
+          (Common.QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order)))
+  unfold quarticWickDiagramAmplitude QuarticWickDiagram.orderedSimplexContribution
+  rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
 /-- Empty-vertex normalization follows from the same component factorization. -/
 @[simp]

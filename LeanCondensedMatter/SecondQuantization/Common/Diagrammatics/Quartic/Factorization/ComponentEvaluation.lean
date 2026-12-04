@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ComponentEvaluation
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
 
 set_option linter.style.header false
@@ -88,11 +88,23 @@ theorem QuarticDiagram.pairingInOrder_evaluation_eq_prod_components
     apply (e S.card).injective
     rw [Equiv.apply_symm_apply, hmap, Equiv.apply_symm_apply]
   simp_rw [heval]
-  apply vertexDiagram_orderedData_evaluation_eq_prod_components s d orders shuffle
-    (fun _ => by decide)
-  intro B a b
-  simp only [hcoord]
-  exact hvalue B _ _
+  simpa only [one_mul] using PairingOn.evaluation_eq_mul_prod_components
+    (((VertexDiagram.orderedDataEquiv
+      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
+    (fun B => ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
+    (d.componentOrderedPairEquiv orders shuffle)
+    _ (1 : ℂ)
+    (fun B => (((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2).weight s)
+    (fun a b => pairValue ((e S.card).symm a) ((e S.card).symm b))
+    (fun B a b => localPairValue B ((e B.1.card).symm a) ((e B.1.card).symm b))
+    (by
+      rw [one_mul]
+      exact BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq s _ _
+        (d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (fun _ => by decide)))
+    (fun B pr => by
+      rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
+      simp only [hcoord]
+      exact hvalue B _ _)
 
 
 end Common
