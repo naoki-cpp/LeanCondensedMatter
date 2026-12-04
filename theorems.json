@@ -12678,7 +12678,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_trans",
       "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv",
+      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
       "SecondQuantization.Common.twoPointDiagramExternalInsertionEquiv_pairingInMixedOrder"
     ],
     "dependencies": [
@@ -12694,7 +12694,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_trans",
       "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv",
+      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
       "SecondQuantization.Common.twoPointDiagramExternalInsertionEquiv_pairingInMixedOrder"
     ],
     "compiledConsumerCount": 8,
@@ -39631,7 +39631,6 @@
     "dependents": [
       "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_commute",
-      "LinearPMap.nonrealResolvent_shift_apply",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.stoneEvolution_apply_domain",
@@ -39646,7 +39645,6 @@
     "compiledConsumers": [
       "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_commute",
-      "LinearPMap.nonrealResolvent_shift_apply",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.stoneEvolution_apply_domain",
@@ -39655,7 +39653,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_boundedSelfAdjointApproximationAtScale_apply"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39746,8 +39744,7 @@
     ],
     "dependencies": [
       "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.nonrealShiftInverseDomain_apply"
+      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -39840,11 +39837,7 @@
       "LinearPMap.cayleyTransform_shift_apply",
       "LinearPMap.nonrealResolvent_apply_operator"
     ],
-    "dependencies": [
-      "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealShiftInverseDomain_apply",
-      "LinearPMap.nonrealShiftLinearEquiv_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -39891,115 +39884,12 @@
       "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_apply",
       "LinearPMap.nonrealResolvent_apply_operator",
-      "LinearPMap.nonrealResolvent_mem_domain",
-      "LinearPMap.nonrealShiftInverseDomain_apply"
+      "LinearPMap.nonrealResolvent_mem_domain"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.nonrealResolvent_commute"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H),\n  (A.nonrealShiftInverseDomain hA z hz) y = (A.nonrealShiftLinearEquiv hA z hz).symm y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.nonrealShiftInverseDomain_apply",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.nonrealResolvent_commute",
-      "LinearPMap.nonrealResolvent_shift_apply",
-      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.resolventRegularizer_apply_domain",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.norm_nonrealShiftInverseDomain_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_boundedSelfAdjointApproximationAtScale_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.nonrealResolvent_commute",
-      "LinearPMap.nonrealResolvent_shift_apply",
-      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.resolventRegularizer_apply_domain",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.norm_nonrealShiftInverseDomain_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_boundedSelfAdjointApproximationAtScale_apply"
-    ],
-    "compiledConsumerCount": 10,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (x : ↥A.domain),\n  (A.nonrealShiftLinearEquiv hA z hz) x = ↑A x - z • ↑x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.nonrealShiftLinearEquiv_apply",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.nonrealResolvent_shift_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.nonrealResolvent_shift_apply"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -40087,7 +39977,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.norm_nonrealShiftInverseDomain_le"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.nonrealShiftLinearEquiv_symm_norm_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -40407,7 +40297,6 @@
     "dependencies": [
       "LinearPMap.nonrealResolvent_apply",
       "LinearPMap.nonrealResolvent_apply_operator",
-      "LinearPMap.nonrealShiftInverseDomain_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.imaginaryParameter_im_ne_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.star_imaginaryParameter_im_ne_zero"
     ],
@@ -40832,7 +40721,6 @@
       "LinearPMap.nonrealResolvent_apply",
       "LinearPMap.nonrealResolvent_apply_operator",
       "LinearPMap.nonrealResolvent_mem_domain",
-      "LinearPMap.nonrealShiftInverseDomain_apply",
       "LinearPMap.stoneEvolution_mem_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
     ],
@@ -40924,7 +40812,6 @@
       "LinearPMap.boundedSelfAdjointApproximation_apply",
       "LinearPMap.boundedSelfAdjointApproximation_strong_convergence",
       "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealShiftInverseDomain_apply",
       "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
       "LinearPMap.resolventApproximationEvolution_zero",
       "LinearPMap.stoneEvolution_zero",
@@ -126406,7 +126293,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexWeight",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit",
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -126415,7 +126302,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexWeight",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit",
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -126451,7 +126338,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_local_mul_vacuum"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum"
     ],
     "dependencies": [
       "Combinatorics.subsetSumSdiffEquiv_inl_apply",
@@ -126462,7 +126349,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_local_mul_vacuum"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -127644,50 +127531,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {S : Finset (Fin N)} {k : ℕ} (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (order : Fin k ≃ ↥S),\n  d.pairingInOrder order =\n    ((Combinatorics.VertexDiagram.orderedDataEquiv order) d).snd.transport\n      ((SecondQuantization.Common.orderedQuarticLegEquiv k).trans\n        ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered",
-    "externalAxioms": [],
-    "docString": "The existing flattened ordered pairing is the constant four-leg specialization\nof the lexicographically ordered dependent pairing. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.transport_trans"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Label : Type u_1} {N : ℕ} (s : SecondQuantization.Common.Statistics) {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (orders : (Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.PartShuffle)\n  (pairValue : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) → ℂ)\n  (localPairValue :\n    (B : ↥(Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.parts) →\n      Fin (2 * (2 * (↑B).card)) → Fin (2 * (2 * (↑B).card)) → ℂ),\n  (∀ (B : ↥(Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.parts) (a b : Fin (2 * (2 * (↑B).card))),\n      have f := Combinatorics.FiniteIndex.blockMap ⋯ ⋯ fun i => shuffle.slotEquiv ⟨B, i⟩;\n      pairValue (f a) (f b) = localPairValue B a b) →\n    Combinatorics.PairingOn.evaluation\n        (d.pairingInOrder\n          ((Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n        (Combinatorics.PairingOn.weight s\n          (d.pairingInOrder\n            ((Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)))\n        pairValue =\n      ∏ B,\n        Combinatorics.PairingOn.evaluation\n          (SecondQuantization.Common.QuarticDiagram.pairingInOrder (Combinatorics.VertexDiagram.restrictComponent d ⋯)\n            (orders B))\n          (Combinatorics.PairingOn.weight s\n            (SecondQuantization.Common.QuarticDiagram.pairingInOrder (Combinatorics.VertexDiagram.restrictComponent d ⋯)\n              (orders B)))\n          (localPairValue B)",
     "standardAxioms": [
       "Classical.choice",
@@ -127714,11 +127557,11 @@
       "Combinatorics.FiniteIndex.blockEquiv_blockMap",
       "Combinatorics.FiniteIndex.blockEquiv_lt_iff",
       "Combinatorics.PairingOn.evaluation_eq_mul_prod_components",
+      "Combinatorics.PairingOn.transport_trans",
       "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono",
-      "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_eq_transport_orderedDataEquiv"
+      "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -137793,7 +137636,7 @@
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_strictMono_of_localOrder",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map",
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -137805,7 +137648,7 @@
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_strictMono_of_localOrder",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_map",
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "compiledConsumerCount": 7,
     "axioms": [
@@ -163517,51 +163360,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * (2 * (Finset.univ \\ T).card))),\n  let S := Finset.univ \\ T;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap Fin.elim0 f\n          (Sum.inr\n            (⟨((SecondQuantization.Common.orderedQuarticLegEquiv S.card) a).1, ⋯⟩,\n              ((SecondQuantization.Common.orderedQuarticLegEquiv S.card) a).2))))\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap Fin.elim0 f\n          (Sum.inr\n            (⟨((SecondQuantization.Common.orderedQuarticLegEquiv S.card) b).1, ⋯⟩,\n              ((SecondQuantization.Common.orderedQuarticLegEquiv S.card) b).2)))) =\n    SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun v => vac.vertexLabel ((S.orderIsoOfFin ⋯) v)) (σ ∘ f) a\n      b",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing",
-    "externalAxioms": [],
-    "docString": "The actual quartic vacuum half of an assembled external-insertion diagram has\nthe standalone free-Gibbs pair kernel when its vertex slots are reindexed into the\nambient diagram. The arguments retain their given order; normalization of ambient\npairs after reassembly is a separate assertion. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem",
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_position"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {E n : ℕ} (ε : Mode → ℝ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (q : Fin n → SecondQuantization.Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ),\n  SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp ε externalLabel externalTime q σ =\n    SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign externalTime σ •\n      (List.ofFn fun p =>\n          SecondQuantization.Fermionic.timedFieldOperator ε\n            (SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime\n              q σ p)).prod",
     "standardAxioms": [
       "Classical.choice",
@@ -163705,51 +163503,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {E n : ℕ} (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have localFixed :=\n    Equiv.symm (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime (σ ∘ fT));\n  have localPairing := Combinatorics.PairingOn.transport ext.pairing localFixed;\n  have localSign := ↑↑(Equiv.Perm.sign (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))));\n  have localKernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ fT);\n  have localValue :=\n    Combinatorics.PairingOn.evaluation localPairing\n      (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion localPairing) localKernel;\n  have vacuumKernel :=\n    SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun v => vac.vertexLabel ((S.orderIsoOfFin ⋯) v)) (σ ∘ f);\n  have vacuumValue :=\n    Combinatorics.PairingOn.evaluation (vac.pairingInOrder order)\n      (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion (vac.pairingInOrder order))\n      vacuumKernel;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  StrictAnti (σ ∘ f) →\n    d.dysonFixedTimeAmplitude ε β g externalTime σ =\n      (-1) ^ T.card * ext.vertexWeight g * (localSign * localValue) *\n        ((-1) ^ S.card * Combinatorics.VertexDiagram.vertexWeight vac g * vacuumValue)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_local_mul_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumStandalone",
-    "externalAxioms": [],
-    "docString": "The Dyson-signed amplitude of a reassembled external/vacuum diagram factors\npointwise on strictly antitone vacuum chambers. The local factor retains the\nexternal support's genuine mixed-to-fixed reordering sign; the vacuum factor\nuses its increasing slot order and correctly oriented pairing evaluation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexWeight",
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_globalSign_mul_mixedPairingEvaluation_eq_localSign_mul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {E n : ℕ} (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have e := (T.orderIsoOfFin ⋯).symm.trans (Equiv.subtypeUnivEquiv ⋯).symm;\n  have vacuumKernel :=\n    SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun v => vac.vertexLabel ((S.orderIsoOfFin ⋯) v)) (σ ∘ f);\n  have vacuumValue :=\n    Combinatorics.PairingOn.evaluation (vac.pairingInOrder order)\n      (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion (vac.pairingInOrder order))\n      vacuumKernel;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  StrictAnti (σ ∘ f) →\n    d.dysonFixedTimeAmplitude ε β g externalTime σ =\n      SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude\n          (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e ext) ε β g externalTime (σ ∘ fT) *\n        ((-1) ^ S.card * Combinatorics.VertexDiagram.vertexWeight vac g * vacuumValue)",
     "standardAxioms": [
       "Classical.choice",
@@ -163765,14 +163518,15 @@
     "name": "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumStandalone",
     "externalAxioms": [],
-    "docString": "Pointwise Dyson factorization with the external-support sector expressed as\na standalone diagram on its canonical consecutive slots. The vacuum factor\nretains its increasing complementary slot order and oriented Wick evaluation.\nThe vacuum-time chamber hypothesis is the same as in the local split theorem. ",
+    "docString": "Pointwise Dyson factorization with the external-support sector expressed as\na standalone diagram on its canonical consecutive slots. The vacuum factor\nretains its increasing complementary slot order and oriented Wick evaluation.\nThe vacuum-time chamber hypothesis preserves the orientation of the vacuum pairing. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_local_mul_vacuum",
+      "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexWeight",
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_globalSign_mul_mixedPairingEvaluation_eq_localSign_mul",
       "SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude"
     ],
     "crossModuleDirectWrapper": false,
@@ -163814,7 +163568,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_local_mul_vacuum"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum"
     ],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local",
@@ -163823,7 +163577,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_local_mul_vacuum"
+      "SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -163863,13 +163617,14 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
+      "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem",
       "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
       "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_position",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_orderedMixedPosition",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_strictMono_of_localOrder",
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_right_locality",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumPairing.0.SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left"
     ],
     "crossModuleDirectWrapper": false,
@@ -179776,7 +179531,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.norm_nonrealShiftInverseDomain_le"
+      "LinearPMap.norm_nonrealResolvent_le"
     ],
     "dependencies": [
       "LinearPMap.shiftDomainMap_apply",
@@ -179786,54 +179541,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.nonrealShiftInverseDomain",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.norm_nonrealShiftInverseDomain_le"
+      "LinearPMap.norm_nonrealResolvent_le"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H),\n  ‖(A.nonrealShiftInverseDomain hA z hz) y‖ ≤ |z.im|⁻¹ * ‖y‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.norm_nonrealShiftInverseDomain_le",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-    "externalAxioms": [],
-    "docString": "The bounded inverse obeys the standard nonreal resolvent estimate pointwise. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.norm_nonrealResolvent_le"
-    ],
-    "dependencies": [
-      "LinearPMap.nonrealShiftInverseDomain_apply",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.nonrealShiftLinearEquiv_symm_norm_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.norm_nonrealResolvent_le"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -180079,7 +179789,6 @@
     ],
     "dependencies": [
       "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealShiftInverseDomain_apply",
       "LinearPMap.norm_nonrealResolvent_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.star_imaginaryParameter_im_ne_zero"
     ],
@@ -180705,7 +180414,6 @@
     "dependencies": [
       "LinearPMap.nonrealResolvent_apply",
       "LinearPMap.nonrealResolvent_commute",
-      "LinearPMap.nonrealShiftInverseDomain_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.imaginaryParameter_im_ne_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.star_imaginaryParameter_im_ne_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
@@ -180757,7 +180465,6 @@
       "LinearPMap.boundedSelfAdjointApproximation_apply",
       "LinearPMap.boundedSelfAdjointApproximation_strong_convergence",
       "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealShiftInverseDomain_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.imaginaryParameter_im_ne_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.star_imaginaryParameter_im_ne_zero"
     ],
