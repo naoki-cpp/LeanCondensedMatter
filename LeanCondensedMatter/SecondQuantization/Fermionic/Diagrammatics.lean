@@ -1,4 +1,3 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal
