@@ -272,13 +272,6 @@ noncomputable def nonrealShiftLinearEquiv
   LinearEquiv.ofBijective (shiftDomainMap A z)
     (isSelfAdjoint_shiftDomainMap_bijective hA hz)
 
-@[simp]
-theorem nonrealShiftLinearEquiv_apply
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
-    (x : A.domain) :
-    nonrealShiftLinearEquiv A hA z hz x = A x - z • (x : H) := by
-  rfl
-
 private theorem nonrealShiftLinearEquiv_symm_norm_le
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
     ‖(nonrealShiftLinearEquiv A hA z hz).symm y‖ ≤ |z.im|⁻¹ * ‖y‖ := by
@@ -303,13 +296,6 @@ noncomputable def nonrealShiftInverseDomain
   (nonrealShiftLinearEquiv A hA z hz).symm.toLinearMap.mkContinuous |z.im|⁻¹
     (nonrealShiftLinearEquiv_symm_norm_le A hA z hz)
 
-@[simp]
-theorem nonrealShiftInverseDomain_apply
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
-    nonrealShiftInverseDomain A hA z hz y =
-      (nonrealShiftLinearEquiv A hA z hz).symm y := by
-  rfl
-
 /-- Applying the shifted operator to its domain-valued bounded inverse gives the identity. -/
 theorem shiftDomainMap_nonrealShiftInverseDomain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
@@ -317,13 +303,6 @@ theorem shiftDomainMap_nonrealShiftInverseDomain
   change nonrealShiftLinearEquiv A hA z hz
       ((nonrealShiftLinearEquiv A hA z hz).symm y) = y
   exact (nonrealShiftLinearEquiv A hA z hz).apply_symm_apply y
-
-/-- The bounded inverse obeys the standard nonreal resolvent estimate pointwise. -/
-private theorem norm_nonrealShiftInverseDomain_le
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
-    ‖nonrealShiftInverseDomain A hA z hz y‖ ≤ |z.im|⁻¹ * ‖y‖ := by
-  simpa only [nonrealShiftInverseDomain_apply] using
-    nonrealShiftLinearEquiv_symm_norm_le A hA z hz y
 
 /-- The bounded resolvent `(A - z)⁻¹` as an operator on the ambient Hilbert space. -/
 noncomputable def nonrealResolvent
@@ -342,8 +321,7 @@ theorem nonrealResolvent_apply
 theorem norm_nonrealResolvent_le
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
     ‖nonrealResolvent A hA z hz y‖ ≤ |z.im|⁻¹ * ‖y‖ := by
-  change ‖nonrealShiftInverseDomain A hA z hz y‖ ≤ |z.im|⁻¹ * ‖y‖
-  exact norm_nonrealShiftInverseDomain_le A hA z hz y
+  exact nonrealShiftLinearEquiv_symm_norm_le A hA z hz y
 
 /-- The resolvent value lies in the original unbounded operator domain. -/
 theorem nonrealResolvent_mem_domain
@@ -365,12 +343,7 @@ theorem nonrealResolvent_shift_apply
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
     (x : A.domain) :
     nonrealResolvent A hA z hz (A x - z • (x : H)) = (x : H) := by
-  let e := nonrealShiftLinearEquiv A hA z hz
-  have h := e.symm_apply_apply x
-  have he : e x = A x - z • (x : H) := by
-    exact nonrealShiftLinearEquiv_apply A hA z hz x
-  have hval := congrArg Subtype.val h
-  simpa [e, nonrealResolvent_apply, nonrealShiftInverseDomain_apply, he] using hval
+  exact congrArg Subtype.val ((nonrealShiftLinearEquiv A hA z hz).symm_apply_apply x)
 
 /-- Resolvents commute with applying the generator on its domain in the expected affine form. -/
 theorem nonrealResolvent_apply_operator
