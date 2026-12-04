@@ -255,7 +255,8 @@ private abbrev DiscoveryTree := IO.Ref (Option (LazyDiscrTree (Name × LibrarySe
 private def findImportedCandidates (tree : DiscoveryTree) (result : Expr) :
     MetaM (Array (Name × LibrarySearch.DeclMod)) := do
   let matchesFound ← LazyDiscrTree.findImportMatches tree discoveryEntry
-    (droppedKeys := LibrarySearch.droppedKeys) (constantsPerTask := 6500) result
+    (droppedKeys := LibrarySearch.droppedKeys) (constantsPerTask := 6500)
+    (droppedEntriesRef := none) result
   return matchesFound.appendResults #[]
 
 private structure DiscoveryResult where
