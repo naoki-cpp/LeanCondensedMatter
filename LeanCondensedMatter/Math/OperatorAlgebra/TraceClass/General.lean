@@ -26,41 +26,11 @@ namespace ContinuousLinearMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The lossless diagonal expectation of the operator absolute value scales by the norm
-of a complex scalar. -/
-theorem diagonalExpectationValue_abs_smul
-    (c : ℂ) (T : H →L[ℂ] H) (x : H) :
-    diagonalExpectationValue (CFC.abs (c • T)) (CFC.abs_nonneg (c • T)).isSelfAdjoint x =
-      ‖c‖ * diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x := by
-  apply Complex.ofReal_injective
-  rw [coe_diagonalExpectationValue_right, Complex.ofReal_mul,
-    coe_diagonalExpectationValue_right, CFC.abs_smul]
-  rw [smul_apply]
-  rw [RCLike.real_smul_eq_coe_smul (K := ℂ) ‖c‖ ((CFC.abs T) x)]
-  rw [inner_smul_right]
-  rfl
-
 /-- Trace-class membership with respect to a Hilbert basis: the diagonal series of `|T|` is
 summable. -/
 def IsTraceClassWrt {ι : Type*} (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) : Prop :=
   Summable (fun i =>
     diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint (d i))
-
-/-- A diagonal matrix element of `|T|` is the squared norm of
-`sqrt(|T|)` applied to the same vector. -/
-private theorem diagonalExpectationValue_abs_eq_norm_sq_sqrt_abs
-    (T : H →L[ℂ] H) (x : H) :
-    diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x =
-      ‖CFC.sqrt (CFC.abs T) x‖ ^ 2 := by
-  let S : H →L[ℂ] H := CFC.sqrt (CFC.abs T)
-  have hsq : (ContinuousLinearMap.adjoint S).comp S = CFC.abs T := by
-    change ContinuousLinearMap.adjoint S * S = CFC.abs T
-    rw [(CFC.sqrt_nonneg (CFC.abs T)).isSelfAdjoint.adjoint_eq]
-    exact CFC.sqrt_mul_sqrt_self (CFC.abs T) (CFC.abs_nonneg T)
-  have h := apply_norm_sq_eq_inner_adjoint_right S x
-  rw [hsq, ← coe_diagonalExpectationValue_right (CFC.abs T)
-    (CFC.abs_nonneg T).isSelfAdjoint x] at h
-  exact h.symm
 
 /-- A bounded operator is trace class when `sqrt(|T|)` is Hilbert--Schmidt. The equivalent
 Hilbert-basis diagonal criterion is `isTraceClass_iff_isTraceClassWrt`. -/
@@ -73,9 +43,8 @@ theorem isTraceClass_iff_isTraceClassWrt {ι : Type*} (d : HilbertBasis ι ℂ H
     (T : H →L[ℂ] H) :
     IsTraceClass T ↔ IsTraceClassWrt d T := by
   unfold IsTraceClass IsTraceClassWrt
-  simpa only [IsHilbertSchmidtWrt, diagonalExpectationValue_abs_eq_norm_sq_sqrt_abs] using
+  simpa only [IsHilbertSchmidtWrt, diagonalExpectationValue_eq_norm_sq_sqrt (CFC.abs T) (CFC.abs_nonneg T)] using
     (isHilbertSchmidt_iff_isHilbertSchmidtWrt d (CFC.sqrt (CFC.abs T)))
-
 
 /-- A bounded operator diagonal in a Hilbert basis is trace class exactly when its
 complex diagonal weights are absolutely summable. -/
@@ -99,9 +68,8 @@ theorem hasSum_abs_diagonalExpectationValue {T : H →L[ℂ] H}
     (hT : IsTraceClass T) {ι : Type*} (d : HilbertBasis ι ℂ H) :
     HasSum (fun i => diagonalExpectationValue (CFC.abs T)
       (CFC.abs_nonneg T).isSelfAdjoint (d i)) hT.traceNorm := by
-  simpa only [traceNorm, diagonalExpectationValue_abs_eq_norm_sq_sqrt_abs] using
+  simpa only [traceNorm, diagonalExpectationValue_eq_norm_sq_sqrt (CFC.abs T) (CFC.abs_nonneg T)] using
     IsHilbertSchmidt.hasSum_norm_sq_apply hT d
-
 
 /-- The absolute diagonal weights sum to the trace norm. -/
 theorem hasSum_norm_diagonal_weights {T : H →L[ℂ] H} (hT : IsTraceClass T)
@@ -110,35 +78,6 @@ theorem hasSum_norm_diagonal_weights {T : H →L[ℂ] H} (hT : IsTraceClass T)
     HasSum (fun i => ‖w i‖) hT.traceNorm := by
   simpa only [b.diagonalExpectationValue_abs_of_diagonal w hdiag] using
     hT.hasSum_abs_diagonalExpectationValue b
-
-end IsTraceClass
-
-/-- The diagonal of the operator absolute value is the absolute pairing with a left polar factor. -/
-theorem diagonalExpectationValue_abs_eq_norm_inner_left_of_polar
-    {T : H →L[ℂ] H} (U : H →L[ℂ] H)
-    (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T) (x : H) :
-    diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x =
-      ‖inner ℂ (U x) (T x)‖ := by
-  have hdiag :
-      (diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x : ℂ) =
-        inner ℂ (U x) (T x) := by
-    rw [coe_diagonalExpectationValue_right, ← hU, mul_apply_eq_comp]
-    exact ContinuousLinearMap.adjoint_inner_right U x (T x)
-  have hnonneg := diagonalExpectationValue_nonneg
-    (CFC.abs T) (nonneg_iff_isPositive.mp (CFC.abs_nonneg T)) x
-  rw [← hdiag, Complex.norm_real, Real.norm_of_nonneg hnonneg]
-
-namespace IsTraceClass
-
-/-- The absolute diagonal pairing with a left polar factor sums to the trace norm
-in every Hilbert basis. -/
-theorem hasSum_norm_inner_left_of_polar {T : H →L[ℂ] H}
-    (hT : IsTraceClass T) (U : H →L[ℂ] H)
-    (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T)
-    {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    HasSum (fun i => ‖inner ℂ (U (d i)) (T (d i))‖) hT.traceNorm :=
-  (hT.hasSum_abs_diagonalExpectationValue d).congr_fun fun i =>
-    (diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hU (d i)).symm
 
 /-- The trace norm is nonnegative. -/
 theorem traceNorm_nonneg {T : H →L[ℂ] H} (hT : IsTraceClass T) :

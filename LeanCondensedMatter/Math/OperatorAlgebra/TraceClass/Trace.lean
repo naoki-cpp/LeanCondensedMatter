@@ -42,6 +42,16 @@ theorem summable_norm_inner_left_and_tsum_le_of_factorization
 
 namespace IsTraceClass
 
+/-- The absolute diagonal pairing with a left polar factor sums to the trace norm
+in every Hilbert basis. -/
+theorem hasSum_norm_inner_left_of_polar {T : H →L[ℂ] H}
+    (hT : IsTraceClass T) (U : H →L[ℂ] H)
+    (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T)
+    {ι : Type*} (d : HilbertBasis ι ℂ H) :
+    HasSum (fun i => ‖inner ℂ (U (d i)) (T (d i))‖) hT.traceNorm :=
+  (hT.hasSum_abs_diagonalExpectationValue d).congr_fun fun i =>
+    (diagonalExpectationValue_abs_eq_norm_inner_left_of_polar U hU (d i)).symm
+
 /-- For any Hilbert--Schmidt factorization `T = A† B`, the trace norm is bounded by the product
 of the Hilbert--Schmidt norms. -/
 theorem traceNorm_le_sqrt_normSq_mul_of_factorization

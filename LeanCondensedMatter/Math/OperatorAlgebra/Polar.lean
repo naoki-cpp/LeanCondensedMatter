@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -103,5 +104,20 @@ theorem exists_leftPolarFactor (T : H →L[ℂ] H) :
       mul_le_mul V.norm_toContinuousLinearMap_le C.orthogonalProjectionOnto_norm_le
         (norm_nonneg _) zero_le_one
   exact ⟨U, hleft, hright, hcontract⟩
+
+/-- The diagonal of the operator absolute value is the absolute pairing with a left polar factor. -/
+theorem diagonalExpectationValue_abs_eq_norm_inner_left_of_polar
+    {T : H →L[ℂ] H} (U : H →L[ℂ] H)
+    (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T) (x : H) :
+    diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x =
+      ‖inner ℂ (U x) (T x)‖ := by
+  have hdiag :
+      (diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x : ℂ) =
+        inner ℂ (U x) (T x) := by
+    rw [coe_diagonalExpectationValue_right, ← hU, mul_apply_eq_comp]
+    exact ContinuousLinearMap.adjoint_inner_right U x (T x)
+  have hnonneg := diagonalExpectationValue_nonneg
+    (CFC.abs T) (nonneg_iff_isPositive.mp (CFC.abs_nonneg T)) x
+  rw [← hdiag, Complex.norm_real, Real.norm_of_nonneg hnonneg]
 
 end ContinuousLinearMap
