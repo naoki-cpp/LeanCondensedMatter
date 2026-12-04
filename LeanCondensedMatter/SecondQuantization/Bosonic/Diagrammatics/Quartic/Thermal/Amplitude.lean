@@ -15,9 +15,8 @@ ordered quartic-diagram structure.  A vertex order turns the diagram labels into
 list, and `pairingInOrder` selects one perfect pairing of the resulting local thermal fields.  The
 scalar diagram value is evaluated through `Combinatorics.PairingOn.evaluation`.
 
-The coefficientwise amplitude includes the quartic coupling product and Dyson sign. The physical
-Dyson amplitude attaches the ordered-simplex coefficient and sums over vertex orders without
-factorial averaging. No completed-space boundedness claim is made.
+The physical Dyson amplitude includes the quartic coupling product, Dyson sign and ordered-simplex
+coefficient, and sums over vertex orders without factorial averaging. No completed-space boundedness claim is made.
 -/
 
 namespace SecondQuantization
@@ -51,17 +50,6 @@ noncomputable def QuarticDiagram.orderedThermalPairingValue
     (fun a b => freeThermalPairValue (fun i => ε i - μ) β
       (QuarticDiagram.orderedFreeThermalFieldFamily d order a)
       (QuarticDiagram.orderedFreeThermalFieldFamily d order b))
-
-/-- The coefficientwise scalar amplitude of one ordered bosonic quartic diagram, including the
-Dyson sign and quartic coupling product. -/
-noncomputable def QuarticDiagram.orderedThermalAmplitude
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram (Common.QuarticVertexLabel Mode) N S)
-    (order : Common.QuarticVertexOrder S) : ℂ :=
-  (-1 : ℂ) ^ S.card * d.vertexWeight g *
-    QuarticDiagram.orderedThermalPairingValue ε β μ d order
-
 
 end Coefficientwise
 
