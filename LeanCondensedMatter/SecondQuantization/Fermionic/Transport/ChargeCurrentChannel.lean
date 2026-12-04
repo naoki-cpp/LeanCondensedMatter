@@ -138,10 +138,10 @@ theorem boundedChargeResponseData_eq_properCurrent
         geometry source (system.hbar : ℂ) (q : ℂ) K
     have hL : F ⁅P, X⁆ = ⁅F P, F X⁆ := F.map_lie P X
     have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
-    have hcoeff : c ^ 2 = z * (c * (q : ℂ)) := by
+    have hcoeff : c ^ 2 = z * ((q : ℂ) * c) := by
       calc
         _ = (z * (q : ℂ)) ^ 2 := by rw [hz]
-        _ = z * ((z * (q : ℂ)) * (q : ℂ)) := by ring
+        _ = z * ((q : ℂ) * (z * (q : ℂ))) := by ring
         _ = _ := by rw [hz]
     rw [hcontact, hsource, hq, hL]
     simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hcoeff]
