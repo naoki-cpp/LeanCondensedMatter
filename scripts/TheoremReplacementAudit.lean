@@ -64,9 +64,9 @@ private def extensionTheoremName? (declName : Name) : Bool :=
   let name := declName.toString
   name.endsWith ".ext" || containsSubstring name ".ext_" || containsSubstring name "_ext_"
 
-private def collectCandidates : CommandElabM (Array Candidate × NameSet) := do
+private def collectCandidates : CommandElabM (Array Candidate) := do
   let env ← getEnv
-  env.constants.foldM (init := ((#[] : Array Candidate), NameSet.empty)) fun acc declName info => do
+  env.constants.foldM (init := (#[] : Array Candidate)) fun acc declName info => do
     let .thmInfo theoremInfo := info | return acc
     let some moduleName := declarationModule? env declName | return acc
     unless projectModule? moduleName do return acc
@@ -74,19 +74,17 @@ private def collectCandidates : CommandElabM (Array Candidate × NameSet) := do
     -- assumptions of their structure, not independently proved audit targets.
     if env.isProjectionFn declName then return acc
     unless (← findDeclarationRanges? declName).isSome do return acc
-    let (candidates, theoremNames) := acc
-    return (candidates.push { name := declName, moduleName, theoremInfo },
-      theoremNames.insert declName)
+    return acc.push { name := declName, moduleName, theoremInfo }
 
 /-- Classify direct theorem dependencies in one traversal of the proof.
 `Expr.foldConsts` visits each constant name once, preserving first-visit order. -/
 private def directTheoremDependencyNames
-    (env : Environment) (projectTheorems : NameSet) (declName : Name)
+    (env : Environment) (projectTheorems : NameMap PreparedCandidate) (declName : Name)
     (value : Expr) : Array Name × Array Name :=
   value.foldConsts (#[], #[]) fun dependency acc =>
     let (project, mathlib) := acc
     if dependency == declName then acc
-    else if projectTheorems.contains dependency then
+    else if (projectTheorems.find? dependency).isSome then
       (project.push dependency, mathlib)
     else
       match env.find? dependency, declarationModule? env dependency with
@@ -251,8 +249,14 @@ private def discoverMathlibCandidates (index : MathlibDiscoveryIndex) (cache : D
 private def compatibleResultShape (source target : PreparedCandidate) : Bool :=
   source.resultHead == target.resultHead && source.resultArity == target.resultArity
 
-private def candidateMap (prepared : Array PreparedCandidate) : NameMap PreparedCandidate :=
-  prepared.foldl (init := {}) fun map candidate => map.insert candidate.candidate.name candidate
+private def dependencySources (target : PreparedCandidate)
+    (dependencies : Array Name) (lookup : Name → Option PreparedCandidate) :
+    Array PreparedCandidate :=
+  dependencies.filterMap fun name => do
+    if privateDeclarationName? name || extensionTheoremName? name then none
+    else
+      let source ← lookup name
+      if compatibleResultShape source target then some source else none
 
 private def statementDefEq (left right : Candidate) : MetaM Bool :=
   withoutModifyingState do
@@ -344,11 +348,11 @@ private def auditTarget
     replacements.qsort fun left right => left.name < right.name)
 
 private def collectAuditEntries
-    (prepared : Array PreparedCandidate) (projectTheorems : NameSet)
-    (mathlibIndex : MathlibDiscoveryIndex) :
+    (prepared : Array PreparedCandidate) (mathlibIndex : MathlibDiscoveryIndex) :
     CommandElabM (Array AuditEntry × Nat × Nat × Nat) := do
   let env ← getEnv
-  let byName := candidateMap prepared
+  let byName : NameMap PreparedCandidate :=
+    prepared.foldl (init := {}) fun map candidate => map.insert candidate.candidate.name candidate
   let mut discoveryCache : DiscoveryCache := {}
   let mut entries := #[]
   let mut totalProjectProbed := 0
@@ -359,28 +363,10 @@ private def collectAuditEntries
   for target in prepared do
     let discoveryStart ← IO.monoMsNow
     let (dependencyNames, mathlibDependencyNames) := directTheoremDependencyNames
-      env projectTheorems target.candidate.name target.candidate.theoremInfo.value
-    let sources := dependencyNames.foldl (init := #[]) fun sources dependency =>
-      match byName.find? dependency with
-      | none => sources
-      | some source =>
-          if privateDeclarationName? source.candidate.name ||
-              extensionTheoremName? source.candidate.name ||
-              !compatibleResultShape source target then
-            sources
-          else
-            sources.push source
-    let mathlibDependencySources := mathlibDependencyNames.foldl (init := #[]) fun sources dependency =>
-      match theoremCandidate? env dependency with
-      | none => sources
-      | some source =>
-          let preparedSource := prepareCandidate source
-          if privateDeclarationName? source.name ||
-              extensionTheoremName? source.name ||
-              !compatibleResultShape preparedSource target then
-            sources
-          else
-            sources.push preparedSource
+      env byName target.candidate.name target.candidate.theoremInfo.value
+    let sources := dependencySources target dependencyNames fun name => byName.find? name
+    let mathlibDependencySources := dependencySources target mathlibDependencyNames fun name =>
+      (theoremCandidate? env name).map prepareCandidate
     let (discovered, shapeMatches, updatedCache) :=
       discoverMathlibCandidates mathlibIndex discoveryCache target mathlibDependencyNames
     discoveryCache := updatedCache
@@ -453,14 +439,14 @@ private def json (entries : Array AuditEntry) : Json :=
 
 run_cmd do
   let start ← IO.monoMsNow
-  let (candidates, projectTheorems) ← collectCandidates
+  let candidates ← collectCandidates
   let prepared := candidates.map prepareCandidate
   let count := prepared.size
   let collected ← IO.monoMsNow
   let mathlibIndex ← collectMathlibDiscoveryIndex
   let indexed ← IO.monoMsNow
   let (entries, totalProjectProbed, totalMathlibProbed, totalMathlibDiscoveredProbed) ←
-    collectAuditEntries prepared projectTheorems mathlibIndex
+    collectAuditEntries prepared mathlibIndex
   let analyzed ← IO.monoMsNow
   logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; Mathlib index {indexed - collected} ms; probing {analyzed - indexed} ms."
   let defEqTargets := entries.filter fun entry => !entry.definitionallyEquivalentTo.isEmpty
