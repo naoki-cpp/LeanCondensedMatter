@@ -18,27 +18,10 @@ namespace Combinatorics
 
 open scoped BigOperators
 
-private noncomputable def familyBlockDisagreementCount
-    {ι : Type*} {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total) (i j : ι) : ℕ :=
-  ∑ p : Fin (size i), ∑ q : Fin (size j),
-    if σ.slotEquiv ⟨i, p⟩ < σ.slotEquiv ⟨j, q⟩ then
-      if τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩ then 1 else 0
-    else 0
-
-private theorem ambientRelabel_sign_eq_sum_blockDisagreementCount
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total) :
-    Equiv.Perm.sign (σ.ambientRelabel τ) =
-      (-1 : ℤˣ) ^ (∑ i : ι, ∑ j : ι, familyBlockDisagreementCount σ τ i j) := by
-  simpa only [familyBlockDisagreementCount, FamilySlotShuffleTo.ambientRelabel,
-    Equiv.trans_apply, Equiv.symm_apply_apply] using
-    sign_eq_neg_one_pow_sum_familyInversions σ.slotEquiv (σ.ambientRelabel τ)
-
 private theorem familyBlockDisagreementCount_self
     {ι : Type*} {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total) (i : ι) :
-    familyBlockDisagreementCount σ τ i i = 0 := by
+    familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv i i = 0 := by
   classical
   unfold familyBlockDisagreementCount
   refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
@@ -67,7 +50,7 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
       (-1 : ℤˣ) ^ (∑ i : ι, ∑ j : ι,
         if r i < r j ∧ s j < s i then (size i % 2) * (size j % 2) else 0) := by
   classical
-  rw [ambientRelabel_sign_eq_sum_blockDisagreementCount]
+  rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_familyBlockDisagreementCount]
   apply pow_eq_of_mod_two_eq (by decide)
   change Nat.ModEq 2 _ _
   refine Nat.ModEq.sum ?_
@@ -87,8 +70,8 @@ private theorem familyBlockDisagreementCount_add_swap_mod_two
     {ι : Type*} {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total) (i j : ι) (hij : i ≠ j) :
     Nat.ModEq 2
-      (familyBlockDisagreementCount σ τ i j +
-        familyBlockDisagreementCount σ τ j i)
+      (familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv i j +
+        familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv j i)
       (σ.blockInversionCount i j + τ.blockInversionCount i j) := by
   classical
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
@@ -137,11 +120,11 @@ private theorem sum_blockDisagreementCount_mod_two
     (σ τ : FamilySlotShuffleTo size total)
     (blockOrder : ι ≃ Fin (Fintype.card ι)) :
     Nat.ModEq 2
-      (∑ i : ι, ∑ j : ι, familyBlockDisagreementCount σ τ i j)
+      (∑ i : ι, ∑ j : ι, familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv i j)
       (σ.orderedBlockInversionCount blockOrder +
         τ.orderedBlockInversionCount blockOrder) := by
   classical
-  let rel := familyBlockDisagreementCount σ τ
+  let rel := familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv
   let selected := fun i j : ι =>
     if blockOrder i < blockOrder j then
       σ.blockInversionCount i j + τ.blockInversionCount i j
@@ -186,7 +169,7 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_ad
       (-1 : ℤˣ) ^
         (σ.orderedBlockInversionCount blockOrder +
           τ.orderedBlockInversionCount blockOrder) := by
-  rw [ambientRelabel_sign_eq_sum_blockDisagreementCount]
+  rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_familyBlockDisagreementCount]
   exact pow_eq_of_mod_two_eq (by decide)
     (sum_blockDisagreementCount_mod_two σ τ blockOrder)
 
