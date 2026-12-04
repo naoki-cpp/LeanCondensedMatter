@@ -223,10 +223,10 @@ private def selectCachedDiscovered (cache : DiscoveryCache) (target : PreparedCa
       let ranked := selectBestDiscovered target NameSet.empty candidates
         maxMathlibDiscoveryProbesPerTarget accept
       (ranked, cache.insert key ranked)
-  let prefix := ranked.extract 0 limit
-  if prefix.any (fun candidate => excluded.contains candidate.candidate.name) then
+  let selected := ranked.extract 0 limit
+  if selected.any (fun candidate => excluded.contains candidate.candidate.name) then
     return (selectBestDiscovered target excluded candidates limit accept, cache)
-  return (prefix, cache)
+  return (selected, cache)
 
 /-- Return the bounded, highest-ranked candidate set and the number of structural matches.
 Exact fingerprints are preferred, and the broad fallback is only probed when slots remain.
