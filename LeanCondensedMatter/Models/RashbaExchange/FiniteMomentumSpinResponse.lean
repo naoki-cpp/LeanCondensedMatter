@@ -1,7 +1,9 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
-import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.SpinCurrentResponse
+import LeanCondensedMatter.QuantumTheory.SpinfulLattice
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
+import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 
 set_option linter.style.header false
@@ -13,7 +15,7 @@ A finite index set supplies explicitly selected physical two-momenta. At each mo
 one-particle Hamiltonian and in-plane velocity are the actual Rashba-exchange Pauli matrices.
 Their block-diagonal direct sum acts on `SpinfulSite Grid`, whose mode type includes the spin
 index. The canonical bounded one-body second-quantization lift produces full-Fock operators;
-the measured conventional spin current reuses `Fermionic.Transport.boundedSpinCurrentLinear`
+the measured conventional spin current is the bounded lift of the symmetrized velocity/spin product
 and the electric source is the bounded lift of the signed charge velocity `q v_j`.
 
 Unlike a real-space Peierls-bond source, the electric source in the momentum representation is
@@ -29,7 +31,6 @@ namespace QuantumTheory.Models.RashbaExchange
 open QuantumTheory.SpinfulLattice
 open QuantumTheory.LinearResponse
 open SecondQuantization.Fermionic.Lattice
-open SecondQuantization.Fermionic.Transport
 
 noncomputable section
 
@@ -108,8 +109,9 @@ noncomputable def finiteRashbaMomentumSpinChargeChannel
         FiniteLatticeHilbertFock (SpinfulSite Grid)) :
     ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Grid)) where
   measured :=
-    boundedSpinCurrentLinear
-      (finiteRashbaMomentumVelocity params momentum measured) spinScale component
+    boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
+      (finiteRashbaMomentumVelocity params momentum measured)
+      (spinOneBodyLinear spinScale component))
   source :=
     boundedOneBodyOperator
       (charge • finiteRashbaMomentumVelocity params momentum source)
