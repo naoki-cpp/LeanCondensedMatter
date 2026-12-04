@@ -46,11 +46,8 @@ noncomputable def boundedProperCurrentDirectionalResponseChannel
   let D := LinearMap.symmetrizedProduct (K := ℂ) X m
   let B := boundedDirectionalCurrent geometry source
     (hbar : ℂ) (q : ℂ) K
-  { measured := boundedOneBodyOperator
-      (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m)
-    source := B
-    observableVariation := (sourceValue : ℂ) •
-      (QuantumTheory.ConservationLaw.heisenbergScale hbar • ⁅-B, boundedOneBodyOperator D⁆) }
+  ResponseChannel.ofDisplacement hbar (boundedHoppingHamiltonian K)
+    (boundedOneBodyOperator D) B sourceValue
 
 /-- At zero Peierls source the measured derivative is exactly the current
 stored in the channel. Its first source derivative is the stored contact
@@ -75,15 +72,13 @@ theorem boundedProperCurrentDirectionalResponseChannel_peierls
   let B := boundedDirectionalCurrent G source (hbar : ℂ) (q : ℂ) K
   change c • ⁅boundedDirectionalPeierlsHamiltonian G source
       (hbar : ℂ) (q : ℂ) K 0, boundedOneBodyOperator D⁆ =
-    boundedOneBodyOperator (QuantumTheory.ConservationLaw.properCurrent hbar K.operator X m) ∧
+    c • ⁅boundedHoppingHamiltonian K, boundedOneBodyOperator D⁆ ∧
     HasAlgebraicDerivAt
       (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian G source
         (hbar : ℂ) (q : ℂ) K A, boundedOneBodyOperator D⁆)
       (((1 : ℝ) : ℂ) • (c • ⁅-B, boundedOneBodyOperator D⁆)) 0
   constructor
   · rw [boundedDirectionalPeierlsHamiltonian_zero]
-    exact (QuantumTheory.ConservationLaw.map_heisenbergEvolution
-      (boundedOneBodyOperator (Site := Site)) hbar K.operator D).symm
   · rw [Complex.ofReal_one, one_smul]
     exact hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
       G source (hbar : ℂ) (q : ℂ) K c (boundedOneBodyOperator D)
@@ -145,18 +140,25 @@ theorem boundedChargeResponseData_eq_properCurrent
         _ = _ := by rw [hz]
     rw [hcontact, hsource, hq, hL]
     simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hcoeff]
-  unfold boundedProperCurrentDirectionalResponseChannel
+  have hproper :
+      F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1)) =
+        z • ⁅boundedHoppingHamiltonian K,
+          F (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))⁆ :=
+    QuantumTheory.ConservationLaw.map_heisenbergEvolution F system.hbar K.operator
+      (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))
+  unfold boundedProperCurrentDirectionalResponseChannel ResponseChannel.ofDisplacement
   change ResponseChannel.mk
       (boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K)
       (boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K)
       (boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K) =
     ResponseChannel.mk
-      (F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1)))
+      (z • ⁅boundedHoppingHamiltonian K,
+        F (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))⁆)
       (boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K)
       ((((1 : ℝ) : ℂ) •
         (z • ⁅-boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K,
           F (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))⁆)))
-  rw [hD, Complex.ofReal_one, one_smul, hJ, hC]
+  rw [← hproper, hD, Complex.ofReal_one, one_smul, hJ, hC]
 
 end
 end Transport

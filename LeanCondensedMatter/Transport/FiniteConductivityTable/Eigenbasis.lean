@@ -71,5 +71,51 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
       system data _ _ ω η hη]
 
+/-- The normalized response of a displacement derivative in a stationary state
+is minus its displacement/source susceptibility per physical volume. The
+unit-source contact cancels the lower integration boundary. -/
+theorem displacementConductivity_eq
+    (volume : PositiveVolume) (system : BoundedFreeSystem H)
+    (expectation : NormalizedExpectation H)
+    (hstationary : IsStationary (freePropagatorGroup system) expectation)
+    (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
+    finiteVolumeConductivityFromVectorPotential volume ω η
+      (ResponseChannel.infiniteTimeAdiabaticResponse
+          (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
+          (freePropagatorGroup system)
+          system.hbar expectation ω η) =
+      -adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
+        system.hbar expectation D B ω η / (volume.volume : ℂ) := by
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
+    _ system expectation hstationary D rfl
+    (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul]) ω η hη]
+  change finiteVolumeConductivityFromVectorPotential volume ω η
+    (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
+      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
+        system.hbar expectation D B ω η) = _
+  have hz : Complex.I * (ω : ℂ) - (η : ℂ) = adiabaticElectricFieldFactor ω η := by
+    rw [adiabaticElectricFieldFactor, sub_eq_add_neg, add_comm]
+  rw [hz]
+  exact finiteVolumeConductivityFromVectorPotential_neg_factor
+    volume ω η (Or.inr (ne_of_gt hη)) _
+
+/-- In a finite energy eigenbasis the same normalized displacement derivative
+requires only the displacement/source Lehmann table, not a separate contact table. -/
+theorem displacementConductivity_eq_finiteLehmannTable
+    [Fintype ι] (volume : PositiveVolume) (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι)
+    (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
+    finiteVolumeConductivityFromVectorPotential volume ω η
+      (ResponseChannel.infiniteTimeAdiabaticResponse
+          (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
+          (freePropagatorGroup system)
+          system.hbar (eigenbasisNormalizedExpectation system data) ω η) =
+      -finiteLehmannTableResponse system.hbar ω η
+        (finiteLehmannTableOfEigenbasis system data D B) / (volume.volume : ℂ) := by
+  rw [displacementConductivity_eq volume system _
+    (isStationary_eigenbasisNormalizedExpectation system data) D B ω η hη,
+    finiteLehmannTableResponse_ofEigenbasis,
+    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
+
 end
 end QuantumTheory.Transport
