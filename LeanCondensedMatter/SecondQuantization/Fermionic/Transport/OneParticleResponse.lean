@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
+import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 
 set_option linter.style.header false
 
@@ -180,6 +179,39 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
     finiteLehmannTableResponse_ofEigenbasis]
   exact adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
     one data A B ω η hη
+
+/-- For any one-body displacement and source, the stationary physical
+one-electron Fock conductivity is evaluated by the one-particle Lehmann
+table. The many-body Hamiltonian is the second quantization of the one-body
+Hamiltonian, with the same hbar; no lattice geometry or Peierls source is required. -/
+theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
+    {ι : Type*} [Fintype ι]
+    (volume : QuantumTheory.Transport.PositiveVolume)
+    (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
+    (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
+    (hhbar : many.hbar = one.hbar)
+    (data : EnergyEigenbasisLehmannData one ι) (occupied : ι)
+    (hoccupied : data.probability occupied = 1)
+    (D B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
+    (ω η : ℝ) (hη : 0 < η) :
+    let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
+      ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+      (ResponseChannel.infiniteTimeAdiabaticResponse
+        (ResponseChannel.ofDisplacement many.hbar many.hamiltonian.1
+          (finiteSecondQuantization D) (finiteSecondQuantization B) 1)
+        (freePropagatorGroup many) many.hbar
+        (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation ω η) =
+      -finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
+        (volume.volume : ℂ) := by
+  intro ψ
+  rw [QuantumTheory.Transport.displacementConductivity_eq volume many _
+    (isStationary_oneParticleFockState one many hH ψ (data.energy occupied)
+      (data.hamiltonian_apply_basis occupied)) _ _ ω η hη]
+  exact congrArg (fun z : ℂ => -z / (volume.volume : ℂ))
+    (adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable
+      one many hH hhbar data occupied hoccupied D B ω η hη)
 
 end
 end SecondQuantization.Fermionic.Transport

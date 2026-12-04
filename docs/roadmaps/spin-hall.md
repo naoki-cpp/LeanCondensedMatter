@@ -637,10 +637,11 @@ theorem, placing unit probability on a selected eigenvector.
 hopping Hamiltonian to the one-particle Hilbert space and derives
 self-adjointness by restricting the invariant one-particle sector.
 
-`boundedProperCurrentDirectionalResponseChannel_oneElectron_conductivity_eq_finiteLehmannTable`
-reduces the finite-Fock proper-current conductivity of any fixed one-body
-observable in that occupied state to the existing one-particle Lehmann table. The vertices are the
-transported spin displacement and geometric Peierls charge source.
+`displacementConductivity_oneParticleFock_eq_finiteLehmannTable` reduces the
+finite-Fock conductivity of any bounded one-body displacement derivative in a
+single occupied eigenstate to the existing one-particle Lehmann table, with an
+arbitrary one-body source. The Rashba benchmark supplies the transported spin
+displacement and geometric Peierls charge source as its two vertices.
 The contact cancellation and stationarity are inherited from the
 existing theorems; no independent Fock eigenbasis is required.
 
