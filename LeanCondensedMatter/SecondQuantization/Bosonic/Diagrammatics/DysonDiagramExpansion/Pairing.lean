@@ -30,7 +30,8 @@ noncomputable section
 
 variable {Mode : Type*}
 
-local instance : DecidableEq Mode := Classical.decEq Mode
+/-- File-local classical equality matches the concrete free-thermal pair kernel. -/
+local instance instDecidableEqBosonicDysonPairing : DecidableEq Mode := Classical.decEq Mode
 
 /-- Flatten `n` ordered quartic vertices into their `4 n` free thermal field labels. -/
 noncomputable def quarticFreeThermalFieldFamily {n : ℕ}
