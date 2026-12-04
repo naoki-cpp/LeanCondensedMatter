@@ -118,6 +118,17 @@ theorem eigenbasisGibbsProbability_add_const (E : ι → ℝ) (β c : ℝ) (i : 
   exact Real.normalizedWeight_mul_left _ _ (Real.exp_pos _).ne' i
 
 
+/-- The ratio-free detailed-balance identity for any two energy labels. This
+requires neither a finite spectrum nor a nonzero partition sum. -/
+theorem eigenbasisGibbsProbability_eq_exp_gap_mul
+    (E : ι → ℝ) (β : ℝ) (m n : ι) :
+    eigenbasisGibbsProbability E β n =
+      Real.exp ((E m - E n) * β) * eigenbasisGibbsProbability E β m := by
+  simp only [eigenbasisGibbsProbability, eigenbasisBoltzmannWeight]
+  rw [mul_left_comm, ← Real.exp_add]
+  congr 2
+  ring
+
 theorem eigenbasisGibbsProbability_nonneg (E : ι → ℝ) (β : ℝ) (i : ι) :
     0 ≤ eigenbasisGibbsProbability E β i := by
   change 0 ≤ Real.normalizedWeight (eigenbasisBoltzmannWeight E β) i

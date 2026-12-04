@@ -71,6 +71,16 @@ theorem lehmannDenominator_re
     (lehmannDenominator hbar omega eta energyGap).re = eta := by
   simp [lehmannDenominator]
 
+/-- Convert the time-rate denominator to the energy denominator without
+assuming a particular observable, Hamiltonian, or transport model. -/
+theorem lehmannDenominator_eq_energyDenominator
+    (hbar omega eta gap : ℝ) (hhbar : hbar ≠ 0) :
+    lehmannDenominator hbar omega eta gap =
+      (-Complex.I / (hbar : ℂ)) *
+        ((gap : ℂ) + (hbar : ℂ) * (omega : ℂ) +
+          Complex.I * ((hbar : ℂ) * (eta : ℂ))) := by
+  apply Complex.ext <;> simp [lehmannDenominator] <;> field_simp [hhbar] <;> ring
+
 /-- A single causal Lehmann transition mode. -/
 noncomputable def lehmannMode
     (hbar omega eta energyGap : ℝ) (t : ℝ) : ℂ :=

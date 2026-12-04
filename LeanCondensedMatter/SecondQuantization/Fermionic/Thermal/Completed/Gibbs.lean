@@ -43,42 +43,6 @@ noncomputable section
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-private theorem completedFreeGibbsProbability_insertOccupation_of_not_mem
-    (ε : Mode → ℝ) (β μ : ℝ) {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
-    eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β (insertOccupation i n) =
-      Real.exp (-β * (ε i - μ)) * eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n := by
-  simp only [grandCanonicalEnergy_eq_fermionEnergy]
-  have hweight :
-      eigenbasisBoltzmannWeight (fermionEnergy (fun k => ε k - μ)) β (insertOccupation i n) =
-        Real.exp (-β * (ε i - μ)) * eigenbasisBoltzmannWeight (fermionEnergy (fun k => ε k - μ)) β n := by
-    change Real.exp (-β * fermionEnergy (fun k => ε k - μ) (insertOccupation i n)) =
-      Real.exp (-β * (ε i - μ)) * Real.exp (-β * fermionEnergy (fun k => ε k - μ) n)
-    simp only [fermionEnergy_eq_sum, insertOccupation, Finset.sum_insert hi]
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  simp only [eigenbasisGibbsProbability, hweight]
-  ring
-
-private theorem completedFreeGibbsProbability_removeOccupation_of_mem
-    (ε : Mode → ℝ) (β μ : ℝ) {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
-    eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β (removeOccupation i n) =
-      Real.exp (β * (ε i - μ)) * eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n := by
-  simp only [grandCanonicalEnergy_eq_fermionEnergy]
-  have henergy :
-      fermionEnergy (fun k => ε k - μ) n = fermionEnergy (fun k => ε k - μ) (removeOccupation i n) + (ε i - μ) := by
-    simpa only [fermionEnergy_eq_sum, removeOccupation] using (Finset.sum_erase_add n (fun k => ε k - μ) hi).symm
-  have hweight :
-      eigenbasisBoltzmannWeight (fermionEnergy (fun k => ε k - μ)) β (removeOccupation i n) =
-        Real.exp (β * (ε i - μ)) * eigenbasisBoltzmannWeight (fermionEnergy (fun k => ε k - μ)) β n := by
-    change Real.exp (-β * fermionEnergy (fun k => ε k - μ) (removeOccupation i n)) =
-      Real.exp (β * (ε i - μ)) * Real.exp (-β * fermionEnergy (fun k => ε k - μ) n)
-    rw [henergy, ← Real.exp_add]
-    congr 1
-    ring
-  simp only [eigenbasisGibbsProbability, hweight]
-  ring
-
 /-- Completed free-Gibbs creation intertwining:
 `ρβ,μ aᵢ† = exp (-β (εᵢ - μ)) aᵢ† ρβ,μ` as an identity of bounded operators. -/
 theorem grandCanonicalGibbsDensityOperator_comp_create
@@ -117,9 +81,16 @@ theorem grandCanonicalGibbsDensityOperator_comp_create
         Complex.exp (-(β : ℂ) * ((ε i - μ) : ℂ)) *
           (eigenbasisGibbsProbability
             (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n : ℂ) := by
-      rw [completedFreeGibbsProbability_insertOccupation_of_not_mem ε β μ hi]
+      rw [eigenbasisGibbsProbability_eq_exp_gap_mul _ β n (insertOccupation i n)]
+      have hgap : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ n -
+          Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ (insertOccupation i n) =
+          -(ε i - μ) := by
+        simp only [grandCanonicalEnergy_eq_fermionEnergy, fermionEnergy_eq_sum,
+          insertOccupation, Finset.sum_insert hi]
+        ring
+      rw [hgap]
       push_cast
-      rfl
+      ring_nf
     rw [completedCreate_basisState_of_not_mem hi, map_smul,
       hρ,
       hρ, map_smul,
@@ -166,9 +137,15 @@ theorem grandCanonicalGibbsDensityOperator_comp_annihilate
         Complex.exp ((β : ℂ) * ((ε i - μ) : ℂ)) *
           (eigenbasisGibbsProbability
             (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n : ℂ) := by
-      rw [completedFreeGibbsProbability_removeOccupation_of_mem ε β μ hi]
+      rw [eigenbasisGibbsProbability_eq_exp_gap_mul _ β n (removeOccupation i n)]
+      have hgap : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ n -
+          Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ (removeOccupation i n) =
+          ε i - μ := by
+        simp only [grandCanonicalEnergy_eq_fermionEnergy, fermionEnergy_eq_sum, removeOccupation]
+        linarith [Finset.sum_erase_add n (fun k => ε k - μ) hi]
+      rw [hgap]
       push_cast
-      rfl
+      ring_nf
     rw [completedAnnihilate_basisState_of_mem hi, map_smul,
       hρ,
       hρ, map_smul,

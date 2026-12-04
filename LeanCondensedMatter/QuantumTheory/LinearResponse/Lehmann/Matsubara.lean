@@ -36,18 +36,6 @@ def finiteLehmannTableConnectedEuclidean
     (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
       (∑ n, (table.probability n : ℂ) * table.matrixB n n)
 
-private theorem gibbsProbability_mul_exp_gap
-    (E : ι → ℝ) (β : ℝ) (m n : ι) :
-    (eigenbasisGibbsProbability E β m : ℂ) *
-      Complex.exp (((E m - E n) * β : ℝ) : ℂ) =
-        (eigenbasisGibbsProbability E β n : ℂ) := by
-  rw [← Complex.ofReal_exp, ← Complex.ofReal_mul]
-  congr 1
-  simp only [eigenbasisGibbsProbability, eigenbasisBoltzmannWeight]
-  rw [mul_assoc, ← Real.exp_add]
-  congr 2
-  ring
-
 private theorem integral_matsubara_mode (β ν d : ℝ) (hν : ν ≠ 0)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1) :
     (∫ τ in (0 : ℝ)..β,
@@ -133,8 +121,10 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
   have hbalance : (table.probability mn.1 : ℂ) *
       Complex.exp ((d mn : ℂ) * (β : ℂ)) = (table.probability mn.2 : ℂ) := by
     rw [hp mn.1, hp mn.2]
-    simpa only [d, Complex.ofReal_mul] using
-      gibbsProbability_mul_exp_gap table.energy β mn.1 mn.2
+    rw [← Complex.ofReal_mul, ← Complex.ofReal_exp, ← Complex.ofReal_mul]
+    congr 1
+    rw [mul_comm]
+    exact (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
   have hd : (d mn : ℂ) + Complex.I * (ν : ℂ) ≠ 0 := by
     intro h
     exact hν.ne' (by simpa using congrArg Complex.im h)
@@ -149,12 +139,10 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionWeight]
   change _ = _ * (lehmannDenominator hbar 0 (ν / hbar) (d mn))⁻¹
   have hdform : lehmannDenominator hbar 0 (ν / hbar) (d mn) =
-      ((ν : ℂ) - Complex.I * (d mn : ℂ)) / (hbar : ℂ) := by
-    simp only [lehmannDenominator, zero_add, Complex.ofReal_div]
-    ring
-  rw [hdform] at hden ⊢
-  have hden' : (ν : ℂ) - Complex.I * (d mn : ℂ) ≠ 0 :=
-    fun h => hden (by rw [h, zero_div])
+      (-Complex.I / (hbar : ℂ)) * ((d mn : ℂ) + Complex.I * (ν : ℂ)) := by
+    rw [lehmannDenominator_eq_energyDenominator _ _ _ _ hhbar.ne']
+    push_cast
+    rw [mul_zero, add_zero, mul_div_cancel₀ _ hbarC]
   unfold w
   rw [show (table.probability mn.1 : ℂ) *
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 *
@@ -165,9 +153,11 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
           (table.probability mn.1 : ℂ)) *
         table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /
         ((d mn : ℂ) + Complex.I * (ν : ℂ)) by ring, hbalance]
+  rw [← div_eq_mul_inv]
+  apply (div_eq_div_iff hd hden).2
+  rw [hdform]
   push_cast
-  field_simp [hd, hden', hbarC]
-  <;> ring_nf <;> simp [Complex.I_mul_I]
+  ring
 
 end
 end LinearResponse
