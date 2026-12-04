@@ -78,56 +78,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mu
   rw [pow_eq_of_mod_two_eq (show ((-1 : ℂ) * -1) = 1 by norm_num) hmixed.symm]
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
 
-variable [LinearOrder Mode]
-
-/-- The ambient free-Gibbs pair contraction restricts to the standalone component pair contraction
-under the canonical mixed-position embedding. -/
-theorem ExternalInsertionWickDiagram.externalInsertionMixedTimeOrderedAtomicPairValue_componentMixedPosition
-    [Fintype Mode] {E n : ℕ}
-    (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (B : d.vertexGraph.componentPartition.parts)
-    (a b : Fin (2 * (2 * (interactionSector
-      (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).card +
-        d.externalPairCount B))) :
-    externalInsertionMixedTimeOrderedAtomicPairValue ε β
-        d.externalLabel externalTime d.vertexLabelSequence σ
-        (d.componentMixedPosition externalTime σ B a)
-        (d.componentMixedPosition externalTime σ B b) =
-      externalInsertionMixedTimeOrderedAtomicPairValue ε β
-        (d.componentOrderedDiagram B).externalLabel
-        (d.componentExternalTime externalTime B)
-        (d.componentOrderedDiagram B).vertexLabelSequence
-        (d.componentInteractionTime σ B) a b := by
-  let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
-    fun e => (d.externalSectorOrderIso B e).1
-  let fInteraction := fun v =>
-    ((interactionSector
-      (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).orderIsoOfFin
-        rfl v).1
-  have hExternalLabel :
-      d.externalLabel ∘ fExternal = (d.componentOrderedDiagram B).externalLabel := rfl
-  have hExternalTime :
-      externalTime ∘ fExternal = d.componentExternalTime externalTime B := rfl
-  have hVertexLabel :
-      d.vertexLabelSequence ∘ fInteraction =
-        (d.componentOrderedDiagram B).vertexLabelSequence := rfl
-  have hInteractionTime :
-      σ ∘ fInteraction = d.componentInteractionTime σ B := rfl
-  have h :=
-    externalInsertionMixedTimeOrderedAtomicPairValue_map ε β fExternal fInteraction
-      d.externalLabel externalTime d.vertexLabelSequence σ
-      (externalInsertionMixedTimeOrderedAtomicLegEquiv
-        (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) a)
-      (externalInsertionMixedTimeOrderedAtomicLegEquiv
-        (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) b)
-  rw [hExternalLabel, hExternalTime, hVertexLabel, hInteractionTime] at h
-  simp only [externalInsertionMixedTimeOrderedAtomicLegPosition,
-    Equiv.symm_apply_apply] at h
-  exact h
-
-variable [Fintype Mode]
+variable [LinearOrder Mode] [Fintype Mode]
 
 /-- The concrete mixed pairing evaluation factors into the residual mixed inter-component fermionic
 sign and the standalone mixed pairing values of all connected components. -/
@@ -176,8 +127,34 @@ theorem ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_compone
         (d.componentMixedPairEquiv_apply externalTime σ)))
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
-      exact d.externalInsertionMixedTimeOrderedAtomicPairValue_componentMixedPosition
-        ε β externalTime σ B pr.1.1 pr.1.2)
+      let a := pr.1.1
+      let b := pr.1.2
+      let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
+        fun e => (d.externalSectorOrderIso B e).1
+      let fInteraction := fun v =>
+        ((interactionSector
+          (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).orderIsoOfFin
+            rfl v).1
+      have hExternalLabel :
+          d.externalLabel ∘ fExternal = (d.componentOrderedDiagram B).externalLabel := rfl
+      have hExternalTime :
+          externalTime ∘ fExternal = d.componentExternalTime externalTime B := rfl
+      have hVertexLabel :
+          d.vertexLabelSequence ∘ fInteraction =
+            (d.componentOrderedDiagram B).vertexLabelSequence := rfl
+      have hInteractionTime :
+          σ ∘ fInteraction = d.componentInteractionTime σ B := rfl
+      have h :=
+        externalInsertionMixedTimeOrderedAtomicPairValue_map ε β fExternal fInteraction
+          d.externalLabel externalTime d.vertexLabelSequence σ
+          (externalInsertionMixedTimeOrderedAtomicLegEquiv
+            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) a)
+          (externalInsertionMixedTimeOrderedAtomicLegEquiv
+            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) b)
+      rw [hExternalLabel, hExternalTime, hVertexLabel, hInteractionTime] at h
+      simp only [externalInsertionMixedTimeOrderedAtomicLegPosition,
+        Equiv.symm_apply_apply] at h
+      exact h)
 
 /-- Multiplying the mixed pairing value by the sign that carries fixed component-leg order to
 mixed-time component-leg order leaves the fixed external-component sign times the component-local
