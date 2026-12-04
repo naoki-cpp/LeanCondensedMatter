@@ -402,7 +402,7 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
     obtain ⟨B, hB, hC⟩ := Finpartition.mem_bind.mp C.2
     exact heven ⟨B, hB⟩ ⟨C.1, hC⟩
   let inv (A B : Finset α) := ∑ x ∈ A, ∑ y ∈ B, if y < x then (1 : ℕ) else 0
-  let local (B : σ.parts) := ∑ C : (Q B).parts, ∑ D : (Q B).parts,
+  let localInv (B : σ.parts) := ∑ C : (Q B).parts, ∑ D : (Q B).parts,
     if u B C < u B D then inv C.1 D.1 else 0
   let cross := ∑ B : σ.parts, ∑ D : σ.parts, if o B < o D then inv B.1 D.1 else 0
   change ζ ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin _) =
@@ -413,7 +413,7 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
   have hsum :
       (∑ C : π.parts, ∑ D : π.parts,
         if (key ∘ e.symm) C < (key ∘ e.symm) D then inv C.1 D.1 else 0) =
-      cross + ∑ B : σ.parts, local B := by
+      cross + ∑ B : σ.parts, localInv B := by
     calc
       _ = ∑ p : Σ B : σ.parts, ↥(Q B).parts,
           ∑ q : Σ B : σ.parts, ↥(Q B).parts,
@@ -424,11 +424,10 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
         rw [← Equiv.sum_comp e]
         apply Finset.sum_congr rfl
         intro q _
-        simp only [Function.comp_apply, Equiv.symm_apply_apply]
-        rfl
+        simp only [Function.comp_apply, Equiv.symm_apply_apply] <;> rfl
       _ = ∑ B : σ.parts, ∑ D : σ.parts,
           ((if o B < o D then inv B.1 D.1 else 0) +
-            if B = D then local B else 0) := by
+            if B = D then localInv B else 0) := by
         rw [Fintype.sum_sigma]
         apply Finset.sum_congr rfl
         intro B _
@@ -438,7 +437,7 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
         intro D _
         by_cases h : B = D
         · subst D
-          simp [key, Prod.Lex.toLex_lt_toLex, local]
+          simp [key, Prod.Lex.toLex_lt_toLex, localInv]
         · have hne : (o B).val ≠ (o D).val := fun h' => h (o.injective (Fin.ext h'))
           by_cases hlt : o B < o D
           · have hv : (o B).val < (o D).val := hlt
@@ -452,12 +451,11 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
   change ζ ^ (∑ C : π.parts, ∑ D : π.parts,
     if (key ∘ e.symm) C < (key ∘ e.symm) D then inv C.1 D.1 else 0) = _
   rw [hsum, pow_add, orderedBlockInversionCount_eq_sum_sum]
-  change ζ ^ cross * ζ ^ (∑ B : σ.parts, local B) = _
+  change ζ ^ cross * ζ ^ (∑ B : σ.parts, localInv B) = _
   congr 1
   rw [← Finset.prod_pow_eq_pow_sum]
   apply Finset.prod_congr rfl
   intro B _
-  rw [orderedBlockInversionCount_eq_sum_sum]
-  rfl
+  rw [orderedBlockInversionCount_eq_sum_sum] <;> rfl
 
 end Finpartition
