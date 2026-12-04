@@ -410,10 +410,6 @@ using a zero-consumer signal as grounds for changing its retention.
   At arbitrary time assignments, if all external vertices are in one component, the signed
   amplitude factors into the standalone external component amplitude and the standalone vacuum
   component amplitudes. Includes the two-external case without a strict-time assumption.
-- `SecondQuantization.Fermionic.QuarticWickDiagram.contractionIntegrand_assembleVertexOrder_eq_prod_components` —
-  The Wick contraction integrand of an assembled vertex order is the product of the contraction
-  integrands of its connected components, evaluated on the corresponding restricted time
-  assignments.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
 - `SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation` — continuity of the common flattened-leg evaluator at arbitrary chemical potential.

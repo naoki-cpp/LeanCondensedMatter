@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.LegFamily
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Leg
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
@@ -21,7 +21,56 @@ namespace Fermionic
 open Combinatorics
 open Common
 
-variable {Mode : Type*} [LinearOrder Mode]
+variable {Mode : Type*}
+
+/-- The time-labelled fermionic field at a flattened leg position for an arbitrary vertex-label
+sequence and time assignment. -/
+noncomputable def quarticLegFieldForSequence {n : ℕ}
+    (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ) (p : Fin (2 * (2 * n))) :
+    TimedField Mode :=
+  let slotLeg := Common.orderedQuarticLegEquiv n p
+  ⟨τ slotLeg.1, Common.quarticLocalLeg (q slotLeg.1) slotLeg.2⟩
+
+section PairEvaluation
+
+variable [LinearOrder Mode] [Fintype Mode]
+
+/-- μ = 0 grand-canonical contraction of two flattened quartic legs. -/
+noncomputable def flatVertexLegPairValue {n : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (q : Fin n → QuarticVertexLabel Mode)
+    (τ : Fin n → ℝ) (a b : Fin (2 * (2 * n))) : ℂ :=
+  grandCanonicalTimedFieldPairContraction ε β 0
+    (quarticLegFieldForSequence q τ a) (quarticLegFieldForSequence q τ b)
+
+/-- Canonical scalar value of a flattened-leg pairing. -/
+noncomputable def flatVertexLegPairingEvaluation {n : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (q : Fin n → QuarticVertexLabel Mode)
+    (τ : Fin n → ℝ) (pairing : Pairing (2 * n)) : ℂ :=
+  pairing.evaluation (pairing.weight Common.Statistics.fermion)
+    (flatVertexLegPairValue ε β q τ)
+
+/-! ## Pair-kernel regularity -/
+
+/-- Continuity of a flattened-leg pairing at arbitrary chemical potential. -/
+theorem continuous_quarticLegPairingEvaluation {n : ℕ}
+    (ε : Mode → ℝ) (β μ : ℝ) (q : Fin n → QuarticVertexLabel Mode)
+    (pairing : Pairing (2 * n)) :
+    Continuous (fun τ : Fin n → ℝ =>
+      pairing.evaluation (pairing.weight Common.Statistics.fermion)
+        (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+          (quarticLegFieldForSequence q τ a)
+          (quarticLegFieldForSequence q τ b))) := by
+  simpa only [quarticLegFieldForSequence] using
+    (continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
+      (pairing.weight Common.Statistics.fermion)
+      (fun p => Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv n p).1)
+          (Common.orderedQuarticLegEquiv n p).2)
+      (fun p (τ : Fin n → ℝ) => τ (Common.orderedQuarticLegEquiv n p).1)
+      (fun p => continuous_apply _))
+
+end PairEvaluation
+
+variable [LinearOrder Mode]
 
 /-! ## Quartic-vertex flattening used by the pairing proof -/
 

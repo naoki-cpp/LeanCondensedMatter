@@ -133,7 +133,6 @@ and any existing or proposed focused entry points:
 python3 -m unittest discover -s scripts -p 'test_module_import_costs.py'
 python3 scripts/export_module_import_graph.py --report-umbrella-costs \
   --baseline LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics \
-  --module LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic \
   --module LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion \
   --module LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster
 python3 scripts/export_module_import_graph.py --report-umbrella-costs \

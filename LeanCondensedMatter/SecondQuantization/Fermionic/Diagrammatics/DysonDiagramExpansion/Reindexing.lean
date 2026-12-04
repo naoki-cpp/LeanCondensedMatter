@@ -1,7 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.AmplitudeFactorization
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.Quartic.Wick.Amplitude
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum
 
 set_option linter.style.header false
 
@@ -21,7 +19,7 @@ open Combinatorics
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-! ## Reindexing into a sum over `QuarticWickDiagram`s -/
+/-! ## Reindexing into a sum over labelled vacuum diagrams -/
 
 /-- Summing fixed-order diagram contributions gives the vertex-label/pairing double sum in canonical
 evaluator form. -/
@@ -29,16 +27,20 @@ theorem sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation
     {N : ℕ} {S : Finset (Fin N)}
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (order : Common.QuarticVertexOrder S) :
-    ∑ d : QuarticWickDiagram Mode N S,
-        d.vertexWeight g * d.orderedSimplexContribution ε β order =
+    ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
+        d.vertexWeight g * intervalIntegral.orderedSimplexIntegral S.card β
+          (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
+            (d.pairingInOrder order)) =
       ∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
         ∑ pairing : Pairing (2 * S.card),
           intervalIntegral.orderedSimplexIntegral S.card β
             (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) :=
   calc
-    ∑ d : QuarticWickDiagram Mode N S,
-        d.vertexWeight g * d.orderedSimplexContribution ε β order =
-      ∑ d : QuarticWickDiagram Mode N S,
+    ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
+        d.vertexWeight g * intervalIntegral.orderedSimplexIntegral S.card β
+          (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
+            (d.pairingInOrder order)) =
+      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
         (fun x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card =>
           (∏ i, g (x.1 i)) *
             intervalIntegral.orderedSimplexIntegral S.card β
@@ -75,14 +77,16 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude 
     PowerSeries.egfCoeff
         (PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) S.card =
-      ∑ d : QuarticWickDiagram Mode N S, quarticWickDiagramAmplitude ε β g d := by
+      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S, quarticWickDiagramAmplitude ε β g d := by
   symm
   rw [dysonVertexMoment_quarticInteraction_eq_sum_vertexLabel_pairingEvaluation]
   calc
-    (∑ d : QuarticWickDiagram Mode N S, quarticWickDiagramAmplitude ε β g d) =
+    (∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S, quarticWickDiagramAmplitude ε β g d) =
         (-1 : ℂ) ^ S.card * ∑ order : Common.QuarticVertexOrder S,
-          ∑ d : QuarticWickDiagram Mode N S,
-            d.vertexWeight g * d.orderedSimplexContribution ε β order := by
+          ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
+            d.vertexWeight g * intervalIntegral.orderedSimplexIntegral S.card β
+          (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
+            (d.pairingInOrder order)) := by
       simp_rw [quarticWickDiagramAmplitude, mul_assoc, Finset.mul_sum]
       rw [Finset.sum_comm]
     _ = (-1 : ℂ) ^ S.card * ∑ order : Common.QuarticVertexOrder S,
@@ -125,7 +129,7 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
         PowerSeries.coeff S.card
           (PowerSeries.normalizeByConstantCoeff
             (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) =
-      ∑ d : QuarticWickDiagram Mode N S, quarticWickDiagramAmplitude ε β g d
+      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S, quarticWickDiagramAmplitude ε β g d
   rw [← dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude ε β g S]
   rfl
 
