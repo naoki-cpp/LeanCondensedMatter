@@ -324,28 +324,30 @@ private theorem gaussianCrossedTraceKernel_spinRotation_conjugate
     (radius angle : ℝ) :
     gaussianCrossedTraceKernel diagram
         (fun ρ => inPlaneSpinRotation angle * greenRetarded ρ *
-          inPlaneSpinRotationInverse angle)
+          inPlaneSpinRotation (-angle))
         (fun ρ => inPlaneSpinRotation angle * greenAdvanced ρ *
-          inPlaneSpinRotationInverse angle)
+          inPlaneSpinRotation (-angle))
         (fun source ρ => inPlaneSpinRotation angle * current source ρ *
-          inPlaneSpinRotationInverse angle) radius =
+          inPlaneSpinRotation (-angle)) radius =
       gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced current radius := by
+  have hInv : inPlaneSpinRotation (-angle) * inPlaneSpinRotation angle = 1 := by
+    simpa only [neg_neg] using inPlaneSpinRotation_mul_inverse (-angle)
   have htrace (A B C D : Matrix2) :
       Matrix.trace
-        ((inPlaneSpinRotation angle * A * inPlaneSpinRotationInverse angle) *
-          (inPlaneSpinRotation angle * B * inPlaneSpinRotationInverse angle) *
-          (inPlaneSpinRotation angle * C * inPlaneSpinRotationInverse angle) *
-          (inPlaneSpinRotation angle * D * inPlaneSpinRotationInverse angle)) =
+        ((inPlaneSpinRotation angle * A * inPlaneSpinRotation (-angle)) *
+          (inPlaneSpinRotation angle * B * inPlaneSpinRotation (-angle)) *
+          (inPlaneSpinRotation angle * C * inPlaneSpinRotation (-angle)) *
+          (inPlaneSpinRotation angle * D * inPlaneSpinRotation (-angle))) =
         Matrix.trace (A * B * C * D) := by
     calc
       _ = Matrix.trace (inPlaneSpinRotation angle * (A * B * C * D) *
-          inPlaneSpinRotationInverse angle) := by
+          inPlaneSpinRotation (-angle)) := by
         simp only [Matrix.mul_assoc]
         repeat
-          rw [← Matrix.mul_assoc (inPlaneSpinRotationInverse angle)
-            (inPlaneSpinRotation angle), inPlaneSpinRotationInverse_mul, Matrix.one_mul]
+          rw [← Matrix.mul_assoc (inPlaneSpinRotation (-angle))
+            (inPlaneSpinRotation angle), hInv, Matrix.one_mul]
       _ = _ := by
-        rw [Matrix.trace_mul_cycle, inPlaneSpinRotationInverse_mul, Matrix.one_mul]
+        rw [Matrix.trace_mul_cycle, hInv, Matrix.one_mul]
   cases diagram with
   | x =>
       simpa only [gaussianCrossedTraceKernel] using
@@ -375,7 +377,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
           (tensor 0 0 - tensor 1 1) := by
   let U := inPlaneSpinRotation angle
-  let Ui := inPlaneSpinRotationInverse angle
+  let Ui := inPlaneSpinRotation (-angle)
   let greenR : ℝ → Matrix2 := fun ρ =>
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
       .retarded v m probeEnergy broadening disorderStrength hbar pMax ρ

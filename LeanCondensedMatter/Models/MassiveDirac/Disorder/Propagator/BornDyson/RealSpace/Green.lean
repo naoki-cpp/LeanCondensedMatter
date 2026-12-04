@@ -60,7 +60,7 @@ theorem finiteCutoffContinuumBornDysonGreenMatrix_polar_spinRotation
       inPlaneSpinRotation angle *
         finiteCutoffContinuumBornDysonGreenMatrix
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax *
-        inPlaneSpinRotationInverse angle := by
+        inPlaneSpinRotation (-angle) := by
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
   have hpolar (θ : ℝ) :
@@ -117,7 +117,7 @@ theorem finiteCutoffContinuumBornDysonAngularGreenEntryKernel_eq_spinRotation
         radius angle p i j) =
       inPlaneSpinRotation angle *
         ((p : ℂ) • polarPauliMatrix (k0 * a) (k1 * b) (k0 * d) 0) *
-        inPlaneSpinRotationInverse angle := by
+        inPlaneSpinRotation (-angle) := by
   dsimp only
   rw [mul_smul_comm, smul_mul_assoc, ← polarPauliMatrix_eq_spinRotation]
   ext i j
@@ -219,7 +219,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
       inPlaneSpinRotation angle *
         finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
           side v m probeEnergy broadening disorderStrength hbar pMax radius *
-        inPlaneSpinRotationInverse angle := by
+        inPlaneSpinRotation (-angle) := by
   rw [← finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq]
   let base : ℝ → Matrix2 := fun p =>
     let data := finiteCutoffContinuumBornDysonRadialPauliData
@@ -234,16 +234,14 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
         radius θ p i j
   have hpoint (θ p : ℝ) :
       angular θ p =
-        inPlaneSpinRotation θ * base p * inPlaneSpinRotationInverse θ :=
+        inPlaneSpinRotation θ * base p * inPlaneSpinRotation (-θ) :=
     finiteCutoffContinuumBornDysonAngularGreenEntryKernel_eq_spinRotation
       side v m probeEnergy broadening disorderStrength hbar pMax radius θ p
   have hU0 : inPlaneSpinRotation 0 = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [inPlaneSpinRotation]
-  have hU0inv : inPlaneSpinRotationInverse 0 = 1 := by
-    simpa only [hU0, one_mul] using inPlaneSpinRotation_mul_inverse 0
   have hpoint0 (p : ℝ) : angular 0 p = base p := by
-    simpa only [hU0, hU0inv, one_mul, mul_one] using hpoint 0 p
+    simpa only [neg_zero, hU0, one_mul, mul_one] using hpoint 0 p
   ext i j
   rw [finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral,
     inPlaneSpinRotation_conjugate_apply,
@@ -253,10 +251,10 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
     inPlaneSpinRotation angle i i *
       ((((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax, angular 0 p i j) *
-      inPlaneSpinRotationInverse angle j j
+      inPlaneSpinRotation (-angle) j j
   have hentry (p : ℝ) :
       angular angle p i j = inPlaneSpinRotation angle i i * angular 0 p i j *
-        inPlaneSpinRotationInverse angle j j := by
+        inPlaneSpinRotation (-angle) j j := by
     have h := congrArg (fun M : Matrix2 => M i j) (hpoint angle p)
     rw [inPlaneSpinRotation_conjugate_apply, ← hpoint0 p] at h
     exact h
