@@ -64,8 +64,9 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
       ∑ x : Site, ∑ y : Site, A x y := Finset.sum_comm
   have hH : boundedHoppingHamiltonian K = ∑ x : Site, ∑ y : Site, A x y := by
     change D K.operator = _
-    rw [K.operator_eq_sum_matrixUnit]
-    simp only [map_sum, A]
+    rw [Finsupp.eq_sum_matrixUnit K.operator]
+    simp only [LocallyFiniteOperator.operator_single, one_smul,
+      LocallyFiniteOperator.amplitude_eq, map_sum, A]
   unfold boundedDirectionalPeierlsHamiltonian
   simp only [mul_zero, boundedPeierlsBondHamiltonian, LocallyFiniteOperator.peierlsBondHamiltonian_zero,
     map_add]
