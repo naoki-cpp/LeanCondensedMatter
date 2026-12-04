@@ -21,12 +21,6 @@ variable {R : Type*} [Field R]
 noncomputable def normalizeByConstantCoeff (Z : PowerSeries R) : PowerSeries R :=
   C (constantCoeff Z)⁻¹ * Z
 
-/-- Coefficients of a normalized series are scaled by the inverse constant coefficient. -/
-@[simp]
-theorem coeff_normalizeByConstantCoeff (Z : PowerSeries R) (n : ℕ) :
-    coeff n (normalizeByConstantCoeff Z) = (constantCoeff Z)⁻¹ * coeff n Z := by
-  simp [normalizeByConstantCoeff]
-
 /-- A power series normalized by a nonzero constant coefficient has constant coefficient `1`. -/
 theorem constantCoeff_normalizeByConstantCoeff {Z : PowerSeries R}
     (hZ : constantCoeff Z ≠ 0) :
