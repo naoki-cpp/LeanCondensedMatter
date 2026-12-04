@@ -73,8 +73,7 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
       (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by
         dsimp [ν]
         push_cast
-        field_simp [ne_of_gt hβ]
-        <;> ring]
+        field_simp [ne_of_gt hβ]]
     exact Complex.exp_nat_mul_two_pi_mul_I n
   let d (mn : ι × ι) := table.energy mn.1 - table.energy mn.2
   let w (mn : ι × ι) := (table.probability mn.1 : ℂ) *
