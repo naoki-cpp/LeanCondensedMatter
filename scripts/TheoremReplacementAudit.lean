@@ -78,25 +78,21 @@ private def collectCandidates : CommandElabM (Array Candidate × NameSet) := do
     return (candidates.push { name := declName, moduleName, theoremInfo },
       theoremNames.insert declName)
 
-private def directProjectTheoremDependencyNames
-    (projectTheorems : NameSet) (declName : Name) (value : Expr) : Array Name :=
-  value.foldConsts #[] fun dependency dependencies =>
-    if dependency != declName && projectTheorems.contains dependency &&
-        !dependencies.contains dependency then
-      dependencies.push dependency
-    else
-      dependencies
-
-private def directMathlibTheoremDependencyNames
-    (env : Environment) (declName : Name) (value : Expr) : Array Name :=
-  value.foldConsts #[] fun dependency dependencies =>
-    if dependency == declName || dependencies.contains dependency then
-      dependencies
+/-- Classify direct theorem dependencies in one traversal of the proof.
+`Expr.foldConsts` visits each constant name once, preserving first-visit order. -/
+private def directTheoremDependencyNames
+    (env : Environment) (projectTheorems : NameSet) (declName : Name)
+    (value : Expr) : Array Name × Array Name :=
+  value.foldConsts (#[], #[]) fun dependency acc =>
+    let (project, mathlib) := acc
+    if dependency == declName then acc
+    else if projectTheorems.contains dependency then
+      (project.push dependency, mathlib)
     else
       match env.find? dependency, declarationModule? env dependency with
       | some (.thmInfo _), some moduleName =>
-          if mathlibModule? moduleName then dependencies.push dependency else dependencies
-      | _, _ => dependencies
+          if mathlibModule? moduleName then (project, mathlib.push dependency) else acc
+      | _, _ => acc
 
 private def theoremCandidate? (env : Environment) (declName : Name) : Option Candidate := do
   let some (.thmInfo theoremInfo) := env.find? declName | none
@@ -252,13 +248,6 @@ private def discoverMathlibCandidates (index : MathlibDiscoveryIndex) (cache : D
     slots (fun candidate => discoveryExactKey candidate != exactKey)
   return (selectedExact ++ selectedCoarse, shapeMatches, cache)
 
-private def sameArgumentHeadSketch
-    (left right : Array (Option Name)) : Bool := Id.run do
-  if left.size != right.size then return false
-  for i in [:left.size] do
-    if left[i]! != right[i]! then return false
-  return true
-
 private def compatibleResultShape (source target : PreparedCandidate) : Bool :=
   source.resultHead == target.resultHead && source.resultArity == target.resultArity
 
@@ -338,7 +327,7 @@ private def auditTarget
   for source in sources do
     let equivalent ←
       if source.binderCount == target.binderCount &&
-          sameArgumentHeadSketch source.argumentHeads target.argumentHeads then
+          source.argumentHeads == target.argumentHeads then
         statementDefEq source.candidate target.candidate
       else
         pure false
@@ -369,8 +358,8 @@ private def collectAuditEntries
   let mut verificationMs := 0
   for target in prepared do
     let discoveryStart ← IO.monoMsNow
-    let dependencyNames := directProjectTheoremDependencyNames
-      projectTheorems target.candidate.name target.candidate.theoremInfo.value
+    let (dependencyNames, mathlibDependencyNames) := directTheoremDependencyNames
+      env projectTheorems target.candidate.name target.candidate.theoremInfo.value
     let sources := dependencyNames.foldl (init := #[]) fun sources dependency =>
       match byName.find? dependency with
       | none => sources
@@ -381,8 +370,6 @@ private def collectAuditEntries
             sources
           else
             sources.push source
-    let mathlibDependencyNames := directMathlibTheoremDependencyNames
-      env target.candidate.name target.candidate.theoremInfo.value
     let mathlibDependencySources := mathlibDependencyNames.foldl (init := #[]) fun sources dependency =>
       match theoremCandidate? env dependency with
       | none => sources
