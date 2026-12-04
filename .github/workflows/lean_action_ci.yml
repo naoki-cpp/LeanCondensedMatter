@@ -148,16 +148,24 @@ jobs:
       - name: Enable resilient elan downloads
         run: bash .github/scripts/enable_curl_retry.sh
 
-      - name: Build Lean library
-        id: lean-build
+      - name: Set up Lean and dependency cache
         uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
         with:
-          # Keep the whole library warning-free, including modules unchanged by the PR.
-          build: true
-          build-args: "--wfail"
+          build: false
+          test: false
           lint: false
           use-github-cache: false
           use-mathlib-cache: auto
+
+      # Run Lake directly so a failing build is not hidden in lean-action's
+      # nested output group. tee preserves the log independently of the UI.
+      - name: Build Lean library
+        id: lean-build
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/lean-ci-logs"
+          lake build --wfail 2>&1 | tee "$RUNNER_TEMP/lean-ci-logs/build.log"
 
       # Save the full build before optional advisory work can fail or be cancelled.
       - name: Save project build cache
@@ -169,20 +177,28 @@ jobs:
 
       - name: Validate theorem replacement search
         if: needs.changes.outputs.advisory == 'true'
-        run: lake env lean scripts/TheoremReplacementAudit.lean
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean scripts/TheoremReplacementAudit.lean 2>&1 | tee "$RUNNER_TEMP/lean-ci-logs/replacement.log"
 
       - name: Generate and validate declaration graph
         if: needs.changes.outputs.advisory == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/generate_declaration_catalog.py
-          python3 scripts/check_declaration_catalog.py
-          python3 -m unittest discover -s scripts -p 'test_declaration_catalog.py'
+          {
+            python3 -u scripts/generate_declaration_catalog.py
+            python3 -u scripts/check_declaration_catalog.py
+            python3 -u -m unittest discover -s scripts -p 'test_declaration_catalog.py'
+          } 2>&1 | tee "$RUNNER_TEMP/lean-ci-logs/catalog.log"
 
       - name: Merge theorem replacement findings
         if: needs.changes.outputs.advisory == 'true'
-        run: python3 scripts/merge_theorem_replacements.py
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 scripts/merge_theorem_replacements.py 2>&1 | tee "$RUNNER_TEMP/lean-ci-logs/merge-replacements.log"
 
       # The declaration audits now take seconds. Reuse the built library and
       # Mathlib installation instead of provisioning three additional runners.
@@ -191,17 +207,35 @@ jobs:
       - name: Check duplicate declarations
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
         timeout-minutes: 15
-        run: lake env lean scripts/CheckDuplicates.lean
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean scripts/CheckDuplicates.lean 2>&1 | tee "$RUNNER_TEMP/lean-ci-logs/duplicates.log"
 
       - name: Check compiled declarations for sorryAx
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
         timeout-minutes: 15
-        run: lake env lean scripts/CheckNoSorry.lean
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean scripts/CheckNoSorry.lean 2>&1 | tee "$RUNNER_TEMP/lean-ci-logs/sorry.log"
 
       - name: Lint public library
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
         timeout-minutes: 15
-        run: lake lint
+        shell: bash
+        run: |
+          set -o pipefail
+          lake lint 2>&1 | tee "$RUNNER_TEMP/lean-ci-logs/lint.log"
+
+      - name: Upload failed Lean build and audit logs
+        if: ${{ failure() && !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lean-ci-logs
+          path: ${{ runner.temp }}/lean-ci-logs/*.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Report Lean cache footprint
         if: always()
@@ -238,12 +272,25 @@ jobs:
           SOURCE_CHECKS_RESULT: ${{ needs.source-checks.result }}
           BUILD_RESULT: ${{ needs.build.result }}
         run: |
-          test "$CHANGES_RESULT" = success
+          check_result() {
+            if [ "$2" != success ]; then
+              echo "::error::$1 job: $2. Open that job's log for the original diagnostics."
+              return 1
+            fi
+          }
+          failed=0
+          check_result changes "$CHANGES_RESULT" || failed=1
           if [ "$SOURCE_RELATED" = true ]; then
-            test "$SOURCE_CHECKS_RESULT" = success
+            check_result source-checks "$SOURCE_CHECKS_RESULT" || failed=1
           fi
           if [ "$LEAN_RELATED" = true ] || [ "$ADVISORY_RELATED" = true ]; then
-            test "$BUILD_RESULT" = success
+            check_result build "$BUILD_RESULT" || failed=1
+            if [ "$BUILD_RESULT" = failure ]; then
+              echo "If available, download lean-ci-logs from the workflow run's Artifacts section."
+            fi
+          fi
+          if [ "$failed" != 0 ]; then
+            exit 1
           fi
           if [ "$SOURCE_RELATED" != true ] && [ "$LEAN_RELATED" != true ] && [ "$ADVISORY_RELATED" != true ]; then
             echo "No source-architecture, Lean-build, or advisory checks were needed."
