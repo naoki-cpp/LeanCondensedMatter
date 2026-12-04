@@ -196,13 +196,13 @@ either from explicit lag integrability or from a positive switching rate for bou
 The observation-time source value is factored out; real harmonic quadratures retain their own
 source-dependent contact factors.
 
-`Fermionic.Transport.ChargeCurrentChannel` supplies `boundedDirectionalResponseChannel`: measured and source operators
-are the directional current, and observable variation is the Peierls contact operator.
-`boundedMixedDirectionalResponseChannel_eq_properCurrent` identifies the entire unit-source
-charge channel with the proper-current channel for the scalar one-body observable `q • 1`.
-The bond-sum charge representation is retained for its geometric covariance and existing
-consumers; the equality includes the mixed Peierls contact. Spectral
-response and finite-volume conductivity consume the channel directly. Frequency, switching-rate,
+`Fermionic.Transport.ChargeCurrentChannel` supplies the common
+`boundedProperCurrentDirectionalResponseChannel`. The charge conductivity, Kubo–Greenwood and
+Kubo–Bastin consumers instantiate it directly with the scalar one-body observable `q • 1`,
+equal measured/source directions, and unit source profile.
+`boundedChargeResponseData_eq_properCurrent` identifies its three fields with the original
+bond-sum charge response data, including the mixed Peierls contact. The bond-level operators
+remain available for geometric covariance and other operator-level identities. Frequency, switching-rate,
 and volume limits remain distinct, and the finite stationary lag identity requires nonnegative
 observation time.
 
