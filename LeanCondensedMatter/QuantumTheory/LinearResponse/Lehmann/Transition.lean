@@ -158,6 +158,38 @@ noncomputable def frequencyTerm
     {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ) : ℂ :=
   lehmannTerm hbar omega eta transition.energyGap transition.weight
 
+end LehmannTransitionData
+
+/-- The ordered Lehmann term in energy units. The time-rate prefactor cancels
+before any matrix-element or transport specialization. -/
+theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
+    (hbar omega eta energyM energyN probabilityM probabilityN : ℝ)
+    (a b : ℂ) (hhbar : hbar ≠ 0) :
+    (orderedLehmannTransitionData hbar energyM energyN probabilityM probabilityN a b).frequencyTerm
+      omega eta =
+      ((probabilityN - probabilityM : ℝ) : ℂ) * a * b /
+        (((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
+          Complex.I * ((hbar : ℂ) * (eta : ℂ))) := by
+  let z : ℂ := ((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
+    Complex.I * ((hbar : ℂ) * (eta : ℂ))
+  have hd : lehmannDenominator hbar omega eta (energyM - energyN) =
+      (-Complex.I / (hbar : ℂ)) * z := by
+    apply Complex.ext <;> simp [lehmannDenominator, z] <;> field_simp [hhbar]; ring
+  have hc : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar
+  have hi : (Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹ = -1 := by
+    rw [neg_div, inv_neg, mul_neg, mul_inv_cancel₀ (div_ne_zero Complex.I_ne_zero hc)]
+  simp only [LehmannTransitionData.frequencyTerm, lehmannTerm,
+    orderedLehmannTransitionData_energyGap, orderedLehmannTransitionData_weight,
+    orderedLehmannEnergyGap, orderedLehmannTransitionWeight, hd, mul_inv_rev]
+  change (Complex.I / (hbar : ℂ)) * _ * a * b * (z⁻¹ * _) = _ / z
+  calc
+    _ = ((Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹) *
+        ((probabilityM - probabilityN : ℝ) : ℂ) * a * b * z⁻¹ := by ring
+    _ = _ := by rw [hi]; push_cast; ring
+
+
+namespace LehmannTransitionData
+
 /-- A transition multiplied by the damped frequency phase, before restricting time to the causal half-line. -/
 noncomputable def adiabaticTimeTerm
     {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta t : ℝ) : ℂ :=

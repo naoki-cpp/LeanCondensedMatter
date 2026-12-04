@@ -39,6 +39,29 @@ theorem eigenbasisGibbsDensityOperator_apply_basis [Nonempty ι]
     diagonalDensityOperator_apply_basis b (eigenbasisBoltzmannWeight E β) hsum
       (eigenbasisBoltzmannWeight_nonneg E β) hZ i
 
+/-- A bounded operator that sends each energy basis vector to zero or a
+scalar multiple of a basis vector at a fixed energy shift intertwines the
+Gibbs density with the corresponding Boltzmann factor. -/
+theorem eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift [Nonempty ι]
+    (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β q : ℝ)
+    (hsum : EigenbasisGibbsSummable E β) (T : H →L[ℂ] H)
+    (hT : ∀ i, T (b i) = 0 ∨
+      ∃ (j : ι) (c : ℂ), T (b i) = c • b j ∧ E i - E j = q) :
+    (eigenbasisGibbsDensityOperator b E β hsum).op.comp T =
+      Complex.exp ((q * β : ℝ) : ℂ) •
+        T.comp (eigenbasisGibbsDensityOperator b E β hsum).op := by
+  apply ContinuousLinearMap.ext_on
+    (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
+  rintro _ ⟨i, rfl⟩
+  rcases hT i with hi | ⟨j, c, hj, hgap⟩
+  · simp [ContinuousLinearMap.comp_apply, hi]
+  · simp only [ContinuousLinearMap.comp_apply, smul_apply,
+      eigenbasisGibbsDensityOperator_apply_basis, map_smul, hj, smul_smul]
+    rw [eigenbasisGibbsProbability_eq_exp_gap_mul E β i j, hgap]
+    simp only [Complex.ofReal_mul, Complex.ofReal_exp]
+    congr 1
+    ring
+
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
 /-- A bounded linear map carrying one energy basis to another intertwines the Gibbs density

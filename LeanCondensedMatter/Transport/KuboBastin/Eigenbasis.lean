@@ -48,23 +48,6 @@ theorem kuboBastinEnergyBroadening_pos
     0 < kuboBastinEnergyBroadening hbar eta := by
   exact mul_pos hhbar heta
 
-/-- The time-rate Lehmann denominator is the retarded energy denominator scaled by `-i/ℏ`. -/
-theorem lehmannDenominator_eq_retardedSpectralShift
-    (hbar omega eta energyₘ energyₙ : ℝ) (hhbar : hbar ≠ 0) :
-    lehmannDenominator hbar omega eta (energyₘ - energyₙ) =
-      (-(Complex.I) / (hbar : ℂ)) *
-        (retardedSpectralParameter
-            (kuboBastinRetardedEnergy hbar omega energyₘ)
-            (kuboBastinEnergyBroadening hbar eta) -
-          (energyₙ : ℂ)) := by
-  apply Complex.ext
-  · simp [lehmannDenominator, retardedSpectralParameter,
-      kuboBastinRetardedEnergy, kuboBastinEnergyBroadening]
-    field_simp [hhbar]
-  · simp [lehmannDenominator, retardedSpectralParameter,
-      kuboBastinRetardedEnergy, kuboBastinEnergyBroadening]
-    field_simp [hhbar]
-    ring
 
 variable
   (system : BoundedFreeSystem H)
@@ -100,19 +83,8 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
       eigenbasisKuboBastinSpectralVertexTerm
         system data measured source omega eta mn := by
   have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
-  have hhbarComplex : (system.hbar : ℂ) ≠ 0 := by
-    exact_mod_cast hhbar
   have hregulator : kuboBastinEnergyBroadening system.hbar eta ≠ 0 :=
     ne_of_gt (kuboBastinEnergyBroadening_pos system.hbar eta system.hbar_pos heta)
-  have hshift :
-      retardedSpectralParameter
-            (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-            (kuboBastinEnergyBroadening system.hbar eta) -
-          (data.energy mn.2 : ℂ) ≠ 0 := by
-    simpa only [retardedSpectralParameter, spectralParameter_retarded_ofRegulator] using
-      spectralParameterOfRegulator_sub_real_ne_zero
-        (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-        (kuboBastinEnergyBroadening system.hbar eta) (data.energy mn.2) hregulator
   have hres :
       retardedResolvent system.hamiltonian.1
           (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
@@ -140,16 +112,19 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
           (data.energy mn.2 : ℂ))⁻¹ := by
     rw [hres, inner_smul_right]
     simp [inner_self_eq_norm_sq_to_K, data.basis.orthonormal.norm_eq_one]
-  unfold LehmannTransitionData.frequencyTerm lehmannTerm
-  simp only [eigenbasisTransitionData_energyGap, orderedLehmannEnergyGap]
-  rw [lehmannDenominator_eq_retardedSpectralShift
-    system.hbar omega eta (data.energy mn.1) (data.energy mn.2) hhbar]
+  rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
+    _ _ _ _ _ _ _ _ _ hhbar]
   unfold eigenbasisKuboBastinSpectralVertexTerm eigenbasisKuboBastinVertexTransitionFactor
-  simp only [← mul_assoc]
-  rw [hinner]
-  simp only [eigenbasisTransitionData,
-    orderedLehmannTransitionData_weight, orderedLehmannTransitionWeight]
-  field_simp [hhbar, hhbarComplex, hshift]
+  rw [hinner, show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
+      (system.hbar : ℂ) * (omega : ℂ) + Complex.I * ((system.hbar : ℂ) * (eta : ℂ)) =
+      retardedSpectralParameter
+        (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
+        (kuboBastinEnergyBroadening system.hbar eta) - (data.energy mn.2 : ℂ) by
+    apply Complex.ext <;>
+      simp [retardedSpectralParameter, kuboBastinRetardedEnergy,
+        kuboBastinEnergyBroadening]; ring]
+  push_cast
+  ring
 
 end
 end Transport
