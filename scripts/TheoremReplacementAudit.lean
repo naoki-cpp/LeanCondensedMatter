@@ -233,7 +233,7 @@ private def auditTarget
     replacements.qsort fun left right => left.name < right.name)
 
 private structure DiscoveryResult where
-  matches : Nat := 0
+  matchCount : Nat := 0
   probes : Nat := 0
   equivalent : Array String := #[]
   replacements : Array ReplacementCandidate := #[]
@@ -247,8 +247,8 @@ private def nativeCandidateCloses (root : Expr) (locals : Array Expr)
     let ((goal, mctx), (name, modifier)) := candidate
     setMCtx mctx
     try
-      let lemma ← LibrarySearch.mkLibrarySearchLemma name modifier
-      let subgoals ← goal.apply lemma { allowSynthFailures := true }
+      let thm ← LibrarySearch.mkLibrarySearchLemma name modifier
+      let subgoals ← goal.apply thm { allowSynthFailures := true }
       unless ← closeReplacementSubgoals subgoals locals do return false
       let proof ← instantiateMVars root
       return !proof.hasExprMVar && proof.foldConsts true (fun name ok => ok && allowed name)
@@ -283,7 +283,7 @@ private def discoverReplacements (target : Candidate)
         let some source := theoremCandidate? env name | continue
         unless isProject || mathlibModule? source.moduleName do continue
         let mut stats := if isProject then project else mathlib
-        stats := { stats with matches := stats.matches + 1 }
+        stats := { stats with matchCount := stats.matchCount + 1 }
         if stats.probes < maxDiscoveryProbesPerTarget && !found.contains name then
           stats := { stats with probes := stats.probes + 1 }
           if ← withTransparency .reducible <| nativeCandidateCloses root locals allowed candidate then
@@ -336,7 +336,7 @@ private def collectAuditEntries
       moduleName := target.candidate.moduleName.toString
       proofDependencies := (dependencyNames.map Name.toString).qsort fun left right => left < right
       probedCandidateCount := sources.size + projectDiscovery.probes
-      projectDiscoveryShapeMatches := projectDiscovery.matches
+      projectDiscoveryShapeMatches := projectDiscovery.matchCount
       projectDiscoveryProbedCandidateCount := projectDiscovery.probes
       definitionallyEquivalentTo := (defEq ++ projectDiscovery.equivalent).qsort (· < ·)
       replacementCandidates := (replacements ++ projectDiscovery.replacements).qsort
@@ -344,7 +344,7 @@ private def collectAuditEntries
       mathlibProofDependencies :=
         (mathlibDependencyNames.map Name.toString).qsort fun left right => left < right
       mathlibProbedCandidateCount := mathlibDependencySources.size + mathlibDiscovery.probes
-      mathlibDiscoveryShapeMatches := mathlibDiscovery.matches
+      mathlibDiscoveryShapeMatches := mathlibDiscovery.matchCount
       mathlibDiscoveryProbedCandidateCount := mathlibDiscovery.probes
       mathlibDefinitionallyEquivalentTo := (mathlibDefEq ++ mathlibDiscovery.equivalent).qsort (· < ·)
       mathlibReplacementCandidates := (mathlibReplacements ++ mathlibDiscovery.replacements).qsort
