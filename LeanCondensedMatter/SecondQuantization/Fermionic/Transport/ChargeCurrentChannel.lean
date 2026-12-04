@@ -112,6 +112,63 @@ theorem boundedProperCurrentDirectionalResponseChannel_peierls
     exact hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
       G source (hbar : ℂ) (q : ℂ) K c (boundedOneBodyOperator D)
 
+/-- The unit-source charge-current response is the proper-current response of
+the scalar one-body charge observable. Both the measured current and the
+Peierls contact agree, not just the retarded kernel. The identity uses the
+actual finite lattice position, not a momentum-diagonal position ansatz. -/
+theorem boundedMixedDirectionalResponseChannel_eq_properCurrent
+    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (K : LocallyFiniteOperator ℂ Site) (q : ℝ) :
+    boundedMixedDirectionalResponseChannel system geometry measured source K q =
+      boundedProperCurrentDirectionalResponseChannel geometry measured source K
+        system.hbar q ((q : ℂ) • 1) 1 := by
+  let X := geometry.directionalPosition measured
+  let Y := geometry.directionalPosition source
+  let c := QuantumTheory.PeierlsPhase.peierlsCoupling (system.hbar : ℂ) (q : ℂ)
+  let z := QuantumTheory.ConservationLaw.heisenbergScale system.hbar
+  let F := boundedOneBodyOperator (Site := Site)
+  have hz : z * (q : ℂ) = c := by
+    dsimp [z, c, QuantumTheory.ConservationLaw.heisenbergScale,
+      QuantumTheory.PeierlsPhase.peierlsCoupling]
+    ring
+  have hD : LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1) = (q : ℂ) • X := by
+    change LinearMap.symmetrizedProductBilinear (K := ℂ) _ X ((q : ℂ) • 1) = _
+    rw [map_smul, LinearMap.symmetrizedProduct_one_right]
+  have hJ : boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K =
+      F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1)) := by
+    rw [boundedDirectionalCurrent_eq_positionCommutator,
+      QuantumTheory.ConservationLaw.properCurrent, hD,
+      QuantumTheory.ConservationLaw.heisenbergEvolution_apply]
+    change c • F ⁅K.operator, X⁆ = F (z • ⁅K.operator, (q : ℂ) • X⁆)
+    rw [lie_smul, map_smul, map_smul, smul_smul, hz]
+  have hC : boundedMixedDirectionalContact geometry measured source (system.hbar : ℂ) (q : ℂ) K =
+      z • ⁅-boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K,
+        F ((q : ℂ) • X)⁆ := by
+    rw [boundedMixedDirectionalContact_eq_doublePositionCommutator,
+      boundedDirectionalCurrent_eq_positionCommutator]
+    change (-c ^ 2) • F ⁅⁅K.operator, Y⁆, X⁆ =
+      z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆
+    rw [map_smul, neg_smul, smul_lie, lie_smul, ← LieHom.map_lie]
+    simp only [smul_smul]
+    have hcoeff : -c ^ 2 = z * (-c * (q : ℂ)) := by
+      calc
+        _ = -(z * (q : ℂ)) ^ 2 := by rw [hz]
+        _ = z * (-(z * (q : ℂ)) * (q : ℂ)) := by ring
+        _ = _ := by rw [hz]
+    rw [hcoeff]
+  unfold boundedMixedDirectionalResponseChannel boundedProperCurrentDirectionalResponseChannel
+  change { measured := boundedDirectionalCurrent geometry measured (system.hbar : ℂ) (q : ℂ) K
+           source := boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K
+           observableVariation := boundedMixedDirectionalContact geometry measured source
+             (system.hbar : ℂ) (q : ℂ) K } =
+    { measured := F (QuantumTheory.ConservationLaw.properCurrent system.hbar K.operator X ((q : ℂ) • 1))
+      source := boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K
+      observableVariation := (((1 : ℝ) : ℂ) •
+        (z • ⁅-boundedDirectionalCurrent geometry source (system.hbar : ℂ) (q : ℂ) K,
+          F (LinearMap.symmetrizedProduct (K := ℂ) X ((q : ℂ) • 1))⁆)) }
+  rw [hD, Complex.ofReal_one, one_smul, hJ, hC]
+
 end
 end Transport
 end Fermionic
