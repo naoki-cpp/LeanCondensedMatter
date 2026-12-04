@@ -44,7 +44,7 @@ variable {Mode : Type*}
 
 /-- The relative permutation between fixed and mixed component shuffles carries exactly the fixed
 external regrouping sign and the residual mixed inter-component crossing sign. -/
-theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter
+private theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter
     {E n : ℕ}
     (d : ExternalInsertionWickDiagram Mode E n)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
@@ -95,7 +95,7 @@ variable [LinearOrder Mode] [Fintype Mode]
 
 /-- The concrete mixed pairing evaluation factors into the residual mixed inter-component fermionic
 sign and the standalone mixed pairing values of all connected components. -/
-theorem ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components
+private theorem ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components
     {E n : ℕ}
     (d : ExternalInsertionWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ)
