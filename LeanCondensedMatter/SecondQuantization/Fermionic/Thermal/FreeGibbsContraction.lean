@@ -38,9 +38,9 @@ theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
   have hpair := hbridge.trans (grandCanonicalGibbsDensityOperator_expectation_pair ε β μ
     (eigenbasisGibbsSummable_of_finite
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (CompletedThermalLadder.annihilate i) (CompletedThermalLadder.create j))
-  simp only [CompletedThermalLadder.gibbsFactor_annihilate,
-    CompletedThermalLadder.anticommutatorValue] at hpair
+    (Common.FieldLabel.annihilation i) (Common.FieldLabel.creation j))
+  simp only [Common.FieldLabel.kmsFactor,
+    Common.FieldLabel.exchangeValue] at hpair
   rw [hpair]
   by_cases hij : i = j
   · simp [hij, add_comm]
@@ -82,11 +82,11 @@ theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate
         (annihilate i) (annihilate j) (completedAnnihilate i) (completedAnnihilate j)
         (completedAnnihilate_comp_algebraicToCompleted i)
         (completedAnnihilate_comp_algebraicToCompleted j))
-  simpa only [CompletedThermalLadder.anticommutatorValue, mul_zero] using
+  simpa only [Common.FieldLabel.exchangeValue, mul_zero] using
     hbridge.trans (grandCanonicalGibbsDensityOperator_expectation_pair ε β μ
       (eigenbasisGibbsSummable_of_finite
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-      (CompletedThermalLadder.annihilate i) (CompletedThermalLadder.annihilate j))
+      (Common.FieldLabel.annihilation i) (Common.FieldLabel.annihilation j))
 
 /-- **Anomalous contractions vanish.** The expectation of two creation operators is zero, for the
 same particle-number selection rule. -/
@@ -103,11 +103,11 @@ theorem grandCanonicalFiniteGibbsExpectation_create_comp_create
         (create i) (create j) (completedCreate i) (completedCreate j)
         (completedCreate_comp_algebraicToCompleted i)
         (completedCreate_comp_algebraicToCompleted j))
-  simpa only [CompletedThermalLadder.anticommutatorValue, mul_zero] using
+  simpa only [Common.FieldLabel.exchangeValue, mul_zero] using
     hbridge.trans (grandCanonicalGibbsDensityOperator_expectation_pair ε β μ
       (eigenbasisGibbsSummable_of_finite
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-      (CompletedThermalLadder.create i) (CompletedThermalLadder.create j))
+      (Common.FieldLabel.creation i) (Common.FieldLabel.creation j))
 
 end Fermionic
 end SecondQuantization

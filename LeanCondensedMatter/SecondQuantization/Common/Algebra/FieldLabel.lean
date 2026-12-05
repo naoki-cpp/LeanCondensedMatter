@@ -4,6 +4,8 @@ import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Fin
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
+import Mathlib.Analysis.Complex.Exponential
 
 set_option linter.style.header false
 
@@ -50,6 +52,20 @@ namespace FieldLabel
 def energyShift (ε : Mode → ℝ) : FieldLabel Mode → ℝ
   | .creation i => ε i
   | .annihilation i => -ε i
+
+/-- The free Gibbs rotation factor, independent of the ladder representation and statistics. -/
+noncomputable def kmsFactor (ε : Mode → ℝ) (β : ℝ) : FieldLabel Mode → ℂ
+  | .annihilation i => Complex.exp ((β : ℂ) * (ε i : ℂ))
+  | .creation i => Complex.exp (-(β : ℂ) * (ε i : ℂ))
+
+/-- Scalar coefficient of the exchange bracket of two ladder fields. -/
+noncomputable def exchangeValue [DecidableEq Mode] (s : Statistics) :
+    FieldLabel Mode → FieldLabel Mode → ℂ
+  | .annihilation i, .creation j => if i = j then 1 else 0
+  | .creation i, .annihilation j => if i = j then
+      (match s with | .boson => -1 | .fermion => 1) else 0
+  | .annihilation _, .annihilation _ => 0
+  | .creation _, .creation _ => 0
 
 /-- Realize a ladder field using arbitrary creation and annihilation maps. -/
 @[simp]
