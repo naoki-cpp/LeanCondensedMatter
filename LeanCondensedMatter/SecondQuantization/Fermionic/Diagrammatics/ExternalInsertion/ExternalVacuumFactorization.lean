@@ -124,7 +124,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     let leftKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
       ext.externalLabel externalTime
       (fun v => ext.vertexLabel (T.orderIsoOfFin rfl v)) (σ ∘ fT)
-    let rightKernel := flatVertexLegPairValue ε β
+    let rightKernel := flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
       (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)
     StrictAnti (σ ∘ f) →
       (d.pairingInMixedOrder externalTime σ).evaluation
@@ -196,7 +196,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
         ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
     change externalInsertionMixedTimeOrderedAtomicPairValue ε β
       d.externalLabel externalTime d.vertexLabelSequence σ _ _ =
-        flatVertexLegPairValue ε β
+        flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
           (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f) pr.1.1 pr.1.2
     rw [← hvertices]
     simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
@@ -307,7 +307,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
       (T.orderIsoOfFin rfl).toEquiv.symm.trans
         (Equiv.subtypeUnivEquiv
           (fun i : Fin T.card => Finset.mem_univ i)).symm
-    let vacuumKernel := flatVertexLegPairValue ε β
+    let vacuumKernel := flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
       (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)
     let vacuumValue : ℂ :=
       (vac.pairingInOrder 2 order).evaluation

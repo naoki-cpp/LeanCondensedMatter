@@ -295,7 +295,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.continuous_matrixCoeff_interactionPicture_comp_dysonCoeff` — general
   finite-mode continuity theorem for matrix coefficients of an interaction-picture operator composed
   with a Dyson coefficient, stated for arbitrary interaction `V` rather than the quartic consumer.
-- `SecondQuantization.Fermionic.continuous_matrixCoeff_quarticVertexSequenceInteractionPicture` — joint continuity of
+- `SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture` — joint continuity of
   matrix coefficients of the quartic vertex sequence for arbitrary mode types; this follows from
   the Common scalar-time-factor decomposition without finite intermediate-state sums.
 - `Combinatorics.Pairing.insertFirstPair_eraseZeroPair` — canonical erase/insert round-trip law:
@@ -403,7 +403,7 @@ using a zero-consumer signal as grounds for changing its retention.
   component amplitudes. Includes the two-external case without a strict-time assumption.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
-- `SecondQuantization.Fermionic.continuous_quarticLegPairingEvaluation` — continuity of the common flattened-leg evaluator at arbitrary chemical potential.
+- `SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation` — continuity of the common flattened-leg evaluator at arbitrary chemical potential.
 - `SecondQuantization.Fermionic.fermionSign_toggleOccupation` — Toggling mode `k` flips the
   fermionic sign at `i` exactly when `k` lies before `i`.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
