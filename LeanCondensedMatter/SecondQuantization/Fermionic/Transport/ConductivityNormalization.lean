@@ -58,18 +58,35 @@ theorem boundedChargeResponseData_eq_properCurrent
   have hc : c ^ 2 = z * ((q : ℂ) * c) := by
     rw [← hz]
     ring
-  change ResponseChannel.mk
-      (c • F ⁅K.operator, X⁆) (c • F ⁅K.operator, Y⁆)
-      (-(c ^ 2) • F ⁅⁅K.operator, Y⁆, X⁆) =
-    ResponseChannel.mk
-      (z • ⁅F K.operator, F ((q : ℂ) • X)⁆) (c • F ⁅K.operator, Y⁆)
-      (((1 : ℝ) : ℂ) • (z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆))
-  have hJ : c • F ⁅K.operator, X⁆ = z • ⁅F K.operator, F ((q : ℂ) • X)⁆ := by
-    rw [F.map_lie K.operator X, F.map_smul, lie_smul, smul_smul, hz]
-  have hC : -(c ^ 2) • F ⁅⁅K.operator, Y⁆, X⁆ =
-      z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆ := by
-    rw [F.map_lie ⁅K.operator, Y⁆ X, F.map_smul]
+  have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
+  have hJ : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
+      z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
+    have hcurrent : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
+        c • F ⁅K.operator, X⁆ := rfl
+    have hL : F ⁅K.operator, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
+      F.map_lie K.operator X
+    rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
+  have hC : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
+      z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
+        F ((q : ℂ) • X)⁆ := by
+    let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K.operator, Y⁆
+    have hcontact : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
+        (-(c ^ 2)) • F ⁅P, X⁆ := rfl
+    have hsource : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
+        c • F P := rfl
+    rw [hcontact, hsource, hq, F.map_lie P X]
     simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hc]
+  unfold ResponseChannel.ofDisplacement
+  change ResponseChannel.mk
+      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured)
+      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
+      (boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source) =
+    ResponseChannel.mk
+      (z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆)
+      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
+      (((1 : ℝ) : ℂ) •
+        (z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
+          F ((q : ℂ) • X)⁆))
   rw [Complex.ofReal_one, one_smul, hJ, hC]
 
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
