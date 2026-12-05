@@ -104,7 +104,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
@@ -300,7 +300,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=

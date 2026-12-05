@@ -27,7 +27,7 @@ theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ)
     (p : Fin (2 * (2 * ((Finset.univ : Finset (Fin N)) \ T).card))) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let splitting :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
         (orderedLegToDiagramLeg S order)).trans
@@ -56,7 +56,7 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
     {E N : ℕ} (T : Finset (Fin N))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
     let splitting :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
@@ -127,7 +127,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orde
       ((Finset.univ : Finset (Fin N)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let splitting :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
         (orderedLegToDiagramLeg S order)).trans
@@ -217,7 +217,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let split :=
@@ -246,7 +246,7 @@ theorem externalInsertionLeftMixedPosition_split_strictMono
     {E n : ℕ} (T : Finset (Fin n))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let split :=

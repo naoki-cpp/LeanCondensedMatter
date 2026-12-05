@@ -51,7 +51,7 @@ noncomputable def ExternalInsertionWickDiagram.orderedDysonAmplitude
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
-    (order : QuarticVertexOrder (Finset.univ : Finset (Fin n))) : ℂ :=
+    (order : (Fin (Finset.univ : Finset (Fin n)).card ≃ ↥(Finset.univ : Finset (Fin n)))) : ℂ :=
   intervalIntegral.orderedSimplexIntegral
     (Finset.univ : Finset (Fin n)).card β
     (fun τ =>
@@ -116,7 +116,7 @@ theorem ExternalInsertionWickDiagram.orderedDysonAmplitude_slotCongr
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
-    (order : QuarticVertexOrder (Finset.univ : Finset (Fin n))) :
+    (order : (Fin (Finset.univ : Finset (Fin n)).card ≃ ↥(Finset.univ : Finset (Fin n)))) :
     d.orderedDysonAmplitude ε β g externalTime order =
       ExternalInsertionWickDiagram.orderedDysonAmplitude (d.slotCongr e) ε β g externalTime
         (order.trans e) := by

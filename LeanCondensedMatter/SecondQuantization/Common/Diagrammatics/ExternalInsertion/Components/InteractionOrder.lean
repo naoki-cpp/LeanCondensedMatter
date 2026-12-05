@@ -60,7 +60,7 @@ noncomputable def ExternalInsertionDiagram.assembleInteractionOrder
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (orders : d.ComponentInteractionOrders)
     (shuffle : d.ComponentInteractionOrderShuffle) :
-    QuarticVertexOrder S :=
+    (Fin S.card ≃ ↥S) :=
   assembleFamilyOrderOfSize
     (fun B : d.vertexGraph.componentPartition.parts =>
       ↥(interactionSector
@@ -142,7 +142,7 @@ theorem ExternalInsertionDiagram.assembleInteractionOrder_eq_canonicalRelabel
   let size : d.vertexGraph.componentPartition.parts → ℕ :=
     fun B => (interactionSector (B : Finset (ExternalInsertionVertex E S))).card
   let ambient := interactionSectorComponentEquiv d.vertexGraph
-  let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+  let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
   let e := familyOrderDecompositionEquivOfSize (total := S.card) family size
     (fun B => Fintype.card_coe
       (interactionSector (B : Finset (ExternalInsertionVertex E S)))) ambient
@@ -199,7 +199,7 @@ theorem ExternalInsertionDiagram.canonicalComponentInteractionShuffle_owner
         ((S.orderIsoOfFin rfl).toEquiv v)).1 := by
   classical
   let σ := d.canonicalComponentInteractionShuffle
-  let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+  let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
   have hglobal : d.assembleInteractionOrder
       d.canonicalComponentInteractionOrders σ = order := by
     simpa [σ, order, FamilySlotShuffleTo.ambientRelabel] using

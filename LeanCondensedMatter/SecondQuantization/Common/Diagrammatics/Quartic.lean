@@ -54,9 +54,6 @@ noncomputable instance ConnectedQuarticDiagram.instFintype {Label : Type*} [Fint
 
 variable {Label : Type*} {N : ℕ}
 
-/-- A bijection between ordered slots and vertices of a finite vertex set. -/
-abbrev QuarticVertexOrder (S : Finset (Fin N)) := Fin S.card ≃ ↥S
-
 /-- The flattened-leg equivalence induced by a vertex order. -/
 noncomputable def orderedLegToDiagramLeg (S : Finset (Fin N)) {k : ℕ}
     (order : Fin k ≃ ↥S) :

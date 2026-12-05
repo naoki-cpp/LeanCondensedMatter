@@ -146,7 +146,7 @@ order-preserving shuffle of those local slots. In particular, blocks
 with no interaction vertices retain their unique empty local order. -/
 noncomputable def ExternalInsertionBlockLayout.interactionOrderDecompositionEquiv
     (layout : ExternalInsertionBlockLayout E N) :
-    QuarticVertexOrder (Finset.univ : Finset (Fin N)) ≃
+    (Fin (Finset.univ : Finset (Fin N)).card ≃ ↥(Finset.univ : Finset (Fin N))) ≃
       FamilyOrdersOf
         (fun B : layout.partition.parts =>
           ↥(layout.interactionBlock (Finset.univ : Finset (Fin N)) B))
@@ -172,7 +172,7 @@ assignment-shuffle statement: it simultaneously handles every local
 interaction order and interleaving, including empty blocks. -/
 theorem ExternalInsertionBlockLayout.interactionOrderDecomposition_owner
     (layout : ExternalInsertionBlockLayout E N)
-    (order : QuarticVertexOrder (Finset.univ : Finset (Fin N)))
+    (order : (Fin (Finset.univ : Finset (Fin N)).card ≃ ↥(Finset.univ : Finset (Fin N))))
     (v : Fin (Finset.univ : Finset (Fin N)).card) :
     ((layout.interactionOrderDecompositionEquiv order).2.slotEquiv.symm v).1 =
       layout.interactionOwner (order v).1 := by

@@ -82,7 +82,7 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
 theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ}
     (s : Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
     {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
-    (order : QuarticVertexOrder S) (τ : Fin S.card → ℝ) :
+    (order : (Fin S.card ≃ ↥S)) (τ : Fin S.card → ℝ) :
     orderedVertexPairingEvaluation (Leg := fun _ : Label => Fin 4) s field kernel d order τ =
       (d.pairingInOrder order).evaluation ((d.pairingInOrder order).weight s)
         (fun a b =>
@@ -220,7 +220,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
   simp_rw [vertexDysonAmplitude, orderedVertexPairingEvaluation_eq_quartic, Finset.mul_sum]
   rw [Finset.sum_comm]
   calc
-    _ = ∑ order : QuarticVertexOrder S,
+    _ = ∑ order : (Fin S.card ≃ ↥S),
           ∑ d : QuarticDiagram L N S, A (quarticDiagramEquivOrderedData order d) := by
         apply Finset.sum_congr rfl
         intro order _
@@ -228,7 +228,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
         intro d _
         rw [d.vertexWeight_eq_prod_vertexLabel_order g order]
         rfl
-    _ = ∑ _order : QuarticVertexOrder S, ∑ x, A x :=
+    _ = ∑ _order : (Fin S.card ≃ ↥S), ∑ x, A x :=
       Finset.sum_congr rfl fun order _ => Equiv.sum_comp (quarticDiagramEquivOrderedData order) A
     _ = _ := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,

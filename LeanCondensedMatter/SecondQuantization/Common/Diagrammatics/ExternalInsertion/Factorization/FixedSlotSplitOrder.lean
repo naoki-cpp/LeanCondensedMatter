@@ -43,7 +43,7 @@ private theorem externalInsertionSlotLegSplitting_fixedRight_apply
     {E N : ℕ} (T : Finset (Fin N))
     (v : Fin ((Finset.univ : Finset (Fin N)) \ T).card) (l : Fin 4) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
         (Sum.inr (orderedLegToDiagramLeg S order
           ((orderedQuarticLegEquiv S.card).symm (v, l)))) =
@@ -65,7 +65,7 @@ into the ambient fixed-order external-insertion leg array. -/
 theorem externalInsertionSlotLegSplitting_orderedRight_strictMono
     {E N : ℕ} (T : Finset (Fin N)) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     StrictMono (fun p : Fin (2 * (2 * S.card)) =>
       externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
         (Sum.inr (orderedLegToDiagramLeg S order p))) := by
@@ -98,7 +98,7 @@ private theorem externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_
     (v : ↥T) (l : Fin 4)
     (w : Fin ((Finset.univ : Finset (Fin N)) \ T).card) (k : Fin 4) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
         (Sum.inr (orderedLegToDiagramLeg S order
           ((orderedQuarticLegEquiv S.card).symm (w, k)))) <
@@ -131,7 +131,7 @@ against any given support leg, and vacuum legs never precede external legs. -/
 theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero
     {E N : ℕ} (T : Finset (Fin N)) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     (∑ i : Fin (2 * (2 * T.card + E)),
       ∑ j : Fin (2 * (2 * S.card)),
         if externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
