@@ -79,7 +79,7 @@ def conductivityYX : ℂ :=
     (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
       ((spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ))
       (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z))))
-    (boundedDirectionalCurrent (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ) 1 1 hopping) 1
+    (boundedDirectionalCurrent (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ)) 1
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
@@ -110,8 +110,7 @@ theorem conductivityYX_eq_finiteLehmannTable :
         (spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z))) :=
     finiteSecondQuantization_ofAlgebraic _
   have hB : finiteSecondQuantization B = boundedDirectionalCurrent
-      (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ) 1 1 hopping := by
-    rw [boundedDirectionalCurrent]
+      (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ) := by
     exact (finiteSecondQuantization_ofAlgebraic _).trans
       (map_smul (boundedOneBodyOperator (Site := SpinfulSite Site)) _ _)
   have hoccupied : data.probability occupied = 1 := by

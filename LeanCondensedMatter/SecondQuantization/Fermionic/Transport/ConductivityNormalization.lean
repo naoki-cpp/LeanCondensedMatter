@@ -41,13 +41,12 @@ actual finite lattice position, not a momentum-diagonal position ansatz. -/
 theorem boundedChargeResponseData_eq_properCurrent
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
     (K : LocallyFiniteOperator ℂ Site) (hbar q : ℝ) :
-    ({ measured := boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K
-       source := boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K
-       observableVariation := boundedMixedDirectionalContact geometry measured source
-         (hbar : ℂ) (q : ℂ) K } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
+    ({ measured := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured
+       source := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source
+       observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
       ResponseChannel.ofDisplacement hbar (boundedHoppingHamiltonian K)
         (boundedOneBodyOperator ((q : ℂ) • geometry.directionalPosition measured))
-        (boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K) 1 := by
+        (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) 1 := by
   let X := geometry.directionalPosition measured
   let Y := geometry.directionalPosition source
   let c := QuantumTheory.PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
@@ -57,23 +56,23 @@ theorem boundedChargeResponseData_eq_properCurrent
     dsimp [z, c, QuantumTheory.PeierlsPhase.peierlsCoupling]
     ring
   have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
-  have hJ : boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K =
+  have hJ : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
       z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
-    have hcurrent : boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K =
+    have hcurrent : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
         c • F ⁅K.operator, X⁆ :=
       rfl
     have hL : F ⁅K.operator, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
       F.map_lie K.operator X
     rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
-  have hC : boundedMixedDirectionalContact geometry measured source (hbar : ℂ) (q : ℂ) K =
-      z • ⁅-boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K,
+  have hC : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
+      z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
         F ((q : ℂ) • X)⁆ := by
     let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K.operator, Y⁆
     have hcontact :
-        boundedMixedDirectionalContact geometry measured source (hbar : ℂ) (q : ℂ) K =
+        boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
           (-(c ^ 2)) • F ⁅P, X⁆ :=
       rfl
-    have hsource : boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K =
+    have hsource : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
         c • F P :=
       rfl
     have hL : F ⁅P, X⁆ = ⁅F P, F X⁆ := F.map_lie P X
@@ -86,14 +85,14 @@ theorem boundedChargeResponseData_eq_properCurrent
     simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hcoeff]
   unfold ResponseChannel.ofDisplacement
   change ResponseChannel.mk
-      (boundedDirectionalCurrent geometry measured (hbar : ℂ) (q : ℂ) K)
-      (boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K)
-      (boundedMixedDirectionalContact geometry measured source (hbar : ℂ) (q : ℂ) K) =
+      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured)
+      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
+      (boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source) =
     ResponseChannel.mk
       (z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆)
-      (boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K)
+      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
       (((1 : ℝ) : ℂ) •
-        (z • ⁅-boundedDirectionalCurrent geometry source (hbar : ℂ) (q : ℂ) K,
+        (z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
           F ((q : ℂ) • X)⁆))
   rw [Complex.ofReal_one, one_smul, hJ, hC]
 
@@ -117,10 +116,9 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (R : I → I → ℝ)
     (hDirection : ∀ i, (direction i).comp L = ∑ k, R i k • direction k) :
     let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
-      (fun i => boundedDirectionalCurrent geometry (direction i) (system.hbar : ℂ) (q : ℂ) K)
-      (fun j => boundedDirectionalCurrent geometry (direction j) (system.hbar : ℂ) (q : ℂ) K)
-      (fun i j => boundedMixedDirectionalContact geometry (direction i) (direction j)
-        (system.hbar : ℂ) (q : ℂ) K)
+      (fun i => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction i))
+      (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
+      (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
       volume system.hbar ω η T
       (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
@@ -128,10 +126,8 @@ theorem finiteTimeGeometricConductivity_linearMixing
   classical
   obtain ⟨W, hUnit⟩ := exists_unitary_sitePermutation p
   let Φ := W.conjStarAlgEquiv
-  let J := fun i => boundedDirectionalCurrent geometry (direction i)
-    (system.hbar : ℂ) (q : ℂ) K
-  let C := fun i j => boundedMixedDirectionalContact geometry (direction i) (direction j)
-    (system.hbar : ℂ) (q : ℂ) K
+  let J := fun i => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction i)
+  let C := fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j)
   have hH : Φ system.hamiltonian.1 = system.hamiltonian.1 := by
     rw [hHamiltonian]
     exact boundedHoppingHamiltonian_siteCovariance K p Φ.toAlgEquiv.toLinearMap hK hUnit
@@ -142,30 +138,27 @@ theorem finiteTimeGeometricConductivity_linearMixing
   have hJ (i : I) : Φ.symm (J i) = ∑ k, (R i k : ℂ) • J k := by
     have hcov := boundedDirectionalCurrent_siteCovariance geometry (direction i)
       (system.hbar : ℂ) (q : ℂ) K p L a hposition Φ.toAlgEquiv.toLinearMap hK hUnit
-    change Φ (boundedDirectionalCurrent geometry ((direction i).comp L)
-      (system.hbar : ℂ) (q : ℂ) K) = J i at hcov
+    change Φ (boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K ((direction i).comp L)) = J i at hcov
     calc
-      _ = boundedDirectionalCurrent geometry ((direction i).comp L)
-          (system.hbar : ℂ) (q : ℂ) K := by
+      _ = boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K ((direction i).comp L) := by
         rw [← hcov, Φ.symm_apply_apply]
       _ = _ := by
         rw [hDirection i]
-        exact boundedDirectionalCurrent_sum geometry direction (R i)
-          (system.hbar : ℂ) (q : ℂ) K
+        simp only [J, map_sum, map_smul, ← Complex.coe_smul]
   have hC (i j : I) : Φ.symm (C i j) =
       ∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) • C k l := by
     have hcov := boundedMixedDirectionalContact_siteCovariance geometry (direction i) (direction j)
       (system.hbar : ℂ) (q : ℂ) K p L a hposition Φ.toAlgEquiv.toLinearMap hK hUnit
-    change Φ (boundedMixedDirectionalContact geometry ((direction i).comp L)
-      ((direction j).comp L) (system.hbar : ℂ) (q : ℂ) K) = C i j at hcov
+    change Φ (boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K ((direction i).comp L) ((direction j).comp L)) = C i j at hcov
     calc
-      _ = boundedMixedDirectionalContact geometry ((direction i).comp L)
-          ((direction j).comp L) (system.hbar : ℂ) (q : ℂ) K := by
+      _ = boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K ((direction i).comp L) ((direction j).comp L) := by
         rw [← hcov, Φ.symm_apply_apply]
       _ = _ := by
         rw [hDirection i, hDirection j]
-        exact boundedMixedDirectionalContact_sum geometry direction direction (R i) (R j)
-          (system.hbar : ℂ) (q : ℂ) K
+        simp only [C, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply,
+          ← Complex.coe_smul, Finset.smul_sum, smul_smul]
+        rw [Finset.sum_comm]
+        simp only [mul_comm]
   intro σ i j
   exact finiteTimeGibbsConductivity_linearMixing system W.symm
     (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hHinv)
@@ -200,10 +193,9 @@ theorem finiteTimeCrystalConductivity_pointGroup
     let direction := b.toBasis.coord
     let R : Matrix I I ℝ := fun i k => direction i ((g : V ≃ₗᵢ[ℝ] V) (b k))
     let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
-      (fun i => boundedDirectionalCurrent geometry (direction i) (system.hbar : ℂ) (q : ℂ) K)
-      (fun j => boundedDirectionalCurrent geometry (direction j) (system.hbar : ℂ) (q : ℂ) K)
-      (fun i j => boundedMixedDirectionalContact geometry (direction i) (direction j)
-        (system.hbar : ℂ) (q : ℂ) K)
+      (fun i => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction i))
+      (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
+      (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
       volume system.hbar ω η T
       (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
