@@ -251,7 +251,9 @@ and the identification of the kernel with the scalar CCR/KMS ratio consume these
 `Bosonic/Thermal/BlochDeDominicis/ConcreteExpectationRecursion.lean` directly instantiates
 the Common pairing recursion with `grandCanonicalGibbsExpectation ε β μ`; its
 KMS factors and pair kernel use the effective thermal energy `ξ i = ε i - μ`.
-The public `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` accepts explicit `μ`.
+The public `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` accepts explicit `μ`,
+summability of every finite ordered product, and a nonzero partition trace, without finite modes.
+The finite-mode coefficient expansion supplies these witnesses using the existing convergence theorems.
 Under `0 < β * (ε i - μ)`, finite ordered free-field products have summable Gibbs numerators,
 including products after pair deletion. The first-pair recurrence and KMS rotation supply the
 analytic hypotheses before the representation-independent pairing induction. This grand-canonical

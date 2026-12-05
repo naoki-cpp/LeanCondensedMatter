@@ -133,7 +133,8 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
   rw [← quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct,
     quarticFreeThermalOrderedProduct]
   have hwick := grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ hpos
-    (2 * n) (quarticFreeThermalFieldFamily
+    (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos)
+    (grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos) (2 * n) (quarticFreeThermalFieldFamily
       (fun i => (q i : QuarticVertexLabel Mode)))
   simpa only [PairingOn.evaluation, grandCanonicalGibbsExpectation] using congrArg
     (fun z => Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g

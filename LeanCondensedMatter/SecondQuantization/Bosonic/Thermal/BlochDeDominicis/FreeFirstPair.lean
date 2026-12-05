@@ -37,23 +37,24 @@ variable {Mode : Type*}
 
 namespace FreeThermalField
 
-variable [Fintype Mode]
-
 /-- The whole finite CCR peel is in the convergence-aware free-Gibbs domain. -/
 theorem operatorPeelSum_mem_grandCanonicalGibbsDomain
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hsum : ∀ fields : List (FreeThermalField Mode),
+      orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
     (C₁ : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
     C₁.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ := by
   simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
   refine Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun j _ => ?_
   exact (grandCanonicalGibbsDomain ε β μ).smul_mem
     (C₁.exchangeValue (l[(j : ℕ)]'j.isLt))
-    (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
-      (l.eraseIdx j))
+    (hsum (l.eraseIdx j))
 
 /-- Expectation of the bosonic CCR peel as a finite sum over the removed tail position. -/
 theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hsum : ∀ fields : List (FreeThermalField Mode),
+      orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
     (C₁ : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
     grandCanonicalGibbsExpectation ε β μ (C₁.operatorPeelSum l) =
       ∑ j : Fin l.length,
@@ -73,8 +74,7 @@ theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
         (fun j =>
           (grandCanonicalGibbsDomain ε β μ).smul_mem
             (C₁.exchangeValue (l[(j : ℕ)]'j.isLt))
-            (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos
-              (l.eraseIdx j)))
+            (hsum (l.eraseIdx j)))
     _ = ∑ j : Fin l.length,
         C₁.exchangeValue (l[(j : ℕ)]'j.isLt) *
           grandCanonicalGibbsExpectation ε β μ (orderedProduct (l.eraseIdx j)) := by
@@ -87,7 +87,7 @@ end FreeThermalField
 
 end IndexedPeel
 
-variable {Mode : Type*} [Fintype Mode]
+variable {Mode : Type*}
 
 /-- File-local classical decidable equality for the concrete pair kernel. -/
 local instance instDecidableEqFreeFirstPair : DecidableEq Mode := Classical.decEq Mode
@@ -97,6 +97,8 @@ namespace FreeThermalField
 /-- Bosonic CCR exchange plus KMS rotation solves the wrapped term with factor `q / (q - 1)`. -/
 theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (hsum : ∀ fields : List (FreeThermalField Mode),
+      orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
     (C : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
     grandCanonicalGibbsExpectation ε β μ (orderedProduct (C :: l)) =
       (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) *
@@ -106,9 +108,9 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   set R : ℂ := grandCanonicalGibbsExpectation ε β μ ((orderedProduct l).comp C.operator)
   have hRmem : (orderedProduct l).comp C.operator ∈ grandCanonicalGibbsDomain ε β μ := by
     simpa [orderedProduct, List.map_append, List.prod_append, Module.End.mul_eq_comp]
-      using (orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos (l ++ [C]))
+      using (hsum (l ++ [C]))
   have hPmem : C.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ :=
-    operatorPeelSum_mem_grandCanonicalGibbsDomain ε β μ hpos C l
+    operatorPeelSum_mem_grandCanonicalGibbsDomain ε β μ hsum C l
   have hpeel : E = P + R := by
     have hop := C.operator_comp_orderedProduct_eq_operatorPeelSum l
     calc
@@ -144,7 +146,6 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   rw [div_mul_eq_mul_div, eq_div_iff hden]
   linear_combination (C.kmsFactor (fun i => ε i - μ) β) * hpeel - hkms
 
-omit [Fintype Mode] in
 /-- The KMS solution factor times the bare CCR exchange coefficient is exactly the grand-canonical
 normalized two-field free thermal kernel. -/
 theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
