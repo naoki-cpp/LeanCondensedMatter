@@ -3,8 +3,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge
