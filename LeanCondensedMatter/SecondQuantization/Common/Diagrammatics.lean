@@ -1,4 +1,3 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint

@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
@@ -63,10 +63,10 @@ variable {N : ℕ}
 /-! ## Time-integrated Dyson amplitudes -/
 
 /-- Physical bosonic vacuum amplitude using the shared Dyson integral with static thermal fields. -/
-noncomputable def QuarticDiagram.dysonThermalAmplitude
+noncomputable def quarticDysonThermalAmplitude
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {N : ℕ} {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) (t : ℝ) : ℂ :=
+    (d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S) (t : ℝ) : ℂ :=
   Common.vertexDysonAmplitude g (Common.vertexTimeFactor ε Common.quarticLocalLeg)
     .boson (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
     (freeThermalPairValue (fun i => ε i - μ) β) d t
@@ -151,8 +151,8 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dy
     (g : QuarticVertexLabel Mode → ℂ) {N : ℕ} (S : Finset (Fin N)) (t : ℝ) :
     (S.card.factorial : ℂ) *
         grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
-      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        QuarticDiagram.dysonThermalAmplitude ε β μ g d t := by
+      ∑ d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S,
+        quarticDysonThermalAmplitude ε β μ g d t := by
   classical
   let e : (Fin S.card → ↥(Finset.univ : Finset (QuarticVertexLabel Mode))) ≃
       (Fin S.card → QuarticVertexLabel Mode) :=
@@ -171,7 +171,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dy
       e, Equiv.arrowCongr, Equiv.subtypeUnivEquiv, Function.comp_def] using
       (grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation
         (Finset.univ : Finset (QuarticVertexLabel Mode)) ε β μ hpos g S.card t)
-  unfold QuarticDiagram.dysonThermalAmplitude
+  unfold quarticDysonThermalAmplitude
   rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData, hcoeff,
     Fintype.sum_prod_type]
   apply congrArg (fun z : ℂ => (S.card.factorial : ℂ) * z)

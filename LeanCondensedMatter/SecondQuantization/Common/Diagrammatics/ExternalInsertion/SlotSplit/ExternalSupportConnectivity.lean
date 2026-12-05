@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportDecomposition
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 
 set_option linter.style.header false
@@ -75,7 +75,7 @@ private theorem supportSlotVertex_of_right_leg (h : T ⊆ S)
 
 variable (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T))
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
 
 /-- A split external-insertion diagram has the disjoint sum of its external-bearing
 and vacuum vertex graphs. -/
@@ -144,7 +144,7 @@ external components is assumed. -/
 theorem ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit
     (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T))
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (hext : HasNoVacuumComponent ext.vertexGraph) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).externallySupportedInteractionPart = T := by
   classical

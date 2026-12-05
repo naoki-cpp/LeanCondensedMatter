@@ -114,6 +114,11 @@ noncomputable def vertexGraph (d : VertexDiagram Leg S) : SimpleGraph ↥S :=
 def IsConnected (d : VertexDiagram Leg S) : Prop :=
   d.vertexGraph.Preconnected ∧ S.Nonempty
 
+/-- Connected labelled diagrams form a finite type for any finite local leg family. -/
+noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
+    Fintype {d : VertexDiagram Leg S // d.IsConnected} :=
+  Fintype.ofFinite _
+
 /-- Vertex-local commutative weight, independent of the leg types. -/
 noncomputable def vertexWeight {M : Type*} [CommMonoid M]
     (d : VertexDiagram Leg S) (w : Label → M) : M :=

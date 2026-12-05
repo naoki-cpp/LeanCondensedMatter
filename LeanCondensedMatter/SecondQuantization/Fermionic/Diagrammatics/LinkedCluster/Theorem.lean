@@ -26,7 +26,8 @@ theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedQuar
     (n.factorial : ℂ) *
         PowerSeries.coeff n
           (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g)))) =
-      ∑ d : Common.ConnectedQuarticDiagram (QuarticVertexLabel Mode) n Finset.univ,
+      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+        (Finset.univ : Finset (Fin n)) // d.IsConnected},
         quarticWickDiagramAmplitude ε β g d.1 := by
   have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
     (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
@@ -55,7 +56,8 @@ theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedQuar
           (Z := PowerSeries.normalizeByConstantCoeff
             (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g)))
           hZ (W := W) hMoment huniv)
-    _ = ∑ d : Common.ConnectedQuarticDiagram (QuarticVertexLabel Mode) n Finset.univ,
+    _ = ∑ d : {d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+        (Finset.univ : Finset (Fin n)) // d.IsConnected},
           quarticWickDiagramAmplitude ε β g d.1 := by
       rfl
 

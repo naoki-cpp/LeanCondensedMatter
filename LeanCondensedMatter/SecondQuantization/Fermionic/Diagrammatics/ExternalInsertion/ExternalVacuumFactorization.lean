@@ -43,7 +43,7 @@ private theorem externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_lef
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
-    (vac : QuarticDiagram (QuarticVertexLabel Mode) n
+    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (a b : Fin (2 * (2 * T.card + E))) :
@@ -100,7 +100,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
-    (vac : QuarticDiagram (QuarticVertexLabel Mode) n
+    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
@@ -296,7 +296,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
     {E n : ℕ} (T : Finset (Fin n))
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
-    (vac : QuarticDiagram (QuarticVertexLabel Mode) n
+    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T

@@ -28,7 +28,8 @@ theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedQua
     iteratedDeriv n
         (Common.analyticNormalizedLogPartitionFunction
           (fermionEnergy ε) β (quarticInteraction g)) 0 =
-      ∑ d : Common.ConnectedQuarticDiagram (QuarticVertexLabel Mode) n Finset.univ,
+      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+        (Finset.univ : Finset (Fin n)) // d.IsConnected},
         quarticWickDiagramAmplitude ε β g d.1 := by
   rw [Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff
     (fermionEnergy ε) hβ (quarticInteraction g) n]

@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
 
@@ -72,7 +72,7 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
 
 /-- The quartic Wick-diagram amplitude, including the Dyson sign and all vertex orders. -/
 noncomputable def quarticWickDiagramAmplitude (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) {S : Finset (Fin N)} (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S) : ℂ :=
+    (g : QuarticVertexLabel Mode → ℂ) {S : Finset (Fin N)} (d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S) : ℂ :=
   Common.vertexDysonAmplitude g (fun _ _ => 1)
     .fermion (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0) d β

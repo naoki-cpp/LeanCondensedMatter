@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 
 set_option linter.style.header false
@@ -74,7 +74,7 @@ complementary piece. -/
 noncomputable def ExternalInsertionDiagram.ofSlotSplit
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T)) :
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S where
   externalLabel := ext.externalLabel
   vertexLabel v :=
@@ -88,7 +88,7 @@ noncomputable def ExternalInsertionDiagram.ofSlotSplit
 theorem ExternalInsertionDiagram.ofSlotSplit_externalLabel
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T)) (e : Fin (2 * E)) :
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) (e : Fin (2 * E)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).externalLabel e =
       ext.externalLabel e := rfl
 
@@ -96,7 +96,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_externalLabel
 theorem ExternalInsertionDiagram.ofSlotSplit_pairing
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T)) :
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =
       PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
         ext.pairing (vac.flatPairing 2) := rfl
@@ -104,7 +104,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairing
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T))
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∈ T) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v =
       ext.vertexLabel ⟨v, hv⟩ := dite_eq_left hv
@@ -112,7 +112,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T))
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∉ T) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v =
       vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := dite_eq_right hv
@@ -124,7 +124,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_vertexWeight
     {M : Type*} [CommMonoid M]
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T))
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (w : InternalLabel → M) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexWeight w =
       ext.vertexWeight w * vac.vertexWeight w := by
@@ -173,7 +173,7 @@ noncomputable def ExternalInsertionDiagram.slotSplitVacuum
     (h : T ⊆ S)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hd : d.pairing.IsSplit (externalInsertionSlotLegSplitting (E := E) h)) :
-    QuarticDiagram InternalLabel N (S \ T) where
+    Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) where
   vertexLabel v := d.vertexLabel ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩
   pairing := (d.pairing.splitRight (externalInsertionSlotLegSplitting (E := E) h) hd).transport
     ((Equiv.sigmaEquivProd ↥(S \ T) (Fin 4)).trans (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm)
@@ -209,7 +209,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_slotSplit
 theorem ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit
     (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T))
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (hd : (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing.IsSplit
       (externalInsertionSlotLegSplitting (E := E) h)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).slotSplitExternal h hd = ext := by
@@ -223,7 +223,7 @@ theorem ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit
 theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
     (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N (S \ T))
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (hd : (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing.IsSplit
       (externalInsertionSlotLegSplitting (E := E) h)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).slotSplitVacuum h hd = vac := by

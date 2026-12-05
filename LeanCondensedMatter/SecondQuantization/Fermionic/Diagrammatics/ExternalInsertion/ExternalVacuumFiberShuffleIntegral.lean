@@ -29,7 +29,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 private theorem quarticVacuumDysonFactor_orderIsoOfFin
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {N k : ℕ} (S : Finset (Fin N)) (h : S.card = k)
-    (vac : QuarticDiagram (QuarticVertexLabel Mode) N S)
+    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S)
     (σ : Fin N → ℝ) :
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
@@ -54,7 +54,7 @@ In particular, no reversal of a fermionic pairing kernel is used. -/
 theorem externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {m k : ℕ} (shuffle : SlotShuffle m k)
-    (vac : QuarticDiagram (QuarticVertexLabel Mode) (m + k)
+    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots))
     (σ : Fin (m + k) → ℝ) :
     let S := (Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots

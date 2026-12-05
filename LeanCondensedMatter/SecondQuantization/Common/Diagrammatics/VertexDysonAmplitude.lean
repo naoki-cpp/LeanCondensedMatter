@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 
@@ -81,7 +81,7 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
 /-- The dependent-leg evaluation agrees with the flattened four-leg Wick coordinates. -/
 theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ}
     (s : Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
+    {S : Finset (Fin N)} (d : Combinatorics.VertexDiagram (fun _ : Label => Fin 4) S)
     (order : (Fin S.card ≃ ↥S)) (τ : Fin S.card → ℝ) :
     orderedVertexPairingEvaluation (Leg := fun _ : Label => Fin 4) s field kernel d order τ =
       (d.pairingInOrder 2 order).evaluation ((d.pairingInOrder 2 order).weight s)
@@ -199,7 +199,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
     {L F : Type*} [Fintype L] {N : ℕ} (S : Finset (Fin N))
     (g : L → ℂ) (f : L → ℝ → ℂ) (s : Statistics)
     (field : L → Fin 4 → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
-    (∑ d : QuarticDiagram L N S, vertexDysonAmplitude g f s field kernel d t) =
+    (∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin 4) S, vertexDysonAmplitude g f s field kernel d t) =
       (S.card.factorial : ℂ) *
         ∑ x : Combinatorics.VertexDiagram.FlatOrderedData 2 L S.card,
           (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
@@ -221,7 +221,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
   rw [Finset.sum_comm]
   calc
     _ = ∑ order : (Fin S.card ≃ ↥S),
-          ∑ d : QuarticDiagram L N S, A (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 order d) := by
+          ∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin 4) S, A (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 order d) := by
         apply Finset.sum_congr rfl
         intro order _
         apply Finset.sum_congr rfl
