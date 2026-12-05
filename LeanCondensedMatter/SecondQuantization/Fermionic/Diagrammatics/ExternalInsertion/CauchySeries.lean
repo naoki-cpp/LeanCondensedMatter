@@ -275,13 +275,13 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
   let vacuum : Y → ℂ := fun x =>
     (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
       intervalIntegral.orderedSimplexIntegral k β
-        (fun σ => flatVertexLegPairingEvaluation ε β x.1 σ x.2)
+        (fun σ => flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2)
   let shuffled : SlotShuffle m k → X → Y → ℂ := fun shuffle ext x =>
     intervalIntegral.orderedSimplexIntegral (m + k) β
       (shuffle.integrand
         (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
         (fun σ => (-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i)) *
-          flatVertexLegPairingEvaluation ε β x.1 σ x.2))
+          flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2))
   calc
     (∑ shuffle : SlotShuffle m k,
       ∑ q : X × Y,

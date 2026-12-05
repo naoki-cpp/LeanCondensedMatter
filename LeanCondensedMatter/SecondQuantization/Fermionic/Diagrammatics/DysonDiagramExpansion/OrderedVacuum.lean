@@ -29,7 +29,7 @@ noncomputable def orderedVacuumDysonIntegrand
     (x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k)
     (σ : Fin k → ℝ) : ℂ :=
   (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-    flatVertexLegPairingEvaluation ε β x.1 σ x.2
+    flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2
 
 /-- Summing the fixed-order Dyson contribution over ordered vacuum data gives the normalized vacuum
 Dyson coefficient, independently of any ambient interaction vertex set. -/
@@ -38,24 +38,24 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
     (∑ x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k,
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
-          (fun σ => flatVertexLegPairingEvaluation ε β x.1 σ x.2)) =
+          (fun σ => flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2)) =
       PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) := by
   classical
   have hkey :=
-    dysonVertexMoment_quarticInteraction_eq_sum_vertexLabel_pairingEvaluation
-      ε β g (Finset.univ : Finset (Fin k))
+    dysonVertexMoment_fieldInteraction_eq_sum_vertexLabel_pairingEvaluation
+      2 Common.quarticLocalLeg ε β g (Finset.univ : Finset (Fin k))
   rw [Finset.card_univ, Fintype.card_fin] at hkey
   calc
     (∑ x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k,
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
-          (fun σ => flatVertexLegPairingEvaluation ε β x.1 σ x.2)) =
+          (fun σ => flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2)) =
         (-1 : ℂ) ^ k *
           ∑ q : Fin k → QuarticVertexLabel Mode,
             (∏ i, g (q i)) *
               ∑ pairing : Combinatorics.Pairing (2 * k),
                 intervalIntegral.orderedSimplexIntegral k β
-                  (fun σ => flatVertexLegPairingEvaluation ε β q σ pairing) := by
+                  (fun σ => flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β q σ pairing) := by
       rw [Fintype.sum_prod_type, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro q _
@@ -65,7 +65,7 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
       have hfac : ((k.factorial : ℕ) : ℂ) ≠ 0 := by
         exact_mod_cast Nat.factorial_ne_zero k
       apply mul_left_cancel₀ hfac
-      simpa only [PowerSeries.egfCoeff, mul_assoc, mul_comm,
+      simpa only [quarticInteraction, PowerSeries.egfCoeff, mul_assoc, mul_comm,
         mul_left_comm] using hkey.symm
 
 /-! ## Labelled vacuum diagrams and connected components -/
@@ -94,7 +94,7 @@ noncomputable def quarticWickDiagramMultiplicativeWeight
         (fun q l τ => (⟨τ, Common.quarticLocalLeg q l⟩ : TimedField Mode))
         (grandCanonicalTimedFieldPairContraction ε β 0) d order τ)
       simp_rw [Common.orderedVertexPairingEvaluation_eq_quartic]
-      exact continuous_quarticLegPairingEvaluation ε β 0
+      exact continuous_flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β 0
         (fun i => d.vertexLabel (order i)) (Combinatorics.VertexDiagram.pairingInOrder 2 d order)) β
 
 end Fermionic
