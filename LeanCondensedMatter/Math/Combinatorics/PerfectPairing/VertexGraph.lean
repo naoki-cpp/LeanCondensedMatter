@@ -303,4 +303,28 @@ theorem PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary
       (hl.symm ▸ hu) (hp.symm ▸ hv)
     exact ⟨hne, leg, he, hpe, hl, hp⟩
 
+/-- A lift of the legs incident to a vertex domain induces a graph homomorphism
+when it preserves incidence and the partner of every pair internal to that domain.
+Boundary legs may be paired differently in the target. -/
+noncomputable def PairingOn.vertexGraphInduceHom
+    {L K V W : Type*} (P : PairingOn L) (Q : PairingOn K)
+    (vertex : L → V) (vertex' : K → W) (s : Set V)
+    (f : s → W) (hf : Function.Injective f)
+    (lift : {i : L // vertex i ∈ s} → K)
+    (hvertex : ∀ i, vertex' (lift i) = f ⟨vertex i.1, i.2⟩)
+    (hpartner : ∀ (i : {i : L // vertex i ∈ s}) (hp : vertex (P.partner i.1) ∈ s),
+      Q.partner (lift i) = lift ⟨P.partner i.1, hp⟩) :
+    SimpleGraph.induce s (P.vertexGraph vertex) →g Q.vertexGraph vertex' where
+  toFun := f
+  map_rel' := by
+    intro u v h
+    change (P.vertexGraph vertex).Adj u.1 v.1 at h
+    obtain ⟨hne, i, hi, hj⟩ := h
+    have hi' : vertex i ∈ s := hi.symm ▸ u.2
+    have hj' : vertex (P.partner i) ∈ s := hj.symm ▸ v.2
+    refine ⟨fun he => hne (congrArg Subtype.val (hf he)), lift ⟨i, hi'⟩, ?_, ?_⟩
+    · exact (hvertex ⟨i, hi'⟩).trans (congrArg f (Subtype.ext hi))
+    · rw [hpartner ⟨i, hi'⟩ hj']
+      exact (hvertex ⟨P.partner i, hj'⟩).trans (congrArg f (Subtype.ext hj))
+
 end Combinatorics
