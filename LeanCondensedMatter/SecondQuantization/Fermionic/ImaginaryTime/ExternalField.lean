@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.Math.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 
 set_option linter.style.header false
@@ -8,7 +9,7 @@ set_option linter.style.header false
 # Fermionic external fields in imaginary time
 
 This module connects the fermionic external-field labels to free imaginary-time evolved creation and
-annihilation operators. It defines time ordering for arbitrary labelled external fields.
+annihilation operators. It defines time ordering and the scalar exchange and evolution laws for time-labelled fields.
 
 For `τ < τ'`, reordering two odd external fields contributes the fermionic exchange sign through
 `Common.timeOrderedProduct Statistics.fermion`.
@@ -103,6 +104,83 @@ noncomputable def timeOrderedExternalFields (ε : Mode → ℝ)
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Common.timeOrderedProduct Common.Statistics.fermion
     (externalFieldOperator ε τA A) (externalFieldOperator ε τB B) τA τB
+
+/-- The bare creation or annihilation operator represented by an external field label. -/
+noncomputable def bareExternalFieldOperator (label : Common.FieldLabel Mode) :
+    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  label.ladderOperator create annihilate
+
+/-- A time-labelled field as an evolved linear operator. -/
+noncomputable def timedFieldOperator (ε : Mode → ℝ)
+    (field : Common.TimedField Mode) : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  externalFieldOperator ε field.time field.label
+
+/-- Every evolved external field is its bare ladder operator times the expected exponential. -/
+theorem externalFieldOperator_eq_smul_bare (ε : Mode → ℝ) (τ : ℝ)
+    (label : Common.FieldLabel Mode) :
+    externalFieldOperator ε τ label =
+      Complex.exp (((τ * Common.FieldLabel.energyShift ε label : ℝ) : ℂ)) •
+        bareExternalFieldOperator label := by
+  simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
+    Complex.ofReal_mul] using
+    Common.heisenbergEvolve_ladderOperator (fermionEnergy ε) ε create annihilate τ label
+      (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
+
+/-- The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator. -/
+private theorem zetaCommutator_bareExternalFieldOperator
+    (A B : Common.FieldLabel Mode) :
+    ScalarExchange.zetaCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
+        (bareExternalFieldOperator A) (bareExternalFieldOperator B) =
+      (Common.FieldLabel.exchangeValue Common.Statistics.fermion A B) •
+        (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
+  cases A <;> cases B <;>
+    simp [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
+      Common.Statistics.zetaInt_fermion, anticomm_annihilate_annihilate,
+      anticomm_annihilate_create, anticomm_create_annihilate, anticomm_create_create] <;>
+    split <;> simp_all
+
+/-- The scalar coefficient in the zeta-commutator of two evolved fields. -/
+noncomputable def timedFieldCommutatorCoeff (ε : Mode → ℝ)
+    (A B : Common.TimedField Mode) : ℂ :=
+  Complex.exp (((A.time * Common.FieldLabel.energyShift ε A.label : ℝ) : ℂ)) *
+    Complex.exp (((B.time * Common.FieldLabel.energyShift ε B.label : ℝ) : ℂ)) *
+    Common.FieldLabel.exchangeValue Common.Statistics.fermion A.label B.label
+
+/-- A time-labelled field has the expected scalar-times-bare normal form. -/
+theorem timedFieldOperator_eq_smul (ε : Mode → ℝ) (field : Common.TimedField Mode) :
+    timedFieldOperator ε field =
+      Complex.exp (((field.time * Common.FieldLabel.energyShift ε field.label : ℝ) : ℂ)) •
+        bareExternalFieldOperator field.label :=
+  externalFieldOperator_eq_smul_bare ε field.time field.label
+
+/-- Two evolved fields satisfy the scalar zeta-commutator hypothesis. -/
+theorem zetaCommutator_timedFieldOperator (ε : Mode → ℝ)
+    (A B : Common.TimedField Mode) :
+    ScalarExchange.zetaCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
+        (timedFieldOperator ε A) (timedFieldOperator ε B) =
+      timedFieldCommutatorCoeff ε A B •
+        (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
+  rw [timedFieldOperator_eq_smul, timedFieldOperator_eq_smul,
+    LinearMap.map_smul₂, map_smul, smul_smul, zetaCommutator_bareExternalFieldOperator, smul_smul,
+    timedFieldCommutatorCoeff]
+
+/-- A field evolved with physical dispersion `ε` remains an eigenoperator of the
+Gibbs/KMS evolution at thermal dispersion `ξ`. The physical time coordinate is unchanged;
+only the KMS eigenvalue shift uses `ξ`. -/
+theorem heisenbergEvolve_timedFieldOperator (ε ξ : Mode → ℝ) (β : ℝ)
+    (field : Common.TimedField Mode) :
+    Common.heisenbergEvolve (fermionEnergy ξ) (-β) (timedFieldOperator ε field) =
+      Complex.exp (((Common.FieldLabel.energyShift ξ field.label * (-β) : ℝ) : ℂ)) •
+        timedFieldOperator ε field := by
+  have hbare :
+      Common.heisenbergEvolve (fermionEnergy ξ) (-β)
+          (bareExternalFieldOperator field.label) =
+        Complex.exp (((Common.FieldLabel.energyShift ξ field.label * (-β) : ℝ) : ℂ)) •
+          bareExternalFieldOperator field.label := by
+    simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
+      mul_comm (-β) (Common.FieldLabel.energyShift ξ field.label)] using
+      (externalFieldOperator_eq_smul_bare ξ (-β) field.label)
+  rw [timedFieldOperator_eq_smul, map_smul, hbare, smul_comm]
 
 end Fermionic
 end SecondQuantization
