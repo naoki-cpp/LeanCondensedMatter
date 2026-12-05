@@ -121,21 +121,6 @@ theorem radialBastinMassWindowMargin_le_abs_gap_add_offset
   unfold radialBastinMassWindowMargin
   linarith
 
-/-- The real separation lower-bounds the norm of either physical spectral-side
-spectator denominator, for arbitrary broadening. -/
-private theorem radialBastinMassWindowMargin_le_norm_spectralDenominator
-    (side : SpectralSide) (band : TwoBand) (v m p offset radius broadening : ℝ)
-    (hoffset : |offset| ≤ radius) :
-    radialBastinMassWindowMargin m radius ≤
-      ‖((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
-        (((side.regulator broadening : ℝ) : ℂ) * Complex.I)‖ := by
-  have hreal := radialBastinMassWindowMargin_le_abs_gap_add_offset
-    band v m p offset radius hoffset
-  have hre := Complex.abs_re_le_norm
-    (((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
-      (((side.regulator broadening : ℝ) : ℂ) * Complex.I))
-  exact hreal.trans (by simpa using hre)
-
 /-- Either physical spectral-side opposite-band resolvent is uniformly bounded by the
 inverse mass-window margin. -/
 theorem norm_radialSpectatorResolvent_le_inv_margin
@@ -144,16 +129,11 @@ theorem norm_radialSpectatorResolvent_le_inv_margin
     ‖((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
         (((side.regulator broadening : ℝ) : ℂ) * Complex.I))⁻¹)‖ ≤
       (radialBastinMassWindowMargin m radius)⁻¹ := by
-  have hmargin : 0 < radialBastinMassWindowMargin m radius :=
-    sub_pos.mpr hradius
-  have hden := radialBastinMassWindowMargin_le_norm_spectralDenominator
-    side band v m p offset radius broadening hoffset
-  have hnorm : 0 <
-      ‖((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
-        (((side.regulator broadening : ℝ) : ℂ) * Complex.I)‖ :=
-    lt_of_lt_of_le hmargin hden
-  rw [norm_inv, inv_le_inv₀ hnorm hmargin]
-  exact hden
+  simpa only [targetCenteredSourceCoefficient_eq] using
+    norm_targetCenteredSourceCoefficient_le_inv side
+      (interbandEnergyGap band v m p 0) offset broadening
+      (radialBastinMassWindowMargin m radius) (sub_pos.mpr hradius)
+      (radialBastinMassWindowMargin_le_abs_gap_add_offset band v m p offset radius hoffset)
 
 /-- Explicit uniform bound for the regular radial spectator/current factor. -/
 def radialInterbandSpectatorUniformBound
@@ -195,18 +175,15 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
     simpa [SpectralSide.regulator_advanced, sub_eq_add_neg] using
       norm_radialSpectatorResolvent_le_inv_margin
         .advanced band v m p offset radius broadening hradius hoffset
-  have hr2 : ‖r ^ 2‖ ≤ (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by
-    rw [norm_pow]
-    exact pow_le_pow_left₀ (norm_nonneg r) hr 2
-  have ha2 : ‖a ^ 2‖ ≤ (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by
-    rw [norm_pow]
-    exact pow_le_pow_left₀ (norm_nonneg a) ha 2
   have hsum :
       ‖r ^ 2 + a ^ 2‖ ≤ 2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by
     calc
       ‖r ^ 2 + a ^ 2‖ ≤ ‖r ^ 2‖ + ‖a ^ 2‖ := norm_add_le _ _
       _ ≤ (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 +
-          (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := add_le_add hr2 ha2
+          (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by
+            simp only [norm_pow]
+            exact add_le_add (pow_le_pow_left₀ (norm_nonneg r) hr 2)
+              (pow_le_pow_left₀ (norm_nonneg a) ha 2)
       _ = 2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by ring
   have hA : ‖A‖ ≤ e ^ 2 * v ^ 2 := by
     dsimp [A]
