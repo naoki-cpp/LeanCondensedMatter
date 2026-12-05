@@ -216,6 +216,146 @@ theorem reachable_deleteEdges_of_endpoints_outside
         exact (SimpleGraph.Adj.reachable hadj').trans (ih hv)
   exact h.elim fun p => transport p (SimpleGraph.Reachable.refl root)
 
+omit [DecidableEq V] in
+/-- Restoring a deleted edge recovers the original graph when that edge is present. -/
+private theorem deleteEdges_singleton_sup_edge_restore
+    (G : SimpleGraph V) (a b : V) (hab : G.Adj a b) :
+    G.deleteEdges {s(a, b)} ⊔ SimpleGraph.edge a b = G := by
+  apply SimpleGraph.ext
+  funext u v
+  apply propext
+  simp only [SimpleGraph.sup_adj, SimpleGraph.deleteEdges_adj]
+  constructor
+  · rintro (⟨h, _⟩ | h)
+    · exact h
+    · rcases ((SimpleGraph.edge_adj a b u v).1 h).1 with
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hab
+      · exact hab.symm
+  · intro h
+    by_cases he : s(u, v) ∈ ({s(a, b)} : Set (Sym2 V))
+    · right
+      exact (SimpleGraph.edge_adj a b u v).2
+        ⟨(Sym2.eq_iff).1 (Set.mem_singleton_iff.mp he), h.ne⟩
+    · exact Or.inl ⟨h, he⟩
+
+/-- The source-side components obtained by deleting two edges that separate the
+same pair of vertices in a finite preconnected graph are nested. -/
+theorem componentBlocks_deleteEdges_comparable [Fintype V]
+    (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V)
+    (hpre : G.Preconnected) (hadj₁ : G.Adj a₁ b₁) (hadj₂ : G.Adj a₂ b₂)
+    (hsep₁ : ¬ (G.deleteEdges {s(a₁, b₁)}).Reachable source target)
+    (hsep₂ : ¬ (G.deleteEdges {s(a₂, b₂)}).Reachable source target) :
+    (G.deleteEdges {s(a₁, b₁)}).componentBlock source ⊆
+      (G.deleteEdges {s(a₂, b₂)}).componentBlock source ∨
+    (G.deleteEdges {s(a₂, b₂)}).componentBlock source ⊆
+      (G.deleteEdges {s(a₁, b₁)}).componentBlock source := by
+  classical
+  let H₁ := G.deleteEdges {s(a₁, b₁)}
+  let H₂ := G.deleteEdges {s(a₂, b₂)}
+  have hside (v : V) : H₁.Reachable source v ∨ H₁.Reachable target v := by
+    apply H₁.reachable_side_of_sup_edge_preconnected a₁ b₁ source target ?_ hsep₁ v
+    change (G.deleteEdges {s(a₁, b₁)} ⊔ SimpleGraph.edge a₁ b₁).Preconnected
+    rw [G.deleteEdges_singleton_sup_edge_restore a₁ b₁ hadj₁]
+    exact hpre
+  have transport (root v : V)
+      (ha : ¬ H₁.Reachable root a₂) (hb : ¬ H₁.Reachable root b₂)
+      (hv : H₁.Reachable root v) : H₂.Reachable root v :=
+    G.reachable_deleteEdges_of_endpoints_outside s(a₁, b₁) root a₂ b₂ v ha hb hv
+  by_cases heq : s(a₁, b₁) = s(a₂, b₂)
+  · left
+    rw [heq]
+  · have hab : H₁.Adj a₂ b₂ :=
+      (SimpleGraph.deleteEdges_adj).2
+        ⟨hadj₂, fun h => heq (Set.mem_singleton_iff.mp h).symm⟩
+    rcases hside a₂ with h₀a | h₁a
+    · have h₀b : H₁.Reachable source b₂ := h₀a.trans hab.reachable
+      right
+      intro v hv
+      have hv₂ : H₂.Reachable source v := ((H₂.mem_componentBlock source v).1 hv).symm
+      rcases hside v with hv₀ | hv₁
+      · exact (H₁.mem_componentBlock source v).2 hv₀.symm
+      · have hna : ¬ H₁.Reachable target a₂ :=
+          fun h => hsep₁ (h₀a.trans h.symm)
+        have hnb : ¬ H₁.Reachable target b₂ :=
+          fun h => hsep₁ (h₀b.trans h.symm)
+        exact False.elim (hsep₂ (hv₂.trans (transport target v hna hnb hv₁).symm))
+    · have h₁b : H₁.Reachable target b₂ := h₁a.trans hab.reachable
+      left
+      intro v hv
+      have hv₁ : H₁.Reachable source v := ((H₁.mem_componentBlock source v).1 hv).symm
+      have hna : ¬ H₁.Reachable source a₂ :=
+        fun h => hsep₁ (h.trans h₁a.symm)
+      have hnb : ¬ H₁.Reachable source b₂ :=
+        fun h => hsep₁ (h.trans h₁b.symm)
+      exact (H₂.mem_componentBlock source v).2 (transport source v hna hnb hv₁).symm
+
+/-- If the second edge separates the source and target, deleting any other edge
+cannot produce the same source-side component block. -/
+theorem componentBlocks_deleteEdges_eq_iff [Fintype V]
+    (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V)
+    (hpre : G.Preconnected) (hadj₂ : G.Adj a₂ b₂)
+    (hsep₂ : ¬ (G.deleteEdges {s(a₂, b₂)}).Reachable source target) :
+    (G.deleteEdges {s(a₁, b₁)}).componentBlock source =
+      (G.deleteEdges {s(a₂, b₂)}).componentBlock source ↔
+      s(a₁, b₁) = s(a₂, b₂) := by
+  classical
+  let H₁ := G.deleteEdges {s(a₁, b₁)}
+  let H₂ := G.deleteEdges {s(a₂, b₂)}
+  constructor
+  · intro heq
+    by_contra hne
+    have hab : H₁.Adj a₂ b₂ :=
+      (SimpleGraph.deleteEdges_adj).2
+        ⟨hadj₂, fun h => hne (Set.mem_singleton_iff.mp h).symm⟩
+    have hreach (v : V) : H₁.Reachable source v ↔ H₂.Reachable source v := by
+      constructor
+      · intro hv
+        have hm : v ∈ H₁.componentBlock source :=
+          (H₁.mem_componentBlock source v).2 hv.symm
+        change v ∈ (G.deleteEdges {s(a₁, b₁)}).componentBlock source at hm
+        rw [heq] at hm
+        exact ((H₂.mem_componentBlock source v).1 hm).symm
+      · intro hv
+        have hm : v ∈ H₂.componentBlock source :=
+          (H₂.mem_componentBlock source v).2 hv.symm
+        change v ∈ (G.deleteEdges {s(a₂, b₂)}).componentBlock source at hm
+        rw [← heq] at hm
+        exact ((H₁.mem_componentBlock source v).1 hm).symm
+    have hpre₂ : (H₂ ⊔ SimpleGraph.edge a₂ b₂).Preconnected := by
+      change (G.deleteEdges {s(a₂, b₂)} ⊔ SimpleGraph.edge a₂ b₂).Preconnected
+      rw [G.deleteEdges_singleton_sup_edge_restore a₂ b₂ hadj₂]
+      exact hpre
+    rcases H₂.endpoints_opposite_sides_of_sup_edge_preconnected
+        a₂ b₂ source target hpre₂ hsep₂ with ⟨ha, hb⟩ | ⟨hb, ha⟩
+    · have hsb : H₂.Reachable source b₂ :=
+        (hreach b₂).1 (((hreach a₂).2 ha).trans hab.reachable)
+      exact hsep₂ (hsb.trans hb.symm)
+    · have hsa : H₂.Reachable source a₂ :=
+        (hreach a₂).1 (((hreach b₂).2 hb).trans hab.symm.reachable)
+      exact hsep₂ (hsa.trans ha.symm)
+  · intro heq
+    rw [heq]
+
+/-- Distinct edges separating the same vertices give strictly nested
+source-side blocks, independently of the choice of a source-to-target path. -/
+theorem componentBlocks_deleteEdges_strict_comparable [Fintype V]
+    (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V)
+    (hpre : G.Preconnected) (hadj₁ : G.Adj a₁ b₁) (hadj₂ : G.Adj a₂ b₂)
+    (hsep₁ : ¬ (G.deleteEdges {s(a₁, b₁)}).Reachable source target)
+    (hsep₂ : ¬ (G.deleteEdges {s(a₂, b₂)}).Reachable source target)
+    (hne : s(a₁, b₁) ≠ s(a₂, b₂)) :
+    (G.deleteEdges {s(a₁, b₁)}).componentBlock source ⊂
+      (G.deleteEdges {s(a₂, b₂)}).componentBlock source ∨
+    (G.deleteEdges {s(a₂, b₂)}).componentBlock source ⊂
+      (G.deleteEdges {s(a₁, b₁)}).componentBlock source := by
+  have hinj := (G.componentBlocks_deleteEdges_eq_iff
+    source target a₁ b₁ a₂ b₂ hpre hadj₂ hsep₂).1
+  rcases G.componentBlocks_deleteEdges_comparable
+      source target a₁ b₁ a₂ b₂ hpre hadj₁ hadj₂ hsep₁ hsep₂ with h | h
+  · exact Or.inl (lt_of_le_of_ne h (fun heq => hne (hinj heq)))
+  · exact Or.inr (lt_of_le_of_ne h (fun heq => hne (hinj heq.symm)))
+
 /-- If every component of a graph with two distinguished left vertices meets the left sector
 in an even number of vertices, those two vertices must lie in the same component. -/
 theorem reachable_finTwo_of_even_left_components
