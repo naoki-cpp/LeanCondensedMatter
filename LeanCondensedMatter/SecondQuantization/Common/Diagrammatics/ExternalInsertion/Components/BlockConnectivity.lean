@@ -642,8 +642,8 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictBlock
         (d.pairing.transport (layout.legEquiv S).symm).sigmaFiberPairing
           (layout.pairingTransport_preserves_block S d hblock) B)).transport
         (layout.legEquiv S) = d.pairing
-    rw [PairingOn.sigmaCongrRight_sigmaFiberPairing,
-      PairingOn.transport_transport_symm]
+    rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
+    exact (PairingOn.transportEquiv (layout.legEquiv S)).apply_symm_apply d.pairing
 
 /-- Restriction is also a left inverse of independent assembly, without
 a connectedness hypothesis: the assembled pairing respects every assigned
