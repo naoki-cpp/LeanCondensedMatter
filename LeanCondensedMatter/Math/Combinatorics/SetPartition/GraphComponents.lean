@@ -94,6 +94,19 @@ theorem componentBlock_eq_iff_reachable [Fintype V] (G : SimpleGraph V) (v w : V
     exact G.self_mem_componentBlock v
   · exact G.componentBlock_eq_of_reachable
 
+/-- The graph induced on a finite connected-component block is connected. -/
+theorem connected_induce_componentBlock [Fintype V] (G : SimpleGraph V) (u : V) :
+    (SimpleGraph.induce (↑(G.componentBlock u) : Set V) G).Connected := by
+  let C := G.connectedComponentMk u
+  have hC : C.supp = (↑(G.componentBlock u) : Set V) := by
+    ext v
+    change G.connectedComponentMk v = G.connectedComponentMk u ↔ v ∈ G.componentBlock u
+    rw [SimpleGraph.ConnectedComponent.eq]
+    exact (G.mem_componentBlock u v).symm
+  have hc : (SimpleGraph.induce C.supp G).Connected := C.connected_toSimpleGraph
+  rw [hC] at hc
+  exact hc
+
 /-- A vertex belongs to a component part exactly when its component block is that part. -/
 theorem componentBlock_eq_iff_mem [Fintype V] (G : SimpleGraph V) {B : Finset V}
     (hB : B ∈ G.componentPartition.parts) (v : V) :
