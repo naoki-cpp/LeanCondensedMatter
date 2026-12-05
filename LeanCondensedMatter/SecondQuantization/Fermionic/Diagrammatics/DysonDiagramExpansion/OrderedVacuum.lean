@@ -65,7 +65,7 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
       have hfac : ((k.factorial : ℕ) : ℂ) ≠ 0 := by
         exact_mod_cast Nat.factorial_ne_zero k
       apply mul_left_cancel₀ hfac
-      simpa only [PowerSeries.egfCoeff, mul_assoc, mul_comm,
+      simpa only [quarticInteraction, PowerSeries.egfCoeff, mul_assoc, mul_comm,
         mul_left_comm] using hkey.symm
 
 /-! ## Labelled vacuum diagrams and connected components -/
