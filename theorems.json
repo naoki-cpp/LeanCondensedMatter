@@ -126949,7 +126949,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedAtomicFieldFamily_eq_of_injective",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound.0.SecondQuantization.Bosonic.quarticVertexOperator_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.prod_externalInsertionTimedEventAtomicOperators"
     ],
@@ -126958,11 +126957,52 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.slotCongr_mixedAtomicFieldFamily_eq_of_injective",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound.0.SecondQuantization.Bosonic.quarticVertexOperator_eq_comp",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.prod_externalInsertionTimedEventAtomicOperators"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} {k : ℕ} (q : SecondQuantization.Common.NumberConservingVertexLabel Mode k) (ε : Mode → ℝ) (μ : ℝ),\n  SecondQuantization.Common.FieldLabel.totalEnergyShift (fun i => ε i - μ) q.localLeg =\n    SecondQuantization.Common.FieldLabel.totalEnergyShift ε q.localLeg",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
+    "externalAxioms": [],
+    "docString": "Subtracting a uniform chemical potential from the dispersion does not change\nthe energy shift of a vertex with equally many creation and annihilation fields. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139695,9 +139735,9 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.dysonCoeff_fieldInteractionOn_eq_sum",
+      "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
       "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
     ],
     "dependencies": [
       "SecondQuantization.Common.heisenbergEvolve_ladderOperator",
@@ -139707,9 +139747,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.dysonCoeff_fieldInteractionOn_eq_sum",
+      "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
       "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -139900,6 +139940,51 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic.0.SecondQuantization.Common.completedDiagonalOperator_adjoint_apply"
     ],
     "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} (energy : (Mode → ℝ) → Config → ℝ)\n  (create annihilate :\n    Mode → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (ε : Mode → ℝ) (μ τ : ℝ) {k : ℕ} (q : SecondQuantization.Common.NumberConservingVertexLabel Mode k),\n  (∀ (η : Mode → ℝ) (i : Mode),\n      (SecondQuantization.Common.heisenbergEvolve (energy η) τ) (create i) = Complex.exp (↑τ * ↑(η i)) • create i) →\n    (∀ (η : Mode → ℝ) (i : Mode),\n        (SecondQuantization.Common.heisenbergEvolve (energy η) τ) (annihilate i) =\n          Complex.exp (-↑τ * ↑(η i)) • annihilate i) →\n      SecondQuantization.Common.interactionPicture (energy ε)\n          (SecondQuantization.Common.fieldVertexOperator create annihilate\n            SecondQuantization.Common.NumberConservingVertexLabel.localLeg q)\n          τ =\n        SecondQuantization.Common.interactionPicture (energy fun i => ε i - μ)\n          (SecondQuantization.Common.fieldVertexOperator create annihilate\n            SecondQuantization.Common.NumberConservingVertexLabel.localLeg q)\n          τ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
+    "externalAxioms": [],
+    "docString": "The interaction-picture evolution of a number-conserving vertex is unchanged\nby a uniform chemical-potential shift, for any ladder representation with the\nfree-energy eigenoperator laws. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential",
+      "SecondQuantization.Common.heisenbergEvolve_fieldProduct"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158504,7 +158589,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (n : ℕ),\n      SecondQuantization.Fermionic.externalInsertionDysonCoefficient ε β g externalLabel externalTime n =\n        ∑ m ∈ Finset.range (n + 1),\n          SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonCoefficient ε β g externalLabel externalTime m *\n            (PowerSeries.coeff (n - m))\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                  (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (n : ℕ),\n      SecondQuantization.Fermionic.externalInsertionDysonCoefficient ε β g externalLabel externalTime n =\n        ∑ m ∈ Finset.range (n + 1),\n          SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonCoefficient ε β g externalLabel externalTime m *\n            (PowerSeries.coeff (n - m))\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                    g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158593,7 +158678,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.externalInsertionDysonSeries ε β g externalLabel externalTime =\n        SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries ε β g externalLabel externalTime *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n              (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.externalInsertionDysonSeries ε β g externalLabel externalTime =\n        SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries ε β g externalLabel externalTime *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158639,7 +158724,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (m k : ℕ),\n      (∑ T ∈ Finset.powersetCard m Finset.univ,\n          ∑ p,\n            if (↑p.1).externalLabel = externalLabel then\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude\n                (↑((SecondQuantization.Common.ExternalInsertionDiagram.externalSupportFiberEquiv ⋯).symm p)) ε β g\n                externalTime\n            else 0) =\n        SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonCoefficient ε β g externalLabel externalTime m *\n          (PowerSeries.coeff k)\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n      (m k : ℕ),\n      (∑ T ∈ Finset.powersetCard m Finset.univ,\n          ∑ p,\n            if (↑p.1).externalLabel = externalLabel then\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude\n                (↑((SecondQuantization.Common.ExternalInsertionDiagram.externalSupportFiberEquiv ⋯).symm p)) ε β g\n                externalTime\n            else 0) =\n        SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonCoefficient ε β g externalLabel externalTime m *\n          (PowerSeries.coeff k)\n            (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                  g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158991,9 +159076,11 @@
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_eq_shiftedDispersion"
     ],
     "dependencies": [
+      "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
       "SecondQuantization.Common.prod_orderedExternalInsertionTimedEvents",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_annihilate",
+      "SecondQuantization.Fermionic.imaginaryTimeEvolve_create"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -159432,7 +159519,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.externalInsertionVertexDysonSeries ε β μ g externalLabel externalTime =\n        PowerSeries.C\n              (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *\n            SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries (fun k => ε k - μ) β g externalLabel\n              externalTime *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n              (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ),\n      SecondQuantization.Fermionic.externalInsertionVertexDysonSeries ε β μ g externalLabel externalTime =\n        PowerSeries.C\n              (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime) *\n            SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries (fun k => ε k - μ) β g externalLabel\n              externalTime *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161386,7 +161473,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        ∀ (heven : Even S.card),\n          SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff =\n            SecondQuantization.Fermionic.externalInsertionVertexDysonSeries ε β μ g\n              (Finset.restrictEvenOrder labels S heven) (Finset.restrictEvenOrder times S heven)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      S ≠ ∅ →\n        ∀ (heven : Even S.card),\n          SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                    g)).normalizeByConstantCoeff =\n            SecondQuantization.Fermionic.externalInsertionVertexDysonSeries ε β μ g\n              (Finset.restrictEvenOrder labels S heven) (Finset.restrictEvenOrder times S heven)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162466,12 +162553,12 @@
       "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_annihilation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "dependencies": [
       "SecondQuantization.Common.heisenbergEvolve_eq_smul_of_carriesShift",
@@ -162483,12 +162570,12 @@
       "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_annihilation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "compiledConsumerCount": 9,
     "axioms": [
@@ -162527,12 +162614,12 @@
       "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_creation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "dependencies": [
       "SecondQuantization.Common.heisenbergEvolve_eq_smul_of_carriesShift",
@@ -162544,12 +162631,12 @@
       "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_creation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
+      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential"
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "compiledConsumerCount": 9,
     "axioms": [
@@ -162725,53 +162812,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (μ τ : ℝ)\n  (q : SecondQuantization.Common.QuarticVertexLabel Mode),\n  SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n      (SecondQuantization.Fermionic.quarticVertexOperator q) τ =\n    SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n      (SecondQuantization.Fermionic.quarticVertexOperator q) τ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.interactionPicture_quarticVertexOperator_sub_chemicalPotential",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution",
-    "externalAxioms": [],
-    "docString": "A uniform chemical-potential shift leaves the imaginary-time evolution of a\nnumber-conserving quartic vertex unchanged. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.NumberConservingVertexLabel.localLeg_two",
-      "SecondQuantization.Common.heisenbergEvolve_fieldProduct",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_annihilate",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_create"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163272,7 +163312,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ),\n      (∑ i,\n            ∑ k,\n              PowerSeries.C (j i k) *\n                SecondQuantization.Fermionic.externalInsertionVertexDysonSeries ε β μ g\n                  (fun e =>\n                    if e = 0 then SecondQuantization.Common.FieldLabel.creation i\n                    else SecondQuantization.Common.FieldLabel.annihilation k)\n                  fun x => τ) *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun m => ε m - μ) β\n                (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff⁻¹ =\n        SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g j",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ τ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ),\n      (∑ i,\n            ∑ k,\n              PowerSeries.C (j i k) *\n                SecondQuantization.Fermionic.externalInsertionVertexDysonSeries ε β μ g\n                  (fun e =>\n                    if e = 0 then SecondQuantization.Common.FieldLabel.creation i\n                    else SecondQuantization.Common.FieldLabel.annihilation k)\n                  fun x => τ) *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun m => ε m - μ) β\n                (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                  g)).normalizeByConstantCoeff⁻¹ =\n        SecondQuantization.Fermionic.normalizedSingleObservableDysonSeries ε β μ τ g j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165164,7 +165204,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ),\n      SecondQuantization.Fermionic.twoPointDysonCoefficient ε β μ g i j τ τ' =\n        ∑ m ∈ Finset.range (n + 1),\n          SecondQuantization.Fermionic.connectedTwoPointDysonCoefficient ε β μ g i j τ τ' m *\n            (PowerSeries.coeff (n - m))\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ),\n      SecondQuantization.Fermionic.twoPointDysonCoefficient ε β μ g i j τ τ' =\n        ∑ m ∈ Finset.range (n + 1),\n          SecondQuantization.Fermionic.connectedTwoPointDysonCoefficient ε β μ g i j τ τ' m *\n            (PowerSeries.coeff (n - m))\n              (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ)\n                  β\n                  (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                    g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165204,7 +165244,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ),\n      SecondQuantization.Fermionic.twoPointDysonSeries ε β μ g i j τ τ' =\n        SecondQuantization.Fermionic.connectedTwoPointDysonSeries ε β μ g i j τ τ' *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n              (SecondQuantization.Fermionic.quarticInteraction g)).normalizeByConstantCoeff",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ),\n      SecondQuantization.Fermionic.twoPointDysonSeries ε β μ g i j τ τ' =\n        SecondQuantization.Fermionic.connectedTwoPointDysonSeries ε β μ g i j τ τ' *\n          (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy fun k => ε k - μ) β\n              (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n                SecondQuantization.Fermionic.annihilate SecondQuantization.Common.quarticLocalLeg\n                g)).normalizeByConstantCoeff",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
