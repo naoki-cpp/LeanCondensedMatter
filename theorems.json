@@ -7668,7 +7668,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -7680,17 +7680,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FiniteIndex.blockMap_strictMono",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "Combinatorics.FiniteIndex.blockMap_strictMono"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FiniteIndex.blockMap_strictMono",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "Combinatorics.FiniteIndex.blockMap_strictMono"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7773,8 +7771,8 @@
       "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne",
       "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq",
       "Combinatorics.FiniteIndex.blockMap_strictMono",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono",
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff"
     ],
     "dependencies": [
@@ -7787,8 +7785,8 @@
       "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne",
       "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq",
       "Combinatorics.FiniteIndex.blockMap_strictMono",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono",
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff"
     ],
     "compiledConsumerCount": 6,
@@ -10030,7 +10028,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components"
     ],
     "dependencies": [
@@ -10039,7 +10037,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components"
     ],
     "compiledConsumerCount": 2,
@@ -14052,7 +14050,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
@@ -14063,7 +14061,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -14189,7 +14187,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
@@ -14200,7 +14198,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14280,7 +14278,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components"
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
     ],
     "dependencies": [
       "Finpartition.pow_card_eq_prod_parts"
@@ -14288,7 +14286,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components"
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -14556,8 +14554,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono",
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components",
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
     ],
     "dependencies": [
       "Finpartition.assembleOrder_apply_slot"
@@ -14566,8 +14564,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono",
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components",
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -29269,7 +29267,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components"
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.sum_integral_eq_prod",
@@ -29278,7 +29276,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components"
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -117181,7 +117179,8 @@
       "SecondQuantization.Bosonic.coeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Common.continuous_vertexTimeFactor"
+      "SecondQuantization.Common.continuous_vertexTimeFactor",
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
@@ -117225,6 +117224,7 @@
     "dependencies": [
       "Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonThermalAmplitude",
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic",
       "intervalIntegral.orderedSimplexIntegral_smul"
     ],
     "crossModuleDirectWrapper": false,
@@ -120755,7 +120755,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono",
@@ -120766,7 +120766,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -120930,7 +120930,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components"
     ],
     "dependencies": [
       "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq"
@@ -120938,7 +120938,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components"
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -127259,102 +127259,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson.0.SecondQuantization.Fermionic.prod_externalInsertionTimedEventAtomicOperators"
     ],
     "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Label : Type u_1} {Field : Type u_2} {N : ℕ} (g : Label → ℂ) (f : Label → ℝ → ℂ),\n  (∀ (q : Label), Continuous (f q)) →\n    ∀ (s : SecondQuantization.Common.Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)\n      (P : {k : ℕ} → (Fin k → Label) → Combinatorics.Pairing (2 * k) → (Fin k → ℝ) → ℂ),\n      (∀ (k : ℕ) (q : Fin k → Label) (p : Combinatorics.Pairing (2 * k)) (τ : Fin k → ℝ),\n          P q p τ =\n            Combinatorics.PairingOn.evaluation p (Combinatorics.PairingOn.weight s p) fun a b =>\n              kernel (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) a)\n                (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) b)) →\n        (∀ (k : ℕ) (q : Fin k → Label) (p : Combinatorics.Pairing (2 * k)), Continuous (P q p)) →\n          ∀ {S : Finset (Fin N)} (d : SecondQuantization.Common.QuarticDiagram Label N S) (t : ℝ),\n            SecondQuantization.Common.QuarticDiagram.dysonAmplitude g f (fun {k} => P) d t =\n              ∏ B,\n                SecondQuantization.Common.QuarticDiagram.dysonAmplitude g f (fun {k} => P)\n                  (Combinatorics.VertexDiagram.restrictComponent d ⋯) t",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.DysonAmplitude",
-    "externalAxioms": [],
-    "docString": "The Dyson amplitude is multiplicative over connected components when its pairing kernel\ncomes from local fields and is continuous in the assigned vertex times. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components",
-      "Combinatorics.VertexDiagram.restrictComponent_vertexLabel_assembleOrder",
-      "Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders",
-      "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
-      "SecondQuantization.Common.continuous_sequenceTimeFactor",
-      "intervalIntegral.Continuous.measurableLocallyBounded"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": true,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Label : Type u_1} {N : ℕ} {Field : Type u_2} (s : SecondQuantization.Common.Statistics) {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.QuarticDiagram Label N S)\n  (orders : (Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.PartOrders)\n  (shuffle : (Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.PartShuffle)\n  (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ) (τ : Fin S.card → ℝ),\n  have value := fun {k} q t a b =>\n    kernel (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (q i) l (t i)) a)\n      (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (q i) l (t i)) b);\n  Combinatorics.PairingOn.evaluation\n      (d.pairingInOrder ((Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle))\n      (Combinatorics.PairingOn.weight s\n        (d.pairingInOrder\n          ((Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle)))\n      (value\n        (fun i =>\n          d.vertexLabel\n            (((Combinatorics.VertexDiagram.vertexGraph d).componentPartitionOn.assembleOrder orders shuffle) i))\n        τ) =\n    ∏ B,\n      Combinatorics.PairingOn.evaluation\n        (SecondQuantization.Common.QuarticDiagram.pairingInOrder (Combinatorics.VertexDiagram.restrictComponent d ⋯)\n          (orders B))\n        (Combinatorics.PairingOn.weight s\n          (SecondQuantization.Common.QuarticDiagram.pairingInOrder (Combinatorics.VertexDiagram.restrictComponent d ⋯)\n            (orders B)))\n        (value (fun i => (Combinatorics.VertexDiagram.restrictComponent d ⋯).vertexLabel ((orders B) i)) fun i =>\n          τ (shuffle.slotEquiv ⟨B, i⟩))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.QuarticDiagram.pairingInOrder_evaluation_eq_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
-    "externalAxioms": [],
-    "docString": "The scalar evaluation of an assembled ordered quartic pairing factors over connected components\nfor fields determined by a vertex label, a local leg, and the assigned time. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components"
-    ],
-    "dependencies": [
-      "Combinatorics.FiniteIndex.blockEquiv_blockMap",
-      "Combinatorics.FiniteIndex.blockEquiv_lt_iff",
-      "Combinatorics.PairingOn.evaluation_eq_mul_prod_components",
-      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
-      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
-      "Combinatorics.VertexDiagram.restrictComponent_vertexLabel_assembleOrder",
-      "SecondQuantization.Common.BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono",
-      "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135065,7 +134969,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components",
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.continuous_matrixCoeff_quarticVertexSequenceInteractionPicture",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.continuous_dysonSequenceCoeff"
     ],
@@ -135073,7 +134977,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components",
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.continuous_matrixCoeff_quarticVertexSequenceInteractionPicture",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.continuous_dysonSequenceCoeff"
     ],
@@ -143186,6 +143090,103 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} [inst : DecidableEq α] {Leg : Label → Type u_4}\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)],\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ∀ (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ)\n      {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n      (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (τ : Fin S.card → ℝ),\n      SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d\n          (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =\n        ∏ B,\n          SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel (d.restrictComponent ⋯) (orders B)\n            fun i => τ (shuffle.slotEquiv ⟨B, i⟩)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
+    "externalAxioms": [],
+    "docString": "Local fields on arbitrary even-leg vertices give multiplicative ordered pairing evaluations.\nThe even-cardinality hypothesis is needed for the crossing-parity factorization. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.evaluation_eq_mul_prod_components",
+      "Combinatorics.VertexDiagram.componentOrderedPairEquiv_apply",
+      "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
+      "Combinatorics.VertexDiagram.restrictComponent_vertexLabel_assembleOrder",
+      "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Label : Type u_1} {Field : Type u_2} {N : ℕ} (s : SecondQuantization.Common.Statistics)\n  (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ) {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.QuarticDiagram Label N S) (order : SecondQuantization.Common.QuarticVertexOrder S)\n  (τ : Fin S.card → ℝ),\n  SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d order τ =\n    Combinatorics.PairingOn.evaluation (d.pairingInOrder order)\n      (Combinatorics.PairingOn.weight s (d.pairingInOrder order)) fun a b =>\n      kernel (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)\n        (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
+    "externalAxioms": [],
+    "docString": "The dependent-leg evaluation agrees with the flattened four-leg Wick coordinates. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude"
+    ],
+    "dependencies": [
+      "Combinatorics.FiniteIndex.blockEquiv_lt_iff",
+      "SecondQuantization.Common.BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} {Config : Type u_2} [inst : SecondQuantization.Common.OccupationBasis Mode Config],\n  SecondQuantization.Common.particleNumber (SecondQuantization.Common.OccupationBasis.vacuum Mode) = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -144721,6 +144722,51 @@
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} {Leg : Label → Type u_4} [inst : (a : Label) → Fintype (Leg a)]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] [inst_2 : DecidableEq α],\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ∀ (g : Label → ℂ) (f : Label → ℝ → ℂ),\n      (∀ (q : Label), Continuous (f q)) →\n        ∀ (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field)\n          (kernel : Field → Field → ℂ),\n          (∀ {T : Finset α} (e : Combinatorics.VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),\n              Continuous (SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel e order)) →\n            ∀ {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (t : ℝ),\n              SecondQuantization.Common.vertexDysonAmplitude g f s field kernel d t =\n                ∏ B, SecondQuantization.Common.vertexDysonAmplitude g f s field kernel (d.restrictComponent ⋯) t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.DysonAmplitude",
+    "externalAxioms": [],
+    "docString": "The Dyson amplitude factors over connected components for even-leg vertices and continuous\nordered integrands. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components",
+      "Combinatorics.VertexDiagram.restrictComponent_vertexLabel_assembleOrder",
+      "Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders",
+      "SecondQuantization.Common.continuous_sequenceTimeFactor",
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components",
+      "intervalIntegral.Continuous.measurableLocallyBounded"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": true,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158979,6 +159025,7 @@
       "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
     ],
     "dependencies": [
+      "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic",
       "SecondQuantization.Fermionic.dysonVertexMoment_quarticInteraction_eq_sum_vertexLabel_pairingEvaluation",
       "SecondQuantization.Fermionic.sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation"
     ],
@@ -195452,7 +195499,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components",
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
     ],
     "dependencies": [
@@ -195461,7 +195508,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.QuarticDiagram.dysonAmplitude_eq_prod_components",
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
     ],
     "compiledConsumerCount": 2,
