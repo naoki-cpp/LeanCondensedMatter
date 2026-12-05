@@ -137,7 +137,7 @@ theorem boundedMixedDirectionalContact_eq_bondSum
         w x y * (u x y * K.amplitude x y) := by
     calc
       _ = w x y * ⁅K.operator, Y⁆ (Finsupp.single y 1) x := by
-        simpa only [X, w, LatticeGeometry.directionalPosition,
+        simpa only [X, w, LatticeGeometry.directionalPosition, LinearMap.coe_mk, AddHom.coe_mk,
           LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
           map_sub, Complex.ofReal_sub] using
           Finsupp.lie_diagonalOperator_single_apply (⁅K.operator, Y⁆)
@@ -201,8 +201,8 @@ theorem boundedDirectionalCurrent_sum
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalCurrent geometry (∑ i, r i • direction i) ℏ q K =
       ∑ i, (r i : ℂ) • boundedDirectionalCurrent geometry (direction i) ℏ q K := by
-  simp only [boundedDirectionalCurrent, geometry.directionalPosition_sum,
-    lie_sum, lie_smul, map_sum, map_smul, Finset.smul_sum, smul_smul]
+  simp only [boundedDirectionalCurrent, map_sum, map_smul,
+    ← Complex.coe_smul, lie_sum, lie_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
   module
@@ -217,7 +217,8 @@ theorem boundedMixedDirectionalContact_sum
         (∑ j, s j • source j) ℏ q K =
       ∑ i, ∑ j, ((r i : ℂ) * (s j : ℂ)) •
         boundedMixedDirectionalContact geometry (measured i) (source j) ℏ q K := by
-  simp only [boundedMixedDirectionalContact, geometry.directionalPosition_sum, lie_sum, lie_smul]
+  simp only [boundedMixedDirectionalContact, map_sum, map_smul,
+    ← Complex.coe_smul, lie_sum, lie_smul]
   simp only [sum_lie, smul_lie, map_sum, map_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
