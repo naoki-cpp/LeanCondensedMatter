@@ -75,9 +75,10 @@ private noncomputable def intervalInteractionVertexEquiv
     obtain ⟨v, hv⟩ := x
     cases v with
     | inl e =>
+      exfalso
       fin_cases e
-      · exact False.elim (d.externalZero_not_mem_verticesBetweenCuts earlier later hv)
-      · exact False.elim (d.externalOne_not_mem_verticesBetweenCuts earlier later hsep hv)
+      · exact d.externalZero_not_mem_verticesBetweenCuts earlier later hv
+      · exact d.externalOne_not_mem_verticesBetweenCuts earlier later hsep hv
     | inr v =>
       exact ⟨v.1, (mem_interactionSector_subtype _ v).2 hv⟩
   refine ⟨f, g, ?_, ?_⟩
