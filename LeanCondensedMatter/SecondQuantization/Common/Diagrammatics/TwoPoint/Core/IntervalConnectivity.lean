@@ -58,10 +58,33 @@ theorem TwoPointDiagram.intervalBlock_external_adjacent_interaction
         simp [externalInsertionVertexOfLeg, hz]
 
 
-/-- An ambient interior propagator between two interval interaction slots
-remains a propagator between the corresponding vertices of the reconstructed
-block. The original partner is transported, not recomputed. -/
-theorem TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner
+/-- The vertices in an interval are precisely its interaction slots, in ambient coordinates. -/
+private noncomputable def intervalInteractionVertexEquiv
+    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+    (earlier later : Fin (2 * (2 * S.card + 1)))
+    (hsep : ¬ (d.vertexGraphWithoutPropagator later).Reachable
+      (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))) :
+    ↥(interactionSector (d.verticesBetweenCuts earlier later)) ≃
+      ↥(d.verticesBetweenCuts earlier later) := by
+  let f : ↥(interactionSector (d.verticesBetweenCuts earlier later)) →
+      ↥(d.verticesBetweenCuts earlier later) := fun v =>
+    ⟨Sum.inr ⟨v.1, interactionSector_subset _ v.2⟩,
+      (mem_interactionSector_subtype _ _).1 v.2⟩
+  refine Equiv.ofBijective f ⟨?_, ?_⟩
+  · intro v w h
+    exact Subtype.ext (congrArg Subtype.val (Sum.inr.inj (congrArg Subtype.val h)))
+  · rintro ⟨v, hv⟩
+    cases v with
+    | inl e =>
+      fin_cases e
+      · exact False.elim (d.externalZero_not_mem_verticesBetweenCuts earlier later hv)
+      · exact False.elim (d.externalOne_not_mem_verticesBetweenCuts earlier later hsep hv)
+    | inr v =>
+      exact ⟨⟨v.1, (mem_interactionSector_subtype _ v).2 hv⟩, Subtype.ext rfl⟩
+
+/-- The ambient graph induced on an interval maps into its reconstructed block.
+Only internal partners need to be preserved: boundary pairs are replaced by ports. -/
+noncomputable def TwoPointDiagram.intervalBlockInteractionHom
     (d : TwoPointDiagram ExternalLabel InternalLabel N S)
     (boundaryLabels : Fin 2 → ExternalLabel)
     (earlier later : Fin (2 * (2 * S.card + 1)))
@@ -70,133 +93,54 @@ theorem TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
     (hne : earlier ≠ later)
-    (hpne : d.pairing.partner earlier ≠ later)
-    (v w : ↥(interactionSector (d.verticesBetweenCuts earlier later)))
-    (lv lw : Fin 4)
-    (hvw : v ≠ w)
-    (hinterior : d.IsInteriorLeg earlier later
-      ((d.intervalInteractionLegEquiv earlier later hsepLater) (v, lv)).1)
-    (hpartner : d.pairing.partner
-      ((d.intervalInteractionLegEquiv earlier later hsepLater) (v, lv)).1 =
-        ((d.intervalInteractionLegEquiv earlier later hsepLater) (w, lw)).1) :
-    (d.intervalBlock boundaryLabels earlier later hsepLater
-      hEarlier hLater hne hpne).vertexGraph.Adj (Sum.inr v) (Sum.inr w) := by
+    (hpne : d.pairing.partner earlier ≠ later) :
+    SimpleGraph.induce (↑(d.verticesBetweenCuts earlier later) : Set (TwoPointVertex S))
+      d.vertexGraph →g
+      (d.intervalBlock boundaryLabels earlier later hsepLater
+        hEarlier hLater hne hpne).vertexGraph := by
+  let B := d.verticesBetweenCuts earlier later
+  let T := interactionSector B
+  let b := d.intervalBlock boundaryLabels earlier later hsepLater hEarlier hLater hne hpne
   let E := d.intervalBlockLegEquiv earlier later hsepLater
   let I := d.intervalInteractionLegEquiv earlier later hsepLater
-  let b := d.intervalBlock boundaryLabels earlier later
-    hsepLater hEarlier hLater hne hpne
-  let i : {leg : Fin (2 * (2 * S.card + 1)) //
-      d.IsInteriorLeg earlier later leg} := ⟨(I (v, lv)).1, hinterior⟩
-  have hev : E (twoPointInteractionLeg v lv) =
-      Sum.inr (⟨i.1, i.2.1⟩ : {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) := by
-    simpa only [i] using
-      (d.intervalBlockLegEquiv_interaction earlier later hsepLater v lv)
-  have hsrc : E.symm (Sum.inr (⟨i.1, i.2.1⟩ :
-        {leg : Fin (2 * (2 * S.card + 1)) //
-          twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later})) =
-      twoPointInteractionLeg v lv :=
-    E.injective (by simpa only [Equiv.apply_symm_apply] using hev.symm)
-  have hp : E (b.pairing.partner (twoPointInteractionLeg v lv)) =
-      Sum.inr (⟨d.pairing.partner i.1,
-        ((d.isInteriorLeg_partner_iff earlier later i.1).mp i.2).1⟩ :
-          {leg : Fin (2 * (2 * S.card + 1)) //
-            twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) := by
-    rw [← hsrc]
+  let J := intervalInteractionVertexEquiv d earlier later hsepLater
+  change SimpleGraph.induce (↑B : Set (TwoPointVertex S))
+    (d.pairing.vertexGraph twoPointVertexOfLeg) →g b.pairing.vertexGraph twoPointVertexOfLeg
+  refine d.pairing.vertexGraphInduceHom b.pairing twoPointVertexOfLeg twoPointVertexOfLeg
+    (↑B : Set (TwoPointVertex S)) (fun v => Sum.inr (J.symm v))
+    (fun _ _ h => J.symm.injective (Sum.inr.inj h))
+    (fun i => E.symm (Sum.inr i)) ?_ ?_
+  · intro i
+    let p : ↥T × Fin 4 := I.symm i
+    have hp : I p = i := I.apply_symm_apply i
+    have hE : E (twoPointInteractionLeg p.1 p.2) = Sum.inr i := by
+      rw [d.intervalBlockLegEquiv_interaction earlier later hsepLater, hp]
+    have hflat : E.symm (Sum.inr i) = twoPointInteractionLeg p.1 p.2 :=
+      E.injective (by simpa only [Equiv.apply_symm_apply] using hE.symm)
+    have hJ : J p.1 = (⟨twoPointVertexOfLeg i.1, i.2⟩ : ↥B) := by
+      apply Subtype.ext
+      have hval : (I p).1 = i.1 := congrArg Subtype.val hp
+      change Sum.inr (⟨p.1.1, interactionSector_subset _ p.1.2⟩ : ↥S) =
+        twoPointVertexOfLeg i.1
+      rw [← hval]
+      change _ = twoPointVertexOfLeg (twoPointInteractionLeg _ _)
+      exact (twoPointVertexOfLeg_interactionLeg _ _).symm
+    change twoPointVertexOfLeg (E.symm (Sum.inr i)) =
+      Sum.inr (J.symm ⟨twoPointVertexOfLeg i.1, i.2⟩)
+    rw [hflat, twoPointVertexOfLeg_interactionLeg, ← hJ, Equiv.symm_apply_apply]
+  · intro i hp
+    obtain ⟨he, hpe⟩ := d.pairing.ne_pair_of_mem_of_boundary
+      (fun leg => twoPointVertexOfLeg leg ∈ B) earlier i.1 hEarlier i.2 hp
+    obtain ⟨hl, hpl⟩ := d.pairing.ne_pair_of_mem_of_boundary
+      (fun leg => twoPointVertexOfLeg leg ∈ B) later i.1 hLater i.2 hp
+    let j : {leg // d.IsInteriorLeg earlier later leg} :=
+      ⟨i.1, i.2, he, hpe, hl, hpl⟩
+    change b.pairing.partner (E.symm (Sum.inr i)) =
+      E.symm (Sum.inr ⟨d.pairing.partner i.1, hp⟩)
+    apply E.injective
+    rw [Equiv.apply_symm_apply]
     exact d.intervalBlock_partner_interior_ambient boundaryLabels earlier later
-      hsepLater hEarlier hLater hne hpne i
-  have hew : E (twoPointInteractionLeg w lw) =
-      Sum.inr (⟨d.pairing.partner i.1,
-        ((d.isInteriorLeg_partner_iff earlier later i.1).mp i.2).1⟩ :
-          {leg : Fin (2 * (2 * S.card + 1)) //
-            twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) := by
-    rw [d.intervalBlockLegEquiv_interaction earlier later hsepLater w lw]
-    exact congrArg Sum.inr (Subtype.ext (by simpa only [i] using hpartner.symm))
-  have hpblock : b.pairing.partner (twoPointInteractionLeg v lv) =
-      twoPointInteractionLeg w lw := E.injective (hp.trans hew.symm)
-  change (b.pairing.vertexGraph twoPointVertexOfLeg).Adj (Sum.inr v) (Sum.inr w)
-  exact ⟨fun h => hvw (Sum.inr.inj h), twoPointInteractionLeg v lv,
-    twoPointVertexOfLeg_interactionLeg v lv,
-    by rw [hpblock]; exact twoPointVertexOfLeg_interactionLeg w lw⟩
-
-/-- Any adjacency between interaction vertices of the ambient cut interval
-is also an adjacency of the reconstructed two-point block. -/
-theorem TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (boundaryLabels : Fin 2 → ExternalLabel)
-    (earlier later : Fin (2 * (2 * S.card + 1)))
-    (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
-      (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
-    (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
-    (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
-    (hne : earlier ≠ later)
-    (hpne : d.pairing.partner earlier ≠ later)
-    (v w : ↥(interactionSector (d.verticesBetweenCuts earlier later)))
-    (h : d.vertexGraph.Adj
-      (Sum.inr (⟨v.1, interactionSector_subset _ v.2⟩ : ↥S))
-      (Sum.inr (⟨w.1, interactionSector_subset _ w.2⟩ : ↥S))) :
-    (d.intervalBlock boundaryLabels earlier later hsepLater
-      hEarlier hLater hne hpne).vertexGraph.Adj (Sum.inr v) (Sum.inr w) := by
-  let T := interactionSector (d.verticesBetweenCuts earlier later)
-  let V : ↥S := ⟨v.1, interactionSector_subset _ v.2⟩
-  let W : ↥S := ⟨w.1, interactionSector_subset _ w.2⟩
-  have hneVW : v ≠ w := by
-    intro heq
-    cases heq
-    exact h.1 rfl
-  obtain ⟨_, leg, hleg, hpartner⟩ := h
-  change twoPointVertexOfLeg leg = _ at hleg
-  change twoPointVertexOfLeg (d.pairing.partner leg) = _ at hpartner
-  have hmemLeg : twoPointVertexOfLeg leg ∈
-      d.verticesBetweenCuts earlier later := by
-    rw [hleg]
-    exact (mem_interactionSector_subtype (d.verticesBetweenCuts earlier later) V).1 v.2
-  have hmemPartner : twoPointVertexOfLeg (d.pairing.partner leg) ∈
-      d.verticesBetweenCuts earlier later := by
-    rw [hpartner]
-    exact (mem_interactionSector_subtype (d.verticesBetweenCuts earlier later) W).1 w.2
-  obtain ⟨he, hpe⟩ :=
-    d.pairing.ne_pair_of_mem_of_boundary
-      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) earlier leg
-      hEarlier hmemLeg hmemPartner
-  obtain ⟨hl, hpl⟩ :=
-    d.pairing.ne_pair_of_mem_of_boundary
-      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) later leg
-      hLater hmemLeg hmemPartner
-  let I := d.intervalInteractionLegEquiv earlier later hsepLater
-  let p : ↥T × Fin 4 := I.symm ⟨leg, hmemLeg⟩
-  let q : ↥T × Fin 4 := I.symm ⟨d.pairing.partner leg, hmemPartner⟩
-  have hI (t : ↥T × Fin 4) :
-      twoPointVertexOfLeg (I t).1 =
-        (Sum.inr (⟨t.1.1, interactionSector_subset _ t.1.2⟩ : ↥S) :
-          TwoPointVertex S) := by
-    change twoPointVertexOfLeg (twoPointInteractionLeg _ _) = _
-    simp
-  have hslot (t : ↥T × Fin 4) (x : ↥T)
-      (hx : twoPointVertexOfLeg (I t).1 =
-        (Sum.inr (⟨x.1, interactionSector_subset _ x.2⟩ : ↥S) :
-          TwoPointVertex S)) : t.1 = x := by
-    have hEq : (⟨t.1.1, interactionSector_subset _ t.1.2⟩ : ↥S) =
-        (⟨x.1, interactionSector_subset _ x.2⟩ : ↥S) :=
-      Sum.inr.inj ((hI t).symm.trans hx)
-    have hval : t.1.1 = x.1 := congrArg (fun z : ↥S => z.1) hEq
-    exact Subtype.ext hval
-  have hpval : (I p).1 = leg :=
-    congrArg Subtype.val (I.apply_symm_apply ⟨leg, hmemLeg⟩)
-  have hqval : (I q).1 = d.pairing.partner leg :=
-    congrArg Subtype.val (I.apply_symm_apply
-      ⟨d.pairing.partner leg, hmemPartner⟩)
-  have hp1 : p.1 = v := hslot p v (by rw [hpval]; exact hleg)
-  have hq1 : q.1 = w := hslot q w (by rw [hqval]; exact hpartner)
-  have hpPair : p = (v, p.2) := Prod.ext hp1 rfl
-  have hqPair : q = (w, q.2) := Prod.ext hq1 rfl
-  rw [hpPair] at hpval
-  rw [hqPair] at hqval
-  apply d.intervalBlock_adj_interaction_of_interior_partner boundaryLabels
-    earlier later hsepLater hEarlier hLater hne hpne v w p.2 q.2 hneVW
-  · rw [hpval]
-    exact ⟨hmemLeg, he, hpe, hl, hpl⟩
-  · rw [hpval, hqval]
+      hsepLater hEarlier hLater hne hpne j
 
 /-- On vertices of a cut interval, deleting either (or both) boundary
 propagators does not change adjacency. Each boundary propagator has
