@@ -125,7 +125,8 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
     _ = _ := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
         Fintype.card_fin]
-      simp [nsmul_eq_mul]
+      simp only [nsmul_eq_mul]
+      rw [Finset.mul_sum]
 
 end Common
 end SecondQuantization
