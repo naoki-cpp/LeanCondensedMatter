@@ -127719,7 +127719,7 @@
       "SecondQuantization.Common.TwoPointDiagram.preconnected_iff_isExternallyConnected",
       "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
       "SimpleGraph.mem_componentBlock",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutOrder.0.SecondQuantization.Common.reachable_deleteEdges_of_endpoints_outside"
+      "SimpleGraph.reachable_deleteEdges_of_endpoints_outside"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -127949,47 +127949,6 @@
       "SecondQuantization.Common.TwoPointDiagram.interactionSector_verticesBetweenCuts_nonempty"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (cut : Fin (2 * (2 * S.card + 1))),\n      ¬(d.vertexGraphWithoutPropagator cut).Reachable (Sum.inl 0) (Sum.inl 1) →\n        (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 0) ∪\n              (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 1) =\n            Finset.univ ∧\n          Disjoint ((d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 0))\n            ((d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 1))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.external_componentBlocks_cover_and_disjoint",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides",
-    "externalAxioms": [],
-    "docString": "The two canonical external component blocks cover the whole vertex set and are disjoint.\nConsequently a separating cut has *exactly* two connected components. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
-      "SimpleGraph.mem_componentBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129634,7 +129593,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
+      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
     ],
     "dependencies": [
       "SecondQuantization.Common.TwoPointDiagram.externalVerticesConnected",
@@ -129645,9 +129605,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
+      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129682,24 +129643,20 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.external_componentBlocks_cover_and_disjoint",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target"
     ],
     "dependencies": [
       "SecondQuantization.Common.TwoPointDiagram.preconnected_iff_isExternallyConnected",
       "SecondQuantization.Common.TwoPointDiagram.vertexGraph_eq_withoutPropagator_sup_edge",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides.0.SecondQuantization.Common.reachable_one_endpoint_of_reachable_sup_edge"
+      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.external_componentBlocks_cover_and_disjoint",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129735,22 +129692,20 @@
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
-      "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
+      "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut"
     ],
     "dependencies": [
       "SecondQuantization.Common.TwoPointDiagram.vertexGraph_eq_withoutPropagator_sup_edge",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents.0.SecondQuantization.Common.reachable_sup_edge_of_reachable"
+      "SimpleGraph.reachable_sup_edge_of_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
-      "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
+      "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129790,8 +129745,9 @@
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
     "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
+      "SecondQuantization.Common.TwoPointDiagram.preconnected_iff_isExternallyConnected",
+      "SecondQuantization.Common.TwoPointDiagram.vertexGraph_eq_withoutPropagator_sup_edge",
+      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -130048,7 +130004,8 @@
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable",
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge"
@@ -130059,9 +130016,10 @@
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut",
       "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable",
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167225,6 +167183,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b s t : V),\n  (G ⊔ SimpleGraph.edge a b).Preconnected →\n    ¬G.Reachable s t → G.Reachable s a ∧ G.Reachable t b ∨ G.Reachable s b ∧ G.Reachable t a",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "When adding one edge makes a graph preconnected, two vertices still disconnected in\nthe original graph belong to opposite endpoint components. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
+      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
+    ],
+    "dependencies": [
+      "SimpleGraph.reachable_one_endpoint_of_reachable_sup_edge"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
+      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (v w : V),\n  w ∈ G.componentBlock v ↔ G.Reachable w v",
     "standardAxioms": [
       "Classical.choice",
@@ -167255,7 +167257,6 @@
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
-      "SecondQuantization.Common.TwoPointDiagram.external_componentBlocks_cover_and_disjoint",
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
@@ -167288,7 +167289,6 @@
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
       "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
-      "SecondQuantization.Common.TwoPointDiagram.external_componentBlocks_cover_and_disjoint",
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
@@ -167306,7 +167306,7 @@
       "SimpleGraph.self_mem_componentBlock",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
     ],
-    "compiledConsumerCount": 28,
+    "compiledConsumerCount": 27,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167357,6 +167357,48 @@
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (removed : Sym2 V) (root a b target : V),\n  ¬(G.deleteEdges {removed}).Reachable root a →\n    ¬(G.deleteEdges {removed}).Reachable root b →\n      (G.deleteEdges {removed}).Reachable root target → (G.deleteEdges {s(a, b)}).Reachable root target",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.reachable_deleteEdges_of_endpoints_outside",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "A walk reachable from a root cannot use an edge whose two endpoints\nare outside the root's connected component. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167496,6 +167538,91 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b x : V),\n  (G ⊔ SimpleGraph.edge a b).Reachable x a → G.Reachable x a ∨ G.Reachable x b",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.reachable_one_endpoint_of_reachable_sup_edge",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "If a walk from `x` to `a` uses edges of a graph together with the one\nedge `a-b`, then `x` was already connected to `a` or `b` in the original graph. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
+      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
+      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b s t : V),\n  (G ⊔ SimpleGraph.edge a b).Preconnected → ¬G.Reachable s t → ∀ (v : V), G.Reachable s v ∨ G.Reachable t v",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.reachable_side_of_sup_edge_preconnected",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "If adjoining one edge gives a preconnected graph but two vertices remain\ndisconnected without it, every vertex lies in one of their two components. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
+    ],
+    "dependencies": [
+      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
+      "SimpleGraph.reachable_one_endpoint_of_reachable_sup_edge"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {V : Type u_1} {W : Type u_2} (G : SimpleGraph V) (H : SimpleGraph W) (x y : V),\n  (G ⊕g H).Reachable (Sum.inl x) (Sum.inl y) ↔ G.Reachable x y",
     "standardAxioms": [
@@ -167562,6 +167689,46 @@
     "completedMention": false,
     "compiledConsumers": [
       "SimpleGraph.reachable_sum_inl_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b : V),\n  G.Reachable a b → ∀ {u v : V}, (G ⊔ SimpleGraph.edge a b).Reachable u v → G.Reachable u v",
+    "standardAxioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.reachable_sup_edge_of_reachable",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "Adding an edge between already reachable vertices does not alter graph reachability.\n",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -188325,46 +188492,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_3} (G : SimpleGraph V) (a b : V),\n  G.Reachable a b → ∀ {u v : V}, (G ⊔ SimpleGraph.edge a b).Reachable u v → G.Reachable u v",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents.0.SecondQuantization.Common.reachable_sup_edge_of_reachable",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
-    "externalAxioms": [],
-    "docString": "Adding an edge between already reachable vertices does not alter graph reachability.\nThis elementary graph argument is kept local until the 1PI cut decomposition needs a more\ngeneral reusable formulation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (cut leg : Fin (2 * (2 * S.card + 1))),\n  leg ≠ cut →\n    d.pairing.partner leg ≠ cut →\n      (SecondQuantization.Common.twoPointVertexOfLeg leg ∈\n          (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 0) ↔\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner leg) ∈\n          (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl 0))",
     "standardAxioms": [
       "Classical.choice",
@@ -188402,88 +188529,6 @@
     "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_3} (G : SimpleGraph V) (removed : Sym2 V) (root a b target : V),\n  ¬(G.deleteEdges {removed}).Reachable root a →\n    ¬(G.deleteEdges {removed}).Reachable root b →\n      (G.deleteEdges {removed}).Reachable root target → (G.deleteEdges {s(a, b)}).Reachable root target",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutOrder.0.SecondQuantization.Common.reachable_deleteEdges_of_endpoints_outside",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutOrder",
-    "externalAxioms": [],
-    "docString": "A walk reachable from a root cannot use an edge whose two endpoints\nare outside the root's connected component. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_3} (G : SimpleGraph V) (a b x : V),\n  (G ⊔ SimpleGraph.edge a b).Reachable x a → G.Reachable x a ∨ G.Reachable x b",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides.0.SecondQuantization.Common.reachable_one_endpoint_of_reachable_sup_edge",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides",
-    "externalAxioms": [],
-    "docString": "If a walk from `x` to `a` uses edges of a graph together with the one\nedge `a-b`, then `x` was already connected to `a` or `b` in the original graph. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
       "Quot.sound",
       "propext"
     ],
