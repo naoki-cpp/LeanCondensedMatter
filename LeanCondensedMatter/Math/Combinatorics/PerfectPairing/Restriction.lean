@@ -297,4 +297,23 @@ noncomputable def PairingOn.boundaryInteriorEquiv {α B : Type*} (P : PairingOn 
       intro b
       exact ⟨fun h => hb ⟨b, Or.inl h⟩, fun h => hb ⟨b, Or.inr h⟩⟩
 
+/-- A pair contained in a selected domain is distinct from a pair crossing its boundary. -/
+theorem PairingOn.ne_pair_of_mem_of_boundary {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (cut leg : α)
+    (hcut : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut))
+    (hleg : p leg) (hpartner : p (P.partner leg)) :
+    leg ≠ cut ∧ P.partner leg ≠ cut := by
+  have hn : ¬ (p cut ∧ p (P.partner cut)) := by
+    rintro ⟨ha, hb⟩
+    rcases hcut with ⟨_, hout⟩ | ⟨_, hout⟩
+    · exact hout hb
+    · exact hout ha
+  constructor
+  · intro he
+    subst leg
+    exact hn ⟨hleg, hpartner⟩
+  · intro he
+    subst cut
+    exact hn ⟨hpartner, by simpa only [P.partner_partner] using hleg⟩
+
 end Combinatorics

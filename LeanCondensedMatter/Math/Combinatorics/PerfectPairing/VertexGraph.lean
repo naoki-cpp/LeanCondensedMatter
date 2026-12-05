@@ -284,4 +284,22 @@ theorem PairingOn.reachable_partner_withoutPair
   · exact SimpleGraph.Adj.reachable
       ⟨h, leg, hleg, hpartner, rfl, rfl⟩
 
+/-- Cutting a pair that crosses a vertex domain does not change the graph induced
+on that domain. Parallel pairs and loops are allowed in the incidence data. -/
+theorem PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary
+    {Leg Vertex : Type*} (P : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
+    (p : Vertex → Prop) (cut : Leg)
+    (hcut : (p (vertexOfLeg cut) ∧ ¬ p (vertexOfLeg (P.partner cut))) ∨
+      (p (vertexOfLeg (P.partner cut)) ∧ ¬ p (vertexOfLeg cut)))
+    {u v : Vertex} (hu : p u) (hv : p v) :
+    (P.vertexGraphWithoutPair vertexOfLeg cut).Adj u v ↔
+      (P.vertexGraph vertexOfLeg).Adj u v := by
+  constructor
+  · exact P.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut
+  · rintro ⟨hne, leg, hl, hp⟩
+    obtain ⟨he, hpe⟩ := P.ne_pair_of_mem_of_boundary
+      (fun i => p (vertexOfLeg i)) cut leg hcut
+      (hl.symm ▸ hu) (hp.symm ▸ hv)
+    exact ⟨hne, leg, he, hpe, hl, hp⟩
+
 end Combinatorics

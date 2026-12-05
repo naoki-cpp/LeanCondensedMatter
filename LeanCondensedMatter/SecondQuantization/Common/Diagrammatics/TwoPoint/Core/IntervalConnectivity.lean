@@ -119,42 +119,6 @@ theorem TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner
     twoPointVertexOfLeg_interactionLeg v lv,
     by rw [hpblock]; exact twoPointVertexOfLeg_interactionLeg w lw⟩
 
-/-- A paired propagator with both endpoints inside an interval cannot be
-either of its two boundary cuts. -/
-private theorem TwoPointDiagram.intervalBoundary_ne_interior_pair
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later cut leg : Fin (2 * (2 * S.card + 1)))
-    (hcut : d.HasIntervalBoundaryEndpoint earlier later cut)
-    (hleg : twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
-    (hpartner : twoPointVertexOfLeg (d.pairing.partner leg) ∈
-      d.verticesBetweenCuts earlier later) :
-    leg ≠ cut ∧ d.pairing.partner leg ≠ cut := by
-  have hnotBoth :
-      ¬ (twoPointVertexOfLeg cut ∈ d.verticesBetweenCuts earlier later ∧
-        twoPointVertexOfLeg (d.pairing.partner cut) ∈
-          d.verticesBetweenCuts earlier later) := by
-    rintro ⟨ha, hb⟩
-    rcases hcut with ⟨_, hout⟩ | ⟨_, hout⟩
-    · exact hout hb
-    · exact hout ha
-  constructor
-  · intro he
-    subst leg
-    exact hnotBoth ⟨hleg, hpartner⟩
-  · intro he
-    have hp : d.pairing.partner cut = leg := by
-      calc
-        d.pairing.partner cut =
-            d.pairing.partner (d.pairing.partner leg) :=
-              congrArg d.pairing.partner he.symm
-        _ = leg := d.pairing.partner_involutive leg
-    apply hnotBoth
-    constructor
-    · rw [← he]
-      exact hpartner
-    · rw [hp]
-      exact hleg
-
 /-- Any adjacency between interaction vertices of the ambient cut interval
 is also an adjacency of the reconstructed two-point block. -/
 theorem TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj
@@ -192,10 +156,12 @@ theorem TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj
     rw [hpartner]
     exact (mem_interactionSector_subtype (d.verticesBetweenCuts earlier later) W).1 w.2
   obtain ⟨he, hpe⟩ :=
-    d.intervalBoundary_ne_interior_pair earlier later earlier leg
+    d.pairing.ne_pair_of_mem_of_boundary
+      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) earlier leg
       hEarlier hmemLeg hmemPartner
   obtain ⟨hl, hpl⟩ :=
-    d.intervalBoundary_ne_interior_pair earlier later later leg
+    d.pairing.ne_pair_of_mem_of_boundary
+      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) later leg
       hLater hmemLeg hmemPartner
   let I := d.intervalInteractionLegEquiv earlier later hsepLater
   let p : ↥T × Fin 4 := I.symm ⟨leg, hmemLeg⟩
@@ -247,28 +213,13 @@ theorem TwoPointDiagram.intervalVertices_doubleCut_adj_iff
     (d.vertexGraphWithoutPropagator earlier ⊓
       d.vertexGraphWithoutPropagator later).Adj u v ↔
         d.vertexGraph.Adj u v := by
-  constructor
-  · intro h
-    change (d.vertexGraphWithoutPropagator earlier).Adj u v ∧
-      (d.vertexGraphWithoutPropagator later).Adj u v at h
-    exact d.pairing.vertexGraphWithoutPair_le_vertexGraph twoPointVertexOfLeg earlier h.1
-  · rintro ⟨hne, leg, hleg, hpartner⟩
-    have hlegMem : twoPointVertexOfLeg leg ∈
-        d.verticesBetweenCuts earlier later := by
-      simpa only [hleg] using hu
-    have hpartnerMem : twoPointVertexOfLeg (d.pairing.partner leg) ∈
-        d.verticesBetweenCuts earlier later := by
-      simpa only [hpartner] using hv
-    obtain ⟨he, hpe⟩ :=
-      d.intervalBoundary_ne_interior_pair earlier later earlier leg
-        hEarlier hlegMem hpartnerMem
-    obtain ⟨hl, hpl⟩ :=
-      d.intervalBoundary_ne_interior_pair earlier later later leg
-        hLater hlegMem hpartnerMem
-    change (d.vertexGraphWithoutPropagator earlier).Adj u v ∧
-      (d.vertexGraphWithoutPropagator later).Adj u v
-    exact ⟨⟨hne, leg, he, hpe, hleg, hpartner⟩,
-      ⟨hne, leg, hl, hpl, hleg, hpartner⟩⟩
+  change (d.vertexGraphWithoutPropagator earlier).Adj u v ∧
+    (d.vertexGraphWithoutPropagator later).Adj u v ↔ d.vertexGraph.Adj u v
+  have he := d.pairing.vertexGraphWithoutPair_adj_iff_of_boundary twoPointVertexOfLeg
+    (fun v => v ∈ d.verticesBetweenCuts earlier later) earlier hEarlier hu hv
+  have hl := d.pairing.vertexGraphWithoutPair_adj_iff_of_boundary twoPointVertexOfLeg
+    (fun v => v ∈ d.verticesBetweenCuts earlier later) later hLater hu hv
+  exact ⟨fun h => he.mp h.1, fun h => ⟨he.mpr h, hl.mpr h⟩⟩
 
 /-- As graphs on the interval's own vertex subtype, removing both
 boundary propagators changes nothing: the induced double-cut graph
@@ -318,21 +269,11 @@ theorem TwoPointDiagram.intervalVertices_induced_connected
       (d.verticesBetweenCuts_ne_empty_of_ssubset earlier later hstrict)
   let G := d.vertexGraphWithoutPropagator earlier ⊓
     d.vertexGraphWithoutPropagator later
-  let C := G.connectedComponentMk u
-  have hC : C.supp =
-      (↑(d.verticesBetweenCuts earlier later) : Set (TwoPointVertex S)) := by
-    ext v
-    change G.connectedComponentMk v = G.connectedComponentMk u ↔
-      v ∈ d.verticesBetweenCuts earlier later
-    rw [SimpleGraph.ConnectedComponent.eq,
-      ← d.doubleCut_componentBlock_eq_verticesBetweenCuts
-        hconnected earlier later hsepEarlier hsepLater u hu]
-    exact (G.mem_componentBlock u v).symm
-  have hc : (SimpleGraph.induce C.supp G).Connected :=
-    C.connected_toSimpleGraph
-  rw [hC] at hc
-  rw [← d.intervalVertices_induce_doubleCut_eq
-    earlier later hEarlier hLater]
+  have hc := G.connected_induce_componentBlock u
+  change (SimpleGraph.induce (↑(G.componentBlock u) : Set (TwoPointVertex S)) G).Connected at hc
+  rw [d.doubleCut_componentBlock_eq_verticesBetweenCuts
+    hconnected earlier later hsepEarlier hsepLater u hu] at hc
+  rw [← d.intervalVertices_induce_doubleCut_eq earlier later hEarlier hLater]
   exact hc
 
 end Common
