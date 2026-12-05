@@ -10763,7 +10763,6 @@
     "dependents": [
       "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
       "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePair_eq"
     ],
     "dependencies": [
@@ -10774,10 +10773,9 @@
     "compiledConsumers": [
       "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
       "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePair_eq"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10934,53 +10932,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] [inst_4 : Fintype γ] [inst_5 : LinearOrder γ] (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α)\n  (Q : Combinatorics.PairingOn β) (pr : P.NormalizedPair ⊕ Q.NormalizedPair),\n  (↑((Combinatorics.PairingOn.ofSplitNormalizedPairEquiv e P Q) pr) =\n      match pr with\n      | Sum.inl p => (e (Sum.inl (↑p).1), e (Sum.inl (↑p).2))\n      | Sum.inr p => (e (Sum.inr (↑p).1), e (Sum.inr (↑p).2))) ∨\n    ↑((Combinatorics.PairingOn.ofSplitNormalizedPairEquiv e P Q) pr) =\n      match pr with\n      | Sum.inl p => (e (Sum.inl (↑p).2), e (Sum.inl (↑p).1))\n      | Sum.inr p => (e (Sum.inr (↑p).2), e (Sum.inr (↑p).1))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs",
-    "externalAxioms": [],
-    "docString": "A normalized pair in an arbitrary binary position split has the two transported\nendpoints in either their original order or the reverse order. In particular, neither\norientation is silently assumed for fermionic kernels. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap",
-      "Combinatorics.pairEndpointAt_one",
-      "Combinatorics.pairEndpointAt_zero",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] [inst_4 : Fintype γ] [inst_5 : LinearOrder γ] (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α)\n  (Q : Combinatorics.PairingOn β),\n  (StrictMono fun i => e (Sum.inl i)) →\n    (StrictMono fun i => e (Sum.inr i)) →\n      (Combinatorics.PairingOn.ofSplit e P Q).crossingCount % 2 =\n        (P.crossingCount + Q.crossingCount + ∑ i, ∑ j, if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) % 2",
     "standardAxioms": [
       "Classical.choice",
@@ -11005,10 +10956,11 @@
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
       "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
       "Combinatorics.PairingOn.pairs_normalized",
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
       "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
+      "Combinatorics.pairEndpointAt_one",
+      "Combinatorics.pairEndpointAt_zero",
       "Combinatorics.sum_sum_crosses_oriented_add"
     ],
     "crossModuleDirectWrapper": false,
@@ -11642,7 +11594,7 @@
     "dependents": [
       "Combinatorics.PairingOn.prod_pairs_eq_prod_components",
       "Combinatorics.PairingOn.prod_pairs_eq_prod_of_equiv",
-      "Combinatorics.PairingOn.prod_pairs_ofSplit",
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono"
     ],
     "dependencies": [],
@@ -11651,7 +11603,7 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.prod_pairs_eq_prod_components",
       "Combinatorics.PairingOn.prod_pairs_eq_prod_of_equiv",
-      "Combinatorics.PairingOn.prod_pairs_ofSplit",
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono"
     ],
     "compiledConsumerCount": 4,
@@ -11734,7 +11686,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.prod_pairs_eq_prod_components",
-      "Combinatorics.PairingOn.prod_pairs_ofSplit",
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sum_pairings_eq_sum_perm_of_inl_vanishing"
     ],
@@ -11745,56 +11697,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.prod_pairs_eq_prod_components",
-      "Combinatorics.PairingOn.prod_pairs_ofSplit",
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sum_pairings_eq_sum_perm_of_inl_vanishing"
     ],
     "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] [inst_4 : Fintype γ] [inst_5 : LinearOrder γ] {R : Type u_4} [inst_6 : CommMonoid R]\n  (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α) (Q : Combinatorics.PairingOn β) (value : γ → γ → R)\n  (leftValue : α → α → R) (rightValue : β → β → R),\n  (∀ (pr : P.NormalizedPair),\n      value (↑((Combinatorics.PairingOn.ofSplitNormalizedPairEquiv e P Q) (Sum.inl pr))).1\n          (↑((Combinatorics.PairingOn.ofSplitNormalizedPairEquiv e P Q) (Sum.inl pr))).2 =\n        leftValue (↑pr).1 (↑pr).2) →\n    (∀ (pr : Q.NormalizedPair),\n        value (↑((Combinatorics.PairingOn.ofSplitNormalizedPairEquiv e P Q) (Sum.inr pr))).1\n            (↑((Combinatorics.PairingOn.ofSplitNormalizedPairEquiv e P Q) (Sum.inr pr))).2 =\n          rightValue (↑pr).1 (↑pr).2) →\n      ∏ pr ∈ (Combinatorics.PairingOn.ofSplit e P Q).pairs, value pr.1 pr.2 =\n        (∏ pr ∈ P.pairs, leftValue pr.1 pr.2) * ∏ pr ∈ Q.pairs, rightValue pr.1 pr.2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.prod_pairs_ofSplit",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs",
-    "externalAxioms": [],
-    "docString": "The contraction product of a pairing reassembled from two independent parts splits into\ntwo local contraction products when the corresponding normalized pair values agree.\n\nThe slot splitting need not preserve the linear order of positions. The hypotheses refer to\nthe *normalized ambient pairs* given by `ofSplitNormalizedPairEquiv`, so that any reversal\nof a transported pair is handled by the local kernel comparison rather than silently dropped. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.prod_normalizedPair_eq_prod_pairs",
-      "Combinatorics.PairingOn.prod_pairs_eq_prod_of_equiv"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16600,7 +16507,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
+      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -16610,7 +16517,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
+      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -16647,7 +16554,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
+      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -16657,7 +16564,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap",
+      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -30525,7 +30432,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.diagonalOperator_apply",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "Diagonal endomorphisms multiply each coordinate by its specified scalar. ",
     "directWrapperTargetModule": null,
@@ -30573,7 +30480,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.diagonalOperator_eq_sum_matrixUnit",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "A diagonal endomorphism of a finite free module is the weighted sum of its\ndiagonal matrix units. ",
     "directWrapperTargetModule": null,
@@ -30615,7 +30522,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.diagonalOperator_injective",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "The representation recovers the scalar family from its action on basis vectors. ",
     "directWrapperTargetModule": null,
@@ -30655,7 +30562,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.diagonalOperator_single",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -30733,7 +30640,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.eq_sum_matrixUnit",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "Every endomorphism of a finite free module is the sum of its matrix units\nweighted by its coordinate entries. ",
     "directWrapperTargetModule": null,
@@ -30920,7 +30827,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.lie_diagonalOperator_single_apply",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "In the coordinate basis, the commutator with a diagonal endomorphism is\nentrywise multiplication by the difference of the diagonal coefficients.\nNo finiteness or locality hypothesis on the endomorphism is needed. ",
     "directWrapperTargetModule": null,
@@ -31061,7 +30968,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finsupp.matrixUnit_apply",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -120330,7 +120237,8 @@
     "dependencies": [
       "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
       "Combinatorics.PairingOn.pairs_normalized",
-      "Combinatorics.PairingOn.prod_pairs_ofSplit",
+      "Combinatorics.PairingOn.prod_normalizedPair_eq_prod_pairs",
+      "Combinatorics.PairingOn.prod_pairs_eq_prod_of_equiv",
       "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_ofSplit_eq_positionInversions_mul"
     ],
     "crossModuleDirectWrapper": false,
@@ -170730,8 +170638,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap"
+      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.ofSplit_partner_inl",
@@ -170742,10 +170649,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap"
+      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
