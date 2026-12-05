@@ -293,9 +293,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.continuous_matrixCoeff_interactionPicture_comp_dysonCoeff` — general
   finite-mode continuity theorem for matrix coefficients of an interaction-picture operator composed
   with a Dyson coefficient, stated for arbitrary interaction `V` rather than the quartic consumer.
-- `SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture` — joint continuity of
-  matrix coefficients of the quartic vertex sequence for arbitrary mode types; this follows from
-  the Common scalar-time-factor decomposition without finite intermediate-state sums.
 - `Combinatorics.Pairing.insertFirstPair_eraseZeroPair` — canonical erase/insert round-trip law:
   erasing the pair containing position zero and reinserting it recovers the original pairing. It is
   the left-inverse law underlying `Pairing.equivSigma`, not merely one-use proof routing.

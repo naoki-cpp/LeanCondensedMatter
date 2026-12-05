@@ -6,7 +6,7 @@ set_option linter.style.header false
 /-!
 # Imaginary-time evolution of ordered field products
 
-A vertex can be any ordered family of creation and annihilation fields. The scalar
+Each vertex label can carry an ordered family of creation and annihilation fields of its own width. The scalar
 evolution of its product is determined by the sum of the individual energy shifts,
 independently of the number of fields or particle statistics.
 -/
@@ -23,16 +23,16 @@ structure TimedField (Mode : Type*) where
 
 noncomputable section
 
-variable {Mode Config Label : Type*} {r : ℕ}
+variable {Mode Config Label : Type*} {width : Label → ℕ}
 
 /-- Scalar imaginary-time factor of an ordered family of ladder fields. -/
 noncomputable def vertexTimeFactor (ε : Mode → ℝ)
-    (legs : Label → Fin r → FieldLabel Mode) (q : Label) (τ : ℝ) : ℂ :=
+    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) (τ : ℝ) : ℂ :=
   Complex.exp ((τ : ℂ) * (FieldLabel.totalEnergyShift ε (legs q) : ℂ))
 
 /-- The scalar time factor of each vertex is continuous. -/
 theorem continuous_vertexTimeFactor (ε : Mode → ℝ)
-    (legs : Label → Fin r → FieldLabel Mode) (q : Label) :
+    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) :
     Continuous (vertexTimeFactor ε legs q) :=
   Complex.continuous_exp.comp
     ((Complex.continuous_ofReal.comp continuous_id).mul continuous_const)
@@ -61,7 +61,7 @@ of its ordered fields. The number of fields is arbitrary. -/
 theorem heisenbergEvolve_fieldProduct
     (energy : Config → ℝ) (ε : Mode → ℝ)
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (legs : Label → Fin r → FieldLabel Mode) (q : Label) (τ : ℝ)
+    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) (τ : ℝ)
     (hcreate : ∀ i, heisenbergEvolve energy τ (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i)
     (hannihilate : ∀ i, heisenbergEvolve energy τ (annihilate i) =
