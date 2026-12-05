@@ -127434,8 +127434,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_mem_edges_of_externalWalk",
       "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutTwoPropagators",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
@@ -127447,13 +127445,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_mem_edges_of_externalWalk",
       "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutTwoPropagators",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127678,143 +127674,6 @@
       "SecondQuantization.Common.TwoPointDiagram.interactionSector_verticesBetweenCuts_nonempty"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (cut₁ cut₂ : Fin (2 * (2 * S.card + 1))),\n      ¬(d.vertexGraphWithoutPropagator cut₁).Reachable (Sum.inl 0) (Sum.inl 1) →\n        ¬(d.vertexGraphWithoutPropagator cut₂).Reachable (Sum.inl 0) (Sum.inl 1) →\n          (d.vertexGraphWithoutPropagator cut₁).componentBlock (Sum.inl 0) ⊆\n              (d.vertexGraphWithoutPropagator cut₂).componentBlock (Sum.inl 0) ∨\n            (d.vertexGraphWithoutPropagator cut₂).componentBlock (Sum.inl 0) ⊆\n              (d.vertexGraphWithoutPropagator cut₁).componentBlock (Sum.inl 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutOrder",
-    "externalAxioms": [],
-    "docString": "The source-side components of any two external-separating propagators are\nnested. This statement includes the case when both legs name the same paired\npropagator, and does not assume the propagators are internal; the later 1PI\ndecomposition specializes it to internal-to-internal cuts.\n\nIn particular, ordering the source sides by inclusion is independent of any\nchosen external walk. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_strict_comparable_of_edge_ne"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
-      "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut",
-      "SecondQuantization.Common.TwoPointDiagram.preconnected_iff_isExternallyConnected",
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
-      "SimpleGraph.mem_componentBlock",
-      "SimpleGraph.reachable_deleteEdges_of_endpoints_outside"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_strict_comparable_of_edge_ne"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (cut₁ cut₂ : Fin (2 * (2 * S.card + 1))),\n      ¬(d.vertexGraphWithoutPropagator cut₁).Reachable (Sum.inl 0) (Sum.inl 1) →\n        ¬(d.vertexGraphWithoutPropagator cut₂).Reachable (Sum.inl 0) (Sum.inl 1) →\n          ((d.vertexGraphWithoutPropagator cut₁).componentBlock (Sum.inl 0) =\n              (d.vertexGraphWithoutPropagator cut₂).componentBlock (Sum.inl 0) ↔\n            s(SecondQuantization.Common.twoPointVertexOfLeg cut₁,\n                SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut₁)) =\n              s(SecondQuantization.Common.twoPointVertexOfLeg cut₂,\n                SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut₂)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutOrder",
-    "externalAxioms": [],
-    "docString": "Two external-separating cuts have the same source-side component block\nexactly when they represent the same undirected graph edge.\n\nThe conclusion identifies *edges*, not pairing-leg representatives: the two\nlegs of one propagator represent the same cut. No external walk is chosen. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_strict_comparable_of_edge_ne"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable",
-      "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
-      "SimpleGraph.mem_componentBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_strict_comparable_of_edge_ne"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (cut₁ cut₂ : Fin (2 * (2 * S.card + 1))),\n      ¬(d.vertexGraphWithoutPropagator cut₁).Reachable (Sum.inl 0) (Sum.inl 1) →\n        ¬(d.vertexGraphWithoutPropagator cut₂).Reachable (Sum.inl 0) (Sum.inl 1) →\n          s(SecondQuantization.Common.twoPointVertexOfLeg cut₁,\n                SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut₁)) ≠\n              s(SecondQuantization.Common.twoPointVertexOfLeg cut₂,\n                SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut₂)) →\n            (d.vertexGraphWithoutPropagator cut₁).componentBlock (Sum.inl 0) ⊂\n                (d.vertexGraphWithoutPropagator cut₂).componentBlock (Sum.inl 0) ∨\n              (d.vertexGraphWithoutPropagator cut₂).componentBlock (Sum.inl 0) ⊂\n                (d.vertexGraphWithoutPropagator cut₁).componentBlock (Sum.inl 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_strict_comparable_of_edge_ne",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutOrder",
-    "externalAxioms": [],
-    "docString": "Distinct separating *edges* have strictly nested source-side components.\nThus inclusion gives a path-independent strict total comparison of the cut\nedges, with the two legs of each propagator correctly identified. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129043,7 +128902,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (cut : Fin (2 * (2 * S.card + 1))),\n      ¬(d.vertexGraphWithoutPropagator cut).Reachable (Sum.inl 0) (Sum.inl 1) →\n        (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).IsBridge\n          s(SecondQuantization.Common.twoPointVertexOfLeg cut,\n            SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut))",
     "standardAxioms": [
       "Classical.choice",
@@ -129051,7 +128910,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -129062,19 +128921,15 @@
     "docString": "Every external-separating internal line is a bridge in the original vertex graph.\nThe conclusion is expressed by Mathlib's canonical `SimpleGraph.IsBridge` predicate. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_not_reachable",
       "SecondQuantization.Common.TwoPointDiagram.vertexGraph_eq_withoutPropagator_sup_edge"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129592,7 +129447,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
       "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
     ],
@@ -129604,11 +129458,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
       "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129630,7 +129483,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -129642,7 +129495,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target"
     ],
     "dependencies": [
@@ -129653,10 +129505,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129691,7 +129542,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut"
     ],
     "dependencies": [
@@ -129702,10 +129552,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.isBridge_of_separatingCut"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129740,7 +129589,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
@@ -129753,11 +129601,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167138,6 +166985,140 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V),\n  G.Preconnected →\n    G.Adj a₁ b₁ →\n      G.Adj a₂ b₂ →\n        ¬(G.deleteEdges {s(a₁, b₁)}).Reachable source target →\n          ¬(G.deleteEdges {s(a₂, b₂)}).Reachable source target →\n            (G.deleteEdges {s(a₁, b₁)}).componentBlock source ⊆ (G.deleteEdges {s(a₂, b₂)}).componentBlock source ∨\n              (G.deleteEdges {s(a₂, b₂)}).componentBlock source ⊆ (G.deleteEdges {s(a₁, b₁)}).componentBlock source",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.componentBlocks_deleteEdges_comparable",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "The source-side components obtained by deleting two edges that separate the\nsame pair of vertices in a finite preconnected graph are nested. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
+    ],
+    "dependencies": [
+      "SimpleGraph.mem_componentBlock",
+      "SimpleGraph.reachable_deleteEdges_of_endpoints_outside",
+      "SimpleGraph.reachable_side_of_sup_edge_preconnected",
+      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.deleteEdges_singleton_sup_edge_restore"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V),\n  G.Preconnected →\n    G.Adj a₂ b₂ →\n      ¬(G.deleteEdges {s(a₂, b₂)}).Reachable source target →\n        ((G.deleteEdges {s(a₁, b₁)}).componentBlock source = (G.deleteEdges {s(a₂, b₂)}).componentBlock source ↔\n          s(a₁, b₁) = s(a₂, b₂))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "If the second edge separates the source and target, deleting any other edge\ncannot produce the same source-side component block. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
+    ],
+    "dependencies": [
+      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
+      "SimpleGraph.mem_componentBlock",
+      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.deleteEdges_singleton_sup_edge_restore"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V),\n  G.Preconnected →\n    G.Adj a₁ b₁ →\n      G.Adj a₂ b₂ →\n        ¬(G.deleteEdges {s(a₁, b₁)}).Reachable source target →\n          ¬(G.deleteEdges {s(a₂, b₂)}).Reachable source target →\n            s(a₁, b₁) ≠ s(a₂, b₂) →\n              (G.deleteEdges {s(a₁, b₁)}).componentBlock source ⊂ (G.deleteEdges {s(a₂, b₂)}).componentBlock source ∨\n                (G.deleteEdges {s(a₂, b₂)}).componentBlock source ⊂ (G.deleteEdges {s(a₁, b₁)}).componentBlock source",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.componentBlocks_deleteEdges_strict_comparable",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "Distinct edges separating the same vertices give strictly nested\nsource-side blocks, independently of the choice of a source-to-target path. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SimpleGraph.componentBlocks_deleteEdges_comparable",
+      "SimpleGraph.componentBlocks_deleteEdges_eq_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (G : SimpleGraph ↥s) (π : Finpartition s),\n  (∀ (u v : ↥s), G.Reachable u v ↔ (π.equivSigmaParts u).fst = (π.equivSigmaParts v).fst) → G.componentPartitionOn = π",
     "standardAxioms": [
       "Classical.choice",
@@ -167202,6 +167183,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
+      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.reachable_side_of_sup_edge_preconnected"
     ],
     "dependencies": [
@@ -167211,9 +167193,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
+      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.reachable_side_of_sup_edge_preconnected"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -167255,8 +167238,6 @@
       "SecondQuantization.Common.TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
@@ -167270,6 +167251,8 @@
       "SecondQuantization.Common.interactionSector_componentBlock_slotSplitVacuumVertex",
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentBlock_eq_of_reachable",
+      "SimpleGraph.componentBlocks_deleteEdges_comparable",
+      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
@@ -167287,8 +167270,6 @@
       "SecondQuantization.Common.TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable",
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_eq_iff_edge_eq",
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
@@ -167302,6 +167283,8 @@
       "SecondQuantization.Common.interactionSector_componentBlock_slotSplitVacuumVertex",
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentBlock_eq_of_reachable",
+      "SimpleGraph.componentBlocks_deleteEdges_comparable",
+      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
@@ -167390,13 +167373,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
+      "SimpleGraph.componentBlocks_deleteEdges_comparable"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.externalSource_componentBlocks_comparable"
+      "SimpleGraph.componentBlocks_deleteEdges_comparable"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -167587,7 +167570,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -167599,7 +167582,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
+      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
+      "SimpleGraph.componentBlocks_deleteEdges_comparable"
     ],
     "dependencies": [
       "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
@@ -167608,9 +167592,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator"
+      "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
+      "SimpleGraph.componentBlocks_deleteEdges_comparable"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -172483,6 +172468,50 @@
       "SimpleGraph.mem_componentBlockOn"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b : V), G.Adj a b → G.deleteEdges {s(a, b)} ⊔ SimpleGraph.edge a b = G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.deleteEdges_singleton_sup_edge_restore",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "Restoring a deleted edge recovers the original graph when that edge is present. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SimpleGraph.componentBlocks_deleteEdges_comparable",
+      "SimpleGraph.componentBlocks_deleteEdges_eq_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SimpleGraph.componentBlocks_deleteEdges_comparable",
+      "SimpleGraph.componentBlocks_deleteEdges_eq_iff"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
