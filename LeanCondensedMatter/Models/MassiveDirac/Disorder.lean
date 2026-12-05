@@ -18,7 +18,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Rea
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryTransverseWeakDisorder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.InfiniteCutoff
 
