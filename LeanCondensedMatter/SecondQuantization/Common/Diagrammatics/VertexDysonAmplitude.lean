@@ -10,7 +10,7 @@ set_option linter.style.header false
 
 The scalar vertex evolution and local field contraction are independent inputs.
 Component factorization applies to arbitrary even local leg types. Flattened
-four-leg coordinates are used only to compare with finite-position Wick coefficients.
+even-width coordinates are used only to compare with finite-position Wick coefficients.
 -/
 
 namespace SecondQuantization
@@ -78,37 +78,37 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
       rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
       exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
 
-/-- The dependent-leg evaluation agrees with the flattened four-leg Wick coordinates. -/
-theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ}
-    (s : Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
-    {S : Finset (Fin N)} (d : Combinatorics.VertexDiagram (fun _ : Label => Fin 4) S)
+/-- The dependent-leg evaluation agrees with the flattened even-width Wick coordinates. -/
+theorem orderedVertexPairingEvaluation_eq_flat {Label Field : Type*} {N : ℕ}
+    (r : ℕ) (s : Statistics) (field : Label → Fin (2 * r) → ℝ → Field) (kernel : Field → Field → ℂ)
+    {S : Finset (Fin N)} (d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r)) S)
     (order : (Fin S.card ≃ ↥S)) (τ : Fin S.card → ℝ) :
-    orderedVertexPairingEvaluation (Leg := fun _ : Label => Fin 4) s field kernel d order τ =
-      (d.pairingInOrder 2 order).evaluation ((d.pairingInOrder 2 order).weight s)
+    orderedVertexPairingEvaluation (Leg := fun _ : Label => Fin (2 * r)) s field kernel d order τ =
+      (d.pairingInOrder r order).evaluation ((d.pairingInOrder r order).weight s)
         (fun a b =>
-          kernel (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
-            (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)) := by
+          kernel (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
+            (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)) := by
   classical
-  let e (n : ℕ) : Fin (2 * (2 * n)) ≃ Lex (Σ _ : Fin n, Fin 4) :=
-    (FiniteIndex.evenBlockEquiv 2 n).trans ((Equiv.sigmaEquivProd (Fin n) (Fin 4)).symm.trans toLex)
+  let e (n : ℕ) : Fin (2 * (r * n)) ≃ Lex (Σ _ : Fin n, Fin (2 * r)) :=
+    (FiniteIndex.evenBlockEquiv r n).trans ((Equiv.sigmaEquivProd (Fin n) (Fin (2 * r))).symm.trans toLex)
   have hmono (n : ℕ) : StrictMono (e n) := by
     intro p q hpq
     change Sigma.Lex (· < ·) (fun _ : Fin n => (· < ·))
-      (⟨(FiniteIndex.evenBlockEquiv 2 n p).1, (FiniteIndex.evenBlockEquiv 2 n p).2⟩ : Σ _ : Fin n, Fin 4)
-      (⟨(FiniteIndex.evenBlockEquiv 2 n q).1, (FiniteIndex.evenBlockEquiv 2 n q).2⟩ : Σ _ : Fin n, Fin 4)
+      (⟨(FiniteIndex.evenBlockEquiv r n p).1, (FiniteIndex.evenBlockEquiv r n p).2⟩ : Σ _ : Fin n, Fin (2 * r))
+      (⟨(FiniteIndex.evenBlockEquiv r n q).1, (FiniteIndex.evenBlockEquiv r n q).2⟩ : Σ _ : Fin n, Fin (2 * r))
     rcases (FiniteIndex.blockEquiv_lt_iff
-      (by ring : 2 * (2 * n) = n * 4) p q).1 hpq with h | ⟨h, hl⟩
+      (by ring : 2 * (r * n) = n * (2 * r)) p q).1 hpq with h | ⟨h, hl⟩
     · exact Sigma.Lex.left _ _ h
-    · change (FiniteIndex.evenBlockEquiv 2 n p).1 = (FiniteIndex.evenBlockEquiv 2 n q).1 at h
+    · change (FiniteIndex.evenBlockEquiv r n p).1 = (FiniteIndex.evenBlockEquiv r n q).1 at h
       rw [h]
       exact Sigma.Lex.right _ _ hl
-  let v : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) → ℂ :=
+  let v : Fin (2 * (r * S.card)) → Fin (2 * (r * S.card)) → ℂ :=
     fun a b => kernel
-      (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
-      (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)
+      (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
+      (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)
   symm
   calc
-    (d.pairingInOrder 2 order).evaluation ((d.pairingInOrder 2 order).weight s) v =
+    (d.pairingInOrder r order).evaluation ((d.pairingInOrder r order).weight s) v =
         (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
           (((VertexDiagram.orderedDataEquiv order) d).2.weight s)
           (fun a b => v ((e S.card).symm a) ((e S.card).symm b)) := by
@@ -193,35 +193,35 @@ noncomputable def dysonAmplitudeMultiplicativeWeight [DecidableEq α] [Fintype L
     (fun d => vertexDysonAmplitude g f s field kernel d t)
     (fun d => vertexDysonAmplitude_eq_prod_components heven g f hf s field kernel hc d t)
 
-/-- Sum integrated four-leg diagrams by ordered label sequences and flattened pairings.
+/-- Sum integrated fixed even-width diagrams by ordered label sequences and flattened pairings.
 Each vertex order contributes the same sum, giving the factorial multiplicity. -/
 theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
-    {L F : Type*} [Fintype L] {N : ℕ} (S : Finset (Fin N))
+    {L F : Type*} [Fintype L] {N : ℕ} (r : ℕ) (S : Finset (Fin N))
     (g : L → ℂ) (f : L → ℝ → ℂ) (s : Statistics)
-    (field : L → Fin 4 → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
-    (∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin 4) S, vertexDysonAmplitude g f s field kernel d t) =
+    (field : L → Fin (2 * r) → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
+    (∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin (2 * r)) S, vertexDysonAmplitude g f s field kernel d t) =
       (S.card.factorial : ℂ) *
-        ∑ x : Combinatorics.VertexDiagram.FlatOrderedData 2 L S.card,
+        ∑ x : Combinatorics.VertexDiagram.FlatOrderedData r L S.card,
           (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
             intervalIntegral.orderedSimplexIntegral S.card t
               (fun τ => x.2.evaluation (x.2.weight s)
-                (fun a b => kernel (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) a)
-                  (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) b)) *
+                (fun a b => kernel (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) a)
+                  (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
                 sequenceTimeFactor f x.1 τ) := by
   classical
-  let A : Combinatorics.VertexDiagram.FlatOrderedData 2 L S.card → ℂ := fun x =>
+  let A : Combinatorics.VertexDiagram.FlatOrderedData r L S.card → ℂ := fun x =>
     (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
       intervalIntegral.orderedSimplexIntegral S.card t
         (fun τ => x.2.evaluation (x.2.weight s)
-          (fun a b => kernel (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) a)
-            (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) b)) *
+          (fun a b => kernel (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) a)
+            (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
           sequenceTimeFactor f x.1 τ)
   change _ = (S.card.factorial : ℂ) * ∑ x, A x
-  simp_rw [vertexDysonAmplitude, orderedVertexPairingEvaluation_eq_quartic, Finset.mul_sum]
+  simp_rw [vertexDysonAmplitude, orderedVertexPairingEvaluation_eq_flat r, Finset.mul_sum]
   rw [Finset.sum_comm]
   calc
     _ = ∑ order : (Fin S.card ≃ ↥S),
-          ∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin 4) S, A (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 order d) := by
+          ∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin (2 * r)) S, A (Combinatorics.VertexDiagram.orderedFlatDataEquiv r order d) := by
         apply Finset.sum_congr rfl
         intro order _
         apply Finset.sum_congr rfl
@@ -229,7 +229,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
         rw [d.vertexWeight_eq_prod_vertexLabel_order g order]
         rfl
     _ = ∑ _order : (Fin S.card ≃ ↥S), ∑ x, A x :=
-      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 order) A
+      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (Combinatorics.VertexDiagram.orderedFlatDataEquiv r order) A
     _ = _ := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
         Fintype.card_fin]

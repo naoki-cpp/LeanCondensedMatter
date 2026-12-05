@@ -12,7 +12,7 @@ higher-point generating-functional identity.
 For nonzero perturbation order `n`,
 
 ```lean
-factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedQuarticWickDiagramAmplitude
+factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
 ```
 
 identifies
@@ -62,7 +62,7 @@ The analytic Dyson theory identifies the formal coefficients with the Taylor exp
 proves
 
 ```lean
-iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedQuarticWickDiagramAmplitude
+iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
 ```
 
 for the local normalized logarithm of the interacting finite-temperature partition function. The
@@ -151,7 +151,7 @@ same-order coefficient of `logOf`.
 finite-set replica polynomials under the forward moment hypothesis, and
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica` gives the generic
 linked-cluster endpoint without Möbius/cumulant inversion. The finite-mode fermionic theorem
-`factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedQuarticWickDiagramAmplitude`
+`factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude`
 is proved through this replica endpoint while retaining its existing public API.
 
 The import boundaries are enforced in both directions by source-topology rules.
