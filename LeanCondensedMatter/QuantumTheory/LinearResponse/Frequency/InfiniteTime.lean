@@ -171,6 +171,64 @@ noncomputable def infiniteTimeAdiabaticResponse
         channel.measured channel.source τ 0) ω η +
     expectation channel.observableVariation
 
+/-- At positive switching rate, the response is additive in the measured
+observable and its variation for a common source. Bounded free dynamics supply
+the integrability needed for additivity of the totalized integral. -/
+theorem infiniteTimeAdiabaticResponse_add_measured
+    (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
+    (A C B V W : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
+    infiniteTimeAdiabaticResponse
+        ({ measured := A + C, source := B, observableVariation := V + W } : ResponseChannel H)
+        (freePropagatorGroup system) system.hbar expectation ω η =
+      infiniteTimeAdiabaticResponse
+        { measured := A, source := B, observableVariation := V }
+        (freePropagatorGroup system) system.hbar expectation ω η +
+      infiniteTimeAdiabaticResponse
+        { measured := C, source := B, observableVariation := W }
+        (freePropagatorGroup system) system.hbar expectation ω η := by
+  let U := freePropagatorGroup system
+  let f := fun τ => adiabaticFrequencyPhase ω η τ *
+    commutatorSusceptibility U system.hbar expectation A B τ 0
+  let g := fun τ => adiabaticFrequencyPhase ω η τ *
+    commutatorSusceptibility U system.hbar expectation C B τ 0
+  have hf : IntegrableOn f (Ioi (0 : ℝ)) volume :=
+    adiabaticLagIntegrable_commutator_of_pos system expectation A B ω η hη
+  have hg : IntegrableOn g (Ioi (0 : ℝ)) volume :=
+    adiabaticLagIntegrable_commutator_of_pos system expectation C B ω η hη
+  have htransform :
+      infiniteTimeAdiabaticTransform
+        (fun τ => commutatorSusceptibility U system.hbar expectation (A + C) B τ 0) ω η =
+      infiniteTimeAdiabaticTransform
+        (fun τ => commutatorSusceptibility U system.hbar expectation A B τ 0) ω η +
+      infiniteTimeAdiabaticTransform
+        (fun τ => commutatorSusceptibility U system.hbar expectation C B τ 0) ω η := by
+    change (∫ τ in Ioi (0 : ℝ), adiabaticFrequencyPhase ω η τ *
+      commutatorSusceptibility U system.hbar expectation (A + C) B τ 0) =
+      (∫ τ in Ioi (0 : ℝ), f τ) + (∫ τ in Ioi (0 : ℝ), g τ)
+    rw [← integral_add hf hg]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro τ hτ
+    have h := (retardedSusceptibilityMeasuredLinearMap U system.hbar expectation B τ 0).map_add A C
+    change retardedSusceptibility U system.hbar expectation (A + C) B τ 0 =
+      retardedSusceptibility U system.hbar expectation A B τ 0 +
+        retardedSusceptibility U system.hbar expectation C B τ 0 at h
+    simp only [retardedSusceptibility_eq_commutatorSusceptibility_of_le
+      U system.hbar expectation _ _ (le_of_lt hτ)] at h
+    change adiabaticFrequencyPhase ω η τ *
+      commutatorSusceptibility U system.hbar expectation (A + C) B τ 0 = f τ + g τ
+    rw [h, mul_add]
+  change infiniteTimeAdiabaticTransform
+      (fun τ => commutatorSusceptibility U system.hbar expectation (A + C) B τ 0) ω η +
+      expectation.toContinuousLinearMap (V + W) =
+    (infiniteTimeAdiabaticTransform
+      (fun τ => commutatorSusceptibility U system.hbar expectation A B τ 0) ω η +
+      expectation V) +
+    (infiniteTimeAdiabaticTransform
+      (fun τ => commutatorSusceptibility U system.hbar expectation C B τ 0) ω η +
+      expectation W)
+  rw [htransform, map_add]
+  abel
+
 /-- Stationarity and integrability of the phase-weighted lag kernel give the observation-time
 limit. No sign restriction on the switching rate is imposed beyond that integrability hypothesis. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
