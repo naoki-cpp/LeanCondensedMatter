@@ -55,12 +55,14 @@ theorem boundedChargeResponseData_eq_properCurrent
   have hz : z * (q : ℂ) = c := by
     dsimp [z, c, QuantumTheory.PeierlsPhase.peierlsCoupling]
     ring
+  have hc : c ^ 2 = z * ((q : ℂ) * c) := by
+    rw [← hz]
+    ring
   have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
   have hJ : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
       z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
     have hcurrent : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
-        c • F ⁅K.operator, X⁆ :=
-      rfl
+        c • F ⁅K.operator, X⁆ := rfl
     have hL : F ⁅K.operator, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
       F.map_lie K.operator X
     rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
@@ -68,21 +70,12 @@ theorem boundedChargeResponseData_eq_properCurrent
       z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
         F ((q : ℂ) • X)⁆ := by
     let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K.operator, Y⁆
-    have hcontact :
-        boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
-          (-(c ^ 2)) • F ⁅P, X⁆ :=
-      rfl
+    have hcontact : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
+        (-(c ^ 2)) • F ⁅P, X⁆ := rfl
     have hsource : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
-        c • F P :=
-      rfl
-    have hL : F ⁅P, X⁆ = ⁅F P, F X⁆ := F.map_lie P X
-    have hcoeff : c ^ 2 = z * ((q : ℂ) * c) := by
-      calc
-        _ = (z * (q : ℂ)) ^ 2 := by rw [hz]
-        _ = z * ((q : ℂ) * (z * (q : ℂ))) := by ring
-        _ = _ := by rw [hz]
-    rw [hcontact, hsource, hq, hL]
-    simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hcoeff]
+        c • F P := rfl
+    rw [hcontact, hsource, hq, F.map_lie P X]
+    simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hc]
   unfold ResponseChannel.ofDisplacement
   change ResponseChannel.mk
       (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured)
