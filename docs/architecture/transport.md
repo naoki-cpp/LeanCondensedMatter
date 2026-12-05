@@ -200,7 +200,7 @@ The common `ResponseChannel.ofDisplacement` directly packages the lifted symmetr
 displacement and the geometric source. For charge use the displacement `q • X`.
 `boundedChargeResponseData_eq_properCurrent` in the fermionic conductivity normalization module
 identifies all three bond-sum charge response fields with this specialization, including the mixed
-Peierls contact. Bond-level operators remain available for covariance. Frequency, switching-rate
+Peierls contact. The geometric current and mixed contact are defined by the single and double position commutators, with bond-sum identities for Peierls derivatives and covariance. Frequency, switching-rate
 and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 

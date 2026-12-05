@@ -310,7 +310,7 @@ finite support and orientation reversal to identify
 [H,X_i] = (1/2) Σ_xy (r_i(y) - r_i(x)) bondOperator(x,y).
 ```
 
-`boundedDirectionalCurrent_eq_positionCommutator` lifts this equality by
+`boundedDirectionalCurrent_eq_bondSum` lifts this equality by
 the existing `boundedOneBodyOperator` and bond-current bridge. In the
 existing Peierls convention, with real physical parameters, it reads
 `J_i = q dΓ((i/ℏ)[H,X_i])`. No equality with the sampled momentum
@@ -356,7 +356,7 @@ limit theorem; it is not asserted for arbitrary bond tables.
 The shared `LocallyFiniteOperator.ofFiniteAmplitudes` uses actual nonzero
 amplitude support. Position and charge current consume the same model
 via `spinfulGeometry`, `LatticeGeometry.directionalPosition` and
-`boundedDirectionalCurrent_eq_positionCommutator`. No periodic-boundary
+`boundedDirectionalCurrent_eq_bondSum`. No periodic-boundary
 position operator, Fourier equivalence or physical spin contact response
 is asserted. Physical square-lattice parameters take positive mass,
 spacing and ℏ, though Hermiticity itself requires no positivity.

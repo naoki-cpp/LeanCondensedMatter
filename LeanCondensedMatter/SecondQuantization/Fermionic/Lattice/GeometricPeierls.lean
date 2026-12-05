@@ -88,13 +88,6 @@ noncomputable def boundedMixedDirectionalPeierlsCurrent
         boundedPeierlsBondCurrent K ℏ q x y
           ((geometry.bondCoordinate source x y : ℂ) * A)
 
-/-- The original same-direction Peierls current is the diagonal mixed current. -/
-noncomputable def boundedDirectionalPeierlsCurrent
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (A : ℂ) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  boundedMixedDirectionalPeierlsCurrent geometry direction direction ℏ q K A
-
 /-- At zero source the measured current is independent of the source direction. -/
 @[simp]
 theorem boundedMixedDirectionalPeierlsCurrent_zero
@@ -102,16 +95,7 @@ theorem boundedMixedDirectionalPeierlsCurrent_zero
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =
       boundedDirectionalCurrent geometry measured ℏ q K := by
-  simp [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent]
-
-/-- At zero source the diagonal Peierls current is the directional current. -/
-@[simp]
-theorem boundedDirectionalPeierlsCurrent_zero
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
-    boundedDirectionalPeierlsCurrent geometry direction ℏ q K 0 =
-      boundedDirectionalCurrent geometry direction ℏ q K :=
-  boundedMixedDirectionalPeierlsCurrent_zero geometry direction direction ℏ q K
+  simp [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent_eq_bondSum]
 
 /-- The global geometric Peierls Hamiltonian differentiates to minus the directional current. -/
 theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
@@ -136,30 +120,11 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
     exact hbond.comp
       (hasDerivAt_const_mul (x := (0 : ℂ))
         (geometry.bondCoordinate direction x y : ℂ))
-  have hy : ∀ x : Site,
-      HasAlgebraicDerivAt
-        (fun A => ∑ y : Site,
-          boundedPeierlsBondHamiltonian K ℏ q x y
-            ((geometry.bondCoordinate direction x y : ℂ) * A))
-        (∑ y : Site, (geometry.bondCoordinate direction x y : ℂ) •
-          (-boundedBondCurrent ℏ q K x y)) 0 := by
-    intro x
-    simpa only [Finset.sum_filter, Finset.mem_univ, ↓reduceIte] using
-      HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
-        (fun y _ => hxy x y)
-  have hsum :
-      HasAlgebraicDerivAt
-        (fun A => ∑ x : Site, ∑ y : Site,
-          boundedPeierlsBondHamiltonian K ℏ q x y
-            ((geometry.bondCoordinate direction x y : ℂ) * A))
-        (∑ x : Site, ∑ y : Site,
-          (geometry.bondCoordinate direction x y : ℂ) •
-            (-boundedBondCurrent ℏ q K x y)) 0 := by
-    simpa only [Finset.sum_filter, Finset.mem_univ, ↓reduceIte] using
-      HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
-        (fun x _ => hy x)
+  have hsum := HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
+    (fun x _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset Site) (fun y _ => hxy x y))
   have hscaled := hsum.const_smul ((2 : ℂ)⁻¹)
-  unfold boundedDirectionalPeierlsHamiltonian boundedDirectionalCurrent
+  unfold boundedDirectionalPeierlsHamiltonian
+  rw [boundedDirectionalCurrent_eq_bondSum]
   simpa [smul_neg, Finset.sum_neg_distrib] using hscaled
 
 /-- The Heisenberg derivative of a source-independent bounded observable has
@@ -209,35 +174,11 @@ theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
         (hasDerivAt_const_mul (x := (0 : ℂ))
           (geometry.bondCoordinate source x y : ℂ))).const_smul
           (geometry.bondCoordinate measured x y : ℂ)
-  have hy : ∀ x : Site,
-      HasAlgebraicDerivAt
-        (fun A => ∑ y : Site,
-          (geometry.bondCoordinate measured x y : ℂ) •
-            boundedPeierlsBondCurrent K ℏ q x y
-              ((geometry.bondCoordinate source x y : ℂ) * A))
-        (∑ y : Site,
-          (geometry.bondCoordinate measured x y : ℂ) •
-            ((geometry.bondCoordinate source x y : ℂ) •
-              boundedBondContact K ℏ q x y)) 0 := by
-    intro x
-    simpa only [Finset.sum_filter, Finset.mem_univ, ↓reduceIte] using
-      HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
-        (fun y _ => hxy x y)
-  have hsum :
-      HasAlgebraicDerivAt
-        (fun A => ∑ x : Site, ∑ y : Site,
-          (geometry.bondCoordinate measured x y : ℂ) •
-            boundedPeierlsBondCurrent K ℏ q x y
-              ((geometry.bondCoordinate source x y : ℂ) * A))
-        (∑ x : Site, ∑ y : Site,
-          (geometry.bondCoordinate measured x y : ℂ) •
-            ((geometry.bondCoordinate source x y : ℂ) •
-              boundedBondContact K ℏ q x y)) 0 := by
-    simpa only [Finset.sum_filter, Finset.mem_univ, ↓reduceIte] using
-      HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
-        (fun x _ => hy x)
+  have hsum := HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
+    (fun x _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset Site) (fun y _ => hxy x y))
   have hscaled := hsum.const_smul ((2 : ℂ)⁻¹)
-  unfold boundedMixedDirectionalPeierlsCurrent boundedMixedDirectionalContact
+  unfold boundedMixedDirectionalPeierlsCurrent
+  rw [boundedMixedDirectionalContact_eq_bondSum]
   simpa only [smul_smul] using hscaled
 
 end
