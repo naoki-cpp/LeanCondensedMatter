@@ -373,7 +373,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
           rw [Finset.sum_comm]
           apply Finset.sum_congr rfl
           intro F _
-          by_cases h : (assembled F).externalLabel = labels <;> simp [h]
+          rw [Finset.sum_ite_irrel, Finset.sum_const_zero]
     _ = ∑ F : layout.ConnectedBlockFamily
             (ExternalLabel := Common.FieldLabel Mode)
             (InternalLabel := QuarticVertexLabel Mode),
@@ -403,7 +403,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
           exact ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standardized
             layout ε β g labels times
     _ = _ := by
-          congr 1
+          apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
           exact Finset.prod_congr rfl (fun B _ => by
             rw [ExternalInsertionBlockLayout.ofFamilyShuffle_interactionBlock_card
               π heven σ B])
