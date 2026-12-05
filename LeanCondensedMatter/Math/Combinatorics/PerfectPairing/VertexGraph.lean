@@ -295,7 +295,8 @@ theorem PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary
     (P.vertexGraphWithoutPair vertexOfLeg cut).Adj u v ↔
       (P.vertexGraph vertexOfLeg).Adj u v := by
   constructor
-  · exact P.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut
+  · intro h
+    exact P.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut h
   · rintro ⟨hne, leg, hl, hp⟩
     obtain ⟨he, hpe⟩ := P.ne_pair_of_mem_of_boundary
       (fun i => p (vertexOfLeg i)) cut leg hcut
