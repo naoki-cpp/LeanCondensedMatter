@@ -153,18 +153,25 @@ theorem Pairing.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
           if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *
         (left.evaluation (left.weight s) leftValue *
           right.evaluation (right.weight s) rightValue) := by
+  have hprod := (PairingOn.ofSplit e left right).prod_pairs_eq_prod_of_equiv
+    (PairingOn.ofSplitNormalizedPairEquiv e left right) value
+    (Sum.elim (fun p => leftValue p.1.1 p.1.2) (fun q => rightValue q.1.1 q.1.2))
+    (fun pr => by
+      cases pr with
+      | inl p =>
+          rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+            (Sum.inl p) (hleftMono (left.pairs_normalized p.2))]
+          exact hleft p
+      | inr q =>
+          rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+            (Sum.inr q) (hrightMono (right.pairs_normalized q.2))]
+          exact hright q)
+  rw [Fintype.prod_sum_type] at hprod
   rw [PairingOn.evaluation,
-    Pairing.weight_ofSplit_eq_positionInversions_mul s e left right
-      hleftMono hrightMono,
-    PairingOn.prod_pairs_ofSplit e left right value leftValue rightValue
-      (fun pr => by
-        rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
-          (Sum.inl pr) (hleftMono (left.pairs_normalized pr.2))]
-        exact hleft pr)
-      (fun pr => by
-        rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
-          (Sum.inr pr) (hrightMono (right.pairs_normalized pr.2))]
-        exact hright pr)]
+    Pairing.weight_ofSplit_eq_positionInversions_mul s e left right hleftMono hrightMono,
+    hprod.trans (congrArg₂ (· * ·)
+      (left.prod_normalizedPair_eq_prod_pairs leftValue)
+      (right.prod_normalizedPair_eq_prod_pairs rightValue))]
   simp only [PairingOn.evaluation]
   ring
 

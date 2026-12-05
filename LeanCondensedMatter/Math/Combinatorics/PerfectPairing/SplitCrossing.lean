@@ -32,8 +32,14 @@ theorem PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions
       (fun p q h => by cases emb.injective h)
       P.pairEndpointEquiv Q.pairEndpointEquiv
       (fun i => e (Sum.inl i)) (fun j => e (Sum.inr j))
-      (fun p => PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap e P Q (Sum.inl p))
-      (fun q => PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap e P Q (Sum.inr q))
+      (fun p => Or.inl (by
+        simpa only [PairingOn.pairEndpointEquiv_apply, pairEndpointAt_zero, pairEndpointAt_one] using
+          (PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e P Q (Sum.inl p)
+            (hleft (P.pairs_normalized p.2)))))
+      (fun q => Or.inl (by
+        simpa only [PairingOn.pairEndpointEquiv_apply, pairEndpointAt_zero, pairEndpointAt_one] using
+          (PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e P Q (Sum.inr q)
+            (hright (Q.pairs_normalized q.2)))))
   rw [← sum_sum_crosses_oriented_add
     (fun p : P.NormalizedPair => (emb (Sum.inl p)).1)
     (fun q : Q.NormalizedPair => (emb (Sum.inr q)).1)] at hpar

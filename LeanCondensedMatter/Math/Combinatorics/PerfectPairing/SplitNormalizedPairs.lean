@@ -6,9 +6,9 @@ set_option linter.style.header false
 /-!
 # Normalized pairs under a binary position splitting
 
-The normalized endpoint equivalence and product factorization apply to arbitrary position
-splittings, including those that reverse a transported pair. Crossing counts and parity belong
-to `PerfectPairing.SplitCrossing`; the endpoint and product laws do not import crossing geometry.
+The normalized endpoint equivalence applies to arbitrary position splittings, including those that
+reverse a transported pair. When the transported endpoints are increasing, normalization preserves
+their order. Crossing parity is treated separately in `PerfectPairing.SplitCrossing`.
 -/
 
 namespace Combinatorics
@@ -52,29 +52,6 @@ noncomputable def PairingOn.ofSplitNormalizedPairEquiv
     (PairingOn.splitPairEndpointEquiv e P Q)
     (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q)
 
-/-- A normalized pair in an arbitrary binary position split has the two transported
-endpoints in either their original order or the reverse order. In particular, neither
-orientation is silently assumed for fermionic kernels. -/
-theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_or_swap
-    (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β)
-    (pr : P.NormalizedPair ⊕ Q.NormalizedPair) :
-    (PairingOn.ofSplitNormalizedPairEquiv e P Q pr).1 =
-        (match pr with
-         | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
-         | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2))) ∨
-      (PairingOn.ofSplitNormalizedPairEquiv e P Q pr).1 =
-        (match pr with
-         | Sum.inl p => (e (Sum.inl p.1.2), e (Sum.inl p.1.1))
-         | Sum.inr p => (e (Sum.inr p.1.2), e (Sum.inr p.1.1))) := by
-  unfold PairingOn.ofSplitNormalizedPairEquiv
-  have h :=
-    (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
-      (PairingOn.splitPairEndpointEquiv e P Q)
-      (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) pr
-  cases pr with
-  | inl p => simpa [PairingOn.splitPairEndpointEquiv] using h
-  | inr p => simpa [PairingOn.splitPairEndpointEquiv] using h
-
 /-- A pair from either half of a binary splitting keeps its original endpoint order
 whenever the two transported endpoints are already increasing.
 
@@ -95,39 +72,5 @@ theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
     exact (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
       (PairingOn.splitPairEndpointEquiv e P Q)
       (PairingOn.ofSplit_pairEndpointEquiv_partner e P Q) _ horder
-
-/-- The contraction product of a pairing reassembled from two independent parts splits into
-two local contraction products when the corresponding normalized pair values agree.
-
-The slot splitting need not preserve the linear order of positions. The hypotheses refer to
-the *normalized ambient pairs* given by `ofSplitNormalizedPairEquiv`, so that any reversal
-of a transported pair is handled by the local kernel comparison rather than silently dropped. -/
-theorem PairingOn.prod_pairs_ofSplit
-    {R : Type*} [CommMonoid R]
-    (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β)
-    (value : γ → γ → R)
-    (leftValue : α → α → R)
-    (rightValue : β → β → R)
-    (hleft : ∀ pr : P.NormalizedPair,
-      value (PairingOn.ofSplitNormalizedPairEquiv e P Q (Sum.inl pr)).1.1
-        (PairingOn.ofSplitNormalizedPairEquiv e P Q (Sum.inl pr)).1.2 =
-      leftValue pr.1.1 pr.1.2)
-    (hright : ∀ pr : Q.NormalizedPair,
-      value (PairingOn.ofSplitNormalizedPairEquiv e P Q (Sum.inr pr)).1.1
-        (PairingOn.ofSplitNormalizedPairEquiv e P Q (Sum.inr pr)).1.2 =
-      rightValue pr.1.1 pr.1.2) :
-    (∏ pr ∈ (PairingOn.ofSplit e P Q).pairs, value pr.1 pr.2) =
-      (∏ pr ∈ P.pairs, leftValue pr.1 pr.2) *
-      ∏ pr ∈ Q.pairs, rightValue pr.1 pr.2 := by
-  have h := (PairingOn.ofSplit e P Q).prod_pairs_eq_prod_of_equiv
-    (PairingOn.ofSplitNormalizedPairEquiv e P Q) value
-    (Sum.elim (fun p => leftValue p.1.1 p.1.2) (fun q => rightValue q.1.1 q.1.2))
-    (fun pr => by cases pr with
-      | inl p => exact hleft p
-      | inr q => exact hright q)
-  rw [Fintype.prod_sum_type] at h
-  exact h.trans (congrArg₂ (· * ·)
-    (P.prod_normalizedPair_eq_prod_pairs leftValue)
-    (Q.prod_normalizedPair_eq_prod_pairs rightValue))
 
 end Combinatorics
