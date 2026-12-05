@@ -20,48 +20,6 @@ namespace Common
 
 variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
 
-/-- Removing two external-separating propagators is represented by
-intersecting their individual cut graphs. The separation assumptions rule
-out parallel propagators between the endpoints of either cut, so deleting
-the two underlying simple-graph edges is faithful to the paired-leg cuts. -/
-theorem TwoPointDiagram.vertexGraphWithoutTwoPropagators
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
-    (earlier later : Fin (2 * (2 * S.card + 1)))
-    (hsepEarlier : ¬ (d.vertexGraphWithoutPropagator earlier).Reachable
-      (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
-    (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
-      (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))) :
-    d.vertexGraphWithoutPropagator earlier ⊓
-        d.vertexGraphWithoutPropagator later =
-      d.vertexGraph.deleteEdges
-        {s(twoPointVertexOfLeg earlier,
-          twoPointVertexOfLeg (d.pairing.partner earlier)),
-         s(twoPointVertexOfLeg later,
-          twoPointVertexOfLeg (d.pairing.partner later))} := by
-  rw [← d.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut
-        hconnected earlier hsepEarlier,
-      ← d.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut
-        hconnected later hsepLater]
-  apply SimpleGraph.ext
-  funext u v
-  apply propext
-  change
-    ((d.vertexGraph.deleteEdges
-      {s(twoPointVertexOfLeg earlier,
-        twoPointVertexOfLeg (d.pairing.partner earlier))}).Adj u v ∧
-     (d.vertexGraph.deleteEdges
-      {s(twoPointVertexOfLeg later,
-        twoPointVertexOfLeg (d.pairing.partner later))}).Adj u v) ↔
-    (d.vertexGraph.deleteEdges
-      {s(twoPointVertexOfLeg earlier,
-        twoPointVertexOfLeg (d.pairing.partner earlier)),
-       s(twoPointVertexOfLeg later,
-        twoPointVertexOfLeg (d.pairing.partner later))}).Adj u v
-  simp only [SimpleGraph.deleteEdges_adj, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  tauto
-
 /-- Vertices between two cuts: the source component of the later cut minus
 the source component of the earlier cut. When the cuts are not ordered this
 difference still makes sense, but it need not be a nonempty interval. -/
@@ -166,32 +124,11 @@ theorem TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable
     SimpleGraph.Reachable.mono inf_le_left h
   have hLater : (d.vertexGraphWithoutPropagator later).Reachable u v :=
     SimpleGraph.Reachable.mono inf_le_right h
-  have member_iff (cut : Fin (2 * (2 * S.card + 1)))
-      (hcut : (d.vertexGraphWithoutPropagator cut).Reachable u v) :
-      u ∈ (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl (0 : Fin 2)) ↔
-        v ∈ (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl (0 : Fin 2)) := by
-    constructor
-    · intro hu
-      exact ((d.vertexGraphWithoutPropagator cut).mem_componentBlock
-        (Sum.inl (0 : Fin 2)) v).2
-          (hcut.symm.trans
-            (((d.vertexGraphWithoutPropagator cut).mem_componentBlock
-              (Sum.inl (0 : Fin 2)) u).1 hu))
-    · intro hv
-      exact ((d.vertexGraphWithoutPropagator cut).mem_componentBlock
-        (Sum.inl (0 : Fin 2)) u).2
-          (hcut.trans
-            (((d.vertexGraphWithoutPropagator cut).mem_componentBlock
-              (Sum.inl (0 : Fin 2)) v).1 hv))
   rw [d.mem_verticesBetweenCuts_iff earlier later u,
-    d.mem_verticesBetweenCuts_iff earlier later v]
-  constructor
-  · rintro ⟨hl, hn⟩
-    exact ⟨(member_iff later hLater).mp hl,
-      fun he => hn ((member_iff earlier hEarlier).mpr he)⟩
-  · rintro ⟨hl, hn⟩
-    exact ⟨(member_iff later hLater).mpr hl,
-      fun he => hn ((member_iff earlier hEarlier).mp he)⟩
+    d.mem_verticesBetweenCuts_iff earlier later v,
+    (d.vertexGraphWithoutPropagator earlier).mem_componentBlock_iff_of_reachable _ hEarlier,
+    (d.vertexGraphWithoutPropagator later).mem_componentBlock_iff_of_reachable _ hLater]
+
 
 /-- Vertices in the interval remain connected after *both* boundary
 propagators are deleted. A simple path avoiding the earlier cut cannot
@@ -210,62 +147,36 @@ theorem TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts
     (hv : v ∈ d.verticesBetweenCuts earlier later) :
     (d.vertexGraphWithoutPropagator earlier ⊓
       d.vertexGraphWithoutPropagator later).Reachable u v := by
-  let G := d.vertexGraph
-  let H₁ := d.vertexGraphWithoutPropagator earlier
-  let H₂ := d.vertexGraphWithoutPropagator later
+  let H := d.vertexGraphWithoutPropagator later
   let a := twoPointVertexOfLeg later
   let b := twoPointVertexOfLeg (d.pairing.partner later)
-  let e : Sym2 (TwoPointVertex S) := s(a, b)
-  let source : TwoPointVertex S := Sum.inl (0 : Fin 2)
-  let target : TwoPointVertex S := Sum.inl (1 : Fin 2)
-  have hle : H₁ ≤ G := d.pairing.vertexGraphWithoutPair_le_vertexGraph twoPointVertexOfLeg earlier
-  have hG₂ : H₂ = G.deleteEdges {e} :=
-    (d.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut
-      hconnected later hsepLater).symm
-  have hdrop : H₁.deleteEdges {e} ≤ H₂ := by
-    rw [hG₂]
-    exact SimpleGraph.deleteEdges_mono hle
-  have hsrcU : H₂.Reachable source u :=
-    (((H₂.mem_componentBlock source u).1
-      ((d.mem_verticesBetweenCuts_iff earlier later u).1 hu).1).symm)
-  have hsrcV : H₂.Reachable source v :=
-    (((H₂.mem_componentBlock source v).1
-      ((d.mem_verticesBetweenCuts_iff earlier later v).1 hv).1).symm)
-  obtain ⟨p, hp⟩ :=
-    ((d.verticesBetweenCuts_reachable_without_each_cut
-      hconnected earlier later hsepEarlier u v hu hv).1).exists_isPath
-  have havoid (x y : TwoPointVertex S) (he : s(x, y) = e)
-      (hy : H₂.Reachable target y) : e ∉ p.edges := by
-    have hd : H₁.deleteEdges {s(x, y)} ≤ H₂ := by
-      rw [he]
-      exact hdrop
-    have hnot (z : TwoPointVertex S) (hz : H₂.Reachable source z) :
-        ¬ (H₁.deleteEdges {s(x, y)}).Reachable z y := by
-      intro hzy
-      exact hsepLater
-        ((hz.trans (SimpleGraph.Reachable.mono hd hzy)).trans hy.symm)
-    have habsent : s(x, y) ∉ p.edges :=
-      hp.isTrail.notMem_edges_of_not_reachable
-        (hnot u hsrcU) (hnot v hsrcV)
-    simpa only [he] using habsent
-  have hnotE : e ∉ p.edges := by
-    rcases d.separatingCut_endpoints_opposite_sides
-        hconnected later hsepLater with ⟨_, hb⟩ | ⟨_, ha⟩
-    · exact havoid a b rfl hb
-    · exact havoid b a Sym2.eq_swap ha
-  have hreach : (H₁.deleteEdges {e}).Reachable u v :=
-    (SimpleGraph.reachable_deleteEdges_iff_exists_walk).2 ⟨p, hnotE⟩
-  have hgraph : H₁.deleteEdges {e} = H₁ ⊓ H₂ := by
-    apply SimpleGraph.ext
-    funext x y
-    apply propext
-    change (H₁.deleteEdges {e}).Adj x y ↔
-      (H₁.Adj x y ∧ H₂.Adj x y)
-    rw [SimpleGraph.deleteEdges_adj, hG₂, SimpleGraph.deleteEdges_adj]
-    exact ⟨fun h => ⟨h.1, ⟨hle h.1, h.2⟩⟩,
-      fun h => ⟨h.1, h.2.2⟩⟩
-  rw [hgraph] at hreach
-  exact hreach
+  have hdel : d.vertexGraph.deleteEdges {s(a, b)} = H :=
+    d.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut
+      hconnected later hsepLater
+  have hle : d.vertexGraphWithoutPropagator earlier ≤ d.vertexGraph :=
+    d.pairing.vertexGraphWithoutPair_le_vertexGraph twoPointVertexOfLeg earlier
+  have hr := (d.verticesBetweenCuts_reachable_without_each_cut
+    hconnected earlier later hsepEarlier u v hu hv).1
+  have hsrc (z : TwoPointVertex S) (hz : z ∈ d.verticesBetweenCuts earlier later) :
+      H.Reachable (Sum.inl (0 : Fin 2)) z :=
+    ((H.mem_componentBlock _ z).1
+      ((d.mem_verticesBetweenCuts_iff earlier later z).1 hz).1).symm
+  have hnot (z w : TwoPointVertex S) (hz : z ∈ d.verticesBetweenCuts earlier later)
+      (hw : H.Reachable (Sum.inl (1 : Fin 2)) w) :
+      ¬ H.Reachable z w :=
+    fun h => hsepLater ((hsrc z hz).trans (h.trans hw.symm))
+  change (d.vertexGraphWithoutPropagator earlier ⊓ H).Reachable u v
+  rw [← hdel]
+  rcases d.separatingCut_endpoints_opposite_sides hconnected later hsepLater with
+    ⟨_, hb⟩ | ⟨_, ha⟩
+  · exact d.vertexGraph.reachable_inf_deleteEdge_of_not_reachable _ hle a b u v hr
+      (by rw [hdel]; exact hnot u b hu hb)
+      (by rw [hdel]; exact hnot v b hv hb)
+  · have hswap : s(b, a) = s(a, b) := Sym2.eq_swap
+    rw [← hswap]
+    exact d.vertexGraph.reachable_inf_deleteEdge_of_not_reachable _ hle b a u v hr
+      (by rw [hswap, hdel]; exact hnot u a hu ha)
+      (by rw [hswap, hdel]; exact hnot v a hv ha)
 
 /-- Every vertex of a cut interval identifies that entire interval as its
 component after deleting both boundary propagators. This combines the
@@ -321,42 +232,6 @@ theorem TwoPointDiagram.verticesBetweenCuts_ne_empty_of_ssubset
     simp at hmem
   exact (not_le_of_gt hstrict) hreverse
 
-/-- For nested cut sides, the later source side is partitioned into the
-earlier source side and the intervening vertex region. -/
-theorem TwoPointDiagram.sourceSide_union_verticesBetweenCuts
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later : Fin (2 * (2 * S.card + 1)))
-    (hsubset :
-      (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ⊆
-        (d.vertexGraphWithoutPropagator later).componentBlock (Sum.inl (0 : Fin 2))) :
-    (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ∪
-        d.verticesBetweenCuts earlier later =
-      (d.vertexGraphWithoutPropagator later).componentBlock (Sum.inl (0 : Fin 2)) := by
-  classical
-  ext v
-  rw [Finset.mem_union, d.mem_verticesBetweenCuts_iff]
-  constructor
-  · rintro (hl | ⟨hr, _⟩)
-    · exact hsubset hl
-    · exact hr
-  · intro hr
-    by_cases hl : v ∈
-        (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2))
-    · exact Or.inl hl
-    · exact Or.inr ⟨hr, hl⟩
-
-/-- The interval is disjoint from the earlier source component. -/
-theorem TwoPointDiagram.verticesBetweenCuts_disjoint_earlier
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later : Fin (2 * (2 * S.card + 1))) :
-    Disjoint
-      ((d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)))
-      (d.verticesBetweenCuts earlier later) := by
-  classical
-  apply Finset.disjoint_left.mpr
-  intro v hleft hmid
-  exact ((d.mem_verticesBetweenCuts_iff earlier later v).1 hmid).2 hleft
-
 /-- A paired propagator surviving a cut preserves source-side membership.
 This is local proof infrastructure, rather than a second public component API. -/
 private theorem sourceSide_mem_partner_iff
@@ -367,19 +242,8 @@ private theorem sourceSide_mem_partner_iff
         (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl (0 : Fin 2)) ↔
       twoPointVertexOfLeg (d.pairing.partner leg) ∈
         (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl (0 : Fin 2)) := by
-  let H := d.vertexGraphWithoutPropagator cut
-  let root : TwoPointVertex S := Sum.inl (0 : Fin 2)
-  have hlink : H.Reachable (twoPointVertexOfLeg leg)
-      (twoPointVertexOfLeg (d.pairing.partner leg)) :=
-    d.pairing.reachable_partner_withoutPair twoPointVertexOfLeg cut leg hleg hpartner
-  constructor
-  · intro hm
-    apply (H.mem_componentBlock root (twoPointVertexOfLeg (d.pairing.partner leg))).2
-    exact hlink.symm.trans ((H.mem_componentBlock root (twoPointVertexOfLeg leg)).1 hm)
-  · intro hm
-    apply (H.mem_componentBlock root (twoPointVertexOfLeg leg)).2
-    exact hlink.trans
-      ((H.mem_componentBlock root (twoPointVertexOfLeg (d.pairing.partner leg))).1 hm)
+  exact (d.vertexGraphWithoutPropagator cut).mem_componentBlock_iff_of_reachable _
+    (d.pairing.reachable_partner_withoutPair twoPointVertexOfLeg cut leg hleg hpartner)
 
 /-- Except for either boundary propagator, both endpoints of a paired line
 lie in the intermediate region together or outside it together.
@@ -827,40 +691,6 @@ theorem TwoPointDiagram.isInteriorLeg_ne_intervalFacingLeg
     rcases hcut with rfl | rfl
     · exact hpe hp
     · exact hpl hp
-
-open Classical in
-/-- The legs incident to a cut interval split as a disjoint union of all
-uncut interior legs and the two facing boundary legs. This finite-set
-identity is the domain decomposition needed to insert replacement external
-legs and transport the pairing to a standard two-point leg space. -/
-theorem TwoPointDiagram.intervalIncidentLegs_eq_interior_union_boundary
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later : Fin (2 * (2 * S.card + 1)))
-    (hEarlier :
-      (twoPointVertexOfLeg earlier ∈ d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg (d.pairing.partner earlier) ∉
-            d.verticesBetweenCuts earlier later) ∨
-        (twoPointVertexOfLeg (d.pairing.partner earlier) ∈
-            d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg earlier ∉ d.verticesBetweenCuts earlier later))
-    (hLater :
-      (twoPointVertexOfLeg later ∈ d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg (d.pairing.partner later) ∉
-            d.verticesBetweenCuts earlier later) ∨
-        (twoPointVertexOfLeg (d.pairing.partner later) ∈
-            d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg later ∉ d.verticesBetweenCuts earlier later)) :
-    ((Finset.univ : Finset (Fin (2 * (2 * S.card + 1)))).filter
-        (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)) =
-      ((Finset.univ : Finset (Fin (2 * (2 * S.card + 1)))).filter
-        (d.IsInteriorLeg earlier later)) ∪
-          {d.intervalFacingLeg earlier later earlier,
-           d.intervalFacingLeg earlier later later} := by
-  classical
-  ext leg
-  simpa only [Finset.mem_filter, Finset.mem_univ, true_and,
-    Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] using
-    (d.mem_verticesBetweenCuts_iff_interior_or_boundary earlier later leg hEarlier hLater)
 
 end Common
 end SecondQuantization

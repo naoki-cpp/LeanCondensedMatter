@@ -356,6 +356,38 @@ theorem componentBlocks_deleteEdges_strict_comparable [Fintype V]
   · exact Or.inl (lt_of_le_of_ne h (fun heq => hne (hinj heq)))
   · exact Or.inr (lt_of_le_of_ne h (fun heq => hne (hinj heq.symm)))
 
+/-- Reachable vertices have identical membership in every connected-component block. -/
+theorem mem_componentBlock_iff_of_reachable [Fintype V]
+    (G : SimpleGraph V) (root : V) {u v : V} (h : G.Reachable u v) :
+    u ∈ G.componentBlock root ↔ v ∈ G.componentBlock root := by
+  rw [G.mem_componentBlock, G.mem_componentBlock]
+  exact ⟨fun hu => h.symm.trans hu, fun hv => h.trans hv⟩
+
+omit [DecidableEq V] in
+/-- A path in a subgraph can avoid an edge when both endpoints of the path
+are disconnected from one endpoint of that edge after its deletion in the
+ambient graph. -/
+theorem reachable_inf_deleteEdge_of_not_reachable
+    (G H : SimpleGraph V) (hle : H ≤ G) (a b u v : V)
+    (h : H.Reachable u v)
+    (hu : ¬ (G.deleteEdges {s(a, b)}).Reachable u b)
+    (hv : ¬ (G.deleteEdges {s(a, b)}).Reachable v b) :
+    (H ⊓ G.deleteEdges {s(a, b)}).Reachable u v := by
+  classical
+  have hdrop : H.deleteEdges {s(a, b)} ≤ G.deleteEdges {s(a, b)} :=
+    SimpleGraph.deleteEdges_mono hle
+  obtain ⟨p, hp⟩ := h.exists_isPath
+  have hnot : s(a, b) ∉ p.edges :=
+    hp.isTrail.notMem_edges_of_not_reachable
+      (fun hr => hu (SimpleGraph.Reachable.mono hdrop hr))
+      (fun hr => hv (SimpleGraph.Reachable.mono hdrop hr))
+  have hr : (H.deleteEdges {s(a, b)}).Reachable u v :=
+    (SimpleGraph.reachable_deleteEdges_iff_exists_walk).2 ⟨p, hnot⟩
+  apply SimpleGraph.Reachable.mono _ hr
+  intro x y hadj
+  have hh := SimpleGraph.deleteEdges_adj.mp hadj
+  exact ⟨hh.1, SimpleGraph.deleteEdges_adj.mpr ⟨hle hh.1, hh.2⟩⟩
+
 /-- If every component of a graph with two distinguished left vertices meets the left sector
 in an even number of vertices, those two vertices must lie in the same component. -/
 theorem reachable_finTwo_of_even_left_components
