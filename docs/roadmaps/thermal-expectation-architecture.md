@@ -247,7 +247,7 @@ The linear expectation is defined on the summable-operator submodule; additivity
 
 `Bosonic/Thermal/FreeThermalField.lean` owns the free thermal field labels, ordered algebraic-Fock
 products, and normalized pair kernel independently of pairing recursion. KMS, product summability,
-and the kernel's equality to Gibbs two-field expectations consume these data directly.
+and the identification of the kernel with the scalar CCR/KMS ratio consume these data directly.
 `Bosonic/Thermal/BlochDeDominicis/ConcreteExpectationRecursion.lean` directly instantiates
 the Common pairing recursion with `grandCanonicalGibbsExpectation ε β μ`; its
 KMS factors and pair kernel use the effective thermal energy `ξ i = ε i - μ`.
@@ -344,10 +344,11 @@ The singleton peel's diagonal summability follows by multiplying the partition d
 by the exchange coefficient.
 
 The finite Gibbs two-point theorem supplies automatic finite summability and the canonical
-density-state trace bridge. `Bosonic/Thermal/BlochDeDominicis/ConcreteMixedTwoPoint.lean`
-uses ladder KMS rotation, CCR exchange, and the general finite ordered-product Gibbs-domain theorem
-instead of a separate rotated double-series argument. Neither consumer defines another normalized
-state, and neither assumes closure of arbitrary summable operators under composition.
+density-state trace bridge. `Bosonic/Thermal/BlochDeDominicis/FreeFirstPair.lean` uses ladder KMS
+rotation, CCR exchange, and the general finite ordered-product Gibbs-domain theorem for all ordered
+products, identifying the scalar first-pair factor directly with the Bose kernel. There is no separate
+two-point trace proof. Neither construction defines another normalized state or assumes closure of
+arbitrary summable operators under composition.
 
 ## Exponential denominators
 

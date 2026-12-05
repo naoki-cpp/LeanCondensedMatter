@@ -4,7 +4,6 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.F
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Tactic.Module
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel
 import Mathlib.Tactic.LinearCombination
 
 set_option linter.style.header false
@@ -19,9 +18,8 @@ exchange sign is `+1`, the wrapped term is solved with denominator `kmsFactor - 
 standard positivity hypothesis this denominator is nonzero for both annihilation and creation
 fields.
 
-The resulting scalar multiplying a bare CCR contraction is identified with the already concrete
-normalized two-field kernel `freeThermalPairValue`; no separate closed-form thermal-factor proof is
-needed.
+The resulting scalar multiplying a bare CCR contraction is identified directly with the
+closed-form normalized two-field kernel `freeThermalPairValue`.
 -/
 
 namespace SecondQuantization
@@ -153,20 +151,51 @@ theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     (C D : FreeThermalField Mode) :
     (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) * C.exchangeValue D =
       freeThermalPairValue (fun i => ε i - μ) β C D := by
-  have hfirst := grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
-    ε β μ hpos C [D]
-  have hpeel :
-      grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum [D]) = C.exchangeValue D := by
-    rw [grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum ε β μ hpos C [D]]
-    simp [grandCanonicalGibbsExpectation_id ε β μ hpos]
-  have hpair := grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue
-    ε β μ hpos C D
-  calc
-    (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) * C.exchangeValue D =
-        (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) *
-          grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum [D]) := by rw [hpeel]
-    _ = grandCanonicalGibbsExpectation ε β μ (orderedProduct [C, D]) := hfirst.symm
-    _ = freeThermalPairValue (fun i => ε i - μ) β C D := hpair
+  have hnonunit (i : Mode) :
+      Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ) ≠ 1 := by
+    intro heq
+    have hre := Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm)
+    have hzero : -(ε i - μ) * β = 0 := by simpa using hre
+    nlinarith [hpos i]
+  cases C with
+  | annihilation i =>
+      cases D with
+      | annihilation j => simp [FreeThermalField.exchangeValue, freeThermalPairValue]
+      | creation j =>
+          by_cases hij : i = j
+          · subst j
+            simp only [FreeThermalField.kmsFactor, FreeThermalField.exchangeValue,
+              freeThermalPairValue, ite_true, mul_one]
+            rw [show (β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
+              -((-(ε i - μ) * β : ℝ) : ℂ) by push_cast; ring, Complex.exp_neg]
+            let q := Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ)
+            change q⁻¹ / (q⁻¹ - 1) = (1 - q)⁻¹
+            have hq : q ≠ 0 := Complex.exp_ne_zero _
+            have hq1 : q ≠ 1 := hnonunit i
+            have hqi : q⁻¹ - 1 ≠ 0 := by
+              intro h
+              apply hq1
+              calc
+                q = (q⁻¹)⁻¹ := (inv_inv q).symm
+                _ = 1 := by rw [sub_eq_zero.mp h, inv_one]
+            field_simp [hq, hqi, sub_ne_zero.mpr (Ne.symm hq1)]
+          · simp [FreeThermalField.exchangeValue, freeThermalPairValue, hij]
+  | creation i =>
+      cases D with
+      | creation j => simp [FreeThermalField.exchangeValue, freeThermalPairValue]
+      | annihilation j =>
+          by_cases hij : i = j
+          · subst j
+            simp only [FreeThermalField.kmsFactor, FreeThermalField.exchangeValue,
+              freeThermalPairValue, ite_true]
+            rw [show -(β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
+              ((-(ε i - μ) * β : ℝ) : ℂ) by push_cast; ring]
+            let q := Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ)
+            change q / (q - 1) * (-1) = q * (1 - q)⁻¹
+            have hq1 : q ≠ 1 := hnonunit i
+            field_simp [sub_ne_zero.mpr hq1, sub_ne_zero.mpr (Ne.symm hq1)]
+            ring
+          · simp [FreeThermalField.exchangeValue, freeThermalPairValue, hij]
 
 end FreeThermalField
 

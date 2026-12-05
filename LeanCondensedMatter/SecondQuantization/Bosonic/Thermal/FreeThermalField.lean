@@ -10,8 +10,8 @@ set_option linter.unusedFintypeInType false
 # Free-boson thermal field data
 
 Free thermal field labels, their ordered algebraic-Fock products, and the normalized free pair
-kernel. The kernel's equality to Gibbs two-field expectations is proved in
-`Thermal/BlochDeDominicis/ConcretePairKernel`. These data are independent of the pairing-recursion
+kernel. The kernel is identified with the KMS ratio times the CCR coefficient in
+`Thermal/BlochDeDominicis/FreeFirstPair`. These data are independent of the pairing-recursion
 construction and its convergence-aware Gibbs functional.
 -/
 
@@ -54,8 +54,8 @@ variable {Mode : Type*} [Fintype Mode] [DecidableEq Mode]
 
 /-- The canonical normalized free-boson pair kernel.
 
-The `annihilate/create` entry is the two-point value proved in `ConcreteMixedTwoPoint`. The reverse
-entry is its KMS-rotated Bose occupation value.  Equal-type entries vanish. -/
+The mixed entries are the Bose occupation and its CCR-shifted value.
+Equal-type entries vanish. -/
 def freeThermalPairValue (ε : Mode → ℝ) (β : ℝ) :
     FreeThermalField Mode → FreeThermalField Mode → ℂ
   | .annihilation i, .creation j =>
