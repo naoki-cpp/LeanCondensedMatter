@@ -103,47 +103,53 @@ theorem displacementConductivity_eq
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- The normalized proper-current response is the conventional-current response
-plus the torque-dipole response, with both source-induced contact variations.
-Here the displacement is the symmetric product of fixed bounded observables
-`X` and `m`, and the Hamiltonian perturbation is `h - a B`.
-For a physical orbital Hall component choose position and orbital moment for
-`X` and `m`, and the charge-current source for `B`.
-This fixed-positive-rate identity asserts neither local torque cancellation
-nor a thermodynamic or DC limit. -/
+plus the torque-dipole response, including both contact variations.
+The dipole is formed before applying the complex Lie homomorphism `F`.
+This includes one-body second quantization, which does not preserve products.
+The realized Hamiltonian and perturbation are `F h` and `-a • F B`.
+No local torque cancellation, thermodynamic or DC limit is asserted. -/
 theorem properCurrentConductivity_eq_add
+    {A : Type*} [Ring A] [Algebra ℂ A]
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
     (expectation : NormalizedExpectation H)
-    (X m B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
-    let J := fun h : H →L[ℂ] H => LinearMap.symmetrizedProduct (K := ℂ)
-      (ConservationLaw.heisenbergEvolution system.hbar h X) m
-    let P := fun h : H →L[ℂ] H => LinearMap.symmetrizedProduct (K := ℂ)
-      X (ConservationLaw.heisenbergEvolution system.hbar h m)
+    (F : A →ₗ⁅ℂ⁆ (H →L[ℂ] H)) (h X m B : A)
+    (hH : system.hamiltonian.1 = F h) (ω η : ℝ) (hη : 0 < η) :
+    let J := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
+      (ConservationLaw.heisenbergEvolution system.hbar k X) m)
+    let P := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
+      X (ConservationLaw.heisenbergEvolution system.hbar k m))
     let σ := fun channel : ResponseChannel H =>
       finiteVolumeConductivityFromVectorPotential volume ω η
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
           system.hbar expectation ω η)
     σ (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
-      (LinearMap.symmetrizedProduct (K := ℂ) X m) B 1) =
-      σ { measured := J system.hamiltonian.1, source := B, observableVariation := J (-B) } +
-      σ { measured := P system.hamiltonian.1, source := B, observableVariation := P (-B) } := by
+      (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =
+      σ { measured := J h, source := F B, observableVariation := J (-B) } +
+      σ { measured := P h, source := F B, observableVariation := P (-B) } := by
   intro J P σ
+  have hsplit (k : A) :
+      ConservationLaw.heisenbergEvolution system.hbar (F k)
+        (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J k + P k := by
+    rw [← ConservationLaw.map_heisenbergEvolution F]
+    exact ConservationLaw.map_heisenbergEvolution_symmetrizedProduct
+      F.toLinearMap system.hbar k X m
   have hchannel :
       ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
-        (LinearMap.symmetrizedProduct (K := ℂ) X m) B 1 =
-      { measured := J system.hamiltonian.1 + P system.hamiltonian.1
-        source := B
+        (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1 =
+      { measured := J h + P h
+        source := F B
         observableVariation := J (-B) + P (-B) } := by
     change ResponseChannel.mk
-      (ConservationLaw.properCurrent system.hbar system.hamiltonian.1 X m) B
-      (((1 : ℝ) : ℂ) • ConservationLaw.properCurrent system.hbar (-B) X m) =
-      ResponseChannel.mk (J system.hamiltonian.1 + P system.hamiltonian.1) B
-        (J (-B) + P (-B))
-    simp only [Complex.ofReal_one, one_smul,
-      ConservationLaw.properCurrent_eq_conventional_add_torqueDipole, J, P]
+      (ConservationLaw.heisenbergEvolution system.hbar system.hamiltonian.1
+        (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) (F B)
+      (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergEvolution system.hbar (-(F B))
+        (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) =
+      ResponseChannel.mk (J h + P h) (F B) (J (-B) + P (-B))
+    rw [hH, ← F.map_neg B, Complex.ofReal_one, one_smul, hsplit h, hsplit (-B)]
   rw [hchannel]
   dsimp only [σ]
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_add_measured system expectation
-    (J system.hamiltonian.1) (P system.hamiltonian.1) B (J (-B)) (P (-B)) ω η hη]
+    (J h) (P h) (F B) (J (-B)) (P (-B)) ω η hη]
   exact add_mul _ _ _
 
 /-- In a finite energy eigenbasis the same normalized displacement derivative
