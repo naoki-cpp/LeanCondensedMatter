@@ -77,7 +77,11 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : 
         change Common.interactionPicture (fermionEnergy ε) (quarticVertexOperator (q v))
           (σ v) = (1 : ℂ) • Common.interactionPicture
             (fermionEnergy (fun k => ε k - μ)) (quarticVertexOperator (q v)) (σ v)
-        rw [one_smul, interactionPicture_quarticVertexOperator_sub_chemicalPotential ε μ]
+        rw [one_smul]
+        exact Common.interactionPicture_numberConservingVertex_sub_chemicalPotential
+          fermionEnergy create annihilate ε μ (σ v) (q v)
+          (fun η => imaginaryTimeEvolve_create η (σ v))
+          (fun η => imaginaryTimeEvolve_annihilate η (σ v))
   have hscalar :
       ((orderedExternalInsertionTimedEvents externalTime σ).map a).prod =
         externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime := by
