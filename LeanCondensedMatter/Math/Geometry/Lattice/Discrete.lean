@@ -52,6 +52,21 @@ noncomputable def directionalPosition (geometry : LatticeGeometry Site E)
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   Finsupp.diagonalOperator (fun x => (direction (geometry.position x) : ℂ))
 
+/-- The position operator is linear in the real measurement direction,
+with real coefficients embedded in the complex operator algebra. -/
+theorem directionalPosition_sum {I : Type*} [Fintype I]
+    (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ) :
+    geometry.directionalPosition (∑ i, r i • direction i) =
+      ∑ i, (r i : ℂ) • geometry.directionalPosition (direction i) := by
+  classical
+  unfold directionalPosition
+  have h : (fun x => (((∑ i, r i • direction i) (geometry.position x) : ℝ) : ℂ)) =
+      ∑ i, (r i : ℂ) • (fun x => (direction i (geometry.position x) : ℂ)) := by
+    funext x
+    simp [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, Finset.sum_apply]
+  rw [h, map_sum]
+  simp only [map_smul]
+
 /-- The position commutator of the actual hopping operator has the oriented
 bond displacement as its matrix-element multiplier:
 `[H,X]_{xy} = (X_y - X_x) H_{xy}`.
