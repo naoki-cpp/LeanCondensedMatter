@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
 import Mathlib.Tactic.Linarith
