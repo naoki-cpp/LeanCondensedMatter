@@ -136,8 +136,7 @@ private theorem zetaCommutator_bareExternalFieldOperator
   cases A <;> cases B <;>
     simp [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
       Common.Statistics.zetaInt_fermion, anticomm_annihilate_annihilate,
-      anticomm_annihilate_create, anticomm_create_annihilate, anticomm_create_create] <;>
-    split <;> simp_all
+      anticomm_annihilate_create, anticomm_create_annihilate, anticomm_create_create]
 
 /-- The scalar coefficient in the zeta-commutator of two evolved fields. -/
 noncomputable def timedFieldCommutatorCoeff (ε : Mode → ℝ)
