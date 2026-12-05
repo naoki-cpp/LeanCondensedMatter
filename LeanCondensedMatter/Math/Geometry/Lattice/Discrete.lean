@@ -63,8 +63,10 @@ theorem directionalPosition_sum {I : Type*} [Fintype I]
   have h : (fun x => (((∑ i, r i • direction i) (geometry.position x) : ℝ) : ℂ)) =
       ∑ i, (r i : ℂ) • (fun x => (direction i (geometry.position x) : ℂ)) := by
     funext x
-    simp [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, Finset.sum_apply,
-      Complex.ofReal_sum]
+    simp [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, Finset.sum_apply]
+    exact (map_sum Complex.ofRealHom
+      (fun i => r i * direction i (geometry.position x)) Finset.univ).trans
+      (Finset.sum_congr rfl fun i _ => Complex.ofReal_mul _ _)
   rw [h, map_sum]
   simp only [map_smul]
 
