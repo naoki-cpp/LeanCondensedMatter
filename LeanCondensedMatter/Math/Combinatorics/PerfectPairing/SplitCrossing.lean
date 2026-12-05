@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 
 set_option linter.style.header false

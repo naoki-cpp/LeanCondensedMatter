@@ -103,7 +103,7 @@ The permutation-weighted reduction remains in `Permutation.PairingBridge`.
 image, including its partner compatibility and uniqueness. `PerfectPairing.Split` applies these
 laws to the two summand injections; assembly and the binary split equivalence remain there.
 
-`PerfectPairing.SplitNormalizedPairs` owns the normalized-pair equivalence for arbitrary binary
+`PerfectPairing.Split` also owns the normalized-pair equivalence for arbitrary binary
 position splittings and the endpoint-order law for increasing transported endpoints. It does not
 import crossing geometry. Products use `PairingOn.prod_pairs_eq_prod_of_equiv` directly.
 `PerfectPairing.SplitCrossing` uses the endpoint-order law and strict local monotonicity to express

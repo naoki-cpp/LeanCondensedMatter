@@ -5,7 +5,6 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposit
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentShuffleParity
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
