@@ -31,8 +31,6 @@ homomorphic normalization rules:
 - `InternalSpace.trace_pauliCombination`
 - `InternalSpace.pauliScalarCoefficient_pauliZ_conjugate`
 - `InternalSpace.pauliVectorCoefficient_pauliZ_conjugate`
-- `ConservationLaw.FluxBalanceLaw.shiftTransportSource_transport`
-- `ConservationLaw.FluxBalanceLaw.shiftTransportSource_source`
 - `symmetrizedProduct_apply`
 - `symmetrizedProduct_one_right`
 - `coe_diagonalExpectationValue_right`
@@ -46,7 +44,6 @@ homomorphic normalization rules:
 - `SchwartzKinetic1D.derivative_apply`
 - `SchwartzKinetic1D.multiplicationOperator_apply`
 - `ConservationLaw.localizedQuantityFunctional_apply`
-- `ConservationLaw.symmetrizedVelocityCurrentRepresentation_currentDensity`
 - `zetaCommutator_apply`
 - `orderedSimplexIntegral_zero`
 - `orderedSimplexIntegral_zero_fun`
