@@ -800,6 +800,7 @@ private structure DeclarationUsage where
   applications : Nat := 0
   bareReferences : Nat := 0
   kernelProjections : Nat := 0
+  sampleCallers : Array Name := #[]
   arguments : Array ArgumentUsage := #[]
 
 /-- Only cheap syntactic observations. A numeral or constant name is not a
@@ -834,8 +835,12 @@ private structure UsageScan where
 private def recordUsage (caller : Name) (names : NameSet) (callee : Name)
     (update : DeclarationUsage → DeclarationUsage) : StateM UsageScan Unit := do
   if caller != callee && names.contains callee then
-    modify fun s => { s with usages := s.usages.insert callee
-      (update ((s.usages.find? callee).getD {})) }
+    modify fun s =>
+      let usage := update ((s.usages.find? callee).getD {})
+      let sampleCallers := if usage.sampleCallers.size < 3 &&
+          !usage.sampleCallers.contains caller then usage.sampleCallers.push caller
+        else usage.sampleCallers
+      { s with usages := s.usages.insert callee { usage with sampleCallers } }
 
 /-- Visit distinct syntactic subexpressions of one source declaration. Peel the
 whole application spine so its prefixes are not counted as separate calls.
@@ -863,6 +868,7 @@ private partial def scanUsage (env : Environment) (names : NameSet) (caller : Na
     let _ ← expr.traverseChildren fun child => do
       scanUsage env names caller child
       pure child
+    pure ()
 
 /-- Review signals only; omitted positions are mixed, unobserved, or observed
 once. Positions include implicit and instance arguments and are zero-based. -/
@@ -876,7 +882,9 @@ private def usageJson (usage : DeclarationUsage) : Json := Id.run do
           ("index", .num i), ("pattern", .str pattern), ("observations", .num arg.count)]
   return .mkObj [
     ("applications", .num usage.applications), ("bareReferences", .num usage.bareReferences),
-    ("kernelProjections", .num usage.kernelProjections), ("uniformArguments", .arr uniformArguments)]
+    ("kernelProjections", .num usage.kernelProjections),
+    ("sampleCallers", .arr <| (sortedNameStrings usage.sampleCallers).map Json.str),
+    ("uniformArguments", .arr uniformArguments)]
 
 /-- The declaration graph includes every compiled project constant. Source ranges are queried
 directly: Lean's convenience range lookup inherits ranges for generated recursors. -/
@@ -922,10 +930,10 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
     -- the dependency graph but do not inflate these advisory observations.
     if ranges.isSome then
       let usageStart ← IO.monoMsNow
-      let (_, scanned) := (do
+      let scan : StateM UsageScan Unit := do
         scanUsage env names name info.type
         if let some value := value? then scanUsage env names name value
-        : StateM UsageScan Unit).run { usages }
+      let (_, scanned) := scan.run { usages }
       usages := scanned.usages
       usageMs := usageMs + ((← IO.monoMsNow) - usageStart)
     let typeDependencies := directProjectTheoremDependencyNames names name info.type
