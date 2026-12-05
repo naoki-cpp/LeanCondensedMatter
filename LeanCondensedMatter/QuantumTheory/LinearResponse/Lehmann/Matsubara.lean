@@ -1,5 +1,8 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
-import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
+import LeanCondensedMatter.QuantumTheory.Gibbs.State
+import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
@@ -142,6 +145,120 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
         table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /
         ((d mn : ℂ) + Complex.I * (ν : ℂ)) by ring, hbalance]
   simp only [Complex.ofReal_sub]
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- Imaginary-time evolution in inverse-energy units for a bounded Hamiltonian.
+The two exponential factors are the existing functional-calculus heat operators,
+evaluated at opposite inverse temperatures. -/
+def imaginaryTimeEvolution (hamiltonian : Observable H) (τ : ℝ)
+    (A : H →L[ℂ] H) : H →L[ℂ] H :=
+  gibbsOp hamiltonian (-τ) * A * gibbsOp hamiltonian τ
+
+/-- The imaginary-time matrix-element law only requires the two energy
+eigenvector equations. -/
+theorem inner_imaginaryTimeEvolution_of_eigenvectors
+    (hamiltonian : Observable H) (initial final : H)
+    (energyInitial energyFinal : ℝ)
+    (hinitial : hamiltonian.1 initial = (energyInitial : ℂ) • initial)
+    (hfinal : hamiltonian.1 final = (energyFinal : ℂ) • final)
+    (A : H →L[ℂ] H) (τ : ℝ) :
+    inner ℂ final (imaginaryTimeEvolution hamiltonian τ A initial) =
+      Complex.exp ((energyFinal - energyInitial : ℝ) * (τ : ℂ)) *
+        inner ℂ final (A initial) := by
+  unfold imaginaryTimeEvolution
+  simp only [mul_apply_eq_comp]
+  rw [gibbsOp_apply_eigenvector hamiltonian τ hinitial, map_smul, map_smul,
+    inner_smul_right, ← ContinuousLinearMap.adjoint_inner_left,
+    (gibbsOp_isPositive hamiltonian (-τ)).isSelfAdjoint.adjoint_eq,
+    gibbsOp_apply_eigenvector hamiltonian (-τ) hfinal, inner_smul_left]
+  simp only [starRingEnd_apply]
+  rw [show star (Real.exp (-(-τ) * energyFinal) : ℂ) =
+      (Real.exp (-(-τ) * energyFinal) : ℂ) from Complex.conj_ofReal _]
+  have hphase :
+      (Real.exp (-τ * energyInitial) : ℂ) *
+        (Real.exp (-(-τ) * energyFinal) : ℂ) =
+      Complex.exp ((energyFinal - energyInitial : ℝ) * (τ : ℂ)) := by
+    rw [← Complex.ofReal_mul, ← Real.exp_add, Complex.ofReal_exp]
+    congr 1
+    push_cast
+    ring
+  rw [← mul_assoc, hphase]
+
+/-- The connected expectation of the actual imaginary-time operator product
+equals the finite Euclidean Lehmann table, for any diagonal normalized state.
+The diagonal one-point expectation is unchanged by imaginary-time evolution. -/
+theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
+    (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
+    (A B : H →L[ℂ] H) (τ : ℝ) :
+    connectedCorrelation (fun X => eigenbasisNormalizedExpectation system data X)
+      (imaginaryTimeEvolution system.hamiltonian τ A) B =
+      finiteLehmannTableConnectedEuclidean (finiteLehmannTableOfEigenbasis system data A B) τ := by
+  have hmean :
+      eigenbasisNormalizedExpectation system data (imaginaryTimeEvolution system.hamiltonian τ A) =
+        eigenbasisNormalizedExpectation system data A := by
+    simp only [eigenbasisNormalizedExpectation_apply]
+    apply tsum_congr
+    intro i
+    rw [inner_imaginaryTimeEvolution_of_eigenvectors _ _ _ _ _
+      (data.hamiltonian_apply_basis i) (data.hamiltonian_apply_basis i)]
+    simp
+  change eigenbasisNormalizedExpectation system data
+      (imaginaryTimeEvolution system.hamiltonian τ A * B) -
+    eigenbasisNormalizedExpectation system data (imaginaryTimeEvolution system.hamiltonian τ A) *
+      eigenbasisNormalizedExpectation system data B = _
+  rw [eigenbasisExpectation_mul_eq_tsum, hmean]
+  simp only [eigenbasisNormalizedExpectation_apply, tsum_fintype,
+    finiteLehmannTableConnectedEuclidean, finiteLehmannTableOfEigenbasis]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro mn _
+  unfold eigenbasisForwardWeight
+  rw [inner_imaginaryTimeEvolution_of_eigenvectors _ _ _ _ _
+    (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1)]
+  ring
+
+omit [Fintype ι] in
+/-- The positive Matsubara coefficient of the connected operator Gibbs
+correlation equals the physical fixed-rate retarded response. The inverse
+temperature enters only through the state and the positive Matsubara energy.
+Neither a thermodynamic limit nor a zero-frequency limit is taken. -/
+theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
+    [Finite ι] [Nonempty ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H)
+    (β : ℝ) (hβ : 0 < β) (n : ℕ) (hn : 0 < n)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
+    let ν := 2 * Real.pi * (n : ℝ) / β
+    (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation
+        (fun X => (eigenbasisGibbsDensityOperator data.basis data.energy β
+          (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
+        (imaginaryTimeEvolution system.hamiltonian τ A) B) =
+      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedExpectation system data) A B 0 (ν / system.hbar) := by
+  letI := Fintype.ofFinite ι
+  have hρ : eigenbasisDensityOperator system data =
+      eigenbasisGibbsDensityOperator data.basis data.energy β
+        (eigenbasisGibbsSummable_of_finite data.energy β) := by
+    apply DensityOperator.ext
+    apply ContinuousLinearMap.ext_on
+      (Submodule.dense_iff_topologicalClosure_eq_top.mpr data.basis.dense_span)
+    rintro _ ⟨i, rfl⟩
+    rw [eigenbasisDensityOperator_apply_basis, eigenbasisGibbsDensityOperator_apply_basis, hp]
+  dsimp only
+  rw [← hρ]
+  change (∫ τ in (0 : ℝ)..β,
+      Complex.exp (Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (τ : ℂ)) *
+        connectedCorrelation (fun X => eigenbasisNormalizedExpectation system data X)
+          (imaginaryTimeEvolution system.hamiltonian τ A) B) = _
+  simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
+  rw [integral_finiteLehmannTableConnectedEuclidean_eq_response
+    (finiteLehmannTableOfEigenbasis system data A B) β system.hbar hβ system.hbar_pos n hn hp,
+    finiteLehmannTableResponse_ofEigenbasis]
+  symm
+  apply adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
+  exact div_pos (div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
+    (by exact_mod_cast hn)) hβ) system.hbar_pos
 
 end
 end LinearResponse
