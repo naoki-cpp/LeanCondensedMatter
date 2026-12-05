@@ -134,22 +134,19 @@ theorem properCurrentConductivity_eq_add
     rw [← ConservationLaw.map_heisenbergEvolution F]
     exact ConservationLaw.map_heisenbergEvolution_symmetrizedProduct
       F.toLinearMap system.hbar k X m
+  have hcontact :
+      ConservationLaw.heisenbergEvolution system.hbar (-(F B))
+        (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J (-B) + P (-B) := by
+    simpa only [map_neg] using hsplit (-B)
   have hchannel :
       ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1 =
-      { measured := J h + P h
-        source := F B
-        observableVariation := J (-B) + P (-B) } := by
+      { measured := J h + P h, source := F B, observableVariation := J (-B) + P (-B) } := by
     change ResponseChannel.mk
       (ConservationLaw.heisenbergEvolution system.hbar system.hamiltonian.1
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) (F B)
       (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergEvolution system.hbar (-(F B))
-        (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) =
-      ResponseChannel.mk (J h + P h) (F B) (J (-B) + P (-B))
-    have hcontact :
-        ConservationLaw.heisenbergEvolution system.hbar (-(F B))
-          (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J (-B) + P (-B) := by
-      simpa only [map_neg] using hsplit (-B)
+        (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) = _
     rw [hH, Complex.ofReal_one, one_smul, hsplit h, hcontact]
   rw [hchannel]
   dsimp only [σ]
