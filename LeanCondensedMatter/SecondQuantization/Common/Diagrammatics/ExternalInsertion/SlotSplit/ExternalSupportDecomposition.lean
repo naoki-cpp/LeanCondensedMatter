@@ -59,7 +59,7 @@ diagram. -/
 noncomputable def ExternalInsertionDiagram.vacuumDiagram
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    QuarticDiagram InternalLabel N (S \ d.externallySupportedInteractionPart) :=
+    Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ d.externallySupportedInteractionPart) :=
   d.slotSplitVacuum d.externallySupportedInteractionPart_subset
     d.pairing_isSplit_externallySupportedInteractionPart
 

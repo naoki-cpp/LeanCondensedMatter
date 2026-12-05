@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction

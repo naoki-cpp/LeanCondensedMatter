@@ -51,7 +51,7 @@ theorem externalInsertionDysonCoefficient_eq_sum_externalSupportFiber
         ∑ p : {ext : ExternalInsertionDiagram
               (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T.1 //
               HasNoVacuumComponent ext.vertexGraph} ×
-              QuarticDiagram (QuarticVertexLabel Mode) n
+              Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
                 ((Finset.univ : Finset (Fin n)) \ T.1),
           if p.1.1.externalLabel = externalLabel then
             ExternalInsertionWickDiagram.dysonAmplitude
@@ -96,7 +96,7 @@ theorem externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFib
           ∑ p : {ext : ExternalInsertionDiagram
                 (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T //
                 HasNoVacuumComponent ext.vertexGraph} ×
-                QuarticDiagram (QuarticVertexLabel Mode) n
+                Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
                   ((Finset.univ : Finset (Fin n)) \ T),
             if p.1.1.externalLabel = externalLabel then
               ExternalInsertionWickDiagram.dysonAmplitude
@@ -111,7 +111,7 @@ theorem externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFib
     ∑ p : {ext : ExternalInsertionDiagram
           (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T //
           HasNoVacuumComponent ext.vertexGraph} ×
-          QuarticDiagram (QuarticVertexLabel Mode) n
+          Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
             ((Finset.univ : Finset (Fin n)) \ T),
       if p.1.1.externalLabel = externalLabel then
         ExternalInsertionWickDiagram.dysonAmplitude
@@ -147,7 +147,7 @@ theorem externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSuppor
       ∑ p : {ext : ExternalInsertionDiagram
             (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
             HasNoVacuumComponent ext.vertexGraph} ×
-            QuarticDiagram (QuarticVertexLabel Mode) (m + k)
+            Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
               ((Finset.univ : Finset (Fin (m + k))) \ T),
         if p.1.1.externalLabel = externalLabel then
           ExternalInsertionWickDiagram.dysonAmplitude
@@ -255,7 +255,7 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       ∑ p : {ext : ExternalInsertionDiagram
         (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E (m + k) T //
         HasNoVacuumComponent ext.vertexGraph} ×
-        QuarticDiagram (QuarticVertexLabel Mode) (m + k)
+        Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
           ((Finset.univ : Finset (Fin (m + k))) \ T),
         if p.1.1.externalLabel = externalLabel then
           ExternalInsertionWickDiagram.dysonAmplitude

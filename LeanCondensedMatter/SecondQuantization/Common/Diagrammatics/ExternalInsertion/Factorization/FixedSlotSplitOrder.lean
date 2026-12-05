@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 
 set_option linter.style.header false

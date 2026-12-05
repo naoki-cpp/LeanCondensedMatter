@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 
 set_option linter.style.header false
 
@@ -107,7 +107,7 @@ the intrinsic quartic vertex enumeration need not agree with orderIsoOfFin. -/
 theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orderedVacuum
     {ExternalLabel InternalLabel : Type*} {E N : ℕ} (T : Finset (Fin N))
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : QuarticDiagram InternalLabel N
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
       ((Finset.univ : Finset (Fin N)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
     let S := (Finset.univ : Finset (Fin N)) \ T
@@ -197,7 +197,7 @@ mixed-time positions. The local pairing and its position splitting are reindexed
 theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
     {E n : ℕ} (T : Finset (Fin n))
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E n T)
-    (vac : QuarticDiagram InternalLabel n
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T

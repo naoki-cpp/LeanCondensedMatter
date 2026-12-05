@@ -32,8 +32,9 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     (n.factorial : ℂ) *
         PowerSeries.coeff n
           (PowerSeries.logOf (grandCanonicalGibbsDysonSeries ε β μ (quarticInteraction g))) =
-      ∑ d : Common.ConnectedQuarticDiagram (QuarticVertexLabel Mode) n Finset.univ,
-        QuarticDiagram.dysonThermalAmplitude ε β μ g d.1 β := by
+      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+        (Finset.univ : Finset (Fin n)) // d.IsConnected},
+        quarticDysonThermalAmplitude ε β μ g d.1 β := by
   letI : DecidableEq Mode := Classical.decEq Mode
   let W := Common.dysonAmplitudeMultiplicativeWeight
     (α := Fin n) (Leg := fun _ : QuarticVertexLabel Mode => Fin 4) (fun _ => by decide) g
@@ -61,8 +62,8 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     change
       (S.card.factorial : ℂ) *
           grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card β =
-        ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) n S,
-          QuarticDiagram.dysonThermalAmplitude ε β μ g d β
+        ∑ d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S,
+          quarticDysonThermalAmplitude ε β μ g d β
     exact factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dysonThermalAmplitude
       ε β μ hpos g S β
   have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=

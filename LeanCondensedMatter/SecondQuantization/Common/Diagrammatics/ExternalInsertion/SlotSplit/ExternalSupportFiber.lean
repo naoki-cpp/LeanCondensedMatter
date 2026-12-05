@@ -42,7 +42,7 @@ noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
       d.externallySupportedInteractionPart = T} ≃
       {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
         HasNoVacuumComponent ext.vertexGraph} ×
-        QuarticDiagram InternalLabel N (S \ T) where
+        Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) where
   toFun d :=
     (⟨d.1.slotSplitExternal h
         (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2),
@@ -84,7 +84,7 @@ theorem ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber
       ∑ T : {T : Finset (Fin N) // T ⊆ S},
         ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T.1 //
             HasNoVacuumComponent ext.vertexGraph} ×
-              QuarticDiagram InternalLabel N (S \ T.1),
+              Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T.1),
           F ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm p).1 := by
   classical
   let g (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :

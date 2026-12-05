@@ -3,7 +3,7 @@ import Mathlib.Data.Set.PowersetCard
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 
 set_option linter.style.header false
 
@@ -113,7 +113,7 @@ noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
     {m k : ℕ} (shuffle : SlotShuffle m k) :
     ({ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
           shuffle.leftSlots // HasNoVacuumComponent ext.vertexGraph} ×
-      QuarticDiagram InternalLabel (m + k)
+      Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
         ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots)) ≃
     ({ext : ExternalInsertionDiagram ExternalLabel InternalLabel E m
           (Finset.univ : Finset (Fin m)) //
@@ -164,7 +164,7 @@ theorem ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
     (∑ T : Set.powersetCard (Fin (m + k)) m,
       ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
           T.1 // HasNoVacuumComponent ext.vertexGraph} ×
-        QuarticDiagram InternalLabel (m + k)
+        Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
           ((Finset.univ : Finset (Fin (m + k))) \ T.1),
         F ((ExternalInsertionDiagram.externalSupportFiberEquiv
             (Finset.subset_univ T.1)).symm p).1) =
@@ -183,7 +183,7 @@ theorem ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
     (∑ shuffle : SlotShuffle m k,
       ∑ p : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E (m + k)
           shuffle.leftSlots // HasNoVacuumComponent ext.vertexGraph} ×
-        QuarticDiagram InternalLabel (m + k)
+        Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4)
           ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots),
         F ((ExternalInsertionDiagram.externalSupportFiberEquiv
             (Finset.subset_univ shuffle.leftSlots)).symm p).1) = _

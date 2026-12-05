@@ -27,7 +27,7 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude 
     PowerSeries.egfCoeff
         (PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) S.card =
-      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S, quarticWickDiagramAmplitude ε β g d := by
+      ∑ d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S, quarticWickDiagramAmplitude ε β g d := by
   rw [PowerSeries.egfCoeff, ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff ε β g S.card]
   symm
   unfold quarticWickDiagramAmplitude
@@ -58,7 +58,7 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
         PowerSeries.coeff S.card
           (PowerSeries.normalizeByConstantCoeff
             (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) =
-      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S, quarticWickDiagramAmplitude ε β g d
+      ∑ d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S, quarticWickDiagramAmplitude ε β g d
   rw [← dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude ε β g S]
   rfl
 

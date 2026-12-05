@@ -146,7 +146,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Transport
 ```
 
 Public consumers can choose the existing narrower
-`SecondQuantization.Fermionic.Diagrammatics.Quartic`,
+`Combinatorics.VertexDiagram`,
 `SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion`, or
 `SecondQuantization.Fermionic.Diagrammatics.LinkedCluster` package instead of
 the complete `Fermionic.Diagrammatics` tree. These existing branches are
@@ -337,7 +337,7 @@ component-local normalized pairs with all ambient mixed-time normalized pairs vi
 components can interleave in the ambient leg order, so mixed pairing evaluation retains the
 residual `PairingOn.interComponentCrossingCount` exchange weight when factoring into local
 component contributions. A vacuum component has no external legs, so Common also reindexes its
-surviving legs as ordinary quartic legs and exposes the induced `QuarticDiagram`.
+surviving legs as ordinary quartic legs and exposes the induced four-leg `VertexDiagram`.
 
 Ordered vacuum legs and mixed pairing transport now belong to the general external-insertion
 `Pairing.SlotSplitMixedOrder` module. Its ordered-vacuum split identity handles arbitrary
