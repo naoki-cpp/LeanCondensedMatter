@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
@@ -53,7 +52,7 @@ namespace Fermionic
 
 /-- Fermionic external-insertion diagrams with ordered interaction slots. -/
 abbrev ExternalInsertionWickDiagram (Mode : Type*) (E n : ℕ) : Type _ :=
-  Common.ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
+  Common.ExternalInsertionDiagram (Common.FieldLabel Mode) (Common.QuarticVertexLabel Mode)
     E n (Finset.univ : Finset (Fin n))
 
 end Fermionic
@@ -70,7 +69,7 @@ variable {Mode : Type*} [LinearOrder Mode]
 /-- Field label carried by one canonical external-insertion leg. -/
 def orderedExternalInsertionLegFieldLabel {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (q : Fin n → QuarticVertexLabel Mode) :
+    (q : Fin n → Common.QuarticVertexLabel Mode) :
     OrderedExternalInsertionLeg E n → Common.FieldLabel Mode
   | .inl e => externalLabel e
   | .inr leg => (Common.quarticLocalLeg (q leg.1.1) leg.2)
@@ -86,7 +85,7 @@ def orderedExternalInsertionLegTime {E n : ℕ}
 def orderedExternalInsertionLegField {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (leg : OrderedExternalInsertionLeg E n) : TimedField Mode :=
   ⟨orderedExternalInsertionLegTime externalTime σ leg,
     orderedExternalInsertionLegFieldLabel externalLabel q leg⟩
@@ -96,7 +95,7 @@ position. -/
 noncomputable def externalInsertionMixedTimeOrderedAtomicFieldFamily {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     Fin (2 * (2 * n + E)) → TimedField Mode :=
   fun p => orderedExternalInsertionLegField externalLabel externalTime q σ
     (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p)
@@ -107,7 +106,7 @@ noncomputable def externalInsertionMixedTimeOrderedAtomicPairValue
     (ε : Mode → ℝ) (β : ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (a b : Fin (2 * (2 * n + E))) : ℂ :=
   grandCanonicalTimedFieldPairContraction ε β 0
     (externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime q σ a)
@@ -124,7 +123,7 @@ theorem orderedExternalInsertionLegField_map
     (fInteraction : Fin m → Fin n)
     (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (leg : OrderedExternalInsertionLeg E₁ m) :
     orderedExternalInsertionLegField
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
@@ -144,7 +143,7 @@ theorem externalInsertionMixedTimeOrderedAtomicPairValue_map
     (fInteraction : Fin m → Fin n)
     (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
     (a b : OrderedExternalInsertionLeg E₁ m) :
     externalInsertionMixedTimeOrderedAtomicPairValue ε β
         externalLabel externalTime q σ
@@ -260,7 +259,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 /-- Fixed-time amplitude of an arbitrary external-insertion Wick diagram. -/
 noncomputable def ExternalInsertionWickDiagram.fixedTimeAmplitude {E n : ℕ}
     (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   externalInsertionMixedAtomicOrderSign externalTime σ *
     d.vertexWeight g *
@@ -270,7 +269,7 @@ noncomputable def ExternalInsertionWickDiagram.fixedTimeAmplitude {E n : ℕ}
 the mixed-time ordering sign carried by `fixedTimeAmplitude`. -/
 noncomputable def ExternalInsertionWickDiagram.dysonFixedTimeAmplitude {E n : ℕ}
     (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   (-1 : ℂ) ^ n * d.fixedTimeAmplitude ε β g externalTime σ
 
@@ -284,7 +283,7 @@ theorem ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injectiv
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
     (e : ↥(Finset.univ : Finset (Fin n)) ≃
       ↥(Finset.univ : Finset (Fin n)))
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (hσ : Function.Injective σ) :
     ExternalInsertionWickDiagram.fixedTimeAmplitude (d.slotCongr e) ε β g externalTime
@@ -311,7 +310,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 freezing the mixed-leg permutation and pairing, but not the field times. -/
 private noncomputable def ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ₀ : Fin n → ℝ) :
     (Fin n → ℝ) → ℂ :=
   let p := d.pairingInMixedOrder externalTime σ₀
@@ -326,7 +325,7 @@ private noncomputable def ExternalInsertionWickDiagram.dysonFixedTimeChamberRepr
 
 private theorem ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative_eq_of_sameChamber
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ₀ σ : Fin n → ℝ)
     (hSignature : externalInsertionOrderSignature externalTime σ₀ =
       externalInsertionOrderSignature externalTime σ) :
@@ -353,7 +352,7 @@ private theorem ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative
 and uniformly bounded on each finite interaction-time cube. -/
 theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) :
     intervalIntegral.MeasurableLocallyBounded
       (fun σ : Fin n → ℝ => d.dysonFixedTimeAmplitude ε β g externalTime σ) := by

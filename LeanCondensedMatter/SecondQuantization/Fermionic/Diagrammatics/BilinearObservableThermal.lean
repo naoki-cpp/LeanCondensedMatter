@@ -25,13 +25,13 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     PowerSeries.constantCoeff (bilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (if τ < τ' then bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel
           else bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ' rightKernel) := by
   classical
-  letI : Unique (Fin 0 → QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
+  letI : Unique (Fin 0 → Common.QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
   rw [bilinearObservableDysonSeries, PowerSeries.constantCoeff_mk,
     bilinearObservableDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
     Fintype.sum_unique]
@@ -42,14 +42,14 @@ private theorem constantCoeff_bilinearObservableDysonSeries
   by_cases h : τ < τ' <;> simp [h, bilinearObservableTimedEventOperator]
 
 private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair
-    (ε : Mode → ℝ) (β μ τ : ℝ) (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) :
+    (ε : Mode → ℝ) (β μ τ : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ) (i j : Mode) :
     PowerSeries.constantCoeff (externalInsertionVertexDysonSeries (E := 1) ε β μ g
         (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
         ((externalFieldOperator ε τ (.creation i)).comp
           (externalFieldOperator ε τ (.annihilation j))) := by
   classical
-  letI : Unique (Fin 0 → QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
+  letI : Unique (Fin 0 → Common.QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
   rw [externalInsertionVertexDysonSeries, PowerSeries.constantCoeff_mk,
     externalInsertionVertexDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero,
     Fintype.sum_unique]
@@ -63,7 +63,7 @@ private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair
 
 private theorem constantCoeff_normalizedSingleObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ) :
+    (g : Common.QuarticVertexLabel Mode → ℂ) (j : Mode → Mode → ℂ) :
     PowerSeries.constantCoeff (normalizedSingleObservableDysonSeries ε β μ τ g j) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (bilinearObservableInsertion ε τ j) := by
@@ -71,7 +71,7 @@ private theorem constantCoeff_normalizedSingleObservableDysonSeries
     map_mul, PowerSeries.constantCoeff_inv,
     PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero
-        (fermionEnergy (fun i => ε i - μ)) β (quarticInteraction g)),
+        (fermionEnergy (fun i => ε i - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)),
     inv_one, mul_one]
   simp only [map_sum, map_mul, PowerSeries.constantCoeff_C,
     constantCoeff_externalInsertionVertexDysonSeries_observablePair]
@@ -84,7 +84,7 @@ physical time evolution at the unshifted dispersion and the thermal energy
 shifted by the chemical potential. -/
 theorem constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     PowerSeries.constantCoeff (connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (if τ < τ' then bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel
@@ -100,7 +100,7 @@ theorem constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs
     PowerSeries.constantCoeff_inv,
     PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero
-        (fermionEnergy (fun i => ε i - μ)) β (quarticInteraction g)),
+        (fermionEnergy (fun i => ε i - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)),
     inv_one, mul_one, constantCoeff_bilinearObservableDysonSeries]
 
 end

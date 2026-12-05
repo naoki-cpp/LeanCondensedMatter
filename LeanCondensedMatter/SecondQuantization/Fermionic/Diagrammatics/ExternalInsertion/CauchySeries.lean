@@ -266,7 +266,7 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
         else 0) =
       vacuumFreeExternalInsertionDysonCoefficient
           ε β g externalLabel externalTime m *
-        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) := by
+        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
   classical
   rw [externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle]
   let X := {d : ExternalInsertionWickDiagram Mode E m //
@@ -336,11 +336,11 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       simp only [Finset.mul_sum, ite_mul, zero_mul]
     _ = vacuumFreeExternalInsertionDysonCoefficient
           ε β g externalLabel externalTime m *
-        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) := by
+        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
       rw [← vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if,
         show (∑ x : Y, vacuum x) =
-          PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) from by
-            simpa only [quarticInteraction] using
+          PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) from by
+            exact
               (sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
                 2 Common.quarticLocalLeg ε β g k)]
 
@@ -356,7 +356,7 @@ theorem externalInsertionDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonP
       ∑ m ∈ Finset.range (n + 1),
         vacuumFreeExternalInsertionDysonCoefficient
           ε β g externalLabel externalTime m *
-          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) := by
+          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
   classical
   rw [externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFiber]
   apply Finset.sum_congr rfl
@@ -380,7 +380,7 @@ theorem externalInsertionDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionS
     externalInsertionDysonSeries ε β g externalLabel externalTime =
       vacuumFreeExternalInsertionDysonSeries ε β g externalLabel externalTime *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g)) := by
+          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
   ext n
   rw [PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -402,7 +402,7 @@ theorem partitionFunctionNormalizedExternalInsertionDysonSeries_eq_vacuumFreeExt
   rw [partitionFunctionNormalizedExternalInsertionDysonSeries]
   refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
   · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (quarticInteraction g))]
+      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))]
     exact one_ne_zero
   · exact externalInsertionDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
       ε β hβ g externalLabel externalTime

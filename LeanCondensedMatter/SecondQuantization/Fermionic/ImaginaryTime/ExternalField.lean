@@ -92,11 +92,11 @@ noncomputable def externalInsertionTimedEventOperator {E n : ℕ}
     (ε : Mode → ℝ)
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
     (Fin (2 * E) ⊕ Fin n) →
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e => externalFieldOperator ε (externalTime e) (externalLabel e)
-  | .inr v => Common.interactionPicture (fermionEnergy ε) (quarticVertexOperator (q v)) (σ v)
+  | .inr v => Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
 
 /-- Fermionic time ordering of two labelled external fields. -/
 noncomputable def timeOrderedExternalFields (ε : Mode → ℝ)
