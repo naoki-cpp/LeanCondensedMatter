@@ -73,7 +73,7 @@ private theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_ext
   change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
     d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 at hfixed
   have hmixed :=
-    Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount
+    PairingOn.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount
       (d.pairingInMixedOrder externalTime σ)
       (d.componentMixedPairEquiv externalTime σ)
       (fun B =>

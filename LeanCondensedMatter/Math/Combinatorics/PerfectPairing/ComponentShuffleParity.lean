@@ -16,11 +16,11 @@ variable {ι : Type*} {F : ι → Type*} [∀ B, Fintype (F B)]
 
 /-- The residual crossing parity of a pairing decomposition is the ordered block-inversion parity
 of any family shuffle that agrees with its pair endpoints. The block order remains explicit. -/
-theorem Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount
-    {n : ℕ} [Fintype ι] {size : ι → ℕ} (pairing : Pairing n)
+theorem PairingOn.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount
+    {total : ℕ} [Fintype ι] {size : ι → ℕ} (pairing : PairingOn (Fin total))
     (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair)
     (endpointEquiv : ∀ B, F B × Fin 2 ≃ Fin (size B))
-    (shuffle : FamilySlotShuffleTo size (2 * n))
+    (shuffle : FamilySlotShuffleTo size total)
     (hposition : ∀ B p, (e ⟨B, p⟩).1 =
         (shuffle.slotEquiv ⟨B, endpointEquiv B (p, 0)⟩,
           shuffle.slotEquiv ⟨B, endpointEquiv B (p, 1)⟩) ∨
