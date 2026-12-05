@@ -43,27 +43,11 @@ structure AheBornRtaParameters where
 
 This is the physical transport point. Scaling-only coordinates live in `AheScalingCoordinate` and
 are not required by the conductivity pair or the longitudinal benchmark. -/
-structure AheScalingParameters where
-  /-- Electric charge entering the conductivity normalization. -/
-  e : ℝ
-  /-- Reduced Planck constant used by the Massive-Dirac transport formulas. -/
-  hbar : ℝ
-  /-- Dirac velocity parameter. -/
-  v : ℝ
-  /-- Massive-Dirac gap/mass parameter. -/
-  m : ℝ
-  /-- Fermi energy in the strict metallic regime. -/
-  fermiEnergy : ℝ
+structure AheScalingParameters extends AheBornRtaParameters where
   /-- Ultraviolet radial momentum cutoff. -/
   pMax : ℝ
-  /-- Positive scalar-disorder strength `W`. -/
-  disorderStrength : ℝ
-  hbar_pos : 0 < hbar
-  velocity_ne_zero : v ≠ 0
-  metallic : |m| < fermiEnergy
   cutoff_nonneg : 0 ≤ pMax
   cutoff_shell : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2
-  disorder_pos : 0 < disorderStrength
   charge_ne_zero : e ≠ 0
 
 /-- Auxiliary coordinates used to state dimensionless massive-Dirac AHE scaling relations.
