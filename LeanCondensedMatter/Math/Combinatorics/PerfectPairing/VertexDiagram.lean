@@ -66,17 +66,23 @@ noncomputable def flatPairing (r : ℕ)
   d.pairing.transport ((FiniteIndex.evenBlockFinsetEquiv r S).trans
     (Equiv.sigmaEquivProd ↥S (Fin (2 * r))).symm)
 
+/-- The dependent ordered coordinates reduce to a product of labels and flat pairings
+when the local leg type is constant. -/
+def flatOrderedDataEquiv (r : ℕ) (k : ℕ) :
+    (Σ _q : Fin k → Label, PairingOn (Lex (Σ _ : Fin k, Fin (2 * r)))) ≃
+      FlatOrderedData r Label k :=
+  (Equiv.sigmaEquivProd (Fin k → Label)
+    (PairingOn (Lex (Σ _ : Fin k, Fin (2 * r))))).trans
+    (Equiv.prodCongr (Equiv.refl _)
+      (PairingOn.transportEquiv
+        ((FiniteIndex.evenBlockEquiv r k).trans
+          ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex))))
+
 /-- Flatten the general ordered data for a constant even local leg type. -/
 noncomputable def orderedFlatDataEquiv (r : ℕ) {k : ℕ}
     (order : Fin k ≃ ↥S) :
     VertexDiagram (fun _ : Label => Fin (2 * r)) S ≃ FlatOrderedData r Label k :=
-  (orderedDataEquiv order).trans
-    ((Equiv.sigmaEquivProd (Fin k → Label)
-      (PairingOn (Lex (Σ _ : Fin k, Fin (2 * r))))).trans
-      (Equiv.prodCongr (Equiv.refl _)
-        (PairingOn.transportEquiv
-          ((FiniteIndex.evenBlockEquiv r k).trans
-            ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex)))))
+  (orderedDataEquiv order).trans (flatOrderedDataEquiv r k)
 
 /-- The flat pairing in the specified vertex order. -/
 noncomputable def pairingInOrder (r : ℕ) {k : ℕ}
