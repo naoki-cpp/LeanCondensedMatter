@@ -631,7 +631,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/FiniteIndex/Block.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions",
