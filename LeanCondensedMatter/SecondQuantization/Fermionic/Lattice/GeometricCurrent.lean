@@ -202,7 +202,7 @@ theorem boundedDirectionalCurrent_sum
     boundedDirectionalCurrent geometry (∑ i, r i • direction i) ℏ q K =
       ∑ i, (r i : ℂ) • boundedDirectionalCurrent geometry (direction i) ℏ q K := by
   simp only [boundedDirectionalCurrent, map_sum, map_smul,
-    RCLike.real_smul_eq_coe_smul (K := ℂ), lie_sum, lie_smul, map_sum, map_smul, Finset.smul_sum, smul_smul]
+    RCLike.real_smul_eq_coe_smul (K := ℂ), lie_sum, lie_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
   module
