@@ -137,8 +137,9 @@ theorem norm_targetCenteredSourceCoefficient_le_inv
   rw [targetCenteredSourceCoefficient_eq, norm_inv]
   have hden : margin ≤
       ‖((gap + offset : ℝ) : ℂ) + (side.regulator broadening : ℂ) * Complex.I‖ :=
-    hsep.trans (by simpa using Complex.abs_re_le_norm
-      (((gap + offset : ℝ) : ℂ) + (side.regulator broadening : ℂ) * Complex.I))
+    hsep.trans (by
+      simpa using (Complex.abs_re_le_norm
+        (((gap + offset : ℝ) : ℂ) + (side.regulator broadening : ℂ) * Complex.I)))
   exact (inv_le_inv₀ (hmargin.trans_le hden) hmargin).2 hden
 
 /-- Shifting the energy origin to the target pole leaves only the target-source gap. -/
