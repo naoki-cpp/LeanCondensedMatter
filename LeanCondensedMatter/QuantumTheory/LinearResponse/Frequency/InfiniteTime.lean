@@ -217,16 +217,10 @@ theorem infiniteTimeAdiabaticResponse_add_measured
     change adiabaticFrequencyPhase ω η τ *
       commutatorSusceptibility U system.hbar expectation (A + C) B τ 0 = f τ + g τ
     rw [h, mul_add]
-  change infiniteTimeAdiabaticTransform
-      (fun τ => commutatorSusceptibility U system.hbar expectation (A + C) B τ 0) ω η +
-      expectation.toContinuousLinearMap (V + W) =
-    (infiniteTimeAdiabaticTransform
-      (fun τ => commutatorSusceptibility U system.hbar expectation A B τ 0) ω η +
-      expectation V) +
-    (infiniteTimeAdiabaticTransform
-      (fun τ => commutatorSusceptibility U system.hbar expectation C B τ 0) ω η +
-      expectation W)
-  rw [htransform, map_add]
+  have hV : expectation (V + W) = expectation V + expectation W :=
+    expectation.toContinuousLinearMap.map_add V W
+  dsimp only [infiniteTimeAdiabaticResponse]
+  rw [htransform, hV]
   abel
 
 /-- Stationarity and integrability of the phase-weighted lag kernel give the observation-time
