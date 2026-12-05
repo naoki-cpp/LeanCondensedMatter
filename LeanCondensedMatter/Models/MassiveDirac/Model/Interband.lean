@@ -85,7 +85,7 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     bandProjector_eq_pauliCombination]
   simp only [bandSign_oppositeBand, neg_div, Complex.ofReal_neg, neg_smul,
     map_neg, ← sub_eq_add_neg]
-  rw [h]
+  refine h.trans ?_
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, diracPauliCoefficients]
   cases band <;> simp [bandSign] <;> field_simp [hEc]
