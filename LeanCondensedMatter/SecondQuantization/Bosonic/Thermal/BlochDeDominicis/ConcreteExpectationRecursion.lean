@@ -60,7 +60,7 @@ private theorem grandCanonicalGibbsExpectation_firstPair_recursion
         (Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair
           (1 : ℂ)
           ((C 0).kmsFactor (fun i => ε i - μ) β / ((C 0).kmsFactor (fun i => ε i - μ) β - 1))
-          (fun D => (C 0).exchangeValue D)
+          (fun D => FieldLabel.exchangeValue .boson (C 0) D)
           (fun D => freeThermalPairValue (fun i => ε i - μ) β (C 0) D)
           (fun rest => grandCanonicalGibbsExpectation ε β μ (orderedProduct rest))
           (fun i : Fin (2 * n + 1) => C i.succ)

@@ -4,6 +4,7 @@ import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Module
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.BigOperators.Fin
 
 set_option linter.style.header false
@@ -120,5 +121,16 @@ theorem mul_prod_eq_peelSum
       rw [mul_assoc (element D) (C) _, iht, mul_add, mul_smul_comm]
       rw [smul_add, smul_smul, pow_succ, ← mul_assoc]
       module
+
+end ScalarExchange
+
+namespace ScalarExchange
+
+/-- Solve an exchange equation and a scalar rotation equation for the unrotated value. -/
+theorem eq_ratio_mul_of_exchange_rotation {K : Type*} [Field K]
+    {E P R q ζ : K} (hpeel : E = P + ζ * R) (hrotate : E = q * R)
+    (hden : q - ζ ≠ 0) : E = (q / (q - ζ)) * P := by
+  rw [div_mul_eq_mul_div, eq_div_iff hden]
+  linear_combination q * hpeel - ζ * hrotate
 
 end ScalarExchange
