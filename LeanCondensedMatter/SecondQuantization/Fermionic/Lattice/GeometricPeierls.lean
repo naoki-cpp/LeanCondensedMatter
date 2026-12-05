@@ -94,7 +94,7 @@ theorem boundedMixedDirectionalPeierlsCurrent_zero
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =
-      boundedDirectionalCurrent geometry measured ℏ q K := by
+      boundedDirectionalCurrent geometry ℏ q K measured := by
   simp [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent_eq_bondSum]
 
 /-- The global geometric Peierls Hamiltonian differentiates to minus the directional current. -/
@@ -103,7 +103,7 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     HasAlgebraicDerivAt
       (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)
-      (-boundedDirectionalCurrent geometry direction ℏ q K) 0 := by
+      (-boundedDirectionalCurrent geometry ℏ q K direction) 0 := by
   have hxy : ∀ x y : Site,
       HasAlgebraicDerivAt
         (fun A => boundedPeierlsBondHamiltonian K ℏ q x y
@@ -137,13 +137,13 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
     (D : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :
     HasAlgebraicDerivAt
       (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)
-      (c • ⁅-boundedDirectionalCurrent geometry direction ℏ q K, D⁆) 0 := by
+      (c • ⁅-boundedDirectionalCurrent geometry ℏ q K direction, D⁆) 0 := by
   let L : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
     c • ((LinearMap.mul ℂ _).flip D - LinearMap.mul ℂ _ D)
   change HasAlgebraicDerivAt
     (fun A => L (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A))
-    (L (-boundedDirectionalCurrent geometry direction ℏ q K)) 0
+    (L (-boundedDirectionalCurrent geometry ℏ q K direction)) 0
   exact (hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
     geometry direction ℏ q K).map L
 
@@ -153,7 +153,7 @@ theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     HasAlgebraicDerivAt
       (boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)
-      (boundedMixedDirectionalContact geometry measured source ℏ q K) 0 := by
+      (boundedMixedDirectionalContact geometry ℏ q K measured source) 0 := by
   have hxy : ∀ x y : Site,
       HasAlgebraicDerivAt
         (fun A => (geometry.bondCoordinate measured x y : ℂ) •
