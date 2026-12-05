@@ -71,12 +71,6 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
   let u : PauliAxis → ℂ :=
     (((bandSign band / energy v m px py : ℝ) : ℂ)) •
       diracPauliCoefficients v m px py
-  have hOppositeProjector :
-      bandProjector (oppositeBand band) v m px py =
-        (1 / 2 : ℂ) • ((1 : Matrix2) - InternalSpace.pauliCombination u) := by
-    simp only [bandProjector_eq_pauliCombination, bandSign_oppositeBand, neg_div,
-      Complex.ofReal_neg, map_smul, sub_eq_add_neg, u]
-    simp only [neg_smul]
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
   let x : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis (v : ℂ) 0 0
@@ -87,9 +81,10 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     simp [y, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
   have h := InternalSpace.trace_oppositePauliProjectors u x y 0 0
   simp only [hx, hy, zero_smul, zero_add] at h
-  rw [← hOppositeProjector] at h
-  simp only [u, ← bandProjector_eq_pauliCombination band v m px py] at h
-  change forceMatrixTraceNumerator 0 1 band v m px py = _ at h
+  rw [forceMatrixTraceNumerator, bandProjector_eq_pauliCombination,
+    bandProjector_eq_pauliCombination]
+  simp only [bandSign_oppositeBand, neg_div, Complex.ofReal_neg, neg_smul,
+    map_neg, ← sub_eq_add_neg]
   rw [h]
   simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, diracPauliCoefficients]
