@@ -186,7 +186,7 @@ theorem ExternalInsertionDiagram.slotSplitVacuum_flatPairing
     ((d.slotSplitVacuum h hd).flatPairing 2) =
       d.pairing.splitRight (externalInsertionSlotLegSplitting (E := E) h) hd := by
   unfold slotSplitVacuum VertexDiagram.flatPairing
-  exact PairingOn.transport_transport_symm _ _
+  exact PairingOn.transport_symm_transport _ _
 
 /-- Taking a split diagram apart and reassembling it returns the original diagram. -/
 theorem ExternalInsertionDiagram.ofSlotSplit_slotSplit
@@ -237,7 +237,7 @@ theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
       ext.pairing (vac.flatPairing 2)).splitRight _ hd).transport _ = vac.pairing
     rw [PairingOn.splitRight_ofSplit]
     unfold VertexDiagram.flatPairing
-    exact PairingOn.transport_transport_symm _ _
+    exact PairingOn.transport_symm_transport _ _
   exact congrArg₂ (fun (q : ↥(S \ T) → InternalLabel)
     (p : PairingOn (Σ _ : ↥(S \ T), Fin 4)) =>
       (⟨q, p⟩ : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))) hl hp
