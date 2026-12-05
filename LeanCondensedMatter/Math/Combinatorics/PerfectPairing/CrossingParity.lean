@@ -127,6 +127,46 @@ theorem PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions
   simp only [Fin.sum_univ_two, pairEndpointInversionCount]
   ac_rfl
 
+/-- For two families of local normalized pairs presenting an ambient pairing, strictly increasing
+position maps identify the local crossing counts, while the residual crossing parity is the
+parity of inter-family position inversions. -/
+theorem PairingOn.crossingCount_mod_two_eq_local_add_positionInversions
+    {α β γ : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
+    [Fintype γ] [LinearOrder γ]
+    (pairing : PairingOn γ) (P : PairingOn α) (Q : PairingOn β)
+    (emb : P.NormalizedPair ⊕ Q.NormalizedPair ≃ pairing.NormalizedPair)
+    (leftPos : α → γ) (rightPos : β → γ)
+    (hleft : StrictMono leftPos) (hright : StrictMono rightPos)
+    (hleftPair : ∀ p : P.NormalizedPair,
+      (emb (Sum.inl p)).1 = (leftPos p.1.1, leftPos p.1.2))
+    (hrightPair : ∀ q : Q.NormalizedPair,
+      (emb (Sum.inr q)).1 = (rightPos q.1.1, rightPos q.1.2)) :
+    pairing.crossingCount % 2 =
+      (P.crossingCount + Q.crossingCount +
+        (∑ i : α, ∑ j : β, if rightPos j < leftPos i then 1 else 0)) % 2 := by
+  classical
+  have hpar :=
+    pairing.sum_geometricCrossings_mod_two_eq_positionInversions
+      (fun p => emb (Sum.inl p)) (fun q => emb (Sum.inr q))
+      (fun p q h => by cases emb.injective h)
+      P.pairEndpointEquiv Q.pairEndpointEquiv leftPos rightPos
+      (fun p => Or.inl (by
+        simpa only [PairingOn.pairEndpointEquiv_apply, pairEndpointAt_zero, pairEndpointAt_one] using
+          hleftPair p))
+      (fun q => Or.inl (by
+        simpa only [PairingOn.pairEndpointEquiv_apply, pairEndpointAt_zero, pairEndpointAt_one] using
+          hrightPair q))
+  rw [← sum_sum_crosses_oriented_add
+    (fun p : P.NormalizedPair => (emb (Sum.inl p)).1)
+    (fun q : Q.NormalizedPair => (emb (Sum.inr q)).1)] at hpar
+  rw [pairing.crossingCount_eq_sum_sum_crosses_of_equiv emb, Fintype.sum_sum_type]
+  simp_rw [Fintype.sum_sum_type, Finset.sum_add_distrib]
+  rw [P.sum_sum_crosses_map_eq_crossingCount leftPos hleft
+      (fun p => (emb (Sum.inl p)).1) (Equiv.refl _) hleftPair,
+    Q.sum_sum_crosses_map_eq_crossingCount rightPos hright
+      (fun p => (emb (Sum.inr p)).1) (Equiv.refl _) hrightPair]
+  omega
+
 section GeometricParity
 
 variable {α ι : Type*} [Fintype α] [LinearOrder α] [Fintype ι] [LinearOrder ι]

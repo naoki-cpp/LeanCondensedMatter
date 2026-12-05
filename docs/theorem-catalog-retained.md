@@ -573,7 +573,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` — additive crossing decomposition into local pairing counts and an inter-component residual, under strict local position monotonicity.
 - `Combinatorics.PairingOn.prod_pairs_eq_prod_components` — generic product factorization over normalized pairing components, assuming kernel compatibility; independent of scalar evaluation weights.
 - `Finpartition.sum_order_eq_mul_prod_sum_partOrders` — general finite-order sum factorization into a scalar, shuffle contribution, and block-local order sums under weight factorization.
-- `Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions` — terminal binary pairing-split parity formula combining local crossing counts and position inversions; used by thermal pairing weights.
+- `Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions` — crossing parity for two local families presenting the ambient normalized pairs, combining local counts and position inversions without requiring a specific pairing assembly.
 - `Combinatorics.BinaryShuffle.leftSlot_strictMono` — strict order-preservation of left recursive slots; it supplies the canonical left component of the order-preserving binary-shuffle representation.
 - `Combinatorics.BinaryShuffle.rightSlot_strictMono` — strict order-preservation of right recursive slots, dual to the left identity and needed to construct the ambient slot shuffle.
 - `Combinatorics.BinaryShuffle.leftSlot_ne_rightSlot` — separation of left and right ambient positions in the recursive shuffle; it is the disjointness invariant behind the tagged-slot injection.
