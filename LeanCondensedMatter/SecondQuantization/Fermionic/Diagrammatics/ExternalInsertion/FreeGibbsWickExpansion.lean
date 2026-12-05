@@ -78,7 +78,8 @@ private noncomputable def fixedExternalInsertionWickDiagramEquivMixedData
     · change (pairing.transport
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm).transport
           (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ) = pairing
-      exact PairingOn.transport_transport_symm _ _
+      exact (PairingOn.transportEquiv
+        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)).apply_symm_apply pairing
 
 /-- The fixed-external Wick-diagram sum is the vertex-weighted zero-μ finite Gibbs
 expectation of the mixed-time atomic operator product, with the fermionic
