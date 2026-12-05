@@ -35,15 +35,18 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       ∑ d : Common.ConnectedQuarticDiagram (QuarticVertexLabel Mode) n Finset.univ,
         QuarticDiagram.dysonThermalAmplitude ε β μ g d.1 β := by
   letI : DecidableEq Mode := Classical.decEq Mode
-  let W := Common.dysonAmplitudeMultiplicativeWeight (N := n) g
+  let W := Common.dysonAmplitudeMultiplicativeWeight
+    (α := Fin n) (Leg := fun _ : QuarticVertexLabel Mode => Fin 4) (fun _ => by decide) g
     (Common.vertexTimeFactor ε Common.quarticLocalLeg)
     (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
     .boson (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
     (freeThermalPairValue (fun i => ε i - μ) β)
-    (fun q p _ => p.evaluation (p.weight .boson)
-      (fun a b => freeThermalPairValue (fun i => ε i - μ) β
-        (quarticFreeThermalFieldFamily q a) (quarticFreeThermalFieldFamily q b)))
-    (fun _ _ _ _ => rfl) (fun _ _ _ => continuous_const) β
+    (fun {_} d order => by
+      change Continuous (fun τ => Common.orderedVertexPairingEvaluation .boson
+        (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
+        (freeThermalPairValue (fun i => ε i - μ) β) d order τ)
+      simp_rw [Common.orderedVertexPairingEvaluation_eq_quartic]
+      exact continuous_const) β
   have hZ :
       PowerSeries.constantCoeff
           (grandCanonicalGibbsDysonSeries ε β μ (quarticInteraction g)) = 1 :=

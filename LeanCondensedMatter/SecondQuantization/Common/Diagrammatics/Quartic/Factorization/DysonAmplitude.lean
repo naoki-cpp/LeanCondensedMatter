@@ -7,9 +7,8 @@ set_option linter.style.header false
 /-!
 # Dyson amplitudes of labelled vacuum diagrams
 
-The scalar vertex evolution and the ordered pairing kernel are independent inputs.
-Connected-component factorization uses the same simplex shuffle and vertex weights
-for either statistics.
+The scalar vertex evolution and the local field contraction are independent inputs.
+Connected-component factorization uses the same simplex shuffle for arbitrary even-leg vertices.
 -/
 
 namespace SecondQuantization
@@ -17,52 +16,41 @@ namespace Common
 
 open Combinatorics
 
-variable {Label Field : Type*} {N : ℕ}
+variable {α Label Field : Type*} {Leg : Label → Type*}
+  [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
 
-/-- Dyson amplitude with an arbitrary scalar ordered pairing kernel and vertex time factor. -/
-noncomputable def QuarticDiagram.dysonAmplitude
-    (g : Label → ℂ) (f : Label → ℝ → ℂ)
-    (P : ∀ {k : ℕ}, (Fin k → Label) → Pairing (2 * k) → (Fin k → ℝ) → ℂ)
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) (t : ℝ) : ℂ :=
+/-- Dyson amplitude with local fields and scalar vertex evolution on arbitrary labelled vertices. -/
+noncomputable def vertexDysonAmplitude [DecidableEq α]
+    (g : Label → ℂ) (f : Label → ℝ → ℂ) (s : Statistics)
+    (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
+    {S : Finset α} (d : VertexDiagram Leg S) (t : ℝ) : ℂ :=
   (-1 : ℂ) ^ S.card * d.vertexWeight g *
-    ∑ order : QuarticVertexOrder S, intervalIntegral.orderedSimplexIntegral S.card t
-      (fun τ => P (fun i => d.vertexLabel (order i)) (d.pairingInOrder order) τ *
+    ∑ order : Fin S.card ≃ ↥S, intervalIntegral.orderedSimplexIntegral S.card t
+      (fun τ => orderedVertexPairingEvaluation s field kernel d order τ *
         sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ)
 
-/-- The Dyson amplitude is multiplicative over connected components when its pairing kernel
-comes from local fields and is continuous in the assigned vertex times. -/
-theorem QuarticDiagram.dysonAmplitude_eq_prod_components
+/-- The Dyson amplitude factors over connected components for even-leg vertices and continuous
+ordered integrands. -/
+theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
+    (heven : ∀ a, 2 ∣ Fintype.card (Leg a))
     (g : Label → ℂ) (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q))
-    (s : Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
-    (P : ∀ {k : ℕ}, (Fin k → Label) → Pairing (2 * k) → (Fin k → ℝ) → ℂ)
-    (hP : ∀ (k : ℕ) (q : Fin k → Label) (p : Pairing (2 * k)) (τ : Fin k → ℝ),
-      P q p τ = p.evaluation (p.weight s)
-        (fun a b => kernel (orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) a)
-          (orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) b)))
-    (hc : ∀ (k : ℕ) (q : Fin k → Label) (p : Pairing (2 * k)), Continuous (P q p))
-    {S : Finset (Fin N)} (d : QuarticDiagram Label N S) (t : ℝ) :
-    d.dysonAmplitude g f P t =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts, QuarticDiagram.dysonAmplitude g f P (d.restrictComponent B.2) t := by
+    (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
+    (hc : ∀ {T : Finset α} (e : VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),
+      Continuous (orderedVertexPairingEvaluation s field kernel e order))
+    {S : Finset α} (d : VertexDiagram Leg S) (t : ℝ) :
+    vertexDysonAmplitude g f s field kernel d t =
+      ∏ B : d.vertexGraph.componentPartitionOn.parts,
+        vertexDysonAmplitude g f s field kernel (d.restrictComponent B.2) t := by
   classical
   have hsum :=
     Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders
       d.vertexGraph.componentPartitionOn t
-      (fun order τ => P (fun i => d.vertexLabel (order i)) (d.pairingInOrder order) τ *
+      (fun order τ => orderedVertexPairingEvaluation s field kernel d order τ *
         sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ)
-      (fun B order τ => P (fun i => (d.restrictComponent B.2).vertexLabel (order i))
-        (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) order) τ *
+      (fun B order τ => orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2) order τ *
         sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (order i)) τ)
       (fun orders shuffle => by
         funext τ
-        have hpair :
-            P (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i))
-              (d.pairingInOrder (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) τ =
-            ∏ B : d.vertexGraph.componentPartitionOn.parts,
-              P (fun i => (d.restrictComponent B.2).vertexLabel (orders B i))
-                (QuarticDiagram.pairingInOrder (d.restrictComponent B.2) (orders B))
-                (shuffle.timeAssignment τ B) := by
-          simp_rw [hP]
-          exact d.pairingInOrder_evaluation_eq_prod_components s orders shuffle field kernel τ
         have htime :
             sequenceTimeFactor f
               (fun i => d.vertexLabel (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) τ =
@@ -76,31 +64,26 @@ theorem QuarticDiagram.dysonAmplitude_eq_prod_components
           obtain ⟨B, i⟩ := x
           simp only [FamilySlotShuffleTo.timeAssignment_apply]
           rw [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
-        rw [hpair, htime]
-        simp only [FamilySlotShuffleTo.ambientIntegrand, Finset.prod_mul_distrib])
+        rw [orderedVertexPairingEvaluation_eq_prod_components heven s field kernel d orders shuffle τ, htime]
+        simp only [FamilySlotShuffleTo.ambientIntegrand, Finset.prod_mul_distrib]
+        rfl)
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
-        ((hc _ _ _).mul (continuous_sequenceTimeFactor f hf
+        ((hc _ order).mul (continuous_sequenceTimeFactor f hf
           (fun i => (d.restrictComponent B.2).vertexLabel (order i)))))
-  unfold QuarticDiagram.dysonAmplitude
+  unfold vertexDysonAmplitude
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
-/-- Multiplicative weight of time-integrated vacuum diagrams for any local pairing kernel. -/
-noncomputable def dysonAmplitudeMultiplicativeWeight [Fintype Label]
+/-- Multiplicative weight of integrated vacuum diagrams with arbitrary even local leg types. -/
+noncomputable def dysonAmplitudeMultiplicativeWeight [DecidableEq α] [Fintype Label]
+    (heven : ∀ a, 2 ∣ Fintype.card (Leg a))
     (g : Label → ℂ) (f : Label → ℝ → ℂ) (hf : ∀ q, Continuous (f q))
-    (s : Statistics) (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ)
-    (P : ∀ {k : ℕ}, (Fin k → Label) → Pairing (2 * k) → (Fin k → ℝ) → ℂ)
-    (hP : ∀ (k : ℕ) (q : Fin k → Label) (p : Pairing (2 * k)) (τ : Fin k → ℝ),
-      P q p τ = p.evaluation (p.weight s)
-        (fun a b => kernel (orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) a)
-          (orderedQuarticLegFamily (fun i l => field (q i) l (τ i)) b)))
-    (hc : ∀ (k : ℕ) (q : Fin k → Label) (p : Pairing (2 * k)), Continuous (P q p))
-    (t : ℝ) :
-    MultiplicativeWeight
-      (VertexDiagram.connectedDecomposition (α := Fin N) (fun _ : Label => Fin 4)) ℂ :=
+    (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
+    (hc : ∀ {T : Finset α} (e : VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),
+      Continuous (orderedVertexPairingEvaluation s field kernel e order))
+    (t : ℝ) : MultiplicativeWeight (VertexDiagram.connectedDecomposition (α := α) Leg) ℂ :=
   VertexDiagram.multiplicativeWeight
-    (α := Fin N) (Leg := fun _ : Label => Fin 4)
-    (fun d => QuarticDiagram.dysonAmplitude g f P d t)
-    (fun d => QuarticDiagram.dysonAmplitude_eq_prod_components g f hf s field kernel P hP hc d t)
+    (fun d => vertexDysonAmplitude g f s field kernel d t)
+    (fun d => vertexDysonAmplitude_eq_prod_components heven g f hf s field kernel hc d t)
 
 end Common
 end SecondQuantization
