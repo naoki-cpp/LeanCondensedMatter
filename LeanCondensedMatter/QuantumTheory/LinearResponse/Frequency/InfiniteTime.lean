@@ -177,12 +177,15 @@ the integrability needed for additivity of the totalized integral. -/
 theorem infiniteTimeAdiabaticResponse_add_measured
     (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
     (A C B V W : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
-    ({ measured := A + C, source := B, observableVariation := V + W } : ResponseChannel H)
-        .infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar expectation ω η =
-      ({ measured := A, source := B, observableVariation := V } : ResponseChannel H)
-        .infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar expectation ω η +
-      ({ measured := C, source := B, observableVariation := W } : ResponseChannel H)
-        .infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar expectation ω η := by
+    infiniteTimeAdiabaticResponse
+        ({ measured := A + C, source := B, observableVariation := V + W } : ResponseChannel H)
+        (freePropagatorGroup system) system.hbar expectation ω η =
+      infiniteTimeAdiabaticResponse
+        { measured := A, source := B, observableVariation := V }
+        (freePropagatorGroup system) system.hbar expectation ω η +
+      infiniteTimeAdiabaticResponse
+        { measured := C, source := B, observableVariation := W }
+        (freePropagatorGroup system) system.hbar expectation ω η := by
   let U := freePropagatorGroup system
   let f := fun τ => adiabaticFrequencyPhase ω η τ *
     commutatorSusceptibility U system.hbar expectation A B τ 0
@@ -211,7 +214,8 @@ theorem infiniteTimeAdiabaticResponse_add_measured
         retardedSusceptibility U system.hbar expectation C B τ 0 at h
     simp only [retardedSusceptibility_eq_commutatorSusceptibility_of_le
       U system.hbar expectation _ _ (le_of_lt hτ)] at h
-    change _ = f τ + g τ
+    change adiabaticFrequencyPhase ω η τ *
+      commutatorSusceptibility U system.hbar expectation (A + C) B τ 0 = f τ + g τ
     rw [h, mul_add]
   change infiniteTimeAdiabaticTransform
       (fun τ => commutatorSusceptibility U system.hbar expectation (A + C) B τ 0) ω η +
