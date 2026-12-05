@@ -6,20 +6,21 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Tactic.FieldSimp
 
 set_option linter.style.header false
 
 /-!
-# Dominated convergence for the finite radial massive-Dirac Bastin integral
+# Finite radial clean limit of the massive-Dirac Bastin pair
 
-The clean interband Bastin-pair limit is known pointwise in radial momentum. This file packages the
-finite radial densities and integrals, records the dominated-convergence boundary for passing the
-positive zero-broadening limit through a finite radial integral, and discharges that boundary from
-the mass-magnitude gap and uniform radial spectator bounds.
+The mass-gap and uniform spectator estimates justify passing the positive zero-broadening
+limit through the finite radial momentum integral by dominated convergence.
+Joint measurability follows from the parameter-dependent energy-offset integral.
 
-The measurability argument views the target-window pole integral as a parameter-dependent Bochner
-integral of a jointly measurable radial/energy-offset integrand. The ultraviolet cutoff remains
-fixed throughout; no `pMax → ∞` limit is mixed with `η → 0⁺`.
+For nonzero mass the radial dispersion satisfies `dE/dp = v² p / E`.
+Changing variables in the resulting clean momentum integral identifies it with the
+positive-energy shell integral. The ultraviolet cutoff remains fixed throughout.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -27,7 +28,6 @@ namespace QuantumTheory.Models.MassiveDirac
 noncomputable section
 
 open QuantumTheory.Transport
-
 open Filter MeasureTheory Set
 
 /-- Radial momentum density of the finite-broadening, target-centered interband Bastin pair. The
@@ -188,7 +188,7 @@ convergence. Thus the finite-broadening radial momentum integral converges to th
 clean local limit profile as `η → 0⁺`. -/
 theorem tendsto_finiteRadialInterbandBastinPairIntegral
     (band : TwoBand) (e v m radius pMax : ℝ)
-    (hm : m ≠ 0) (hpMax : 0 ≤ pMax)
+    (hm : m ≠ 0)
     (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|) :
     Tendsto
       (fun broadening : ℝ =>
@@ -206,18 +206,76 @@ theorem tendsto_finiteRadialInterbandBastinPairIntegral
     exact MeasureTheory.ae_restrict_of_forall_mem measurableSet_Icc (fun p hp =>
       norm_radialInterbandBastinPairDensity_le_dominatingConstant
         band e v m radius pMax p broadening hm hradiusPos hradius hp hbroadening)
-  · have hD : 0 ≤ radialInterbandBastinDominatingConstant e v m radius pMax := by
-      unfold radialInterbandBastinDominatingConstant
-      exact mul_nonneg hpMax (radialInterbandBastinPairUniformBound_nonneg e v m radius)
-    refine MeasureTheory.IntegrableOn.of_bound
-      isCompact_Icc.measure_lt_top
-      aestronglyMeasurable_const
-      (radialInterbandBastinDominatingConstant e v m radius pMax) ?_
-    exact MeasureTheory.ae_restrict_of_forall_mem measurableSet_Icc (fun _ _ => by
-      simp [Real.norm_eq_abs, abs_of_nonneg hD])
+  · exact integrableOn_const isCompact_Icc.measure_lt_top.ne
   · exact ae_of_all _ fun p =>
       tendsto_radialInterbandBastinPairDensity
         band e v m radius p hm hradiusPos hradius
+
+open QuantumTheory.TwoBand
+open scoped Interval
+
+/-- The radial clean pair density is the energy-coordinate density times `dE/dp`. -/
+theorem radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv
+    (band : TwoBand) (e v m p : ℝ) (hm : m ≠ 0) :
+    radialCleanInterbandBastinPairLimitDensity band e v m p =
+      cleanInterbandBastinPairRadialEnergyDensity band e m (energy v m p 0) *
+        radialEnergyDerivative v m p := by
+  have hE : energy v m p 0 ≠ 0 :=
+    ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm)
+  unfold radialCleanInterbandBastinPairLimitDensity
+  rw [cleanInterbandBastinPairLimitDensity_eq]
+  unfold cleanInterbandBastinPairRadialEnergyDensity
+    radialBerryEnergyDensity radialEnergyDerivative
+  cases band <;>
+    simp [berryCurvature_lower, berryCurvature_upper, bandSign] <;>
+    field_simp [hE]
+
+/-- The clean radial energy density is continuous on the positive-energy image of any radial
+momentum interval when the mass is nonzero. -/
+private theorem continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image
+    (band : TwoBand) (e v m pMax : ℝ) (hm : m ≠ 0) :
+    ContinuousOn (cleanInterbandBastinPairRadialEnergyDensity band e m)
+      ((fun p : ℝ => energy v m p 0) '' [[(0 : ℝ), pMax]]) := by
+  unfold cleanInterbandBastinPairRadialEnergyDensity radialBerryEnergyDensity
+  apply ContinuousOn.mul continuousOn_const
+  apply ContinuousOn.mul continuousOn_const
+  exact continuousOn_id.zpow₀ (-2) (fun x hx => Or.inl <| by
+    rcases hx with ⟨p, _, rfl⟩
+    exact ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm))
+
+/-- The clean radial momentum integral equals the corresponding positive-energy shell integral.
+This is the explicit formal version of `p dp = E dE / v²`. -/
+theorem finiteRadialCleanInterbandBastinPairIntegral_eq_energyShell
+    (band : TwoBand) (e v m pMax : ℝ) (hm : m ≠ 0) (hpMax : 0 ≤ pMax) :
+    finiteRadialCleanInterbandBastinPairIntegral band e v m pMax =
+      cleanInterbandBastinPairEnergyShellIntegral
+        band e m |m| (energy v m pMax 0) := by
+  unfold finiteRadialCleanInterbandBastinPairIntegral
+  rw [MeasureTheory.integral_Icc_eq_integral_Ioc]
+  rw [← intervalIntegral.integral_of_le hpMax]
+  simp_rw [radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv
+    band e v m _ hm]
+  have hsub := intervalIntegral.integral_comp_mul_deriv'
+    (a := (0 : ℝ)) (b := pMax)
+    (f := fun p : ℝ => energy v m p 0)
+    (f' := radialEnergyDerivative v m)
+    (g := cleanInterbandBastinPairRadialEnergyDensity band e m)
+    (fun p _ => hasDerivAt_energy_radial v m p hm)
+    (continuous_radialEnergyDerivative v m hm).continuousOn
+    (continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image
+      band e v m pMax hm)
+  rw [show
+    (∫ p in (0 : ℝ)..pMax,
+      cleanInterbandBastinPairRadialEnergyDensity band e m (energy v m p 0) *
+        radialEnergyDerivative v m p) =
+      ∫ ε in energy v m 0 0..energy v m pMax 0,
+        cleanInterbandBastinPairRadialEnergyDensity band e m ε by
+    simpa only [Function.comp_apply] using hsub]
+  unfold cleanInterbandBastinPairEnergyShellIntegral
+  have hzero : energy v m 0 0 = |m| := by
+    unfold energy energySq
+    simp [Real.sqrt_sq_eq_abs]
+  rw [hzero]
 
 end
 

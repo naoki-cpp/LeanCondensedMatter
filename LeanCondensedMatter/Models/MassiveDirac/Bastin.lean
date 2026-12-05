@@ -4,8 +4,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.ZeroTemperaturePair
 
 set_option linter.style.header false
