@@ -73,10 +73,12 @@ theorem commutatorSusceptibility_eigenbasis_eq_timeDomainSeries
     symm
     simpa using (Equiv.prodComm ι ι).tsum_eq
       (eigenbasisForwardWeight system data B C)
+  have hs : Summable (fun mn : ι × ι => eigenbasisForwardWeight system data B C mn.swap) :=
+    (Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B C)).comp_injective
+      (Equiv.prodComm ι ι).injective
   rw [hswap, ← (Summable.of_norm
-    (summable_norm_eigenbasisForwardWeight system data C B)).tsum_sub
-    ((Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B C)).comp_injective
-      (Equiv.prodComm ι ι).injective), ← tsum_mul_left, eigenbasisTimeDomainSeries]
+    (summable_norm_eigenbasisForwardWeight system data C B)).tsum_sub hs,
+    ← tsum_mul_left, eigenbasisTimeDomainSeries]
   apply tsum_congr
   intro mn
   simp only [eigenbasisForwardWeight, eigenbasisTimeDomainTerm,
