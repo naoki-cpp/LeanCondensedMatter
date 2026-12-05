@@ -30,9 +30,10 @@ noncomputable section
 
 /-! ## Indexed bosonic peel and Gibbs expectation -/
 
-section IndexedPeel
-
 variable {Mode : Type*}
+
+/-- File-local classical decidable equality for the concrete pair kernel. -/
+local instance instDecidableEqFreeFirstPair : DecidableEq Mode := Classical.decEq Mode
 
 namespace FreeThermalField
 
@@ -81,17 +82,6 @@ theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
       intro j _
       simp only [grandCanonicalGibbsExpectation, LinearMap.comp_smul,
         Finsupp.tsumTrace_smul, mul_div_assoc]
-
-end FreeThermalField
-
-end IndexedPeel
-
-variable {Mode : Type*}
-
-/-- File-local classical decidable equality for the concrete pair kernel. -/
-local instance instDecidableEqFreeFirstPair : DecidableEq Mode := Classical.decEq Mode
-
-namespace FreeThermalField
 
 /-- Bosonic CCR exchange plus KMS rotation solves the wrapped term with factor `q / (q - 1)`. -/
 theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
