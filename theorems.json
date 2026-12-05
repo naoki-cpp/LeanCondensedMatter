@@ -30641,7 +30641,7 @@
       "LatticeGeometry.lie_directionalPosition_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
     "dependencies": [],
@@ -30651,7 +30651,7 @@
       "LatticeGeometry.lie_directionalPosition_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
     "compiledConsumerCount": 5,
@@ -30826,7 +30826,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LatticeGeometry.lie_directionalPosition_latticeKet",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum"
     ],
     "dependencies": [
       "Finsupp.diagonalOperator_apply",
@@ -30836,7 +30836,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "LatticeGeometry.lie_directionalPosition_latticeKet",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -34447,7 +34447,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_positionCommutator"
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum"
     ],
     "dependencies": [
       "Finsupp.eq_sum_matrixUnit",
@@ -34456,7 +34456,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_positionCommutator"
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -34493,7 +34493,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LatticeGeometry.lie_directionalPosition_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum"
     ],
     "dependencies": [
       "Finsupp.lie_diagonalOperator_single_apply",
@@ -34503,7 +34503,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "LatticeGeometry.lie_directionalPosition_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -41856,7 +41856,7 @@
     "dependents": [
       "LocallyFiniteOperator.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
     ],
     "dependencies": [
@@ -41868,7 +41868,7 @@
     "compiledConsumers": [
       "LocallyFiniteOperator.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
     ],
     "compiledConsumerCount": 4,
@@ -92077,7 +92077,6 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_positionCommutator",
       "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
@@ -149408,7 +149407,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
     ],
     "dependencies": [
@@ -149417,7 +149416,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
     ],
     "compiledConsumerCount": 2,
@@ -149774,7 +149773,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction ℏ q K =\n    QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •\n      SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator ⁅K.operator, geometry.directionalPosition direction⁆",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction ℏ q K =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(geometry.bondCoordinate direction x y) • SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149786,15 +149785,18 @@
     "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_positionCommutator",
+    "name": "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
-    "docString": "The existing geometric charge-current observable is precisely the bounded\nsecond quantization of the position commutator with Peierls normalization.\nThis identifies the bond-sum and position-derived currents without assuming\ntranslation symmetry or an identification with a momentum derivative. ",
+    "docString": "The position-derived current agrees with the geometric bond sum,\nincluding the half factor for opposite orientations. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable",
-      "SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent"
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedDirectionalCurrent"
     ],
     "dependencies": [
       "LatticeGeometry.lie_directionalPosition_eq_bondSum",
@@ -149803,10 +149805,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable",
-      "SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent"
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedDirectionalCurrent"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149844,6 +149849,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
     ],
     "crossModuleDirectWrapper": false,
@@ -149888,6 +149894,7 @@
       "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
     ],
     "dependencies": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.directionalBondSumLinearMap_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -149896,46 +149903,6 @@
       "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent geometry direction ℏ q K 0 =\n    SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction ℏ q K",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
-    "externalAxioms": [],
-    "docString": "At zero source the diagonal Peierls current is the directional current. ",
-    "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
-    "directWrapperOf": "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150083,26 +150050,29 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source ℏ q K =\n    -QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q ^ 2 •\n      SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator\n        ⁅⁅K.operator, geometry.directionalPosition source⁆, geometry.directionalPosition measured⁆",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source ℏ q K =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          (↑(geometry.bondCoordinate measured x y) * ↑(geometry.bondCoordinate source x y)) •\n            SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator",
+    "name": "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
-    "docString": "The mixed geometric contact is the negative square of the Peierls\ncoupling times the bounded lift of the double position commutator.\nThis is an exact finite-lattice identity, including both bond orientations. ",
+    "docString": "The double-commutator contact agrees with the mixed geometric bond sum,\nincluding both bond orientations. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
     ],
     "dependencies": [
       "Finsupp.eq_sum_matrixUnit",
@@ -150114,9 +150084,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150154,6 +150127,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
     ],
     "crossModuleDirectWrapper": false,
@@ -150243,6 +150217,7 @@
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
     ],
     "dependencies": [
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.directionalBondSumLinearMap_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -150286,7 +150261,9 @@
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -150306,7 +150283,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry measured ℏ q K",
     "standardAxioms": [
       "Classical.choice",
@@ -150314,7 +150291,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -150325,18 +150302,15 @@
     "docString": "At zero source the measured current is independent of the source direction. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent_zero"
-    ],
+    "dependents": [],
     "dependencies": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsCurrent_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150409,7 +150383,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_positionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
@@ -150420,7 +150394,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_positionCommutator",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
@@ -150904,6 +150878,7 @@
       "HasAlgebraicDerivAt.comp",
       "HasAlgebraicDerivAt.const_smul",
       "HasAlgebraicDerivAt.sum",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -150949,6 +150924,7 @@
       "HasAlgebraicDerivAt.comp",
       "HasAlgebraicDerivAt.const_smul",
       "HasAlgebraicDerivAt.sum",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -151171,6 +151147,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal"
     ],
     "crossModuleDirectWrapper": false,
@@ -151590,10 +151567,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_positionCommutator",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_doublePositionCommutator"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
