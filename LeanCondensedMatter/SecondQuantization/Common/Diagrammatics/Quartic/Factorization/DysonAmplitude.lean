@@ -85,5 +85,48 @@ noncomputable def dysonAmplitudeMultiplicativeWeight [DecidableEq α] [Fintype L
     (fun d => vertexDysonAmplitude g f s field kernel d t)
     (fun d => vertexDysonAmplitude_eq_prod_components heven g f hf s field kernel hc d t)
 
+/-- Sum integrated four-leg diagrams by ordered label sequences and flattened pairings.
+Each vertex order contributes the same sum, giving the factorial multiplicity. -/
+theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
+    {L F : Type*} [Fintype L] {N : ℕ} (S : Finset (Fin N))
+    (g : L → ℂ) (f : L → ℝ → ℂ) (s : Statistics)
+    (field : L → Fin 4 → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
+    (∑ d : QuarticDiagram L N S, vertexDysonAmplitude g f s field kernel d t) =
+      (S.card.factorial : ℂ) *
+        ∑ x : OrderedQuarticDiagramData L S.card,
+          (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
+            intervalIntegral.orderedSimplexIntegral S.card t
+              (fun τ => x.2.evaluation (x.2.weight s)
+                (fun a b => kernel (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) a)
+                  (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) b)) *
+                sequenceTimeFactor f x.1 τ) := by
+  classical
+  let A : OrderedQuarticDiagramData L S.card → ℂ := fun x =>
+    (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
+      intervalIntegral.orderedSimplexIntegral S.card t
+        (fun τ => x.2.evaluation (x.2.weight s)
+          (fun a b => kernel (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) a)
+            (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) b)) *
+          sequenceTimeFactor f x.1 τ)
+  change _ = (S.card.factorial : ℂ) * ∑ x, A x
+  simp_rw [vertexDysonAmplitude, orderedVertexPairingEvaluation_eq_quartic, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  calc
+    _ = ∑ order : QuarticVertexOrder S,
+          ∑ d : QuarticDiagram L N S, A (quarticDiagramEquivOrderedData order d) := by
+        apply Finset.sum_congr rfl
+        intro order _
+        apply Finset.sum_congr rfl
+        intro d _
+        rw [d.vertexWeight_eq_prod_vertexLabel_order g order]
+        rfl
+    _ = ∑ _order : QuarticVertexOrder S, ∑ x, A x :=
+      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (quarticDiagramEquivOrderedData order) A
+    _ = _ := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
+        Fintype.card_fin]
+      simp only [nsmul_eq_mul]
+      rw [Finset.mul_sum]
+
 end Common
 end SecondQuantization
