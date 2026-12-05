@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.FiniteConductivityTable
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
@@ -98,6 +99,52 @@ theorem displacementConductivity_eq
   rw [hz]
   exact finiteVolumeConductivityFromVectorPotential_neg_factor
     volume ω η (Or.inr (ne_of_gt hη)) _
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- The normalized proper-current response is the conventional-current response
+plus the torque-dipole response, with both source-induced contact variations.
+Here the displacement is the symmetric product of fixed bounded observables
+`X` and `m`, and the Hamiltonian perturbation is `h - a B`.
+For a physical orbital Hall component choose position and orbital moment for
+`X` and `m`, and the charge-current source for `B`.
+This fixed-positive-rate identity asserts neither local torque cancellation
+nor a thermodynamic or DC limit. -/
+theorem properCurrentConductivity_eq_add
+    (volume : PositiveVolume) (system : BoundedFreeSystem H)
+    (expectation : NormalizedExpectation H)
+    (X m B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
+    let J := fun h : H →L[ℂ] H => LinearMap.symmetrizedProduct (K := ℂ)
+      (ConservationLaw.heisenbergEvolution system.hbar h X) m
+    let P := fun h : H →L[ℂ] H => LinearMap.symmetrizedProduct (K := ℂ)
+      X (ConservationLaw.heisenbergEvolution system.hbar h m)
+    let σ := fun channel : ResponseChannel H =>
+      finiteVolumeConductivityFromVectorPotential volume ω η
+        (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
+          system.hbar expectation ω η)
+    σ (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
+      (LinearMap.symmetrizedProduct (K := ℂ) X m) B 1) =
+      σ { measured := J system.hamiltonian.1, source := B, observableVariation := J (-B) } +
+      σ { measured := P system.hamiltonian.1, source := B, observableVariation := P (-B) } := by
+  intro J P σ
+  have hchannel :
+      ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
+        (LinearMap.symmetrizedProduct (K := ℂ) X m) B 1 =
+      { measured := J system.hamiltonian.1 + P system.hamiltonian.1
+        source := B
+        observableVariation := J (-B) + P (-B) } := by
+    change ResponseChannel.mk
+      (ConservationLaw.properCurrent system.hbar system.hamiltonian.1 X m) B
+      (((1 : ℝ) : ℂ) • ConservationLaw.properCurrent system.hbar (-B) X m) =
+      ResponseChannel.mk (J system.hamiltonian.1 + P system.hamiltonian.1) B
+        (J (-B) + P (-B))
+    simp only [Complex.ofReal_one, one_smul,
+      ConservationLaw.properCurrent_eq_conventional_add_torqueDipole]
+  rw [hchannel]
+  dsimp only [σ]
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse_add_measured system expectation
+    (J system.hamiltonian.1) (P system.hamiltonian.1) B (J (-B)) (P (-B)) ω η hη]
+  exact add_mul _ _ _
 
 /-- In a finite energy eigenbasis the same normalized displacement derivative
 requires only the displacement/source Lehmann table, not a separate contact table. -/
