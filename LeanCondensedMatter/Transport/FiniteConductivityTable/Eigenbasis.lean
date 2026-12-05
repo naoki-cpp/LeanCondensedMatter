@@ -139,7 +139,7 @@ theorem properCurrentConductivity_eq_add
       ResponseChannel.mk (J system.hamiltonian.1 + P system.hamiltonian.1) B
         (J (-B) + P (-B))
     simp only [Complex.ofReal_one, one_smul,
-      ConservationLaw.properCurrent_eq_conventional_add_torqueDipole]
+      ConservationLaw.properCurrent_eq_conventional_add_torqueDipole, J, P]
   rw [hchannel]
   dsimp only [σ]
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_add_measured system expectation
