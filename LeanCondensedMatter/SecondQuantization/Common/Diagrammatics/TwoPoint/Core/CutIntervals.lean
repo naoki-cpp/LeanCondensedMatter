@@ -577,10 +577,14 @@ theorem TwoPointDiagram.isInteriorLeg_ne_intervalFacingLeg
     (hinterior : d.IsInteriorLeg earlier later leg) :
     leg ≠ d.intervalFacingLeg earlier later cut := by
   rcases hinterior with ⟨_, he, hpe, hl, hpl⟩
-  rcases hcut with rfl | rfl
-  · exact d.pairing.ne_facingLeg_of_ne_pair (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
+  rcases hcut with hcut | hcut
+  · subst cut
+    exact d.pairing.ne_facingLeg_of_ne_pair
+      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
       earlier leg he hpe
-  · exact d.pairing.ne_facingLeg_of_ne_pair (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
+  · subst cut
+    exact d.pairing.ne_facingLeg_of_ne_pair
+      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
       later leg hl hpl
 
 end Common
