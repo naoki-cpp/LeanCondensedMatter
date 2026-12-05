@@ -837,6 +837,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Split.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction"
       ],
       "externalImportCount": 0
@@ -846,15 +847,6 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/SplitCrossing.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/SplitNormalizedPairs.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split"
       ],
       "externalImportCount": 0
@@ -902,7 +894,6 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph"
       ],
@@ -6045,7 +6036,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/AlgebraicFock/FiniteHilbertIsometry.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
       "externalImportCount": 3
     },
@@ -6085,7 +6076,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/AlgebraicFock/RankOne.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
       "externalImportCount": 0
     },
@@ -6095,23 +6086,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Creation"
       ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/AlgebraicFock/SecondQuantizationCommutator.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/AlgebraicFock/SecondQuantizationLinearity.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
-      ],
-      "externalImportCount": 1
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock",
@@ -6125,9 +6100,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
       "externalImportCount": 0
     },
@@ -6533,7 +6506,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.SlotSplitMixedSign",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing",
@@ -6651,7 +6624,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Field.ChargeDensity",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Field/ChargeDensity.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
       "externalImportCount": 0
     },
@@ -6767,7 +6740,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
       "externalImportCount": 1
     },

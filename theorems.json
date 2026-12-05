@@ -10898,7 +10898,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
     "externalAxioms": [],
     "docString": "A pair from either half of a binary splitting keeps its original endpoint order\nwhenever the two transported endpoints are already increasing.\n\nUnlike an arbitrary position splitting, this hypothesis rules out an orientation reversal for\nthe selected pair. In particular, a nonsymmetric fermionic contraction kernel can then be\nevaluated on the transported endpoints in their original order. ",
     "directWrapperTargetModule": null,
@@ -10909,7 +10909,7 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11008,7 +11008,7 @@
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitLeft_ofSplit",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.sumCongr_partner_inl",
@@ -11023,7 +11023,7 @@
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitLeft_ofSplit",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "compiledConsumerCount": 7,
     "axioms": [
@@ -11063,7 +11063,7 @@
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitRight_ofSplit",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.sumCongr_partner_inr",
@@ -11076,7 +11076,7 @@
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitRight_ofSplit",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -11398,7 +11398,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.mem_pairs_iff"
@@ -11407,7 +11407,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -116696,7 +116696,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Label : Type u_2} {width : ℕ}\n  (legs : Label → Fin width → SecondQuantization.Common.FieldLabel Mode) (support : Finset Label) (ε : Mode → ℝ)\n  (g : Label → ℂ) (n : ℕ) (t : ℝ),\n  SecondQuantization.Common.dysonCoeff (SecondQuantization.Bosonic.freeEigenvalue ε)\n      (SecondQuantization.Common.fieldInteractionOn support SecondQuantization.Bosonic.create\n        SecondQuantization.Bosonic.annihilate legs g)\n      n t =\n    ∑ q,\n      SecondQuantization.Common.dysonSequenceCoeff (SecondQuantization.Common.vertexTimeFactor ε legs) g\n          (fun i => ↑(q i)) t •\n        SecondQuantization.Common.orderedOperatorProduct\n          (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Bosonic.create\n            SecondQuantization.Bosonic.annihilate legs)\n          fun i => ↑(q i)",
+    "statement": "∀ {Mode : Type u_1} {Label : Type u_2} {width : Label → ℕ}\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (support : Finset Label)\n  (ε : Mode → ℝ) (g : Label → ℂ) (n : ℕ) (t : ℝ),\n  SecondQuantization.Common.dysonCoeff (SecondQuantization.Bosonic.freeEigenvalue ε)\n      (SecondQuantization.Common.fieldInteractionOn support SecondQuantization.Bosonic.create\n        SecondQuantization.Bosonic.annihilate legs g)\n      n t =\n    ∑ q,\n      SecondQuantization.Common.dysonSequenceCoeff (SecondQuantization.Common.vertexTimeFactor ε legs) g\n          (fun i => ↑(q i)) t •\n        SecondQuantization.Common.orderedOperatorProduct\n          (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Bosonic.create\n            SecondQuantization.Bosonic.annihilate legs)\n          fun i => ↑(q i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117056,7 +117056,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] {Label : Type u_2} {width : ℕ}\n  (legs : Label → Fin width → SecondQuantization.Common.FieldLabel Mode) (support : Finset Label) (ε : Mode → ℝ)\n  (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (g : Label → ℂ),\n      SecondQuantization.Common.fieldInteractionOn support SecondQuantization.Bosonic.create\n          SecondQuantization.Bosonic.annihilate legs g ∈\n        SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ",
+    "statement": "∀ {Mode : Type u_1} [Fintype Mode] {Label : Type u_2} {width : Label → ℕ}\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (support : Finset Label)\n  (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (g : Label → ℂ),\n      SecondQuantization.Common.fieldInteractionOn support SecondQuantization.Bosonic.create\n          SecondQuantization.Bosonic.annihilate legs g ∈\n        SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133903,7 +133903,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.continuous_dysonSequenceCoeff"
     ],
     "dependencies": [],
@@ -133911,10 +133910,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.continuous_dysonSequenceCoeff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133929,7 +133927,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Label : Type u_3} {r : ℕ} (ε : Mode → ℝ)\n  (legs : Label → Fin r → SecondQuantization.Common.FieldLabel Mode) (q : Label),\n  Continuous (SecondQuantization.Common.vertexTimeFactor ε legs q)",
+    "statement": "∀ {Mode : Type u_1} {Label : Type u_3} {width : Label → ℕ} (ε : Mode → ℝ)\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (q : Label),\n  Continuous (SecondQuantization.Common.vertexTimeFactor ε legs q)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133950,8 +133948,7 @@
     "dependents": [
       "SecondQuantization.Bosonic.dysonCoeff_fieldInteractionOn_eq_sum",
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -133959,10 +133956,9 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.dysonCoeff_fieldInteractionOn_eq_sum",
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134511,7 +134507,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.dysonCoeff_finset_sum_smul_eq_sum_sequences",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
     "dependencies": [
       "SecondQuantization.Common.dysonCoeff_eq_sum_sequences"
@@ -134520,7 +134516,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.dysonCoeff_finset_sum_smul_eq_sum_sequences",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -139623,7 +139619,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} {Label : Type u_3} {r : ℕ} (energy : Config → ℝ) (ε : Mode → ℝ)\n  (create annihilate :\n    Mode → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (legs : Label → Fin r → SecondQuantization.Common.FieldLabel Mode) (q : Label) (τ : ℝ),\n  (∀ (i : Mode),\n      (SecondQuantization.Common.heisenbergEvolve energy τ) (create i) = Complex.exp (↑τ * ↑(ε i)) • create i) →\n    (∀ (i : Mode),\n        (SecondQuantization.Common.heisenbergEvolve energy τ) (annihilate i) =\n          Complex.exp (-↑τ * ↑(ε i)) • annihilate i) →\n      (SecondQuantization.Common.heisenbergEvolve energy τ)\n          (SecondQuantization.Common.fieldVertexOperator create annihilate legs q) =\n        SecondQuantization.Common.vertexTimeFactor ε legs q τ •\n          SecondQuantization.Common.fieldVertexOperator create annihilate legs q",
+    "statement": "∀ {Mode : Type u_1} {Config : Type u_2} {Label : Type u_3} {width : Label → ℕ} (energy : Config → ℝ) (ε : Mode → ℝ)\n  (create annihilate :\n    Mode → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (q : Label) (τ : ℝ),\n  (∀ (i : Mode),\n      (SecondQuantization.Common.heisenbergEvolve energy τ) (create i) = Complex.exp (↑τ * ↑(ε i)) • create i) →\n    (∀ (i : Mode),\n        (SecondQuantization.Common.heisenbergEvolve energy τ) (annihilate i) =\n          Complex.exp (-↑τ * ↑(ε i)) • annihilate i) →\n      (SecondQuantization.Common.heisenbergEvolve energy τ)\n          (SecondQuantization.Common.fieldVertexOperator create annihilate legs q) =\n        SecondQuantization.Common.vertexTimeFactor ε legs q τ •\n          SecondQuantization.Common.fieldVertexOperator create annihilate legs q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139644,8 +139640,7 @@
     "dependents": [
       "SecondQuantization.Bosonic.dysonCoeff_fieldInteractionOn_eq_sum",
       "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
     "dependencies": [
       "SecondQuantization.Common.heisenbergEvolve_ladderOperator",
@@ -139656,10 +139651,9 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.dysonCoeff_fieldInteractionOn_eq_sum",
       "SecondQuantization.Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142433,7 +142427,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -142445,8 +142439,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
     "dependencies": [
       "ScalarExchange.prod_ofFn_smul"
@@ -142454,10 +142447,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction"
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144581,7 +144573,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.dGammaLieHom_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -144619,7 +144611,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.dGammaLinear_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -144671,12 +144663,12 @@
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_vacuum",
       "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma",
       "SecondQuantization.Fermionic.completedFockUnitary_completedExterior_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -144685,9 +144677,9 @@
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_vacuum",
       "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma",
       "SecondQuantization.Fermionic.completedFockUnitary_completedExterior_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
     ],
     "compiledConsumerCount": 7,
     "axioms": [
@@ -144765,7 +144757,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": "Second quantization preserves ordinary commutators. ",
     "directWrapperTargetModule": null,
@@ -144820,7 +144812,7 @@
       "SecondQuantization.Fermionic.Field.l2ChargeDensity_oneParticle"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -144865,27 +144857,25 @@
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_dualRankOne",
       "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma",
-      "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_oneParticle_mul",
       "SecondQuantization.Fermionic.completedFockUnitary_completedExterior_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_dualRankOne",
       "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma",
-      "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_oneParticle_mul",
       "SecondQuantization.Fermionic.completedFockUnitary_completedExterior_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145612,7 +145602,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": "A one-particle intertwiner lifts through the exterior algebra to an intertwiner of the\nsecond-quantized operators, without finite-dimensionality or invertibility assumptions. ",
     "directWrapperTargetModule": null,
@@ -145659,7 +145649,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma_conj",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": "Changing one-particle coordinates before second quantization agrees with changing the\nexterior-Fock coordinates after second quantization. The inverse maps are the existing\n`ExteriorAlgebra.map` applied to the two directions of the linear equivalence. ",
     "directWrapperTargetModule": null,
@@ -146140,135 +146130,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)\n  (x dx : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep 𝓗₁ T) f) (x, dx) =\n    (SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) (T f) * x +\n      (SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f * dx",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)\n  (x dx : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep 𝓗₁ T) f)\n      ((CliffordAlgebra.ι 0) f * x,\n        ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep 𝓗₁ T) f) (x, dx)) =\n    0 f • dx",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
-    "externalAxioms": [],
-    "docString": "The exact compatibility condition required by `CliffordAlgebra.foldr'` at the zero quadratic\nform. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle",
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_square"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma",
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle",
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)\n  (x dx : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep 𝓗₁ T) f)\n      ((SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f * x,\n        ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep 𝓗₁ T) f) (x, dx)) =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_square",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
-    "externalAxioms": [],
-    "docString": "The recursion step respects the exterior relation `f ∧ f = 0`. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_3} [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] (b : OrthonormalBasis Mode ℂ H) (v : H),\n  star\n      ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperatorAlgEquiv b.toBasis)\n        ((SecondQuantization.Fermionic.AlgebraicFock.create H) v)) =\n    (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperatorAlgEquiv b.toBasis)\n      ((SecondQuantization.Fermionic.AlgebraicFock.annihilate H) v)",
     "standardAxioms": [
@@ -146329,7 +146190,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_commutes_dGamma",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": "Every second-quantized one-particle operator commutes with total particle number. ",
     "directWrapperTargetModule": null,
@@ -146369,7 +146230,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_oneParticle",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -146377,46 +146238,6 @@
     "dependents": [],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (f : 𝓗₁)\n  (Ψ : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  (SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator 𝓗₁)\n      ((SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f * Ψ) =\n    (SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f * Ψ +\n      (SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f *\n        (SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator 𝓗₁) Ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_oneParticle_mul",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
-    "externalAxioms": [],
-    "docString": "Adding one exterior generator raises the algebraic number operator by one. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -146449,7 +146270,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_vacuum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -157423,51 +157244,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {Label : Type u_2} {r : ℕ}\n  (legs : Label → Fin r → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (n : ℕ) (q : Fin n → Label)\n  (k n' : SecondQuantization.Fermionic.Occupation Mode),\n  Continuous fun τ =>\n    SecondQuantization.Common.matrixCoeff\n      (SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n        (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n          SecondQuantization.Fermionic.annihilate legs)\n        q τ)\n      k n'",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core",
-    "externalAxioms": [],
-    "docString": "Joint continuity of the matrix coefficients of the field-vertex interaction-picture\nsequence. The Common scalar-time-factor decomposition reduces this to continuity of a finite\nproduct of exponentials, without a finite-mode assumption. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.continuous_sequenceTimeFactor",
-      "SecondQuantization.Common.continuous_vertexTimeFactor",
-      "SecondQuantization.Common.heisenbergEvolve_fieldProduct",
-      "SecondQuantization.Common.sequenceInteractionPicture_eq_smul",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_annihilate",
-      "SecondQuantization.Fermionic.imaginaryTimeEvolve_create"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {Mode : Type u_1} [Finite Mode] (ε : Mode → ℝ)\n  (V : SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode) (n : ℕ)\n  (k n' : SecondQuantization.Fermionic.Occupation Mode),\n  Continuous fun σ =>\n    SecondQuantization.Common.matrixCoeff\n      (SecondQuantization.Common.interactionPicture (SecondQuantization.Fermionic.fermionEnergy ε) V σ ∘ₗ\n        SecondQuantization.Common.dysonCoeff (SecondQuantization.Fermionic.fermionEnergy ε) V n σ)\n      k n'",
     "standardAxioms": [
       "Classical.choice",
@@ -157483,7 +157259,7 @@
     "name": "SecondQuantization.Fermionic.continuous_matrixCoeff_interactionPicture_comp_dysonCoeff",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core",
     "externalAxioms": [],
-    "docString": "**Continuity in `σ`, at fixed `k n'`, of a matrix coefficient of\n`(Common.interactionPicture (fermionEnergy ε) V σ).comp (Common.dysonCoeff (fermionEnergy ε) V n σ)`.**\nThis is the general finite-mode continuity interface obtained from\n`Common.continuous_matrixCoeff_interactionPicture`,\n`Common.continuous_matrixCoeff_dysonCoeff`, and `Common.matrixCoeff_comp`; it is retained\nindependently of the field-vertex specialization below for downstream arguments that need continuity\nof an interaction-picture operator composed with a Dyson coefficient. ",
+    "docString": "**Continuity in `σ`, at fixed `k n'`, of a matrix coefficient of\n`(Common.interactionPicture (fermionEnergy ε) V σ).comp (Common.dysonCoeff (fermionEnergy ε) V n σ)`.**\nThis is the general finite-mode continuity interface obtained from\n`Common.continuous_matrixCoeff_interactionPicture`,\n`Common.continuous_matrixCoeff_dysonCoeff`, and `Common.matrixCoeff_comp`; it is retained\nfor downstream arguments that need continuity\nof an interaction-picture operator composed with a Dyson coefficient. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -160784,7 +160560,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {r : ℕ} (legs : Label → Fin r → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ)\n  (energy : SecondQuantization.Fermionic.Occupation Mode → ℝ) (β : ℝ) (g : Label → ℂ) (n : ℕ) (t : ℝ)\n  (L : SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode),\n  SecondQuantization.Common.finiteGibbsExpectation energy β\n      (L ∘ₗ\n        SecondQuantization.Common.dysonCoeff (SecondQuantization.Fermionic.fermionEnergy ε)\n          (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n            SecondQuantization.Fermionic.annihilate legs g)\n          n t) =\n    (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          intervalIntegral.orderedSimplexIntegral n t fun τ =>\n            SecondQuantization.Common.finiteGibbsExpectation energy β\n              (L ∘ₗ\n                SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n                  (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n                    SecondQuantization.Fermionic.annihilate legs)\n                  q τ)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ} (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ)\n  (energy : SecondQuantization.Fermionic.Occupation Mode → ℝ) (β : ℝ) (g : Label → ℂ) (n : ℕ) (t : ℝ),\n  SecondQuantization.Common.finiteGibbsExpectation energy β\n      (SecondQuantization.Common.dysonCoeff (SecondQuantization.Fermionic.fermionEnergy ε)\n        (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n          SecondQuantization.Fermionic.annihilate legs g)\n        n t) =\n    (-1) ^ n *\n      ∑ q,\n        (∏ i, g (q i)) *\n          intervalIntegral.orderedSimplexIntegral n t fun τ =>\n            SecondQuantization.Common.finiteGibbsExpectation energy β\n              (SecondQuantization.Common.sequenceInteractionPicture (SecondQuantization.Fermionic.fermionEnergy ε)\n                (SecondQuantization.Common.fieldVertexOperator SecondQuantization.Fermionic.create\n                  SecondQuantization.Fermionic.annihilate legs)\n                q τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160796,7 +160572,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+    "name": "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core",
     "externalAxioms": [],
     "docString": "The field-vertex Dyson coefficient expansion against a finite Gibbs expectation with arbitrary\nconfiguration energy. Dyson evolution continues to use the physical `fermionEnergy ε`;\nthe Gibbs energy is an independent input, permitting explicit-μ specializations. ",
@@ -160858,7 +160634,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairing",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing.0.SecondQuantization.Fermionic.prod_timedFieldOperator_legFieldForSequence",
       "intervalIntegral.orderedSimplexIntegral_congr",
@@ -162458,11 +162234,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_annihilation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
@@ -162475,17 +162250,16 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_annihilation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162519,11 +162293,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_creation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
@@ -162536,17 +162309,16 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.continuous_matrixCoeff_fieldVertexSequenceInteractionPicture",
       "SecondQuantization.Fermionic.externalFieldOperator_creation_eq_smul",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
       "SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -170631,8 +170403,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
     "externalAxioms": [],
     "docString": "Partner compatibility of the transported endpoints for a binary pairing split. ",
     "directWrapperTargetModule": null,
@@ -189475,47 +189247,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁),\n  ⁅SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ S, SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ T⁆ =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ ⁅S, T⁆",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationCommutator",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
-      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ (S + T) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ S + SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ T",
     "standardAxioms": [
       "Classical.choice",
@@ -189528,8 +189259,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_add",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": "Second quantization is additive in the one-particle operator. ",
     "directWrapperTargetModule": null,
@@ -189559,6 +189290,47 @@
   },
   {
     "terminal": true,
+    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁),\n  ⁅SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ S, SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ T⁆ =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ ⁅S, T⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie_raw",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (c : ℂ) (T : 𝓗₁ →ₗ[ℂ] 𝓗₁),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ (c • T) =\n    c • SecondQuantization.Fermionic.AlgebraicFock.dGamma 𝓗₁ T",
     "standardAxioms": [
       "Classical.choice",
@@ -189571,8 +189343,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantizationLinearity",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.dGamma_smul",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
     "docString": "Second quantization commutes with complex scalar multiplication. ",
     "directWrapperTargetModule": null,
@@ -189586,6 +189358,135 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGammaLinear"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)\n  (x dx : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep✝ 𝓗₁ T) f) (x, dx) =\n    (SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) (T f) * x +\n      (SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f * dx",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_apply",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)\n  (x dx : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep✝ 𝓗₁ T) f)\n      ((CliffordAlgebra.ι 0) f * x,\n        ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep✝ 𝓗₁ T) f) (x, dx)) =\n    0 f • dx",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
+    "externalAxioms": [],
+    "docString": "The exact compatibility condition required by `CliffordAlgebra.foldr'` at the zero quadratic\nform. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle",
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_square"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma",
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle",
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)\n  (x dx : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep✝ 𝓗₁ T) f)\n      ((SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f * x,\n        ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep✝ 𝓗₁ T) f) (x, dx)) =\n    0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_square",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
+    "externalAxioms": [],
+    "docString": "The recursion step respects the exterior relation `f ∧ f = 0`. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -195290,7 +195191,7 @@
       "SecondQuantization.Fermionic.externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoefficient",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explicitMu",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consRight_boundary",
@@ -195311,7 +195212,7 @@
       "SecondQuantization.Fermionic.externalInsertionMixedAtomicDysonCoefficient_eq_externalInsertionDysonCoefficient",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_externalInsertionDysonCoefficient",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explicitMu",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consRight_boundary",
@@ -195537,7 +195438,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_four_fields",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonSequenceCoeff_cons"
     ],
@@ -195552,7 +195453,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_four_fields",
       "SecondQuantization.Fermionic.externalInsertionVertexDysonCoefficient_eq_shiftedDispersion",
-      "SecondQuantization.Fermionic.finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction",
+      "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_fieldInteraction",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonSequenceCoeff_cons"
     ],
