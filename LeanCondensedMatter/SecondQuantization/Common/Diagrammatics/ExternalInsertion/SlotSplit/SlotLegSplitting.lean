@@ -31,7 +31,7 @@ noncomputable def externalInsertionSlotLegSplitting
       (2 * T.card + E)
       (2 * (S \ T).card)
       (2 * S.card + E) :=
-  (Equiv.sumCongr (externalInsertionLegEquiv E T) (quarticLegEquiv (S \ T))).trans
+  (Equiv.sumCongr (externalInsertionLegEquiv E T) (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T))).trans
     (((Equiv.sumAssoc (Fin (2 * E)) (↥T × Fin 4) (↥(S \ T) × Fin 4)).trans
       (Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
         ((Equiv.sumProdDistrib (↥T) (↥(S \ T)) (Fin 4)).symm.trans
@@ -64,7 +64,7 @@ theorem externalInsertionSlotLegSplitting_right_interaction
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (v : ↥(S \ T)) (l : Fin 4) :
     externalInsertionSlotLegSplitting (E := E) h
-        (Sum.inr ((quarticLegEquiv (S \ T)).symm (v, l))) =
+        (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm (v, l))) =
       (externalInsertionLegEquiv E S).symm
         (Sum.inr (⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩, l)) := by
   simp [externalInsertionSlotLegSplitting]
@@ -176,7 +176,7 @@ noncomputable def ExternalInsertionDiagram.slotSplitVacuum
     QuarticDiagram InternalLabel N (S \ T) where
   vertexLabel v := d.vertexLabel ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩
   pairing := (d.pairing.splitRight (externalInsertionSlotLegSplitting (E := E) h) hd).transport
-    ((Equiv.sigmaEquivProd ↥(S \ T) (Fin 4)).trans (quarticLegEquiv (S \ T)).symm)
+    ((Equiv.sigmaEquivProd ↥(S \ T) (Fin 4)).trans (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm)
 
 @[simp]
 theorem ExternalInsertionDiagram.slotSplitVacuum_flatPairing

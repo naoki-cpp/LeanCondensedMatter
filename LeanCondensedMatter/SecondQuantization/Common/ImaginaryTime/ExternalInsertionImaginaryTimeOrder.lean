@@ -381,8 +381,8 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of
         (Fin.elim0 : Fin 0 → ℝ) σ =
       List.ofFn (fun q : Fin (2 * (2 * n)) =>
         (Sum.inr
-          (⟨(orderedQuarticLegEquiv n q).1, Finset.mem_univ _⟩,
-            (orderedQuarticLegEquiv n q).2) : OrderedExternalInsertionLeg 0 n)) := by
+          (⟨(Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1, Finset.mem_univ _⟩,
+            (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2) : OrderedExternalInsertionLeg 0 n)) := by
   classical
   have hcanonical :
       canonicalExternalInsertionTimedEvents 0 n =
@@ -413,7 +413,7 @@ private theorem externalInsertionMixedTimeOrderedAtomicLegs_zero_eq_flattened_of
   let g : Fin n → Fin 4 → OrderedExternalInsertionLeg 0 n :=
     fun i j => Sum.inr (⟨i, Finset.mem_univ _⟩, j)
   change (List.ofFn (fun i : Fin n => List.ofFn (g i))).flatten =
-    List.ofFn (orderedQuarticLegFamily g)
+    List.ofFn (Combinatorics.FiniteIndex.evenBlockFamily 2 g)
   exact (Combinatorics.FiniteIndex.ofFn_blockEquiv
     (show 2 * (2 * n) = n * 4 by omega) g).symm
 
@@ -584,11 +584,11 @@ theorem externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_st
       externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
         (Fin.elim0 : Fin 0 → ℝ) σ
         (Sum.inr
-          (⟨(orderedQuarticLegEquiv n q).1, Finset.mem_univ _⟩,
-            (orderedQuarticLegEquiv n q).2))) := by
+          (⟨(Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1, Finset.mem_univ _⟩,
+            (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2))) := by
   let leg (q : Fin (2 * (2 * n))) : OrderedExternalInsertionLeg 0 n :=
-    Sum.inr (⟨(orderedQuarticLegEquiv n q).1, Finset.mem_univ _⟩,
-      (orderedQuarticLegEquiv n q).2)
+    Sum.inr (⟨(Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).1, Finset.mem_univ _⟩,
+      (Combinatorics.FiniteIndex.evenBlockEquiv 2 n q).2)
   let position (q : Fin (2 * (2 * n))) : Fin (2 * (2 * n + 0)) :=
     externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
       (Fin.elim0 : Fin 0 → ℝ) σ (leg q)

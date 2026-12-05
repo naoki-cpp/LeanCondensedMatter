@@ -45,17 +45,17 @@ private theorem externalInsertionSlotLegSplitting_fixedRight_apply
     let S := (Finset.univ : Finset (Fin N)) \ T
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inr (orderedLegToDiagramLeg S order
-          ((orderedQuarticLegEquiv S.card).symm (v, l)))) =
+        (Sum.inr (FiniteIndex.evenBlockReindex 2 S order
+          ((FiniteIndex.evenBlockEquiv 2 S.card).symm (v, l)))) =
       externalInsertionInteractionLeg (E := E)
         (⟨(order v).1, Finset.mem_univ _⟩ :
           ↥(Finset.univ : Finset (Fin N))) l := by
   intro S order
   have hleg :
-      orderedLegToDiagramLeg S order
-          ((orderedQuarticLegEquiv S.card).symm (v, l)) =
-        (quarticLegEquiv S).symm (order v, l) := by
-    simp [orderedLegToDiagramLeg]
+      FiniteIndex.evenBlockReindex 2 S order
+          ((FiniteIndex.evenBlockEquiv 2 S.card).symm (v, l)) =
+        (FiniteIndex.evenBlockFinsetEquiv 2 S).symm (order v, l) := by
+    simp [FiniteIndex.evenBlockReindex]
   rw [hleg]
   exact externalInsertionSlotLegSplitting_right_interaction
     (E := E) (Finset.subset_univ T) (order v) l
@@ -68,16 +68,16 @@ theorem externalInsertionSlotLegSplitting_orderedRight_strictMono
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     StrictMono (fun p : Fin (2 * (2 * S.card)) =>
       externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inr (orderedLegToDiagramLeg S order p))) := by
+        (Sum.inr (FiniteIndex.evenBlockReindex 2 S order p))) := by
   intro S order p q hpq
-  obtain ⟨⟨v, l⟩, rfl⟩ := (orderedQuarticLegEquiv S.card).symm.surjective p
-  obtain ⟨⟨w, k⟩, rfl⟩ := (orderedQuarticLegEquiv S.card).symm.surjective q
+  obtain ⟨⟨v, l⟩, rfl⟩ := (FiniteIndex.evenBlockEquiv 2 S.card).symm.surjective p
+  obtain ⟨⟨w, k⟩, rfl⟩ := (FiniteIndex.evenBlockEquiv 2 S.card).symm.surjective q
   have hlex : v < w ∨ (v = w ∧ l < k) := by
     have h := (FiniteIndex.blockEquiv_lt_iff
       (show 2 * (2 * S.card) = S.card * 4 by omega)
-      ((orderedQuarticLegEquiv S.card).symm (v, l))
-      ((orderedQuarticLegEquiv S.card).symm (w, k))).mp hpq
-    simpa only [orderedQuarticLegEquiv, Equiv.apply_symm_apply] using h
+      ((FiniteIndex.evenBlockEquiv 2 S.card).symm (v, l))
+      ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, k))).mp hpq
+    simpa only [FiniteIndex.evenBlockEquiv, Equiv.apply_symm_apply] using h
   calc
     _ = externalInsertionInteractionLeg (E := E)
         (⟨(order v).1, Finset.mem_univ _⟩ : ↥(Finset.univ : Finset (Fin N))) l :=
@@ -100,8 +100,8 @@ private theorem externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_
     let S := (Finset.univ : Finset (Fin N)) \ T
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inr (orderedLegToDiagramLeg S order
-          ((orderedQuarticLegEquiv S.card).symm (w, k)))) <
+        (Sum.inr (FiniteIndex.evenBlockReindex 2 S order
+          ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, k)))) <
       externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
         (Sum.inl (externalInsertionInteractionLeg (E := E) v l)) ↔
       (order w).1 < v.1 := by
@@ -135,7 +135,7 @@ theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero
     (∑ i : Fin (2 * (2 * T.card + E)),
       ∑ j : Fin (2 * (2 * S.card)),
         if externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-              (Sum.inr (orderedLegToDiagramLeg S order j)) <
+              (Sum.inr (FiniteIndex.evenBlockReindex 2 S order j)) <
             externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
               (Sum.inl i)
           then 1 else 0) % 2 = 0 := by
@@ -144,7 +144,7 @@ theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero
   apply Nat.mod_eq_zero_of_dvd
   rw [← Equiv.sum_comp (externalInsertionLegEquiv E T).symm]
   refine Finset.dvd_sum fun leg _ => ?_
-  rw [← Equiv.sum_comp (orderedQuarticLegEquiv S.card).symm]
+  rw [← Equiv.sum_comp (FiniteIndex.evenBlockEquiv 2 S.card).symm]
   cases leg with
   | inl e =>
       apply Finset.dvd_sum
@@ -168,8 +168,8 @@ theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero
       apply Finset.sum_congr rfl
       rintro ⟨w, k⟩ _
       change (if externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-          (Sum.inr (orderedLegToDiagramLeg S order
-            ((orderedQuarticLegEquiv S.card).symm (w, k)))) <
+          (Sum.inr (FiniteIndex.evenBlockReindex 2 S order
+            ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, k)))) <
         externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
           (Sum.inl (externalInsertionInteractionLeg (E := E) v l)) then 1 else 0) =
         (if (order w).1 < v.1 then 1 else 0)

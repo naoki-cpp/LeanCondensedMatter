@@ -111,7 +111,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let split :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     let mixedSplit :=
@@ -168,8 +168,8 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
       mixedSplit (Sum.inr q) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
           (Sum.inr
-            (⟨(order (orderedQuarticLegEquiv S.card q).1).1, Finset.mem_univ _⟩,
-              (orderedQuarticLegEquiv S.card q).2)) := by
+            (⟨(order (FiniteIndex.evenBlockEquiv 2 S.card q).1).1, Finset.mem_univ _⟩,
+              (FiniteIndex.evenBlockEquiv 2 S.card q).2)) := by
     simpa only [mixedSplit, split, Equiv.trans_apply, Equiv.sumCongr_apply,
       Sum.map_inr, Equiv.refl_apply] using
         (externalInsertionSlotLegSplitting_right_orderedMixedPosition
@@ -357,7 +357,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
               rightKernel)
     let split :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     let mixedSplit :=

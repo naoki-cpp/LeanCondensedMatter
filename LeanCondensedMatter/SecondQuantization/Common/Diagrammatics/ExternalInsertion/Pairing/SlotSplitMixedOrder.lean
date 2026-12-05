@@ -30,22 +30,22 @@ theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let splitting :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     splitting (Sum.inr p) =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
         (Sum.inr
-          (⟨(order (orderedQuarticLegEquiv S.card p).1).1, Finset.mem_univ _⟩,
-            (orderedQuarticLegEquiv S.card p).2)) := by
+          (⟨(order (FiniteIndex.evenBlockEquiv 2 S.card p).1).1, Finset.mem_univ _⟩,
+            (FiniteIndex.evenBlockEquiv 2 S.card p).2)) := by
   intro S order splitting
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
       ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-          (Sum.inr ((quarticLegEquiv S).symm
-            (order (orderedQuarticLegEquiv S.card p).1,
-              (orderedQuarticLegEquiv S.card p).2))))) = _
+          (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm
+            (order (FiniteIndex.evenBlockEquiv 2 S.card p).1,
+              (FiniteIndex.evenBlockEquiv 2 S.card p).2))))) = _
   rw [Equiv.apply_symm_apply, externalInsertionSlotLegSplitting_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
 
@@ -60,7 +60,7 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
     let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
     let splitting :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     let localPosition : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) :=
@@ -68,8 +68,8 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
         externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
           (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
           (Sum.inr
-            (⟨(orderedQuarticLegEquiv S.card q).1, Finset.mem_univ _⟩,
-              (orderedQuarticLegEquiv S.card q).2))
+            (⟨(FiniteIndex.evenBlockEquiv 2 S.card q).1, Finset.mem_univ _⟩,
+              (FiniteIndex.evenBlockEquiv 2 S.card q).2))
     StrictMono localPosition →
       StrictMono (fun q : Fin (2 * (2 * S.card)) => splitting (Sum.inr q)) := by
   intro S order f splitting localPosition hlocal
@@ -104,21 +104,21 @@ before specializing the vertex set to a slot complement. -/
 private theorem flatPairing_transport_eq_pairingInOrder
     {Label : Type*} {S : Finset (Fin N)} {k : ℕ}
     (d : QuarticDiagram Label N S) (order : Fin k ≃ ↥S) :
-    d.flatPairing.transport (orderedLegToDiagramLeg S order) = d.pairingInOrder order := by
-  change d.flatPairing.transport (orderedLegToDiagramLeg S order) =
+    d.flatPairing.transport (FiniteIndex.evenBlockReindex 2 S order) = d.pairingInOrder order := by
+  change d.flatPairing.transport (FiniteIndex.evenBlockReindex 2 S order) =
     (d.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4)
       d.vertexLabel order)).transport
-      ((orderedQuarticLegEquiv k).trans ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex))
+      ((FiniteIndex.evenBlockEquiv 2 k).trans ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex))
   rw [QuarticDiagram.flatPairing, PairingOn.transport_trans, PairingOn.transport_trans]
   apply congrArg d.pairing.transport
   apply Equiv.ext
   intro p
-  simp [orderedLegToDiagramLeg, VertexDiagram.orderedLegEquiv]
+  simp [FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv]
 
 /-- Reassembling with the vacuum pairing transported to the increasing
 complementary vertex order gives the same actual mixed-time pairing.
 
-The right leg of the splitting is reindexed via orderedLegToDiagramLeg;
+The right leg of the splitting is reindexed via FiniteIndex.evenBlockReindex;
 the intrinsic quartic vertex enumeration need not agree with orderIsoOfFin. -/
 theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orderedVacuum
     {ExternalLabel InternalLabel : Type*} {E N : ℕ} (T : Finset (Fin N))
@@ -130,7 +130,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orde
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let splitting :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac).pairingInMixedOrder
@@ -139,7 +139,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orde
   intro S order splitting
   let slot := externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
   let fixed := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
-  let leg := orderedLegToDiagramLeg S order
+  let leg := FiniteIndex.evenBlockReindex 2 S order
   let ambient := slot.trans fixed.symm
   change (PairingOn.ofSplit slot ext.pairing vac.flatPairing).transport fixed =
     PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder order)
@@ -222,7 +222,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let split :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac).pairingInMixedOrder
@@ -251,7 +251,7 @@ theorem externalInsertionLeftMixedPosition_split_strictMono
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let split :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
