@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.Combinatorics.Order.Stable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TwoPoint
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.Math.Algebra.ScalarExchange
 
@@ -162,8 +161,9 @@ theorem mixedTimeOrderedVertexComp_eq_shiftedDispersion
 
 theorem mixedTimeOrderedVertexComp_zero_of_gt (ε : Mode → ℝ) (i j : Mode)
     (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ' < τ) :
-    mixedTimeOrderedVertexComp ε i j τ τ' q σ = twoPointTimeOrderedProduct ε i j τ τ' := by
-  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_gt _ _ _ h, mixedTimeOrderedVertexComp,
+    mixedTimeOrderedVertexComp ε i j τ τ' q σ = timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ' := by
+  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
+    externalFieldOperator_creation, Common.timeOrderedProduct_of_gt _ _ _ h, mixedTimeOrderedVertexComp,
     externalInsertionMixedTimeOrderedVertexComp, externalInsertionMixedAtomicOrderSign_twoPoint,
     orderedExternalInsertionTimedEvents_two_zero]
   simp [twoPointExternalOrderSign, not_lt_of_ge h.le, externalInsertionTimedEventOperator,
@@ -171,8 +171,9 @@ theorem mixedTimeOrderedVertexComp_zero_of_gt (ε : Mode → ℝ) (i j : Mode)
 
 theorem mixedTimeOrderedVertexComp_zero_of_lt (ε : Mode → ℝ) (i j : Mode)
     (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ < τ') :
-    mixedTimeOrderedVertexComp ε i j τ τ' q σ = twoPointTimeOrderedProduct ε i j τ τ' := by
-  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_lt _ _ _ h, mixedTimeOrderedVertexComp,
+    mixedTimeOrderedVertexComp ε i j τ τ' q σ = timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ' := by
+  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
+    externalFieldOperator_creation, Common.timeOrderedProduct_of_lt _ _ _ h, mixedTimeOrderedVertexComp,
     externalInsertionMixedTimeOrderedVertexComp, externalInsertionMixedAtomicOrderSign_twoPoint,
     orderedExternalInsertionTimedEvents_two_zero]
   simp [twoPointExternalOrderSign, h, externalInsertionTimedEventOperator,
