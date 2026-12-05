@@ -25,16 +25,10 @@ private theorem familyBlockDisagreementCount_self
   classical
   unfold familyBlockDisagreementCount
   refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
-  by_cases hσ : σ.slotEquiv ⟨i, p⟩ < σ.slotEquiv ⟨i, q⟩
-  · have hpq : p < q := by
-      rcases lt_trichotomy p q with hpq | hpq | hpq
-      · exact hpq
-      · subst q
-        exact absurd hσ (lt_irrefl _)
-      · exact absurd (σ.strictMono i hpq) (asymm hσ)
-    have hτ := τ.strictMono i hpq
-    simp [hσ, asymm hτ]
-  · simp [hσ]
+  simp only [(σ.strictMono i).lt_iff_lt, (τ.strictMono i).lt_iff_lt]
+  by_cases hpq : p < q
+  · simp [hpq, asymm hpq]
+  · simp [hpq]
 
 /-- For two orders of contiguous blocks, only exchanges between odd-sized
 blocks affect the relative permutation sign. The rank functions describe the

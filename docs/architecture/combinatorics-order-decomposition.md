@@ -78,7 +78,7 @@ crossing counts use this same identity to reindex endpoint inversions into posit
 
 `PerfectPairing.ComponentShuffleParity` owns the relation between a pairing's residual inter-component
 crossing parity and a compatible family shuffle's ordered block-inversion parity.
-`Pairing.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount` accepts the pair
+`PairingOn.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount` accepts the pair
 decomposition, local endpoint equivalences, the shuffle, endpoint compatibility up to exchange, and an
 explicit block order. It does not assume the residual parity is zero.
 
