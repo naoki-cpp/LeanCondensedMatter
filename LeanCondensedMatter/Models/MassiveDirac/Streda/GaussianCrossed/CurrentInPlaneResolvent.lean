@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
-import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
