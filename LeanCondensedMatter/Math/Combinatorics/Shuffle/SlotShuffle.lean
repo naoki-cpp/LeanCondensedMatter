@@ -191,10 +191,6 @@ noncomputable def slotShuffleLeftSlotSetEquiv (m n : ℕ) :
   left_inv σ := SlotShuffle.eq_of_leftSlots_eq (SlotShuffle.ofLeftSlotSet_leftSlots σ.toLeftSlotSet)
   right_inv s := Subtype.ext (SlotShuffle.ofLeftSlotSet_leftSlots s)
 
-@[simp]
-theorem slotShuffleLeftSlotSetEquiv_apply {m n : ℕ} (σ : SlotShuffle m n) :
-    slotShuffleLeftSlotSetEquiv m n σ = σ.toLeftSlotSet := rfl
-
 /-- Ambient slot shuffles have the binomial cardinality of their left-slot sets. -/
 theorem SlotShuffle.card_eq_choose (m n : ℕ) :
     Fintype.card (SlotShuffle m n) = Nat.choose (m + n) m := by
@@ -206,6 +202,6 @@ theorem SlotShuffle.card_eq_choose (m n : ℕ) :
 theorem sum_leftSlotSet [AddCommMonoid M] (m n : ℕ) (F : Set.powersetCard (Fin (m + n)) m → M) :
     ∑ s : Set.powersetCard (Fin (m + n)) m, F s =
       ∑ σ : SlotShuffle m n, F σ.toLeftSlotSet := by
-  simpa using (Equiv.sum_comp (slotShuffleLeftSlotSetEquiv m n) F).symm
+  exact (Equiv.sum_comp (slotShuffleLeftSlotSetEquiv m n) F).symm
 
 end Combinatorics

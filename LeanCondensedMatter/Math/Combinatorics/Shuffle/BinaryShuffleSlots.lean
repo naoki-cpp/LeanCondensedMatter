@@ -284,15 +284,11 @@ noncomputable def slotShuffleEquiv (m n : ℕ) :
     ((Fintype.bijective_iff_injective_and_card _).2
       ⟨toSlotShuffle_injective, by rw [card_eq_choose, SlotShuffle.card_eq_choose]⟩)
 
-@[simp]
-theorem slotShuffleEquiv_apply {m n : ℕ} (σ : BinaryShuffle m n) :
-    slotShuffleEquiv m n σ = toSlotShuffle σ := rfl
-
 /-- Reindex a finite sum over ambient slot shuffles by recursive binary shuffles. -/
 theorem sum_slotShuffle [AddCommMonoid M] (m n : ℕ) (F : SlotShuffle m n → M) :
     ∑ shuffle : SlotShuffle m n, F shuffle =
       ∑ σ : BinaryShuffle m n, F (toSlotShuffle σ) := by
-  simpa using (Equiv.sum_comp (slotShuffleEquiv m n) F).symm
+  exact (Equiv.sum_comp (slotShuffleEquiv m n) F).symm
 
 end BinaryShuffle
 end Combinatorics
