@@ -45,6 +45,7 @@ attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 open Filter Topology
+open scoped NonUnitalContinuousFunctionalCalculus ContinuousMapZero
 
 /-- If `T` is a compact self-adjoint operator and a continuous real function vanishes at zero,
 then its continuous functional calculus is compact. The non-unital CFC induction principle
@@ -52,21 +53,20 @@ reduces the proof to algebraic closure and norm-closedness of the compact operat
 theorem isCompactOperator_cfc_of_zero {T : H →L[ℂ] H} (hT : IsSelfAdjoint T)
     (hcompact : IsCompactOperator T) {f : ℝ → ℝ} (hf : Continuous f) (hf0 : f 0 = 0) :
     IsCompactOperator (cfc f T : H →L[ℂ] H) := by
-  open scoped NonUnitalContinuousFunctionalCalculus ContinuousMapZero in
-  have h (g : C(quasispectrum ℝ T, ℝ)₀) : IsCompactOperator (cfcₙHom hT g : H →L[ℂ] H) := by
+  let φ : C(quasispectrum ℝ T, ℝ)₀ →⋆ₙₐ[ℝ] (H →L[ℂ] H) := cfcₙHom hT
+  have hid : φ (.id (quasispectrum ℝ T)) = T := cfcₙHom_id hT
+  have hcont : Continuous φ := cfcₙHom_continuous hT
+  have hclosed : IsClosed {x : H →L[ℂ] H | IsCompactOperator x} :=
+    isClosed_setOfPred_isCompactOperator
+  have h (g : C(quasispectrum ℝ T, ℝ)₀) : IsCompactOperator (φ g : H →L[ℂ] H) := by
     induction g using ContinuousMapZero.induction_on_of_compact with
     | zero => rw [map_zero]; exact isCompactOperator_zero
-    | id => rwa [cfcₙHom_id hT]
-    | star_id => rwa [map_star, cfcₙHom_id hT, hT.star_eq]
+    | id => rwa [hid]
+    | star_id => rwa [map_star, hid, hT.star_eq]
     | add g k hg hk => rw [map_add]; exact hg.add hk
-    | mul g k hg hk =>
-      rw [map_mul]
-      exact hg.comp_clm (cfcₙHom hT k)
+    | mul g k hg hk => rw [map_mul]; exact hg.comp_clm (φ k)
     | smul r g hg => rw [map_smul]; exact hg.smul r
-    | frequently g hg =>
-      change cfcₙHom hT g ∈ {x : H →L[ℂ] H | IsCompactOperator x}
-      rw [← isClosed_setOfPred_isCompactOperator.closure_eq]
-      exact mem_closure_of_frequently_of_tendsto hg ((cfcₙHom_continuous hT).tendsto g)
+    | frequently g hg => exact hclosed.mem_of_frequently_of_tendsto hg (hcont.tendsto g)
   rw [← cfcₙ_eq_cfc hf.continuousOn hf0, cfcₙ_apply f T hf.continuousOn hf0 hT]
   exact h _
 
