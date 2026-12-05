@@ -45,30 +45,26 @@ def bondCoordinate (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) (x y : Site) : ℝ :=
   direction (geometry.bondDisplacement x y)
 
-/-- The real-space position component acts diagonally in the site basis.
-The coordinate is supplied by the existing lattice geometry, not by a momentum label. -/
-noncomputable def directionalPosition (geometry : LatticeGeometry Site E)
-    (direction : E →ₗ[ℝ] ℝ) :
-    (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  Finsupp.diagonalOperator (fun x => (direction (geometry.position x) : ℂ))
-
-/-- The position operator is linear in the real measurement direction,
-with real coefficients embedded in the complex operator algebra. -/
-theorem directionalPosition_sum {I : Type*} [Fintype I]
-    (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ) :
-    geometry.directionalPosition (∑ i, r i • direction i) =
-      ∑ i, (r i : ℂ) • geometry.directionalPosition (direction i) := by
-  classical
-  unfold directionalPosition
-  have h : (fun x => (((∑ i, r i • direction i) (geometry.position x) : ℝ) : ℂ)) =
-      ∑ i, (r i : ℂ) • (fun x => (direction i (geometry.position x) : ℂ)) := by
+/-- The actual diagonal real-space position operator, linear over the real
+measurement direction. No finiteness or particle statistics is required. -/
+noncomputable def directionalPosition (geometry : LatticeGeometry Site E) :
+    (E →ₗ[ℝ] ℝ) →ₗ[ℝ] ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) where
+  toFun d := Finsupp.diagonalOperator (fun x => (d (geometry.position x) : ℂ))
+  map_add' d e := by
+    change Finsupp.diagonalOperator (fun x => (((d + e) (geometry.position x) : ℝ) : ℂ)) =
+      Finsupp.diagonalOperator (fun x => (d (geometry.position x) : ℂ)) +
+        Finsupp.diagonalOperator (fun x => (e (geometry.position x) : ℂ))
+    rw [← map_add]
+    congr 1
     funext x
-    simp only [LinearMap.coe_sum, LinearMap.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact (map_sum Complex.ofRealHom
-      (fun i => r i * direction i (geometry.position x)) Finset.univ).trans
-      (Finset.sum_congr rfl fun i _ => Complex.ofReal_mul _ _)
-  rw [h, map_sum]
-  simp only [map_smul]
+    exact Complex.ofReal_add _ _
+  map_smul' r d := by
+    change Finsupp.diagonalOperator (fun x => (((r • d) (geometry.position x) : ℝ) : ℂ)) =
+      (r : ℂ) • Finsupp.diagonalOperator (fun x => (d (geometry.position x) : ℂ))
+    rw [← map_smul]
+    congr 1
+    funext x
+    exact Complex.ofReal_mul _ _
 
 /-- The position commutator of the actual hopping operator has the oriented
 bond displacement as its matrix-element multiplier:
