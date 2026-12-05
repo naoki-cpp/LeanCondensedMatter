@@ -795,6 +795,7 @@ private def structuredStatement (name : Name) (info : ConstantInfo) : MetaM Json
 private structure ArgumentUsage where
   count : Nat := 0
   uniform : Option String := none
+  deriving Inhabited
 
 private structure DeclarationUsage where
   applications : Nat := 0
@@ -813,7 +814,7 @@ private def argumentPattern (argument : Expr) : Option String :=
   | e =>
     if e.getAppFn.constName? == some ``OfNat.ofNat then
       match e.getAppArgs[1]? with
-      | some (.lit (.natVal n)) => some s!"numeral:{n}"
+      | some (Expr.lit (Literal.natVal n)) => some s!"numeral:{n}"
       | _ => none
     else none
 
