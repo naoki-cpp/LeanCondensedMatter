@@ -566,7 +566,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *
         PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-            (quarticInteraction g)) =
+            (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) =
       externalInsertionVertexDysonSeries ε β μ g
         (Finset.restrictEvenOrder labels S heven)
         (Finset.restrictEvenOrder times S heven) := by
@@ -683,7 +683,7 @@ noncomputable def partitionFunctionNormalizedTwoPointDysonSeries (ε : Mode → 
     (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
   twoPointDysonSeries ε β μ g i j τ τ' *
     (PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g)))⁻¹
+      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)))⁻¹
 
 /-- The full physical two-point series factors into the connected and vacuum series. -/
 theorem twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
@@ -692,7 +692,7 @@ theorem twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonP
     twoPointDysonSeries ε β μ g i j τ τ' =
       connectedTwoPointDysonSeries ε β μ g i j τ τ' *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g)) := by
+          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
   unfold twoPointDysonSeries connectedTwoPointDysonSeries
   rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
       ε β μ hβ, externalFieldFamilyChemicalPotentialFactor_twoPoint,
@@ -708,7 +708,7 @@ theorem twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_no
           PowerSeries.coeff (n - m)
             (PowerSeries.normalizeByConstantCoeff
               (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ))
-                β (quarticInteraction g))) := by
+                β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) := by
   have h := congrArg (PowerSeries.coeff n)
     (twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
       ε β μ hβ g i j τ τ')
@@ -727,7 +727,7 @@ theorem partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDyson
   rw [partitionFunctionNormalizedTwoPointDysonSeries]
   refine Eq.symm ((PowerSeries.eq_mul_inv_iff_mul_eq ?_).2 (Eq.symm ?_))
   · rw [PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β (quarticInteraction g))]
+      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))]
     exact one_ne_zero
   · exact twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
       ε β μ hβ g i j τ τ'
