@@ -137,7 +137,7 @@ theorem boundedMixedDirectionalContact_eq_bondSum
         w x y * (u x y * K.amplitude x y) := by
     calc
       _ = w x y * ⁅K.operator, Y⁆ (Finsupp.single y 1) x := by
-        simpa only [X, w, LatticeGeometry.directionalPosition,
+        simpa only [X, w, LatticeGeometry.directionalPosition, LinearMap.coe_mk, AddHom.coe_mk,
           LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
           map_sub, Complex.ofReal_sub] using
           Finsupp.lie_diagonalOperator_single_apply (⁅K.operator, Y⁆)
