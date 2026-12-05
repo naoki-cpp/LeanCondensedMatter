@@ -20,7 +20,7 @@ variable {α Label Field : Type*} {Leg : Label → Type*}
   [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
 
 /-- Dyson amplitude with local fields and scalar vertex evolution on arbitrary labelled vertices. -/
-noncomputable def vertexDysonAmplitude
+noncomputable def vertexDysonAmplitude [DecidableEq α]
     (g : Label → ℂ) (f : Label → ℝ → ℂ) (s : Statistics)
     (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
     {S : Finset α} (d : VertexDiagram Leg S) (t : ℝ) : ℂ :=
@@ -65,7 +65,8 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
           simp only [FamilySlotShuffleTo.timeAssignment_apply]
           rw [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
         rw [orderedVertexPairingEvaluation_eq_prod_components heven s field kernel d orders shuffle τ, htime]
-        simp only [FamilySlotShuffleTo.ambientIntegrand, FamilySlotShuffleTo.timeAssignment, Finset.prod_mul_distrib])
+        simp only [FamilySlotShuffleTo.ambientIntegrand, Finset.prod_mul_distrib]
+        rfl)
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded
         ((hc _ order).mul (continuous_sequenceTimeFactor f hf
           (fun i => (d.restrictComponent B.2).vertexLabel (order i)))))

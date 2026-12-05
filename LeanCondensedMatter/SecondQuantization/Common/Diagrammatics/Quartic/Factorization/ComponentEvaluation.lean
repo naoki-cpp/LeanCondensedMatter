@@ -119,7 +119,8 @@ theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ
       apply congrArg (fun K => (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
         (((VertexDiagram.orderedDataEquiv order) d).2.weight s) K)
       funext a b
-      simp only [v, e, orderedQuarticLegFamily, Equiv.symm_trans_apply, Equiv.apply_symm_apply] <;> rfl
+      simp only [v, e, orderedQuarticLegFamily, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
+      rfl
 
 end Common
 end SecondQuantization
