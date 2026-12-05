@@ -32,7 +32,7 @@ operators as adjoints. `finiteHilbertEquiv` supplies the vector coordinates used
 operator realization.
 
 Mathlib's `ExteriorAlgebra.map` is the canonical lift of a one-particle linear map; no parallel
-Fock-map definition is needed. `AlgebraicFock.SecondQuantizationLinearity` supplies its compatibility
+Fock-map definition is needed. `AlgebraicFock.SecondQuantization` supplies its compatibility
 with `dGamma`: one-particle intertwiners lift to Fock-space intertwiners, and linear equivalences
 give covariance under conjugation. This algebraic transport does not by itself establish a Hilbert
 isometry or a transformation law for Gibbs density operators.
