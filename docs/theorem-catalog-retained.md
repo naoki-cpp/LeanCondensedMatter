@@ -178,8 +178,8 @@ using a zero-consumer signal as grounds for changing its retention.
   approximate-identity result for the vanishing difference of Lorentzian masses
   on any two fixed positive symmetric windows, without a nesting assumption.
 - `SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData`
-  — statistics-independent reindexing of the integrated four-leg diagram sum into ordered
-  label sequences and pairings, with the factorial multiplicity of vertex orders.
+  — fixed-width specialization of the dependent ordered-data reindexing theorem, with the
+  factorial multiplicity of vertex orders.
 - `Combinatorics.smul_permutationConnectedCycleSeries_eq_neg_traceLog` — canonical
   division-free statistics-independent trace-log identity for a finite kernel at arbitrary exchange
   weight, including `ζ = 0`; the nonzero diagonal endpoint is derived from this reusable

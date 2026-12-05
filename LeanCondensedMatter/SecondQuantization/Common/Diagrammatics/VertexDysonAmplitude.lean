@@ -193,6 +193,51 @@ noncomputable def dysonAmplitudeMultiplicativeWeight [DecidableEq α] [Fintype L
     (fun d => vertexDysonAmplitude g f s field kernel d t)
     (fun d => vertexDysonAmplitude_eq_prod_components heven g f hf s field kernel hc d t)
 
+/-- Sum integrated diagrams in lexicographic dependent-leg coordinates.
+Each vertex order contributes the same ordered-data sum, even when local leg types vary.
+No parity hypothesis is needed for this reindexing. -/
+theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData
+    {L F : Type*} [Fintype L] {K : L → Type*}
+    [∀ q, Fintype (K q)] [∀ q, LinearOrder (K q)]
+    {N : ℕ} (S : Finset (Fin N))
+    (g : L → ℂ) (f : L → ℝ → ℂ) (s : Statistics)
+    (field : ∀ q, K q → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
+    (∑ d : VertexDiagram K S, vertexDysonAmplitude g f s field kernel d t) =
+      (S.card.factorial : ℂ) *
+        ∑ x : (Σ q : Fin S.card → L, PairingOn (Lex (Σ i : Fin S.card, K (q i)))),
+          (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
+            intervalIntegral.orderedSimplexIntegral S.card t
+              (fun τ => x.2.evaluation (x.2.weight s)
+                (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1))) *
+                sequenceTimeFactor f x.1 τ) := by
+  classical
+  let A : (Σ q : Fin S.card → L, PairingOn (Lex (Σ i : Fin S.card, K (q i)))) → ℂ :=
+    fun x => (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
+      intervalIntegral.orderedSimplexIntegral S.card t
+        (fun τ => x.2.evaluation (x.2.weight s)
+          (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1))) *
+          sequenceTimeFactor f x.1 τ)
+  change _ = (S.card.factorial : ℂ) * ∑ x, A x
+  simp_rw [vertexDysonAmplitude, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  calc
+    _ = ∑ order : Fin S.card ≃ ↥S,
+          ∑ d : VertexDiagram K S, A (VertexDiagram.orderedDataEquiv order d) := by
+        apply Finset.sum_congr rfl
+        intro order _
+        apply Finset.sum_congr rfl
+        intro d _
+        rw [d.vertexWeight_eq_prod_vertexLabel_order g order]
+        rfl
+    _ = ∑ _order : Fin S.card ≃ ↥S, ∑ x, A x :=
+      Finset.sum_congr rfl fun order _ =>
+        Equiv.sum_comp (VertexDiagram.orderedDataEquiv order) A
+    _ = _ := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
+        Fintype.card_fin]
+      simp only [nsmul_eq_mul]
+      rw [Finset.mul_sum]
+
 /-- Sum integrated fixed even-width diagrams by ordered label sequences and flattened pairings.
 Each vertex order contributes the same sum, giving the factorial multiplicity. -/
 theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
@@ -209,32 +254,26 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
                   (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
                 sequenceTimeFactor f x.1 τ) := by
   classical
-  let A : Combinatorics.VertexDiagram.FlatOrderedData r L S.card → ℂ := fun x =>
-    (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
-      intervalIntegral.orderedSimplexIntegral S.card t
-        (fun τ => x.2.evaluation (x.2.weight s)
-          (fun a b => kernel (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) a)
-            (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
-          sequenceTimeFactor f x.1 τ)
-  change _ = (S.card.factorial : ℂ) * ∑ x, A x
-  simp_rw [vertexDysonAmplitude, orderedVertexPairingEvaluation_eq_flat r, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  calc
-    _ = ∑ order : (Fin S.card ≃ ↥S),
-          ∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin (2 * r)) S, A (Combinatorics.VertexDiagram.orderedFlatDataEquiv r order d) := by
-        apply Finset.sum_congr rfl
-        intro order _
-        apply Finset.sum_congr rfl
-        intro d _
-        rw [d.vertexWeight_eq_prod_vertexLabel_order g order]
-        rfl
-    _ = ∑ _order : (Fin S.card ≃ ↥S), ∑ x, A x :=
-      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (Combinatorics.VertexDiagram.orderedFlatDataEquiv r order) A
-    _ = _ := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
-        Fintype.card_fin]
-      simp only [nsmul_eq_mul]
-      rw [Finset.mul_sum]
+  rw [sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData S g f s field kernel t]
+  apply congrArg (fun z : ℂ => (S.card.factorial : ℂ) * z)
+  let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
+  rw [← Equiv.sum_comp (VertexDiagram.orderedDataEquiv (Leg := fun _ : L => Fin (2 * r)) order),
+    ← Equiv.sum_comp (VertexDiagram.orderedFlatDataEquiv (Label := L) r order)]
+  apply Finset.sum_congr rfl
+  intro d _
+  change
+    (-1 : ℂ) ^ S.card * (∏ i, g (d.vertexLabel (order i))) *
+        intervalIntegral.orderedSimplexIntegral S.card t
+          (fun τ => orderedVertexPairingEvaluation s field kernel d order τ *
+            sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ) =
+      (-1 : ℂ) ^ S.card * (∏ i, g (d.vertexLabel (order i))) *
+        intervalIntegral.orderedSimplexIntegral S.card t
+          (fun τ => (d.pairingInOrder r order).evaluation ((d.pairingInOrder r order).weight s)
+            (fun a b => kernel
+              (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
+              (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)) *
+            sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ)
+  simp_rw [orderedVertexPairingEvaluation_eq_flat r]
 
 end Common
 end SecondQuantization
