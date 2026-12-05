@@ -218,7 +218,7 @@ theorem boundedMixedDirectionalContact_sum
       ∑ i, ∑ j, ((r i : ℂ) * (s j : ℂ)) •
         boundedMixedDirectionalContact geometry (measured i) (source j) ℏ q K := by
   simp only [boundedMixedDirectionalContact, geometry.directionalPosition_sum, lie_sum, lie_smul]
-  simp only [sum_lie, smul_lie, lie_smul, map_sum, map_smul, Finset.smul_sum, smul_smul]
+  simp only [sum_lie, smul_lie, map_sum, map_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl
