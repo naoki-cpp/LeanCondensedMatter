@@ -227,17 +227,20 @@ theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
     (hd : (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing.IsSplit
       (externalInsertionSlotLegSplitting (E := E) h)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).slotSplitVacuum h hd = vac := by
-  apply VertexDiagram.equivSigma.injective
-  apply Sigma.ext
-  · funext v
+  let d := (ExternalInsertionDiagram.ofSlotSplit h ext vac).slotSplitVacuum h hd
+  have hl : d.vertexLabel = vac.vertexLabel := by
+    funext v
     exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem h ext vac
       ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ (Finset.mem_sdiff.mp v.2).2
-  · apply heq_of_eq
+  have hp : d.pairing = vac.pairing := by
     change ((PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
       ext.pairing (vac.flatPairing 2)).splitRight _ hd).transport _ = vac.pairing
     rw [PairingOn.splitRight_ofSplit]
     unfold VertexDiagram.flatPairing
     exact PairingOn.transport_transport_symm _ _
+  exact congrArg₂ (fun (q : ↥(S \ T) → InternalLabel)
+    (p : PairingOn (Σ _ : ↥(S \ T), Fin 4)) =>
+      (⟨q, p⟩ : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))) hl hp
 
 end Decompose
 
