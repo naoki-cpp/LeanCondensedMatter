@@ -103,8 +103,11 @@ theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : 
     (q : NumberConservingVertexLabel Mode k) (ε : Mode → ℝ) (μ : ℝ) :
     FieldLabel.totalEnergyShift (fun i => ε i - μ) q.localLeg =
       FieldLabel.totalEnergyShift ε q.localLeg := by
-  simp [FieldLabel.totalEnergyShift, Fin.sum_univ_add,
-    NumberConservingVertexLabel.localLeg, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+  simp only [FieldLabel.totalEnergyShift, Fin.sum_univ_add,
+    NumberConservingVertexLabel.localLeg, Fin.addCases_left, Fin.addCases_right,
+    FieldLabel.energyShift]
+  simp only [neg_sub, Finset.sum_sub_distrib, Finset.sum_neg_distrib,
+    Fin.sum_const, nsmul_eq_mul]
   ring
 
 /-- A two-body interaction vertex is the k = 2 specialization. -/
