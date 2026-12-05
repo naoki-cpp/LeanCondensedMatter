@@ -34426,6 +34426,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Site : Type u_2} {E : Type u_3} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] {I : Type u_4}\n  [inst_2 : Fintype I] (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ),\n  geometry.directionalPosition (∑ i, r i • direction i) = ∑ i, ↑(r i) • geometry.directionalPosition (direction i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LatticeGeometry.directionalPosition_sum",
+    "module": "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
+    "externalAxioms": [],
+    "docString": "The position operator is linear in the real measurement direction,\nwith real coefficients embedded in the complex operator algebra. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Site : Type u_2} {E : Type u_3} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : Fintype Site]\n  [inst_3 : DecidableEq Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)\n  (K : LocallyFiniteOperator ℂ Site),\n  ⁅K.operator, geometry.directionalPosition direction⁆ =\n    2⁻¹ • ∑ x, ∑ y, ↑(geometry.bondCoordinate direction x y) • K.bondOperator x y",
     "standardAxioms": [
       "Classical.choice",
@@ -56730,6 +56774,7 @@
     "dependents": [
       "QuantumTheory.DensityOperator.ext_iff",
       "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
@@ -56745,6 +56790,7 @@
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.ext_iff",
       "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.isPureDensity_of_purity_eq_one",
@@ -56754,7 +56800,7 @@
       "SecondQuantization.Common.canonicalGibbsDensityOperator_shift_invariant",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_shift_invariant"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58956,6 +59002,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum",
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
@@ -58970,11 +59017,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum",
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59568,10 +59616,10 @@
       "QuantumTheory.LinearResponse.retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_zero"
+      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
+      "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
+      "QuantumTheory.LinearResponse.summable_norm_eigenbasisForwardWeight"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -59754,6 +59802,52 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.isStationary_eigenbasisNormalizedExpectation"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {H : Type u_2} [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace ℂ H]\n  [inst_3 : CompleteSpace H] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (τ : ℝ),\n  connectedCorrelation\n      (fun X => (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data).toContinuousLinearMap X)\n      (QuantumTheory.LinearResponse.imaginaryTimeEvolution system.hamiltonian τ A) B =\n    QuantumTheory.LinearResponse.finiteLehmannTableConnectedEuclidean\n      (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis system data A B) τ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+    "externalAxioms": [],
+    "docString": "The connected expectation of the actual imaginary-time operator product\nequals the finite Euclidean Lehmann table, for any diagonal normalized state.\nThe diagonal one-point expectation is unchanged by imaginary-time evolution. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
+      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply",
+      "QuantumTheory.LinearResponse.inner_imaginaryTimeEvolution_of_eigenvectors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -60115,7 +60209,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.commute_hamiltonian_eigenbasisDensityOperator",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply"
+      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply",
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
     ],
     "dependencies": [
       "QuantumTheory.diagonalDensityOperator_apply_basis",
@@ -60126,101 +60221,57 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.commute_hamiltonian_eigenbasisDensityOperator",
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply"
+      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply",
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H),\n  (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data).toContinuousLinearMap (A * B) =\n    ∑' (mn : ι × ι), QuantumTheory.LinearResponse.eigenbasisForwardWeight system data A B mn",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
+    "externalAxioms": [],
+    "docString": "Expand the expectation of an arbitrary ordered operator product in the\nenergy basis. No time evolution or self-adjointness of the factors is required. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries",
+      "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply",
+      "QuantumTheory.LinearResponse.summable_norm_eigenbasisForwardWeight"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries",
+      "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (τ : ℝ),\n  (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data).toContinuousLinearMap\n      ((QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system) τ)\n          A *\n        B) =\n    ∑' (mn : ι × ι), QuantumTheory.LinearResponse.eigenbasisForwardTimeTerm system data A B τ mn",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
-    "externalAxioms": [],
-    "docString": "Expansion of `ω(A_I(τ) B)` into the forward ordered transition series. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply",
-      "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
-      "QuantumTheory.LinearResponse.summable_eigenbasisForwardTimeTerm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (τ : ℝ),\n  (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data).toContinuousLinearMap\n      (B *\n        (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system) τ)\n          A) =\n    ∑' (mn : ι × ι), QuantumTheory.LinearResponse.eigenbasisBackwardTimeTerm system data A B τ mn",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
-    "externalAxioms": [],
-    "docString": "Expansion of `ω(B A_I(τ))` into the backward ordered transition series. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply",
-      "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
-      "QuantumTheory.LinearResponse.summable_eigenbasisBackwardTimeTerm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60298,8 +60349,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
+      "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
+      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_eq_pure_of_single"
     ],
     "dependencies": [
@@ -60310,8 +60361,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
+      "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
+      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
       "QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_eq_pure_of_single"
     ],
     "compiledConsumerCount": 3,
@@ -60358,48 +60409,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (τ : ℝ) (mn : ι × ι),\n  QuantumTheory.LinearResponse.eigenbasisTimeDomainTerm system data A B τ mn =\n    (QuantumTheory.LinearResponse.eigenbasisTransitionData system data A B mn).weight *\n      QuantumTheory.LinearResponse.eigenbasisTransitionPhase system data mn.1 mn.2 τ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.eigenbasisTimeDomainTerm_eq_weight_mul_transitionPhase",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
-    "externalAxioms": [],
-    "docString": "The canonical transition time term agrees with the operator-derived Heisenberg phase. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -60478,52 +60487,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (τ : ℝ),\n  Complex.I / ↑system.hbar *\n      (∑' (mn : ι × ι), QuantumTheory.LinearResponse.eigenbasisForwardTimeTerm system data A B τ mn -\n        ∑' (mn : ι × ι), QuantumTheory.LinearResponse.eigenbasisBackwardTimeTerm system data A B τ mn) =\n    QuantumTheory.LinearResponse.eigenbasisTimeDomainSeries system data A B τ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
-    "externalAxioms": [],
-    "docString": "The two ordered transition sums combine into the physical `(pₘ - pₙ)` transition series. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.eigenbasisTimeDomainTerm_eq_weight_mul_transitionPhase",
-      "QuantumTheory.LinearResponse.summable_eigenbasisBackwardTimeTerm",
-      "QuantumTheory.LinearResponse.summable_eigenbasisForwardTimeTerm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60947,6 +60910,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
@@ -60957,11 +60921,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63068,8 +63033,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
+      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries",
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.LinearResponse.staticTransitionFirstVariation_eq_timeIntegral"
     ],
@@ -63081,12 +63045,56 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
+      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries",
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
       "QuantumTheory.LinearResponse.staticTransitionFirstVariation_eq_timeIntegral"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : QuantumTheory.Observable H) (initial final : H) (energyInitial energyFinal : ℝ),\n  ↑hamiltonian initial = ↑energyInitial • initial →\n    ↑hamiltonian final = ↑energyFinal • final →\n      ∀ (A : H →L[ℂ] H) (τ : ℝ),\n        inner ℂ final ((QuantumTheory.LinearResponse.imaginaryTimeEvolution hamiltonian τ A) initial) =\n          Complex.exp (↑(energyFinal - energyInitial) * ↑τ) * inner ℂ final (A initial)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.inner_imaginaryTimeEvolution_of_eigenvectors",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+    "externalAxioms": [],
+    "docString": "The imaginary-time matrix-element law only requires the two energy\neigenvector equations. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable"
+    ],
+    "dependencies": [
+      "QuantumTheory.gibbsOp_apply_eigenvector",
+      "QuantumTheory.gibbsOp_isPositive"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63274,8 +63282,54 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (β hbar : ℝ),\n  0 < β →\n    0 < hbar →\n      ∀ (n : ℕ),\n        0 < n →\n          (∀ (m : ι), table.probability m = QuantumTheory.eigenbasisGibbsProbability table.energy β m) →\n            have ν := 2 * Real.pi * ↑n / β;\n            ∫ (τ : ℝ) in 0..β,\n                Complex.exp (Complex.I * ↑ν * ↑τ) *\n                  QuantumTheory.LinearResponse.finiteLehmannTableConnectedEuclidean table τ =\n              QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar 0 (ν / hbar) table",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+    "externalAxioms": [],
+    "docString": "At every positive bosonic Matsubara energy the Fourier coefficient of\nthe connected finite Gibbs spectral correlation agrees with the canonical\nfixed-rate Lehmann response. In particular, the constant disconnected term\nand all degenerate-energy transitions vanish at these frequencies. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy",
+      "QuantumTheory.eigenbasisGibbsProbability_eq_exp_gap_mul",
+      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara.0.QuantumTheory.LinearResponse.integral_matsubara_mode"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Finite ι] [inst_4 : Nonempty ι]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (β : ℝ),\n  0 < β →\n    ∀ (n : ℕ),\n      0 < n →\n        (∀ (m : ι), data.probability m = QuantumTheory.eigenbasisGibbsProbability data.energy β m) →\n          have ν := 2 * Real.pi * ↑n / β;\n          ∫ (τ : ℝ) in 0..β,\n              Complex.exp (Complex.I * ↑ν * ↑τ) *\n                connectedCorrelation\n                  (fun X => (QuantumTheory.eigenbasisGibbsDensityOperator data.basis data.energy β ⋯).expectation X)\n                  (QuantumTheory.LinearResponse.imaginaryTimeEvolution system.hamiltonian τ A) B =\n            QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n              (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              (QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation system data) A B 0 (ν / system.hbar)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63287,17 +63341,22 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+    "name": "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
     "externalAxioms": [],
-    "docString": "At every positive bosonic Matsubara energy the Fourier coefficient of\nthe connected finite Gibbs spectral correlation agrees with the canonical\nfixed-rate Lehmann response. In particular, the constant disconnected term\nand all degenerate-energy transitions vanish at these frequencies. ",
+    "docString": "The positive Matsubara coefficient of the connected operator Gibbs\ncorrelation equals the physical fixed-rate retarded response. The inverse\ntemperature enters only through the state and the positive Matsubara energy.\nNeither a thermodynamic limit nor a zero-frequency limit is taken. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy",
-      "QuantumTheory.eigenbasisGibbsProbability_eq_exp_gap_mul",
-      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara.0.QuantumTheory.LinearResponse.integral_matsubara_mode"
+      "QuantumTheory.DensityOperator.ext",
+      "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries",
+      "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
+      "QuantumTheory.LinearResponse.eigenbasisDensityOperator_apply_basis",
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_ofEigenbasis",
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+      "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
+      "QuantumTheory.eigenbasisGibbsSummable_of_finite"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -63978,50 +64037,6 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary",
       "QuantumTheory.LinearResponse.norm_retardedTimeDifferenceKernel_le"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (m n : ι) (t : ℝ),\n  ‖QuantumTheory.LinearResponse.eigenbasisTransitionPhase system data m n t‖ = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.norm_eigenbasisTransitionPhase",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
-    "externalAxioms": [],
-    "docString": "Relative transition phases have unit norm. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.summable_eigenbasisBackwardTimeTerm",
-      "QuantumTheory.LinearResponse.summable_eigenbasisForwardTimeTerm"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.summable_eigenbasisBackwardTimeTerm",
-      "QuantumTheory.LinearResponse.summable_eigenbasisForwardTimeTerm"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -65651,100 +65666,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (τ : ℝ),\n  Summable (QuantumTheory.LinearResponse.eigenbasisBackwardTimeTerm system data A B τ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.summable_eigenbasisBackwardTimeTerm",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
-    "externalAxioms": [],
-    "docString": "Absolute summability of the backward weights is preserved by the unit transition phase. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.norm_eigenbasisTransitionPhase",
-      "QuantumTheory.LinearResponse.summable_norm_eigenbasisForwardWeight"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_heisenberg_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (τ : ℝ),\n  Summable (QuantumTheory.LinearResponse.eigenbasisForwardTimeTerm system data A B τ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.summable_eigenbasisForwardTimeTerm",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain",
-    "externalAxioms": [],
-    "docString": "Absolute summability of the forward weights is preserved by the unit transition phase. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.norm_eigenbasisTransitionPhase",
-      "QuantumTheory.LinearResponse.summable_norm_eigenbasisForwardWeight"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eigenbasisExpectation_heisenberg_mul_eq_tsum",
-      "QuantumTheory.LinearResponse.eigenbasis_forward_sub_backward_eq_timeDomainSeries"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) (omega eta : ℝ),\n  0 < eta →\n    Summable fun mn =>\n      (QuantumTheory.LinearResponse.eigenbasisTransitionData system data A B mn).frequencyTerm omega eta",
     "standardAxioms": [
@@ -65806,8 +65727,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.summable_eigenbasisBackwardTimeTerm",
-      "QuantumTheory.LinearResponse.summable_eigenbasisForwardTimeTerm",
+      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries",
+      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
       "QuantumTheory.LinearResponse.summable_norm_eigenbasisTransitionWeight"
     ],
     "dependencies": [
@@ -65816,8 +65737,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.summable_eigenbasisBackwardTimeTerm",
-      "QuantumTheory.LinearResponse.summable_eigenbasisForwardTimeTerm",
+      "QuantumTheory.LinearResponse.commutatorSusceptibility_eigenbasis_eq_timeDomainSeries",
+      "QuantumTheory.LinearResponse.eigenbasisExpectation_mul_eq_tsum",
       "QuantumTheory.LinearResponse.summable_norm_eigenbasisTransitionWeight"
     ],
     "compiledConsumerCount": 3,
@@ -107956,6 +107877,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift",
       "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
       "QuantumTheory.eigenbasisGibbsDensityOperator_intertwines",
@@ -107975,6 +107897,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift",
       "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
       "QuantumTheory.eigenbasisGibbsDensityOperator_intertwines",
@@ -107986,7 +107909,7 @@
       "SecondQuantization.Common.gibbsExpectation_eq_tsum",
       "SecondQuantization.Common.grandCanonicalGibbsDensityOperator_apply_basis"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108381,6 +108304,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue",
@@ -108402,6 +108326,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re",
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue",
@@ -108419,7 +108344,7 @@
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
     ],
-    "compiledConsumerCount": 16,
+    "compiledConsumerCount": 17,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108867,6 +108792,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.inner_imaginaryTimeEvolution_of_eigenvectors",
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction"
@@ -108877,11 +108803,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.inner_imaginaryTimeEvolution_of_eigenvectors",
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108957,6 +108884,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.inner_imaginaryTimeEvolution_of_eigenvectors",
       "QuantumTheory.exp_neg_beta_energy_le_gibbs_diagonal",
       "QuantumTheory.gibbsState_op",
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
@@ -108972,6 +108900,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.inner_imaginaryTimeEvolution_of_eigenvectors",
       "QuantumTheory.exp_neg_beta_energy_le_gibbs_diagonal",
       "QuantumTheory.gibbsState",
       "QuantumTheory.gibbsState_op",
@@ -108984,7 +108913,7 @@
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one",
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127435,7 +127364,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_mem_edges_of_externalWalk",
-      "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutTwoPropagators",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
     "dependencies": [
@@ -127446,10 +127374,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_mem_edges_of_externalWalk",
-      "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutTwoPropagators",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128730,46 +128657,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later : Fin (2 * (2 * S.card + 1))),\n  SecondQuantization.Common.twoPointVertexOfLeg earlier ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner earlier) ∉\n          d.verticesBetweenCuts earlier later ∨\n      SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner earlier) ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg earlier ∉ d.verticesBetweenCuts earlier later →\n    SecondQuantization.Common.twoPointVertexOfLeg later ∈ d.verticesBetweenCuts earlier later ∧\n          SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner later) ∉\n            d.verticesBetweenCuts earlier later ∨\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner later) ∈ d.verticesBetweenCuts earlier later ∧\n          SecondQuantization.Common.twoPointVertexOfLeg later ∉ d.verticesBetweenCuts earlier later →\n      {leg | SecondQuantization.Common.twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later} =\n        Finset.filter (d.IsInteriorLeg earlier later) Finset.univ ∪\n          {d.intervalFacingLeg earlier later earlier, d.intervalFacingLeg earlier later later}",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.intervalIncidentLegs_eq_interior_union_boundary",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
-    "externalAxioms": [],
-    "docString": "The legs incident to a cut interval split as a disjoint union of all\nuncut interior legs and the two facing boundary legs. This finite-set\nidentity is the domain decomposition needed to insert replacement external\nlegs and transport the pairing to a standard two-point leg space. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later : Fin (2 * (2 * S.card + 1))),\n  d.HasIntervalBoundaryEndpoint earlier later earlier →\n    d.HasIntervalBoundaryEndpoint earlier later later →\n      ∀ (u v : SecondQuantization.Common.TwoPointVertex S),\n        u ∈ d.verticesBetweenCuts earlier later →\n          v ∈ d.verticesBetweenCuts earlier later →\n            ((d.vertexGraphWithoutPropagator earlier ⊓ d.vertexGraphWithoutPropagator later).Adj u v ↔\n              (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).Adj u v)",
     "standardAxioms": [
@@ -129258,8 +129145,6 @@
       "SecondQuantization.Common.TwoPointDiagram.externalZero_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
-      "SecondQuantization.Common.TwoPointDiagram.sourceSide_union_verticesBetweenCuts",
-      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_disjoint_earlier",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_ne_empty_of_ssubset",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_partner_iff",
@@ -129274,14 +129159,12 @@
       "SecondQuantization.Common.TwoPointDiagram.externalZero_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
-      "SecondQuantization.Common.TwoPointDiagram.sourceSide_union_verticesBetweenCuts",
-      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_disjoint_earlier",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_ne_empty_of_ssubset",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_partner_iff",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129295,7 +129178,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later leg : Fin (2 * (2 * S.card + 1))),\n  SecondQuantization.Common.twoPointVertexOfLeg earlier ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner earlier) ∉\n          d.verticesBetweenCuts earlier later ∨\n      SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner earlier) ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg earlier ∉ d.verticesBetweenCuts earlier later →\n    SecondQuantization.Common.twoPointVertexOfLeg later ∈ d.verticesBetweenCuts earlier later ∧\n          SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner later) ∉\n            d.verticesBetweenCuts earlier later ∨\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner later) ∈ d.verticesBetweenCuts earlier later ∧\n          SecondQuantization.Common.twoPointVertexOfLeg later ∉ d.verticesBetweenCuts earlier later →\n      (SecondQuantization.Common.twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later ↔\n        d.IsInteriorLeg earlier later leg ∨\n          leg = d.intervalFacingLeg earlier later earlier ∨ leg = d.intervalFacingLeg earlier later later)",
     "standardAxioms": [
       "Classical.choice",
@@ -129303,7 +129186,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -129314,19 +129197,15 @@
     "docString": "Every leg incident to the interval is either paired to another interior\nleg or is one of the two uniquely identified, interval-facing boundary legs.\nThis is an exhaustive partition at the level of ambient flattened legs,\nbefore replacing the boundary propagators with new external legs. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalIncidentLegs_eq_interior_union_boundary"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.TwoPointDiagram.intervalBoundaryLeg_eq_facing",
       "SecondQuantization.Common.TwoPointDiagram.intervalFacingLeg_mem_and_partner_not_mem"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalIncidentLegs_eq_interior_union_boundary"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -129364,7 +129243,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff",
-      "SimpleGraph.mem_componentBlock"
+      "SimpleGraph.mem_componentBlock_iff_of_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129707,46 +129586,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later : Fin (2 * (2 * S.card + 1))),\n  (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl 0) ⊆\n      (d.vertexGraphWithoutPropagator later).componentBlock (Sum.inl 0) →\n    (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl 0) ∪ d.verticesBetweenCuts earlier later =\n      (d.vertexGraphWithoutPropagator later).componentBlock (Sum.inl 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.sourceSide_union_verticesBetweenCuts",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
-    "externalAxioms": [],
-    "docString": "For nested cut sides, the later source side is partitioned into the\nearlier source side and the intervening vertex region. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (earlier later : Fin (2 * (2 * S.card + 1))),\n      (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl 0) ⊂\n          (d.vertexGraphWithoutPropagator later).componentBlock (Sum.inl 0) →\n        ¬(d.vertexGraphWithoutPropagator earlier).Reachable (Sum.inl 0) (Sum.inl 1) →\n          ¬(d.vertexGraphWithoutPropagator later).Reachable (Sum.inl 0) (Sum.inl 1) →\n            earlier ≠ later ∧\n              d.pairing.partner earlier ≠ later ∧\n                d.HasIntervalBoundaryEndpoint earlier later earlier ∧ d.HasIntervalBoundaryEndpoint earlier later later",
     "standardAxioms": [
       "Classical.choice",
@@ -129770,46 +129609,6 @@
       "Combinatorics.PairingOn.vertexGraphWithoutPair_partner",
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S),\n  d.IsExternallyConnected →\n    ∀ (earlier later : Fin (2 * (2 * S.card + 1))),\n      ¬(d.vertexGraphWithoutPropagator earlier).Reachable (Sum.inl 0) (Sum.inl 1) →\n        ¬(d.vertexGraphWithoutPropagator later).Reachable (Sum.inl 0) (Sum.inl 1) →\n          d.vertexGraphWithoutPropagator earlier ⊓ d.vertexGraphWithoutPropagator later =\n            (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).deleteEdges\n              {s(SecondQuantization.Common.twoPointVertexOfLeg earlier,\n                  SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner earlier)),\n                s(SecondQuantization.Common.twoPointVertexOfLeg later,\n                  SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner later))}",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.vertexGraphWithoutTwoPropagators",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
-    "externalAxioms": [],
-    "docString": "Removing two external-separating propagators is represented by\nintersecting their individual cut graphs. The separation assumptions rule\nout parallel propagators between the endpoints of either cut, so deleting\nthe two underlying simple-graph edges is faithful to the paired-leg cuts. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -129867,46 +129666,6 @@
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides"
     ],
     "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later : Fin (2 * (2 * S.card + 1))),\n  Disjoint ((d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl 0)) (d.verticesBetweenCuts earlier later)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_disjoint_earlier",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
-    "externalAxioms": [],
-    "docString": "The interval is disjoint from the earlier source component. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130085,7 +129844,8 @@
       "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff",
       "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut",
-      "SimpleGraph.mem_componentBlock"
+      "SimpleGraph.mem_componentBlock",
+      "SimpleGraph.reachable_inf_deleteEdge_of_not_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -149644,7 +149404,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedDirectionalCurrent"
@@ -149657,12 +149416,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedDirectionalCurrent"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149745,8 +149503,7 @@
       "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.directionalBondSumLinearMap_apply"
+      "LatticeGeometry.directionalPosition_sum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -149921,7 +149678,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
     ],
@@ -149936,11 +149692,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150023,8 +149778,7 @@
       "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap"
+      "LatticeGeometry.directionalPosition_sum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -150045,52 +149799,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] {I : Type u_3} [inst_4 : Fintype I] (geometry : LatticeGeometry Site E)\n  (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ) (source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (∑ i, r i • direction i) source ℏ q K =\n    ∑ i,\n      ↑(r i) • SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (direction i) source ℏ q K",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-    "externalAxioms": [],
-    "docString": "The mixed contact is linear in its measured direction. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.directionalBondSumLinearMap_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source ℏ q K =\n    SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry source measured ℏ q K",
     "standardAxioms": [
       "Classical.choice",
@@ -150098,7 +149807,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -150109,18 +149818,14 @@
     "docString": "Mixed Peierls contacts are symmetric in their geometric directions. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167240,7 +166945,6 @@
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut",
@@ -167253,9 +166957,9 @@
       "SimpleGraph.componentBlock_eq_of_reachable",
       "SimpleGraph.componentBlocks_deleteEdges_comparable",
       "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
+      "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
-      "SimpleGraph.self_mem_componentBlock",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
+      "SimpleGraph.self_mem_componentBlock"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -167272,7 +166976,6 @@
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut",
@@ -167285,11 +166988,11 @@
       "SimpleGraph.componentBlock_eq_of_reachable",
       "SimpleGraph.componentBlocks_deleteEdges_comparable",
       "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
+      "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
-      "SimpleGraph.self_mem_componentBlock",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
+      "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 27,
+    "compiledConsumerCount": 26,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167340,6 +167043,52 @@
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (root : V) {u v : V},\n  G.Reachable u v → (u ∈ G.componentBlock root ↔ v ∈ G.componentBlock root)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.mem_componentBlock_iff_of_reachable",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "Reachable vertices have identical membership in every connected-component block. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
+    ],
+    "dependencies": [
+      "SimpleGraph.mem_componentBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167472,6 +167221,48 @@
     ],
     "compiledConsumerCount": 2,
     "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} (G H : SimpleGraph V),\n  H ≤ G →\n    ∀ (a b u v : V),\n      H.Reachable u v →\n        ¬(G.deleteEdges {s(a, b)}).Reachable u b →\n          ¬(G.deleteEdges {s(a, b)}).Reachable v b → (H ⊓ G.deleteEdges {s(a, b)}).Reachable u v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.reachable_inf_deleteEdge_of_not_reachable",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "A path in a subgraph can avoid an edge when both endpoints of the path\nare disconnected from one endpoint of that edge after its deletion in the\nambient graph. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -188546,7 +188337,7 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.reachable_partner_withoutPair",
-      "SimpleGraph.mem_componentBlock"
+      "SimpleGraph.mem_componentBlock_iff_of_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -192888,50 +192679,6 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : Fintype Site]\n  (geometry : LatticeGeometry Site E)\n  (weight :\n    Site →\n      Site →\n        SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)\n  (d : E →ₗ[ℝ] ℝ),\n  (SecondQuantization.Fermionic.Lattice.directionalBondSumLinearMap✝ geometry weight) d =\n    2⁻¹ • ∑ x, ∑ y, ↑(geometry.bondCoordinate d x y) • weight x y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.directionalBondSumLinearMap_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum_left"
     ],
     "compiledConsumerCount": 2,
     "axioms": [

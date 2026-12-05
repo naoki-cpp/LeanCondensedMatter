@@ -4347,8 +4347,11 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Matsubara.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable"
+        "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.State",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table"
       ],
       "externalImportCount": 2
     },
