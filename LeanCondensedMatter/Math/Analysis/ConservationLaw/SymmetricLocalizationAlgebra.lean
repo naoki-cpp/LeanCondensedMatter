@@ -192,19 +192,6 @@ noncomputable def symmetrizedVelocityCurrentRepresentation
       localizationCorrectionCurrentFlux_eq_zero_of_commutes
         velocity m N hcomm, add_zero]
 
-@[simp]
-theorem symmetrizedVelocityCurrentRepresentation_currentDensity
-    (L : Test →ₗ[K] A)
-    (m velocity : A)
-    (d : Test →ₗ[K] OneForm)
-    (N : OneForm →ₗ[K] A)
-    (hvelocity : L =
-      (localizedQuantityFunctional N velocity).comp d)
-    (hcomm : ∀ α, ⁅N α, m⁆ = 0) :
-    (symmetrizedVelocityCurrentRepresentation L m velocity d N hvelocity hcomm).val =
-      LinearMap.symmetrizedProduct (K := K) velocity m :=
-  rfl
-
 /-- The canonical corrected flux for a scalar quantity `q • 1` is the local pairing
 with charge-current density `q • velocity`. -/
 theorem correctedChargeCurrentFlux_eq [NeZero (2 : K)]
