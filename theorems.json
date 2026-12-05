@@ -122346,7 +122346,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N)\n  (order : SecondQuantization.Common.QuarticVertexOrder Finset.univ) (v : Fin Finset.univ.card),\n  ((layout.interactionOrderDecompositionEquiv order).2.slotEquiv.symm v).fst = layout.interactionOwner ↑(order v)",
+    "statement": "∀ {E N : ℕ} (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N)\n  (order : Fin Finset.univ.card ≃ ↥Finset.univ) (v : Fin Finset.univ.card),\n  ((layout.interactionOrderDecompositionEquiv order).2.slotEquiv.symm v).fst = layout.interactionOwner ↑(order v)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123970,7 +123970,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (orders : d.ComponentInteractionOrders) (shuffle : d.ComponentInteractionOrderShuffle)\n  (B : ↥d.vertexGraph.componentPartition.parts) (j : Fin (SecondQuantization.Common.interactionSector ↑B).card),\n  (Equiv.symm (d.assembleInteractionOrder orders shuffle)) ⟨↑((orders B) j), ⋯⟩ = shuffle.slotEquiv ⟨B, j⟩",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (orders : d.ComponentInteractionOrders) (shuffle : d.ComponentInteractionOrderShuffle)\n  (B : ↥d.vertexGraph.componentPartition.parts) (j : Fin (SecondQuantization.Common.interactionSector ↑B).card),\n  (d.assembleInteractionOrder orders shuffle).symm ⟨↑((orders B) j), ⋯⟩ = shuffle.slotEquiv ⟨B, j⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142261,7 +142261,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
     "externalAxioms": [],
     "docString": "Local fields on arbitrary even-leg vertices give multiplicative ordered pairing evaluations.\nThe even-cardinality hypothesis is needed for the crossing-parity factorization. ",
     "directWrapperTargetModule": null,
@@ -142296,7 +142296,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Label : Type u_1} {Field : Type u_2} {N : ℕ} (s : SecondQuantization.Common.Statistics)\n  (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ) {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.QuarticDiagram Label N S) (order : SecondQuantization.Common.QuarticVertexOrder S)\n  (τ : Fin S.card → ℝ),\n  SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d order τ =\n    Combinatorics.PairingOn.evaluation (d.pairingInOrder order)\n      (Combinatorics.PairingOn.weight s (d.pairingInOrder order)) fun a b =>\n      kernel (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)\n        (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)",
+    "statement": "∀ {Label : Type u_1} {Field : Type u_2} {N : ℕ} (s : SecondQuantization.Common.Statistics)\n  (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ) {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.QuarticDiagram Label N S) (order : Fin S.card ≃ ↥S) (τ : Fin S.card → ℝ),\n  SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d order τ =\n    Combinatorics.PairingOn.evaluation (d.pairingInOrder order)\n      (Combinatorics.PairingOn.weight s (d.pairingInOrder order)) fun a b =>\n      kernel (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)\n        (SecondQuantization.Common.orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142309,7 +142309,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.orderedVertexPairingEvaluation_eq_quartic",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.ComponentEvaluation",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
     "externalAxioms": [],
     "docString": "The dependent-leg evaluation agrees with the flattened four-leg Wick coordinates. ",
     "directWrapperTargetModule": null,
@@ -142750,7 +142750,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.DysonAmplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
     "externalAxioms": [],
     "docString": "Sum integrated four-leg diagrams by ordered label sequences and flattened pairings.\nEach vertex order contributes the same sum, giving the factorial multiplicity. ",
     "directWrapperTargetModule": null,
@@ -143946,7 +143946,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.DysonAmplitude",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
     "externalAxioms": [],
     "docString": "The Dyson amplitude factors over connected components for even-leg vertices and continuous\nordered integrands. ",
     "directWrapperTargetModule": null,
@@ -147975,7 +147975,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n) (e : ↥Finset.univ ≃ ↥Finset.univ)\n  (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : SecondQuantization.Common.QuarticVertexOrder Finset.univ),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n          (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e d) ε β g externalTime (Equiv.trans order e)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ}\n  (d : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode E n) (e : ↥Finset.univ ≃ ↥Finset.univ)\n  (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (externalTime : Fin (2 * E) → ℝ)\n      (order : Fin Finset.univ.card ≃ ↥Finset.univ),\n      d.orderedDysonAmplitude ε β g externalTime order =\n        SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n          (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e d) ε β g externalTime (order.trans e)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
