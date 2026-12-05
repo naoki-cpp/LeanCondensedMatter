@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
-import LeanCondensedMatter.Math.Combinatorics.ExchangeSign
+import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.BigOperators.ModEq
 import Lean.Elab.Tactic.Omega
@@ -355,7 +355,8 @@ theorem FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_sizes
     (order₁ order₂ : ι ≃ Fin (Fintype.card ι)) (heven : ∀ i, Even (size i)) :
     ζ ^ shuffle.orderedBlockInversionCount order₁ =
       ζ ^ shuffle.orderedBlockInversionCount order₂ :=
-  pow_eq_of_mod_two_eq hζ
+  pow_eq_pow_of_modEq (n := 2)
     (shuffle.orderedBlockInversionCount_modEq_of_even_sizes order₁ order₂ heven)
+    (by simpa only [pow_two] using hζ)
 
 end Combinatorics

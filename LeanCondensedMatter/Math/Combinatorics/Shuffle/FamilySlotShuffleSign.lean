@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
-import LeanCondensedMatter.Math.Combinatorics.ExchangeSign
+import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
 import Mathlib.GroupTheory.Perm.Sign
@@ -45,7 +45,7 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
         if r i < r j ∧ s j < s i then (size i % 2) * (size j % 2) else 0) := by
   classical
   rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_familyBlockDisagreementCount]
-  apply pow_eq_of_mod_two_eq (by decide)
+  refine pow_eq_pow_of_modEq (n := 2) ?_ (by decide)
   change Nat.ModEq 2 _ _
   refine Nat.ModEq.sum ?_
   intro i _
@@ -153,8 +153,8 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_ad
         (σ.orderedBlockInversionCount blockOrder +
           τ.orderedBlockInversionCount blockOrder) := by
   rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_familyBlockDisagreementCount]
-  exact pow_eq_of_mod_two_eq (by decide)
-    (sum_blockDisagreementCount_mod_two σ τ blockOrder)
+  exact pow_eq_pow_of_modEq (n := 2)
+    (sum_blockDisagreementCount_mod_two σ τ blockOrder) (by decide)
 
 private def binaryBlockTagEquiv (m n : ℕ) :
     (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n where

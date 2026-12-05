@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.ExchangeSign
+import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Permutation.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
@@ -70,7 +70,7 @@ private theorem exchangeUnitWeight_sign_eq_cycleWeight {α R : Type*}
     (ζ : R) (hζ : ζ * ζ = 1) (σ : Equiv.Perm α) :
     exchangeUnitWeight ζ (Equiv.Perm.sign σ) = ζ ^ cycleDefect σ := by
   rw [Equiv.Perm.sign_of_cycleType, exchangeUnitWeight_neg_one_pow ζ hζ]
-  exact pow_eq_of_mod_two_eq hζ (cycleDefect_mod_two σ)
+  exact pow_eq_pow_of_modEq (n := 2) (cycleDefect_mod_two σ) (by simpa only [pow_two] using hζ)
 
 /-! ## Private pairing ↔ permutation implementation -/
 

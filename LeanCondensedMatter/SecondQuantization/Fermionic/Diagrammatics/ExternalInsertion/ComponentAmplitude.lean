@@ -1,3 +1,4 @@
+import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity
@@ -87,8 +88,8 @@ private theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_ext
             PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
             d.componentMixedPairEquiv_apply externalTime σ]))
       blockOrder
-  rw [pow_eq_of_mod_two_eq (show ((-1 : ℂ) * -1) = 1 by norm_num) hfixed]
-  rw [pow_eq_of_mod_two_eq (show ((-1 : ℂ) * -1) = 1 by norm_num) hmixed.symm]
+  rw [pow_eq_pow_of_modEq (n := 2) hfixed (show (-1 : ℂ) ^ 2 = 1 by norm_num)]
+  rw [pow_eq_pow_of_modEq (n := 2) hmixed.symm (show (-1 : ℂ) ^ 2 = 1 by norm_num)]
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
 
 variable [LinearOrder Mode] [Fintype Mode]

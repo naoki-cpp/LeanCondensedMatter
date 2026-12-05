@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
-import LeanCondensedMatter.Math.Combinatorics.ExchangeSign
+import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero
@@ -57,7 +57,7 @@ theorem PairingOn.weight_fermion_eq_ite {α : Type*} [Fintype α] [LinearOrder �
 parity. -/
 theorem zetaInt_pow_eq_of_mod_two_eq (s : Statistics) {a b : ℕ} (h : a % 2 = b % 2) :
     (s.zetaInt : ℂ) ^ a = (s.zetaInt : ℂ) ^ b := by
-  apply Combinatorics.pow_eq_of_mod_two_eq ?_ h
+  apply pow_eq_pow_of_modEq (n := 2) h
   cases s <;> norm_num
 
 /-- Additive crossing parity gives multiplicative exchange weights for arbitrary

@@ -42,7 +42,7 @@ of degrees. This extends, rather than replaces, the existing single-statistics
 
 Current anchors: [exchange algebra](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean),
 [statistics](../../LeanCondensedMatter/SecondQuantization/Common/Algebra/Statistics.lean),
-[generic exchange signs](../../LeanCondensedMatter/Math/Combinatorics/ExchangeSign.lean), and
+Mathlib's `pow_eq_pow_of_modEq`, and
 [pairing weights](../../LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/PairingWeight.lean).
 
 Implementation gate: survey Mathlib's graded algebra API, specify homogeneous components
