@@ -30491,7 +30491,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} [IsLeftCancelAdd G],\n  Finsupp.CarriesShift grading A q → q ≠ 0 → ∀ (n : Config), (A fun₀ | n => 1) n = 0",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} [IsLeftCancelAdd G],\n  Finsupp.CarriesShift grading A q → q ≠ 0 → ∀ (n : Config), (A (Finsupp.single n 1)) n = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30575,7 +30575,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} {target : Config → Config} {coeff : Config → R},\n  (∀ (n : Config), (A fun₀ | n => 1) = coeff n • fun₀ | target n => 1) →\n    (∀ (n : Config), coeff n ≠ 0 → grading (target n) = grading n + q) → Finsupp.CarriesShift grading A q",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G} {target : Config → Config} {coeff : Config → R},\n  (∀ (n : Config), A (Finsupp.single n 1) = coeff n • Finsupp.single (target n) 1) →\n    (∀ (n : Config), coeff n ≠ 0 → grading (target n) = grading n + q) → Finsupp.CarriesShift grading A q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30871,7 +30871,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Config : Type u_2} [inst : CommSemiring R] (a : Config → R) (c : Config),\n  ((Finsupp.diagonalOperator a) fun₀ | c => 1) = a c • fun₀ | c => 1",
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} [inst : CommSemiring R] (a : Config → R) (c : Config),\n  (Finsupp.diagonalOperator a) (Finsupp.single c 1) = a c • Finsupp.single c 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30949,7 +30949,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] [inst_1 : Fintype ι] (A : (ι →₀ R) →ₗ[R] ι →₀ R),\n  A = ∑ i, ∑ j, (A fun₀ | j => 1) i • Finsupp.matrixUnit i j",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] [inst_1 : Fintype ι] (A : (ι →₀ R) →ₗ[R] ι →₀ R),\n  A = ∑ i, ∑ j, (A (Finsupp.single j 1)) i • Finsupp.matrixUnit i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30999,7 +30999,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : CommSemiring R] (A : (ι →₀ R) →ₗ[R] κ →₀ R) (x : ι →₀ R) {m : κ},\n  (A x) m ≠ 0 → ∃ k ∈ x.support, (A fun₀ | k => 1) m ≠ 0",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : CommSemiring R] (A : (ι →₀ R) →ₗ[R] κ →₀ R) (x : ι →₀ R) {m : κ},\n  (A x) m ≠ 0 → ∃ k ∈ x.support, (A (Finsupp.single k 1)) m ≠ 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31136,7 +31136,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {S : Type u_3} {ι : Type u_4} [inst : CommRing S] (A : (ι →₀ S) →ₗ[S] ι →₀ S) (d : ι → S) (i j : ι),\n  (⁅A, Finsupp.diagonalOperator d⁆ fun₀ | j => 1) i = (d j - d i) * (A fun₀ | j => 1) i",
+    "statement": "∀ {S : Type u_3} {ι : Type u_4} [inst : CommRing S] (A : (ι →₀ S) →ₗ[S] ι →₀ S) (d : ι → S) (i j : ι),\n  (⁅A, Finsupp.diagonalOperator d⁆ (Finsupp.single j 1)) i = (d j - d i) * (A (Finsupp.single j 1)) i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31183,7 +31183,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : CommSemiring R] (A : (ι →₀ R) →ₗ[R] κ →₀ R) (x : ι →₀ R)\n  (S : Finset ι), x.support ⊆ S → ∀ (m : κ), (A x) m = ∑ k ∈ S, (A fun₀ | k => 1) m * x k",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : CommSemiring R] (A : (ι →₀ R) →ₗ[R] κ →₀ R) (x : ι →₀ R)\n  (S : Finset ι), x.support ⊆ S → ∀ (m : κ), (A x) m = ∑ k ∈ S, (A (Finsupp.single k 1)) m * x k",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31231,7 +31231,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : NormedField R] (A : (ι →₀ R) →ₗ[R] κ →₀ R) (x : ι →₀ R) (m : κ),\n  (A x) m = ∑' (k : ι), (A fun₀ | k => 1) m * x k",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : NormedField R] (A : (ι →₀ R) →ₗ[R] κ →₀ R) (x : ι →₀ R) (m : κ),\n  (A x) m = ∑' (k : ι), (A (Finsupp.single k 1)) m * x k",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31277,7 +31277,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (i j : ι) (v : ι →₀ R),\n  (Finsupp.matrixUnit i j) v = fun₀ | i => v j",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (i j : ι) (v : ι →₀ R),\n  (Finsupp.matrixUnit i j) v = Finsupp.single i (v j)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31319,7 +31319,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : NormedField R] {Config : Type u_4} (B A : (Config →₀ R) →ₗ[R] Config →₀ R),\n  A ∈ Finsupp.summableDiagonalTraceDomain B ↔ Summable fun n => ((B ∘ₗ A) fun₀ | n => 1) n",
+    "statement": "∀ {R : Type u_1} [inst : NormedField R] {Config : Type u_4} (B A : (Config →₀ R) →ₗ[R] Config →₀ R),\n  A ∈ Finsupp.summableDiagonalTraceDomain B ↔ Summable fun n => ((B ∘ₗ A) (Finsupp.single n 1)) n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31357,7 +31357,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (V : (ι →₀ R) →ₗ[R] ι →₀ R) (order : ℕ) (n : ι),\n  Finsupp.reachableSupport V (order + 1) n =\n    (Finsupp.reachableSupport V order n).biUnion fun k => (V fun₀ | k => 1).support",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (V : (ι →₀ R) →ₗ[R] ι →₀ R) (order : ℕ) (n : ι),\n  Finsupp.reachableSupport V (order + 1) n =\n    (Finsupp.reachableSupport V order n).biUnion fun k => (V (Finsupp.single k 1)).support",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31399,7 +31399,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A fun₀ | k => 1) n * (B fun₀ | n => 1) k) →\n    Summable fun n => ((A ∘ₗ B) fun₀ | n => 1) n",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A (Finsupp.single k 1)) n * (B (Finsupp.single n 1)) k) →\n    Summable fun n => ((A ∘ₗ B) (Finsupp.single n 1)) n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31443,7 +31443,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  (∀ (k : ι), (A fun₀ | k => 1).support ⊆ (B fun₀ | k => 1).support) →\n    ∀ (order : ℕ) (n : ι) (x : ι →₀ R),\n      x.support ⊆ Finsupp.reachableSupport B order n → (A x).support ⊆ Finsupp.reachableSupport B (order + 1) n",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  (∀ (k : ι), (A (Finsupp.single k 1)).support ⊆ (B (Finsupp.single k 1)).support) →\n    ∀ (order : ℕ) (n : ι) (x : ι →₀ R),\n      x.support ⊆ Finsupp.reachableSupport B order n → (A x).support ⊆ Finsupp.reachableSupport B (order + 1) n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31530,7 +31530,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : NormedField R] {Config : Type u_4} {A B : (Config →₀ R) →ₗ[R] Config →₀ R},\n  (Summable fun n => (A fun₀ | n => 1) n) →\n    (Summable fun n => (B fun₀ | n => 1) n) → Finsupp.tsumTrace (A + B) = Finsupp.tsumTrace A + Finsupp.tsumTrace B",
+    "statement": "∀ {R : Type u_1} [inst : NormedField R] {Config : Type u_4} {A B : (Config →₀ R) →ₗ[R] Config →₀ R},\n  (Summable fun n => (A (Finsupp.single n 1)) n) →\n    (Summable fun n => (B (Finsupp.single n 1)) n) →\n      Finsupp.tsumTrace (A + B) = Finsupp.tsumTrace A + Finsupp.tsumTrace B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31666,7 +31666,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A fun₀ | k => 1) n * (B fun₀ | n => 1) k) →\n    Finsupp.tsumTrace (A ∘ₗ B) = Finsupp.tsumTrace (B ∘ₗ A)",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A (Finsupp.single k 1)) n * (B (Finsupp.single n 1)) k) →\n    Finsupp.tsumTrace (A ∘ₗ B) = Finsupp.tsumTrace (B ∘ₗ A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42064,7 +42064,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {Site : Type u_2} [inst : CommSemiring R] [inst_1 : DecidableEq Site]\n  (K : LocallyFiniteOperator R Site) (x : Site) (c : R), (K.operator fun₀ | x => c) = c • K.column x",
+    "statement": "∀ {R : Type u_1} {Site : Type u_2} [inst : CommSemiring R] [inst_1 : DecidableEq Site]\n  (K : LocallyFiniteOperator R Site) (x : Site) (c : R), K.operator (Finsupp.single x c) = c • K.column x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117276,7 +117276,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (n : ℕ),\n      n ≠ 0 →\n        ↑n.factorial *\n            (PowerSeries.coeff n)\n              (SecondQuantization.Bosonic.grandCanonicalGibbsDysonSeries ε β μ\n                  (SecondQuantization.Bosonic.quarticInteraction g)).logOf =\n          ∑ d, SecondQuantization.Bosonic.QuarticDiagram.dysonThermalAmplitude ε β μ g (↑d) β",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (n : ℕ),\n      n ≠ 0 →\n        ↑n.factorial *\n            (PowerSeries.coeff n)\n              (SecondQuantization.Bosonic.grandCanonicalGibbsDysonSeries ε β μ\n                  (SecondQuantization.Bosonic.quarticInteraction g)).logOf =\n          ∑ d, SecondQuantization.Bosonic.quarticDysonThermalAmplitude ε β μ g (↑d) β",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117322,7 +117322,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {N : ℕ} (S : Finset (Fin N)) (t : ℝ),\n      ↑S.card.factorial *\n          SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff ε β μ\n            (SecondQuantization.Bosonic.quarticInteraction g) S.card t =\n        ∑ d, SecondQuantization.Bosonic.QuarticDiagram.dysonThermalAmplitude ε β μ g d t",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {N : ℕ} (S : Finset (Fin N)) (t : ℝ),\n      ↑S.card.factorial *\n          SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff ε β μ\n            (SecondQuantization.Bosonic.quarticInteraction g) S.card t =\n        ∑ d, SecondQuantization.Bosonic.quarticDysonThermalAmplitude ε β μ g d t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125260,7 +125260,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)),\n  SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph →\n    (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).externallySupportedInteractionPart = T",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)),\n  SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph →\n    (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).externallySupportedInteractionPart = T",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125630,7 +125630,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)) (e : Fin (2 * E)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).externalLabel e = ext.externalLabel e",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (e : Fin (2 * E)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).externalLabel e = ext.externalLabel e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125668,7 +125668,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =\n    Combinatorics.PairingOn.ofSplit (SecondQuantization.Common.externalInsertionSlotLegSplitting h) ext.pairing\n      (Combinatorics.VertexDiagram.flatPairing 2 vac)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =\n    Combinatorics.PairingOn.ofSplit (SecondQuantization.Common.externalInsertionSlotLegSplitting h) ext.pairing\n      (Combinatorics.VertexDiagram.flatPairing 2 vac)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125706,7 +125706,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {E N : ℕ} (T : Finset (Fin N))\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin N → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have splitting :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac).pairingInMixedOrder externalTime σ =\n    Combinatorics.PairingOn.ofSplit splitting ext.pairing (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)",
+    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {E N : ℕ} (T : Finset (Fin N))\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin N → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have splitting :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac).pairingInMixedOrder externalTime σ =\n    Combinatorics.PairingOn.ofSplit splitting ext.pairing (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125800,7 +125800,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)),\n  SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph →\n    ∀ (i : Fin (2 * (2 * S.card + E))),\n      SecondQuantization.Common.ComponentIsVacuum\n          ((SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.componentBlock\n            (SecondQuantization.Common.externalInsertionVertexOfLeg i)) →\n        ∃ q, (SecondQuantization.Common.externalInsertionSlotLegSplitting h) (Sum.inr q) = i",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)),\n  SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph →\n    ∀ (i : Fin (2 * (2 * S.card + E))),\n      SecondQuantization.Common.ComponentIsVacuum\n          ((SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.componentBlock\n            (SecondQuantization.Common.externalInsertionVertexOfLeg i)) →\n        ∃ q, (SecondQuantization.Common.externalInsertionSlotLegSplitting h) (Sum.inr q) = i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125842,7 +125842,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)) (v : ↥S) (hv : ↑v ∈ T),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v = ext.vertexLabel ⟨↑v, hv⟩",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (v : ↥S) (hv : ↑v ∈ T),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v = ext.vertexLabel ⟨↑v, hv⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125890,7 +125890,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)) (v : ↥S) (hv : ↑v ∉ T),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v = vac.vertexLabel ⟨↑v, ⋯⟩",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (v : ↥S) (hv : ↑v ∉ T),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v = vac.vertexLabel ⟨↑v, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125938,7 +125938,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {M : Type u_3} [inst : CommMonoid M]\n  {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)) (w : InternalLabel → M),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexWeight w =\n    ext.vertexWeight w * Combinatorics.VertexDiagram.vertexWeight vac w",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {M : Type u_3} [inst : CommMonoid M]\n  {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (w : InternalLabel → M),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexWeight w =\n    ext.vertexWeight w * vac.vertexWeight w",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -126801,7 +126801,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T))\n  (hd :\n    Combinatorics.PairingOn.IsSplit (SecondQuantization.Common.externalInsertionSlotLegSplitting h)\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing),\n  SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal h\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac) hd =\n    ext",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T))\n  (hd :\n    Combinatorics.PairingOn.IsSplit (SecondQuantization.Common.externalInsertionSlotLegSplitting h)\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing),\n  SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal h\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac) hd =\n    ext",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -126887,7 +126887,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T))\n  (hd :\n    Combinatorics.PairingOn.IsSplit (SecondQuantization.Common.externalInsertionSlotLegSplitting h)\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing),\n  SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum h\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac) hd =\n    vac",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T))\n  (hd :\n    Combinatorics.PairingOn.IsSplit (SecondQuantization.Common.externalInsertionSlotLegSplitting h)\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing),\n  SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum h\n      (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac) hd =\n    vac",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -133230,7 +133230,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)) (v : ↥(S \\ T)),\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac;\n  have B := ⟨d.vertexGraph.componentBlock (SecondQuantization.Common.supportSlotVacuumVertex v), ⋯⟩;\n  B ∈ SecondQuantization.Common.vacuumComponentParts d.vertexGraph",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (v : ↥(S \\ T)),\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac;\n  have B := ⟨d.vertexGraph.componentBlock (SecondQuantization.Common.supportSlotVacuumVertex v), ⋯⟩;\n  B ∈ SecondQuantization.Common.vacuumComponentParts d.vertexGraph",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136397,7 +136397,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ} (T : Finset (Fin n))\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E n T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel n (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac).pairingInMixedOrder externalTime σ =\n    Combinatorics.PairingOn.ofSplit ((localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split)\n      (Combinatorics.PairingOn.transport ext.pairing localFixed)\n      (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ} (T : Finset (Fin n))\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac).pairingInMixedOrder externalTime σ =\n    Combinatorics.PairingOn.ofSplit ((localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split)\n      (Combinatorics.PairingOn.transport ext.pairing localFixed)\n      (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140222,7 +140222,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)) (v : ↥(S \\ T)),\n  SecondQuantization.Common.interactionSector\n      ((SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.componentBlock\n        (SecondQuantization.Common.supportSlotVacuumVertex v)) =\n    (Combinatorics.VertexDiagram.vertexGraph vac).componentBlockOn v",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (v : ↥(S \\ T)),\n  SecondQuantization.Common.interactionSector\n      ((SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.componentBlock\n        (SecondQuantization.Common.supportSlotVacuumVertex v)) =\n    vac.vertexGraph.componentBlockOn v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140315,7 +140315,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T))\n  (C : ↥(Combinatorics.VertexDiagram.vertexGraph vac).componentPartitionOn.parts),\n  SecondQuantization.Common.interactionSector ↑↑(SecondQuantization.Common.slotSplitVacuumComponentPart h ext vac C) =\n    ↑C",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (C : ↥vac.vertexGraph.componentPartitionOn.parts),\n  SecondQuantization.Common.interactionSector ↑↑(SecondQuantization.Common.slotSplitVacuumComponentPart h ext vac C) =\n    ↑C",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142340,7 +142340,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Label : Type u_1} {Field : Type u_2} {N : ℕ} (s : SecondQuantization.Common.Statistics)\n  (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ) {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.QuarticDiagram Label N S) (order : Fin S.card ≃ ↥S) (τ : Fin S.card → ℝ),\n  SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d order τ =\n    Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 d order)\n      (Combinatorics.PairingOn.weight s (Combinatorics.VertexDiagram.pairingInOrder 2 d order)) fun a b =>\n      kernel (Combinatorics.FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)\n        (Combinatorics.FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)",
+    "statement": "∀ {Label : Type u_1} {Field : Type u_2} {N : ℕ} (s : SecondQuantization.Common.Statistics)\n  (field : Label → Fin 4 → ℝ → Field) (kernel : Field → Field → ℂ) {S : Finset (Fin N)}\n  (d : Combinatorics.VertexDiagram (fun x => Fin 4) S) (order : Fin S.card ≃ ↥S) (τ : Fin S.card → ℝ),\n  SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d order τ =\n    Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 d order)\n      (Combinatorics.PairingOn.weight s (Combinatorics.VertexDiagram.pairingInOrder 2 d order)) fun a b =>\n      kernel (Combinatorics.FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)\n        (Combinatorics.FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142655,7 +142655,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T))\n  (hext : SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph)\n  (C : ↥(Combinatorics.VertexDiagram.vertexGraph vac).componentPartitionOn.parts),\n  (SecondQuantization.Common.slotSplitVacuumComponentEquiv h ext vac hext) C =\n    SecondQuantization.Common.slotSplitVacuumComponentPart h ext vac C",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T))\n  (hext : SecondQuantization.Common.HasNoVacuumComponent ext.vertexGraph)\n  (C : ↥vac.vertexGraph.componentPartitionOn.parts),\n  (SecondQuantization.Common.slotSplitVacuumComponentEquiv h ext vac hext) C =\n    SecondQuantization.Common.slotSplitVacuumComponentPart h ext vac C",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159168,7 +159168,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {E n : ℕ} (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have e := (T.orderIsoOfFin ⋯).symm.trans (Equiv.subtypeUnivEquiv ⋯).symm;\n  have vacuumKernel :=\n    SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun v => vac.vertexLabel ((S.orderIsoOfFin ⋯) v)) (σ ∘ f);\n  have vacuumValue :=\n    Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n      (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n        (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n      vacuumKernel;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  StrictAnti (σ ∘ f) →\n    d.dysonFixedTimeAmplitude ε β g externalTime σ =\n      SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude\n          (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e ext) ε β g externalTime (σ ∘ fT) *\n        ((-1) ^ S.card * Combinatorics.VertexDiagram.vertexWeight vac g * vacuumValue)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {E n : ℕ} (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have e := (T.orderIsoOfFin ⋯).symm.trans (Equiv.subtypeUnivEquiv ⋯).symm;\n  have vacuumKernel :=\n    SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun v => vac.vertexLabel ((S.orderIsoOfFin ⋯) v)) (σ ∘ f);\n  have vacuumValue :=\n    Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n      (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n        (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n      vacuumKernel;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  StrictAnti (σ ∘ f) →\n    d.dysonFixedTimeAmplitude ε β g externalTime σ =\n      SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude\n          (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e ext) ε β g externalTime (σ ∘ fT) *\n        ((-1) ^ S.card * vac.vertexWeight g * vacuumValue)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159355,7 +159355,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {m k : ℕ} (shuffle : Combinatorics.SlotShuffle m k)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) (m + k)\n      (Finset.univ \\ shuffle.leftSlots))\n  (σ : Fin (m + k) → ℝ),\n  let S := Finset.univ \\ shuffle.leftSlots;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have x := (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 shuffle.sdiffLeftSlotsOrderEquiv) vac;\n  (-1) ^ S.card * Combinatorics.VertexDiagram.vertexWeight vac g *\n      Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n        (SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun i => vac.vertexLabel ((S.orderIsoOfFin ⋯) i))\n          (σ ∘ f)) =\n    ((-1) ^ k * ∏ i, g (x.1 i)) *\n      SecondQuantization.Fermionic.flatVertexLegPairingEvaluation ε β x.1 (fun i => σ (shuffle.slotEquiv (Sum.inr i)))\n        x.2",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {m k : ℕ} (shuffle : Combinatorics.SlotShuffle m k)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ shuffle.leftSlots)) (σ : Fin (m + k) → ℝ),\n  let S := Finset.univ \\ shuffle.leftSlots;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have x := (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 shuffle.sdiffLeftSlotsOrderEquiv) vac;\n  (-1) ^ S.card * vac.vertexWeight g *\n      Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n        (SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun i => vac.vertexLabel ((S.orderIsoOfFin ⋯) i))\n          (σ ∘ f)) =\n    ((-1) ^ k * ∏ i, g (x.1 i)) *\n      SecondQuantization.Fermionic.flatVertexLegPairingEvaluation ε β x.1 (fun i => σ (shuffle.slotEquiv (Sum.inr i)))\n        x.2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169784,7 +169784,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : NormedField R] (f g : PowerSeries R) (x : R) (n : ℕ),\n  (PowerSeries.coeff n) (f * g) * x ^ n =\n    ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,\n      (PowerSeries.coeff p.1) f * x ^ p.1 * ((PowerSeries.coeff p.2) g * x ^ p.2)",
+    "statement": "∀ {R : Type u_1} [inst : NormedField R] (f g : PowerSeries R) (x : R) (n : ℕ),\n  (PowerSeries.coeff n) (f * g) * x ^ n =\n    ∑ p ∈ Finset.antidiagonal n, (PowerSeries.coeff p.1) f * x ^ p.1 * ((PowerSeries.coeff p.2) g * x ^ p.2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187516,7 +187516,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T)) (x y : ↥(S \\ T)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.Reachable\n      (SecondQuantization.Common.supportSlotVacuumVertex x) (SecondQuantization.Common.supportSlotVacuumVertex y) ↔\n    (Combinatorics.VertexDiagram.vertexGraph vac).Reachable x y",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)) (x y : ↥(S \\ T)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.Reachable\n      (SecondQuantization.Common.supportSlotVacuumVertex x) (SecondQuantization.Common.supportSlotVacuumVertex y) ↔\n    vac.vertexGraph.Reachable x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187648,7 +187648,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : SecondQuantization.Common.QuarticDiagram InternalLabel N (S \\ T))\n  (x y : SecondQuantization.Common.ExternalInsertionVertex E T),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.Reachable\n      ((SecondQuantization.Common.supportSlotVertexEquiv h) (Sum.inl x))\n      ((SecondQuantization.Common.supportSlotVertexEquiv h) (Sum.inl y)) ↔\n    ext.vertexGraph.Reachable x y",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T))\n  (x y : SecondQuantization.Common.ExternalInsertionVertex E T),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph.Reachable\n      ((SecondQuantization.Common.supportSlotVertexEquiv h) (Sum.inl x))\n      ((SecondQuantization.Common.supportSlotVertexEquiv h) (Sum.inl y)) ↔\n    ext.vertexGraph.Reachable x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191709,7 +191709,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (a b : Fin (2 * (2 * T.card + E))),\n  have f := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have leg := SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f);\n  SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg a)))\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg b))) =\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ f) a b",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ) (a b : Fin (2 * (2 * T.card + E))),\n  have f := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have leg := SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f);\n  SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg a)))\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f (leg b))) =\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ f) a b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191754,7 +191754,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac :\n    SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) n (Finset.univ \\ T))\n  (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  have mixedSplit := (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split;\n  have localPairing := Combinatorics.PairingOn.transport ext.pairing localFixed;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have kernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ;\n  have leftKernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ fT);\n  have rightKernel :=\n    SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun v => vac.vertexLabel ((S.orderIsoOfFin ⋯) v)) (σ ∘ f);\n  StrictAnti (σ ∘ f) →\n    Combinatorics.PairingOn.evaluation\n        (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ))\n        kernel =\n      (↑SecondQuantization.Common.Statistics.fermion.zetaInt ^\n          ∑ i, ∑ j, if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) *\n        (Combinatorics.PairingOn.evaluation localPairing\n            (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion localPairing) leftKernel *\n          Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n            (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n              (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n            rightKernel)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  have mixedSplit := (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split;\n  have localPairing := Combinatorics.PairingOn.transport ext.pairing localFixed;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have kernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ;\n  have leftKernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ fT);\n  have rightKernel :=\n    SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun v => vac.vertexLabel ((S.orderIsoOfFin ⋯) v)) (σ ∘ f);\n  StrictAnti (σ ∘ f) →\n    Combinatorics.PairingOn.evaluation\n        (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ))\n        kernel =\n      (↑SecondQuantization.Common.Statistics.fermion.zetaInt ^\n          ∑ i, ∑ j, if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) *\n        (Combinatorics.PairingOn.evaluation localPairing\n            (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion localPairing) leftKernel *\n          Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n            (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n              (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n            rightKernel)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191849,7 +191849,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {N k : ℕ} (S : Finset (Fin N)) (h : S.card = k)\n  (vac : SecondQuantization.Common.QuarticDiagram (SecondQuantization.Common.QuarticVertexLabel Mode) N S)\n  (σ : Fin N → ℝ),\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have x := (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 (S.orderIsoOfFin h).toEquiv) vac;\n  (-1) ^ S.card * Combinatorics.VertexDiagram.vertexWeight vac g *\n      Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n        (SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun i => vac.vertexLabel ((S.orderIsoOfFin ⋯) i))\n          (σ ∘ f)) =\n    ((-1) ^ k * ∏ i, g (x.1 i)) *\n      SecondQuantization.Fermionic.flatVertexLegPairingEvaluation ε β x.1 (fun i => σ ↑((S.orderIsoOfFin h) i)) x.2",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {N k : ℕ} (S : Finset (Fin N)) (h : S.card = k)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) S) (σ : Fin N → ℝ),\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have x := (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 (S.orderIsoOfFin h).toEquiv) vac;\n  (-1) ^ S.card * vac.vertexWeight g *\n      Combinatorics.PairingOn.evaluation (Combinatorics.VertexDiagram.pairingInOrder 2 vac order)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (Combinatorics.VertexDiagram.pairingInOrder 2 vac order))\n        (SecondQuantization.Fermionic.flatVertexLegPairValue ε β (fun i => vac.vertexLabel ((S.orderIsoOfFin ⋯) i))\n          (σ ∘ f)) =\n    ((-1) ^ k * ∏ i, g (x.1 i)) *\n      SecondQuantization.Fermionic.flatVertexLegPairingEvaluation ε β x.1 (fun i => σ ↑((S.orderIsoOfFin h) i)) x.2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
