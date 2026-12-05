@@ -63,20 +63,6 @@ variable {N : ℕ}
 
 /-! ## Time-integrated Dyson amplitudes -/
 
-/-- Fixed-order physical quartic Dyson diagram amplitude. The scalar Dyson sequence coefficient
-contains the ordered-simplex time integration and coupling product, while the diagram contributes
-one concrete bosonic thermal pairing value in the same vertex order. -/
-noncomputable def QuarticDiagram.orderedDysonThermalAmplitude
-    (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {N : ℕ} {S : Finset (Fin N)}
-    (d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S)
-    (order : Common.QuarticVertexOrder S) (t : ℝ) : ℂ :=
-  Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g (fun i => d.vertexLabel (order i)) t *
-    (d.pairingInOrder order).evaluation ((d.pairingInOrder order).weight .boson)
-      (fun a b => freeThermalPairValue (fun i => ε i - μ) β
-        (quarticFreeThermalFieldFamily (fun i => d.vertexLabel (order i)) a)
-        (quarticFreeThermalFieldFamily (fun i => d.vertexLabel (order i)) b))
-
 /-- Physical bosonic vacuum amplitude using the shared Dyson integral with static thermal fields. -/
 noncomputable def QuarticDiagram.dysonThermalAmplitude
     (ε : Mode → ℝ) (β μ : ℝ) (g : QuarticVertexLabel Mode → ℂ)
@@ -155,67 +141,6 @@ theorem grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluat
 
 
 omit [Finite Mode] in
-/-- The physical finite-order bosonic quartic Dyson coefficient is the sum of fixed-order physical
-quartic diagram amplitudes. This is the canonical reindexing of the concrete
-`vertex sequence × pairing` expansion through `Common.quarticDiagramEquivOrderedData`. -/
-theorem grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonThermalAmplitude [Fintype Mode]
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
-    (g : QuarticVertexLabel Mode → ℂ) {N : ℕ} (S : Finset (Fin N))
-    (order : Common.QuarticVertexOrder S) (t : ℝ) :
-    grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
-      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t := by
-  classical
-  let e : (Fin S.card → ↥(Finset.univ : Finset (QuarticVertexLabel Mode))) ≃
-      (Fin S.card → QuarticVertexLabel Mode) :=
-    Equiv.arrowCongr (Equiv.refl (Fin S.card))
-      (Equiv.subtypeUnivEquiv (fun x => Finset.mem_univ x))
-  let F : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card → ℂ := fun x =>
-    Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g x.1 t *
-      x.2.evaluation (x.2.weight .boson)
-        (fun a b =>
-          freeThermalPairValue (fun i => ε i - μ) β
-            (quarticFreeThermalFieldFamily x.1 a)
-            (quarticFreeThermalFieldFamily x.1 b))
-  calc
-    grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
-      ∑ q : Fin S.card → QuarticVertexLabel Mode,
-        Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t *
-          ∑ pairing : Pairing (2 * S.card),
-            pairing.evaluation (pairing.weight .boson)
-              (fun a b =>
-                freeThermalPairValue (fun i => ε i - μ) β
-                  (quarticFreeThermalFieldFamily q a)
-                  (quarticFreeThermalFieldFamily q b)) := by
-        rw [← Equiv.sum_comp e]
-        simpa [quarticInteraction, quarticInteractionOn, Common.fieldInteractionOn,
-          e, Equiv.arrowCongr, Equiv.subtypeUnivEquiv, Function.comp_def] using
-          (grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation
-            (Finset.univ : Finset (QuarticVertexLabel Mode)) ε β μ hpos g S.card t)
-    _ = ∑ q : Fin S.card → QuarticVertexLabel Mode,
-        ∑ pairing : Pairing (2 * S.card),
-          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t *
-            pairing.evaluation (pairing.weight .boson)
-              (fun a b =>
-                freeThermalPairValue (fun i => ε i - μ) β
-                  (quarticFreeThermalFieldFamily q a)
-                  (quarticFreeThermalFieldFamily q b)) := by
-        apply Finset.sum_congr rfl
-        intro q _
-        rw [Finset.mul_sum]
-    _ = ∑ x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card, F x := by
-      rw [Fintype.sum_prod_type]
-    _ = ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        F (Common.quarticDiagramEquivOrderedData order d) :=
-      (Equiv.sum_comp (Common.quarticDiagramEquivOrderedData order) F).symm
-    _ = ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t := by
-      apply Finset.sum_congr rfl
-      intro d _
-      rfl
-
-
-omit [Finite Mode] in
 /-- The total physical quartic-diagram weight is the canonical vertex moment:
 `|S|!` times the convergence-aware bosonic Dyson coefficient. The factorial counts the global
 vertex orders; summing over them retains the ordered-simplex regions needed for subsequent
@@ -229,40 +154,35 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dy
       ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
         QuarticDiagram.dysonThermalAmplitude ε β μ g d t := by
   classical
-  calc
-    (S.card.factorial : ℂ) *
-        grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
-      ∑ _order : Common.QuarticVertexOrder S,
-        grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
-            Fintype.card_fin]
-          simp [nsmul_eq_mul]
-    _ = ∑ order : Common.QuarticVertexOrder S,
-        ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-          QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t := by
-      apply Finset.sum_congr rfl
-      intro order _
-      exact
-        grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_orderedDysonThermalAmplitude
-          ε β μ hpos g S order t
-    _ = ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        ∑ order : Common.QuarticVertexOrder S,
-          QuarticDiagram.orderedDysonThermalAmplitude ε β μ g d order t := by
-      rw [Finset.sum_comm]
-    _ = ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        QuarticDiagram.dysonThermalAmplitude ε β μ g d t := by
-      apply Finset.sum_congr rfl
-      intro d _
-      unfold QuarticDiagram.dysonThermalAmplitude Common.vertexDysonAmplitude
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro order _
-      unfold QuarticDiagram.orderedDysonThermalAmplitude Common.dysonSequenceCoeff
-      simp_rw [Common.orderedVertexPairingEvaluation_eq_quartic]
-      rw [intervalIntegral.orderedSimplexIntegral_smul,
-        Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
-      unfold quarticFreeThermalFieldFamily
-      ring
+  let e : (Fin S.card → ↥(Finset.univ : Finset (QuarticVertexLabel Mode))) ≃
+      (Fin S.card → QuarticVertexLabel Mode) :=
+    Equiv.arrowCongr (Equiv.refl (Fin S.card))
+      (Equiv.subtypeUnivEquiv (fun x => Finset.mem_univ x))
+  have hcoeff :
+      grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card t =
+        ∑ q : Fin S.card → QuarticVertexLabel Mode,
+          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t *
+            ∑ pairing : Pairing (2 * S.card),
+              pairing.evaluation (pairing.weight .boson)
+                (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+                  (quarticFreeThermalFieldFamily q a) (quarticFreeThermalFieldFamily q b)) := by
+    rw [← Equiv.sum_comp e]
+    simpa [quarticInteraction, quarticInteractionOn, Common.fieldInteractionOn,
+      e, Equiv.arrowCongr, Equiv.subtypeUnivEquiv, Function.comp_def] using
+      (grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation
+        (Finset.univ : Finset (QuarticVertexLabel Mode)) ε β μ hpos g S.card t)
+  unfold QuarticDiagram.dysonThermalAmplitude
+  rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData, hcoeff,
+    Fintype.sum_prod_type]
+  apply congrArg (fun z : ℂ => (S.card.factorial : ℂ) * z)
+  apply Finset.sum_congr rfl
+  intro q _
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro pairing _
+  unfold Common.dysonSequenceCoeff quarticFreeThermalFieldFamily
+  rw [intervalIntegral.orderedSimplexIntegral_smul]
+  ring
 
 end
 end Bosonic

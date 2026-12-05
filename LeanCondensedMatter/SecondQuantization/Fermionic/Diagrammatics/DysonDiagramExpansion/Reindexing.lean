@@ -21,56 +21,6 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-! ## Reindexing into a sum over labelled vacuum diagrams -/
 
-/-- Summing fixed-order diagram contributions gives the vertex-label/pairing double sum in canonical
-evaluator form. -/
-theorem sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation
-    {N : ℕ} {S : Finset (Fin N)}
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (order : Common.QuarticVertexOrder S) :
-    ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        d.vertexWeight g * intervalIntegral.orderedSimplexIntegral S.card β
-          (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
-            (d.pairingInOrder order)) =
-      ∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
-        ∑ pairing : Pairing (2 * S.card),
-          intervalIntegral.orderedSimplexIntegral S.card β
-            (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) :=
-  calc
-    ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        d.vertexWeight g * intervalIntegral.orderedSimplexIntegral S.card β
-          (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
-            (d.pairingInOrder order)) =
-      ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-        (fun x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card =>
-          (∏ i, g (x.1 i)) *
-            intervalIntegral.orderedSimplexIntegral S.card β
-              (fun τ => flatVertexLegPairingEvaluation ε β x.1 τ x.2))
-          (Common.quarticDiagramEquivOrderedData order d) :=
-        Finset.sum_congr rfl fun d _ => by
-          simp only [Common.quarticDiagramEquivOrderedData]
-          rw [Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
-          rfl
-    _ = ∑ x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card,
-        (∏ i, g (x.1 i)) *
-          intervalIntegral.orderedSimplexIntegral S.card β
-            (fun τ => flatVertexLegPairingEvaluation ε β x.1 τ x.2) :=
-        Equiv.sum_comp (Common.quarticDiagramEquivOrderedData order)
-          (fun x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) S.card =>
-            (∏ i, g (x.1 i)) *
-              intervalIntegral.orderedSimplexIntegral S.card β
-                (fun τ => flatVertexLegPairingEvaluation ε β x.1 τ x.2))
-    _ = ∑ q : Fin S.card → QuarticVertexLabel Mode,
-        ∑ pairing : Pairing (2 * S.card),
-          (∏ i, g (q i)) *
-            intervalIntegral.orderedSimplexIntegral S.card β
-              (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) :=
-        Fintype.sum_prod_type _
-    _ = ∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
-        ∑ pairing : Pairing (2 * S.card),
-          intervalIntegral.orderedSimplexIntegral S.card β
-            (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) :=
-        Finset.sum_congr rfl fun q _ => (Finset.mul_sum _ _ _).symm
-
 /-- Canonical direction of the Dyson-to-Wick-diagram expansion. -/
 theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude (ε : Mode → ℝ)
     (β : ℝ) (g : QuarticVertexLabel Mode → ℂ) {N : ℕ} (S : Finset (Fin N)) :
@@ -78,36 +28,12 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude 
         (PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) S.card =
       ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S, quarticWickDiagramAmplitude ε β g d := by
+  rw [PowerSeries.egfCoeff, ← sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff ε β g S.card]
   symm
-  rw [dysonVertexMoment_quarticInteraction_eq_sum_vertexLabel_pairingEvaluation]
-  calc
-    (∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S, quarticWickDiagramAmplitude ε β g d) =
-        (-1 : ℂ) ^ S.card * ∑ order : Common.QuarticVertexOrder S,
-          ∑ d : Common.QuarticDiagram (QuarticVertexLabel Mode) N S,
-            d.vertexWeight g * intervalIntegral.orderedSimplexIntegral S.card β
-          (fun τ => flatVertexLegPairingEvaluation ε β (fun i => d.vertexLabel (order i)) τ
-            (d.pairingInOrder order)) := by
-      simp_rw [quarticWickDiagramAmplitude, Common.vertexDysonAmplitude,
-        Common.orderedVertexPairingEvaluation_eq_quartic,
-        Common.sequenceTimeFactor, Finset.prod_const_one, mul_one, mul_assoc, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      rfl
-    _ = (-1 : ℂ) ^ S.card * ∑ order : Common.QuarticVertexOrder S,
-          ∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
-            ∑ pairing : Pairing (2 * S.card),
-              intervalIntegral.orderedSimplexIntegral S.card β
-                (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) := by
-      congr 1
-      exact Finset.sum_congr rfl fun order _ =>
-        sum_vertexWeight_mul_orderedSimplexContribution_eq_pairingEvaluation ε β g order
-    _ = (S.card.factorial : ℂ) * (-1 : ℂ) ^ S.card *
-          ∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
-            ∑ pairing : Pairing (2 * S.card),
-              intervalIntegral.orderedSimplexIntegral S.card β
-                (fun τ => flatVertexLegPairingEvaluation ε β q τ pairing) := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
-        Fintype.card_fin]
-      ring
+  unfold quarticWickDiagramAmplitude
+  rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData]
+  simp only [Common.sequenceTimeFactor, Finset.prod_const_one, mul_one]
+  rfl
 
 
 /-! ## Normalized partition-series moments -/
