@@ -188,7 +188,7 @@ convergence. Thus the finite-broadening radial momentum integral converges to th
 clean local limit profile as `η → 0⁺`. -/
 theorem tendsto_finiteRadialInterbandBastinPairIntegral
     (band : TwoBand) (e v m radius pMax : ℝ)
-    (hm : m ≠ 0) (hpMax : 0 ≤ pMax)
+    (hm : m ≠ 0)
     (hradiusPos : 0 < radius) (hradius : radius < 2 * |m|) :
     Tendsto
       (fun broadening : ℝ =>
