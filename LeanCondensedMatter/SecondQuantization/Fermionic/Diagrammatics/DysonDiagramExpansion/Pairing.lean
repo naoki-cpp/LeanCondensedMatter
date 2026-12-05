@@ -133,9 +133,8 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
                     (legFieldForSequence r legs q τ b))) := by
   classical
   have hkey :=
-    finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction
-      legs ε (fermionEnergy (fun i => ε i - μ)) β g S.card β LinearMap.id
-  simp only [LinearMap.id_comp] at hkey
+    finiteGibbsExpectation_dysonCoeff_fieldInteraction
+      legs ε (fermionEnergy (fun i => ε i - μ)) β g S.card β
   have hcontinuous (q : Fin S.card → Label)
       (pairing : Pairing (r * S.card)) :
       Continuous (fun τ : Fin S.card → ℝ =>

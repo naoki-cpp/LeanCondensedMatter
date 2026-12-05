@@ -26,7 +26,7 @@ Eq. (13), before restoring the remaining physical conductivity normalization. Th
 upstream already include the physical momentum measure `d²p / (2πℏ)²`, so downstream conductivity
 normalization must not attach `momentumMeasurePrefactor hbar` a second time. In the massive-Dirac
 normalization API the remaining scalar boundary is therefore the trace-only
-`bastinStredaTraceConductivityPrefactor`, not `bastinStredaPhysicalMomentumConductivityNormalization`, which would attach a
+`bastinStredaTraceConductivityPrefactor`, not the combined trace-and-momentum normalization, which would attach a
 second momentum measure.
 
 Explicit K0/K1/K2 reductions of the resulting X/Psi antisymmetric radial traces are

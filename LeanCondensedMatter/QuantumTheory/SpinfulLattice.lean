@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.SpinHalf

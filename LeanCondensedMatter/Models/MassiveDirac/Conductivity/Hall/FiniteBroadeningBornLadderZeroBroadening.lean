@@ -28,7 +28,7 @@ open Filter QuantumTheory.Transport
 Středa surface conductivity component. -/
 def finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
     (e v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
-  ((bastinStredaPhysicalMomentumConductivityNormalization hbar : ℝ) : ℂ) *
+  ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ) *
     finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
       e v m probeEnergy disorderStrength hbar pMax
 
@@ -56,7 +56,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSu
   simpa [
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor,
     finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary] using
-    h.const_mul (((bastinStredaPhysicalMomentumConductivityNormalization regime.hbar : ℝ) : ℂ))
+    h.const_mul (((bastinStredaConductivityNormalization regime.hbar (momentumMeasurePrefactor regime.hbar) : ℝ) : ℂ))
 
 end
 

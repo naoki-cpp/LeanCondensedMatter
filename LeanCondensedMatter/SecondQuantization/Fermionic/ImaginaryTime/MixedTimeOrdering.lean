@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.Stable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.Math.Algebra.ScalarExchange
@@ -74,10 +73,14 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion {E n : 
         exact externalFieldOperator_eq_shiftedDispersion ε μ
           (externalTime e) (externalLabel e)
     | inr v =>
-        change Common.interactionPicture (fermionEnergy ε) (quarticVertexOperator (q v))
+        change Common.interactionPicture (fermionEnergy ε) (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v))
           (σ v) = (1 : ℂ) • Common.interactionPicture
-            (fermionEnergy (fun k => ε k - μ)) (quarticVertexOperator (q v)) (σ v)
-        rw [one_smul, interactionPicture_quarticVertexOperator_sub_chemicalPotential ε μ]
+            (fermionEnergy (fun k => ε k - μ)) (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
+        rw [one_smul]
+        exact Common.interactionPicture_numberConservingVertex_sub_chemicalPotential
+          fermionEnergy create annihilate ε μ (σ v) (q v)
+          (fun η => imaginaryTimeEvolve_create η (σ v))
+          (fun η => imaginaryTimeEvolve_annihilate η (σ v))
   have hscalar :
       ((orderedExternalInsertionTimedEvents externalTime σ).map a).prod =
         externalFieldFamilyChemicalPotentialFactor μ externalLabel externalTime := by

@@ -76,6 +76,31 @@ theorem heisenbergEvolve_fieldProduct
       heisenbergEvolve_ladderOperator energy ε create annihilate τ (legs q l)
         hcreate hannihilate)
 
+/-- The interaction-picture evolution of a number-conserving vertex is unchanged
+by a uniform chemical-potential shift, for any ladder representation with the
+free-energy eigenoperator laws. -/
+theorem interactionPicture_numberConservingVertex_sub_chemicalPotential
+    (energy : (Mode → ℝ) → Config → ℝ)
+    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (ε : Mode → ℝ) (μ τ : ℝ) {k : ℕ} (q : NumberConservingVertexLabel Mode k)
+    (hcreate : ∀ η i, heisenbergEvolve (energy η) τ (create i) =
+      Complex.exp ((τ : ℂ) * (η i : ℂ)) • create i)
+    (hannihilate : ∀ η i, heisenbergEvolve (energy η) τ (annihilate i) =
+      Complex.exp (-(τ : ℂ) * (η i : ℂ)) • annihilate i) :
+    interactionPicture (energy ε)
+        (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) τ =
+      interactionPicture (energy (fun i => ε i - μ))
+        (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) τ := by
+  have hevolve (η : Mode → ℝ) :
+      interactionPicture (energy η)
+          (fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q) τ =
+        vertexTimeFactor η NumberConservingVertexLabel.localLeg q τ •
+          fieldVertexOperator create annihilate NumberConservingVertexLabel.localLeg q :=
+    heisenbergEvolve_fieldProduct (energy η) η create annihilate
+      NumberConservingVertexLabel.localLeg q τ (hcreate η) (hannihilate η)
+  rw [hevolve ε, hevolve (fun i => ε i - μ)]
+  simp only [vertexTimeFactor, q.totalEnergyShift_sub_chemicalPotential ε μ]
+
 end
 end Common
 end SecondQuantization

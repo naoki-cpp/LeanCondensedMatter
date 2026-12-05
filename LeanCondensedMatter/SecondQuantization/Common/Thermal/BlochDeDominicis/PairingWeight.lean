@@ -122,11 +122,9 @@ theorem Pairing.weight_ofSplit_eq_positionInversions_mul (s : Statistics)
           if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *
         (left.weight s * right.weight s) := by
   simp only [PairingOn.weight]
-  rw [PairingOn.ofSplit_crossingCount_eq_left_add_right_add_inter
-    e left right hleft hright, pow_add, pow_add]
   rw [zetaInt_pow_eq_of_mod_two_eq s
-    (PairingOn.ofSplitInterSectorCrossingCount_mod_two_eq_positionInversions
-      e left right)]
+    (PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions
+      e left right hleft hright), pow_add, pow_add]
   ac_rfl
 
 /-- The signed evaluation of two independently paired sectors factorizes into their

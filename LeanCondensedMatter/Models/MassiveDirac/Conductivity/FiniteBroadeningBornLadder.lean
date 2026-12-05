@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
-import LeanCondensedMatter.Transport.Streda.PhysicalMomentum2DNormalization
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand
 
 set_option linter.style.header false
@@ -33,7 +34,7 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceCo
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) :
     ConductivityTensor (Fin 2) where
   component := fun measured source =>
-    ((bastinStredaPhysicalMomentumConductivityNormalization hbar : ℝ) : ℂ) *
+    ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ) *
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral
         measured source e v m probeEnergy broadening disorderStrength hbar pMax
 

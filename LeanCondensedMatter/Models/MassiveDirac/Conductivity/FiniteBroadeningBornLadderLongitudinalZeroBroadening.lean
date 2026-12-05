@@ -27,7 +27,7 @@ open Filter QuantumTheory.Transport
 Born-Dyson Středa surface conductivity. -/
 def finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
     (e v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
-  ((bastinStredaPhysicalMomentumConductivityNormalization hbar : ℝ) : ℂ) *
+  ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ) *
     finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary
       e v m probeEnergy disorderStrength hbar pMax
 
@@ -56,7 +56,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDresse
   simpa [
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor,
     finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary] using
-    h.const_mul (((bastinStredaPhysicalMomentumConductivityNormalization regime.hbar : ℝ) : ℂ))
+    h.const_mul (((bastinStredaConductivityNormalization regime.hbar (momentumMeasurePrefactor regime.hbar) : ℝ) : ℂ))
 
 end
 

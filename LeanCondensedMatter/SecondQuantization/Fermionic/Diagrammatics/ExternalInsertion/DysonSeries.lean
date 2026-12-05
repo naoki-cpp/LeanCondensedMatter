@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 
@@ -85,7 +84,7 @@ noncomputable def partitionFunctionNormalizedExternalInsertionDysonSeries {E : �
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   externalInsertionDysonSeries ε β g externalLabel externalTime *
     (PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g)))⁻¹
+      (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)))⁻¹
 
 
 

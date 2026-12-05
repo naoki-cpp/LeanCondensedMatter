@@ -3,7 +3,6 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.QuarticInteraction
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 set_option linter.style.header false
@@ -97,28 +96,6 @@ theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
   simpa using
     Common.heisenbergEvolve_eq_smul_of_carriesShift
       (fermionEnergy ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
-
-/-- A uniform chemical-potential shift leaves the imaginary-time evolution of a
-number-conserving quartic vertex unchanged. -/
-theorem interactionPicture_quarticVertexOperator_sub_chemicalPotential
-    (ε : Mode → ℝ) (μ τ : ℝ) (q : QuarticVertexLabel Mode) :
-    Common.interactionPicture (fermionEnergy ε) (quarticVertexOperator q) τ =
-      Common.interactionPicture (fermionEnergy (fun k => ε k - μ))
-        (quarticVertexOperator q) τ := by
-  have hevolve (η : Mode → ℝ) :
-      Common.interactionPicture (fermionEnergy η) (quarticVertexOperator q) τ =
-        Common.vertexTimeFactor η Common.quarticLocalLeg q τ • quarticVertexOperator q :=
-    Common.heisenbergEvolve_fieldProduct (fermionEnergy η) η
-      create annihilate Common.quarticLocalLeg q τ (imaginaryTimeEvolve_create η τ)
-      (imaginaryTimeEvolve_annihilate η τ)
-  have hshift :
-      Common.FieldLabel.totalEnergyShift (fun k => ε k - μ) (Common.quarticLocalLeg q) =
-        Common.FieldLabel.totalEnergyShift ε (Common.quarticLocalLeg q) := by
-    simp [Common.FieldLabel.totalEnergyShift, Common.quarticLocalLeg,
-      Common.NumberConservingVertexLabel.localLeg_two, Fin.sum_univ_succ]
-    ring
-  rw [hevolve ε, hevolve (fun k => ε k - μ)]
-  simp only [Common.vertexTimeFactor, hshift]
 
 end Fermionic
 end SecondQuantization
