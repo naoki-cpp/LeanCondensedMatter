@@ -86,26 +86,26 @@ theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ
     orderedVertexPairingEvaluation (Leg := fun _ : Label => Fin 4) s field kernel d order τ =
       (d.pairingInOrder order).evaluation ((d.pairingInOrder order).weight s)
         (fun a b =>
-          kernel (orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
-            (orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)) := by
+          kernel (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
+            (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)) := by
   classical
   let e (n : ℕ) : Fin (2 * (2 * n)) ≃ Lex (Σ _ : Fin n, Fin 4) :=
-    (orderedQuarticLegEquiv n).trans ((Equiv.sigmaEquivProd (Fin n) (Fin 4)).symm.trans toLex)
+    (FiniteIndex.evenBlockEquiv 2 n).trans ((Equiv.sigmaEquivProd (Fin n) (Fin 4)).symm.trans toLex)
   have hmono (n : ℕ) : StrictMono (e n) := by
     intro p q hpq
     change Sigma.Lex (· < ·) (fun _ : Fin n => (· < ·))
-      (⟨(orderedQuarticLegEquiv n p).1, (orderedQuarticLegEquiv n p).2⟩ : Σ _ : Fin n, Fin 4)
-      (⟨(orderedQuarticLegEquiv n q).1, (orderedQuarticLegEquiv n q).2⟩ : Σ _ : Fin n, Fin 4)
+      (⟨(FiniteIndex.evenBlockEquiv 2 n p).1, (FiniteIndex.evenBlockEquiv 2 n p).2⟩ : Σ _ : Fin n, Fin 4)
+      (⟨(FiniteIndex.evenBlockEquiv 2 n q).1, (FiniteIndex.evenBlockEquiv 2 n q).2⟩ : Σ _ : Fin n, Fin 4)
     rcases (FiniteIndex.blockEquiv_lt_iff
       (by ring : 2 * (2 * n) = n * 4) p q).1 hpq with h | ⟨h, hl⟩
     · exact Sigma.Lex.left _ _ h
-    · change (orderedQuarticLegEquiv n p).1 = (orderedQuarticLegEquiv n q).1 at h
+    · change (FiniteIndex.evenBlockEquiv 2 n p).1 = (FiniteIndex.evenBlockEquiv 2 n q).1 at h
       rw [h]
       exact Sigma.Lex.right _ _ hl
   let v : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) → ℂ :=
     fun a b => kernel
-      (orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
-      (orderedQuarticLegFamily (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)
+      (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
+      (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)
   symm
   calc
     (d.pairingInOrder order).evaluation ((d.pairingInOrder order).weight s) v =
@@ -121,7 +121,7 @@ theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ
       apply congrArg (fun K => (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
         (((VertexDiagram.orderedDataEquiv order) d).2.weight s) K)
       funext a b
-      simp only [v, e, orderedQuarticLegFamily, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
+      simp only [v, e, FiniteIndex.evenBlockFamily, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
       rfl
 
 variable {α Label Field : Type*} {Leg : Label → Type*}
@@ -205,16 +205,16 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
           (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
             intervalIntegral.orderedSimplexIntegral S.card t
               (fun τ => x.2.evaluation (x.2.weight s)
-                (fun a b => kernel (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) a)
-                  (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) b)) *
+                (fun a b => kernel (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) a)
+                  (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) b)) *
                 sequenceTimeFactor f x.1 τ) := by
   classical
   let A : OrderedQuarticDiagramData L S.card → ℂ := fun x =>
     (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
       intervalIntegral.orderedSimplexIntegral S.card t
         (fun τ => x.2.evaluation (x.2.weight s)
-          (fun a b => kernel (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) a)
-            (orderedQuarticLegFamily (fun i l => field (x.1 i) l (τ i)) b)) *
+          (fun a b => kernel (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) a)
+            (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) b)) *
           sequenceTimeFactor f x.1 τ)
   change _ = (S.card.factorial : ℂ) * ∑ x, A x
   simp_rw [vertexDysonAmplitude, orderedVertexPairingEvaluation_eq_quartic, Finset.mul_sum]

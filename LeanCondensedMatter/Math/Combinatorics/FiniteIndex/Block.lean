@@ -1,4 +1,5 @@
 import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.OfFn
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 
@@ -149,6 +150,27 @@ theorem blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq {total n k : ℕ}
     (blockEquiv hcard).symm p < (blockEquiv hcard).symm q ↔ p.2 < q.2 := by
   have hlex := blockEquiv_lt_iff hcard ((blockEquiv hcard).symm p) ((blockEquiv hcard).symm q)
   simpa [h] using hlex
+
+/-- Row-major coordinates for blocks of any even width, in pair-count notation. -/
+def evenBlockEquiv (r n : ℕ) : Fin (2 * (r * n)) ≃ Fin n × Fin (2 * r) :=
+  blockEquiv (by ac_rfl)
+
+/-- Flatten a family with even local width in row-major order. -/
+def evenBlockFamily {α : Type*} (r : ℕ) {n : ℕ}
+    (f : Fin n → Fin (2 * r) → α) : Fin (2 * (r * n)) → α :=
+  fun p => f (evenBlockEquiv r n p).1 (evenBlockEquiv r n p).2
+
+/-- Flatten blocks over an arbitrary finite set, using its chosen finite enumeration. -/
+noncomputable def evenBlockFinsetEquiv {α : Type*} (r : ℕ) (S : Finset α) :
+    Fin (2 * (r * S.card)) ≃ ↥S × Fin (2 * r) :=
+  (evenBlockEquiv r S.card).trans (((finCongr (Fintype.card_coe S)).symm.trans
+    (Fintype.equivFin (↥S)).symm).prodCongr (Equiv.refl (Fin (2 * r))))
+
+/-- Reindex the blocks by a given enumeration of the finite set. -/
+noncomputable def evenBlockReindex {α : Type*} (r : ℕ) (S : Finset α) {k : ℕ}
+    (order : Fin k ≃ ↥S) : Fin (2 * (r * k)) ≃ Fin (2 * (r * S.card)) :=
+  (evenBlockEquiv r k).trans
+    ((order.prodCongr (Equiv.refl (Fin (2 * r)))).trans (evenBlockFinsetEquiv r S).symm)
 
 end FiniteIndex
 end Combinatorics

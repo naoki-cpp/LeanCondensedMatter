@@ -36,7 +36,7 @@ local instance instDecidableEqBosonicDysonPairing : DecidableEq Mode := Classica
 /-- Flatten `n` ordered quartic vertices into their `4 n` free thermal field labels. -/
 noncomputable def quarticFreeThermalFieldFamily {n : ℕ}
     (q : Fin n → QuarticVertexLabel Mode) : Fin (2 * (2 * n)) → FreeThermalField Mode :=
-  Common.orderedQuarticLegFamily fun i l => Common.quarticLocalLeg (q i) l
+  FiniteIndex.evenBlockFamily 2 fun i l => Common.quarticLocalLeg (q i) l
 
 /-- Ordered algebraic product of all local legs of a finite list of quartic vertices. -/
 private noncomputable def quarticFreeThermalOrderedProduct {n : ℕ}

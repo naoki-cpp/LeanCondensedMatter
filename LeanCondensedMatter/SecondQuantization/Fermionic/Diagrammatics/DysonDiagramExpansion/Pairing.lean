@@ -28,7 +28,7 @@ sequence and time assignment. -/
 noncomputable def quarticLegFieldForSequence {n : ℕ}
     (q : Fin n → QuarticVertexLabel Mode) (τ : Fin n → ℝ) (p : Fin (2 * (2 * n))) :
     TimedField Mode :=
-  let slotLeg := Common.orderedQuarticLegEquiv n p
+  let slotLeg := FiniteIndex.evenBlockEquiv 2 n p
   ⟨τ slotLeg.1, Common.quarticLocalLeg (q slotLeg.1) slotLeg.2⟩
 
 section PairEvaluation
@@ -63,9 +63,9 @@ theorem continuous_quarticLegPairingEvaluation {n : ℕ}
   simpa only [quarticLegFieldForSequence] using
     (continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
       (pairing.weight Common.Statistics.fermion)
-      (fun p => Common.quarticLocalLeg (q (Common.orderedQuarticLegEquiv n p).1)
-          (Common.orderedQuarticLegEquiv n p).2)
-      (fun p (τ : Fin n → ℝ) => τ (Common.orderedQuarticLegEquiv n p).1)
+      (fun p => Common.quarticLocalLeg (q (FiniteIndex.evenBlockEquiv 2 n p).1)
+          (FiniteIndex.evenBlockEquiv 2 n p).2)
+      (fun p (τ : Fin n → ℝ) => τ (FiniteIndex.evenBlockEquiv 2 n p).1)
       (fun p => continuous_apply _))
 
 end PairEvaluation
@@ -87,7 +87,7 @@ private theorem prod_timedFieldOperator_quarticLegFieldForSequence
   intro n q τ
   simp_rw [quarticLegFieldForSequence, timedFieldOperator_eq_imaginaryTimeEvolve]
   change
-    (List.ofFn (Common.orderedQuarticLegFamily
+    (List.ofFn (FiniteIndex.evenBlockFamily 2
       (fun i : Fin n => fun l : Fin 4 =>
         Common.heisenbergEvolve (fermionEnergy ε) (τ i)
           ((Common.quarticLocalLeg (q i) l).ladderOperator create annihilate)))).prod =

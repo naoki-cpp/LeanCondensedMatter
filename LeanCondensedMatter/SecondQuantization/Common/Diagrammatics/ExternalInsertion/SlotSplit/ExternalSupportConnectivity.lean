@@ -61,14 +61,14 @@ private theorem supportSlotVertex_of_right_leg (h : T ⊆ S)
     (i : Fin (2 * (2 * (S \ T).card))) :
     externalInsertionVertexOfLeg
         (externalInsertionSlotLegSplitting (E := E) h (Sum.inr i)) =
-      supportSlotVertexEquiv (E := E) h (Sum.inr ((quarticLegEquiv (S \ T) i).1)) := by
+      supportSlotVertexEquiv (E := E) h (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) i).1)) := by
   change
     externalInsertionVertexOfLeg
         (externalInsertionSlotLegSplitting (E := E) h (Sum.inr i)) =
-      (Sum.inr (subsetSumSdiffEquiv h (Sum.inr ((quarticLegEquiv (S \ T) i).1))) :
+      (Sum.inr (subsetSumSdiffEquiv h (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) i).1))) :
         ExternalInsertionVertex E S)
   rw [subsetSumSdiffEquiv_inr_apply]
-  obtain ⟨p, rfl⟩ := (quarticLegEquiv (S \ T)).symm.surjective i
+  obtain ⟨p, rfl⟩ := (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm.surjective i
   obtain ⟨v, l⟩ := p
   rw [externalInsertionSlotLegSplitting_right_interaction]
   simp [externalInsertionVertexOfLeg]
@@ -82,17 +82,17 @@ and vacuum vertex graphs. -/
 noncomputable def supportSlotVertexGraphIso :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
       (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph := by
-  have hvac : vac.flatPairing.vertexGraph (fun p => (quarticLegEquiv (S \ T) p).1) = vac.vertexGraph := by
-    let e := (quarticLegEquiv (S \ T)).trans
+  have hvac : vac.flatPairing.vertexGraph (fun p => (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) p).1) = vac.vertexGraph := by
+    let e := (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).trans
       (Equiv.sigmaEquivProd ↥(S \ T) (Fin 4)).symm
     ext u v
     exact (PairingOn.vertexGraphTransportIso vac.pairing e.symm Sigma.fst
-      (fun p => (quarticLegEquiv (S \ T) p).1) (Equiv.refl _) (fun p => by
-        change (quarticLegEquiv (S \ T) (e.symm p)).1 = p.1
+      (fun p => (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) p).1) (Equiv.refl _) (fun p => by
+        change (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) (e.symm p)).1 = p.1
         simp [e])).map_rel_iff'
   let iso := PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
     ext.pairing vac.flatPairing
-    (externalInsertionVertexOfLeg (E := E) (S := T)) (fun p => (quarticLegEquiv (S \ T) p).1)
+    (externalInsertionVertexOfLeg (E := E) (S := T)) (fun p => (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) p).1)
     (supportSlotVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
     (by
       intro i

@@ -31,7 +31,7 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let split :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (orderedLegToDiagramLeg S order)).trans
+        (FiniteIndex.evenBlockReindex 2 S order)).trans
         (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     let mixedSplit :=
@@ -60,7 +60,7 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) ≃
         Fin (2 * (2 * n + E)) :=
     ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-      (orderedLegToDiagramLeg S order)).trans
+      (FiniteIndex.evenBlockReindex 2 S order)).trans
       (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
       (finCongr (by simp)).symm
   let fixedCount : ℕ :=
