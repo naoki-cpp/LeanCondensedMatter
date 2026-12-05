@@ -111,14 +111,13 @@ theorem conductivityYX_eq_conventional_add_torque :
       σ { measured := J hopping.operator, source := F B, observableVariation := J (-B) } +
       σ { measured := P hopping.operator, source := F B, observableVariation := P (-B) } := by
   intro X m B F many data ψ J P σ
-  have hH : many.hamiltonian.1 = F hopping.operator := rfl
   have hB : F B = boundedDirectionalCurrent
       (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ) :=
     F.map_smul _ _
   have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
     ⟨6, by norm_num⟩ many
     (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
-    F hopping.operator X m B hH (7 / 10) (1 / 5) (by norm_num)
+    F hopping.operator X m B rfl (7 / 10) (1 / 5) (by norm_num)
   dsimp only at h
   rw [hB] at h
   rw [hB]
