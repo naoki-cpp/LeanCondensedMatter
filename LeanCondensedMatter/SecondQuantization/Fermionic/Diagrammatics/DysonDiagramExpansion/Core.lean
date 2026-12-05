@@ -49,8 +49,8 @@ omit [Fintype Mode] in
 /-- Joint continuity of the matrix coefficients of the field-vertex interaction-picture
 sequence. The Common scalar-time-factor decomposition reduces this to continuity of a finite
 product of exponentials, without a finite-mode assumption. -/
-theorem continuous_matrixCoeff_fieldVertexSequenceInteractionPicture {Label : Type*} {r : ℕ}
-    (legs : Label → Fin r → Common.FieldLabel Mode) (ε : Mode → ℝ) :
+theorem continuous_matrixCoeff_fieldVertexSequenceInteractionPicture {Label : Type*} {width : Label → ℕ}
+    (legs : ∀ q : Label, Fin (width q) → Common.FieldLabel Mode) (ε : Mode → ℝ) :
     ∀ (n : ℕ) (q : Fin n → Label) (k n' : Occupation Mode),
       Continuous (fun τ : Fin n → ℝ => Common.matrixCoeff
         (Common.sequenceInteractionPicture (fermionEnergy ε)
@@ -80,8 +80,8 @@ theorem continuous_matrixCoeff_fieldVertexSequenceInteractionPicture {Label : Ty
 configuration energy. Dyson evolution continues to use the physical `fermionEnergy ε`;
 the Gibbs energy is an independent input, permitting explicit-μ specializations. -/
 theorem finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction
-    {Label : Type*} [Fintype Label] {r : ℕ}
-    (legs : Label → Fin r → Common.FieldLabel Mode)
+    {Label : Type*} [Fintype Label] {width : Label → ℕ}
+    (legs : ∀ q : Label, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (energy : Occupation Mode → ℝ) (β : ℝ)
     (g : Label → ℂ) :
     ∀ (n : ℕ) (t : ℝ) (L : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode),

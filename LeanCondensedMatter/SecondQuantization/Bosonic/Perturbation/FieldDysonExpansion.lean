@@ -34,8 +34,8 @@ bare operator product multiplied by its scalar ordered-simplex Dyson coefficient
 
 The ambient mode type need not be finite, and no infinite Gibbs sum/integral interchange is used. -/
 theorem dysonCoeff_fieldInteractionOn_eq_sum
-    {Label : Type*} {width : ℕ} (legs : Label → Fin width → Common.FieldLabel Mode)
-    (support : Finset (Label))
+    {Label : Type*} {width : Label → ℕ} (legs : ∀ q : Label, Fin (width q) → Common.FieldLabel Mode)
+    (support : Finset Label)
     (ε : Mode → ℝ) (g : Label → ℂ) :
     ∀ (n : ℕ) (t : ℝ),
       Common.dysonCoeff (freeEigenvalue ε) (Common.fieldInteractionOn support create annihilate legs g) n t =
@@ -54,9 +54,9 @@ theorem dysonCoeff_fieldInteractionOn_eq_sum
 
 /-- Every finitely supported bosonic field interaction belongs to the free-Gibbs domain. -/
 theorem fieldInteractionOn_mem_grandCanonicalGibbsDomain
-    [Fintype Mode] {Label : Type*} {width : ℕ}
-    (legs : Label → Fin width → Common.FieldLabel Mode)
-    (support : Finset (Label))
+    [Fintype Mode] {Label : Type*} {width : Label → ℕ}
+    (legs : ∀ q : Label, Fin (width q) → Common.FieldLabel Mode)
+    (support : Finset Label)
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
     (g : Label → ℂ) :
     Common.fieldInteractionOn support create annihilate legs g ∈ grandCanonicalGibbsDomain ε β μ := by

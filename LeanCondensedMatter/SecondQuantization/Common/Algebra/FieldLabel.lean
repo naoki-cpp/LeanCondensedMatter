@@ -111,17 +111,17 @@ theorem NumberConservingVertexLabel.localLeg_two (q : QuarticVertexLabel Mode) :
   funext l
   fin_cases l <;> rfl
 
-/-- Ordered product for a vertex described by any finite family of ladder fields. -/
-noncomputable abbrev fieldVertexOperator {Label : Type*} {r : ℕ}
+/-- Ordered product for a vertex described by a finite family of ladder fields, whose width may depend on its label. -/
+noncomputable abbrev fieldVertexOperator {Label : Type*} {width : Label → ℕ}
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (legs : Label → Fin r → FieldLabel Mode) (q : Label) :
+    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (q : Label) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   orderedOperatorProduct (fun l : FieldLabel Mode => l.ladderOperator create annihilate) (legs q)
 
-/-- Interaction on a finite set of labels, with no restriction on the ambient label type. -/
-noncomputable def fieldInteractionOn {Label : Type*} {r : ℕ} (support : Finset Label)
+/-- Interaction on a finite set of labels with label-dependent local widths. -/
+noncomputable def fieldInteractionOn {Label : Type*} {width : Label → ℕ} (support : Finset Label)
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (legs : Label → Fin r → FieldLabel Mode) (g : Label → ℂ) :
+    (legs : ∀ q : Label, Fin (width q) → FieldLabel Mode) (g : Label → ℂ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
   ∑ q ∈ support, g q • fieldVertexOperator create annihilate legs q
 
