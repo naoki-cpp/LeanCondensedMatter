@@ -10008,7 +10008,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut leg : α),\n  p cut ∧ ¬p (P.partner cut) ∨ p (P.partner cut) ∧ ¬p cut →\n    leg = cut ∨ leg = P.partner cut → p leg → leg = P.facingLeg p cut",
     "standardAxioms": [
       "Classical.choice",
@@ -10016,7 +10016,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -10027,16 +10027,12 @@
     "docString": "A member of a pair crossing a predicate boundary is its facing endpoint. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10657,7 +10653,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -10669,8 +10665,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
-      "SecondQuantization.Common.TwoPointDiagram.isInteriorLeg_ne_intervalFacingLeg"
+      "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.facingLeg_eq_or_partner",
@@ -10679,10 +10674,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
-      "SecondQuantization.Common.TwoPointDiagram.isInteriorLeg_ne_intervalFacingLeg"
+      "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11102,6 +11096,7 @@
       "Combinatorics.PairingOn.ofSplit_reindex",
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitLeft_ofSplit",
+      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "dependencies": [
@@ -11116,9 +11111,10 @@
       "Combinatorics.PairingOn.ofSplit_reindex",
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitLeft_ofSplit",
+      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11155,6 +11151,7 @@
       "Combinatorics.PairingOn.ofSplit_reindex",
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitRight_ofSplit",
+      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
     "dependencies": [
@@ -11167,9 +11164,10 @@
       "Combinatorics.PairingOn.ofSplit_reindex",
       "Combinatorics.PairingOn.ofSplit_splitLeft_splitRight",
       "Combinatorics.PairingOn.splitRight_ofSplit",
+      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitNormalizedPairs.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12550,7 +12548,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -12562,17 +12560,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.ofSplit_partner_inl",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external"
+      "Combinatorics.PairingOn.ofSplit_partner_inl"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.ofSplit_partner_inl",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external"
+      "Combinatorics.PairingOn.ofSplit_partner_inl"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -12592,7 +12588,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -12604,17 +12600,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.ofSplit_partner_inr",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior"
+      "Combinatorics.PairingOn.ofSplit_partner_inr"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.ofSplit_partner_inr",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior"
+      "Combinatorics.PairingOn.ofSplit_partner_inr"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -12808,8 +12802,6 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairing_partner",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_partner_equiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl",
@@ -12838,15 +12830,13 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairing_partner",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_external",
-      "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_partner_equiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inr",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
-    "compiledConsumerCount": 25,
+    "compiledConsumerCount": 23,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127948,8 +127938,7 @@
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_partner_external"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.sumCongr_partner_inl",
-      "Combinatorics.PairingOn.transport_partner"
+      "Combinatorics.PairingOn.ofSplit_partner_inl"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -127993,8 +127982,7 @@
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_partner_interior_ambient"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.sumCongr_partner_inr",
-      "Combinatorics.PairingOn.transport_partner"
+      "Combinatorics.PairingOn.ofSplit_partner_inr"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -128416,7 +128404,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -128435,8 +128423,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.intervalBoundaryInteriorLegEquiv"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128534,7 +128524,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later cut : Fin (2 * (2 * S.card + 1))),\n  SecondQuantization.Common.twoPointVertexOfLeg cut ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut) ∉ d.verticesBetweenCuts earlier later ∨\n      SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner cut) ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg cut ∉ d.verticesBetweenCuts earlier later →\n    SecondQuantization.Common.twoPointVertexOfLeg (d.intervalFacingLeg earlier later cut) ∈\n        d.verticesBetweenCuts earlier later ∧\n      SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner (d.intervalFacingLeg earlier later cut)) ∉\n        d.verticesBetweenCuts earlier later",
     "standardAxioms": [
       "Classical.choice",
@@ -128542,7 +128532,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -128553,18 +128543,14 @@
     "docString": "Exactly one of the two endpoints of a cut lies in the interval if and only\nif the selected interval-facing leg is inside and its partner is outside. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128837,46 +128823,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later cut leg : Fin (2 * (2 * S.card + 1))),\n  cut = earlier ∨ cut = later → d.IsInteriorLeg earlier later leg → leg ≠ d.intervalFacingLeg earlier later cut",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.isInteriorLeg_ne_intervalFacingLeg",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
-    "externalAxioms": [],
-    "docString": "Interior legs cannot coincide with either boundary-facing representative.\nThis is the disjointness complement to the exhaustive interval-leg classification. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later leg : Fin (2 * (2 * S.card + 1))),\n  d.IsInteriorLeg earlier later leg ↔ d.IsInteriorLeg earlier later (d.pairing.partner leg)",
     "standardAxioms": [
@@ -129131,47 +129077,6 @@
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
     "compiledConsumerCount": 9,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later leg : Fin (2 * (2 * S.card + 1))),\n  SecondQuantization.Common.twoPointVertexOfLeg earlier ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner earlier) ∉\n          d.verticesBetweenCuts earlier later ∨\n      SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner earlier) ∈ d.verticesBetweenCuts earlier later ∧\n        SecondQuantization.Common.twoPointVertexOfLeg earlier ∉ d.verticesBetweenCuts earlier later →\n    SecondQuantization.Common.twoPointVertexOfLeg later ∈ d.verticesBetweenCuts earlier later ∧\n          SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner later) ∉\n            d.verticesBetweenCuts earlier later ∨\n        SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner later) ∈ d.verticesBetweenCuts earlier later ∧\n          SecondQuantization.Common.twoPointVertexOfLeg later ∉ d.verticesBetweenCuts earlier later →\n      (SecondQuantization.Common.twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later ↔\n        d.IsInteriorLeg earlier later leg ∨\n          leg = d.intervalFacingLeg earlier later earlier ∨ leg = d.intervalFacingLeg earlier later later)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
-    "externalAxioms": [],
-    "docString": "Every leg incident to the interval is either paired to another interior\nleg or is one of the two uniquely identified, interval-facing boundary legs.\nThis is an exhaustive partition at the level of ambient flattened legs,\nbefore replacing the boundary propagators with new external legs. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.eq_facingLeg_of_mem",
-      "SecondQuantization.Common.TwoPointDiagram.intervalFacingLeg_mem_and_partner_not_mem"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
