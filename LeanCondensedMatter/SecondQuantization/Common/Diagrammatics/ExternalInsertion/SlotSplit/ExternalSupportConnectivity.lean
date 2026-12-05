@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportDecomposition
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Diagram
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 
 set_option linter.style.header false

@@ -109,7 +109,7 @@ The bosonic physical Dyson connected theorem uses the same normalized finite-set
 `MultiplicativeWeight` machinery directly. The Dyson-to-diagram expansion and series-to-object-moment identity are in
 `Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing`, with the physical endpoint in
 `Bosonic.Diagrammatics.LinkedCluster`. Both statistics use the shared vacuum amplitude and
-component factorization in `Common.Diagrammatics.Quartic.Factorization.DysonAmplitude`. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
+component factorization in `Common.Diagrammatics.VertexDysonAmplitude`. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
 every fixed perturbation order through finite thermal-field expansions. Statistics
 enter only in concrete moment realizations, pairing weights, and amplitudes. This does not yet give a
 genuine analytic bosonic partition function: the missing step is all-order interacting convergence

@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
 import Mathlib.Logic.Equiv.Sum
 import Mathlib.Order.Partition.Finpartition
 import Mathlib.Data.Finset.Sort
