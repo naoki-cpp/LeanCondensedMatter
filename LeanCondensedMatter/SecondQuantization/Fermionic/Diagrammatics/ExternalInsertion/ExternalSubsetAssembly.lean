@@ -308,7 +308,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
       (InternalLabel := QuarticVertexLabel Mode) →
         ExternalInsertionWickDiagram Mode E n :=
     fun F => layout.assembleDiagram S F.1
-  let order : Combinatorics.FamilySlotShuffleTo size n → QuarticVertexOrder S :=
+  let order : Combinatorics.FamilySlotShuffleTo size n → (Fin S.card ≃ ↥S) :=
     fun τ => (S.orderIsoOfFin rfl).toEquiv.trans
       (fullInteractionSlotEquiv (σ.ambientRelabel τ)).symm
   have hlabels (F : layout.ConnectedBlockFamily

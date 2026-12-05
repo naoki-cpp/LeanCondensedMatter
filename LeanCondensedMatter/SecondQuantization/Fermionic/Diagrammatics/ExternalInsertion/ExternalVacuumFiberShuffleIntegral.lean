@@ -31,7 +31,7 @@ private theorem quarticVacuumDysonFactor_orderIsoOfFin
     {N k : ℕ} (S : Finset (Fin N)) (h : S.card = k)
     (vac : QuarticDiagram (QuarticVertexLabel Mode) N S)
     (σ : Fin N → ℝ) :
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
     let x : OrderedQuarticDiagramData (QuarticVertexLabel Mode) k :=
       quarticDiagramEquivOrderedData (S.orderIsoOfFin h).toEquiv vac
@@ -58,7 +58,7 @@ theorem externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
       ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots))
     (σ : Fin (m + k) → ℝ) :
     let S := (Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots
-    let order : QuarticVertexOrder S := (S.orderIsoOfFin rfl).toEquiv
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin (m + k) := fun i => (S.orderIsoOfFin rfl i).1
     let x : OrderedQuarticDiagramData (QuarticVertexLabel Mode) k :=
       quarticDiagramEquivOrderedData shuffle.sdiffLeftSlotsOrderEquiv vac

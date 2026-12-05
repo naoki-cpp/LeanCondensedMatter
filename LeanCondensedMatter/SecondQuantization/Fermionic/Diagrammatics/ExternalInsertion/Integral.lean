@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.OwnerSlotCongr
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
@@ -51,7 +51,7 @@ noncomputable def ExternalInsertionWickDiagram.orderedDysonAmplitude
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
-    (order : QuarticVertexOrder (Finset.univ : Finset (Fin n))) : ℂ :=
+    (order : (Fin (Finset.univ : Finset (Fin n)).card ≃ ↥(Finset.univ : Finset (Fin n)))) : ℂ :=
   intervalIntegral.orderedSimplexIntegral
     (Finset.univ : Finset (Fin n)).card β
     (fun τ =>
@@ -116,7 +116,7 @@ theorem ExternalInsertionWickDiagram.orderedDysonAmplitude_slotCongr
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ)
-    (order : QuarticVertexOrder (Finset.univ : Finset (Fin n))) :
+    (order : (Fin (Finset.univ : Finset (Fin n)).card ≃ ↥(Finset.univ : Finset (Fin n)))) :
     d.orderedDysonAmplitude ε β g externalTime order =
       ExternalInsertionWickDiagram.orderedDysonAmplitude (d.slotCongr e) ε β g externalTime
         (order.trans e) := by

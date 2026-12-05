@@ -1,9 +1,9 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Core.Ordered
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic
 
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.Quartic.Factorization.DysonAmplitude
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
 
 set_option linter.style.header false
 
