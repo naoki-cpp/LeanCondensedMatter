@@ -103,11 +103,11 @@ The permutation-weighted reduction remains in `Permutation.PairingBridge`.
 image, including its partner compatibility and uniqueness. `PerfectPairing.Split` applies these
 laws to the two summand injections; assembly and the binary split equivalence remain there.
 
-`PerfectPairing.SplitNormalizedPairs` owns the normalized-pair equivalence, endpoint orientation,
-and product factorization for an arbitrary binary position splitting. It does not import crossing
-geometry. `PerfectPairing.SplitCrossing` uses that equivalence to decompose crossing counts and
-identify the between-sector crossing parity with position-inversion parity. Strict monotonicity
-is required only when identifying within-sector counts with local pairing counts.
+`PerfectPairing.SplitNormalizedPairs` owns the normalized-pair equivalence for arbitrary binary
+position splittings and the endpoint-order law for increasing transported endpoints. It does not
+import crossing geometry. Products use `PairingOn.prod_pairs_eq_prod_of_equiv` directly.
+`PerfectPairing.SplitCrossing` uses the endpoint-order law and strict local monotonicity to express
+global crossing parity as the sum of local crossing parities and position-inversion parity.
 
 The within-sector crossing sums use `PairingOn.sum_sum_crosses_map_eq_crossingCount`, obtained by
 reindexing the normalized-pair crossing count and applying `crosses_map_iff`.
