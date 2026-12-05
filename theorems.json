@@ -67741,7 +67741,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_orderedXY_momentumIntegral",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningWeakDisorder",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
     "externalAxioms": [],
     "docString": "The fixed-cutoff zero-broadening ordered source-`.y` Středa momentum-integral response has a\nfinite one-sided weak-disorder limit. ",
     "directWrapperTargetModule": null,
@@ -67871,7 +67871,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_momentum_integral",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningWeakDisorder",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
     "externalAxioms": [],
     "docString": "After the fixed-cutoff zero-broadening boundary is formed, multiplying the longitudinal Středa\nmomentum integral by the disorder strength gives a finite weak-disorder limit. ",
     "directWrapperTargetModule": null,
@@ -86731,7 +86731,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryTransverseWeakDisorder",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
     "externalAxioms": [],
     "docString": "The transverse component of the zero-broadening dressed-current vector carries the same first\nnonvanishing weak-disorder coefficient as the transverse ladder action. In the repository\n`Gᴿ Γ Gᴬ` orientation, this is the scaled transverse coefficient entering the dressed-current\nstructure compared with Ado et al., EPL 111, 37004 (2015), Eq. (11). The retarded/advanced-order\nsign and disorder-normalization conversion to Ado's `F² B` convention remain downstream. ",
     "directWrapperTargetModule": null,
@@ -87421,7 +87421,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryTransverseWeakDisorder",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
     "externalAxioms": [],
     "docString": "At fixed cutoff beyond the metallic shell, the transverse action of the zero-broadening solved\nladder divided by `W` has a finite one-sided weak-disorder limit. ",
     "directWrapperTargetModule": null,
@@ -87437,7 +87437,8 @@
       "QuantumTheory.Transport.inPlaneLadderAction_apply_y",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_x",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_y",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant"
+      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -181828,7 +181829,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero"
@@ -181837,9 +181839,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
