@@ -11,47 +11,14 @@ components, canonically distinguished by the external vertices. The source-side
 component blocks of two such cuts are comparable by inclusion, without choosing
 a path from external vertex zero to external vertex one.
 
-The key elementary fact is that deleting an edge whose endpoints both lie
-outside the connected component of a root cannot change which vertices the
-root reaches. It is kept private here until a general graph-level consumer
-requires it.
+The proof uses the general graph reachability lemma for deleting an edge outside
+a root's connected component.
 -/
 
 namespace SecondQuantization
 namespace Common
 
 variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
-
-/-- A walk reachable from a root cannot use an edge whose two endpoints
-are outside the root's connected component. -/
-private theorem reachable_deleteEdges_of_endpoints_outside
-    {V : Type*} (G : SimpleGraph V) (removed : Sym2 V)
-    (root a b target : V)
-    (ha : ¬ (G.deleteEdges {removed}).Reachable root a)
-    (hb : ¬ (G.deleteEdges {removed}).Reachable root b)
-    (h : (G.deleteEdges {removed}).Reachable root target) :
-    (G.deleteEdges {s(a, b)}).Reachable root target := by
-  let H := G.deleteEdges {removed}
-  have transport {u v : V} (p : H.Walk u v)
-      (hu : H.Reachable root u) :
-      (G.deleteEdges {s(a, b)}).Reachable u v := by
-    induction p with
-    | nil =>
-        exact SimpleGraph.Reachable.refl _
-    | @cons u v w hadj p ih =>
-        have hv : H.Reachable root v :=
-          hu.trans (SimpleGraph.Adj.reachable hadj)
-        have hadj' : (G.deleteEdges {s(a, b)}).Adj u v := by
-          have hG : G.Adj u v := (SimpleGraph.deleteEdges_adj).1 hadj |>.1
-          apply (SimpleGraph.deleteEdges_adj).2
-          refine ⟨hG, ?_⟩
-          intro hbad
-          have heq : s(u, v) = s(a, b) := Set.mem_singleton_iff.mp hbad
-          rcases (Sym2.eq_iff).1 heq with ⟨hua, _⟩ | ⟨hub, _⟩
-          · exact ha (hua ▸ hu)
-          · exact hb (hub ▸ hu)
-        exact (SimpleGraph.Adj.reachable hadj').trans (ih hv)
-  exact h.elim fun p => transport p (SimpleGraph.Reachable.refl root)
 
 /-- The source-side components of any two external-separating propagators are
 nested. This statement includes the case when both legs name the same paired
@@ -95,7 +62,7 @@ theorem TwoPointDiagram.externalSource_componentBlocks_comparable
       (ha : ¬ H₁.Reachable root a)
       (hb : ¬ H₁.Reachable root b)
       (hv : H₁.Reachable root v) : H₂.Reachable root v := by
-    have hr := reachable_deleteEdges_of_endpoints_outside
+    have hr := SimpleGraph.reachable_deleteEdges_of_endpoints_outside
       d.vertexGraph e₁ root a b v
       (by simpa only [hdel₁] using ha)
       (by simpa only [hdel₁] using hb)
