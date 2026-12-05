@@ -67,6 +67,10 @@ def files_matching(root: Path, pattern: str) -> Iterator[Path]:
 
 
 def lean_files(root: Path) -> Iterator[Path]:
+    """Yield Lean sources under a directory or a single Lean source file."""
+    if root.is_file() and root.suffix == ".lean":
+        yield root
+        return
     yield from files_matching(root, "*.lean")
 
 

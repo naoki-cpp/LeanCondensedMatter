@@ -324,7 +324,7 @@ def check_scoped_graph_coverage(errors: list[str], scoped: ScopedImportGraph, *,
     matched_prefixes: set[str] = set()
     checked_paths: set[Path] = set()
     for source_root in scoped.source_roots:
-        if not source_root.is_dir():
+        if not (source_root.is_dir() or (source_root.is_file() and source_root.suffix == ".lean")):
             continue
         for path in lean_files(source_root):
             if path in checked_paths:
@@ -362,7 +362,7 @@ def check_scoped_import_graphs(errors: list[str], spec_path: Path, *, root: Path
     for scoped in graphs:
         check_scoped_graph_coverage(errors, scoped, root=root)
         for source_root in scoped.source_roots:
-            if not source_root.is_dir():
+            if not (source_root.is_dir() or (source_root.is_file() and source_root.suffix == ".lean")):
                 errors.append(
                     f"scoped architecture graph `{scoped.id}` has missing source root: "
                     f"{source_root.relative_to(root)}"

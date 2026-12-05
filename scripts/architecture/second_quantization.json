@@ -73,7 +73,7 @@
       "id": "fermionicResponsibility",
       "sourceRoots": [
         "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra",
-        "LeanCondensedMatter/SecondQuantization/Fermionic/Field",
+        "LeanCondensedMatter/SecondQuantization/Fermionic/Field.lean",
         "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice",
         "LeanCondensedMatter/SecondQuantization/Fermionic/Transport",
         "LeanCondensedMatter/SecondQuantization/Fermionic/Validation"
