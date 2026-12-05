@@ -97,6 +97,16 @@ def NumberConservingVertexLabel.localLeg {k : ℕ} (q : NumberConservingVertexLa
   Fin.addCases (fun i => .creation (q.creationModes i))
     (fun i => .annihilation (q.annihilationModes i.rev))
 
+/-- Subtracting a uniform chemical potential from the dispersion does not change
+the energy shift of a vertex with equally many creation and annihilation fields. -/
+theorem NumberConservingVertexLabel.totalEnergyShift_sub_chemicalPotential {k : ℕ}
+    (q : NumberConservingVertexLabel Mode k) (ε : Mode → ℝ) (μ : ℝ) :
+    FieldLabel.totalEnergyShift (fun i => ε i - μ) q.localLeg =
+      FieldLabel.totalEnergyShift ε q.localLeg := by
+  simp [FieldLabel.totalEnergyShift, Fin.sum_univ_add,
+    NumberConservingVertexLabel.localLeg, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+  ring
+
 /-- A two-body interaction vertex is the k = 2 specialization. -/
 abbrev QuarticVertexLabel (Mode : Type*) := NumberConservingVertexLabel Mode 2
 
