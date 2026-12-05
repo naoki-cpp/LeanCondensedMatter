@@ -864,6 +864,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
