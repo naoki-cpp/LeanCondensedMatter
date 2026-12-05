@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.Algebra.Lie.OfAssociative
 
 set_option linter.style.header false
