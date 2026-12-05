@@ -157,6 +157,8 @@ theorem finiteTimeGeometricConductivity_linearMixing
         rw [hDirection i, hDirection j]
         simp only [C, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply,
           ← Complex.coe_smul, Finset.smul_sum, smul_smul]
+        rw [Finset.sum_comm]
+        simp only [mul_comm]
   intro σ i j
   exact finiteTimeGibbsConductivity_linearMixing system W.symm
     (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hHinv)
