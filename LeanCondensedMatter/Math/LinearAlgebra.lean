@@ -3,9 +3,8 @@ import LeanCondensedMatter.Math.LinearAlgebra.Eigenspace.Conjugation
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
 import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
