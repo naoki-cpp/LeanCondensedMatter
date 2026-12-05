@@ -117,20 +117,6 @@ noncomputable def shiftTransportSource
     rw [B.balance]
     abel
 
-@[simp]
-theorem shiftTransportSource_transport
-    (B : FluxBalanceLaw δ Q d) (K : T →ₗ[R] O)
-    (hK : Function.FactorsThrough K d) :
-    (B.shiftTransportSource K hK).transport = B.transport + K :=
-  rfl
-
-@[simp]
-theorem shiftTransportSource_source
-    (B : FluxBalanceLaw δ Q d) (K : T →ₗ[R] O)
-    (hK : Function.FactorsThrough K d) :
-    (B.shiftTransportSource K hK).source = B.source - K :=
-  rfl
-
 end TransportSourceAmbiguity
 
 end FluxBalanceLaw
