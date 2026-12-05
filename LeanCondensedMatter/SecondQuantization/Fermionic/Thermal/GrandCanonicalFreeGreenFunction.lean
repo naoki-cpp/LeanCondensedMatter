@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeGibbsContraction
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.TwoPoint
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 
 set_option linter.style.header false
 
@@ -27,7 +27,7 @@ noncomputable def grandCanonicalFreeGreenFunction (ε : Mode → ℝ) (β μ : �
     (i j : Mode) (τ τ' : ℝ) : ℂ :=
   - Common.finiteGibbsExpectation
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-      (twoPointTimeOrderedProduct ε i j τ τ')
+      (timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ')
 
 /-! ## Closed forms of the free thermal Green function -/
 
@@ -40,10 +40,11 @@ theorem grandCanonicalFreeGreenFunction_of_gt_self (ε : Mode → ℝ) (β μ : 
   rw [grandCanonicalFreeGreenFunction]
   change -(Common.finiteGibbsExpectationLinearMap
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (twoPointTimeOrderedProduct ε i i τ τ') = _
+    (timeOrderedExternalFields ε (.annihilation i) (.creation i) τ τ') = _
   have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hAC
-  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_gt _ _ _ h,
+  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
+    externalFieldOperator_creation, Common.timeOrderedProduct_of_gt _ _ _ h,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, LinearMap.smul_comp,
     LinearMap.comp_smul, smul_smul,
     map_smul, smul_eq_mul,
@@ -61,12 +62,13 @@ theorem grandCanonicalFreeGreenFunction_of_lt_self (ε : Mode → ℝ) (β μ : 
   rw [grandCanonicalFreeGreenFunction]
   change -(Common.finiteGibbsExpectationLinearMap
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (twoPointTimeOrderedProduct ε i i τ τ') = _
+    (timeOrderedExternalFields ε (.annihilation i) (.creation i) τ τ') = _
   have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hAC
   have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hCA
-  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_of_lt _ _ _ h, Common.Statistics.zetaInt_fermion,
+  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
+    externalFieldOperator_creation, Common.timeOrderedProduct_of_lt _ _ _ h, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one, neg_one_smul,
     map_neg, neg_neg,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, LinearMap.smul_comp,
@@ -84,12 +86,13 @@ theorem grandCanonicalFreeGreenFunction_self_time_self (ε : Mode → ℝ) (β �
   rw [grandCanonicalFreeGreenFunction]
   change -(Common.finiteGibbsExpectationLinearMap
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (twoPointTimeOrderedProduct ε i i τ τ) = _
+    (timeOrderedExternalFields ε (.annihilation i) (.creation i) τ τ) = _
   have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hAC
   have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hCA
-  rw [twoPointTimeOrderedProduct, Common.timeOrderedProduct_self_time, Common.Statistics.zetaInt_fermion,
+  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
+    externalFieldOperator_creation, Common.timeOrderedProduct_self_time, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
   simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, ← Complex.exp_add,
@@ -111,13 +114,14 @@ theorem grandCanonicalFreeGreenFunction_of_ne (ε : Mode → ℝ) (β μ : ℝ) 
   rw [grandCanonicalFreeGreenFunction]
   change -(Common.finiteGibbsExpectationLinearMap
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (twoPointTimeOrderedProduct ε i j τ τ') = _
+    (timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ') = _
   have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i j
   simp only [Common.finiteGibbsExpectation] at hAC
   have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i j
   simp only [Common.finiteGibbsExpectation] at hCA
-  unfold twoPointTimeOrderedProduct Common.timeOrderedProduct
-  rw [imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
+  unfold timeOrderedExternalFields Common.timeOrderedProduct
+  rw [externalFieldOperator_annihilation, externalFieldOperator_creation,
+    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
   split_ifs with hτ hτ'
   · simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
     rw [hAC, ite_eq_right hij]
