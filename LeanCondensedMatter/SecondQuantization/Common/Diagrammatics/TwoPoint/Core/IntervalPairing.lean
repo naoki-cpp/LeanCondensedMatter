@@ -459,7 +459,7 @@ theorem TwoPointDiagram.intervalBlock_partner_interior_ambient
         ((d.interiorPairing earlier later).partner i).2.1⟩ :
         {leg : Fin (2 * (2 * S.card + 1)) //
           twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) at h
-  simpa only [d.interiorPairing_partner_val earlier later i] using h
+  simpa only [TwoPointDiagram.interiorPairing, Combinatorics.PairingOn.restrict_partner_val] using h
 
 end PartnerCorrespondence
 

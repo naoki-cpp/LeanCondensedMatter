@@ -180,4 +180,78 @@ theorem PairingOn.sigmaCongrRight_sigmaFiberPairing
   simpa only [PairingOn.sigmaCongrRight_partner] using
     (P.sigmaFiberPairing_partner h i x).symm
 
+/-- Choose the endpoint of a pair facing a predicate, when one exists.
+For a pair crossing its boundary the chosen endpoint is unique. -/
+noncomputable def PairingOn.facingLeg {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (cut : α) : α := by
+  classical
+  exact if p cut then cut else P.partner cut
+
+/-- The chosen endpoint belongs to the predicate and its partner does not,
+provided exactly one endpoint of the pair belongs to it. -/
+theorem PairingOn.facingLeg_mem_and_partner_not_mem {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (cut : α)
+    (h : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut)) :
+    p (P.facingLeg p cut) ∧ ¬ p (P.partner (P.facingLeg p cut)) := by
+  classical
+  unfold PairingOn.facingLeg
+  split_ifs with hc
+  · rcases h with ⟨_, hout⟩ | ⟨_, hout⟩
+    · exact ⟨hc, hout⟩
+    · exact False.elim (hout hc)
+  · rcases h with ⟨hin, _⟩ | ⟨hin, hout⟩
+    · exact False.elim (hc hin)
+    · rw [P.partner_involutive cut]
+      exact ⟨hin, hout⟩
+
+/-- A member of a pair crossing a predicate boundary is its facing endpoint. -/
+theorem PairingOn.eq_facingLeg_of_mem {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (cut leg : α)
+    (h : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut))
+    (hpair : leg = cut ∨ leg = P.partner cut) (hmem : p leg) :
+    leg = P.facingLeg p cut := by
+  classical
+  rcases hpair with rfl | rfl
+  · simp [PairingOn.facingLeg, hmem]
+  · have hn : ¬ p cut := by
+      rcases h with ⟨_, hout⟩ | ⟨_, hout⟩
+      · exact False.elim (hout hmem)
+      · exact hout
+    simp [PairingOn.facingLeg, hn]
+
+/-- The chosen endpoint lies in the original pair. -/
+theorem PairingOn.facingLeg_eq_or_partner {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (cut : α) :
+    P.facingLeg p cut = cut ∨ P.facingLeg p cut = P.partner cut := by
+  classical
+  unfold PairingOn.facingLeg
+  split_ifs
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+/-- A leg outside a pair cannot be its facing endpoint. -/
+theorem PairingOn.ne_facingLeg_of_ne_pair {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (cut leg : α) (h : leg ≠ cut) (hp : P.partner leg ≠ cut) :
+    leg ≠ P.facingLeg p cut := by
+  intro heq
+  rcases P.facingLeg_eq_or_partner p cut with hc | hc
+  · exact h (heq.trans hc)
+  · exact hp (by rw [heq, hc, P.partner_partner])
+
+/-- Choosing endpoints of distinct pairs gives distinct legs. -/
+theorem PairingOn.facingLeg_ne_of_pair_ne {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (a b : α) (hne : a ≠ b) (hpne : P.partner a ≠ b) :
+    P.facingLeg p a ≠ P.facingLeg p b := by
+  apply P.ne_facingLeg_of_ne_pair p b
+  · rcases P.facingLeg_eq_or_partner p a with h | h
+    · rw [h]
+      exact hne
+    · rw [h]
+      exact hpne
+  · rcases P.facingLeg_eq_or_partner p a with h | h
+    · rw [h]
+      exact hpne
+    · rw [h, P.partner_partner]
+      exact hne
+
 end Combinatorics
