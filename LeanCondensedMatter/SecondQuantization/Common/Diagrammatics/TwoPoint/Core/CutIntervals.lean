@@ -330,24 +330,13 @@ theorem TwoPointDiagram.isInteriorLeg_partner_iff
     (earlier later leg : Fin (2 * (2 * S.card + 1))) :
     d.IsInteriorLeg earlier later leg ↔
       d.IsInteriorLeg earlier later (d.pairing.partner leg) := by
+  simp only [IsInteriorLeg, d.pairing.partner_partner]
   constructor
   · rintro ⟨hmem, he, hpe, hl, hpl⟩
-    have hmem' :=
-      (d.verticesBetweenCuts_partner_iff earlier later leg he hpe hl hpl).1 hmem
-    refine ⟨hmem', hpe, ?_, hpl, ?_⟩
-    · rw [d.pairing.partner_involutive leg]
-      exact he
-    · rw [d.pairing.partner_involutive leg]
-      exact hl
-  · rintro ⟨hmem, hpe, he', hpl, hl'⟩
-    have he : leg ≠ earlier := by
-      rw [d.pairing.partner_involutive leg] at he'
-      exact he'
-    have hl : leg ≠ later := by
-      rw [d.pairing.partner_involutive leg] at hl'
-      exact hl'
-    exact ⟨(d.verticesBetweenCuts_partner_iff earlier later leg he hpe hl hpl).2
-      (by simpa only [d.pairing.partner_involutive] using hmem),
+    exact ⟨(d.verticesBetweenCuts_partner_iff earlier later leg he hpe hl hpl).1 hmem,
+      hpe, he, hpl, hl⟩
+  · rintro ⟨hmem, hpe, he, hpl, hl⟩
+    exact ⟨(d.verticesBetweenCuts_partner_iff earlier later leg he hpe hl hpl).2 hmem,
       he, hpe, hl, hpl⟩
 
 /-- The ambient perfect pairing, restricted to uncut legs of the interval.
@@ -362,20 +351,6 @@ noncomputable def TwoPointDiagram.interiorPairing
       {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg} :=
   d.pairing.restrict (d.IsInteriorLeg earlier later)
     (d.isInteriorLeg_partner_iff earlier later)
-
-/-- Restricting to the interval leaves the partner of every interior leg
-unchanged as an ambient flattened leg. -/
-theorem TwoPointDiagram.interiorPairing_partner_val
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later : Fin (2 * (2 * S.card + 1)))
-    (leg : {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg}) :
-    ((d.interiorPairing earlier later).partner leg :
-      {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg}).1 =
-        d.pairing.partner leg := by
-  simpa only [TwoPointDiagram.interiorPairing] using
-    d.pairing.restrict_partner_val (d.IsInteriorLeg earlier later)
-      (d.isInteriorLeg_partner_iff earlier later) leg
-
 
 /-- For the later of two nested cuts, exactly one paired endpoint lies inside
 the interval: the endpoint on its source-external side. The cut is represented
@@ -495,13 +470,11 @@ theorem TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides
 /-- Choose the interval-facing leg of a paired cut by membership in the
 canonical intermediate vertex region, rather than by a path orientation.
 For a boundary cut, the interval-facing leg is unique. -/
-noncomputable def TwoPointDiagram.intervalFacingLeg
+noncomputable abbrev TwoPointDiagram.intervalFacingLeg
     (d : TwoPointDiagram ExternalLabel InternalLabel N S)
     (earlier later cut : Fin (2 * (2 * S.card + 1))) :
-    Fin (2 * (2 * S.card + 1)) := by
-  classical
-  exact if twoPointVertexOfLeg cut ∈ d.verticesBetweenCuts earlier later
-    then cut else d.pairing.partner cut
+    Fin (2 * (2 * S.card + 1)) :=
+  d.pairing.facingLeg (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) cut
 
 /-- Exactly one of the two endpoints of a cut lies in the interval if and only
 if the selected interval-facing leg is inside and its partner is outside. -/
@@ -518,74 +491,8 @@ theorem TwoPointDiagram.intervalFacingLeg_mem_and_partner_not_mem
     twoPointVertexOfLeg (d.intervalFacingLeg earlier later cut) ∈
         d.verticesBetweenCuts earlier later ∧
       twoPointVertexOfLeg (d.pairing.partner (d.intervalFacingLeg earlier later cut)) ∉
-        d.verticesBetweenCuts earlier later := by
-  classical
-  unfold TwoPointDiagram.intervalFacingLeg
-  split_ifs with h
-  · rcases hends with ⟨_, hout⟩ | ⟨_, hout⟩
-    · exact ⟨h, hout⟩
-    · exact False.elim (hout h)
-  · rcases hends with ⟨hin, _⟩ | ⟨hin, hout⟩
-    · exact False.elim (h hin)
-    · rw [d.pairing.partner_involutive cut]
-      exact ⟨hin, hout⟩
-
-/-- The interval-facing representative of a propagator is always one of its
-two paired legs. -/
-theorem TwoPointDiagram.intervalFacingLeg_eq_cut_or_partner
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later cut : Fin (2 * (2 * S.card + 1))) :
-    d.intervalFacingLeg earlier later cut = cut ∨
-      d.intervalFacingLeg earlier later cut = d.pairing.partner cut := by
-  classical
-  unfold TwoPointDiagram.intervalFacingLeg
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-/-- For a boundary propagator with exactly one endpoint in the interval,
-the facing leg is independent of which paired leg names that propagator. -/
-theorem TwoPointDiagram.intervalFacingLeg_partner
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later cut : Fin (2 * (2 * S.card + 1)))
-    (hends :
-      (twoPointVertexOfLeg cut ∈ d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg (d.pairing.partner cut) ∉
-            d.verticesBetweenCuts earlier later) ∨
-        (twoPointVertexOfLeg (d.pairing.partner cut) ∈
-            d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg cut ∉ d.verticesBetweenCuts earlier later)) :
-    d.intervalFacingLeg earlier later (d.pairing.partner cut) =
-      d.intervalFacingLeg earlier later cut := by
-  classical
-  unfold TwoPointDiagram.intervalFacingLeg
-  rcases hends with ⟨hin, hout⟩ | ⟨hin, hout⟩
-  · simp [hin, hout]
-  · simp [hin, hout]
-
-/-- A leg of a boundary propagator belonging to the interval is necessarily
-the canonical interval-facing representative. -/
-theorem TwoPointDiagram.intervalBoundaryLeg_eq_facing
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (earlier later cut leg : Fin (2 * (2 * S.card + 1)))
-    (hends :
-      (twoPointVertexOfLeg cut ∈ d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg (d.pairing.partner cut) ∉
-            d.verticesBetweenCuts earlier later) ∨
-        (twoPointVertexOfLeg (d.pairing.partner cut) ∈
-            d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg cut ∉ d.verticesBetweenCuts earlier later))
-    (hpair : leg = cut ∨ leg = d.pairing.partner cut)
-    (hmem : twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) :
-    leg = d.intervalFacingLeg earlier later cut := by
-  classical
-  rcases hpair with rfl | rfl
-  · simp [TwoPointDiagram.intervalFacingLeg, hmem]
-  · have hnot : twoPointVertexOfLeg cut ∉ d.verticesBetweenCuts earlier later := by
-      rcases hends with ⟨_, hout⟩ | ⟨_, hout⟩
-      · exact False.elim (hout hmem)
-      · exact hout
-    simp [TwoPointDiagram.intervalFacingLeg, hnot]
+        d.verticesBetweenCuts earlier later :=
+  d.pairing.facingLeg_mem_and_partner_not_mem (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) cut hends
 
 /-- Every leg incident to the interval is either paired to another interior
 leg or is one of the two uniquely identified, interval-facing boundary legs.
@@ -617,7 +524,7 @@ theorem TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary
   · intro hmem
     by_cases he : leg = earlier
     · exact Or.inr (Or.inl
-        (d.intervalBoundaryLeg_eq_facing earlier later earlier leg hEarlier
+        (d.pairing.eq_facingLeg_of_mem (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) earlier leg hEarlier
           (Or.inl he) hmem))
     by_cases hpe : d.pairing.partner leg = earlier
     · have hleg : leg = d.pairing.partner earlier := by
@@ -626,11 +533,11 @@ theorem TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary
             (d.pairing.partner_involutive leg).symm
           _ = d.pairing.partner earlier := congrArg d.pairing.partner hpe
       exact Or.inr (Or.inl
-        (d.intervalBoundaryLeg_eq_facing earlier later earlier leg hEarlier
+        (d.pairing.eq_facingLeg_of_mem (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) earlier leg hEarlier
           (Or.inr hleg) hmem))
     by_cases hl : leg = later
     · exact Or.inr (Or.inr
-        (d.intervalBoundaryLeg_eq_facing earlier later later leg hLater
+        (d.pairing.eq_facingLeg_of_mem (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) later leg hLater
           (Or.inl hl) hmem))
     by_cases hpl : d.pairing.partner leg = later
     · have hleg : leg = d.pairing.partner later := by
@@ -639,7 +546,7 @@ theorem TwoPointDiagram.mem_verticesBetweenCuts_iff_interior_or_boundary
             (d.pairing.partner_involutive leg).symm
           _ = d.pairing.partner later := congrArg d.pairing.partner hpl
       exact Or.inr (Or.inr
-        (d.intervalBoundaryLeg_eq_facing earlier later later leg hLater
+        (d.pairing.eq_facingLeg_of_mem (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) later leg hLater
           (Or.inr hleg) hmem))
     exact Or.inl ⟨hmem, he, hpe, hl, hpl⟩
   · rintro (hinterior | hleft | hright)
@@ -658,19 +565,8 @@ theorem TwoPointDiagram.intervalFacingLeg_ne_of_pair_ne
     (hne : earlier ≠ later)
     (hpne : d.pairing.partner earlier ≠ later) :
     d.intervalFacingLeg earlier later earlier ≠
-      d.intervalFacingLeg earlier later later := by
-  intro h
-  rcases d.intervalFacingLeg_eq_cut_or_partner earlier later earlier with ha | ha
-  · rcases d.intervalFacingLeg_eq_cut_or_partner earlier later later with hb | hb
-    · exact hne (ha.symm.trans (h.trans hb))
-    · have h' : earlier = d.pairing.partner later :=
-        ha.symm.trans (h.trans hb)
-      apply hpne
-      exact (congrArg d.pairing.partner h').trans
-        (d.pairing.partner_involutive later)
-  · rcases d.intervalFacingLeg_eq_cut_or_partner earlier later later with hb | hb
-    · exact hpne (ha.symm.trans (h.trans hb))
-    · exact hne (d.pairing.partner.injective (ha.symm.trans (h.trans hb)))
+      d.intervalFacingLeg earlier later later :=
+  d.pairing.facingLeg_ne_of_pair_ne (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) earlier later hne hpne
 
 /-- Interior legs cannot coincide with either boundary-facing representative.
 This is the disjointness complement to the exhaustive interval-leg classification. -/
@@ -680,17 +576,16 @@ theorem TwoPointDiagram.isInteriorLeg_ne_intervalFacingLeg
     (hcut : cut = earlier ∨ cut = later)
     (hinterior : d.IsInteriorLeg earlier later leg) :
     leg ≠ d.intervalFacingLeg earlier later cut := by
-  intro heq
   rcases hinterior with ⟨_, he, hpe, hl, hpl⟩
-  rcases d.intervalFacingLeg_eq_cut_or_partner earlier later cut with hf | hf
-  · rcases hcut with rfl | rfl
-    · exact he (heq.trans hf)
-    · exact hl (heq.trans hf)
-  · have hp : d.pairing.partner leg = cut := by
-      rw [heq, hf, d.pairing.partner_involutive cut]
-    rcases hcut with rfl | rfl
-    · exact hpe hp
-    · exact hpl hp
+  rcases hcut with hcut | hcut
+  · subst cut
+    exact d.pairing.ne_facingLeg_of_ne_pair
+      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
+      earlier leg he hpe
+  · subst cut
+    exact d.pairing.ne_facingLeg_of_ne_pair
+      (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
+      later leg hl hpl
 
 end Common
 end SecondQuantization
