@@ -254,4 +254,47 @@ theorem PairingOn.facingLeg_ne_of_pair_ne {α : Type*} (P : PairingOn α)
     · rw [h, P.partner_partner]
       exact hne
 
+/-- Split a selected leg domain into its designated boundary-facing endpoints and
+its uncut interior. The index type of boundary pairs is arbitrary. -/
+noncomputable def PairingOn.boundaryInteriorEquiv {α B : Type*} (P : PairingOn α)
+    (p q : α → Prop) (cut : B → α)
+    (hq : ∀ leg, q leg ↔ p leg ∧ ∀ b, leg ≠ cut b ∧ P.partner leg ≠ cut b)
+    (hends : ∀ b, (p (cut b) ∧ ¬ p (P.partner (cut b))) ∨
+      (p (P.partner (cut b)) ∧ ¬ p (cut b)))
+    (hinj : Function.Injective (fun b => P.facingLeg p (cut b))) :
+    (B ⊕ {i : α // q i}) ≃ {i : α // p i} := by
+  classical
+  let f : (B ⊕ {i : α // q i}) → {i : α // p i}
+    | .inl b => ⟨P.facingLeg p (cut b),
+        (P.facingLeg_mem_and_partner_not_mem p (cut b) (hends b)).1⟩
+    | .inr i => ⟨i.1, ((hq i.1).1 i.2).1⟩
+  have hdis (i : {i : α // q i}) (b : B) :
+      i.1 ≠ P.facingLeg p (cut b) :=
+    P.ne_facingLeg_of_ne_pair p (cut b) i.1
+      (((hq i.1).1 i.2).2 b).1 (((hq i.1).1 i.2).2 b).2
+  refine Equiv.ofBijective f ⟨?_, ?_⟩
+  · intro x y h
+    have hv := congrArg Subtype.val h
+    cases x with
+    | inl b =>
+      cases y with
+      | inl c => exact congrArg Sum.inl (hinj hv)
+      | inr i => exact False.elim (hdis i b hv.symm)
+    | inr i =>
+      cases y with
+      | inl b => exact False.elim (hdis i b hv)
+      | inr j => exact congrArg Sum.inr (Subtype.ext hv)
+  · intro x
+    by_cases hb : ∃ b, x.1 = cut b ∨ P.partner x.1 = cut b
+    · obtain ⟨b, hb⟩ := hb
+      have hpair : x.1 = cut b ∨ x.1 = P.partner (cut b) := by
+        rcases hb with h | h
+        · exact Or.inl h
+        · exact Or.inr (by rw [← h, P.partner_partner])
+      exact ⟨Sum.inl b, Subtype.ext
+        (P.eq_facingLeg_of_mem p (cut b) x.1 (hends b) hpair x.2).symm⟩
+    · refine ⟨Sum.inr ⟨x.1, (hq x.1).2 ⟨x.2, ?_⟩⟩, Subtype.ext rfl⟩
+      intro b
+      exact ⟨fun h => hb ⟨b, Or.inl h⟩, fun h => hb ⟨b, Or.inr h⟩⟩
+
 end Combinatorics

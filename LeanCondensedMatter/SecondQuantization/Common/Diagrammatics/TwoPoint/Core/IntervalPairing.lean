@@ -110,8 +110,7 @@ noncomputable def TwoPointDiagram.intervalBoundaryFacingLeg
     (d : TwoPointDiagram ExternalLabel InternalLabel N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (e : Fin 2) : Fin (2 * (2 * S.card + 1)) :=
-  if e = 0 then d.intervalFacingLeg earlier later earlier
-  else d.intervalFacingLeg earlier later later
+  d.intervalFacingLeg earlier later (if e = 0 then earlier else later)
 
 @[simp]
 theorem TwoPointDiagram.intervalBoundaryFacingLeg_zero
@@ -160,74 +159,35 @@ noncomputable def TwoPointDiagram.intervalBoundaryInteriorLegEquiv
       {leg : Fin (2 * (2 * S.card + 1)) //
         twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later} := by
   classical
-  let f :
-      (Fin 2 ⊕ {leg : Fin (2 * (2 * S.card + 1)) //
-        d.IsInteriorLeg earlier later leg}) →
-      {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later} := fun x =>
-    match x with
-    | Sum.inl e =>
-        ⟨d.intervalBoundaryFacingLeg earlier later e, by
-          fin_cases e
-          · exact (d.intervalFacingLeg_mem_and_partner_not_mem
-              earlier later earlier hEarlier).1
-          · exact (d.intervalFacingLeg_mem_and_partner_not_mem
-              earlier later later hLater).1⟩
-    | Sum.inr i => ⟨i.1, i.2.1⟩
-  refine Equiv.ofBijective f ?_
-  constructor
-  · intro a b hab
-    cases a with
-    | inl i =>
-        cases b with
-        | inl j =>
-            have hval :
-                d.intervalBoundaryFacingLeg earlier later i =
-                  d.intervalBoundaryFacingLeg earlier later j := by
-              simpa [f] using congrArg Subtype.val hab
-            exact congrArg Sum.inl
-              (d.intervalBoundaryFacingLeg_injective earlier later hne hpne hval)
-        | inr j =>
-            have hval : d.intervalBoundaryFacingLeg earlier later i = j.1 := by
-              simpa [f] using congrArg Subtype.val hab
-            fin_cases i
-            · exact False.elim
-                ((d.isInteriorLeg_ne_intervalFacingLeg earlier later earlier j.1
-                  (Or.inl rfl) j.2) (by simpa using hval.symm))
-            · exact False.elim
-                ((d.isInteriorLeg_ne_intervalFacingLeg earlier later later j.1
-                  (Or.inr rfl) j.2) (by simpa using hval.symm))
-    | inr i =>
-        cases b with
-        | inl j =>
-            have hval : i.1 = d.intervalBoundaryFacingLeg earlier later j := by
-              simpa [f] using congrArg Subtype.val hab
-            fin_cases j
-            · exact False.elim
-                ((d.isInteriorLeg_ne_intervalFacingLeg earlier later earlier i.1
-                  (Or.inl rfl) i.2) (by simpa using hval))
-            · exact False.elim
-                ((d.isInteriorLeg_ne_intervalFacingLeg earlier later later i.1
-                  (Or.inr rfl) i.2) (by simpa using hval))
-        | inr j =>
-            have hval : i.1 = j.1 := by
-              simpa [f] using congrArg Subtype.val hab
-            exact congrArg Sum.inr (Subtype.ext hval)
-  · intro x
-    rcases (d.mem_verticesBetweenCuts_iff_interior_or_boundary
-        earlier later x.1 hEarlier hLater).1 x.2 with hi | hleft | hright
-    · exact ⟨Sum.inr ⟨x.1, hi⟩, Subtype.ext rfl⟩
-    · refine ⟨Sum.inl 0, ?_⟩
-      apply Subtype.ext
-      simpa [f] using hleft.symm
-    · refine ⟨Sum.inl 1, ?_⟩
-      apply Subtype.ext
-      simpa [f] using hright.symm
+  let cut : Fin 2 → Fin (2 * (2 * S.card + 1)) :=
+    fun e => if e = 0 then earlier else later
+  apply d.pairing.boundaryInteriorEquiv
+    (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
+    (d.IsInteriorLeg earlier later) cut
+  · intro leg
+    constructor
+    · rintro ⟨hm, he, hpe, hl, hpl⟩
+      refine ⟨hm, ?_⟩
+      intro e
+      fin_cases e
+      · simpa [cut] using And.intro he hpe
+      · simpa [cut] using And.intro hl hpl
+    · rintro ⟨hm, h⟩
+      have h₀ := h 0
+      have h₁ := h 1
+      change leg ≠ earlier ∧ d.pairing.partner leg ≠ earlier at h₀
+      change leg ≠ later ∧ d.pairing.partner leg ≠ later at h₁
+      exact ⟨hm, h₀.1, h₀.2, h₁.1, h₁.2⟩
+  · intro e
+    fin_cases e
+    · simpa [cut, HasIntervalBoundaryEndpoint] using hEarlier
+    · simpa [cut, HasIntervalBoundaryEndpoint] using hLater
+  · exact d.intervalBoundaryFacingLeg_injective earlier later hne hpne
 
 /-- Reindex the two new external ports, the two boundary ends and the
 unchanged interior legs into the augmented two-point leg domain. This
 equivalence also specifies the conjugation used by the pairing. -/
-noncomputable def TwoPointDiagram.intervalAugmentedLegEquiv
+private noncomputable def intervalAugmentedLegEquiv
     (d : TwoPointDiagram ExternalLabel InternalLabel N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
@@ -253,10 +213,9 @@ noncomputable def TwoPointDiagram.intervalAugmentedPairing
     (hpne : d.pairing.partner earlier ≠ later) :
     PairingOn (Fin 2 ⊕
       {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) := by
-  exact ((PairingOn.sumSwap (Fin 2)).sumCongr
-    (d.interiorPairing earlier later)).transport
-      (d.intervalAugmentedLegEquiv earlier later hEarlier hLater hne hpne).symm
+        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) :=
+  PairingOn.ofSplit (intervalAugmentedLegEquiv d earlier later hEarlier hLater hne hpne)
+    (PairingOn.sumSwap (Fin 2)) (d.interiorPairing earlier later)
 
 /-- The standard flattened block-leg space is identified with a new pair
 of external legs together with all ambient legs incident to the interval. -/
@@ -357,16 +316,9 @@ theorem TwoPointDiagram.intervalAugmentedPairing_partner_external (i : Fin 2) :
       (Sum.inl i) =
         Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
           hEarlier hLater hne hpne) (Sum.inl i)) := by
-  let e := d.intervalAugmentedLegEquiv earlier later hEarlier hLater hne hpne
-  have hl : e (Sum.inl (Sum.inl i)) = Sum.inl i := rfl
-  have hr : e (Sum.inl (Sum.inr i)) =
-      Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
-        hEarlier hLater hne hpne) (Sum.inl i)) := rfl
-  rw [← hl, ← hr]
-  change (((PairingOn.sumSwap (Fin 2)).sumCongr
-    (d.interiorPairing earlier later)).transport e.symm).partner
-      (e (Sum.inl (Sum.inl i))) = e (Sum.inl (Sum.inr i))
-  simp [PairingOn.transport_partner, PairingOn.sumSwap]; rfl
+  exact PairingOn.ofSplit_partner_inl
+    (intervalAugmentedLegEquiv d earlier later hEarlier hLater hne hpne)
+    (PairingOn.sumSwap (Fin 2)) (d.interiorPairing earlier later) (Sum.inl i)
 
 /-- The augmented pairing preserves the restricted interior partner. -/
 theorem TwoPointDiagram.intervalAugmentedPairing_partner_interior
@@ -377,19 +329,9 @@ theorem TwoPointDiagram.intervalAugmentedPairing_partner_interior
         Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
           hEarlier hLater hne hpne)
           (Sum.inr ((d.interiorPairing earlier later).partner i))) := by
-  let e := d.intervalAugmentedLegEquiv earlier later hEarlier hLater hne hpne
-  have hl : e (Sum.inr i) =
-      Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
-        hEarlier hLater hne hpne) (Sum.inr i)) := rfl
-  have hr : e (Sum.inr ((d.interiorPairing earlier later).partner i)) =
-      Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
-        hEarlier hLater hne hpne)
-        (Sum.inr ((d.interiorPairing earlier later).partner i))) := rfl
-  rw [← hl, ← hr]
-  change (((PairingOn.sumSwap (Fin 2)).sumCongr
-    (d.interiorPairing earlier later)).transport e.symm).partner
-      (e (Sum.inr i)) = e (Sum.inr ((d.interiorPairing earlier later).partner i))
-  simp [PairingOn.transport_partner]
+  exact PairingOn.ofSplit_partner_inr
+    (intervalAugmentedLegEquiv d earlier later hEarlier hLater hne hpne)
+    (PairingOn.sumSwap (Fin 2)) (d.interiorPairing earlier later) i
 
 /-- The flattened block's partner is conjugate to the augmented pairing. -/
 theorem TwoPointDiagram.intervalBlock_partner_equiv
