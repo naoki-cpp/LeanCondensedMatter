@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import LeanCondensedMatter.Math.Combinatorics.ExchangeSign
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four
 import Mathlib.Basic.Complex.Basic
@@ -107,26 +108,6 @@ theorem PairingOn.evaluation_eq_of_partnerEquiv_strictMono
   simp only [PairingOn.evaluation]
   rw [PairingOn.weight_eq_of_partnerEquiv_strictMono s source target e hpartner hmono, hprod]
 
-/-- The exchange-statistics weight of a binary assembled pairing is the product
-of the two local weights, multiplied by the parity sign of right-before-left
-ambient position inversions. The two embeddings preserve local endpoint order;
-no ordering condition between the two sectors is imposed. -/
-theorem Pairing.weight_ofSplit_eq_positionInversions_mul (s : Statistics)
-    {a b n : ℕ} (e : PositionSplitting a b n)
-    (left : Pairing a) (right : Pairing b)
-    (hleft : StrictMono (fun i : Fin (2 * a) => e (Sum.inl i)))
-    (hright : StrictMono (fun j : Fin (2 * b) => e (Sum.inr j))) :
-    PairingOn.weight s (PairingOn.ofSplit e left right) =
-      (s.zetaInt : ℂ) ^
-        (∑ i : Fin (2 * a), ∑ j : Fin (2 * b),
-          if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *
-        (left.weight s * right.weight s) := by
-  simp only [PairingOn.weight]
-  rw [zetaInt_pow_eq_of_mod_two_eq s
-    (PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions
-      e left right hleft hright), pow_add, pow_add]
-  ac_rfl
-
 /-- The signed evaluation of two independently paired sectors factorizes into their
 local evaluations and the right-before-left ambient position-shuffle sign.
 Both local position embeddings must preserve order, so kernel locality can be
@@ -153,26 +134,31 @@ theorem Pairing.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
           if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *
         (left.evaluation (left.weight s) leftValue *
           right.evaluation (right.weight s) rightValue) := by
+  let emb := PairingOn.ofSplitNormalizedPairEquiv e left right
+  have hleftPair (p : left.NormalizedPair) :
+      (emb (Sum.inl p)).1 = (e (Sum.inl p.1.1), e (Sum.inl p.1.2)) :=
+    PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+      (Sum.inl p) (hleftMono (left.pairs_normalized p.2))
+  have hrightPair (q : right.NormalizedPair) :
+      (emb (Sum.inr q)).1 = (e (Sum.inr q.1.1), e (Sum.inr q.1.2)) :=
+    PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+      (Sum.inr q) (hrightMono (right.pairs_normalized q.2))
+  have hpar := (PairingOn.ofSplit e left right).crossingCount_mod_two_eq_local_add_positionInversions
+    left right emb (fun i => e (Sum.inl i)) (fun j => e (Sum.inr j))
+    hleftMono hrightMono hleftPair hrightPair
   have hprod := (PairingOn.ofSplit e left right).prod_pairs_eq_prod_of_equiv
-    (PairingOn.ofSplitNormalizedPairEquiv e left right) value
+    emb value
     (Sum.elim (fun p => leftValue p.1.1 p.1.2) (fun q => rightValue q.1.1 q.1.2))
     (fun pr => by
       cases pr with
-      | inl p =>
-          rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
-            (Sum.inl p) (hleftMono (left.pairs_normalized p.2))]
-          exact hleft p
-      | inr q =>
-          rw [PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
-            (Sum.inr q) (hrightMono (right.pairs_normalized q.2))]
-          exact hright q)
+      | inl p => rw [hleftPair p]; exact hleft p
+      | inr q => rw [hrightPair q]; exact hright q)
   rw [Fintype.prod_sum_type] at hprod
-  rw [PairingOn.evaluation,
-    Pairing.weight_ofSplit_eq_positionInversions_mul s e left right hleftMono hrightMono,
+  simp only [PairingOn.evaluation, PairingOn.weight]
+  rw [zetaInt_pow_eq_of_mod_two_eq s hpar, pow_add, pow_add,
     hprod.trans (congrArg₂ (· * ·)
       (left.prod_normalizedPair_eq_prod_pairs leftValue)
       (right.prod_normalizedPair_eq_prod_pairs rightValue))]
-  simp only [PairingOn.evaluation]
   ring
 
 /-- An exact decomposition of the crossing count gives a product of local exchange weights

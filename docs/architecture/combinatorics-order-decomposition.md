@@ -106,8 +106,9 @@ laws to the two summand injections; assembly and the binary split equivalence re
 `PerfectPairing.Split` also owns the normalized-pair equivalence for arbitrary binary
 position splittings and the endpoint-order law for increasing transported endpoints. It does not
 import crossing geometry. Products use `PairingOn.prod_pairs_eq_prod_of_equiv` directly.
-`PerfectPairing.SplitCrossing` uses the endpoint-order law and strict local monotonicity to express
-global crossing parity as the sum of local crossing parities and position-inversion parity.
+`PerfectPairing.CrossingParity` expresses global crossing parity as the sum of local crossing
+parities and position-inversion parity for any two-family presentation of the normalized pairs.
+The binary split is a downstream specialization via its normalized-pair equivalence.
 
 The within-sector crossing sums use `PairingOn.sum_sum_crosses_map_eq_crossingCount`, obtained by
 reindexing the normalized-pair crossing count and applying `crosses_map_iff`.
