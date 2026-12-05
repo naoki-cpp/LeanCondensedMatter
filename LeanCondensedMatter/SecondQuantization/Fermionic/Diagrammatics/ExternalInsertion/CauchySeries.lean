@@ -161,7 +161,7 @@ theorem externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSuppor
               (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
               (Finset.univ : Finset (Fin m)) //
               HasNoVacuumComponent ext.vertexGraph} ×
-              OrderedQuarticDiagramData (QuarticVertexLabel Mode) k,
+              Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k,
           let d : ExternalInsertionWickDiagram Mode E (m + k) :=
             ((ExternalInsertionDiagram.externalSupportFiberEquiv
               (Finset.subset_univ shuffle.leftSlots)).symm
@@ -271,7 +271,7 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
   rw [externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle]
   let X := {d : ExternalInsertionWickDiagram Mode E m //
     HasNoVacuumComponent d.vertexGraph}
-  let Y := OrderedQuarticDiagramData (QuarticVertexLabel Mode) k
+  let Y := Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k
   let vacuum : Y → ℂ := fun x =>
     (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
       intervalIntegral.orderedSimplexIntegral k β

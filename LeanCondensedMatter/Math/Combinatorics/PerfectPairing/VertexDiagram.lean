@@ -6,6 +6,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposit
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import Mathlib.Order.Sigma
+import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 
 set_option linter.style.header false
 
@@ -54,6 +55,50 @@ def orderedDataEquiv {k : ℕ} (order : Fin k ≃ ↥S) :
   equivSigma.trans
     (Equiv.sigmaCongr (Equiv.arrowCongr order.symm (Equiv.refl Label)) fun q =>
       PairingOn.transportEquiv (orderedLegEquiv (Leg := Leg) q order))
+
+/-- Ordered labels and a flat pairing for vertices of fixed even local width. -/
+abbrev FlatOrderedData (r : ℕ) (Label : Type*) (k : ℕ) :=
+  (Fin k → Label) × Pairing (r * k)
+
+/-- Flatten incident-vertex legs using the chosen enumeration of the finite set. -/
+noncomputable def flatPairing (r : ℕ)
+    (d : VertexDiagram (fun _ : Label => Fin (2 * r)) S) : Pairing (r * S.card) :=
+  d.pairing.transport ((FiniteIndex.evenBlockFinsetEquiv r S).trans
+    (Equiv.sigmaEquivProd ↥S (Fin (2 * r))).symm)
+
+/-- Flatten the general ordered data for a constant even local leg type. -/
+noncomputable def orderedFlatDataEquiv (r : ℕ) {k : ℕ}
+    (order : Fin k ≃ ↥S) :
+    VertexDiagram (fun _ : Label => Fin (2 * r)) S ≃ FlatOrderedData r Label k :=
+  (orderedDataEquiv order).trans
+    ((Equiv.sigmaEquivProd (Fin k → Label)
+      (PairingOn (Lex (Σ _ : Fin k, Fin (2 * r))))).trans
+      (Equiv.prodCongr (Equiv.refl _)
+        (PairingOn.transportEquiv
+          ((FiniteIndex.evenBlockEquiv r k).trans
+            ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex)))))
+
+/-- The flat pairing in the specified vertex order. -/
+noncomputable def pairingInOrder (r : ℕ) {k : ℕ}
+    (d : VertexDiagram (fun _ : Label => Fin (2 * r)) S) (order : Fin k ≃ ↥S) :
+    Pairing (r * k) :=
+  (orderedFlatDataEquiv r order d).2
+
+/-- Changing the block enumeration transports the flat pairing to the ordered pairing. -/
+theorem flatPairing_transport_eq_pairingInOrder (r : ℕ) {k : ℕ}
+    (d : VertexDiagram (fun _ : Label => Fin (2 * r)) S) (order : Fin k ≃ ↥S) :
+    (d.flatPairing r).transport (FiniteIndex.evenBlockReindex r S order) =
+      d.pairingInOrder r order := by
+  change (d.flatPairing r).transport (FiniteIndex.evenBlockReindex r S order) =
+    (d.pairing.transport (orderedLegEquiv (Leg := fun _ : Label => Fin (2 * r))
+      d.vertexLabel order)).transport
+      ((FiniteIndex.evenBlockEquiv r k).trans
+        ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex))
+  rw [flatPairing, PairingOn.transport_trans, PairingOn.transport_trans]
+  apply congrArg d.pairing.transport
+  apply Equiv.ext
+  intro p
+  simp [FiniteIndex.evenBlockReindex, orderedLegEquiv]
 
 /-- Finite label and leg types give a finite family of diagrams. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :

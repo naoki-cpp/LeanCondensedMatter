@@ -118,11 +118,11 @@ noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
     ({ext : ExternalInsertionDiagram ExternalLabel InternalLabel E m
           (Finset.univ : Finset (Fin m)) //
           HasNoVacuumComponent ext.vertexGraph} ×
-      OrderedQuarticDiagramData InternalLabel k) :=
+      Combinatorics.VertexDiagram.FlatOrderedData 2 InternalLabel k) :=
   Equiv.prodCongr
     (ExternalInsertionDiagram.standardizeVacuumFree
       shuffle.leftSlots shuffle.card_leftSlots)
-    (quarticDiagramEquivOrderedData shuffle.sdiffLeftSlotsOrderEquiv)
+    (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 shuffle.sdiffLeftSlotsOrderEquiv)
 
 
 /-- The canonical external-support reindexing carries exactly the standalone
@@ -172,7 +172,7 @@ theorem ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber
         ∑ q : {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E m
               (Finset.univ : Finset (Fin m)) //
               HasNoVacuumComponent ext.vertexGraph} ×
-            OrderedQuarticDiagramData InternalLabel k,
+            Combinatorics.VertexDiagram.FlatOrderedData 2 InternalLabel k,
           F ((ExternalInsertionDiagram.externalSupportFiberEquiv
               (Finset.subset_univ shuffle.leftSlots)).symm
               ((ExternalInsertionDiagram.standardizedSupportFiberDataEquiv

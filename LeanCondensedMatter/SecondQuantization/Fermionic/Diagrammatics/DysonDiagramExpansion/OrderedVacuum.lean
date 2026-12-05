@@ -26,7 +26,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {N : ℕ}
 /-- The Dyson-signed vacuum integrand written only in fixed ordered quartic data. -/
 noncomputable def orderedVacuumDysonIntegrand
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ) {k : ℕ}
-    (x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) k)
+    (x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k)
     (σ : Fin k → ℝ) : ℂ :=
   (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
     flatVertexLegPairingEvaluation ε β x.1 σ x.2
@@ -35,7 +35,7 @@ noncomputable def orderedVacuumDysonIntegrand
 Dyson coefficient, independently of any ambient interaction vertex set. -/
 theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ) (k : ℕ) :
-    (∑ x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) k,
+    (∑ x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k,
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
           (fun σ => flatVertexLegPairingEvaluation ε β x.1 σ x.2)) =
@@ -46,7 +46,7 @@ theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
       ε β g (Finset.univ : Finset (Fin k))
   rw [Finset.card_univ, Fintype.card_fin] at hkey
   calc
-    (∑ x : Common.OrderedQuarticDiagramData (QuarticVertexLabel Mode) k,
+    (∑ x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k,
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
           (fun σ => flatVertexLegPairingEvaluation ε β x.1 σ x.2)) =
@@ -95,7 +95,7 @@ noncomputable def quarticWickDiagramMultiplicativeWeight
         (grandCanonicalTimedFieldPairContraction ε β 0) d order τ)
       simp_rw [Common.orderedVertexPairingEvaluation_eq_quartic]
       exact continuous_quarticLegPairingEvaluation ε β 0
-        (fun i => d.vertexLabel (order i)) (Common.QuarticDiagram.pairingInOrder d order)) β
+        (fun i => d.vertexLabel (order i)) (Combinatorics.VertexDiagram.pairingInOrder 2 d order)) β
 
 end Fermionic
 end SecondQuantization

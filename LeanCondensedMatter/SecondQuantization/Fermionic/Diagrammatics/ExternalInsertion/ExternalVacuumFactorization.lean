@@ -136,8 +136,8 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
               if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) *
           (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
               leftKernel *
-            (vac.pairingInOrder order).evaluation
-              ((vac.pairingInOrder order).weight Common.Statistics.fermion)
+            (vac.pairingInOrder 2 order).evaluation
+              ((vac.pairingInOrder 2 order).weight Common.Statistics.fermion)
               rightKernel) := by
   intro S order f fT localFixed split mixedSplit localPairing d kernel
     leftKernel rightKernel htime
@@ -181,7 +181,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     rw [hposLeft, hposLeft]
     exact externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left
       ε β T ext vac externalTime σ pr.1.1 pr.1.2
-  have hright : ∀ pr : (vac.pairingInOrder order).NormalizedPair,
+  have hright : ∀ pr : (vac.pairingInOrder 2 order).NormalizedPair,
       kernel (mixedSplit (Sum.inr pr.1.1))
         (mixedSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
     intro pr
@@ -206,12 +206,12 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     rfl
   have hpairing :
       d.pairingInMixedOrder externalTime σ =
-        PairingOn.ofSplit mixedSplit localPairing (vac.pairingInOrder order) :=
+        PairingOn.ofSplit mixedSplit localPairing (vac.pairingInOrder 2 order) :=
     externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
       T ext vac externalTime σ
   rw [hpairing]
   exact Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul
-    Common.Statistics.fermion mixedSplit localPairing (vac.pairingInOrder order)
+    Common.Statistics.fermion mixedSplit localPairing (vac.pairingInOrder 2 order)
     kernel leftKernel rightKernel hleftMono hrightMono hleft hright
 
 
@@ -310,8 +310,8 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
     let vacuumKernel := flatVertexLegPairValue ε β
       (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)
     let vacuumValue : ℂ :=
-      (vac.pairingInOrder order).evaluation
-        ((vac.pairingInOrder order).weight Statistics.fermion) vacuumKernel
+      (vac.pairingInOrder 2 order).evaluation
+        ((vac.pairingInOrder 2 order).weight Statistics.fermion) vacuumKernel
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
     StrictAnti (σ ∘ f) →
@@ -352,8 +352,8 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
             ℤ) : ℂ)) *
           (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
               leftKernel *
-            (vac.pairingInOrder order).evaluation
-              ((vac.pairingInOrder order).weight Common.Statistics.fermion)
+            (vac.pairingInOrder 2 order).evaluation
+              ((vac.pairingInOrder 2 order).weight Common.Statistics.fermion)
               rightKernel)
     let split :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
@@ -387,8 +387,8 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
           (Common.Statistics.fermion.zetaInt : ℂ) ^ inversions *
             (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
                 leftKernel *
-              (vac.pairingInOrder order).evaluation
-                ((vac.pairingInOrder order).weight Common.Statistics.fermion)
+              (vac.pairingInOrder 2 order).evaluation
+                ((vac.pairingInOrder 2 order).weight Common.Statistics.fermion)
                 rightKernel) :=
       externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti
         ε β T ext vac externalTime σ htime

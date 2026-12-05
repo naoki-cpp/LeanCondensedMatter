@@ -84,7 +84,7 @@ theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ
     {S : Finset (Fin N)} (d : QuarticDiagram Label N S)
     (order : (Fin S.card ≃ ↥S)) (τ : Fin S.card → ℝ) :
     orderedVertexPairingEvaluation (Leg := fun _ : Label => Fin 4) s field kernel d order τ =
-      (d.pairingInOrder order).evaluation ((d.pairingInOrder order).weight s)
+      (d.pairingInOrder 2 order).evaluation ((d.pairingInOrder 2 order).weight s)
         (fun a b =>
           kernel (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
             (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)) := by
@@ -108,7 +108,7 @@ theorem orderedVertexPairingEvaluation_eq_quartic {Label Field : Type*} {N : ℕ
       (FiniteIndex.evenBlockFamily 2 (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)
   symm
   calc
-    (d.pairingInOrder order).evaluation ((d.pairingInOrder order).weight s) v =
+    (d.pairingInOrder 2 order).evaluation ((d.pairingInOrder 2 order).weight s) v =
         (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
           (((VertexDiagram.orderedDataEquiv order) d).2.weight s)
           (fun a b => v ((e S.card).symm a) ((e S.card).symm b)) := by
@@ -201,7 +201,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
     (field : L → Fin 4 → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
     (∑ d : QuarticDiagram L N S, vertexDysonAmplitude g f s field kernel d t) =
       (S.card.factorial : ℂ) *
-        ∑ x : OrderedQuarticDiagramData L S.card,
+        ∑ x : Combinatorics.VertexDiagram.FlatOrderedData 2 L S.card,
           (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
             intervalIntegral.orderedSimplexIntegral S.card t
               (fun τ => x.2.evaluation (x.2.weight s)
@@ -209,7 +209,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
                   (FiniteIndex.evenBlockFamily 2 (fun i l => field (x.1 i) l (τ i)) b)) *
                 sequenceTimeFactor f x.1 τ) := by
   classical
-  let A : OrderedQuarticDiagramData L S.card → ℂ := fun x =>
+  let A : Combinatorics.VertexDiagram.FlatOrderedData 2 L S.card → ℂ := fun x =>
     (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
       intervalIntegral.orderedSimplexIntegral S.card t
         (fun τ => x.2.evaluation (x.2.weight s)
@@ -221,7 +221,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
   rw [Finset.sum_comm]
   calc
     _ = ∑ order : (Fin S.card ≃ ↥S),
-          ∑ d : QuarticDiagram L N S, A (quarticDiagramEquivOrderedData order d) := by
+          ∑ d : QuarticDiagram L N S, A (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 order d) := by
         apply Finset.sum_congr rfl
         intro order _
         apply Finset.sum_congr rfl
@@ -229,7 +229,7 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
         rw [d.vertexWeight_eq_prod_vertexLabel_order g order]
         rfl
     _ = ∑ _order : (Fin S.card ≃ ↥S), ∑ x, A x :=
-      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (quarticDiagramEquivOrderedData order) A
+      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 order) A
     _ = _ := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
         Fintype.card_fin]

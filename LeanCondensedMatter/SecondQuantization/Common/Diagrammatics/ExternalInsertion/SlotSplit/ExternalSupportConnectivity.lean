@@ -82,7 +82,7 @@ and vacuum vertex graphs. -/
 noncomputable def supportSlotVertexGraphIso :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
       (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph := by
-  have hvac : vac.flatPairing.vertexGraph (fun p => (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) p).1) = vac.vertexGraph := by
+  have hvac : (vac.flatPairing 2).vertexGraph (fun p => (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) p).1) = vac.vertexGraph := by
     let e := (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).trans
       (Equiv.sigmaEquivProd ↥(S \ T) (Fin 4)).symm
     ext u v
@@ -91,7 +91,7 @@ noncomputable def supportSlotVertexGraphIso :
         change (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) (e.symm p)).1 = p.1
         simp [e])).map_rel_iff'
   let iso := PairingOn.vertexGraphOfSplitIso (externalInsertionSlotLegSplitting (E := E) h)
-    ext.pairing vac.flatPairing
+    ext.pairing (vac.flatPairing 2)
     (externalInsertionVertexOfLeg (E := E) (S := T)) (fun p => (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T) p).1)
     (supportSlotVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
     (by
