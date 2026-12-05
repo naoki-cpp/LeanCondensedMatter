@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Algebra.ScalarExchange
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import Mathlib.Algebra.Algebra.Equiv

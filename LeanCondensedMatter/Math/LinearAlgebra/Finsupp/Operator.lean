@@ -1,18 +1,45 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
 import Mathlib.Data.Finsupp.Pointwise
-import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 
 set_option linter.style.header false
 
 /-!
-# Diagonal endomorphisms of free modules
+# Coordinate endomorphisms of free modules
 
-The pointwise function algebra acts coordinatewise on finitely supported
-vectors. The index type need not be finite.
+Matrix units are coordinate insertion composed with coordinate evaluation; diagonal
+endomorphisms act by pointwise multiplication. Both constructions apply to arbitrary
+index types, with finite-index expansions where available.
 -/
+
+namespace Finsupp
+
+variable {R ι : Type*} [CommSemiring R]
+
+/-- Send the coordinate at `j` to the coordinate at `i`, annihilating the others. -/
+noncomputable def matrixUnit (i j : ι) : (ι →₀ R) →ₗ[R] (ι →₀ R) :=
+  (Finsupp.lsingle i).comp (Finsupp.lapply j)
+
+@[simp]
+theorem matrixUnit_apply (i j : ι) (v : ι →₀ R) :
+    matrixUnit i j v = Finsupp.single i (v j) :=
+  rfl
+
+/-- Every endomorphism of a finite free module is the sum of its matrix units
+weighted by its coordinate entries. -/
+theorem eq_sum_matrixUnit [Fintype ι] (A : (ι →₀ R) →ₗ[R] (ι →₀ R)) :
+    A = ∑ i : ι, ∑ j : ι, A (Finsupp.single j 1) i • matrixUnit i j := by
+  classical
+  apply Finsupp.basisSingleOne.ext
+  intro j
+  simp only [Finsupp.coe_basisSingleOne]
+  ext i
+  simp [LinearMap.sum_apply, Finsupp.finsetSum_apply, matrixUnit_apply,
+    Finsupp.single_apply]
+
+end Finsupp
 
 namespace Finsupp
 

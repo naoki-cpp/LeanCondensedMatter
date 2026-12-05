@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 

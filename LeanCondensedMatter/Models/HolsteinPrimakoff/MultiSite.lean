@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Models.HolsteinPrimakoff
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
 import LeanCondensedMatter.Math.Algebra.Restriction

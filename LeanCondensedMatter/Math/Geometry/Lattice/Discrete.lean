@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator
 import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.Algebra.Lie.OfAssociative

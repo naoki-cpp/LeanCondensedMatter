@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.MatrixUnit
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Star.Basic
 import Mathlib.LinearAlgebra.Finsupp.LSum
