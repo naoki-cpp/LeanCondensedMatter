@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Limits
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
@@ -15,8 +16,10 @@ In energy units for imaginary time, the positive Matsubara energy is
 `ν = 2π n / β`. The connected Euclidean correlation with positive sign
 has Fourier coefficient equal to the canonical Lehmann response at
 `omega = 0, eta = ν / hbar`. This matches the response convention
-`+i / hbar` used in the transition weights. No zero-frequency limit or
-analytic continuation of an infinite system is asserted.
+`+i / hbar` used in the transition weights. The zero Matsubara coefficient additionally contains the connected contribution
+of all equal-energy transitions. Both local iterated limits of the finite
+retarded table are controlled separately. No infinite-system continuation
+or thermodynamic limit is asserted.
 -/
 
 namespace QuantumTheory
@@ -146,6 +149,91 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
         ((d mn : ℂ) + Complex.I * (ν : ℂ)) by ring, hbalance]
   simp only [Complex.ofReal_sub]
 
+/-- At zero Matsubara energy the connected Euclidean integral contains the static
+Lehmann response plus the covariance of the equal-energy parts of the observables.
+In particular, off-diagonal transitions inside degenerate eigenspaces must not be
+discarded along with the ordinary disconnected mean. -/
+theorem integral_finiteLehmannTableConnectedEuclidean_eq_static_add_degenerate
+    (table : FiniteLehmannTable ι) (β hbar : ℝ) (hhbar : hbar ≠ 0)
+    (hp : ∀ m, table.probability m = eigenbasisGibbsProbability table.energy β m) :
+    (∫ τ in (0 : ℝ)..β, finiteLehmannTableConnectedEuclidean table τ) =
+      finiteLehmannTableResponse hbar 0 0 table +
+        (β : ℂ) * ((∑ mn : ι × ι,
+          if table.energy mn.1 = table.energy mn.2 then
+            (table.probability mn.1 : ℂ) * table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
+          else 0) -
+          (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
+            (∑ m, (table.probability m : ℂ) * table.matrixB m m)) := by
+  classical
+  let d (mn : ι × ι) := table.energy mn.1 - table.energy mn.2
+  let w (mn : ι × ι) := (table.probability mn.1 : ℂ) *
+    table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
+  let c := (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
+    (∑ m, (table.probability m : ℂ) * table.matrixB m m)
+  let f (mn : ι × ι) (τ : ℝ) := w mn * Complex.exp ((d mn : ℂ) * (τ : ℂ))
+  have hf : ∀ mn, Continuous (f mn) := by intro mn; unfold f; fun_prop
+  have hfun (τ : ℝ) : finiteLehmannTableConnectedEuclidean table τ =
+      (∑ mn, f mn τ) - c := by
+    unfold finiteLehmannTableConnectedEuclidean
+    congr 1
+    apply Finset.sum_congr rfl
+    intro mn _
+    unfold f w d
+    ring
+  have hbalance (mn : ι × ι) : (table.probability mn.1 : ℂ) *
+      Complex.exp ((d mn : ℂ) * (β : ℂ)) = (table.probability mn.2 : ℂ) := by
+    rw [hp mn.1, hp mn.2]
+    have h := (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
+    simpa only [d, Complex.ofReal_mul, Complex.ofReal_exp, mul_comm] using
+      congrArg (fun x : ℝ => (x : ℂ)) h
+  have hterm (mn : ι × ι) :
+      (∫ τ in (0 : ℝ)..β, f mn τ) =
+        (finiteLehmannTableTransitionData hbar table mn).frequencyTerm 0 0 +
+          (β : ℂ) * (if table.energy mn.1 = table.energy mn.2 then w mn else 0) := by
+    rw [finiteLehmannTableTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
+      _ _ _ _ _ _ _ _ _ hhbar]
+    simp only [Complex.ofReal_zero, mul_zero, add_zero]
+    by_cases he : table.energy mn.1 = table.energy mn.2
+    · have hprob : table.probability mn.1 = table.probability mn.2 := by
+        have h := hbalance mn
+        simp only [d, he, sub_self, Complex.ofReal_zero, zero_mul, Complex.exp_zero,
+          mul_one] at h
+        exact_mod_cast h
+      simp [f, d, he, hprob, intervalIntegral.integral_const, Algebra.smul_def]
+    · have hd : (d mn : ℂ) ≠ 0 :=
+        Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he)
+      rw [if_neg he, mul_zero, add_zero]
+      unfold f
+      rw [intervalIntegral.integral_const_mul, integral_exp_mul_complex hd]
+      simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero]
+      change w mn * ((Complex.exp ((d mn : ℂ) * (β : ℂ)) - 1) / (d mn : ℂ)) =
+        ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
+          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 / (d mn : ℂ)
+      unfold w
+      rw [show (table.probability mn.1 : ℂ) * table.matrixA mn.1 mn.2 *
+          table.matrixB mn.2 mn.1 *
+          ((Complex.exp ((d mn : ℂ) * (β : ℂ)) - 1) / (d mn : ℂ)) =
+        (((table.probability mn.1 : ℂ) * Complex.exp ((d mn : ℂ) * (β : ℂ)) -
+          (table.probability mn.1 : ℂ)) * table.matrixA mn.1 mn.2 *
+          table.matrixB mn.2 mn.1) / (d mn : ℂ) by ring, hbalance mn]
+      simp only [Complex.ofReal_sub]
+  simp_rw [hfun]
+  rw [intervalIntegral.integral_sub
+    ((continuous_finsetSum _ fun mn _ => hf mn).intervalIntegrable _ _)
+    (continuous_const.intervalIntegrable _ _),
+    intervalIntegral.integral_finsetSum (fun mn _ => (hf mn).intervalIntegrable _ _)]
+  simp_rw [hterm]
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← finiteLehmannTableResponse,
+    intervalIntegral.integral_const]
+  change finiteLehmannTableResponse hbar 0 0 table +
+    (β : ℂ) * (∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then w mn else 0) -
+      (β - 0 : ℝ) • c = _
+  rw [sub_zero]
+  change _ - (β : ℂ) * c = _
+  change _ = finiteLehmannTableResponse hbar 0 0 table +
+    (β : ℂ) * ((∑ mn : ι × ι, if table.energy mn.1 = table.energy mn.2 then w mn else 0) - c)
+  ring
+
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Imaginary-time evolution in inverse-energy units for a bounded Hamiltonian.
@@ -217,6 +305,62 @@ theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
   rw [inner_imaginaryTimeEvolution_of_eigenvectors _ _ _ _ _
     (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1)]
   ring
+
+/-- The actual connected imaginary-time correlation of a finite diagonal Gibbs state
+determines the long-time static retarded limit only after subtracting the equal-energy
+covariance. Both local static/switching limit orders agree after the long-time limit.
+This statement uses the canonical operator susceptibility rather than a new response model. -/
+theorem finiteTime_gibbsSusceptibility_has_both_local_three_stage_limits_eq_correctedEuclidean
+    (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
+    (A B : H →L[ℂ] H) (β : ℝ)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
+    let C := (∫ τ in (0 : ℝ)..β,
+        connectedCorrelation (fun X => eigenbasisNormalizedExpectation system data X)
+          (imaginaryTimeEvolution system.hamiltonian τ A) B) -
+      (β : ℂ) * ((∑ mn : ι × ι,
+        if data.energy mn.1 = data.energy mn.2 then
+          eigenbasisForwardWeight system data A B mn else 0) -
+        eigenbasisNormalizedExpectation system data A *
+          eigenbasisNormalizedExpectation system data B)
+    HasLongTimeThenLocalStaticThenAdiabaticLimit
+      (fun T omega eta =>
+        finiteTimeAdiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
+          (eigenbasisNormalizedExpectation system data) A B omega eta T) C ∧
+    HasLongTimeThenLocalAdiabaticThenStaticLimit
+      (fun T omega eta =>
+        finiteTimeAdiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
+          (eigenbasisNormalizedExpectation system data) A B omega eta T) C := by
+  classical
+  dsimp only
+  have hregular : EigenbasisStaticNonresonant system data A B := by
+    intro mn
+    by_cases he : data.energy mn.1 = data.energy mn.2
+    · left
+      have hprob : data.probability mn.1 = data.probability mn.2 := by
+        rw [hp mn.1, hp mn.2, eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β mn.1 mn.2]
+        simp [he]
+      simp [eigenbasisTransitionData, hprob]
+    · right
+      exact sub_ne_zero.mpr he
+  have heq :
+      (∫ τ in (0 : ℝ)..β,
+        connectedCorrelation (fun X => eigenbasisNormalizedExpectation system data X)
+          (imaginaryTimeEvolution system.hamiltonian τ A) B) -
+        (β : ℂ) * ((∑ mn : ι × ι,
+          if data.energy mn.1 = data.energy mn.2 then
+            eigenbasisForwardWeight system data A B mn else 0) -
+          eigenbasisNormalizedExpectation system data A *
+            eigenbasisNormalizedExpectation system data B) =
+        ∑ mn : ι × ι, (eigenbasisTransitionData system data A B mn).frequencyTerm 0 0 := by
+    simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
+    rw [integral_finiteLehmannTableConnectedEuclidean_eq_static_add_degenerate
+      (finiteLehmannTableOfEigenbasis system data A B) β system.hbar system.hbar_pos.ne' hp]
+    simp only [finiteLehmannTableResponse, finiteLehmannTableTransitionData_ofEigenbasis,
+      finiteLehmannTableOfEigenbasis, eigenbasisForwardWeight, eigenbasisNormalizedExpectation_apply,
+      tsum_fintype, add_sub_cancel_right]
+  rw [heq]
+  exact finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits
+    system data A B hregular
 
 omit [Fintype ι] in
 /-- The positive Matsubara coefficient of the connected operator Gibbs
