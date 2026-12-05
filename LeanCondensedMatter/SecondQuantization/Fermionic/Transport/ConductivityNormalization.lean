@@ -64,8 +64,13 @@ theorem boundedChargeResponseData_eq_properCurrent
     ResponseChannel.mk
       (z • ⁅F K.operator, F ((q : ℂ) • X)⁆) (c • F ⁅K.operator, Y⁆)
       (((1 : ℝ) : ℂ) • (z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆))
-  simp only [Complex.ofReal_one, one_smul, map_smul, LieHom.map_lie,
-    neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hz, hc]
+  have hJ : c • F ⁅K.operator, X⁆ = z • ⁅F K.operator, F ((q : ℂ) • X)⁆ := by
+    rw [F.map_lie K.operator X, F.map_smul, lie_smul, smul_smul, hz]
+  have hC : -(c ^ 2) • F ⁅⁅K.operator, Y⁆, X⁆ =
+      z • ⁅-(c • F ⁅K.operator, Y⁆), F ((q : ℂ) • X)⁆ := by
+    rw [F.map_lie ⁅K.operator, Y⁆ X, F.map_smul]
+    simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hc]
+  rw [Complex.ofReal_one, one_smul, hJ, hC]
 
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
 the physically normalized Gibbs Kubo conductivity, including the mixed Peierls
