@@ -172,7 +172,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dy
       (grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation
         (Finset.univ : Finset (QuarticVertexLabel Mode)) ε β μ hpos g S.card t)
   unfold quarticDysonThermalAmplitude
-  rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData, hcoeff,
+  rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData 2, hcoeff,
     Fintype.sum_prod_type]
   apply congrArg (fun z : ℂ => (S.card.factorial : ℂ) * z)
   apply Finset.sum_congr rfl

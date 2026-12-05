@@ -21,20 +21,22 @@ noncomputable section
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- Analytic fermionic Dyson linked-cluster theorem: derivatives of the local normalized log
-partition function are sums of connected quartic Wick-diagram amplitudes. -/
-theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedQuarticWickDiagramAmplitude
-    (ε : Mode → ℝ) {β : ℝ} (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
+partition function are sums of connected field-vertex Wick-diagram amplitudes. -/
+theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
+    {Label : Type*} [Fintype Label] (r : ℕ)
+    (legs : Label → Fin (2 * r) → Common.FieldLabel Mode)
+    (ε : Mode → ℝ) {β : ℝ} (hβ : 0 ≤ β) (g : Label → ℂ)
     (n : ℕ) (hn : n ≠ 0) :
     iteratedDeriv n
         (Common.analyticNormalizedLogPartitionFunction
-          (fermionEnergy ε) β (quarticInteraction g)) 0 =
-      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+          (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)) 0 =
+      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
-        quarticWickDiagramAmplitude ε β g d.1 := by
+        wickDiagramAmplitude r legs ε β g d.1 := by
   rw [Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff
-    (fermionEnergy ε) hβ (quarticInteraction g) n]
-  exact factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedQuarticWickDiagramAmplitude
-    ε β g n hn
+    (fermionEnergy ε) hβ (Common.fieldInteractionOn Finset.univ create annihilate legs g) n]
+  exact factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
+    r legs ε β g n hn
 
 end
 end Fermionic

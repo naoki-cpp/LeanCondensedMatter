@@ -217,7 +217,7 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
       intervalIntegral.orderedSimplexIntegral (m + k) β
         (shuffle.integrand
           (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ)
-          (orderedVacuumDysonIntegrand ε β g x))) =
+          (orderedVacuumDysonIntegrand 2 Common.quarticLocalLeg ε β g x))) =
       ext.dysonAmplitude ε β g externalTime *
         ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
           intervalIntegral.orderedSimplexIntegral k β
@@ -239,11 +239,11 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
     _ = intervalIntegral.orderedSimplexIntegral m β
           (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) *
         intervalIntegral.orderedSimplexIntegral k β
-          (orderedVacuumDysonIntegrand ε β g x) :=
+          (orderedVacuumDysonIntegrand 2 Common.quarticLocalLeg ε β g x) :=
       BinaryShuffle.sum_slotShuffle_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
         m k β
         (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ)
-        (orderedVacuumDysonIntegrand ε β g x) hext hvac
+        (orderedVacuumDysonIntegrand 2 Common.quarticLocalLeg ε β g x) hext hvac
     _ = _ := by
       unfold orderedVacuumDysonIntegrand
       rw [ext.orderedSimplexIntegral_dysonFixedTimeAmplitude ε β g externalTime,

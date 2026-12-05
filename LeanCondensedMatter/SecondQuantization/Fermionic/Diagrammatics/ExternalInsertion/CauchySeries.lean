@@ -339,9 +339,10 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
         PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) := by
       rw [← vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if,
         show (∑ x : Y, vacuum x) =
-          PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) from
-            sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
-              ε β g k]
+          PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (quarticInteraction g))) from by
+            simpa only [quarticInteraction] using
+              (sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
+                2 Common.quarticLocalLeg ε β g k)]
 
 open Classical in
 /-- The arbitrary-external Dyson coefficient is the Cauchy convolution of

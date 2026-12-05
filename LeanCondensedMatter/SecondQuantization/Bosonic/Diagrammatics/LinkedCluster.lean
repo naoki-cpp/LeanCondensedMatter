@@ -46,7 +46,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       change Continuous (fun τ => Common.orderedVertexPairingEvaluation .boson
         (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
         (freeThermalPairValue (fun i => ε i - μ) β) d order τ)
-      simp_rw [Common.orderedVertexPairingEvaluation_eq_quartic]
+      simp_rw [Common.orderedVertexPairingEvaluation_eq_flat 2]
       exact continuous_const) β
   have hZ :
       PowerSeries.constantCoeff
