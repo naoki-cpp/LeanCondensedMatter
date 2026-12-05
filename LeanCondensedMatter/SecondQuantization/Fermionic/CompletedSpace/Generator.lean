@@ -44,7 +44,10 @@ theorem completedFockUnitary_completedExterior_hasDerivAt_zero
       exact hasDerivAt_const 0 _
   | add x y hx hy =>
       simp only [map_add, smul_add]
-      convert! hx.add hy using 1
+      change HasDerivAt
+        ((fun t : ℝ => completedFockUnitary (e t) (completedExterior (ExteriorAlgebra.map j x))) +
+          (fun t : ℝ => completedFockUnitary (e t) (completedExterior (ExteriorAlgebra.map j y)))) _ 0
+      exact hx.add hy
   | ι_mul x v hx =>
       change HasDerivAt (fun t : ℝ => completedFockUnitary (e t)
         (completedExterior (ExteriorAlgebra.map j (AlgebraicFock.create V v x))))
@@ -64,11 +67,10 @@ theorem completedFockUnitary_completedExterior_hasDerivAt_zero
           completedCreateField (e 0 (j v))
             ((-Complex.I) • completedExterior
               (ExteriorAlgebra.map j (AlgebraicFock.dGamma V T x)))) 0 at hd
-      have hstep : AlgebraicFock.dGamma V T (AlgebraicFock.create V v x) =
+      rw [show AlgebraicFock.dGamma V T (AlgebraicFock.create V v x) =
           AlgebraicFock.create V (T v) x +
-            AlgebraicFock.create V v (AlgebraicFock.dGamma V T x) :=
-        AlgebraicFock.dGamma_oneParticle_mul V T v x
-      rw [hstep]
+            AlgebraicFock.create V v (AlgebraicFock.dGamma V T x) from
+        AlgebraicFock.dGamma_oneParticle_mul V T v x]
       simp only [map_add, smul_add, AlgebraicFock.map_create_apply,
         completedExterior_create, completedFockUnitary_createField]
       have hid : LinearIsometryEquiv.refl ℂ (Common.CompletedFock Mode) (j v) = j v := rfl
