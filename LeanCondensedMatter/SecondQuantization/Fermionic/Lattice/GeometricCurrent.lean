@@ -194,34 +194,6 @@ theorem boundedMixedDirectionalContact_swap
   rw [mul_comm]
 
 
-/-- A weighted geometric bond sum is linear in its real direction. -/
-private def directionalBondSumLinearMap
-    (geometry : LatticeGeometry Site E)
-    (weight : Site → Site → (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site)) :
-    (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
-  (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-    { toFun := fun d => (geometry.bondCoordinate d x y : ℂ) • weight x y
-      map_add' := by
-        intro d e
-        simp only [LatticeGeometry.bondCoordinate, LinearMap.add_apply, Complex.ofReal_add, add_smul]
-      map_smul' := by
-        intro r d
-        simp only [LatticeGeometry.bondCoordinate, LinearMap.smul_apply, smul_eq_mul,
-          Complex.ofReal_mul, mul_smul, RingHom.id_apply,
-          RCLike.real_smul_eq_coe_smul (K := ℂ)]
-        rfl }
-
-omit [LinearOrder Site] in
-private theorem directionalBondSumLinearMap_apply
-    (geometry : LatticeGeometry Site E)
-    (weight : Site → Site → (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
-    (d : E →ₗ[ℝ] ℝ) :
-    directionalBondSumLinearMap geometry weight d =
-      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (geometry.bondCoordinate d x y : ℂ) • weight x y := by
-  simp only [directionalBondSumLinearMap, LinearMap.smul_apply, LinearMap.sum_apply]
-  rfl
-
 /-- The spatial current transforms linearly under finite real direction mixing. -/
 theorem boundedDirectionalCurrent_sum
     {I : Type*} [Fintype I]
@@ -229,42 +201,11 @@ theorem boundedDirectionalCurrent_sum
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalCurrent geometry (∑ i, r i • direction i) ℏ q K =
       ∑ i, (r i : ℂ) • boundedDirectionalCurrent geometry (direction i) ℏ q K := by
-  let D := directionalBondSumLinearMap geometry (boundedBondCurrent ℏ q K)
-  have hD (d : E →ₗ[ℝ] ℝ) :
-      D d = boundedDirectionalCurrent geometry d ℏ q K :=
-    (directionalBondSumLinearMap_apply geometry (boundedBondCurrent ℏ q K) d).trans
-      (boundedDirectionalCurrent_eq_bondSum geometry d ℏ q K).symm
-  simp_rw [← hD]
-  rw [map_sum D]
+  simp only [boundedDirectionalCurrent, geometry.directionalPosition_sum,
+    lie_sum, lie_smul, map_sum, map_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
-  calc
-    D (r i • direction i) = r i • D (direction i) := map_smul D _ _
-    _ = (r i : ℂ) • D (direction i) :=
-      RCLike.real_smul_eq_coe_smul (K := ℂ) _ _
-
-/-- The mixed contact is linear in its measured direction. -/
-theorem boundedMixedDirectionalContact_sum_left
-    {I : Type*} [Fintype I]
-    (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ)
-    (source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
-    boundedMixedDirectionalContact geometry (∑ i, r i • direction i) source ℏ q K =
-      ∑ i, (r i : ℂ) • boundedMixedDirectionalContact geometry (direction i) source ℏ q K := by
-  let D := directionalBondSumLinearMap geometry (fun x y =>
-    (geometry.bondCoordinate source x y : ℂ) • boundedBondContact K ℏ q x y)
-  have hD (d : E →ₗ[ℝ] ℝ) :
-      D d = boundedMixedDirectionalContact geometry d source ℏ q K := by
-    dsimp only [D]
-    rw [directionalBondSumLinearMap_apply]
-    simp only [boundedMixedDirectionalContact_eq_bondSum, mul_smul]
-  simp_rw [← hD]
-  rw [map_sum D]
-  apply Finset.sum_congr rfl
-  intro i _
-  calc
-    D (r i • direction i) = r i • D (direction i) := map_smul D _ _
-    _ = (r i : ℂ) • D (direction i) :=
-      RCLike.real_smul_eq_coe_smul (K := ℂ) _ _
+  module
 
 /-- Both directions of the contact mix independently, with the product of the coefficients. -/
 theorem boundedMixedDirectionalContact_sum
@@ -276,15 +217,13 @@ theorem boundedMixedDirectionalContact_sum
         (∑ j, s j • source j) ℏ q K =
       ∑ i, ∑ j, ((r i : ℂ) * (s j : ℂ)) •
         boundedMixedDirectionalContact geometry (measured i) (source j) ℏ q K := by
-  rw [boundedMixedDirectionalContact_sum_left]
+  simp only [boundedMixedDirectionalContact, geometry.directionalPosition_sum, lie_sum, lie_smul]
+  simp only [sum_lie, smul_lie, lie_smul, map_sum, map_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
-  rw [boundedMixedDirectionalContact_swap geometry (measured i),
-    boundedMixedDirectionalContact_sum_left]
-  simp only [Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro j _
-  rw [boundedMixedDirectionalContact_swap geometry (source j) (measured i)]
+  module
 
 /-- A hopping-preserving affine permutation transports the physical directional
 current by the pullback of the measurement direction. The only operator-level
