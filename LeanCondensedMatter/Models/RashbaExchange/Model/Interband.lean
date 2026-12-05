@@ -92,7 +92,7 @@ theorem forceMatrixTraceNumerator_xy_eq
     map_neg, ← sub_eq_add_neg]
   refine h.trans ?_
   rw [hnorm]
-  simp [x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
+  simp [u, x, y, InternalSpace.dotProduct_pauliAxis, InternalSpace.pauliCross,
     cross_apply, InternalSpace.pauliAxisComponent, rashbaPauliCoefficients]
   cases band <;> simp [bandSign] <;> field_simp [hEc]
 
