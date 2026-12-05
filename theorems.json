@@ -10696,7 +10696,7 @@
       "Quot.sound"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -10708,8 +10708,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj"
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.partner_partner"
@@ -10717,10 +10716,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj"
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound"
     ],
@@ -112858,6 +112856,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {K : Type u_1} [inst : Field K] {E P R q ζ : K}, E = P + ζ * R → E = q * R → q - ζ ≠ 0 → E = q / (q - ζ) * P",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ScalarExchange.eq_ratio_mul_of_exchange_rotation",
+    "module": "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+    "externalAxioms": [],
+    "docString": "Solve an exchange equation and a scalar rotation equation for the unrotated value. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
+      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_cons_eq_gibbsRatio_mul_peel"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
+      "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_cons_eq_gibbsRatio_mul_peel"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommSemiring R] {Label : Type u_2} {A : Type u_3} [inst_1 : Semiring A] [inst_2 : Algebra R A]\n  (element : Label → A) (exchangeCoeff : Label → R) (ζ : R) (C : A) (l : List Label),\n  (∀ D ∈ l, C * element D = exchangeCoeff D • 1 + ζ • (element D * C)) →\n    C * (List.map element l).prod =\n      ScalarExchange.peelSum element exchangeCoeff ζ l + ζ ^ l.length • ((List.map element l).prod * C)",
     "standardAxioms": [
       "Classical.choice",
@@ -113252,7 +113294,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n          SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n      ∀ (C : SecondQuantization.Bosonic.FreeThermalField Mode)\n        (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n            (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (C :: l)) =\n          SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C /\n              (SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C - 1) *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum l)",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n          SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n      ∀ (C : SecondQuantization.Bosonic.FreeThermalField Mode)\n        (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n            (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (C :: l)) =\n          SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C /\n              (SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C - 1) *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113275,6 +113317,7 @@
     ],
     "dependencies": [
       "Finsupp.tsumTrace_add",
+      "ScalarExchange.eq_ratio_mul_of_exchange_rotation",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.FreeThermalField.operatorPeelSum_mem_grandCanonicalGibbsDomain",
       "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum"
@@ -113299,7 +113342,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n        SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n    ∀ (C₁ : SecondQuantization.Bosonic.FreeThermalField Mode)\n      (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C₁.operatorPeelSum l) =\n        ∑ j,\n          C₁.exchangeValue l[↑j] *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n              (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (l.eraseIdx ↑j))",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n        SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n    ∀ (C₁ : SecondQuantization.Bosonic.FreeThermalField Mode)\n      (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C₁.operatorPeelSum l) =\n        ∑ j,\n          SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.boson C₁ l[↑j] *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n              (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (l.eraseIdx ↑j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113344,7 +113387,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ) (C : SecondQuantization.Bosonic.FreeThermalField Mode)\n  (A : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode),\n  SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C.operator ∘ₗ A) =\n    SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C *\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (A ∘ₗ C.operator)",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ) (C : SecondQuantization.Bosonic.FreeThermalField Mode)\n  (A : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode),\n  SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C.operator ∘ₗ A) =\n    SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C *\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (A ∘ₗ C.operator)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113392,7 +113435,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (C D : SecondQuantization.Bosonic.FreeThermalField Mode),\n      SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C /\n            (SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C - 1) *\n          C.exchangeValue D =\n        SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β C D",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (C D : SecondQuantization.Bosonic.FreeThermalField Mode),\n      SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C /\n            (SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C - 1) *\n          SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.boson C D =\n        SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β C D",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113522,7 +113565,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (C D : SecondQuantization.Bosonic.FreeThermalField Mode),\n  C.operator ∘ₗ D.operator = C.exchangeValue D • LinearMap.id + D.operator ∘ₗ C.operator",
+    "statement": "∀ {Mode : Type u_1} (C D : SecondQuantization.Bosonic.FreeThermalField Mode),\n  C.operator ∘ₗ D.operator =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.boson C D • LinearMap.id +\n      D.operator ∘ₗ C.operator",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127830,50 +127873,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later : Fin (2 * (2 * S.card + 1)))\n  (hsepLater : ¬(d.vertexGraphWithoutPropagator later).Reachable (Sum.inl 0) (Sum.inl 1))\n  (v : ↥(SecondQuantization.Common.interactionSector (d.verticesBetweenCuts earlier later))) (l : Fin 4),\n  (d.intervalBlockLegEquiv earlier later hsepLater) (SecondQuantization.Common.twoPointInteractionLeg v l) =\n    Sum.inr ((d.intervalInteractionLegEquiv earlier later hsepLater) (v, l))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.intervalBlockLegEquiv_interaction",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalPairing",
-    "externalAxioms": [],
-    "docString": "Under interval-block reindexing, an interaction leg becomes exactly\nits incident original ambient leg, without changing the interaction slot.\nThis is the incidence correspondence used when transporting internal paths. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (boundaryLabels : Fin 2 → ExternalLabel) (earlier later : Fin (2 * (2 * S.card + 1)))\n  (hsepLater : ¬(d.vertexGraphWithoutPropagator later).Reachable (Sum.inl 0) (Sum.inl 1))\n  (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)\n  (hLater : d.HasIntervalBoundaryEndpoint earlier later later) (hne : earlier ≠ later)\n  (hpne : d.pairing.partner earlier ≠ later)\n  (v w : ↥(SecondQuantization.Common.interactionSector (d.verticesBetweenCuts earlier later))),\n  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph d).Adj (Sum.inr ⟨↑v, ⋯⟩) (Sum.inr ⟨↑w, ⋯⟩) →\n    (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph\n          (d.intervalBlock boundaryLabels earlier later hsepLater hEarlier hLater hne hpne)).Adj\n      (Sum.inr v) (Sum.inr w)",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later : Fin (2 * (2 * S.card + 1)))\n  (hsepLater : ¬(d.vertexGraphWithoutPropagator later).Reachable (Sum.inl 0) (Sum.inl 1))\n  (v : ↥(SecondQuantization.Common.interactionSector (d.verticesBetweenCuts earlier later))) (l : Fin 4),\n  (d.intervalBlockLegEquiv earlier later hsepLater) (SecondQuantization.Common.twoPointInteractionLeg v l) =\n    Sum.inr ((d.intervalInteractionLegEquiv earlier later hsepLater) (v, l))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127885,71 +127886,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity",
+    "name": "SecondQuantization.Common.TwoPointDiagram.intervalBlockLegEquiv_interaction",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalPairing",
     "externalAxioms": [],
-    "docString": "Any adjacency between interaction vertices of the ambient cut interval\nis also an adjacency of the reconstructed two-point block. ",
+    "docString": "Under interval-block reindexing, an interaction leg becomes exactly\nits incident original ambient leg, without changing the interaction slot.\nThis is the incidence correspondence used when transporting internal paths. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner",
-      "SecondQuantization.Common.interactionSector_subset",
-      "SecondQuantization.Common.mem_interactionSector_subtype",
-      "SecondQuantization.Common.twoPointVertexOfLeg_interactionLeg"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (boundaryLabels : Fin 2 → ExternalLabel) (earlier later : Fin (2 * (2 * S.card + 1)))\n  (hsepLater : ¬(d.vertexGraphWithoutPropagator later).Reachable (Sum.inl 0) (Sum.inl 1))\n  (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)\n  (hLater : d.HasIntervalBoundaryEndpoint earlier later later) (hne : earlier ≠ later)\n  (hpne : d.pairing.partner earlier ≠ later)\n  (v w : ↥(SecondQuantization.Common.interactionSector (d.verticesBetweenCuts earlier later))) (lv lw : Fin 4),\n  v ≠ w →\n    d.IsInteriorLeg earlier later ↑((d.intervalInteractionLegEquiv earlier later hsepLater) (v, lv)) →\n      d.pairing.partner ↑((d.intervalInteractionLegEquiv earlier later hsepLater) (v, lv)) =\n          ↑((d.intervalInteractionLegEquiv earlier later hsepLater) (w, lw)) →\n        (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph\n              (d.intervalBlock boundaryLabels earlier later hsepLater hEarlier hLater hne hpne)).Adj\n          (Sum.inr v) (Sum.inr w)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity",
-    "externalAxioms": [],
-    "docString": "An ambient interior propagator between two interval interaction slots\nremains a propagator between the corresponding vertices of the reconstructed\nblock. The original partner is transported, not recomputed. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlockLegEquiv_interaction",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_partner_interior_ambient",
-      "SecondQuantization.Common.TwoPointDiagram.isInteriorLeg_partner_iff",
-      "SecondQuantization.Common.twoPointVertexOfLeg_interactionLeg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128134,7 +128082,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (boundaryLabels : Fin 2 → ExternalLabel) (earlier later : Fin (2 * (2 * S.card + 1)))\n  (hsepLater : ¬(d.vertexGraphWithoutPropagator later).Reachable (Sum.inl 0) (Sum.inl 1))\n  (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)\n  (hLater : d.HasIntervalBoundaryEndpoint earlier later later) (hne : earlier ≠ later)\n  (hpne : d.pairing.partner earlier ≠ later) (i : { leg // d.IsInteriorLeg earlier later leg }),\n  (d.intervalBlockLegEquiv earlier later hsepLater)\n      ((d.intervalBlock boundaryLabels earlier later hsepLater hEarlier hLater hne hpne).pairing.partner\n        ((d.intervalBlockLegEquiv earlier later hsepLater).symm (Sum.inr ⟨↑i, ⋯⟩))) =\n    Sum.inr ⟨d.pairing.partner ↑i, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
@@ -128142,7 +128090,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -128153,9 +128101,7 @@
     "docString": "Under interval-block reindexing, the partner of an interior leg\nagrees with its ambient pairing partner. This concrete incidence\nequation subsumes the intermediate restricted-pairing representation. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.PairingOn.restrict_partner_val",
       "SecondQuantization.Common.TwoPointDiagram.intervalAugmentedPairing_partner_interior",
@@ -128164,10 +128110,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128627,7 +128571,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner",
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_partner_interior_ambient"
     ],
     "dependencies": [
@@ -128638,10 +128581,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.interiorPairing",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner",
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_partner_interior_ambient"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140393,7 +140335,6 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionEquiv_apply",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
       "SecondQuantization.Common.prod_eq_prod_interactionSectors"
     ],
     "dependencies": [
@@ -140407,11 +140348,10 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_external",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_interaction",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionEquiv_apply",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
       "SecondQuantization.Common.componentLegDataEquiv",
       "SecondQuantization.Common.prod_eq_prod_interactionSectors"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141399,7 +141339,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.TwoPointDiagram.interactionSector_verticesBetweenCuts_nonempty",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
       "SecondQuantization.Common.interactionSectorComponentEquiv_fst",
       "SecondQuantization.Common.interactionSector_component_unique"
     ],
@@ -141410,11 +141349,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.TwoPointDiagram.interactionSector_verticesBetweenCuts_nonempty",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
       "SecondQuantization.Common.interactionSectorComponentEquiv_fst",
       "SecondQuantization.Common.interactionSector_component_unique"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143864,7 +143802,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {N : ℕ} {S : Finset (Fin N)} (v : ↥S) (l : Fin 4),\n  SecondQuantization.Common.twoPointVertexOfLeg (SecondQuantization.Common.twoPointInteractionLeg v l) = Sum.inr v",
     "standardAxioms": [
       "Classical.choice",
@@ -143883,20 +143821,14 @@
     "docString": null,
     "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
     "directWrapperOf": "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg",
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.externalInsertionVertexOfLeg_interactionLeg"
     ],
     "crossModuleDirectWrapper": true,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146721,7 +146653,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C D : SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  ((ScalarExchange.zetaCommutator (-1)) C.operator) D.operator =\n    C.anticommutatorValue D • ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C D : SecondQuantization.Common.FieldLabel Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.CompletedThermalLadder.operator C))\n      (SecondQuantization.Fermionic.CompletedThermalLadder.operator D) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C D •\n      ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146769,84 +146701,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β : ℝ) (i : Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor ε β\n      (SecondQuantization.Fermionic.CompletedThermalLadder.annihilate i) =\n    Complex.exp (↑β * ↑(ε i))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor_annihilate",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β : ℝ) (i : Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor ε β\n      (SecondQuantization.Fermionic.CompletedThermalLadder.create i) =\n    Complex.exp (-↑β * ↑(ε i))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor_create",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).op ∘SL C.operator =\n    SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C •\n      C.operator ∘SL (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).op",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C : SecondQuantization.Common.FieldLabel Mode),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).op ∘SL\n      SecondQuantization.Fermionic.CompletedThermalLadder.operator C =\n    SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C •\n      SecondQuantization.Fermionic.CompletedThermalLadder.operator C ∘SL\n        (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).op",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146891,7 +146747,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =\n    SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C *\n      SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C])",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C : SecondQuantization.Common.FieldLabel Mode) (l : List (SecondQuantization.Common.FieldLabel Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =\n    SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C *\n      SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C])",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146937,7 +146793,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  l.length = 2 * n + 1 →\n    SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =\n      SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C /\n          (1 + SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C) *\n        (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n          (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C.anticommutatorValue\n            (-1) l)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : SecondQuantization.Common.FieldLabel Mode) (l : List (SecondQuantization.Common.FieldLabel Mode)),\n  l.length = 2 * n + 1 →\n    SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C :: l) =\n      SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C /\n          (1 + SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C) *\n        (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n          (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n            (SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C) (-1) l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146959,6 +146815,7 @@
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq"
     ],
     "dependencies": [
+      "ScalarExchange.eq_ratio_mul_of_exchange_rotation",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_cons_eq_gibbsFactor_mul_rotate",
       "SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation_cons_eq_peel_add_rotated",
       "SecondQuantization.Fermionic.CompletedThermalLadder.one_add_gibbsFactor_ne_zero"
@@ -146983,7 +146840,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C₁ :: l) =\n    (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n        (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁.anticommutatorValue (-1)\n          l) +\n      (-1) ^ l.length *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C₁])",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Common.FieldLabel Mode) (l : List (SecondQuantization.Common.FieldLabel Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (C₁ :: l) =\n    (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n        (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n          (SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C₁) (-1) l) +\n      (-1) ^ l.length *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C₁])",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147029,7 +146886,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : Fin (2 * n) → SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (List.ofFn C) =\n    ∑ pairing,\n      Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion pairing *\n        ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n          SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2]",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : Fin (2 * n) → SecondQuantization.Common.FieldLabel Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (List.ofFn C) =\n    ∑ pairing,\n      Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion pairing *\n        ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n          SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2]",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147116,7 +146973,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (A :\n    ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode) →L[ℂ]\n      ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation (C.operator ∘SL A) =\n    SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C *\n      (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation (A ∘SL C.operator)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C : SecondQuantization.Common.FieldLabel Mode)\n  (A :\n    ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode) →L[ℂ]\n      ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n      (SecondQuantization.Fermionic.CompletedThermalLadder.operator C ∘SL A) =\n    SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C *\n      (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n        (A ∘SL SecondQuantization.Fermionic.CompletedThermalLadder.operator C)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147161,7 +147018,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C D : SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum [C, D] =\n    SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C /\n        (1 + SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C) *\n      C.anticommutatorValue D",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C D : SecondQuantization.Common.FieldLabel Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum [C, D] =\n    SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C /\n        (1 + SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C) *\n      SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C D",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147206,7 +147063,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : Fin (2 * n) → SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  (∑' (N : ℕ),\n      if hN :\n          Nonempty\n            (SecondQuantization.Common.ParticleNumberSector Mode (SecondQuantization.Fermionic.Occupation Mode) N) then\n        ↑(SecondQuantization.Common.grandCanonicalSectorProbability ε β μ N) *\n          (SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N ⋯).expectation\n            (SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct (List.ofFn C))\n      else 0) =\n    ∑ pairing,\n      Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion pairing *\n        ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n          SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2]",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β) (n : ℕ)\n  (C : Fin (2 * n) → SecondQuantization.Common.FieldLabel Mode),\n  (∑' (N : ℕ),\n      if hN :\n          Nonempty\n            (SecondQuantization.Common.ParticleNumberSector Mode (SecondQuantization.Fermionic.Occupation Mode) N) then\n        ↑(SecondQuantization.Common.grandCanonicalSectorProbability ε β μ N) *\n          (SecondQuantization.Common.canonicalFullGibbsDensityOperator ε β N ⋯).expectation\n            (SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct (List.ofFn C))\n      else 0) =\n    ∑ pairing,\n      Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion pairing *\n        ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n          SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum [C pr.1, C pr.2]",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147248,7 +147105,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β : ℝ) (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  1 + SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor ε β C ≠ 0",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β : ℝ) (C : SecondQuantization.Common.FieldLabel Mode),\n  1 + SecondQuantization.Common.FieldLabel.kmsFactor ε β C ≠ 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147292,7 +147149,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (l₁ l₂ : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct (l₁ ++ l₂) =\n    SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l₁ ∘SL\n      SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l₂",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (l₁ l₂ : List (SecondQuantization.Common.FieldLabel Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct (l₁ ++ l₂) =\n    SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l₁ ∘SL\n      SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l₂",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147336,7 +147193,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (t : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct (C :: t) =\n    C.operator ∘SL SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct t",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C : SecondQuantization.Common.FieldLabel Mode)\n  (t : List (SecondQuantization.Common.FieldLabel Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct (C :: t) =\n    SecondQuantization.Fermionic.CompletedThermalLadder.operator C ∘SL\n      SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147420,7 +147277,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode),\n  (SecondQuantization.Fermionic.CompletedThermalLadder.annihilate i).operator =\n    SecondQuantization.Fermionic.completedAnnihilate i",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operator (SecondQuantization.Common.FieldLabel.annihilation i) =\n    SecondQuantization.Fermionic.completedAnnihilate i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147462,7 +147319,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode),\n  (SecondQuantization.Fermionic.CompletedThermalLadder.create i).operator =\n    SecondQuantization.Fermionic.completedCreate i",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operator (SecondQuantization.Common.FieldLabel.creation i) =\n    SecondQuantization.Fermionic.completedCreate i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162321,7 +162178,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C D : SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation (C.operator ∘SL D.operator) =\n    SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C /\n        (1 + SecondQuantization.Fermionic.CompletedThermalLadder.gibbsFactor (fun i => ε i - μ) β C) *\n      C.anticommutatorValue D",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C D : SecondQuantization.Common.FieldLabel Mode),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n      (SecondQuantization.Fermionic.CompletedThermalLadder.operator C ∘SL\n        SecondQuantization.Fermionic.CompletedThermalLadder.operator D) =\n    SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C /\n        (1 + SecondQuantization.Common.FieldLabel.kmsFactor (fun i => ε i - μ) β C) *\n      SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C D",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192263,7 +192120,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n      (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁.anticommutatorValue (-1)\n        l) =\n    ∑ j,\n      (-1) ^ ↑j * C₁.anticommutatorValue l[↑j] *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l.eraseIdx ↑j)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable (SecondQuantization.Common.grandCanonicalEnergy ε μ) β)\n  (C₁ : SecondQuantization.Common.FieldLabel Mode) (l : List (SecondQuantization.Common.FieldLabel Mode)),\n  (SecondQuantization.Common.grandCanonicalGibbsDensityOperator ε β μ hsum).expectation\n      (ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n        (SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C₁) (-1) l) =\n    ∑ j,\n      (-1) ^ ↑j *\n          SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C₁ l[↑j] *\n        SecondQuantization.Fermionic.CompletedThermalLadder.grandCanonicalGibbsExpectation ε β μ hsum (l.eraseIdx ↑j)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192301,7 +192158,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C₁ : SecondQuantization.Fermionic.CompletedThermalLadder Mode)\n  (l : List (SecondQuantization.Fermionic.CompletedThermalLadder Mode)),\n  C₁.operator ∘SL SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l =\n    ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁.anticommutatorValue (-1) l +\n      (-1) ^ l.length • SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l ∘SL C₁.operator",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C₁ : SecondQuantization.Common.FieldLabel Mode)\n  (l : List (SecondQuantization.Common.FieldLabel Mode)),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁ ∘SL\n      SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l =\n    ScalarExchange.peelSum SecondQuantization.Fermionic.CompletedThermalLadder.operator\n        (SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C₁) (-1) l +\n      (-1) ^ l.length •\n        SecondQuantization.Fermionic.CompletedThermalLadder.operatorProduct l ∘SL\n          SecondQuantization.Fermionic.CompletedThermalLadder.operator C₁",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192346,7 +192203,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C D : SecondQuantization.Fermionic.CompletedThermalLadder Mode),\n  C.operator * D.operator = C.anticommutatorValue D • 1 + -1 • (D.operator * C.operator)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C D : SecondQuantization.Common.FieldLabel Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operator C *\n      SecondQuantization.Fermionic.CompletedThermalLadder.operator D =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C D • 1 +\n      -1 •\n        (SecondQuantization.Fermionic.CompletedThermalLadder.operator D *\n          SecondQuantization.Fermionic.CompletedThermalLadder.operator C)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",

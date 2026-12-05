@@ -111,7 +111,7 @@
       "name": "LeanCondensedMatter.Math.Algebra.ScalarExchange",
       "sourceFile": "LeanCondensedMatter/Math/Algebra/ScalarExchange.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
@@ -4970,7 +4970,7 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeKMSRotation",
@@ -5136,9 +5136,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/FieldLabel.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
@@ -6959,12 +6960,13 @@
         "LeanCondensedMatter.Math.Algebra.ScalarExchange",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs",
