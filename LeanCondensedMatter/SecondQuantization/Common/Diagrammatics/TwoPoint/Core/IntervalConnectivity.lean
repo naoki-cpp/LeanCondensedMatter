@@ -70,9 +70,20 @@ private noncomputable def intervalInteractionVertexEquiv
       ↥(d.verticesBetweenCuts earlier later) := fun v =>
     ⟨Sum.inr ⟨v.1, interactionSector_subset _ v.2⟩,
       (mem_interactionSector_subtype _ _).1 v.2⟩
-  refine Equiv.ofBijective f ⟨?_, ?_⟩
-  · intro v w h
-    exact Subtype.ext (congrArg Subtype.val (Sum.inr.inj (congrArg Subtype.val h)))
+  let g : ↥(d.verticesBetweenCuts earlier later) →
+      ↥(interactionSector (d.verticesBetweenCuts earlier later)) := fun x => by
+    obtain ⟨v, hv⟩ := x
+    cases v with
+    | inl e =>
+      fin_cases e
+      · exact False.elim (d.externalZero_not_mem_verticesBetweenCuts earlier later hv)
+      · exact False.elim (d.externalOne_not_mem_verticesBetweenCuts earlier later hsep hv)
+    | inr v =>
+      exact ⟨v.1, (mem_interactionSector_subtype _ v).2 hv⟩
+  refine ⟨f, g, ?_, ?_⟩
+  · intro v
+    apply Subtype.ext
+    rfl
   · rintro ⟨v, hv⟩
     cases v with
     | inl e =>
@@ -80,7 +91,8 @@ private noncomputable def intervalInteractionVertexEquiv
       · exact False.elim (d.externalZero_not_mem_verticesBetweenCuts earlier later hv)
       · exact False.elim (d.externalOne_not_mem_verticesBetweenCuts earlier later hsep hv)
     | inr v =>
-      exact ⟨⟨v.1, (mem_interactionSector_subtype _ v).2 hv⟩, Subtype.ext rfl⟩
+      apply Subtype.ext
+      rfl
 
 /-- The ambient graph induced on an interval maps into its reconstructed block.
 Only internal partners need to be preserved: boundary pairs are replaced by ports. -/
@@ -120,8 +132,8 @@ noncomputable def TwoPointDiagram.intervalBlockInteractionHom
     have hJ : J p.1 = (⟨twoPointVertexOfLeg i.1, i.2⟩ : ↥B) := by
       apply Subtype.ext
       have hval : (I p).1 = i.1 := congrArg Subtype.val hp
-      change Sum.inr (⟨p.1.1, interactionSector_subset _ p.1.2⟩ : ↥S) =
-        twoPointVertexOfLeg i.1
+      change (Sum.inr (⟨p.1.1, interactionSector_subset _ p.1.2⟩ : ↥S) :
+        TwoPointVertex S) = twoPointVertexOfLeg i.1
       rw [← hval]
       change _ = twoPointVertexOfLeg (twoPointInteractionLeg _ _)
       exact (twoPointVertexOfLeg_interactionLeg _ _).symm
