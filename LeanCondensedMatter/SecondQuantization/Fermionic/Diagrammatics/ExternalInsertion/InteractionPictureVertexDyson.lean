@@ -76,8 +76,7 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
             ⟨σ v, (Common.quarticLocalLeg (q v) l)⟩ =
           imaginaryTimeEvolve ε (σ v)
             ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate)
-        exact timedFieldOperator_eq_imaginaryTimeEvolve ε (σ v)
-          (Common.quarticLocalLeg (q v) l)
+        rfl
       rw [hlegs]
       change
         (List.ofFn (fun l : Fin 4 =>
