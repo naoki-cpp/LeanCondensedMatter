@@ -31,8 +31,9 @@ variable [AddCommGroup OneForm] [Module ℂ OneForm]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 variable (realize : A →ₗ[ℂ] (H →L[ℂ] H))
 
-/-- Proper-current retarded response splits into conventional transport and torque dipole
-under any complex-linear observable realization. A supplied velocity representation
+/-- Proper-current retarded response splits into transport and source-moment contributions
+under any complex-linear observable realization. For angular momentum the source moment
+is the torque dipole. A supplied velocity representation
 may be substituted for the Heisenberg derivative of position only after proving
 their equality. This identity concerns the retarded kernel, not contact variation. -/
 theorem retardedSusceptibility_properCurrent_eq_add
@@ -46,7 +47,7 @@ theorem retardedSusceptibility_properCurrent_eq_add
       retardedSusceptibility U hbar expectation
         (realize (LinearMap.symmetrizedProduct (K := ℂ) X
           (QuantumTheory.ConservationLaw.heisenbergEvolution hbar h m))) source t s := by
-  rw [QuantumTheory.ConservationLaw.properCurrent_eq_conventional_add_torqueDipole, map_add]
+  rw [QuantumTheory.ConservationLaw.properCurrent_eq_transport_add_sourceMoment, map_add]
   exact (retardedSusceptibilityMeasuredLinearMap U hbar expectation source t s).map_add _ _
 
 /-- Retarded response of a realized flux, linear in the test object. -/
