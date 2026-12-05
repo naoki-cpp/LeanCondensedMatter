@@ -86,7 +86,7 @@ private theorem prod_timedFieldOperator_legFieldForSequence
         Common.sequenceInteractionPicture (fermionEnergy ε)
                 (Common.fieldVertexOperator create annihilate legs) q τ := by
   intro n q τ
-  simp_rw [legFieldForSequence, timedFieldOperator_eq_imaginaryTimeEvolve]
+  simp_rw [legFieldForSequence, timedFieldOperator, externalFieldOperator]
   change
     (List.ofFn (FiniteIndex.evenBlockFamily r
       (fun i : Fin n => fun l : Fin (2 * r) =>
