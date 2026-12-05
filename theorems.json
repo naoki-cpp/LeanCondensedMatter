@@ -30323,7 +30323,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {R : Type u_1} {Config : Type u_2} {G : Type u_3} [inst : CommSemiring R] [inst_1 : AddCommMonoid G]\n  {grading : Config → G} {A B : (Config →₀ R) →ₗ[R] Config →₀ R} {qA qB : G},\n  Finsupp.CarriesShift grading A qA →\n    Finsupp.CarriesShift grading B qB → Finsupp.CarriesShift grading (A ∘ₗ B) (qA + qB)",
     "standardAxioms": [
       "Classical.choice",
@@ -30331,7 +30331,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -30342,18 +30342,14 @@
     "docString": "Composition adds support shifts. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
+    "dependents": [],
     "dependencies": [
       "Finsupp.exists_mem_support_of_apply_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30473,8 +30469,6 @@
     "dependents": [
       "SecondQuantization.Bosonic.carriesEnergyShift_annihilate",
       "SecondQuantization.Bosonic.carriesEnergyShift_create",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
       "SecondQuantization.Fermionic.carriesEnergyShift_annihilate",
       "SecondQuantization.Fermionic.carriesEnergyShift_create",
       "SecondQuantization.Fermionic.carriesParticleNumberCharge_annihilate",
@@ -30486,14 +30480,12 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.carriesEnergyShift_annihilate",
       "SecondQuantization.Bosonic.carriesEnergyShift_create",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
       "SecondQuantization.Fermionic.carriesEnergyShift_annihilate",
       "SecondQuantization.Fermionic.carriesEnergyShift_create",
       "SecondQuantization.Fermionic.carriesParticleNumberCharge_annihilate",
       "SecondQuantization.Fermionic.carriesParticleNumberCharge_create"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31431,7 +31423,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel"
     ],
     "dependencies": [],
@@ -31439,10 +31430,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31456,15 +31446,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {R : Type u_1} [inst : NormedField R] {Config : Type u_4} {G : Type u_5} [inst_1 : AddCommMonoid G]\n  [IsLeftCancelAdd G] {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → q ≠ 0 → ∀ (w : Config → R), Finsupp.tsumTrace (Finsupp.diagonalOperator w ∘ₗ A) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -31475,18 +31465,14 @@
     "docString": "Every diagonal weighting annihilates the trace of a endomorphism with nonzero grading shift. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel.0.SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_zero_of_charge"
-    ],
+    "dependents": [],
     "dependencies": [
       "Finsupp.CarriesShift.diagonal_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel.0.SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_zero_of_charge"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31523,7 +31509,6 @@
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_rotate"
@@ -31535,12 +31520,11 @@
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_rotate"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113183,14 +113167,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (C : SecondQuantization.Bosonic.FreeThermalField Mode)\n      (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n          (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (C :: l)) =\n        SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C /\n            (SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C - 1) *\n          SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum l)",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n          SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n      ∀ (C : SecondQuantization.Bosonic.FreeThermalField Mode)\n        (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n            (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (C :: l)) =\n          SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C /\n              (SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C - 1) *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C.operatorPeelSum l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -113202,23 +113186,20 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion.0.SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_firstPair_recursion"
     ],
     "dependencies": [
       "Finsupp.tsumTrace_add",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.FreeThermalField.operatorPeelSum_mem_grandCanonicalGibbsDomain",
-      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
-      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain"
+      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion.0.SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_firstPair_recursion"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113233,14 +113214,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (C₁ : SecondQuantization.Bosonic.FreeThermalField Mode)\n      (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C₁.operatorPeelSum l) =\n        ∑ j,\n          C₁.exchangeValue l[↑j] *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n              (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (l.eraseIdx ↑j))",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n        SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n    ∀ (C₁ : SecondQuantization.Bosonic.FreeThermalField Mode)\n      (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ (C₁.operatorPeelSum l) =\n        ∑ j,\n          C₁.exchangeValue l[↑j] *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n              (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (l.eraseIdx ↑j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -113252,21 +113233,18 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion.0.SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_firstPair_recursion"
     ],
     "dependencies": [
       "Finsupp.tsumTrace_smul",
-      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_sum_of_summable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion.0.SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_firstPair_recursion"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113288,7 +113266,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -113300,9 +113278,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_create_comp_annihilate_concrete"
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum"
     ],
     "dependencies": [
       "Finsupp.tsumTrace_smul",
@@ -113314,11 +113290,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_create_comp_annihilate_concrete"
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113333,7 +113307,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (C D : SecondQuantization.Bosonic.FreeThermalField Mode),\n      SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C /\n            (SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C - 1) *\n          C.exchangeValue D =\n        SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β C D",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (C D : SecondQuantization.Bosonic.FreeThermalField Mode),\n      SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C /\n            (SecondQuantization.Bosonic.FreeThermalField.kmsFactor (fun i => ε i - μ) β C - 1) *\n          C.exchangeValue D =\n        SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β C D",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113354,13 +113328,7 @@
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteExpectationRecursion.0.SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_firstPair_recursion"
     ],
-    "dependencies": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
-      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_nil",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_id",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -113427,7 +113395,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (C₁ : SecondQuantization.Bosonic.FreeThermalField Mode)\n      (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      C₁.operatorPeelSum l ∈ SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n        SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n    ∀ (C₁ : SecondQuantization.Bosonic.FreeThermalField Mode)\n      (l : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n      C₁.operatorPeelSum l ∈ SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113448,9 +113416,7 @@
     "dependents": [
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum"
     ],
-    "dependencies": [
-      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -113478,7 +113444,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -113490,8 +113456,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete"
+      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum"
     ],
     "dependencies": [
       "SecondQuantization.Bosonic.comm_annihilate_annihilate",
@@ -113502,10 +113467,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete"
+      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113571,8 +113535,8 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -113584,17 +113548,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113628,12 +113590,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
-      "SecondQuantization.Bosonic.FreeThermalField.operatorPeelSum_mem_grandCanonicalGibbsDomain",
       "SecondQuantization.Bosonic.dysonCoeff_quarticInteractionOn_mem_grandCanonicalGibbsDomain",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "SecondQuantization.Bosonic.quarticInteractionOn_mem_grandCanonicalGibbsDomain"
     ],
     "dependencies": [
@@ -113644,15 +113602,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
-      "SecondQuantization.Bosonic.FreeThermalField.operatorPeelSum_mem_grandCanonicalGibbsDomain",
       "SecondQuantization.Bosonic.dysonCoeff_quarticInteractionOn_mem_grandCanonicalGibbsDomain",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
       "SecondQuantization.Bosonic.quarticInteractionOn_mem_grandCanonicalGibbsDomain"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113666,7 +113620,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1}, SecondQuantization.Bosonic.FreeThermalField.orderedProduct [] = LinearMap.id",
     "standardAxioms": [
       "Classical.choice",
@@ -113685,18 +113639,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113870,7 +113818,6 @@
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.carriesEnergyShift_annihilate",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.comm_annihilate_annihilate_basisState",
@@ -113886,13 +113833,12 @@
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.carriesEnergyShift_annihilate",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
       "SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore",
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.comm_annihilate_annihilate_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.comm_annihilate_create_basisState"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114287,98 +114233,6 @@
       "SecondQuantization.Bosonic.imaginaryTimeEvolve_create"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  Finsupp.CarriesShift (fun n => ↑(SecondQuantization.Bosonic.particleNumber n))\n    (SecondQuantization.Bosonic.annihilate i) (-1)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge",
-    "externalAxioms": [],
-    "docString": "**`annihilate i` carries particle-number charge `-1`**: it only ever connects a basis state\n`m` to a basis state `n` with one fewer particle. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "dependencies": [
-      "Finsupp.CarriesShift.of_single_smul",
-      "SecondQuantization.Bosonic.annihilate_basisState_eq",
-      "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i : Mode),\n  Finsupp.CarriesShift (fun n => ↑(SecondQuantization.Bosonic.particleNumber n)) (SecondQuantization.Bosonic.create i) 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.ParticleNumberCharge",
-    "externalAxioms": [],
-    "docString": "**`create i` carries particle-number charge `+1`**: it only ever connects a basis state `m` to\na basis state `n` with one more particle. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "dependencies": [
-      "Finsupp.CarriesShift.of_single_smul",
-      "SecondQuantization.Bosonic.create_basisState_eq",
-      "SecondQuantization.Bosonic.particleNumber_createOccupation"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -116848,7 +116702,6 @@
       "Models.HolsteinPrimakoff.spinMinus_basisState",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.carriesEnergyShift_create",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
       "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.create_fockVacuum",
@@ -116867,7 +116720,6 @@
       "Models.HolsteinPrimakoff.spinMinus_basisState",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.carriesEnergyShift_create",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
       "SecondQuantization.Bosonic.completedCreate_comp_algebraicCore",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.create_fockVacuum",
@@ -116879,7 +116731,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.comm_create_create_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117844,7 +117696,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -117856,6 +117708,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_id"
     ],
     "dependencies": [
@@ -117865,9 +117718,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_quarticInteractionOn_eq_sum_pairingEvaluation",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_id"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117907,6 +117761,7 @@
       "Finsupp.tsumTrace_smul",
       "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain",
       "SecondQuantization.Bosonic.dysonCoeff_quarticInteractionOn_eq_sum",
+      "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_ne_zero",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete",
       "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_sum_of_summable",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing.0.SecondQuantization.Bosonic.quarticFreeThermalOrderedProduct_eq_orderedOperatorProduct"
@@ -117931,105 +117786,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (k : Mode), 0 < β * (ε k - μ)) →\n    ∀ (i j : Mode),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n          (SecondQuantization.Bosonic.annihilate i ∘ₗ SecondQuantization.Bosonic.create j) =\n        if i = j then (1 - Complex.exp ↑(-(ε i - μ) * β))⁻¹ else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteMixedTwoPoint",
-    "externalAxioms": [],
-    "docString": "Grand-canonical annihilation/creation correlation for a finite-mode free\nboson gas at chemical potential `μ`. The thermal generator has mode energies\n`ξ i = ε i - μ`; positivity of `β * ξ i` gives a normalized Gibbs trace. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_create_comp_annihilate_concrete",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "dependencies": [
-      "Finsupp.tsumTrace_add",
-      "Finsupp.tsumTrace_smul",
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
-      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_operator_eq_exchangeValue",
-      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_cons",
-      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain",
-      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_nil",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_id"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_create_comp_annihilate_concrete",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (k : Mode), 0 < β * (ε k - μ)) →\n    ∀ (i j : Mode),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n          (SecondQuantization.Bosonic.create i ∘ₗ SecondQuantization.Bosonic.annihilate j) =\n        if i = j then Complex.exp ↑(-(ε j - μ) * β) * (1 - Complex.exp ↑(-(ε j - μ) * β))⁻¹ else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_create_comp_annihilate_concrete",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcreteMixedTwoPoint",
-    "externalAxioms": [],
-    "docString": "Grand-canonical creation/annihilation contraction under the KMS rotation\ngenerated by `K = H - μ N̂`, rather than physical time evolution under `H`.\nThis directly evaluates the finite-mode Bose occupation correlation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "dependencies": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (n : ℕ) (C : Fin (2 * n) → SecondQuantization.Bosonic.FreeThermalField Mode),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n          (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (List.ofFn C)) =\n        ∑ pairing,\n          Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.boson pairing *\n            ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n              SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β (C pr.1) (C pr.2)",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n          SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n      SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition ε β μ ≠ 0 →\n        ∀ (n : ℕ) (C : Fin (2 * n) → SecondQuantization.Bosonic.FreeThermalField Mode),\n          SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n              (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (List.ofFn C)) =\n            ∑ pairing,\n              Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.boson pairing *\n                ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n                  SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β (C pr.1) (C pr.2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118080,7 +117837,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -118092,9 +117849,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
-      "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete"
+      "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries"
     ],
     "dependencies": [
       "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_ne_zero"
@@ -118102,58 +117857,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue",
-      "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (k : Mode), 0 < β * (ε k - μ)) →\n    ∀ (f g : SecondQuantization.Bosonic.FreeThermalField Mode),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n          (SecondQuantization.Bosonic.FreeThermalField.orderedProduct [f, g]) =\n        SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β f g",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel",
-    "externalAxioms": [],
-    "docString": "The grand-canonical free thermal pair kernel is exactly the normalized free-Gibbs expectation of the\ncorresponding ordered two-field product. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue"
-    ],
-    "dependencies": [
-      "Finsupp.CarriesShift.comp",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_annihilate_comp_create_concrete",
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_create_comp_annihilate_concrete",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel.0.SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_zero_of_charge"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue"
+      "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -119339,7 +119043,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos"
     ],
@@ -119350,11 +119053,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_create",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -119472,7 +119174,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -119484,7 +119186,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le"
     ],
     "dependencies": [
@@ -119494,10 +119195,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate",
       "SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149300,7 +149000,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction ℏ q K =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(geometry.bondCoordinate direction x y) • SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(geometry.bondCoordinate direction x y) • SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149351,7 +149051,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction ∘ₗ L) ℏ q K) =\n            SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction ℏ q K",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) (direction ∘ₗ L)) =\n            (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149377,48 +149077,6 @@
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
     ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] {I : Type u_3} [inst_4 : Fintype I] (geometry : LatticeGeometry Site E)\n  (direction : I → E →ₗ[ℝ] ℝ) (r : I → ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (∑ i, r i • direction i) ℏ q K =\n    ∑ i, ↑(r i) • SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction i) ℏ q K",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-    "externalAxioms": [],
-    "docString": "The spatial current transforms linearly under finite real direction mixing. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
-    ],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -149572,7 +149230,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source ℏ q K =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          (↑(geometry.bondCoordinate measured x y) * ↑(geometry.bondCoordinate source x y)) •\n            SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          (↑(geometry.bondCoordinate measured x y) * ↑(geometry.bondCoordinate source x y)) •\n            SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149624,7 +149282,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ\n              (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (measured ∘ₗ L)\n                (source ∘ₗ L) ℏ q K) =\n            SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source ℏ q K",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ\n              (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) (measured ∘ₗ L))\n                (source ∘ₗ L)) =\n            ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149669,50 +149327,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] {I : Type u_3} {J : Type u_4} [inst_4 : Fintype I] [inst_5 : Fintype J]\n  (geometry : LatticeGeometry Site E) (measured : I → E →ₗ[ℝ] ℝ) (source : J → E →ₗ[ℝ] ℝ) (r : I → ℝ) (s : J → ℝ)\n  (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (∑ i, r i • measured i)\n      (∑ j, s j • source j) ℏ q K =\n    ∑ i,\n      ∑ j,\n        (↑(r i) * ↑(s j)) •\n          SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (measured i) (source j) ℏ q K",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-    "externalAxioms": [],
-    "docString": "Both directions of the contact mix independently, with the product of the coefficients. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source ℏ q K =\n    SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry source measured ℏ q K",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) source) measured",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149752,7 +149368,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry measured ℏ q K",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) measured",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150280,7 +149896,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction ℏ q K, D⁆) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction, D⁆) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150321,7 +149937,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction ℏ q K) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150369,7 +149985,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)\n    (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source ℏ q K) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)\n    (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150595,7 +150211,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)\n  (K : LocallyFiniteOperator ℂ Site),\n  K.HasHermitianAmplitudes →\n    ∀ (ℏ q : ℝ),\n      IsSelfAdjoint (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry direction (↑ℏ) (↑q) K)",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)\n  (K : LocallyFiniteOperator ℂ Site),\n  K.HasHermitianAmplitudes →\n    ∀ (ℏ q : ℝ),\n      IsSelfAdjoint ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑ℏ) (↑q) K) direction)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151016,7 +150632,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : LocallyFiniteOperator ℂ Site) (hbar q : ℝ),\n  { measured := SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry measured (↑hbar) (↑q) K,\n      source := SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry source (↑hbar) (↑q) K,\n      observableVariation :=\n        SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry measured source (↑hbar) (↑q) K } =\n    QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement hbar\n      (SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K)\n      (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (↑q • geometry.directionalPosition measured))\n      (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry source (↑hbar) (↑q) K) 1",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : LocallyFiniteOperator ℂ Site) (hbar q : ℝ),\n  { measured := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) measured,\n      source := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source,\n      observableVariation :=\n        ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑hbar) (↑q) K) measured)\n          source } =\n    QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement hbar\n      (SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K)\n      (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (↑q • geometry.directionalPosition measured))\n      ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source) 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151146,7 +150762,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_3} {Species : Type u_4} {I : Type u_5} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : Fintype I] (X : Crystal.AtomicConfiguration V Species) [inst_3 : LinearOrder ↑X.Site]\n  [inst_4 : Fintype ↑X.Site] (g : ↥X.pointGroup) (b : OrthonormalBasis I ℝ V)\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock ↑X.Site))\n  (K : LocallyFiniteOperator ℂ ↑X.Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      (∃ s, X.symmetryLinearPartHom s = ↑g ∧ ∀ (x y : ↑X.Site), K.amplitude (s • x) (s • y) = K.amplitude x y) →\n        have geometry := { position := Subtype.val };\n        have direction := b.toBasis.coord;\n        have R := fun i k => (direction i) (↑g (b k));\n        have σ :=\n          QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n            (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (fun i =>\n              SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction i) (↑system.hbar) (↑q)\n                K)\n            (fun j =>\n              SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction j) (↑system.hbar) (↑q)\n                K)\n            (fun i j =>\n              SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (direction i) (direction j)\n                (↑system.hbar) (↑q) K)\n            volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation;\n        ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
+    "statement": "∀ {V : Type u_3} {Species : Type u_4} {I : Type u_5} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : Fintype I] (X : Crystal.AtomicConfiguration V Species) [inst_3 : LinearOrder ↑X.Site]\n  [inst_4 : Fintype ↑X.Site] (g : ↥X.pointGroup) (b : OrthonormalBasis I ℝ V)\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock ↑X.Site))\n  (K : LocallyFiniteOperator ℂ ↑X.Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      (∃ s, X.symmetryLinearPartHom s = ↑g ∧ ∀ (x y : ↑X.Site), K.amplitude (s • x) (s • y) = K.amplitude x y) →\n        have geometry := { position := Subtype.val };\n        have direction := b.toBasis.coord;\n        have R := fun i k => (direction i) (↑g (b k));\n        have σ :=\n          QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n            (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (fun i =>\n              (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                (direction i))\n            (fun j =>\n              (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                (direction j))\n            (fun i j =>\n              ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑system.hbar) (↑q) K)\n                  (direction i))\n                (direction j))\n            volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation;\n        ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151186,7 +150802,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] {I : Type u_3} [inst_4 : Fintype I] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site))\n  (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (K : LocallyFiniteOperator ℂ Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      ∀ (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n        (∀ (x : Site), geometry.position (p x) = L (geometry.position x) + a) →\n          (∀ (x y : Site), K.amplitude (p x) (p y) = K.amplitude x y) →\n            ∀ (R : I → I → ℝ),\n              (∀ (i : I), direction i ∘ₗ L = ∑ k, R i k • direction k) →\n                have σ :=\n                  QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                    (fun i =>\n                      SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction i)\n                        (↑system.hbar) (↑q) K)\n                    (fun j =>\n                      SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (direction j)\n                        (↑system.hbar) (↑q) K)\n                    (fun i j =>\n                      SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (direction i)\n                        (direction j) (↑system.hbar) (↑q) K)\n                    volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation;\n                ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] {I : Type u_3} [inst_4 : Fintype I] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site))\n  (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (K : LocallyFiniteOperator ℂ Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      ∀ (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n        (∀ (x : Site), geometry.position (p x) = L (geometry.position x) + a) →\n          (∀ (x y : Site), K.amplitude (p x) (p y) = K.amplitude x y) →\n            ∀ (R : I → I → ℝ),\n              (∀ (i : I), direction i ∘ₗ L = ∑ k, R i k • direction k) →\n                have σ :=\n                  QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                    (fun i =>\n                      (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                        (direction i))\n                    (fun j =>\n                      (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                        (direction j))\n                    (fun i j =>\n                      ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑system.hbar) (↑q)\n                            K)\n                          (direction i))\n                        (direction j))\n                    volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation;\n                ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151210,10 +150826,8 @@
     "dependencies": [
       "QuantumTheory.Transport.finiteTimeGibbsConductivity_linearMixing",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_sum",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_sum",
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation"
     ],
     "crossModuleDirectWrapper": false,
@@ -186609,7 +186223,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (n : ℕ) (C : Fin (2 * (n + 1)) → SecondQuantization.Bosonic.FreeThermalField Mode),\n      SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n          (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (List.ofFn C)) =\n        ∑ j,\n          SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β (C 0) (C j.succ) *\n            SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n              (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (List.ofFn fun i => C (j.succAbove i).succ))",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    (∀ (fields : List (SecondQuantization.Bosonic.FreeThermalField Mode)),\n        SecondQuantization.Bosonic.FreeThermalField.orderedProduct fields ∈\n          SecondQuantization.Bosonic.grandCanonicalGibbsDomain ε β μ) →\n      ∀ (n : ℕ) (C : Fin (2 * (n + 1)) → SecondQuantization.Bosonic.FreeThermalField Mode),\n        SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n            (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (List.ofFn C)) =\n          ∑ j,\n            SecondQuantization.Bosonic.freeThermalPairValue (fun i => ε i - μ) β (C 0) (C j.succ) *\n              SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ\n                (SecondQuantization.Bosonic.FreeThermalField.orderedProduct (List.ofFn fun i => C (j.succAbove i).succ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186638,50 +186252,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ)\n  {A : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode} {q : ℤ},\n  Finsupp.CarriesShift (fun n => ↑(SecondQuantization.Bosonic.particleNumber n)) A q →\n    q ≠ 0 → SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ A = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel.0.SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_zero_of_charge",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.ConcretePairKernel",
-    "externalAxioms": [],
-    "docString": "A nonzero particle-number charge has zero free grand-canonical Gibbs expectation. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "dependencies": [
-      "Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_orderedProduct_pair_eq_freeThermalPairValue"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
