@@ -1164,7 +1164,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Diagonal",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Geometry.Lattice.PlanarGram",
