@@ -352,13 +352,6 @@ theorem isSelfAdjoint_boundedDirectionalCurrent
   have hhalf : star ((2 : ℂ)⁻¹) = (2 : ℂ)⁻¹ := by norm_num
   rw [hhalf]
   congr 1
-  change
-    star (Finset.univ.sum (fun x => Finset.univ.sum (fun y =>
-      (geometry.bondCoordinate direction x y : ℂ) •
-        boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y))) =
-      Finset.univ.sum (fun x => Finset.univ.sum (fun y =>
-        (geometry.bondCoordinate direction x y : ℂ) •
-          boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y))
   rw [star_sum]
   apply Finset.sum_congr rfl
   intro x _
