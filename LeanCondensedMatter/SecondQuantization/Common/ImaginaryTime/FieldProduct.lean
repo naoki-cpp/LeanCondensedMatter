@@ -14,6 +14,13 @@ independently of the number of fields or particle statistics.
 namespace SecondQuantization
 namespace Common
 
+/-- A single creation or annihilation field together with its imaginary time. -/
+structure TimedField (Mode : Type*) where
+  /-- The imaginary time attached to the field. -/
+  time : ℝ
+  /-- The creation or annihilation label carried by the field. -/
+  label : Common.FieldLabel Mode
+
 noncomputable section
 
 variable {Mode Config Label : Type*} {r : ℕ}
@@ -29,6 +36,25 @@ theorem continuous_vertexTimeFactor (ε : Mode → ℝ)
     Continuous (vertexTimeFactor ε legs q) :=
   Complex.continuous_exp.comp
     ((Complex.continuous_ofReal.comp continuous_id).mul continuous_const)
+
+/-- A labelled ladder field inherits the free-evolution law of its creation or
+annihilation operator, independently of statistics. -/
+theorem heisenbergEvolve_ladderOperator
+    (energy : Config → ℝ) (ε : Mode → ℝ)
+    (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (τ : ℝ) (field : FieldLabel Mode)
+    (hcreate : ∀ i, heisenbergEvolve energy τ (create i) =
+      Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i)
+    (hannihilate : ∀ i, heisenbergEvolve energy τ (annihilate i) =
+      Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i) :
+    heisenbergEvolve energy τ (field.ladderOperator create annihilate) =
+      Complex.exp ((τ : ℂ) * (field.energyShift ε : ℂ)) •
+        field.ladderOperator create annihilate := by
+  cases field with
+  | creation i => exact hcreate i
+  | annihilation i =>
+      simpa only [FieldLabel.ladderOperator, FieldLabel.energyShift,
+        Complex.ofReal_neg, mul_neg, neg_mul] using hannihilate i
 
 /-- A vertex assembled from ladder eigenoperators evolves with the total energy shift
 of its ordered fields. The number of fields is arbitrary. -/
@@ -46,13 +72,9 @@ theorem heisenbergEvolve_fieldProduct
         fieldVertexOperator create annihilate legs q := by
   exact heisenbergEvolve_prod_ofFn_eq_smul energy τ
     (fun l => (legs q l).ladderOperator create annihilate)
-    (fun l => (legs q l).energyShift ε) (fun l => by
-      generalize legs q l = field
-      cases field with
-      | creation i => exact hcreate i
-      | annihilation i =>
-          simpa only [FieldLabel.ladderOperator, FieldLabel.energyShift,
-            Complex.ofReal_neg, mul_neg, neg_mul] using hannihilate i)
+    (fun l => (legs q l).energyShift ε) (fun l =>
+      heisenbergEvolve_ladderOperator energy ε create annihilate τ (legs q l)
+        hcreate hannihilate)
 
 end
 end Common
