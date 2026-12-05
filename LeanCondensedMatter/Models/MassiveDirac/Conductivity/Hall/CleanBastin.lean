@@ -1,7 +1,8 @@
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
-import LeanCondensedMatter.Transport.Streda.PhysicalMomentum2DNormalization
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import Mathlib.Tactic.FieldSimp
 
 set_option linter.style.header false
@@ -27,11 +28,11 @@ open QuantumTheory.Transport
 open Filter QuantumTheory.Transport
 
 /-- Finite-cutoff Hall response obtained from the canonical occupation-weighted clean Bastin-pair
-radial integral. `bastinStredaPhysicalMomentumConductivityNormalization` attaches the trace factor and physical
+radial integral. The combined trace-and-momentum normalization attaches the trace factor and physical
 momentum measure exactly once; only the radial reduction's angular `2π` remains explicit here. -/
 def bastinCleanHallConductivityCutoff
     (e hbar m εF Λ : ℝ) : ℝ :=
-  (2 * Real.pi * bastinStredaPhysicalMomentumConductivityNormalization hbar) *
+  (2 * Real.pi * bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar)) *
     zeroTemperatureOccupiedCleanInterbandBastinPairCutoff e m εF Λ
 
 /-- The canonical clean radial Bastin-pair integral has exactly the same finite-cutoff normalization
@@ -42,7 +43,7 @@ theorem bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
       intrinsicHallConductivityCutoff e hbar m εF Λ := by
   unfold bastinCleanHallConductivityCutoff
   rw [zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq]
-  unfold bastinStredaPhysicalMomentumConductivityNormalization bastinStredaConductivityNormalization
+  unfold bastinStredaConductivityNormalization
       bastinStredaTraceConductivityPrefactor
     intrinsicHallConductivityCutoff intrinsicHallPrefactorFromMomentumMeasure
   field_simp [Real.pi_ne_zero]

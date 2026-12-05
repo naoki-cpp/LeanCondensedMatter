@@ -53,20 +53,20 @@ theorem tendsto_disorder_mul_conductivity
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
   have htarget :
-      (((bastinStredaPhysicalMomentumConductivityNormalization hbar : ℝ) : ℂ)) *
+      (((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)) *
           (2 * ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) ^ 2 *
             (((momentumMeasurePrefactor hbar : ℝ) : ℂ))⁻¹ *
             (((probeEnergy ^ 2 - m ^ 2) /
               (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) =
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)) := by
-    unfold bastinStredaPhysicalMomentumConductivityNormalization bastinStredaConductivityNormalization
+    unfold bastinStredaConductivityNormalization
       bastinStredaTraceConductivityPrefactor
       momentumMeasurePrefactor
     push_cast
     field_simp [hhbarNe, hden, Real.pi_ne_zero]
   have hnormalized :=
-    hmomentum.const_mul (((bastinStredaPhysicalMomentumConductivityNormalization hbar : ℝ) : ℂ))
+    hmomentum.const_mul (((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ))
   rw [htarget] at hnormalized
   simpa [
     finiteCutoffContinuumBornDysonLongitudinalRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary,

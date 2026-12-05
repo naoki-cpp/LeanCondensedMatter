@@ -15,7 +15,7 @@ momentum measure `d²p / (2πℏ)²`. Consequently this layer restores only
 - the two physical charge-current scales, giving `(e v)²`; and
 - the trace-only Bastin prefactor `ℏ / (2π)`.
 
-It deliberately does not attach `bastinStredaPhysicalMomentumConductivityNormalization`, which would insert an
+It deliberately does not attach the combined trace-and-momentum normalization, which would insert an
 additional momentum-measure factor. The result remains the regulated ordered measured-`x`,
 source-`y` crossed conductivity contribution. No real-space or momentum-cutoff removal,
 zero-broadening or weak-disorder limit, closed `X` value, or `Psi = 0` conductivity evaluation is
