@@ -201,8 +201,8 @@ theorem boundedDirectionalCurrent_sum
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
     boundedDirectionalCurrent geometry (∑ i, r i • direction i) ℏ q K =
       ∑ i, (r i : ℂ) • boundedDirectionalCurrent geometry (direction i) ℏ q K := by
-  simp only [boundedDirectionalCurrent, geometry.directionalPosition_sum,
-    lie_sum, lie_smul, map_sum, map_smul, Finset.smul_sum, smul_smul]
+  simp only [boundedDirectionalCurrent, map_sum, map_smul,
+    RCLike.real_smul_eq_coe_smul (K := ℂ), lie_sum, lie_smul, map_sum, map_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
   module
@@ -217,7 +217,8 @@ theorem boundedMixedDirectionalContact_sum
         (∑ j, s j • source j) ℏ q K =
       ∑ i, ∑ j, ((r i : ℂ) * (s j : ℂ)) •
         boundedMixedDirectionalContact geometry (measured i) (source j) ℏ q K := by
-  simp only [boundedMixedDirectionalContact, geometry.directionalPosition_sum, lie_sum, lie_smul]
+  simp only [boundedMixedDirectionalContact, map_sum, map_smul,
+    RCLike.real_smul_eq_coe_smul (K := ℂ), lie_sum, lie_smul]
   simp only [sum_lie, smul_lie, map_sum, map_smul, Finset.smul_sum, smul_smul]
   apply Finset.sum_congr rfl
   intro i _
