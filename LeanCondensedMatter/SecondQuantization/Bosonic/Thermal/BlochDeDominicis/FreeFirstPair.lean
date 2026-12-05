@@ -144,6 +144,7 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   rw [div_mul_eq_mul_div, eq_div_iff hden]
   linear_combination (C.kmsFactor (fun i => ε i - μ) β) * hpeel - hkms
 
+omit [Fintype Mode] in
 /-- The KMS solution factor times the bare CCR exchange coefficient is exactly the grand-canonical
 normalized two-field free thermal kernel. -/
 theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
