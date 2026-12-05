@@ -161,14 +161,6 @@ theorem eigenbasisNormalizedExpectation_eq_pure_of_single
       change inner ℂ ψ.1 (A ψ.1) = (pure ψ).expectation A
       exact (DensityOperator.expectation_pure ψ A).symm
 
-/-- The relative phase carried by a Heisenberg-picture matrix element. -/
-noncomputable def eigenbasisTransitionPhase
-    (data : EnergyEigenbasisLehmannData system ι)
-    (m n : ι) (t : ℝ) : ℂ :=
-  Complex.exp
-    (Complex.I * (((orderedLehmannEnergyGap (data.energy m) (data.energy n) * t) /
-      system.hbar : ℝ) : ℂ))
-
 /-- The canonical eigenbasis density expectation is stationary under the free dynamics. -/
 theorem isStationary_eigenbasisNormalizedExpectation
     (data : EnergyEigenbasisLehmannData system ι) :

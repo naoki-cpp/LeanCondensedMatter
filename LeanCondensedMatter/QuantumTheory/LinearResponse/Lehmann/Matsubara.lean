@@ -172,7 +172,9 @@ theorem inner_imaginaryTimeEvolution_of_eigenvectors
     inner_smul_right, ← ContinuousLinearMap.adjoint_inner_left,
     (gibbsOp_isPositive hamiltonian (-τ)).isSelfAdjoint.adjoint_eq,
     gibbsOp_apply_eigenvector hamiltonian (-τ) hfinal, inner_smul_left]
-  simp only [starRingEnd_apply, Complex.conj_ofReal]
+  simp only [starRingEnd_apply]
+  rw [show star (Real.exp (-(-τ) * energyFinal) : ℂ) =
+      (Real.exp (-(-τ) * energyFinal) : ℂ) from Complex.conj_ofReal _]
   have hphase :
       (Real.exp (-τ * energyInitial) : ℂ) *
         (Real.exp (-(-τ) * energyFinal) : ℂ) =
@@ -201,7 +203,10 @@ theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
     rw [inner_imaginaryTimeEvolution_of_eigenvectors _ _ _ _ _
       (data.hamiltonian_apply_basis i) (data.hamiltonian_apply_basis i)]
     simp
-  unfold connectedCorrelation
+  change eigenbasisNormalizedExpectation system data
+      (imaginaryTimeEvolution system.hamiltonian τ A * B) -
+    eigenbasisNormalizedExpectation system data (imaginaryTimeEvolution system.hamiltonian τ A) *
+      eigenbasisNormalizedExpectation system data B = _
   rw [eigenbasisExpectation_mul_eq_tsum, hmean]
   simp only [eigenbasisNormalizedExpectation_apply, tsum_fintype,
     finiteLehmannTableConnectedEuclidean, finiteLehmannTableOfEigenbasis]
@@ -213,12 +218,13 @@ theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
     (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1)]
   ring
 
+omit [Fintype ι] in
 /-- The positive Matsubara coefficient of the connected operator Gibbs
 correlation equals the physical fixed-rate retarded response. The inverse
 temperature enters only through the state and the positive Matsubara energy.
 Neither a thermodynamic limit nor a zero-frequency limit is taken. -/
 theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
-    [Nonempty ι] (system : BoundedFreeSystem H)
+    [Finite ι] [Nonempty ι] (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H)
     (β : ℝ) (hβ : 0 < β) (n : ℕ) (hn : 0 < n)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
@@ -230,6 +236,7 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
         (imaginaryTimeEvolution system.hamiltonian τ A) B) =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
         (eigenbasisNormalizedExpectation system data) A B 0 (ν / system.hbar) := by
+  letI := Fintype.ofFinite ι
   have hρ : eigenbasisDensityOperator system data =
       eigenbasisGibbsDensityOperator data.basis data.energy β
         (eigenbasisGibbsSummable_of_finite data.energy β) := by

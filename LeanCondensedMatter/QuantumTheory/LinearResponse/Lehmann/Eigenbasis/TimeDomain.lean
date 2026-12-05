@@ -40,29 +40,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable {ι : Type*}
 variable (system : BoundedFreeSystem H)
 
-/-- Relative transition phases have unit norm. -/
-@[simp]
-theorem norm_eigenbasisTransitionPhase
-    (data : EnergyEigenbasisLehmannData system ι)
-    (m n : ι) (t : ℝ) :
-    ‖eigenbasisTransitionPhase system data m n t‖ = 1 := by
-  rw [eigenbasisTransitionPhase, Complex.norm_exp]
-  simp
-
-/-- One forward ordered transition at time `τ`. -/
-noncomputable def eigenbasisForwardTimeTerm
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) (mn : ι × ι) : ℂ :=
-  eigenbasisForwardWeight system data A B mn *
-    eigenbasisTransitionPhase system data mn.1 mn.2 τ
-
-/-- One backward ordered transition at time `τ`. -/
-noncomputable def eigenbasisBackwardTimeTerm
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) (mn : ι × ι) : ℂ :=
-  eigenbasisForwardWeight system data B A mn *
-    eigenbasisTransitionPhase system data mn.2 mn.1 τ
-
 /-- One physical time-domain Lehmann transition, evaluated from the canonical transition
 record. -/
 noncomputable def eigenbasisTimeDomainTerm
@@ -70,112 +47,11 @@ noncomputable def eigenbasisTimeDomainTerm
     (A B : H →L[ℂ] H) (τ : ℝ) (mn : ι × ι) : ℂ :=
   (eigenbasisTransitionData system data A B mn).timeTerm τ
 
-/-- The canonical transition time term agrees with the operator-derived Heisenberg phase. -/
-theorem eigenbasisTimeDomainTerm_eq_weight_mul_transitionPhase
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) (mn : ι × ι) :
-    eigenbasisTimeDomainTerm system data A B τ mn =
-      (eigenbasisTransitionData system data A B mn).weight *
-        eigenbasisTransitionPhase system data mn.1 mn.2 τ := by
-  simp [eigenbasisTimeDomainTerm, LehmannTransitionData.timeTerm,
-    eigenbasisTransitionPhase]
-
 /-- The countable time-domain eigenbasis Lehmann series. -/
 noncomputable def eigenbasisTimeDomainSeries
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (τ : ℝ) : ℂ :=
   ∑' mn : ι × ι, eigenbasisTimeDomainTerm system data A B τ mn
-
-/-- Absolute summability of the forward weights is preserved by the unit transition phase. -/
-theorem summable_eigenbasisForwardTimeTerm
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) :
-    Summable (eigenbasisForwardTimeTerm system data A B τ) := by
-  apply (summable_norm_eigenbasisForwardWeight system data A B).of_norm_bounded
-  intro mn
-  simp [eigenbasisForwardTimeTerm]
-
-/-- Absolute summability of the backward weights is preserved by the unit transition phase. -/
-theorem summable_eigenbasisBackwardTimeTerm
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) :
-    Summable (eigenbasisBackwardTimeTerm system data A B τ) := by
-  apply (summable_norm_eigenbasisForwardWeight system data B A).of_norm_bounded
-  intro mn
-  simp [eigenbasisBackwardTimeTerm, eigenbasisForwardWeight]
-
-/-- Expansion of `ω(A_I(τ) B)` into the forward ordered transition series. -/
-theorem eigenbasisExpectation_heisenberg_mul_eq_tsum
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) :
-    eigenbasisNormalizedExpectation system data
-        (heisenbergEvolution (freePropagatorGroup system) τ A * B) =
-      ∑' mn : ι × ι,
-        eigenbasisForwardTimeTerm system data A B τ mn := by
-  rw [eigenbasisExpectation_mul_eq_tsum]
-  apply tsum_congr
-  intro mn
-  simp only [eigenbasisForwardWeight, eigenbasisForwardTimeTerm,
-    eigenbasisTransitionPhase, orderedLehmannEnergyGap]
-  rw [inner_heisenbergEvolution_of_eigenvectors system
-    (data.basis mn.2) (data.basis mn.1) (data.energy mn.2) (data.energy mn.1)
-    (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1) A τ]
-  ring
-
-/-- Expansion of `ω(B A_I(τ))` into the backward ordered transition series. -/
-theorem eigenbasisExpectation_mul_heisenberg_eq_tsum
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) :
-    eigenbasisNormalizedExpectation system data
-        (B * heisenbergEvolution (freePropagatorGroup system) τ A) =
-      ∑' mn : ι × ι,
-        eigenbasisBackwardTimeTerm system data A B τ mn := by
-  rw [eigenbasisExpectation_mul_eq_tsum]
-  apply tsum_congr
-  intro mn
-  simp only [eigenbasisForwardWeight,
-    eigenbasisBackwardTimeTerm, eigenbasisTransitionPhase, orderedLehmannEnergyGap]
-  rw [inner_heisenbergEvolution_of_eigenvectors system
-    (data.basis mn.1) (data.basis mn.2) (data.energy mn.1) (data.energy mn.2)
-    (data.hamiltonian_apply_basis mn.1) (data.hamiltonian_apply_basis mn.2) A τ]
-  ring
-
-/-- The two ordered transition sums combine into the physical `(pₘ - pₙ)` transition series. -/
-theorem eigenbasis_forward_sub_backward_eq_timeDomainSeries
-    (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (τ : ℝ) :
-    (Complex.I / (system.hbar : ℂ)) *
-        ((∑' mn : ι × ι,
-            eigenbasisForwardTimeTerm system data A B τ mn) -
-          ∑' mn : ι × ι,
-            eigenbasisBackwardTimeTerm system data A B τ mn) =
-      eigenbasisTimeDomainSeries system data A B τ := by
-  have hforward := summable_eigenbasisForwardTimeTerm system data A B τ
-  have hbackward := summable_eigenbasisBackwardTimeTerm system data A B τ
-  have hbackwardSwap : Summable fun mn : ι × ι =>
-      eigenbasisBackwardTimeTerm system data A B τ mn.swap := by
-    change Summable
-      (eigenbasisBackwardTimeTerm system data A B τ ∘ Prod.swap)
-    exact hbackward.comp_injective (Equiv.prodComm ι ι).injective
-  have hswap :
-      (∑' mn : ι × ι,
-          eigenbasisBackwardTimeTerm system data A B τ mn) =
-        ∑' mn : ι × ι,
-          eigenbasisBackwardTimeTerm system data A B τ mn.swap := by
-    symm
-    simpa using (Equiv.prodComm ι ι).tsum_eq
-      (eigenbasisBackwardTimeTerm system data A B τ)
-  rw [hswap]
-  rw [← hforward.tsum_sub hbackwardSwap]
-  rw [← tsum_mul_left]
-  rw [eigenbasisTimeDomainSeries]
-  apply tsum_congr
-  intro mn
-  rw [eigenbasisTimeDomainTerm_eq_weight_mul_transitionPhase]
-  simp [eigenbasisTransitionData,
-    orderedLehmannTransitionWeight, eigenbasisForwardTimeTerm, eigenbasisForwardWeight,
-    eigenbasisBackwardTimeTerm]
-  ring
 
 /-- The physical commutator susceptibility equals the countable time-domain Lehmann series. -/
 theorem commutatorSusceptibility_eigenbasis_eq_timeDomainSeries
@@ -186,11 +62,32 @@ theorem commutatorSusceptibility_eigenbasis_eq_timeDomainSeries
       eigenbasisTimeDomainSeries system data A B τ := by
   rw [commutatorSusceptibility]
   simp only [heisenbergEvolution_zero, LieRing.of_associative_ring_bracket]
-  rw [map_sub]
-  rw [eigenbasisExpectation_heisenberg_mul_eq_tsum system data A B τ]
-  rw [eigenbasisExpectation_mul_heisenberg_eq_tsum system data A B τ]
-  exact eigenbasis_forward_sub_backward_eq_timeDomainSeries
-    system data A B τ
+  rw [map_sub, eigenbasisExpectation_mul_eq_tsum, eigenbasisExpectation_mul_eq_tsum]
+  let C := heisenbergEvolution (freePropagatorGroup system) τ A
+  change (Complex.I / (system.hbar : ℂ)) *
+    ((∑' mn : ι × ι, eigenbasisForwardWeight system data C B mn) -
+      ∑' mn : ι × ι, eigenbasisForwardWeight system data B C mn) = _
+  have hswap :
+      (∑' mn : ι × ι, eigenbasisForwardWeight system data B C mn) =
+        ∑' mn : ι × ι, eigenbasisForwardWeight system data B C mn.swap := by
+    symm
+    simpa using (Equiv.prodComm ι ι).tsum_eq
+      (eigenbasisForwardWeight system data B C)
+  rw [hswap, ← (Summable.of_norm
+    (summable_norm_eigenbasisForwardWeight system data C B)).tsum_sub
+    ((Summable.of_norm (summable_norm_eigenbasisForwardWeight system data B C)).comp_injective
+      (Equiv.prodComm ι ι).injective), ← tsum_mul_left, eigenbasisTimeDomainSeries]
+  apply tsum_congr
+  intro mn
+  simp only [eigenbasisForwardWeight, eigenbasisTimeDomainTerm,
+    LehmannTransitionData.timeTerm, eigenbasisTransitionData, C, Prod.swap,
+    orderedLehmannTransitionData_energyGap, orderedLehmannEnergyGap,
+    orderedLehmannTransitionData_weight, orderedLehmannTransitionWeight,
+    inner_heisenbergEvolution_of_eigenvectors system
+      (data.basis mn.2) (data.basis mn.1) (data.energy mn.2) (data.energy mn.1)
+      (data.hamiltonian_apply_basis mn.2) (data.hamiltonian_apply_basis mn.1) A τ]
+  push_cast
+  ring
 
 /-- On the causal half-line, the retarded kernel equals the countable eigenbasis transition
 series. -/

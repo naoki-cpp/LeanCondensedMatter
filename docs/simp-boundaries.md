@@ -171,7 +171,6 @@ The following declaration families are deliberate API normalization boundaries:
 - `eigenbasisTransitionData_weight_diag`
 - `norm_freePropagator_apply`
 - `DensityOperator.toNormalizedExpectation_apply`
-- `norm_eigenbasisTransitionPhase`
 - `timeDependentPerturbedNormalizedExpectation_apply`
 
 ## Green: SecondQuantization
