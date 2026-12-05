@@ -6,10 +6,10 @@ import LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSer
 set_option linter.style.header false
 
 /-!
-# Bosonic quartic Dyson linked-cluster theorem
+# Bosonic field-vertex Dyson linked-cluster theorem
 
 The physical convergence-aware bosonic Dyson coefficients were identified with the object moments
-of the multiplicative time-integrated quartic-diagram weight. Packaging those coefficients as the
+of the multiplicative time-integrated field-vertex-diagram weight. Packaging those coefficients as the
 unit-constant `grandCanonicalGibbsDysonSeries` lets the generic formal-log/connected-decomposition theorem
 identify its logarithm coefficient with the connected physical Dyson diagrams.
 
@@ -22,50 +22,53 @@ namespace Bosonic
 
 noncomputable section
 
-variable {Mode : Type*} [Fintype Mode]
+variable {Mode : Type*} [Finite Mode]
 
-/-- Bosonic quartic Dyson Linked Cluster Theorem for the physical convergence-aware Gibbs
+/-- Bosonic field-vertex Dyson Linked Cluster Theorem for the physical convergence-aware Gibbs
 coefficients. -/
 theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude
+    {Label : Type*} [Fintype Label] (r : ℕ)
+    (legs : Label → Fin (2 * r) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
-    (g : QuarticVertexLabel Mode → ℂ) (n : ℕ) (hn : n ≠ 0) :
+    (g : Label → ℂ) (n : ℕ) (hn : n ≠ 0) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
-          (PowerSeries.logOf (grandCanonicalGibbsDysonSeries ε β μ (quarticInteraction g))) =
-      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+          (PowerSeries.logOf (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))) =
+      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
-        quarticDysonThermalAmplitude ε β μ g d.1 β := by
+        dysonThermalAmplitude r legs ε β μ g d.1 β := by
+  letI := Fintype.ofFinite Mode
   letI : DecidableEq Mode := Classical.decEq Mode
   let W := Common.dysonAmplitudeMultiplicativeWeight
-    (α := Fin n) (Leg := fun _ : QuarticVertexLabel Mode => Fin 4) (fun _ => by decide) g
-    (Common.vertexTimeFactor ε Common.quarticLocalLeg)
-    (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
-    .boson (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
+    (α := Fin n) (Leg := fun _ : Label => Fin (2 * r)) (fun _ => by exact ⟨r, Fintype.card_fin _⟩) g
+    (Common.vertexTimeFactor ε legs)
+    (Common.continuous_vertexTimeFactor ε legs)
+    .boson (fun q l (_ : ℝ) => legs q l)
     (freeThermalPairValue (fun i => ε i - μ) β)
     (fun {_} d order => by
       change Continuous (fun τ => Common.orderedVertexPairingEvaluation .boson
-        (fun q l (_ : ℝ) => Common.quarticLocalLeg q l)
+        (fun q l (_ : ℝ) => legs q l)
         (freeThermalPairValue (fun i => ε i - μ) β) d order τ)
-      simp_rw [Common.orderedVertexPairingEvaluation_eq_flat 2]
+      simp_rw [Common.orderedVertexPairingEvaluation_eq_flat r]
       exact continuous_const) β
   have hZ :
       PowerSeries.constantCoeff
-          (grandCanonicalGibbsDysonSeries ε β μ (quarticInteraction g)) = 1 :=
-    constantCoeff_grandCanonicalGibbsDysonSeries ε β μ hpos (quarticInteraction g)
+          (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g)) = 1 :=
+    constantCoeff_grandCanonicalGibbsDysonSeries ε β μ hpos (Common.fieldInteractionOn Finset.univ create annihilate legs g)
   have hMoment :
       Combinatorics.powerSeriesMomentSetFunction (α := Fin n)
-          (grandCanonicalGibbsDysonSeries ε β μ (quarticInteraction g)) hZ =
+          (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g)) hZ =
         W.normalizedObjectMoment := by
     rw [Combinatorics.powerSeriesMomentSetFunction_eq_iff]
     intro S
     simp only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries]
     change
       (S.card.factorial : ℂ) *
-          grandCanonicalGibbsDysonCoeff ε β μ (quarticInteraction g) S.card β =
-        ∑ d : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S,
-          quarticDysonThermalAmplitude ε β μ g d β
-    exact factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dysonThermalAmplitude
-      ε β μ hpos g S β
+          grandCanonicalGibbsDysonCoeff ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g) S.card β =
+        ∑ d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r)) S,
+          dysonThermalAmplitude r legs ε β μ g d β
+    exact factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude
+      r legs ε β μ hpos g S β
   have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
     (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
