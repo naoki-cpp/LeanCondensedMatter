@@ -91,6 +91,7 @@ theorem dysonVertexMoment_quarticInteraction_eq_sum_quarticWickDiagramAmplitude 
         Common.orderedVertexPairingEvaluation_eq_quartic,
         Common.sequenceTimeFactor, Finset.prod_const_one, mul_one, mul_assoc, Finset.mul_sum]
       rw [Finset.sum_comm]
+      rfl
     _ = (-1 : ℂ) ^ S.card * ∑ order : Common.QuarticVertexOrder S,
           ∑ q : Fin S.card → QuarticVertexLabel Mode, (∏ i, g (q i)) *
             ∑ pairing : Pairing (2 * S.card),

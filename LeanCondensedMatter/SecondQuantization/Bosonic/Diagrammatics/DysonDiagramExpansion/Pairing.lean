@@ -261,6 +261,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_quarticInteraction_eq_sum_dy
       simp_rw [Common.orderedVertexPairingEvaluation_eq_quartic]
       rw [intervalIntegral.orderedSimplexIntegral_smul,
         Combinatorics.VertexDiagram.vertexWeight_eq_prod_vertexLabel_order d g order]
+      unfold quarticFreeThermalFieldFamily
       ring
 
 end
