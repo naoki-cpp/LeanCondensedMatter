@@ -7,9 +7,9 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryT
 set_option linter.style.header false
 
 /-!
-# Quartic Dyson coefficient expansion and continuity
+# Field-vertex Dyson coefficient expansion and continuity
 
-This module evaluates the Common quartic Dyson coefficient expansion against an arbitrary
+This module evaluates the Common field-vertex Dyson coefficient expansion against an arbitrary
 finite occupation-basis Gibbs energy. The physical interaction-picture evolution retains
 `fermionEnergy ε`, independently of the energy defining the expectation.
 
@@ -24,7 +24,7 @@ open Combinatorics
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-! ## Expanding `dysonCoeff` of `quarticInteraction` into a vertex-label sum -/
+/-! ## Expanding `dysonCoeff` of a finite field interaction into a vertex-label sum -/
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- **Continuity in `σ`, at fixed `k n'`, of a matrix coefficient of
@@ -32,7 +32,7 @@ omit [LinearOrder Mode] [Fintype Mode] in
 This is the general finite-mode continuity interface obtained from
 `Common.continuous_matrixCoeff_interactionPicture`,
 `Common.continuous_matrixCoeff_dysonCoeff`, and `Common.matrixCoeff_comp`; it is retained
-independently of the quartic specialization below for downstream arguments that need continuity
+independently of the field-vertex specialization below for downstream arguments that need continuity
 of an interaction-picture operator composed with a Dyson coefficient. -/
 theorem continuous_matrixCoeff_interactionPicture_comp_dysonCoeff [Finite Mode] (ε : Mode → ℝ)
     (V : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (n : ℕ)
@@ -46,14 +46,15 @@ theorem continuous_matrixCoeff_interactionPicture_comp_dysonCoeff [Finite Mode] 
       (Common.continuous_matrixCoeff_dysonCoeff (fermionEnergy ε) V n j n')
 
 omit [Fintype Mode] in
-/-- Joint continuity of the matrix coefficients of the quartic interaction-picture vertex
+/-- Joint continuity of the matrix coefficients of the field-vertex interaction-picture
 sequence. The Common scalar-time-factor decomposition reduces this to continuity of a finite
 product of exponentials, without a finite-mode assumption. -/
-theorem continuous_matrixCoeff_quarticVertexSequenceInteractionPicture (ε : Mode → ℝ) :
-    ∀ (n : ℕ) (q : Fin n → QuarticVertexLabel Mode) (k n' : Occupation Mode),
+theorem continuous_matrixCoeff_fieldVertexSequenceInteractionPicture {Label : Type*} {r : ℕ}
+    (legs : Label → Fin r → Common.FieldLabel Mode) (ε : Mode → ℝ) :
+    ∀ (n : ℕ) (q : Fin n → Label) (k n' : Occupation Mode),
       Continuous (fun τ : Fin n → ℝ => Common.matrixCoeff
         (Common.sequenceInteractionPicture (fermionEnergy ε)
-                (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q τ) k n') := by
+                (Common.fieldVertexOperator create annihilate legs) q τ) k n') := by
   intro n q k n'
   have hcreate : ∀ τ i, Common.heisenbergEvolve (fermionEnergy ε) τ (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i := by
@@ -64,31 +65,33 @@ theorem continuous_matrixCoeff_quarticVertexSequenceInteractionPicture (ε : Mod
     intro τ i
     simpa only [imaginaryTimeEvolve] using imaginaryTimeEvolve_annihilate ε τ i
   simp_rw [Common.sequenceInteractionPicture_eq_smul (fermionEnergy ε)
-    (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) (Common.vertexTimeFactor ε Common.quarticLocalLeg)
+    (Common.fieldVertexOperator create annihilate legs) (Common.vertexTimeFactor ε legs)
     (fun τ a => Common.heisenbergEvolve_fieldProduct (fermionEnergy ε) ε
-      create annihilate Common.quarticLocalLeg a τ (hcreate τ) (hannihilate τ)) q]
+      create annihilate legs a τ (hcreate τ) (hannihilate τ)) q]
   change Continuous (fun τ : Fin n → ℝ =>
     (Common.matrixCoeffLinear k n')
-      (Common.sequenceTimeFactor (Common.vertexTimeFactor ε Common.quarticLocalLeg) q τ •
-        Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q))
+      (Common.sequenceTimeFactor (Common.vertexTimeFactor ε legs) q τ •
+        Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q))
   simp only [map_smul, smul_eq_mul]
-  exact (Common.continuous_sequenceTimeFactor (Common.vertexTimeFactor ε Common.quarticLocalLeg)
-    (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg) q).mul continuous_const
+  exact (Common.continuous_sequenceTimeFactor (Common.vertexTimeFactor ε legs)
+    (Common.continuous_vertexTimeFactor ε legs) q).mul continuous_const
 
-/-- The quartic Dyson coefficient expansion against a finite Gibbs expectation with arbitrary
+/-- The field-vertex Dyson coefficient expansion against a finite Gibbs expectation with arbitrary
 configuration energy. Dyson evolution continues to use the physical `fermionEnergy ε`;
 the Gibbs energy is an independent input, permitting explicit-μ specializations. -/
-theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
+theorem finiteGibbsExpectation_comp_dysonCoeff_fieldInteraction
+    {Label : Type*} [Fintype Label] {r : ℕ}
+    (legs : Label → Fin r → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (energy : Occupation Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) :
+    (g : Label → ℂ) :
     ∀ (n : ℕ) (t : ℝ) (L : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode),
       Common.finiteGibbsExpectation energy β
-          (L.comp (Common.dysonCoeff (fermionEnergy ε) (quarticInteraction g) n t)) =
-        (-1 : ℂ) ^ n * ∑ q : Fin n → QuarticVertexLabel Mode,
+          (L.comp (Common.dysonCoeff (fermionEnergy ε) (Common.fieldInteractionOn Finset.univ create annihilate legs g) n t)) =
+        (-1 : ℂ) ^ n * ∑ q : Fin n → Label,
           (∏ i, g (q i)) * intervalIntegral.orderedSimplexIntegral n t
             (fun τ => Common.finiteGibbsExpectation energy β
               (L.comp (Common.sequenceInteractionPicture (fermionEnergy ε)
-                (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q τ))) := by
+                (Common.fieldVertexOperator create annihilate legs) q τ))) := by
   intro n t L
   have hcreate : ∀ τ i, Common.heisenbergEvolve (fermionEnergy ε) τ (create i) =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i := by
@@ -99,53 +102,53 @@ theorem finiteGibbsExpectation_comp_dysonCoeff_quarticInteraction
     intro τ i
     simpa only [imaginaryTimeEvolve] using imaginaryTimeEvolve_annihilate ε τ i
   have hdyson :
-      Common.dysonCoeff (fermionEnergy ε) (quarticInteraction g) n t =
-        ∑ q : Fin n → QuarticVertexLabel Mode,
-          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t •
-            Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q := by
+      Common.dysonCoeff (fermionEnergy ε) (Common.fieldInteractionOn Finset.univ create annihilate legs g) n t =
+        ∑ q : Fin n → Label,
+          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g q t •
+            Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q := by
     exact Common.dysonCoeff_sum_smul_eq_sum_sequences (fermionEnergy ε)
-      (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg)
-      (Common.vertexTimeFactor ε Common.quarticLocalLeg) g
-      (Common.continuous_vertexTimeFactor ε Common.quarticLocalLeg)
+      (Common.fieldVertexOperator create annihilate legs)
+      (Common.vertexTimeFactor ε legs) g
+      (Common.continuous_vertexTimeFactor ε legs)
       (fun τ a => Common.heisenbergEvolve_fieldProduct (fermionEnergy ε) ε
-        create annihilate Common.quarticLocalLeg a τ (hcreate τ) (hannihilate τ)) n t
+        create annihilate legs a τ (hcreate τ) (hannihilate τ)) n t
   rw [hdyson]
   have hcomp :
       L.comp
-          (∑ q : Fin n → QuarticVertexLabel Mode,
-            Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t •
-              Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q) =
-        ∑ q : Fin n → QuarticVertexLabel Mode,
-          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t •
-            L.comp (Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q) := by
+          (∑ q : Fin n → Label,
+            Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g q t •
+              Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q) =
+        ∑ q : Fin n → Label,
+          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g q t •
+            L.comp (Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q) := by
     ext x
     simp [LinearMap.comp_apply, LinearMap.sum_apply]
   rw [hcomp]
   change
     (Common.finiteGibbsExpectationLinearMap energy β)
-        (∑ q : Fin n → QuarticVertexLabel Mode,
-          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε Common.quarticLocalLeg) g q t •
-            L.comp (Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q)) =
+        (∑ q : Fin n → Label,
+          Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g q t •
+            L.comp (Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q)) =
       _
   rw [map_sum]
   simp only [map_smul, smul_eq_mul]
-  have hintegral : ∀ q : Fin n → QuarticVertexLabel Mode,
+  have hintegral : ∀ q : Fin n → Label,
       intervalIntegral.orderedSimplexIntegral n t
           (fun τ => Common.finiteGibbsExpectation energy β
             (L.comp (Common.sequenceInteractionPicture (fermionEnergy ε)
-                (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q τ))) =
+                (Common.fieldVertexOperator create annihilate legs) q τ))) =
         Common.finiteGibbsExpectation energy β
-            (L.comp (Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) q)) *
+            (L.comp (Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q)) *
           intervalIntegral.orderedSimplexIntegral n t
-            (Common.sequenceTimeFactor (Common.vertexTimeFactor ε Common.quarticLocalLeg) q) := by
+            (Common.sequenceTimeFactor (Common.vertexTimeFactor ε legs) q) := by
     intro q
     rw [← intervalIntegral.orderedSimplexIntegral_smul]
     apply intervalIntegral.orderedSimplexIntegral_congr
     intro τ
     rw [Common.sequenceInteractionPicture_eq_smul (fermionEnergy ε)
-      (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg) (Common.vertexTimeFactor ε Common.quarticLocalLeg)
+      (Common.fieldVertexOperator create annihilate legs) (Common.vertexTimeFactor ε legs)
       (fun τ a => Common.heisenbergEvolve_fieldProduct (fermionEnergy ε) ε
-        create annihilate Common.quarticLocalLeg a τ (hcreate τ) (hannihilate τ)) q τ,
+        create annihilate legs a τ (hcreate τ) (hannihilate τ)) q τ,
       LinearMap.comp_smul, Common.finiteGibbsExpectation, map_smul, smul_eq_mul]
     exact mul_comm _ _
   simp_rw [hintegral]

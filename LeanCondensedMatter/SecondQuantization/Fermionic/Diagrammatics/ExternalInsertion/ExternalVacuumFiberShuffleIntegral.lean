@@ -38,10 +38,10 @@ private theorem quarticVacuumDysonFactor_orderIsoOfFin
     ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
       (vac.pairingInOrder 2 order).evaluation
         ((vac.pairingInOrder 2 order).weight Statistics.fermion)
-        (flatVertexLegPairValue ε β
+        (flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
           (fun i => vac.vertexLabel (S.orderIsoOfFin rfl i)) (σ ∘ f)) =
       ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
-        flatVertexLegPairingEvaluation ε β x.1
+        flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1
           (fun i => σ ((S.orderIsoOfFin h i).1)) x.2 := by
   cases h
   dsimp only
@@ -65,10 +65,10 @@ theorem externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
     ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
       (vac.pairingInOrder 2 order).evaluation
         ((vac.pairingInOrder 2 order).weight Statistics.fermion)
-        (flatVertexLegPairValue ε β
+        (flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
           (fun i => vac.vertexLabel (S.orderIsoOfFin rfl i)) (σ ∘ f)) =
       ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
-        flatVertexLegPairingEvaluation ε β x.1
+        flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1
           (fun i => σ (shuffle.slotEquiv (Sum.inr i))) x.2 := by
   dsimp only
   have h := quarticVacuumDysonFactor_orderIsoOfFin ε β g
@@ -163,7 +163,7 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
         (shuffle.integrand
           (fun σ => ExternalInsertionWickDiagram.dysonFixedTimeAmplitude q.1.1 ε β g externalTime σ)
           (fun σ => (-1 : ℂ) ^ k * (∏ i : Fin k, g (q.2.1 i)) *
-            flatVertexLegPairingEvaluation ε β q.2.1 σ q.2.2)) := by
+            flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β q.2.1 σ q.2.2)) := by
   classical
   dsimp only
   let p := (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
@@ -221,7 +221,7 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
       ext.dysonAmplitude ε β g externalTime *
         ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
           intervalIntegral.orderedSimplexIntegral k β
-            (fun σ => flatVertexLegPairingEvaluation ε β x.1 σ x.2)) := by
+            (fun σ => flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2)) := by
   have hext :
       intervalIntegral.MeasurableLocallyBounded
         (fun σ : Fin m → ℝ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) :=
@@ -230,11 +230,11 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
       intervalIntegral.MeasurableLocallyBounded
         (fun σ : Fin k → ℝ =>
           (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-            flatVertexLegPairingEvaluation ε β x.1 σ x.2) :=
+            flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2) :=
     (intervalIntegral.measurableLocallyBounded_const
       ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)))).mul
       (intervalIntegral.Continuous.measurableLocallyBounded
-        (continuous_quarticLegPairingEvaluation ε β 0 x.1 x.2))
+        (continuous_flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β 0 x.1 x.2))
   calc
     _ = intervalIntegral.orderedSimplexIntegral m β
           (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) *
