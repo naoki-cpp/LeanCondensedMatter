@@ -271,7 +271,7 @@ theorem externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDy
           externalLabel externalTime) *
         PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
-            (quarticInteraction g)) := by
+            (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) := by
   rw [externalInsertionVertexDysonSeries_eq_shiftedDispersion,
     externalInsertionVertexDysonSeries_eq_externalInsertionDysonSeries,
     externalInsertionDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
