@@ -102,9 +102,10 @@ theorem displacementConductivity_eq
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- The normalized proper-current response is the conventional-current response
-plus the torque-dipole response, including both contact variations.
-The dipole is formed before applying the complex Lie homomorphism `F`.
+/-- The normalized proper-current response is the sum of transport and source-moment
+responses, including both contact variations. For angular momentum the source
+moment is the torque dipole. The dipole is formed before applying the complex
+Lie homomorphism `F`.
 This includes one-body second quantization, which does not preserve products.
 The realized Hamiltonian and perturbation are `F h` and `-a • F B`.
 No local torque cancellation, thermodynamic or DC limit is asserted. -/
@@ -145,7 +146,11 @@ theorem properCurrentConductivity_eq_add
       (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergEvolution system.hbar (-(F B))
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) =
       ResponseChannel.mk (J h + P h) (F B) (J (-B) + P (-B))
-    rw [hH, ← F.map_neg B, Complex.ofReal_one, one_smul, hsplit h, hsplit (-B)]
+    have hcontact :
+        ConservationLaw.heisenbergEvolution system.hbar (-(F B))
+          (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J (-B) + P (-B) := by
+      simpa only [map_neg] using hsplit (-B)
+    rw [hH, Complex.ofReal_one, one_smul, hsplit h, hcontact]
   rw [hchannel]
   dsimp only [σ]
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_add_measured system expectation
