@@ -77,9 +77,11 @@ noncomputable def properCurrent
     (ℏ : ℝ) (h X m : 𝒜) : 𝒜 :=
   heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) X m)
 
-/-- Proper current equals the conventional velocity current plus the torque dipole.
-This is distinct from the double-commutator localization correction. -/
-theorem properCurrent_eq_conventional_add_torqueDipole
+/-- Proper current equals the transport term plus the symmetrized source moment.
+For angular momentum the source is torque, and its moment is the torque dipole.
+This is distinct from the double-commutator localization correction and does not
+assert origin independence or a local source-free balance. -/
+theorem properCurrent_eq_transport_add_sourceMoment
     (ℏ : ℝ) (h X m : 𝒜) :
     properCurrent ℏ h X m =
       LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h X) m +
@@ -162,7 +164,7 @@ theorem heisenbergLocalizedEvolution_eq_flux_add_torqueFlux
   apply LinearMap.ext
   intro f
   change properCurrent ℏ h (M f) m = (J + P) (d f)
-  rw [properCurrent_eq_conventional_add_torqueDipole]
+  rw [properCurrent_eq_transport_add_sourceMoment]
   change heisenbergTransportFunctional ℏ h M m f +
       heisenbergSourceFunctional ℏ h M m f = (J + P) (d f)
   simp only [hJ, hP, LinearMap.comp_apply, LinearMap.add_apply]
