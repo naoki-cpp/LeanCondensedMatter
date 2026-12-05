@@ -10691,6 +10691,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut leg : α),\n  p cut ∧ ¬p (P.partner cut) ∨ p (P.partner cut) ∧ ¬p cut → p leg → p (P.partner leg) → leg ≠ cut ∧ P.partner leg ≠ cut",
+    "standardAxioms": [
+      "Quot.sound"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
+    "externalAxioms": [],
+    "docString": "A pair contained in a selected domain is distinct from a pair crossing its boundary. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
+      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.partner_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
+      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Quot.sound"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {A : Type u_1} {α : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α)\n  (E : A × Fin 2 ≃ α) (hpartner : ∀ (a : A), pairing.partner (E (a, 0)) = E (a, 1)) (a : A),\n  E (a, 0) < E (a, 1) → ↑((pairing.normalizedPairEquivOfEndpointEquiv E hpartner) a) = (E (a, 0), E (a, 1))",
     "standardAxioms": [
       "Classical.choice",
@@ -11535,6 +11577,7 @@
       "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
+      "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
       "SecondQuantization.Common.TwoPointDiagram.isInteriorLeg_partner_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction.0.Combinatorics.range_partner_invariant",
@@ -11549,12 +11592,13 @@
       "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
+      "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
       "SecondQuantization.Common.TwoPointDiagram.isInteriorLeg_partner_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction.0.Combinatorics.range_partner_invariant",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.exists_mem_pairs_inl_inl_of_not_isBipartite"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Quot.sound"
     ],
@@ -13003,6 +13047,47 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (P : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex)\n  (p : Vertex → Prop) (cut : Leg),\n  p (vertexOfLeg cut) ∧ ¬p (vertexOfLeg (P.partner cut)) ∨ p (vertexOfLeg (P.partner cut)) ∧ ¬p (vertexOfLeg cut) →\n    ∀ {u v : Vertex},\n      p u → p v → ((P.vertexGraphWithoutPair vertexOfLeg cut).Adj u v ↔ (P.vertexGraph vertexOfLeg).Adj u v)",
+    "standardAxioms": [
+      "Quot.sound"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "Cutting a pair that crosses a vertex domain does not change the graph induced\non that domain. Parallel pairs and loops are allowed in the incidence data. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_le_vertexGraph"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Quot.sound"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Leg : Type u_1} {Vertex : Type u_2} (pairing : Combinatorics.PairingOn Leg) (vertexOfLeg : Leg → Vertex) (cut : Leg),\n  pairing.vertexGraphWithoutPair vertexOfLeg cut ≤ pairing.vertexGraph vertexOfLeg",
     "standardAxioms": [
       "Quot.sound"
@@ -13020,14 +13105,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff",
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff",
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
     "compiledConsumerCount": 2,
@@ -68321,7 +68406,7 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.energy_pos_of_mass_ne_zero",
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.energy_nonneg",
@@ -68332,7 +68417,7 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.energy_pos_of_mass_ne_zero",
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -69209,7 +69294,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The natural radial `x-y` Bastin block at a target-band pole is purely imaginary. ",
     "directWrapperTargetModule": null,
@@ -71798,7 +71883,7 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.abs_mass_le_energy",
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -71806,7 +71891,7 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.abs_mass_le_energy",
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -83791,7 +83876,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The norm of the common radial interband current amplitude is uniformly bounded in momentum by\n`e² v²`. ",
     "directWrapperTargetModule": null,
@@ -83800,7 +83885,7 @@
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -83835,7 +83920,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "Either physical spectral-side opposite-band resolvent is uniformly bounded by the\ninverse mass-window margin. ",
     "directWrapperTargetModule": null,
@@ -83844,7 +83929,7 @@
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -83925,7 +84010,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The regular radial spectator/current factor is uniformly bounded throughout the fixed target\nwindow, independently of momentum and broadening. ",
     "directWrapperTargetModule": null,
@@ -84965,13 +85050,13 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_abs_gap_add_offset",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The mass-window margin is a lower bound for the shifted real interband denominator at every\nradial momentum. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
@@ -84980,7 +85065,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -85194,7 +85279,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.radialInterbandSpectatorUniformBound_nonneg",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The explicit spectator bound is nonnegative. ",
     "directWrapperTargetModule": null,
@@ -85922,7 +86007,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The radial spectator/current factor is exactly the sum of the retarded and advanced squared\nopposite-band resolvents times the common radial current amplitude. ",
     "directWrapperTargetModule": null,
@@ -106562,14 +106647,14 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -127808,11 +127893,11 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
       "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_interior_partner",
       "SecondQuantization.Common.interactionSector_subset",
       "SecondQuantization.Common.mem_interactionSector_subtype",
-      "SecondQuantization.Common.twoPointVertexOfLeg_interactionLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity.0.SecondQuantization.Common.TwoPointDiagram.intervalBoundary_ne_interior_pair"
+      "SecondQuantization.Common.twoPointVertexOfLeg_interactionLeg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -128333,8 +128418,7 @@
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induce_doubleCut_eq"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.vertexGraphWithoutPair_le_vertexGraph",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity.0.SecondQuantization.Common.TwoPointDiagram.intervalBoundary_ne_interior_pair"
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -128423,7 +128507,7 @@
       "SecondQuantization.Common.TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induce_doubleCut_eq",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_ne_empty_of_ssubset",
-      "SimpleGraph.mem_componentBlock"
+      "SimpleGraph.connected_induce_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -166350,6 +166434,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (u : V),\n  (SimpleGraph.induce (↑(G.componentBlock u)) G).Connected",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SimpleGraph.connected_induce_componentBlock",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "externalAxioms": [],
+    "docString": "The graph induced on a finite connected-component block is connected. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected"
+    ],
+    "dependencies": [
+      "SimpleGraph.mem_componentBlock"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b s t : V),\n  (G ⊔ SimpleGraph.edge a b).Preconnected →\n    ¬G.Reachable s t → G.Reachable s a ∧ G.Reachable t b ∨ G.Reachable s b ∧ G.Reachable t a",
     "standardAxioms": [
       "Quot.sound",
@@ -166424,7 +166552,6 @@
       "SecondQuantization.Common.TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts",
@@ -166438,6 +166565,7 @@
       "SimpleGraph.componentBlock_eq_of_reachable",
       "SimpleGraph.componentBlocks_deleteEdges_comparable",
       "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
+      "SimpleGraph.connected_induce_componentBlock",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
@@ -166455,7 +166583,6 @@
       "SecondQuantization.Common.TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts",
       "SecondQuantization.Common.TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts",
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_induced_connected",
       "SecondQuantization.Common.TwoPointDiagram.laterCut_endpoints_opposite_interval_sides",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target",
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts",
@@ -166469,6 +166596,7 @@
       "SimpleGraph.componentBlock_eq_of_reachable",
       "SimpleGraph.componentBlocks_deleteEdges_comparable",
       "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
+      "SimpleGraph.connected_induce_componentBlock",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
@@ -179853,8 +179981,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.abs_radialInterbandCurrentCoefficient_le_velocity_sq",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The real coefficient of the radial current amplitude is bounded by `v²`; the mass-magnitude to\nenergy ratio cannot exceed one. ",
     "directWrapperTargetModule": null,
@@ -179899,8 +180027,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound.0.QuantumTheory.Models.MassiveDirac.radialBastinMassWindowMargin_le_norm_spectralDenominator",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
     "externalAxioms": [],
     "docString": "The real separation lower-bounds the norm of either physical spectral-side\nspectator denominator, for arbitrary broadening. ",
     "directWrapperTargetModule": null,
@@ -187784,50 +187912,6 @@
       "SecondQuantization.Common.TwoPointDiagram.verticesBetweenCuts_partner_iff"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.TwoPointDiagram ExternalLabel InternalLabel N S)\n  (earlier later cut leg : Fin (2 * (2 * S.card + 1))),\n  d.HasIntervalBoundaryEndpoint earlier later cut →\n    SecondQuantization.Common.twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later →\n      SecondQuantization.Common.twoPointVertexOfLeg (d.pairing.partner leg) ∈ d.verticesBetweenCuts earlier later →\n        leg ≠ cut ∧ d.pairing.partner leg ≠ cut",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity.0.SecondQuantization.Common.TwoPointDiagram.intervalBoundary_ne_interior_pair",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity",
-    "externalAxioms": [],
-    "docString": "A paired propagator with both endpoints inside an interval cannot be\neither of its two boundary cuts. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.TwoPointDiagram.intervalBlock_adj_interaction_of_ambient_adj",
-      "SecondQuantization.Common.TwoPointDiagram.intervalVertices_doubleCut_adj_iff"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

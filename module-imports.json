@@ -1972,30 +1972,12 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/RadialPairUniformBound.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral",
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/RadialSpectatorBound.lean",
-      "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
+        "LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/RadialSpectatorUniformBound.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
-      ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.ZeroTemperaturePair",
@@ -2019,8 +2001,6 @@
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialDominatedConvergence",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialEnergyBridge",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorBound",
-        "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialSpectatorUniformBound",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.ZeroTemperaturePair"
       ],
       "externalImportCount": 0
