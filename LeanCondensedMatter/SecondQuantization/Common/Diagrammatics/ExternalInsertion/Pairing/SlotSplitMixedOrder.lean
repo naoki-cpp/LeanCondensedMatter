@@ -99,22 +99,6 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
   rw [hposition p, hposition q]
   exact hembed (hlocal hpq)
 
-/-- Compare the incident-vertex flat coordinates with the canonical ordered data
-before specializing the vertex set to a slot complement. -/
-private theorem flatPairing_transport_eq_pairingInOrder
-    {Label : Type*} {S : Finset (Fin N)} {k : ℕ}
-    (d : QuarticDiagram Label N S) (order : Fin k ≃ ↥S) :
-    d.flatPairing.transport (FiniteIndex.evenBlockReindex 2 S order) = d.pairingInOrder order := by
-  change d.flatPairing.transport (FiniteIndex.evenBlockReindex 2 S order) =
-    (d.pairing.transport (VertexDiagram.orderedLegEquiv (Leg := fun _ : Label => Fin 4)
-      d.vertexLabel order)).transport
-      ((FiniteIndex.evenBlockEquiv 2 k).trans ((Equiv.sigmaEquivProd (Fin k) (Fin 4)).symm.trans toLex))
-  rw [QuarticDiagram.flatPairing, PairingOn.transport_trans, PairingOn.transport_trans]
-  apply congrArg d.pairing.transport
-  apply Equiv.ext
-  intro p
-  simp [FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv]
-
 /-- Reassembling with the vacuum pairing transported to the increasing
 complementary vertex order gives the same actual mixed-time pairing.
 
@@ -135,23 +119,23 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orde
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
     (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac).pairingInMixedOrder
         externalTime σ =
-      PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder order) := by
+      PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder 2 order) := by
   intro S order splitting
   let slot := externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
   let fixed := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
   let leg := FiniteIndex.evenBlockReindex 2 S order
   let ambient := slot.trans fixed.symm
-  change (PairingOn.ofSplit slot ext.pairing vac.flatPairing).transport fixed =
-    PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder order)
+  change (PairingOn.ofSplit slot ext.pairing (vac.flatPairing 2)).transport fixed =
+    PairingOn.ofSplit splitting ext.pairing (vac.pairingInOrder 2 order)
   calc
-    _ = PairingOn.ofSplit ambient ext.pairing vac.flatPairing := by
+    _ = PairingOn.ofSplit ambient ext.pairing (vac.flatPairing 2) := by
       rw [PairingOn.ofSplit, PairingOn.transport_trans]
       rfl
-    _ = PairingOn.ofSplit splitting ext.pairing (vac.flatPairing.transport leg) :=
-      (PairingOn.ofSplit_reindex ambient ext.pairing vac.flatPairing
+    _ = PairingOn.ofSplit splitting ext.pairing ((vac.flatPairing 2).transport leg) :=
+      (PairingOn.ofSplit_reindex ambient ext.pairing (vac.flatPairing 2)
         (Equiv.refl (Fin (2 * (2 * T.card + E)))) leg).symm
     _ = _ := congrArg (PairingOn.ofSplit splitting ext.pairing)
-      (flatPairing_transport_eq_pairingInOrder vac order)
+      (VertexDiagram.flatPairing_transport_eq_pairingInOrder 2 vac order)
 
 /-- The external-half mixed-position embedding preserves mixed time order, because
 the support slots have been enumerated increasingly. -/
@@ -229,14 +213,14 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
         externalTime σ =
       PairingOn.ofSplit
         ((Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans split)
-        (ext.pairing.transport localFixed) (vac.pairingInOrder order) := by
+        (ext.pairing.transport localFixed) (vac.pairingInOrder 2 order) := by
   intro S order localFixed split
   calc
-    _ = PairingOn.ofSplit split ext.pairing (vac.pairingInOrder order) :=
+    _ = PairingOn.ofSplit split ext.pairing (vac.pairingInOrder 2 order) :=
       ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orderedVacuum
         T ext vac externalTime σ
     _ = _ := (PairingOn.ofSplit_reindex split ext.pairing
-      (vac.pairingInOrder order) localFixed
+      (vac.pairingInOrder 2 order) localFixed
       (Equiv.refl (Fin (2 * (2 * S.card))))).symm
 
 /-- The external half of the reindexed mixed-time slot splitting is strictly

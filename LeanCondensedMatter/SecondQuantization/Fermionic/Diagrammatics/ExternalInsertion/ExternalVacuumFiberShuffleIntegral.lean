@@ -33,11 +33,11 @@ private theorem quarticVacuumDysonFactor_orderIsoOfFin
     (σ : Fin N → ℝ) :
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
-    let x : OrderedQuarticDiagramData (QuarticVertexLabel Mode) k :=
-      quarticDiagramEquivOrderedData (S.orderIsoOfFin h).toEquiv vac
+    let x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k :=
+      Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 (S.orderIsoOfFin h).toEquiv vac
     ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-      (vac.pairingInOrder order).evaluation
-        ((vac.pairingInOrder order).weight Statistics.fermion)
+      (vac.pairingInOrder 2 order).evaluation
+        ((vac.pairingInOrder 2 order).weight Statistics.fermion)
         (flatVertexLegPairValue ε β
           (fun i => vac.vertexLabel (S.orderIsoOfFin rfl i)) (σ ∘ f)) =
       ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
@@ -60,11 +60,11 @@ theorem externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
     let S := (Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin (m + k) := fun i => (S.orderIsoOfFin rfl i).1
-    let x : OrderedQuarticDiagramData (QuarticVertexLabel Mode) k :=
-      quarticDiagramEquivOrderedData shuffle.sdiffLeftSlotsOrderEquiv vac
+    let x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k :=
+      Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 shuffle.sdiffLeftSlotsOrderEquiv vac
     ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-      (vac.pairingInOrder order).evaluation
-        ((vac.pairingInOrder order).weight Statistics.fermion)
+      (vac.pairingInOrder 2 order).evaluation
+        ((vac.pairingInOrder 2 order).weight Statistics.fermion)
         (flatVertexLegPairValue ε β
           (fun i => vac.vertexLabel (S.orderIsoOfFin rfl i)) (σ ∘ f)) =
       ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
@@ -152,7 +152,7 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
           (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
           (Finset.univ : Finset (Fin m)) //
           HasNoVacuumComponent ext.vertexGraph} ×
-        OrderedQuarticDiagramData (QuarticVertexLabel Mode) k)
+        Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k)
     (externalTime : Fin (2 * E) → ℝ) :
     let p := (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
       (E := E) shuffle).symm q
@@ -201,7 +201,7 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
         shuffle.leftSlots shuffle.card_leftSlots p.1) = q.1 :=
     congrArg Prod.fst hp
   have hpVac :
-      quarticDiagramEquivOrderedData shuffle.sdiffLeftSlotsOrderEquiv p.2 = q.2 :=
+      Combinatorics.VertexDiagram.orderedFlatDataEquiv 2 shuffle.sdiffLeftSlotsOrderEquiv p.2 = q.2 :=
     congrArg Prod.snd hp
   dsimp only [SlotShuffle.integrand]
   rw [hext, hvac, hpExt, hpVac]
@@ -212,7 +212,7 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E m k : ℕ} (externalTime : Fin (2 * E) → ℝ)
     (ext : ExternalInsertionWickDiagram Mode E m)
-    (x : OrderedQuarticDiagramData (QuarticVertexLabel Mode) k) :
+    (x : Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k) :
     (∑ shuffle : SlotShuffle m k,
       intervalIntegral.orderedSimplexIntegral (m + k) β
         (shuffle.integrand

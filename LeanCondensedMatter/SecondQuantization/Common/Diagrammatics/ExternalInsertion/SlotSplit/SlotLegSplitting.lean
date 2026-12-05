@@ -81,7 +81,7 @@ noncomputable def ExternalInsertionDiagram.ofSlotSplit
     if hv : (v : Fin N) ∈ T then ext.vertexLabel ⟨v, hv⟩
     else vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩
   pairing := PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
-    ext.pairing vac.flatPairing
+    ext.pairing (vac.flatPairing 2)
 
 /-- Reassembly retains the external labels of the external-bearing piece. -/
 @[simp]
@@ -99,7 +99,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairing
     (vac : QuarticDiagram InternalLabel N (S \ T)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =
       PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
-        ext.pairing vac.flatPairing := rfl
+        ext.pairing (vac.flatPairing 2) := rfl
 
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
@@ -183,9 +183,9 @@ theorem ExternalInsertionDiagram.slotSplitVacuum_flatPairing
     (h : T ⊆ S)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hd : d.pairing.IsSplit (externalInsertionSlotLegSplitting (E := E) h)) :
-    (d.slotSplitVacuum h hd).flatPairing =
+    ((d.slotSplitVacuum h hd).flatPairing 2) =
       d.pairing.splitRight (externalInsertionSlotLegSplitting (E := E) h) hd := by
-  unfold slotSplitVacuum QuarticDiagram.flatPairing
+  unfold slotSplitVacuum VertexDiagram.flatPairing
   exact PairingOn.transport_transport_symm _ _
 
 /-- Taking a split diagram apart and reassembling it returns the original diagram. -/
@@ -200,7 +200,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_slotSplit
     · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h _ _ v hv
     · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem h _ _ v hv
   · change PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
-      (d.slotSplitExternal h hd).pairing (d.slotSplitVacuum h hd).flatPairing = d.pairing
+      (d.slotSplitExternal h hd).pairing ((d.slotSplitVacuum h hd).flatPairing 2) = d.pairing
     rw [slotSplitVacuum_flatPairing]
     exact PairingOn.ofSplit_splitLeft_splitRight
       (externalInsertionSlotLegSplitting (E := E) h) hd
@@ -217,7 +217,7 @@ theorem ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit
   · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h ext vac
       ⟨v.1, h v.2⟩ v.2
   · exact PairingOn.splitLeft_ofSplit
-      (externalInsertionSlotLegSplitting (E := E) h) ext.pairing vac.flatPairing
+      (externalInsertionSlotLegSplitting (E := E) h) ext.pairing (vac.flatPairing 2)
 
 /-- Reassembling and reading off the quartic complementary piece returns that piece. -/
 theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
@@ -234,9 +234,9 @@ theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
       ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ (Finset.mem_sdiff.mp v.2).2
   · apply heq_of_eq
     change ((PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
-      ext.pairing vac.flatPairing).splitRight _ hd).transport _ = vac.pairing
+      ext.pairing (vac.flatPairing 2)).splitRight _ hd).transport _ = vac.pairing
     rw [PairingOn.splitRight_ofSplit]
-    unfold QuarticDiagram.flatPairing
+    unfold VertexDiagram.flatPairing
     exact PairingOn.transport_transport_symm _ _
 
 end Decompose
