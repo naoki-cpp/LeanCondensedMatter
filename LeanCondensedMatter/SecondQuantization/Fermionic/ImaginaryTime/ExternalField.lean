@@ -127,7 +127,7 @@ theorem externalFieldOperator_eq_smul_bare (ε : Mode → ℝ) (τ : ℝ)
       (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
 
 /-- The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator. -/
-private theorem zetaCommutator_bareExternalFieldOperator
+theorem zetaCommutator_bareExternalFieldOperator
     (A B : Common.FieldLabel Mode) :
     ScalarExchange.zetaCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
         (bareExternalFieldOperator A) (bareExternalFieldOperator B) =
