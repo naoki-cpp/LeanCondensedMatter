@@ -20,29 +20,25 @@ concerns.
 namespace SecondQuantization
 namespace Fermionic
 
-variable {Mode : Type*} [LinearOrder Mode]
+variable {Mode : Type*}
 
 /-! ## Free and interaction Hamiltonians -/
 
-omit [LinearOrder Mode] in
 /-- **The total number operator**, `N := Σᵢ Nᵢ` — the `Finsupp.diagonalOperator` with eigenvalue
 `n.card` (the total particle number) at each occupation state `n`. -/
 noncomputable def totalNumberOperator : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Finsupp.diagonalOperator fun n : Occupation Mode => (particleNumber n : ℂ)
 
-omit [LinearOrder Mode] in
 theorem totalNumberOperator_basisState (n : Occupation Mode) :
     totalNumberOperator (basisState n) = (particleNumber n : ℂ) • basisState n :=
   Finsupp.diagonalOperator_single _ n
 
-omit [LinearOrder Mode] in
 /-- **The free Hamiltonian's real occupation energy**, `E(n) := Σᵢ∈n ε(i)`.
 This is the canonical eigenvalue function shared by the algebraic Hamiltonian, imaginary-time
 evolution, Gibbs constructions, and completed-space realization. -/
 noncomputable def fermionEnergy (ε : Mode → ℝ) (n : Occupation Mode) : ℝ :=
   Common.occupationEnergy ε n
 
-omit [LinearOrder Mode] in
 /-- Fermionic free energy is the sum over the occupied mode set. -/
 theorem fermionEnergy_eq_sum (ε : Mode → ℝ) (n : Occupation Mode) :
     fermionEnergy ε n = ∑ i ∈ n, ε i := by
@@ -52,6 +48,10 @@ theorem fermionEnergy_eq_sum (ε : Mode → ℝ) (n : Occupation Mode) :
   apply Finset.sum_congr rfl
   intro i hi
   simp [hi]
+
+section OccupationUpdate
+
+variable [DecidableEq Mode]
 
 /-- Inserting an unoccupied mode raises the free energy by that mode's one-particle energy. -/
 theorem fermionEnergy_insertOccupation_of_not_mem {ε : Mode → ℝ} {i : Mode}
@@ -71,7 +71,8 @@ theorem fermionEnergy_removeOccupation_of_mem {ε : Mode → ℝ} {i : Mode}
     Finset.add_sum_erase n ε h
   exact eq_sub_iff_add_eq.mpr (by simpa [add_comm] using hsum)
 
-omit [LinearOrder Mode] in
+end OccupationUpdate
+
 /-- **The free (non-interacting) Hamiltonian** for a dispersion `ε : Mode → ℝ`,
 `H₀ := Σᵢ ε(i) Nᵢ` — the `Finsupp.diagonalOperator` with eigenvalue `fermionEnergy ε n` at each
 occupation state `n`. -/
@@ -79,12 +80,10 @@ noncomputable def freeHamiltonian (ε : Mode → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Finsupp.diagonalOperator fun n : Occupation Mode => (fermionEnergy ε n : ℂ)
 
-omit [LinearOrder Mode] in
 theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
     freeHamiltonian ε (basisState n) = (fermionEnergy ε n : ℂ) • basisState n :=
   Finsupp.diagonalOperator_single _ n
 
-omit [LinearOrder Mode] in
 /-- **A density-density interaction Hamiltonian** for a coupling `V : Mode → Mode → ℝ`,
 `H_int := Σᵢⱼ V(i,j) Nᵢ Nⱼ` — the `Finsupp.diagonalOperator` with eigenvalue `Σᵢ∈n Σⱼ∈n V(i,j)` at
 each occupation state `n`, matching `Nᵢ Nⱼ`'s eigenvalue `[i ∈ n] · [j ∈ n]` on occupation numbers.
@@ -106,7 +105,6 @@ noncomputable def interactionHamiltonian (V : Mode → Mode → ℝ) :
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   Finsupp.diagonalOperator fun n : Occupation Mode => (∑ i ∈ n, ∑ j ∈ n, (V i j : ℂ))
 
-omit [LinearOrder Mode] in
 theorem interactionHamiltonian_basisState (V : Mode → Mode → ℝ) (n : Occupation Mode) :
     interactionHamiltonian V (basisState n) =
       (∑ i ∈ n, ∑ j ∈ n, (V i j : ℂ)) • basisState n :=
