@@ -38597,42 +38597,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {R : Type u_1} {E : Type u_2} {F : Type u_3} {G : Type u_4} [inst : Ring R] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module R E] [inst_3 : AddCommGroup F] [inst_4 : _root_.Module R F] [inst_5 : AddCommGroup G]\n  [inst_6 : _root_.Module R G] (g : F →ₗ.[R] G) (f : E →ₗ.[R] F), (g.compOnDomain f).domain = g.naturalCompDomain f",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.compOnDomain_domain",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : ↥A.domain) (E : ℝ),\n  ↑A x = ↑E • ↑x →\n    ∀ (B : H →L[ℂ] H) (t : ℝ),\n      inner ℂ ((A.stoneEvolution hA t) ↑x) (B ((A.stoneEvolution hA t) ↑x)) = inner ℂ (↑x) (B ↑x)",
     "standardAxioms": [
@@ -40530,44 +40494,6 @@
       "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {R : Type u_1} {Site : Type u_2} [inst : CommSemiring R] [inst_1 : DecidableEq Site]\n  (K : LocallyFiniteOperator R Site) (x y : Site), K.amplitude x y = (K.column y) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "LocallyFiniteOperator.amplitude_eq",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
