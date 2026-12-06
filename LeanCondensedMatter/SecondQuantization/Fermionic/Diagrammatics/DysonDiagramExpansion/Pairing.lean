@@ -59,9 +59,10 @@ theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
       ∑ p : PairingOn (Lex (Σ i : Fin n, Fin (width (q i)))),
         p.evaluation (p.weight .fermion)
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
-            ⟨τ a.1, legs (q a.1) a.2⟩ ⟨τ b.1, legs (q b.1) b.2⟩) := by
+            ⟨τ (ofLex a).1, legs (q (ofLex a).1) (ofLex a).2⟩
+            ⟨τ (ofLex b).1, legs (q (ofLex b).1) (ofLex b).2⟩) := by
   let fields : Lex (Σ i : Fin n, Fin (width (q i))) → TimedField Mode :=
-    fun p => ⟨τ p.1, legs (q p.1) p.2⟩
+    fun p => ⟨τ (ofLex p).1, legs (q (ofLex p).1) (ofLex p).2⟩
   have hprod :
       (List.ofFn (fun p => timedFieldOperator ε (fields (e.toEquiv p)))).prod =
         Common.sequenceInteractionPicture (fermionEnergy ε)
@@ -99,15 +100,27 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
           intervalIntegral.orderedSimplexIntegral n β
             (fun τ => x.2.evaluation (x.2.weight .fermion)
               (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
-                ⟨τ a.1, legs (x.1 a.1) a.2⟩ ⟨τ b.1, legs (x.1 b.1) b.2⟩)) := by
+                ⟨τ (ofLex a).1, legs (x.1 (ofLex a).1) (ofLex a).2⟩
+                ⟨τ (ofLex b).1, legs (x.1 (ofLex b).1) (ofLex b).2⟩)) := by
   classical
   rw [finiteGibbsExpectation_dysonCoeff_fieldInteraction
     legs ε (fermionEnergy (fun i => ε i - μ)) β g n β, Fintype.sum_sigma, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro q _
+  let I := Lex (Σ i : Fin n, Fin (width (q i)))
+  change ((-1 : ℂ) ^ n * ((∏ i, g (q i)) *
+      intervalIntegral.orderedSimplexIntegral n β
+        (fun τ => Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+          (Common.sequenceInteractionPicture (fermionEnergy ε)
+            (Common.fieldVertexOperator create annihilate legs) q τ)))) =
+    ∑ p : PairingOn I, (-1 : ℂ) ^ n * (∏ i, g (q i)) *
+      intervalIntegral.orderedSimplexIntegral n β
+        (fun τ => p.evaluation (p.weight .fermion)
+          (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+            ⟨τ (ofLex a).1, legs (q (ofLex a).1) (ofLex a).2⟩
+            ⟨τ (ofLex b).1, legs (q (ofLex b).1) (ofLex b).2⟩))
   rw [← mul_assoc, ← Finset.mul_sum]
   apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * (∏ i, g (q i)) * z)
-  let I := Lex (Σ i : Fin n, Fin (width (q i)))
   obtain ⟨m, hm⟩ : 2 ∣ ∑ i : Fin n, width (q i) :=
     Finset.dvd_sum fun i _ => heven (q i)
   let e := FiniteIndex.dependentBlockOrderIso (fun i => width (q i)) hm
@@ -117,7 +130,8 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
   intro p _
   exact continuous_grandCanonicalTimedFieldPairingEvaluation
     (X := Fin n → ℝ) (α := I) ε β μ p (p.weight .fermion)
-    (fun a => legs (q a.1) a.2) (fun a τ => τ a.1) (fun a => continuous_apply a.1)
+    (fun a => legs (q (ofLex a).1) (ofLex a).2)
+    (fun a τ => τ (ofLex a).1) (fun a => continuous_apply (ofLex a).1)
 
 end Fermionic
 end SecondQuantization
