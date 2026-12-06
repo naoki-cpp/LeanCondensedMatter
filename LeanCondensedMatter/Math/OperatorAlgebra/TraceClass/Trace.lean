@@ -26,13 +26,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 without presupposing trace-class membership. -/
 theorem summable_norm_inner_left_and_tsum_le_of_factorization
     {T A B : H →L[ℂ] H} (hA : IsHilbertSchmidt A) (hB : IsHilbertSchmidt B)
-    (hfactor : ContinuousLinearMap.adjoint A * B = T)
+    (hfactor : star A * B = T)
     (W : H →L[ℂ] H) (hW : ‖W‖ ≤ 1) {ι : Type*} (d : HilbertBasis ι ℂ H) :
     Summable (fun i => ‖inner ℂ (W (d i)) (T (d i))‖) ∧
       ∑' i, ‖inner ℂ (W (d i)) (T (d i))‖ ≤
         Real.sqrt hA.normSq * Real.sqrt hB.normSq := by
   have hAW : IsHilbertSchmidt (A * W) := isHilbertSchmidt_comp_right hA W
-  simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
+  simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
   have hpair := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
     (hAW.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)
   exact ⟨hpair.1, hpair.2.trans
@@ -46,7 +46,7 @@ namespace IsTraceClass
 in every Hilbert basis. -/
 theorem hasSum_norm_inner_left_of_polar {T : H →L[ℂ] H}
     (hT : IsTraceClass T) (U : H →L[ℂ] H)
-    (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T)
+    (hU : star U * T = CFC.abs T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
     HasSum (fun i => ‖inner ℂ (U (d i)) (T (d i))‖) hT.traceNorm :=
   (hT.hasSum_abs_diagonalExpectationValue d).congr_fun fun i =>
@@ -57,7 +57,7 @@ of the Hilbert--Schmidt norms. -/
 theorem traceNorm_le_sqrt_normSq_mul_of_factorization
     {T A B : H →L[ℂ] H} (hT : IsTraceClass T)
     (hA : IsHilbertSchmidt A) (hB : IsHilbertSchmidt B)
-    (hfactor : ContinuousLinearMap.adjoint A * B = T) :
+    (hfactor : star A * B = T) :
     hT.traceNorm ≤ Real.sqrt hA.normSq * Real.sqrt hB.normSq := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
   obtain ⟨U, -, hUright, hUnorm⟩ := exists_leftPolarFactor T
@@ -69,7 +69,7 @@ Hilbert--Schmidt norms equal the trace norm. -/
 theorem exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
     {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     ∃ A B : H →L[ℂ] H, ∃ hA : IsHilbertSchmidt A, ∃ hB : IsHilbertSchmidt B,
-      ContinuousLinearMap.adjoint A * B = T ∧
+      star A * B = T ∧
       hA.normSq = hT.traceNorm ∧ hB.normSq = hT.traceNorm := by
   obtain ⟨U, hUleft, -, hUnorm⟩ := exists_leftPolarFactor T
   let S : H →L[ℂ] H := CFC.sqrt (CFC.abs T)
@@ -77,21 +77,20 @@ theorem exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
   have hSself : IsSelfAdjoint S := (CFC.sqrt_nonneg (CFC.abs T)).isSelfAdjoint
   have hSS : S * S = CFC.abs T :=
     CFC.sqrt_mul_sqrt_self (CFC.abs T) (CFC.abs_nonneg T)
-  let A : H →L[ℂ] H := S * ContinuousLinearMap.adjoint U
+  let A : H →L[ℂ] H := S * star U
   have hA : IsHilbertSchmidt A :=
-    isHilbertSchmidt_comp_right hS (ContinuousLinearMap.adjoint U)
-  have hAdjA : ContinuousLinearMap.adjoint A = U * S := by
-    simpa only [A, ← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star,
-      (ContinuousLinearMap.star_eq_adjoint S).trans hSself.adjoint_eq]
-  have hfactor : ContinuousLinearMap.adjoint A * S = T := by
+    isHilbertSchmidt_comp_right hS (star U)
+  have hAdjA : star A = U * S := by
+    simp only [A, star_mul, star_star, hSself.star_eq]
+  have hfactor : star A * S = T := by
     rw [hAdjA, mul_assoc, hSS, hUleft]
   have hSnorm : hS.normSq = hT.traceNorm := rfl
-  have hAdjUnorm : ‖ContinuousLinearMap.adjoint U‖ ≤ 1 := by
-    rw [← ContinuousLinearMap.star_eq_adjoint, norm_star]
+  have hAdjUnorm : ‖star U‖ ≤ 1 := by
+    rw [norm_star]
     exact hUnorm
   have hAnorm_le : hA.normSq ≤ hT.traceNorm := by
     simpa only [hSnorm] using
-      hS.normSq_comp_right_le_of_norm_le_one (ContinuousLinearMap.adjoint U) hAdjUnorm
+      hS.normSq_comp_right_le_of_norm_le_one (star U) hAdjUnorm
   have hlower := hT.traceNorm_le_sqrt_normSq_mul_of_factorization hA hS hfactor
   have hmean : Real.sqrt hA.normSq * Real.sqrt hS.normSq ≤
       (hA.normSq + hS.normSq) / 2 := by
@@ -107,7 +106,7 @@ Hilbert--Schmidt factors. -/
 theorem isTraceClass_iff_exists_hilbertSchmidt_factorization {T : H →L[ℂ] H} :
     IsTraceClass T ↔
       ∃ A B : H →L[ℂ] H,
-        IsHilbertSchmidt A ∧ IsHilbertSchmidt B ∧ ContinuousLinearMap.adjoint A * B = T := by
+        IsHilbertSchmidt A ∧ IsHilbertSchmidt B ∧ star A * B = T := by
   constructor
   · intro hT
     obtain ⟨A, B, hA, hB, hfactor, -, -⟩ :=
@@ -131,8 +130,8 @@ theorem IsTraceClass.adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
   apply (isTraceClass_iff_exists_hilbertSchmidt_factorization
     (T := ContinuousLinearMap.adjoint T)).mpr
   refine ⟨B, A, hB, hA, ?_⟩
-  simpa only [star_mul, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_adjoint] using congrArg star hfactor
+  simpa only [star_mul, star_star, ContinuousLinearMap.star_eq_adjoint T] using
+    congrArg star hfactor
 
 namespace IsTraceClass
 
@@ -143,8 +142,8 @@ theorem isCompact {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
   rw [← hfactor]
   change IsCompactOperator
-    (⇑(ContinuousLinearMap.adjoint A) ∘ ⇑B)
-  exact hB.isCompact.clm_comp (ContinuousLinearMap.adjoint A)
+    (⇑(star A) ∘ ⇑B)
+  exact hB.isCompact.clm_comp (star A)
 
 
 end IsTraceClass
@@ -169,11 +168,11 @@ theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
   have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
     unfold trace
-    simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right]
+    simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
     exact innerHS_eq_of_isHilbertSchmidt _ d hA hB
   rw [heq]
   have hs : Summable (fun i => inner ℂ (d i) (T (d i))) := by
-    simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right] using
+    simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right] using
       Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
         (hA.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)).1
   exact hs.hasSum
