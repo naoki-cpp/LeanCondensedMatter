@@ -66,7 +66,7 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
     change D K.operator = _
     rw [Finsupp.eq_sum_matrixUnit K.operator]
     simp only [LocallyFiniteOperator.operator_single, one_smul,
-      LocallyFiniteOperator.amplitude_eq, map_sum, A]
+      LocallyFiniteOperator.amplitude, map_sum, A]
   unfold boundedDirectionalPeierlsHamiltonian
   simp only [mul_zero, boundedPeierlsBondHamiltonian, LocallyFiniteOperator.peierlsBondHamiltonian_zero,
     map_add]
