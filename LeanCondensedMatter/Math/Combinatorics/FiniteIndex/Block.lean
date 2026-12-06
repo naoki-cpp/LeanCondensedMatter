@@ -1,6 +1,7 @@
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.OfFn
+import Mathlib.Order.Sigma
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 set_option linter.style.header false
@@ -54,6 +55,60 @@ theorem prod_ofFn_blockEquiv {α : Type*} [Monoid α] {total n k : ℕ}
     (List.ofFn fun p => f (blockEquiv h p).1 (blockEquiv h p).2).prod =
       (List.ofFn fun i => (List.ofFn (f i)).prod).prod := by
   rw [ofFn_blockEquiv h, List.prod_flatten, List.map_ofFn]
+  rfl
+
+/-- Enumerating a dependent block family in lexicographic order concatenates its local
+lists. The result is independent of the increasing enumeration used, including empty blocks. -/
+theorem ofFn_dependentBlockOrderIso {α : Type*} {n total : ℕ} {size : Fin n → ℕ}
+    (e : Fin total ≃o Lex (Σ i : Fin n, Fin (size i)))
+    (f : ∀ i, Fin (size i) → α) :
+    List.ofFn (fun p => f (e.toEquiv p).1 (e.toEquiv p).2) =
+      (List.ofFn fun i => List.ofFn (f i)).flatten := by
+  classical
+  let I := Lex (Σ i : Fin n, Fin (size i))
+  let block (i : Fin n) : List I := List.ofFn (fun j => (⟨i, j⟩ : I))
+  let lhs : List I := List.ofFn e.toEquiv
+  let rhs : List I := (List.ofFn block).flatten
+  have hl : lhs.Pairwise (· < ·) := by
+    change (List.ofFn e.toEquiv).Pairwise (· < ·)
+    rw [List.pairwise_ofFn]
+    exact e.strictMono
+  have hr : rhs.Pairwise (· < ·) := by
+    change ((List.ofFn block).flatten).Pairwise (· < ·)
+    rw [List.pairwise_flatten]
+    constructor
+    · intro l hl
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
+      change (List.ofFn (fun j : Fin (size i) => (⟨i, j⟩ : I))).Pairwise (· < ·)
+      rw [List.pairwise_ofFn]
+      intro a b hab
+      exact Sigma.Lex.right _ _ hab
+    · rw [List.pairwise_ofFn]
+      intro i j hij x hx y hy
+      obtain ⟨a, rfl⟩ := List.mem_ofFn.mp hx
+      obtain ⟨b, rfl⟩ := List.mem_ofFn.mp hy
+      exact Sigma.Lex.left _ _ hij
+  have hm (x : I) : x ∈ rhs := by
+    change x ∈ (List.ofFn block).flatten
+    exact List.mem_flatten.mpr ⟨block x.1, List.mem_ofFn.mpr ⟨x.1, rfl⟩,
+      List.mem_ofFn.mpr ⟨x.2, by cases x; rfl⟩⟩
+  have hp : lhs.Perm rhs :=
+    (List.perm_ext_iff_of_nodup
+      (hl.imp fun h => ne_of_lt h) (hr.imp fun h => ne_of_lt h)).mpr
+      (fun x => iff_of_true (List.mem_ofFn.mpr (e.toEquiv.surjective x)) (hm x))
+  have he : lhs = rhs :=
+    List.Perm.eq_of_pairwise (fun _ _ _ _ hab hba => (lt_asymm hab hba).elim) hl hr hp
+  have hmap := congrArg (List.map (fun x : I => f x.1 x.2)) he
+  simpa only [lhs, rhs, block, List.map_flatten, List.map_ofFn, Function.comp_def] using hmap
+
+/-- The ordered product of a dependent block family equals the product of its block
+products, without commutativity of the factors. -/
+theorem prod_ofFn_dependentBlockOrderIso {α : Type*} [Monoid α] {n total : ℕ}
+    {size : Fin n → ℕ} (e : Fin total ≃o Lex (Σ i : Fin n, Fin (size i)))
+    (f : ∀ i, Fin (size i) → α) :
+    (List.ofFn fun p => f (e.toEquiv p).1 (e.toEquiv p).2).prod =
+      (List.ofFn fun i => (List.ofFn (f i)).prod).prod := by
+  rw [ofFn_dependentBlockOrderIso e f, List.prod_flatten, List.map_ofFn]
   rfl
 
 /-- Every flat finite index is the block coordinate obtained from its block/local projections. -/
