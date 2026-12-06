@@ -99,6 +99,37 @@ theorem bloch_de_dominicis (data : ExpectationPairingRecursion Operator s) :
     data.admissible_erase data.expectation_succ n C hC
   simpa only [PairingOn.weight] using h
 
+/-- Wick expansion on any finite ordered position type. The increasing enumeration
+is used only for the ordered operator list and the first-pair recursion; the
+resulting pairings and contractions live on the original position type. -/
+theorem bloch_de_dominicis_orderIso (data : ExpectationPairingRecursion Operator s)
+    {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
+    (e : Fin (2 * n) ≃o α) (C : α → Operator)
+    (hC : data.admissible n (fun i => C (e i))) :
+    data.expectation (List.ofFn (fun i => C (e i))) =
+      ∑ p : PairingOn α, p.evaluation (p.weight s)
+        (fun a b => data.pairValue (C a) (C b)) := by
+  classical
+  let E : Pairing n ≃ PairingOn α := (PairingOn.transportEquiv e.toEquiv).symm
+  calc
+    _ = ∑ p : Pairing n, p.evaluation (p.weight s)
+        (fun a b => data.pairValue (C (e a)) (C (e b))) := by
+      simpa only [PairingOn.evaluation] using
+        data.bloch_de_dominicis n (fun i => C (e i)) hC
+    _ = ∑ p : Pairing n, (E p).evaluation ((E p).weight s)
+        (fun a b => data.pairValue (C a) (C b)) := by
+      apply Finset.sum_congr rfl
+      intro p _
+      have hp : ∀ i, (E p).partner (e.toEquiv i) = e.toEquiv (p.partner i) := by
+        intro i
+        change (p.transport e.toEquiv.symm).partner (e.toEquiv i) = _
+        rw [PairingOn.transport_partner, Equiv.symm_apply_apply]
+        rfl
+      have h := PairingOn.evaluation_eq_of_partnerEquiv_strictMono s p (E p)
+        e.toEquiv hp e.strictMono (fun a b => data.pairValue (C (e a)) (C (e b)))
+      simpa only [OrderIso.coe_toEquiv, OrderIso.apply_symm_apply] using h
+    _ = _ := Equiv.sum_comp E _
+
 end ExpectationPairingRecursion
 
 end BlochDeDominicis
