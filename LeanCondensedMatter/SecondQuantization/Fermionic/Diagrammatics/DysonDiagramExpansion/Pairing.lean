@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 
 set_option linter.style.header false
@@ -116,16 +115,9 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
   rw [← mul_assoc, ← Finset.mul_sum]
   apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * (∏ i, g (q i)) * z)
   let I := Lex (Σ i : Fin n, Fin (width (q i)))
-  have hd : 2 ∣ Fintype.card I := by
-    rw [Fintype.card_congr (ofLex : I ≃ (Σ i : Fin n, Fin (width (q i)))), Fintype.card_sigma]
-    simpa only [Fintype.card_fin] using
-      (Finset.dvd_sum (s := (Finset.univ : Finset (Fin n))) fun i _ => heven (q i))
-  obtain ⟨m, hm⟩ := hd
-  let S : Finset I := Finset.univ
-  let e : Fin (2 * m) ≃o I :=
-    (S.orderIsoOfFin (by simpa [S] using hm)).trans
-      { toEquiv := Equiv.subtypeUnivEquiv (fun x : I => Finset.mem_univ x)
-        map_rel_iff' := Iff.rfl }
+  obtain ⟨m, hm⟩ : 2 ∣ ∑ i : Fin n, width (q i) :=
+    Finset.dvd_sum fun i _ => heven (q i)
+  let e := FiniteIndex.dependentBlockOrderIso (fun i => width (q i)) hm
   rw [intervalIntegral.orderedSimplexIntegral_congr
     (finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn legs ε β μ q e),
     intervalIntegral.orderedSimplexIntegral_finsetSum _ n β _]
