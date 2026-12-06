@@ -138,6 +138,7 @@ theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (
 
 /-! ## Compatibility with the algebraic core and adjoints -/
 
+omit [LinearOrder Mode] in
 private theorem algebraicToCompleted_basisState' (n : Occupation Mode) :
     algebraicToCompleted (basisState n) = completedBasisState n := by
   simpa [algebraicToCompleted, basisState, completedBasisState] using
