@@ -55,8 +55,9 @@ Transport/
 ```
 
 `Transport.Reciprocity.Data` owns transport-specific microscopic time-reversal hypotheses;
-`Transport.Reciprocity.Kubo` derives finite-time conductivity reciprocity from the canonical
-Kubo susceptibility and finite-time adiabatic transform. The finite-spectral scalar
+`Transport.Reciprocity.Kubo` derives signed finite-time mixed-observable reciprocity from the canonical
+Kubo susceptibility and finite-time adiabatic transform. Ordinary charge-current
+reciprocity is the all-odd case; the contact must satisfy the signed exchange law. The finite-spectral scalar
 conductivity evaluator remains under `FiniteConductivityTable` and is not a dependency of
 this Kubo theorem.
 

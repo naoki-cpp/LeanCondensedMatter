@@ -41,17 +41,21 @@ The `Transport.Reciprocity.Data` module defines
 `KuboTimeReversalData` on a finite-dimensional Hilbert space. It uses a
 positive normalized density operator commuting with the Hamiltonian, a
 Hilbert-space antiunitary inducing conjugation on bounded operators,
-and the transformation laws of the Hamiltonian, density, directional charge
-currents, and contact operators. The canonical `DensityOperator.expectation` and `toNormalizedExpectation` APIs
+and the transformation laws of the Hamiltonian, density, independently selected
+observables with signs of time reversal, and contact operators. The canonical `DensityOperator.expectation` and `toNormalizedExpectation` APIs
 supply state expectations without choosing an eigenbasis. In particular, there is no
 same-label pairing requirement that would exclude Kramers systems.
 
 `Transport.Reciprocity.Kubo` derives the reversed
 Schrödinger/Heisenberg evolution, stationarity, and the reciprocal two-point
-current correlation; the contact expectation is reciprocal by operator
-covariance and Hermiticity. The finite-time, exponentially switched Kubo
-response with canonical electric-field normalization thus satisfies
-`ConductivityTensor.IsOnsagerReciprocal`. This is a finite-time statement,
+observable correlation with the product of their reversal parities. The contact
+expectation obeys the same signed exchange by its required operator covariance
+and Hermiticity. `conductivityFamily_reverse` proves the signed law for the
+finite-time, exponentially switched response with common electric-field normalization;
+`conductivityFamily_isOnsagerReciprocal` recovers ordinary unsigned reciprocity
+when all observables are odd. Mixed spin/orbital and charge response needs the
+appropriate conjugate source/force identification and contact covariance; these are
+not implied by parity alone. This is a finite-time statement,
 not the earlier infinite-time Lehmann evaluation. The `OperatorAlgebra.Conjugation.Antiunitary`
 module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
 a Mathlib conjugate-linear isometric equivalence and proves the algebraic,

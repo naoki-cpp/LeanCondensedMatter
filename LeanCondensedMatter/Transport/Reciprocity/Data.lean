@@ -9,7 +9,7 @@ set_option linter.style.header false
 # Microscopic operator time-reversal data for transport
 
 The input is an operator-level, conjugate-linear time-reversal action on
-bounded observables. Hamiltonians, density operators, currents, and contact
+bounded observables. Hamiltonians, density operators, observables, and contact
 operators are transformed as physical operators. In particular there is
 no same-label pairing of energy eigenvectors. The induced action on
 observables can be involutive even if the antiunitary on state vectors
@@ -17,7 +17,7 @@ has square minus the identity.
 
 The ordinary finite trace gives the physical equilibrium expectation.
 Kubo reciprocity is derived from antiunitary conjugation of correlations,
-stationarity of the density matrix, and Hermiticity of the currents.
+stationarity of the density matrix, and Hermiticity of the observables.
 No DC, infinite-time, or thermodynamic limit is claimed.
 -/
 
@@ -35,9 +35,10 @@ antiunitary. Its multiplicativity, conjugate-linearity, exponential
 covariance and trace conjugation follow from separately proved theorems,
 not additional assumptions about the response or conductivity tensor.
 
-The equilibrium state commutes with the Hamiltonian. Current operators
-are odd under reversal, whereas the explicit contact operator is even,
-with the measured/source direction indices exchanged. -/
+The equilibrium state commutes with the Hamiltonian. Each observable has
+its own real time-reversal sign. The contact operator transforms with the
+product of the two signs and exchanged measured/source indices. The index
+type may include different kinds of observables as well as directions. -/
 structure KuboTimeReversalData (M d H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [FiniteDimensional ℂ H] where
@@ -58,14 +59,19 @@ structure KuboTimeReversalData (M d H : Type*)
       (system (reverse m)).hamiltonian.1
   density_reverse : ∀ m,
     timeReversal.conjugateOperator (density m).op = (density (reverse m)).op
-  /-- Measured and source charge-current operators, indexed by direction. -/
-  current : M → d → Observable H
-  current_reverse : ∀ m i,
-    timeReversal.conjugateOperator (current m i).1 = -(current (reverse m) i).1
-  /-- Explicit observable-variation/contact operator for each ordered direction pair. -/
+  /-- Independently selectable measured/source observables, indexed by kind and direction. -/
+  observable : M → d → Observable H
+  /-- Time-reversal parity of each observable: even (+1) or odd (-1). -/
+  parity : d → ℝ
+  parity_sign : ∀ i, parity i = 1 ∨ parity i = -1
+  observable_reverse : ∀ m i,
+    timeReversal.conjugateOperator (observable m i).1 =
+      (parity i : ℂ) • (observable (reverse m) i).1
+  /-- Explicit observable-variation/contact operator for each ordered pair. -/
   contact : M → d → d → Observable H
   contact_reverse : ∀ m i j,
-    timeReversal.conjugateOperator (contact m i j).1 = (contact (reverse m) j i).1
+    timeReversal.conjugateOperator (contact m i j).1 =
+      ((parity i * parity j : ℝ) : ℂ) • (contact (reverse m) j i).1
 
 namespace KuboTimeReversalData
 
