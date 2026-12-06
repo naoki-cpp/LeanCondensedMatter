@@ -96,12 +96,12 @@ noncomputable def wickDiagramMultiplicativeWeight
     .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
     (fun {_} d order => by
-      change Continuous (fun τ => Common.orderedVertexPairingEvaluation .fermion
-        (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
-        (grandCanonicalTimedFieldPairContraction ε β 0) d order τ)
-      simp_rw [Common.orderedVertexPairingEvaluation_eq_flat r]
-      exact continuous_flatVertexLegPairingEvaluation r legs ε β 0
-        (fun i => d.vertexLabel (order i)) (Combinatorics.VertexDiagram.pairingInOrder r d order)) β
+      unfold Common.orderedVertexPairingEvaluation
+      exact continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
+        (VertexDiagram.orderedDataEquiv order d).2
+        ((VertexDiagram.orderedDataEquiv order d).2.weight .fermion)
+        (fun p => legs (d.vertexLabel (order p.1)) p.2)
+        (fun p τ => τ p.1) (fun p => continuous_apply _)) β
 
 end Fermionic
 end SecondQuantization
