@@ -18,15 +18,12 @@ for component decompositions in which some components contribute no slots of the
 
 namespace Combinatorics
 
-variable {ι α : Type*} [Fintype ι] [Fintype α]
-variable (F : ι → Type*) [∀ i, Fintype (F i)]
+variable {ι α : Type*}
+variable (F : ι → Type*)
 
 /-- One order for every fiber when the block size is supplied explicitly. -/
 abbrev FamilyOrdersOf (F : ι → Type*) (size : ι → ℕ) :=
   ∀ i, Fin (size i) ≃ F i
-
-/-- One order for every fiber, using the canonical finite cardinality as its block size. -/
-abbrev FamilyOrders := FamilyOrdersOf F (fun i => Fintype.card (F i))
 
 /-- Identify local ordered slots with the disjoint union of the family fibers. -/
 private noncomputable def familyOrderedEquiv (size : ι → ℕ) (orders : FamilyOrdersOf F size) :
@@ -41,7 +38,6 @@ noncomputable def assembleFamilyOrderOfSize {total : ℕ} (size : ι → ℕ)
     Fin total ≃ α :=
   shuffle.slotEquiv.symm.trans ((familyOrderedEquiv F size orders).trans ambientEquiv.symm)
 
-omit [Fintype ι] [Fintype α] [∀ i, Fintype (F i)] in
 @[simp]
 theorem assembleFamilyOrderOfSize_symm_apply {total : ℕ} (size : ι → ℕ)
     (ambientEquiv : α ≃ Σ i, F i)
@@ -57,7 +53,6 @@ theorem assembleFamilyOrderOfSize_symm_apply {total : ℕ} (size : ι → ℕ)
     exact (Equiv.sigmaCongrRight orders).symm_apply_apply ⟨i, j⟩
   simp [assembleFamilyOrderOfSize, familyOrderedEquiv, hsigma]
 
-omit [Fintype ι] [Fintype α] [∀ i, Fintype (F i)] in
 theorem assembleFamilyOrderOfSize_eq_order {total : ℕ} (size : ι → ℕ)
     (ambientEquiv : α ≃ Σ i, F i)
     (orders : FamilyOrdersOf F size)
@@ -79,15 +74,6 @@ theorem assembleFamilyOrderOfSize_eq_order {total : ℕ} (size : ι → ℕ)
   rw [← hshuffle]
   simp [Equiv.trans_assoc]
 
-/-- Assemble a global order from local fiber orders and an order-preserving family shuffle. -/
-noncomputable def assembleFamilyOrder {total : ℕ}
-    (ambientEquiv : α ≃ Σ i, F i)
-    (orders : FamilyOrders F)
-    (shuffle : FamilySlotShuffleTo (fun i => Fintype.card (F i)) total) :
-    Fin total ≃ α :=
-  assembleFamilyOrderOfSize F (fun i => Fintype.card (F i)) ambientEquiv orders shuffle
-
-omit [Fintype ι] [Fintype α] [∀ i, Fintype (F i)] in
 /-- Changing the ambient shuffle while retaining the same family of
 local orders is exactly precomposition of the original global order by
 the inverse ambient slot relabeling. This is the algebraic identification
@@ -102,13 +88,6 @@ theorem assembleFamilyOrderOfSize_ambientRelabel {total : ℕ}
   ext v
   simp [assembleFamilyOrderOfSize, FamilySlotShuffleTo.ambientRelabel]
 
-/-- Ambient slots occupied by one family fiber under a global order. -/
-private noncomputable def familyGlobalSlots {total : ℕ}
-    (ambientEquiv : α ≃ Σ i, F i)
-    (order : Fin total ≃ α) (i : ι) : Finset (Fin total) :=
-  Finset.univ.image fun x : F i => order.symm (ambientEquiv.symm ⟨i, x⟩)
-
-omit [Fintype ι] [Fintype α] [∀ i, Fintype (F i)] in
 private theorem familyGlobalSlot_injective {total : ℕ}
     (ambientEquiv : α ≃ Σ i, F i)
     (order : Fin total ≃ α) (i : ι) :
@@ -118,7 +97,45 @@ private theorem familyGlobalSlot_injective {total : ℕ}
   have h₂ := ambientEquiv.symm.injective h₁
   exact eq_of_heq (Sigma.mk.inj_iff.mp h₂).2
 
-omit [Fintype ι] [Fintype α] in
+/-- Reassembling a family order places the prescribed block-local
+vertex at exactly its shuffled global slot. Unlike the inverse
+decomposition theorem, this requires no finiteness assumptions on
+either the family index or the ambient vertex type. -/
+theorem assembleFamilyOrderOfSize_slot {total : ℕ} (size : ι → ℕ)
+    (ambientEquiv : α ≃ Σ i, F i)
+    (orders : FamilyOrdersOf F size)
+    (shuffle : FamilySlotShuffleTo size total)
+    (i : ι) (j : Fin (size i)) :
+    (assembleFamilyOrderOfSize F size ambientEquiv orders shuffle)
+        (shuffle.slotEquiv ⟨i, j⟩) =
+      ambientEquiv.symm ⟨i, orders i j⟩ := by
+  have h := assembleFamilyOrderOfSize_symm_apply
+    F size ambientEquiv orders shuffle i j
+  have h' :=
+    congrArg (assembleFamilyOrderOfSize F size ambientEquiv orders shuffle) h
+  simpa only [Equiv.apply_symm_apply] using h'.symm
+
+section FiniteFibers
+
+variable [∀ i, Fintype (F i)]
+
+/-- One order for every fiber, using the canonical finite cardinality as its block size. -/
+abbrev FamilyOrders := FamilyOrdersOf F (fun i => Fintype.card (F i))
+
+/-- Assemble a global order from local fiber orders and an order-preserving family shuffle. -/
+noncomputable def assembleFamilyOrder {total : ℕ}
+    (ambientEquiv : α ≃ Σ i, F i)
+    (orders : FamilyOrders F)
+    (shuffle : FamilySlotShuffleTo (fun i => Fintype.card (F i)) total) :
+    Fin total ≃ α :=
+  assembleFamilyOrderOfSize F (fun i => Fintype.card (F i)) ambientEquiv orders shuffle
+
+/-- Ambient slots occupied by one family fiber under a global order. -/
+private noncomputable def familyGlobalSlots {total : ℕ}
+    (ambientEquiv : α ≃ Σ i, F i)
+    (order : Fin total ≃ α) (i : ι) : Finset (Fin total) :=
+  Finset.univ.image fun x : F i => order.symm (ambientEquiv.symm ⟨i, x⟩)
+
 private theorem card_familyGlobalSlots {total : ℕ}
     (ambientEquiv : α ≃ Σ i, F i)
     (order : Fin total ≃ α) (i : ι) :
@@ -155,7 +172,6 @@ noncomputable def familyOrdersOfOrder {total : ℕ} (size : ι → ℕ)
     (order : Fin total ≃ α) : FamilyOrdersOf F size :=
   fun i => familyOrderOfOrder F size hcard ambientEquiv order i
 
-omit [Fintype ι] [Fintype α] in
 private theorem familyOrderOfOrder_slot {total : ℕ} (size : ι → ℕ)
     (hcard : ∀ i, Fintype.card (F i) = size i)
     (ambientEquiv : α ≃ Σ i, F i)
@@ -183,7 +199,6 @@ private theorem familyOrderOfOrder_slot {total : ℕ} (size : ι → ℕ)
   rw [hval] at h
   exact h
 
-omit [Fintype ι] [Fintype α] in
 /-- The extracted local order of each fiber is strictly increasing in ambient slot number. -/
 theorem familyOrdersOfOrder_strictMono {total : ℕ} (size : ι → ℕ)
     (hcard : ∀ i, Fintype.card (F i) = size i)
@@ -211,7 +226,6 @@ private noncomputable def familyShuffleOfOrder {total : ℕ} (size : ι → ℕ)
     (ambientEquiv.symm.trans order.symm)
   strictMono := familyOrdersOfOrder_strictMono F size hcard ambientEquiv order
 
-omit [Fintype ι] [Fintype α] in
 /-- Uniqueness of an increasing local fiber order under an ambient
 global vertex order. Reused directly by component-order decomposition. -/
 theorem familyOrder_eq_of_strictMono {total : ℕ} (size : ι → ℕ)
@@ -275,7 +289,6 @@ noncomputable def familyOrderDecompositionEquivOfSize {total : ℕ} (size : ι �
     ext z
     simp [order, assembleFamilyOrderOfSize]
 
-omit [Fintype ι] [Fintype α] in
 /-- The inverse shuffle of a decomposed global order recovers the
 family index of the vertex occupying each ambient slot. -/
 theorem familyOrderDecompositionEquivOfSize_owner {total : ℕ} (size : ι → ℕ)
@@ -286,25 +299,6 @@ theorem familyOrderDecompositionEquivOfSize_owner {total : ℕ} (size : ι → �
       (ambientEquiv (order v)).1 := by
   rfl
 
-omit [Fintype ι] [Fintype α] [∀ i, Fintype (F i)] in
-/-- Reassembling a family order places the prescribed block-local
-vertex at exactly its shuffled global slot. Unlike the inverse
-decomposition theorem, this requires no finiteness assumptions on
-either the family index or the ambient vertex type. -/
-theorem assembleFamilyOrderOfSize_slot {total : ℕ} (size : ι → ℕ)
-    (ambientEquiv : α ≃ Σ i, F i)
-    (orders : FamilyOrdersOf F size)
-    (shuffle : FamilySlotShuffleTo size total)
-    (i : ι) (j : Fin (size i)) :
-    (assembleFamilyOrderOfSize F size ambientEquiv orders shuffle)
-        (shuffle.slotEquiv ⟨i, j⟩) =
-      ambientEquiv.symm ⟨i, orders i j⟩ := by
-  have h := assembleFamilyOrderOfSize_symm_apply
-    F size ambientEquiv orders shuffle i j
-  have h' :=
-    congrArg (assembleFamilyOrderOfSize F size ambientEquiv orders shuffle) h
-  simpa only [Equiv.apply_symm_apply] using h'.symm
-
 /-- A global order on a finite family is equivalent to local fiber orders together with an
 order-preserving family shuffle. -/
 noncomputable def familyOrderDecompositionEquiv {total : ℕ}
@@ -312,6 +306,8 @@ noncomputable def familyOrderDecompositionEquiv {total : ℕ}
     (Fin total ≃ α) ≃
       FamilyOrders F × FamilySlotShuffleTo (fun i => Fintype.card (F i)) total :=
   familyOrderDecompositionEquivOfSize F (fun i => Fintype.card (F i)) (fun _ => rfl) ambientEquiv
+
+end FiniteFibers
 
 /-- An order-preserving family shuffle is uniquely determined by the
 ambient owner of each slot. Indeed, each block is necessarily enumerated
