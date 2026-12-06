@@ -42,7 +42,7 @@ a one-particle linear map makes annihilation commute with the exterior lift. For
 linear isometry, the inner-product dual pulls back to the original smearing vector, giving the
 corresponding smeared-annihilation identity. No exterior-space norm is assumed by these laws.
 The pinned Mathlib exterior-power inner product is real-only; its complex analogue is not available
-as a Fock-unitarity shortcut. `AlgebraicFock.FiniteHilbertIsometry` instead uses the existing complex
+as a Fock-unitarity shortcut. `AlgebraicFock.FiniteHilbertRealization` instead uses the existing complex
 occupation-Hilbert inner product, creation/annihilation adjointness, and exterior induction to show
 that the exterior lift of a one-particle isometry preserves inner products in any finite
 orthonormal coordinate bases. `finiteHilbertMap` bundles the unitary lift of a one-particle unitary;
