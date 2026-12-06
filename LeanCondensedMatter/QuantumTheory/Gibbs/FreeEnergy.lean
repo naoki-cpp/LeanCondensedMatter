@@ -10,7 +10,7 @@ import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 # Helmholtz free-energy inequality
 
 For any density operator, bounded Hamiltonian, and positive inverse temperature, the Helmholtz free
-energy is bounded below by the free energy determined by the spectral trace of `e^{-βH}`.
+energy is bounded below by the free energy determined by the real trace of `e^{-βH}`.
 Saturation determines the diagonal Gibbs weights, trace saturation, and equality in the
 Peierls–Bogoliubov inequality.
 -/
@@ -22,12 +22,12 @@ open scoped ComplexOrder
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The spectral trace of a finite-dimensional Gibbs operator is strictly positive. -/
-theorem spectralTrace_gibbsOp_pos [Nontrivial H] [FiniteDimensional ℂ H]
+/-- The real trace of a finite-dimensional Gibbs operator is strictly positive. -/
+theorem realTrace_gibbsOp_pos [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) :
-    0 < spectralTrace (gibbsOp hamiltonian β) := by
+    0 < (gibbsOp_isTraceClass hamiltonian β).realTrace
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint := by
   let htrace := gibbsOp_isTraceClass hamiltonian β
-  rw [← htrace.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint]
   exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
 
 /-- Peierls–Bogoliubov in lossless diagonal-expectation form against a unit vector. -/
@@ -50,7 +50,8 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     let h := fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a)
     let q := fun a => diagonalExpectationValue (gibbsOp hamiltonian β)
       (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)
-    let Z := spectralTrace (gibbsOp hamiltonian β)
+    let Z := (gibbsOp_isTraceClass hamiltonian β).realTrace
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
     vonNeumannEntropy ρ ≠ ⊤ ∧
       (vonNeumannEntropy ρ).toReal ≤ β * hamiltonian.measurementExpectation ρ + Real.log Z ∧
       ((vonNeumannEntropy ρ).toReal = β * hamiltonian.measurementExpectation ρ + Real.log Z →
@@ -64,8 +65,9 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   set q : EigenvectorIndex ρ.op → ℝ := fun a =>
     diagonalExpectationValue (gibbsOp hamiltonian β)
       (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a) with hq_def
-  set Z : ℝ := spectralTrace (gibbsOp hamiltonian β) with hZ_def
-  have hZpos : 0 < Z := spectralTrace_gibbsOp_pos hamiltonian β
+  set Z : ℝ := (gibbsOp_isTraceClass hamiltonian β).realTrace
+    (gibbsOp_isPositive hamiltonian β).isSelfAdjoint with hZ_def
+  have hZpos : 0 < Z := realTrace_gibbsOp_pos hamiltonian β
   have hd_orth : Orthonormal ℂ d :=
     orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
   have hd_unit : ∀ a, ‖d a‖ = 1 := hd_orth.1
@@ -84,8 +86,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hq_summable_and_le : Summable q ∧ ∑' a, q a ≤ Z := by
     have hbound := hGibbs.sum_diagonalExpectationValue_le_traceNorm
       (gibbsOp_isPositive hamiltonian β) hd_orth
-    rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β),
-      hGibbs.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint] at hbound
+    rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)] at hbound
     simpa [Z, hq_def] using hbound
   obtain ⟨hnML_summable, hfinal⟩ :=
     Real.summable_negMulLog_and_tsum_le_gibbs
@@ -120,7 +121,8 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
     (ρ : DensityOperator H) (hamiltonian : Observable H)
     (β : ℝ) (hβ : 0 < β) :
     vonNeumannEntropy ρ ≠ ⊤ ∧
-      -(1 / β) * Real.log (spectralTrace (gibbsOp hamiltonian β)) ≤
+      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ≤
         hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal := by
   obtain ⟨hEntropyNeTop, hfinal, _⟩ :=
     vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β
@@ -141,18 +143,21 @@ theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ 
     (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0)
     (hfree : hamiltonian.measurementExpectation ρ -
         (1 / β) * (vonNeumannEntropy ρ).toReal =
-      -(1 / β) * Real.log (spectralTrace (gibbsOp hamiltonian β))) :
+      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)) :
     (∑' a : EigenvectorIndex ρ.op,
         diagonalExpectationValue (gibbsOp hamiltonian β)
           (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
           (eigenvectorFamily ρ.isTraceClass.isCompact a)) =
-        spectralTrace (gibbsOp hamiltonian β) ∧
+        (gibbsOp_isTraceClass hamiltonian β).realTrace
+          (gibbsOp_isPositive hamiltonian β).isSelfAdjoint ∧
       (∀ a : EigenvectorIndex ρ.op,
         a.1.1 =
           diagonalExpectationValue (gibbsOp hamiltonian β)
             (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
             (eigenvectorFamily ρ.isTraceClass.isCompact a) /
-              spectralTrace (gibbsOp hamiltonian β)) ∧
+              (gibbsOp_isTraceClass hamiltonian β).realTrace
+                (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ∧
       (∀ a : EigenvectorIndex ρ.op,
         Real.exp (-β * diagonalExpectationValue hamiltonian.1 hamiltonian.2
           (eigenvectorFamily ρ.isTraceClass.isCompact a)) =

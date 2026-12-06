@@ -22,7 +22,8 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     vonNeumannEntropy (gibbsState hamiltonian β) ≠ ⊤ ∧
       (vonNeumannEntropy (gibbsState hamiltonian β)).toReal =
         β * hamiltonian.measurementExpectation (gibbsState hamiltonian β) +
-          Real.log (spectralTrace (gibbsOp hamiltonian β)) := by
+          Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+            (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
   classical
   let E : Fin (Module.finrank ℂ H) → ℝ :=
     hamiltonian.2.isSymmetric.eigenvalues rfl
@@ -37,7 +38,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     ⟨⟨0, Module.finrank_pos (R := ℂ) (M := H)⟩⟩
   let hsum := eigenbasisGibbsSummable_of_finite E β
   simp only [gibbsState_eq_eigenbasisGibbsDensityOperator hamiltonian β bE.toHilbertBasis E hsum hEbE,
-    spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
+    realTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
     (by exact Summable.of_finite)
   rw [eigenbasisGibbsEnergyExpectation_eq_real_expectation
@@ -51,7 +52,8 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
     hamiltonian.measurementExpectation (gibbsState hamiltonian β) -
         (1 / β) * (vonNeumannEntropy
           (gibbsState hamiltonian β)).toReal =
-      -(1 / β) * Real.log (spectralTrace (gibbsOp hamiltonian β)) := by
+      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
   rw [(vonNeumannEntropy_gibbsState hamiltonian β).2]
   field_simp [hβ]
   ring
