@@ -25,8 +25,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-- The real trace of a finite-dimensional Gibbs operator is strictly positive. -/
 theorem realTrace_gibbsOp_pos [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) :
-    0 < ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
+    0 < (gibbsOp_isTraceClass hamiltonian β).realTrace
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint := by
   let htrace := gibbsOp_isTraceClass hamiltonian β
   exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
 
@@ -50,8 +50,8 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     let h := fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a)
     let q := fun a => diagonalExpectationValue (gibbsOp hamiltonian β)
       (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)
-    let Z := ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)
+    let Z := (gibbsOp_isTraceClass hamiltonian β).realTrace
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
     vonNeumannEntropy ρ ≠ ⊤ ∧
       (vonNeumannEntropy ρ).toReal ≤ β * hamiltonian.measurementExpectation ρ + Real.log Z ∧
       ((vonNeumannEntropy ρ).toReal = β * hamiltonian.measurementExpectation ρ + Real.log Z →
@@ -65,8 +65,8 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   set q : EigenvectorIndex ρ.op → ℝ := fun a =>
     diagonalExpectationValue (gibbsOp hamiltonian β)
       (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a) with hq_def
-  set Z : ℝ := ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) with hZ_def
+  set Z : ℝ := (gibbsOp_isTraceClass hamiltonian β).realTrace
+    (gibbsOp_isPositive hamiltonian β).isSelfAdjoint with hZ_def
   have hZpos : 0 < Z := realTrace_gibbsOp_pos hamiltonian β
   have hd_orth : Orthonormal ℂ d :=
     orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
@@ -121,8 +121,8 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
     (ρ : DensityOperator H) (hamiltonian : Observable H)
     (β : ℝ) (hβ : 0 < β) :
     vonNeumannEntropy ρ ≠ ⊤ ∧
-      -(1 / β) * Real.log (((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)) ≤
+      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ≤
         hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal := by
   obtain ⟨hEntropyNeTop, hfinal, _⟩ :=
     vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β
@@ -143,21 +143,21 @@ theorem helmholtzFreeEnergy_eq_components [Nontrivial H] [FiniteDimensional ℂ 
     (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0)
     (hfree : hamiltonian.measurementExpectation ρ -
         (1 / β) * (vonNeumannEntropy ρ).toReal =
-      -(1 / β) * Real.log (((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint))) :
+      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)) :
     (∑' a : EigenvectorIndex ρ.op,
         diagonalExpectationValue (gibbsOp hamiltonian β)
           (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
           (eigenvectorFamily ρ.isTraceClass.isCompact a)) =
-        ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ∧
+        (gibbsOp_isTraceClass hamiltonian β).realTrace
+          (gibbsOp_isPositive hamiltonian β).isSelfAdjoint ∧
       (∀ a : EigenvectorIndex ρ.op,
         a.1.1 =
           diagonalExpectationValue (gibbsOp hamiltonian β)
             (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
             (eigenvectorFamily ρ.isTraceClass.isCompact a) /
-              ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)) ∧
+              (gibbsOp_isTraceClass hamiltonian β).realTrace
+                (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ∧
       (∀ a : EigenvectorIndex ρ.op,
         Real.exp (-β * diagonalExpectationValue hamiltonian.1 hamiltonian.2
           (eigenvectorFamily ρ.isTraceClass.isCompact a)) =

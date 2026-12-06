@@ -22,8 +22,8 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     vonNeumannEntropy (gibbsState hamiltonian β) ≠ ⊤ ∧
       (vonNeumannEntropy (gibbsState hamiltonian β)).toReal =
         β * hamiltonian.measurementExpectation (gibbsState hamiltonian β) +
-          Real.log (((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)) := by
+          Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+            (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
   classical
   let E : Fin (Module.finrank ℂ H) → ℝ :=
     hamiltonian.2.isSymmetric.eigenvalues rfl
@@ -52,8 +52,8 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
     hamiltonian.measurementExpectation (gibbsState hamiltonian β) -
         (1 / β) * (vonNeumannEntropy
           (gibbsState hamiltonian β)).toReal =
-      -(1 / β) * Real.log (((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)) := by
+      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
   rw [(vonNeumannEntropy_gibbsState hamiltonian β).2]
   field_simp [hβ]
   ring

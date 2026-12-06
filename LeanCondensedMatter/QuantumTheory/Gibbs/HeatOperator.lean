@@ -53,8 +53,8 @@ theorem inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
 theorem realTrace_gibbsOp_eq_eigenbasisPartitionFunction [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) (b : HilbertBasis ι ℂ H) (E : ι → ℝ)
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
-    ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) = eigenbasisPartitionFunction E β := by
+    (gibbsOp_isTraceClass hamiltonian β).realTrace
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint = eigenbasisPartitionFunction E β := by
   have htrace := gibbsOp_isTraceClass hamiltonian β
   have h := heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (gibbsOp hamiltonian β) htrace b E β (fun i => by

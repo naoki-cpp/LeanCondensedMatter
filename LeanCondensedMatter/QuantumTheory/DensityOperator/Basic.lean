@@ -61,9 +61,8 @@ theorem DensityOperator.traceNorm_eq_one (ρ : DensityOperator H) :
 /-- The nonzero spectral eigenvalues of a density operator sum to one. -/
 theorem DensityOperator.hasSum_eigenvalues_eq_one (ρ : DensityOperator H) :
     HasSum (fun a : EigenvectorIndex ρ.op => a.1.1) 1 := by
-  rw [← ρ.traceNorm_eq_one]
-  exact (ρ.isTraceClass.hasSum_abs_eigenvalues ρ.isSelfAdjoint).congr_fun
-    (fun a => (abs_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos a)).symm)
+  simpa only [ρ.realTrace_op_eq_one] using
+    ρ.isTraceClass.hasSum_eigenvalues_realTrace ρ.isSelfAdjoint
 
 /-! ## Normalization of positive trace-class operators -/
 

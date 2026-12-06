@@ -101,8 +101,8 @@ noncomputable def gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
 theorem gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) :
     (gibbsState hamiltonian β).op =
-      (((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint))⁻¹ • gibbsOp hamiltonian β := by
+      ((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)⁻¹ • gibbsOp hamiltonian β := by
   rw [gibbsState, DensityOperator.normalizePositive_op]
 
 /-- The normalized Gibbs density operator is fixed by every complex
@@ -122,11 +122,12 @@ theorem gibbsState_apply_eigenvector [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) {v : H} {E : ℝ}
     (hv : (hamiltonian.1 : H →ₗ[ℂ] H) v = (E : ℂ) • v) :
     (gibbsState hamiltonian β).op v =
-      (((((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint))⁻¹ : ℝ) • (Real.exp (-β * E) : ℂ)) • v := by
+      ((((gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)⁻¹ : ℝ) •
+        (Real.exp (-β * E) : ℂ)) • v := by
   rw [gibbsState_op hamiltonian β, smul_apply, gibbsOp_apply_eigenvector hamiltonian β hv]
-  exact (smul_assoc ((((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint))⁻¹ : ℝ)
+  exact (smul_assoc (((gibbsOp_isTraceClass hamiltonian β).realTrace
+    (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)⁻¹ : ℝ)
     (Real.exp (-β * E) : ℂ) v).symm
 
 end QuantumTheory
