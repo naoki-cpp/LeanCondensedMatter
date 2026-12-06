@@ -9,8 +9,8 @@ set_option linter.style.header false
 # Ordered vertex evaluations and Dyson amplitudes
 
 The scalar vertex evolution and local field contraction are independent inputs.
-Component factorization applies to arbitrary even local leg types. Flattened
-even-width coordinates are used only to compare with finite-position Wick coefficients.
+Component factorization applies to arbitrary even local leg types. The flat comparison
+is retained only for the mixed-time external insertion pairing boundary.
 -/
 
 namespace SecondQuantization
@@ -235,47 +235,6 @@ theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData
         Fintype.card_fin]
       simp only [nsmul_eq_mul]
       rw [Finset.mul_sum]
-
-/-- Sum integrated fixed even-width diagrams by ordered label sequences and flattened pairings.
-Each vertex order contributes the same sum, giving the factorial multiplicity. -/
-theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
-    {L F : Type*} [Fintype L] {N : ℕ} (r : ℕ) (S : Finset (Fin N))
-    (g : L → ℂ) (f : L → ℝ → ℂ) (s : Statistics)
-    (field : L → Fin (2 * r) → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
-    (∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin (2 * r)) S, vertexDysonAmplitude g f s field kernel d t) =
-      (S.card.factorial : ℂ) *
-        ∑ x : Combinatorics.VertexDiagram.FlatOrderedData r L S.card,
-          (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
-            intervalIntegral.orderedSimplexIntegral S.card t
-              (fun τ => x.2.evaluation (x.2.weight s)
-                (fun a b => kernel (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) a)
-                  (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
-                sequenceTimeFactor f x.1 τ) := by
-  classical
-  let A : Combinatorics.VertexDiagram.FlatOrderedData r L S.card → ℂ := fun x =>
-    (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
-      intervalIntegral.orderedSimplexIntegral S.card t
-        (fun τ => x.2.evaluation (x.2.weight s)
-          (fun a b => kernel (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) a)
-            (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
-          sequenceTimeFactor f x.1 τ)
-  change _ = (S.card.factorial : ℂ) * ∑ x, A x
-  rw [sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData]
-  let e := VertexDiagram.flatOrderedDataEquiv (Label := L) r S.card
-  rw [← Equiv.sum_comp e A]
-  apply congrArg (fun z : ℂ => (S.card.factorial : ℂ) * z)
-  apply Finset.sum_congr rfl
-  intro x _
-  let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
-  obtain ⟨d, rfl⟩ :=
-    (VertexDiagram.orderedDataEquiv (Leg := fun _ : L => Fin (2 * r)) order).surjective x
-  change (-1 : ℂ) ^ S.card * (∏ i, g (d.vertexLabel (order i))) *
-      intervalIntegral.orderedSimplexIntegral S.card t
-        (fun τ => orderedVertexPairingEvaluation s field kernel d order τ *
-          sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ) =
-    A (VertexDiagram.orderedFlatDataEquiv r order d)
-  simp_rw [orderedVertexPairingEvaluation_eq_flat r]
-  rfl
 
 end Common
 end SecondQuantization
