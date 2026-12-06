@@ -77,7 +77,7 @@ theorem lie_directionalPosition_latticeKet [DecidableEq Site]
       (geometry.bondCoordinate direction x y : ℂ) * K.amplitude x y := by
   simpa only [directionalPosition, LinearMap.coe_mk, AddHom.coe_mk, latticeKet, bondCoordinate, bondDisplacement,
     map_sub, Complex.ofReal_sub, LocallyFiniteOperator.operator_single, one_smul,
-    LocallyFiniteOperator.amplitude_eq] using
+    LocallyFiniteOperator.amplitude] using
     Finsupp.lie_diagonalOperator_single_apply K.operator
       (fun i => (direction (geometry.position i) : ℂ)) x y
 
