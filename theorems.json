@@ -9800,7 +9800,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
     ],
@@ -9811,11 +9811,60 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] [inst_4 : Fintype γ] [inst_5 : LinearOrder γ] (pairing : Combinatorics.PairingOn γ)\n  (P : Combinatorics.PairingOn α) (Q : Combinatorics.PairingOn β)\n  (emb : P.NormalizedPair ⊕ Q.NormalizedPair ≃ pairing.NormalizedPair) (leftPos : α → γ) (rightPos : β → γ),\n  StrictMono leftPos →\n    StrictMono rightPos →\n      (∀ (p : P.NormalizedPair), ↑(emb (Sum.inl p)) = (leftPos (↑p).1, leftPos (↑p).2)) →\n        (∀ (q : Q.NormalizedPair), ↑(emb (Sum.inr q)) = (rightPos (↑q).1, rightPos (↑q).2)) →\n          pairing.crossingCount % 2 =\n            (P.crossingCount + Q.crossingCount + ∑ i, ∑ j, if rightPos j < leftPos i then 1 else 0) % 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
+    "externalAxioms": [],
+    "docString": "For two families of local normalized pairs presenting an ambient pairing, strictly increasing\nposition maps identify the local crossing counts, while the residual crossing parity is the\nparity of inter-family position inversions. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
+      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
+      "Combinatorics.pairEndpointAt_one",
+      "Combinatorics.pairEndpointAt_zero",
+      "Combinatorics.sum_sum_crosses_oriented_add"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10892,7 +10941,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -10904,7 +10953,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
     ],
     "dependencies": [
@@ -10914,59 +10962,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] [inst_4 : Fintype γ] [inst_5 : LinearOrder γ] (e : α ⊕ β ≃ γ) (P : Combinatorics.PairingOn α)\n  (Q : Combinatorics.PairingOn β),\n  (StrictMono fun i => e (Sum.inl i)) →\n    (StrictMono fun i => e (Sum.inr i)) →\n      (Combinatorics.PairingOn.ofSplit e P Q).crossingCount % 2 =\n        (P.crossingCount + Q.crossingCount + ∑ i, ∑ j, if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) % 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing",
-    "externalAxioms": [],
-    "docString": "The crossing parity of an assembled pairing is the sum of the local crossing parities\nand the parity of the inter-sector position inversions. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_ofSplit_eq_positionInversions_mul"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
-      "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
-      "Combinatorics.PairingOn.pairs_normalized",
-      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
-      "Combinatorics.pairEndpointAt_one",
-      "Combinatorics.pairEndpointAt_zero",
-      "Combinatorics.sum_sum_crosses_oriented_add"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_ofSplit_eq_positionInversions_mul"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -11346,7 +11342,6 @@
       "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt",
       "Combinatorics.PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono",
       "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePair_eq"
@@ -11358,12 +11353,11 @@
       "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt",
       "Combinatorics.PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono",
       "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePair_eq"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12557,7 +12551,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
@@ -12567,7 +12561,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -12605,7 +12599,7 @@
     "dependents": [
       "Combinatorics.PairingOn.componentCrossingCount_self_eq",
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
@@ -12616,7 +12610,7 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.componentCrossingCount_self_eq",
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -16506,8 +16500,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -16516,8 +16510,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -16553,8 +16547,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -16563,8 +16557,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
@@ -17877,7 +17871,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "dependencies": [
       "Combinatorics.crossesIndicator_add"
@@ -17886,7 +17880,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add",
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -75358,7 +75352,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "An actual integrated source-x scalar crossed-current coefficient\nis a scalar multiple of the R/A first-harmonic difference moment.\nThis eliminates the two-resolvent product from that physical channel. ",
     "directWrapperTargetModule": null,
@@ -75369,7 +75363,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -75404,7 +75398,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "The **integrated physical scalar** crossed-current coefficient is\nan exact spectral-gap-multiplied gradient of the R/A Green generators.\nThe equality does not divide by the gap, hence makes no claim that\nthe leading-order Ado Eq. (14) current identity holds at all regulators. ",
     "directWrapperTargetModule": null,
@@ -75445,7 +75439,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_sourceY_gap_gradient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "Complete the physical first-harmonic scalar current bridge for\nsource-y. Unlike source-x, the coefficient is the *R/A mass difference*\nand carries the Fourier/Pauli factor `-i`. ",
     "directWrapperTargetModule": null,
@@ -75454,7 +75448,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -75487,7 +75481,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "Exact source-x scalar current-kernel bridge: after multiplying by\nthe physical RA spectral gap, the two-propagator first harmonic becomes\nthe *difference* of retarded and advanced one-propagator harmonics.\n\nThis is already a concrete kernel of the X/Psi current blocks, not a\nreference Bessel integral or an independently postulated current. ",
     "directWrapperTargetModule": null,
@@ -75757,7 +75751,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "The real-space source-x Pauli-z crossed current obeys the same\nintegrated identity, with the sum of effective R/A masses. ",
     "directWrapperTargetModule": null,
@@ -75768,7 +75762,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -75803,7 +75797,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "The physical source-x Pauli-z crossed current obeys the same\nfinite-cutoff derivative bridge with the sum of effective R/A masses. ",
     "directWrapperTargetModule": null,
@@ -75844,7 +75838,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_sourceY_gap_gradient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "Complete the physical source-y Pauli-z crossed-current gradient:\nits scalar coefficient is the *R/A effective-energy difference*.\nThe distinct source-y Pauli sign remains explicit. ",
     "directWrapperTargetModule": null,
@@ -75853,7 +75847,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -75886,7 +75880,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "The source-x Pauli-z crossed current has the *same* RA\nspectral-difference structure, with the sum of effective masses in\nplace of the sum of effective energies. ",
     "directWrapperTargetModule": null,
@@ -76377,7 +76371,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "The exact, physically normalized R/A first-harmonic difference is\nthe radial derivative of the **actual** retarded-minus-advanced scalar\nBorn-Dyson Green generators. The imaginary Fourier phase and hbar are\nnot discarded or absorbed into a new definition. ",
     "directWrapperTargetModule": null,
@@ -76385,19 +76379,19 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -76427,7 +76421,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "The *physical* RA two-resolvent radial weight is the spectral\ndifference of single Dyson resolvents. This equation stays valid even\nif the spectral gap itself vanishes, because it is not divided out. ",
     "directWrapperTargetModule": null,
@@ -77416,7 +77410,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
     ],
     "dependencies": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
@@ -77428,7 +77422,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -120236,11 +120230,12 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "dependencies": [
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt",
       "Combinatorics.PairingOn.pairs_normalized",
       "Combinatorics.PairingOn.prod_normalizedPair_eq_prod_pairs",
       "Combinatorics.PairingOn.prod_pairs_eq_prod_of_equiv",
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_ofSplit_eq_positionInversions_mul"
+      "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -120290,51 +120285,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (s : SecondQuantization.Common.Statistics) {a b n : ℕ} (e : Combinatorics.PositionSplitting a b n)\n  (left : Combinatorics.Pairing a) (right : Combinatorics.Pairing b),\n  (StrictMono fun i => e (Sum.inl i)) →\n    (StrictMono fun j => e (Sum.inr j)) →\n      Combinatorics.PairingOn.weight s (Combinatorics.PairingOn.ofSplit e left right) =\n        (↑s.zetaInt ^ ∑ i, ∑ j, if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *\n          (Combinatorics.PairingOn.weight s left * Combinatorics.PairingOn.weight s right)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_ofSplit_eq_positionInversions_mul",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
-    "externalAxioms": [],
-    "docString": "The exchange-statistics weight of a binary assembled pairing is the product\nof the two local weights, multiplied by the parity sign of right-before-left\nambient position inversions. The two embeddings preserve local endpoint order;\nno ordering condition between the two sectors is imposed. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.ofSplit_crossingCount_mod_two_eq_local_add_positionInversions",
-      "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -120802,8 +120752,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis",
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_eraseZeroPair",
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq"
     ],
     "dependencies": [
@@ -120813,8 +120763,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis",
+      "SecondQuantization.Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_eraseZeroPair",
-      "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_ofSplit_eq_positionInversions_mul",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq"
     ],
     "compiledConsumerCount": 4,
@@ -148087,7 +148037,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Field.chargeDensity_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Field.ChargeDensity",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Field",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -148125,7 +148075,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Field.l2ChargeDensity_apply",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Field.L2ChargeDensity",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Field",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -148167,7 +148117,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Field.l2ChargeDensity_oneParticle",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Field.L2ChargeDensity",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Field",
     "externalAxioms": [],
     "docString": "On the one-particle sector, the second-quantized `L²` charge density is exactly the\ncharge-scaled canonical bounded multiplication operator. ",
     "directWrapperTargetModule": null,
@@ -182825,50 +182775,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) (weight : ℂ) (kernel : ℝ → ℂ),\n  (∀ (p : ℝ),\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n            disorderStrength hbar pMax *\n          kernel p =\n        weight *\n          (↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n            ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar\n                  pMax)⁻¹ -\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar\n                  pMax)⁻¹))) →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n          disorderStrength hbar pMax *\n        (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..pMax, kernel p) =\n      weight *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment v m probeEnergy\n          broadening disorderStrength hbar pMax radius",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
-    "externalAxioms": [],
-    "docString": "Lift a pointwise spectral-gap identity to an *integrated physical*\nradial current coefficient. The same regulated radial measure appears\non both sides, and no improper-limit interchange is used. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          ↑hbar *\n              deriv\n                (fun r =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                    probeEnergy broadening disorderStrength hbar pMax r)\n                radius =\n            Complex.I * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n              ∫ (p : ℝ) in 0..pMax,\n                ↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                      broadening disorderStrength hbar pMax)⁻¹",
     "standardAxioms": [
       "Classical.choice",
@@ -182881,8 +182787,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "One causal Green-generator derivative equals its first-harmonic\nmoment after restoring the radial Fourier scale. This is a finite-cutoff\ntheorem and does not exchange a derivative with an improper integral. ",
     "directWrapperTargetModule": null,
@@ -182925,8 +182831,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY",
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
     "externalAxioms": [],
     "docString": "An integrated physical current K1 kernel with a pointwise RA\nspectral-difference identity is an actual Green-generator gradient.\nThe prefactor is carried exactly once, rather than being assigned\nindependently to a reference Bessel integral. ",
     "directWrapperTargetModule": null,
@@ -182936,7 +182842,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_sourceY_gap_gradient"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -182945,6 +182852,52 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_sourceY_gap_gradient"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) (weight : ℂ) (kernel : ℝ → ℂ),\n  (∀ (p : ℝ),\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n            disorderStrength hbar pMax *\n          kernel p =\n        weight *\n          (↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n            ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar\n                  pMax)⁻¹ -\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar\n                  pMax)⁻¹))) →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n          disorderStrength hbar pMax *\n        (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) * ∫ (p : ℝ) in 0..pMax, kernel p) =\n      weight *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment v m probeEnergy\n          broadening disorderStrength hbar pMax radius",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
+    "externalAxioms": [],
+    "docString": "Lift a pointwise spectral-gap identity to an *integrated physical*\nradial current coefficient. The same regulated radial measure appears\non both sides, and no improper-limit interchange is used. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_sourceY_gradient_of_kernel"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

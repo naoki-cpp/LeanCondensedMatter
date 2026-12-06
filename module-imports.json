@@ -843,15 +843,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/SplitCrossing.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexDiagram.lean",
       "imports": [
@@ -893,7 +884,6 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph"
       ],
@@ -2958,31 +2948,15 @@
       "externalImportCount": 4
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CurrentGradientBridge.lean",
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CurrentGradient.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace"
       ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CurrentGradientDerivative.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge"
-      ],
       "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CurrentGradientSourceY.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative"
-      ],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
@@ -2993,7 +2967,7 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics"
       ],
       "externalImportCount": 8
@@ -3097,9 +3071,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientBridge",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientDerivative",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradientSourceY",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
@@ -5819,8 +5791,9 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.SplitCrossing",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
       "externalImportCount": 1
@@ -6601,28 +6574,11 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Field.ChargeDensity",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Field/ChargeDensity.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Field.L2ChargeDensity",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Field/L2ChargeDensity.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Field.ChargeDensity"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Field",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Field.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Field.ChargeDensity",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Field.L2ChargeDensity"
+        "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
       "externalImportCount": 0
     },
