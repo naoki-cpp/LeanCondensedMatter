@@ -6101,17 +6101,9 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/CanonicalAnticommutationRelations.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Core"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Core",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/Core.lean",
-      "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal",
@@ -6133,14 +6125,6 @@
       "externalImportCount": 4
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ModeTruncation",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/ModeTruncation.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/Operators.lean",
       "imports": [
@@ -6148,7 +6132,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain",
@@ -6183,10 +6167,8 @@
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.FiniteCompatibility",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Core",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ModeTruncation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.SmearedField",
@@ -6710,7 +6692,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Core"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators"
       ],
       "externalImportCount": 0
     },
@@ -6718,7 +6700,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Completed/ModeTruncation.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ModeTruncation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs"
       ],
       "externalImportCount": 1
