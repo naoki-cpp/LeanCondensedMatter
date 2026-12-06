@@ -38,8 +38,8 @@ variable [LinearOrder Mode] [Fintype Mode]
 /-- μ = 0 grand-canonical contraction of two flattened field-vertex legs. -/
 noncomputable def flatVertexLegPairValue {Label : Type*} (r : ℕ) (legs : Label → Fin (2 * r) → Common.FieldLabel Mode) {n : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (q : Fin n → Label)
-    (τ : Fin n → ℝ) (a b : Fin (2 * (r * n))) : ℂ :=
-  grandCanonicalTimedFieldPairContraction ε β 0
+    (τ : Fin n → ℝ) : Fin (2 * (r * n)) → Fin (2 * (r * n)) → ℂ :=
+  fun a b => grandCanonicalTimedFieldPairContraction ε β 0
     (legFieldForSequence r legs q τ a) (legFieldForSequence r legs q τ b)
 
 /-- Canonical scalar value of a flattened-leg pairing. -/
