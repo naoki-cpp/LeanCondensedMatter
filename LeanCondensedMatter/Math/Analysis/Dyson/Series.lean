@@ -31,30 +31,26 @@ namespace Dyson
 
 noncomputable section
 
-variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- The recursively defined bounded Dyson coefficient in a complete complex normed algebra. -/
+/-- The recursively defined bounded Dyson coefficient in a complex normed algebra. -/
 noncomputable def coeff (V : ℝ → A) : ℕ → ℝ → A
   | 0, _ => 1
   | n + 1, τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ
 
-omit [CompleteSpace A] in
 @[simp]
 theorem coeff_zero (V : ℝ → A) (τ : ℝ) : coeff V 0 τ = 1 := rfl
 
-omit [CompleteSpace A] in
 /-- The defining successor recursion for generic Dyson coefficients. -/
 theorem coeff_succ (V : ℝ → A) (n : ℕ) (τ : ℝ) :
     coeff V (n + 1) τ = - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ := rfl
 
-omit [CompleteSpace A] in
 /-- The first generic Dyson coefficient is the negative integral of the interaction. -/
 theorem coeff_one (V : ℝ → A) (τ : ℝ) :
     coeff V 1 τ = -∫ σ in (0 : ℝ)..τ, V σ := by
   rw [show (1 : ℕ) = 0 + 1 by rfl, coeff_succ]
   simp
 
-omit [CompleteSpace A] in
 /-- At the initial time, only the zeroth Dyson coefficient survives. -/
 @[simp]
 theorem coeff_at_zero (V : ℝ → A) (n : ℕ) :
@@ -63,7 +59,6 @@ theorem coeff_at_zero (V : ℝ → A) (n : ℕ) :
   | zero => simp
   | succ n => simp [coeff_succ]
 
-omit [CompleteSpace A] in
 private theorem coeff_neg (V : ℝ → A) (n : ℕ) (τ : ℝ) :
     coeff (fun σ => -V σ) n τ = (-1 : ℂ) ^ n • coeff V n τ := by
   induction n generalizing τ with
@@ -82,18 +77,15 @@ private theorem coeff_neg (V : ℝ → A) (n : ℕ) (τ : ℝ) :
 noncomputable def term (V : ℝ → A) (lam : ℂ) (τ : ℝ) (n : ℕ) : A :=
   lam ^ n • coeff V n τ
 
-omit [CompleteSpace A] in
 @[simp]
 theorem term_zero (V : ℝ → A) (lam : ℂ) (τ : ℝ) : term V lam τ 0 = 1 := by
   simp [term]
 
-omit [CompleteSpace A] in
 /-- The first weighted Dyson term. -/
 theorem term_one (V : ℝ → A) (lam : ℂ) (τ : ℝ) :
     term V lam τ 1 = (-lam) • ∫ σ in (0 : ℝ)..τ, V σ := by
   simp [term, coeff_one]
 
-omit [CompleteSpace A] in
 /-- At the initial time, all positive-order weighted coefficients vanish. -/
 @[simp]
 theorem term_at_zero (V : ℝ → A) (lam : ℂ) (n : ℕ) :
@@ -107,7 +99,6 @@ theorem term_at_zero (V : ℝ → A) (lam : ℂ) (n : ℕ) :
 noncomputable def evolution (V : ℝ → A) (lam : ℂ) (τ : ℝ) : A :=
   ∑' n : ℕ, term V lam τ n
 
-omit [CompleteSpace A] in
 /-- The generic Dyson evolution starts at the algebra unit. -/
 @[simp]
 theorem evolution_zero (V : ℝ → A) (lam : ℂ) : evolution V lam 0 = 1 := by
@@ -116,7 +107,6 @@ theorem evolution_zero (V : ℝ → A) (lam : ℂ) : evolution V lam 0 = 1 := by
   · intro n hn
     simp [term, coeff_at_zero, hn]
 
-omit [CompleteSpace A] in
 /-- The generic Dyson evolution is the algebra unit at zero scalar coupling. -/
 @[simp]
 theorem evolution_zero_coupling (V : ℝ → A) (τ : ℝ) : evolution V 0 τ = 1 := by
@@ -125,7 +115,6 @@ theorem evolution_zero_coupling (V : ℝ → A) (τ : ℝ) : evolution V 0 τ = 
   · intro n hn
     simp [term, hn]
 
-omit [CompleteSpace A] in
 /-- Simultaneously reversing the interaction and scalar coupling leaves the Dyson evolution
 unchanged. -/
 theorem evolution_neg_neg (V : ℝ → A) (lam : ℂ) (τ : ℝ) :
@@ -227,7 +216,51 @@ open Set
 
 noncomputable section
 
-variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+
+/-- The canonical bounded-interaction hypotheses imply the standard factorial estimate for all
+generic Dyson coefficients on `[0, β]`. -/
+theorem norm_coeff_le_of_bound {V : ℝ → A} {β M : ℝ}
+    (h : BoundedInteraction V β M) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    ‖coeff V n τ‖ ≤ majorant M τ n := by
+  induction n generalizing τ with
+  | zero => simpa using h.norm_one_le
+  | succ n ih =>
+      rw [coeff_succ, norm_neg]
+      calc
+        ‖∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ‖ ≤
+            ∫ σ in (0 : ℝ)..τ, M * majorant M σ n := by
+          apply intervalIntegral.norm_integral_le_of_norm_le hτ.1
+          · refine Filter.Eventually.of_forall fun σ hσ => ?_
+            have hσβ : σ ∈ Icc (0 : ℝ) β := ⟨hσ.1.le, hσ.2.trans hτ.2⟩
+            calc
+              ‖V σ * coeff V n σ‖ ≤ ‖V σ‖ * ‖coeff V n σ‖ := norm_mul_le _ _
+              _ ≤ M * majorant M σ n :=
+                mul_le_mul (h.interaction_norm_le σ hσβ) (ih hσβ)
+                  (norm_nonneg _) h.bound_nonneg
+          · have hcont : Continuous (fun σ : ℝ => M * majorant M σ n) := by
+              unfold majorant
+              fun_prop
+            exact hcont.intervalIntegrable 0 τ
+        _ = majorant M τ (n + 1) := integral_mul_majorant M τ n
+
+/-- The weighted `n`th coefficient is controlled by the factorial majorant with interaction bound
+`‖λ‖ M`. -/
+theorem norm_term_le_of_bound {V : ℝ → A} {β M : ℝ}
+    (h : BoundedInteraction V β M)
+    (lam : ℂ) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    ‖term V lam τ n‖ ≤ majorant (‖lam‖ * M) τ n := by
+  calc
+    ‖term V lam τ n‖ = ‖lam‖ ^ n * ‖coeff V n τ‖ := by
+      rw [term, norm_smul, norm_pow]
+    _ ≤ ‖lam‖ ^ n * majorant M τ n :=
+      mul_le_mul_of_nonneg_left (norm_coeff_le_of_bound h n hτ)
+        (pow_nonneg (norm_nonneg lam) n)
+    _ = majorant (‖lam‖ * M) τ n := by
+      simp only [majorant]
+      ring_nf
+
+variable [CompleteSpace A]
 
 /-- Continuous interaction families have continuous generic Dyson coefficients. -/
 theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
@@ -256,50 +289,6 @@ theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
 theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
     Continuous (fun τ => term V lam τ n) := by
   exact continuous_const.smul (continuous_coeff hV n)
-
-omit [CompleteSpace A] in
-/-- The canonical bounded-interaction hypotheses imply the standard factorial estimate for all
-generic Dyson coefficients on `[0, β]`. -/
-theorem norm_coeff_le_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖coeff V n τ‖ ≤ majorant M τ n := by
-  induction n generalizing τ with
-  | zero => simpa using h.norm_one_le
-  | succ n ih =>
-      rw [coeff_succ, norm_neg]
-      calc
-        ‖∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ‖ ≤
-            ∫ σ in (0 : ℝ)..τ, M * majorant M σ n := by
-          apply intervalIntegral.norm_integral_le_of_norm_le hτ.1
-          · refine Filter.Eventually.of_forall fun σ hσ => ?_
-            have hσβ : σ ∈ Icc (0 : ℝ) β := ⟨hσ.1.le, hσ.2.trans hτ.2⟩
-            calc
-              ‖V σ * coeff V n σ‖ ≤ ‖V σ‖ * ‖coeff V n σ‖ := norm_mul_le _ _
-              _ ≤ M * majorant M σ n :=
-                mul_le_mul (h.interaction_norm_le σ hσβ) (ih hσβ)
-                  (norm_nonneg _) h.bound_nonneg
-          · have hcont : Continuous (fun σ : ℝ => M * majorant M σ n) := by
-              unfold majorant
-              fun_prop
-            exact hcont.intervalIntegrable 0 τ
-        _ = majorant M τ (n + 1) := integral_mul_majorant M τ n
-
-omit [CompleteSpace A] in
-/-- The weighted `n`th coefficient is controlled by the factorial majorant with interaction bound
-`‖λ‖ M`. -/
-theorem norm_term_le_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M)
-    (lam : ℂ) (n : ℕ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖term V lam τ n‖ ≤ majorant (‖lam‖ * M) τ n := by
-  calc
-    ‖term V lam τ n‖ = ‖lam‖ ^ n * ‖coeff V n τ‖ := by
-      rw [term, norm_smul, norm_pow]
-    _ ≤ ‖lam‖ ^ n * majorant M τ n :=
-      mul_le_mul_of_nonneg_left (norm_coeff_le_of_bound h n hτ)
-        (pow_nonneg (norm_nonneg lam) n)
-    _ = majorant (‖lam‖ * M) τ n := by
-      simp only [majorant]
-      ring_nf
 
 /-- The weighted generic Dyson coefficients are summable at each time in a bounded interval. -/
 theorem summable_term_of_bound {V : ℝ → A} {β M : ℝ}
