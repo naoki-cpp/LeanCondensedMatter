@@ -61,7 +61,6 @@ noncomputable def PairingOn.splitLeft : PairingOn α :=
     (fun _ _ he => Sum.inl.inj (e.injective he)) h
 
 /-- The induced left pairing is read off the ambient partner map. -/
-@[simp]
 theorem PairingOn.partner_splitLeft (i : α) :
     P.partner (e (Sum.inl i)) = e (Sum.inl ((P.splitLeft e h).partner i)) :=
   P.restrictAlongInjection_partner _ _ h i
@@ -78,7 +77,6 @@ noncomputable def PairingOn.splitRight : PairingOn β :=
     (fun _ _ he => Sum.inr.inj (e.injective he)) (PairingOn.isSplit_inr e h)
 
 /-- The induced right pairing is read off the ambient partner map. -/
-@[simp]
 theorem PairingOn.partner_splitRight (i : β) :
     P.partner (e (Sum.inr i)) = e (Sum.inr ((P.splitRight e h).partner i)) :=
   P.restrictAlongInjection_partner _ _ (PairingOn.isSplit_inr e h) i
