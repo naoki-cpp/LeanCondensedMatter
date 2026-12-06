@@ -279,6 +279,7 @@ theorem displacementForceResponse_reverse
       (data.observable n a).1 rfl
       (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul])
       ω η hη]
+    rfl
   rw [hresponse m i j, hresponse (data.reverse m) j i,
     data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η]
   ring
