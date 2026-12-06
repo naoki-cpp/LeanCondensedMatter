@@ -243,7 +243,7 @@ theorem ExternalInsertionDiagram.intervalBlockLegEquiv_external
     (d.intervalBlockLegEquiv earlier later hsepLater)
       (externalInsertionExternalLeg 1 (interactionSector (d.verticesBetweenCuts earlier later)) i) =
         Sum.inl i := by
-  simp [ExternalInsertionDiagram.intervalBlockLegEquiv, externalInsertionExternalLeg 1]
+  simp [ExternalInsertionDiagram.intervalBlockLegEquiv, externalInsertionExternalLeg]
 
 /-- Under interval-block reindexing, an interaction leg becomes exactly
 its incident original ambient leg, without changing the interaction slot.
