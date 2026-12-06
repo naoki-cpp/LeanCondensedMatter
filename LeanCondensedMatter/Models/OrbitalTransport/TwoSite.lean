@@ -329,8 +329,9 @@ private theorem gibbsState_invariant
     (((spectralTrace (gibbsOp H β))⁻¹ : ℝ) • (Real.exp (-β * E i) : ℂ))
   have hc (i : Fin (Module.finrank ℂ K)) : (starRingEnd ℂ) (c i) = c i := by
     dsimp only [c]
-    rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul]
-    simp only [starRingEnd_apply, star_mul, RCLike.star_def, Complex.conj_ofReal] <;> ring
+    rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul, map_mul]
+    exact congrArg₂ (fun a b : ℂ => a * b)
+      (Complex.conj_ofReal _) (Complex.conj_ofReal _)
   have hρ (i : Fin (Module.finrank ℂ K)) :
       ρ.op (b i) = c i • b i :=
     gibbsState_apply_eigenvector H β (hE i)
