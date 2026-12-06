@@ -1,7 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreePartitionFunction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -141,10 +141,9 @@ theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
   have hZ : eigenbasisPartitionFunction E beta =
       (1 + Real.exp (-beta * (eps 0 - mu))) *
         (1 + Real.exp (-beta * (eps 1 - mu))) := by
-    apply Complex.ofReal_injective
-    have h := SecondQuantization.Fermionic.coe_grandCanonicalPartitionFunction_eq_prod eps beta mu
-    simpa [SecondQuantization.Common.grandCanonicalPartitionFunction, E,
-      Fin.prod_univ_two, Complex.ofReal_exp] using h
+    simpa only [SecondQuantization.Common.grandCanonicalPartitionFunction, E,
+      Fin.prod_univ_two] using
+      SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod eps beta mu
   have hocc (i : Fin 2) : p {i} + p {0, 1} =
       (Real.exp (beta * (eps i - mu)) + 1)⁻¹ := by
     have hf : (Real.exp (beta * (eps i - mu)) + 1)⁻¹ =

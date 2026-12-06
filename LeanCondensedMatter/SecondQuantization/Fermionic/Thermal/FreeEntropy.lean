@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreePartitionFunction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 
@@ -34,25 +34,15 @@ noncomputable def fermiDiracOccupation (ε : Mode → ℝ) (β : ℝ) (i : Mode)
   (Real.exp (β * ε i) + 1)⁻¹
 
 omit [LinearOrder Mode] in
-private theorem eigenbasisPartitionFunction_fermionEnergy_eq_prod
-    (ε : Mode → ℝ) (β : ℝ) :
-    eigenbasisPartitionFunction (fermionEnergy ε) β =
-      ∏ i, (1 + Real.exp (-β * ε i)) := by
-  apply Complex.ofReal_injective
-  have h := coe_grandCanonicalPartitionFunction_eq_prod ε β 0
-  rw [Common.grandCanonicalPartitionFunction_eq_shifted] at h
-  simp only [sub_zero] at h
-  change ((eigenbasisPartitionFunction (fermionEnergy ε) β : ℝ) : ℂ) =
-    ∏ i, (1 + Complex.exp (-(β : ℂ) * (ε i : ℂ))) at h
-  push_cast [Complex.ofReal_exp]
-  exact h
-
-omit [LinearOrder Mode] in
 private theorem log_eigenbasisPartitionFunction_fermionEnergy_eq_sum
     (ε : Mode → ℝ) (β : ℝ) :
     Real.log (eigenbasisPartitionFunction (fermionEnergy ε) β) =
       ∑ i, Real.log (1 + Real.exp (-β * ε i)) := by
-  rw [eigenbasisPartitionFunction_fermionEnergy_eq_prod]
+  have h := grandCanonicalPartitionFunction_eq_prod ε β 0
+  rw [Common.grandCanonicalPartitionFunction_eq_shifted] at h
+  change eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - 0)) β = _ at h
+  simp only [sub_zero] at h
+  rw [h]
   simpa using
     (Real.log_prod
       (s := (Finset.univ : Finset Mode))

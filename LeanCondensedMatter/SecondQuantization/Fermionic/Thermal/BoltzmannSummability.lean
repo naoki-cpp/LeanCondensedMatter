@@ -19,8 +19,7 @@ weights for `K(n) = E(n) - μ N(n)`, and the grand partition function factorizes
 The product ranges over **all** modes, not a finite subset. The proof uses the generic
 occupation energy shift and a summable product over finite occupied subsets. There is no
 `[Fintype Mode]` or countability typeclass: the analytic summability condition is
-explicit and nontrivial in an infinite-mode system. The finite-coordinate results are
-separate downstream consequences, not the foundation of this construction.
+explicit and nontrivial in an infinite-mode system. The finite product is a direct specialization of the arbitrary-mode identity.
 -/
 
 namespace SecondQuantization
@@ -76,6 +75,16 @@ theorem grandCanonicalPartitionFunction_eq_tprod_one_add
   simp only [eigenbasisPartitionFunction, eigenbasisBoltzmannWeight_fermionEnergy_eq_prod]
   exact (tprod_one_add
     (summable_occupationWeightProduct (fun i => ε i - μ) β hmode)).symm
+
+/-- On a finite mode type the grand partition function is the ordinary product of
+the one-mode partition functions, as a specialization of the arbitrary-mode result. -/
+theorem grandCanonicalPartitionFunction_eq_prod [Fintype Mode]
+    (ε : Mode → ℝ) (β μ : ℝ) :
+    Common.grandCanonicalPartitionFunction (Config := Occupation Mode) ε β μ =
+      ∏ i, (1 + Real.exp (-β * (ε i - μ))) := by
+  simpa only [tprod_fintype, eigenbasisBoltzmannWeight] using
+    grandCanonicalPartitionFunction_eq_tprod_one_add ε β μ
+      (eigenbasisGibbsSummable_of_finite (fun i => ε i - μ) β)
 
 end
 end Fermionic

@@ -193,8 +193,8 @@ consequences of the same density state, not a separate probability-state constru
 that one-particle Gibbs summability at the effective dispersion `ε - μ` implies
 summability over **all** occupation configurations at explicit `μ`. It also proves the
 infinite-product partition formula `Ξ(β, μ) = ∏' i (1 + exp (-β(ε i - μ)))`.
-Neither theorem assumes `[Fintype Mode]`; finite coordinate formulas should be viewed as
-downstream specializations. In infinite systems where the one-particle weights are not
+Neither theorem assumes `[Fintype Mode]`; the finite real product formula in the same module
+is obtained directly by `tprod_fintype` and finite Gibbs summability. In infinite systems where the one-particle weights are not
 summable, the normal full-Fock Gibbs density is not constructed by these results; a
 separate algebraic KMS/quasifree treatment may be required.
 
