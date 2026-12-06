@@ -71,19 +71,16 @@ Within the fermionic tree, reusable theory flows downstream through explicit res
 ```text
 Fermionic.Algebra
       ↓
-┌───────────────────────────────┐
-│ Fermionic.Field               │  basis-independent/dGamma side interface
-│ Fermionic.Lattice             │  lattice realization
-└───────────────────────────────┘
+Fermionic.Lattice              lattice realization
         ↓
 Fermionic.Transport             bounded/Kubo specializations
         ↓
 Fermionic.Validation            terminal examples and checks
 ```
 
-`Field` and `Lattice` are sibling realization layers. Reusable `Algebra` does not depend on either
-realization or on downstream consumers. `Field` and `Lattice` do not depend on `Transport` or
-`Validation`, and `Transport` does not depend on `Validation`.
+Reusable `Algebra` does not depend on lattice realizations or downstream consumers.
+`Lattice` does not depend on `Transport` or `Validation`, and `Transport` does not depend on
+`Validation`. Basis-independent density families are ordinary compositions with `dGammaLinear`.
 
 The `fermionicResponsibility` scoped DAG is defined in
 `scripts/architecture/second_quantization.json` and checked by
@@ -110,7 +107,6 @@ SecondQuantization
 │   ├── Algebra
 │   ├── CompletedSpace
 │   ├── Diagrammatics
-│   ├── Field
 │   ├── ImaginaryTime
 │   ├── Lattice
 │   ├── Thermal
@@ -393,16 +389,13 @@ QuantumTheory.ConservationLaw
         ↓
 QuantumMechanics.SingleParticle
         ↓
-┌───────────────────────────────┐
-│ Fermionic.Field               │  basis-independent densities
-│ Fermionic.Lattice             │  lattice current constructions
-└───────────────────────────────┘
+Fermionic.Algebra / Fermionic.Lattice
         ↓
 Fermionic.Transport
 ```
 
-`Fermionic.Field` remains a narrow side interface for basis-independent density constructions.
-The general Lie-homomorphism balance applies to `dGammaLieHom` in the algebraic Fock layer.
+Basis-independent density constructions use `dGammaLinear` composed with the one-body observable
+family directly. The general Lie-homomorphism balance applies to `dGammaLieHom` in the algebraic Fock layer.
 It is not necessary to introduce a field-specific balance adapter. Generic response, resolvent,
 conductivity, and Středa mathematics belongs upstream under `QuantumTheory` or other reusable owners;
 `Fermionic.Transport` contains statistics/model-specific bounded adapters and physical current

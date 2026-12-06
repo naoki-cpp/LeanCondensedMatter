@@ -105,17 +105,12 @@ Mathlib Lie bracket is derived from `LieHom.map_lie`.
 ```text
 Fermionic.Algebra
       ↓
-┌───────────────────────────────┐
-│ Fermionic.Field               │
-│ Fermionic.Lattice             │
-└───────────────────────────────┘
+Fermionic.Lattice
         ↓
 Fermionic.Transport
         ↓
 Fermionic.Validation
 ```
-
-`Fermionic.Field` and `Fermionic.Lattice` are sibling realization layers.
 
 `Fermionic.Lattice` owns discrete one-particle lattice data, hopping, charge/bond currents, Peierls
 families, finite-lattice bounded realizations, and model-level current identities. In particular,
@@ -132,11 +127,13 @@ of the commutator with the generator, not multiplication. Its conjugation deriva
 the general bounded Heisenberg equation. No unbounded bosonic evolution or thermal trace reduction
 is inferred from this bounded result.
 
-`Fermionic.Field` is a narrow side interface for basis-independent density constructions, bounded
-`L²` multiplication density realizations. The symmetric-product commutator balance follows from
-`LinearMap.lie_symmetrizedProduct`, `LieHom.map_lie`, and `map_add`, applied to the existing
-`dGammaLieHom` or bounded one-body Lie homomorphism. No field-specific balance adapter is needed. This layer does not own generic
-one-body current semantics or lattice/transport models.
+Basis-independent smeared charge densities use the existing linear second quantization directly:
+for a charge `q` and a linear family `M` of one-particle observables, the many-body family is
+`q • (AlgebraicFock.dGammaLinear 𝓗₁).comp M`. For continuum `L²(μ)`, use
+`L2Multiplication.multiplicationLinear μ` as `M`. The degree-one action follows from
+`dGamma_oneParticle` and linearity of `oneParticle`. No density-specific wrapper is needed.
+The symmetric-product commutator balance follows from `LinearMap.lie_symmetrizedProduct`,
+`LieHom.map_lie`, and `map_add` applied to `dGammaLieHom` or the bounded one-body Lie homomorphism.
 
 `Fermionic.Transport` is the downstream specialization layer for fermionic response. It consumes
 bounded lattice currents together with generic `QuantumTheory` linear response and the generic
