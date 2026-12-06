@@ -49,25 +49,6 @@ noncomputable def flatVertexLegPairingEvaluation {Label : Type*} (r : ℕ) (legs
   pairing.evaluation (pairing.weight Common.Statistics.fermion)
     (flatVertexLegPairValue r legs ε β q τ)
 
-/-! ## Pair-kernel regularity -/
-
-/-- Continuity of a flattened-leg pairing at arbitrary chemical potential. -/
-theorem continuous_flatVertexLegPairingEvaluation {Label : Type*} (r : ℕ) (legs : Label → Fin (2 * r) → Common.FieldLabel Mode) {n : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (q : Fin n → Label)
-    (pairing : Pairing (r * n)) :
-    Continuous (fun τ : Fin n → ℝ =>
-      pairing.evaluation (pairing.weight Common.Statistics.fermion)
-        (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
-          (legFieldForSequence r legs q τ a)
-          (legFieldForSequence r legs q τ b))) := by
-  simpa only [legFieldForSequence] using
-    (continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
-      (pairing.weight Common.Statistics.fermion)
-      (fun p => legs (q (FiniteIndex.evenBlockEquiv r n p).1)
-          (FiniteIndex.evenBlockEquiv r n p).2)
-      (fun p (τ : Fin n → ℝ) => τ (FiniteIndex.evenBlockEquiv r n p).1)
-      (fun p => continuous_apply _))
-
 end PairEvaluation
 
 variable [LinearOrder Mode]
@@ -142,7 +123,12 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
             (legFieldForSequence r legs q τ a)
             (legFieldForSequence r legs q τ b))) := by
-    exact continuous_flatVertexLegPairingEvaluation r legs ε β μ q pairing
+    exact continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
+      (pairing.weight Common.Statistics.fermion)
+      (fun p => legs (q (FiniteIndex.evenBlockEquiv r S.card p).1)
+        (FiniteIndex.evenBlockEquiv r S.card p).2)
+      (fun p τ => τ (FiniteIndex.evenBlockEquiv r S.card p).1)
+      (fun p => continuous_apply _)
   have hsum :
       (∑ q : Fin S.card → Label, (∏ i, g (q i)) *
         intervalIntegral.orderedSimplexIntegral S.card β
