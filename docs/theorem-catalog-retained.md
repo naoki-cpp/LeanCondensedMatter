@@ -406,10 +406,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData` — The complementary vacuum factor agrees with the ordered vacuum data of the support shuffle.
 - `LocallyFiniteOperator.operator_single` — canonical `[simp]` evaluation of a locally finite
   operator on a scaled coordinate basis vector.
-- `LocallyFiniteOperator.amplitude_eq` — canonical `[simp]`
-  normalization of the named hopping matrix element to the corresponding column coefficient.
-  Source-level validation proofs use this rule even when simplification erases the compiled
-  dependency edge.
 - `LocallyFiniteOperator.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
 - `LocallyFiniteOperator.lie_matrixUnit_self` —
