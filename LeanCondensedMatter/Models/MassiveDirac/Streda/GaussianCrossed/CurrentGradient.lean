@@ -148,11 +148,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
   by_cases hs : source = 0
-  · simp only [if_pos hs]
+  · simp only [ite_eq_left hs]
     rw [← hgap]
     push_cast
     ring
-  · simp only [if_neg hs]
+  · simp only [ite_eq_right hs]
     rw [← hgap]
     push_cast
     ring
@@ -187,11 +187,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
   by_cases hs : source = 0
-  · simp only [if_pos hs]
+  · simp only [ite_eq_left hs]
     rw [← hgap]
     push_cast
     ring
-  · simp only [if_neg hs]
+  · simp only [ite_eq_right hs]
     rw [← hgap]
     push_cast
     ring
