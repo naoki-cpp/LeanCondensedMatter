@@ -315,25 +315,15 @@ theorem finiteTimeAdiabaticResponse_linearMixing
     simpa only [Fintype.sum_prod_type] using hProd
   have hPointwise (s : ℝ) :
       (∑ k : I, ∑ l : J, (R i k * S j l) * K k l s) = K i j s := by
-    dsimp [K]
+    dsimp only [K]
     calc
-      (∑ k : I, ∑ l : J, (R i k * S j l) *
-          (adiabaticFrequencyPhase ω η (T - s) *
-            retardedSusceptibility U hbar expectation (measured k) (source l) T s)) =
-        (∑ k : I, ∑ l : J, (R i k * S j l) *
-          retardedSusceptibility U hbar expectation (measured k) (source l) T s) *
-          adiabaticFrequencyPhase ω η (T - s) := by
-            simp only [Finset.sum_mul]
-            apply Finset.sum_congr rfl
-            intro k hk
-            apply Finset.sum_congr rfl
-            intro l hl
-            ring
-      _ = retardedSusceptibility U hbar expectation (measured i) (source j) T s *
-          adiabaticFrequencyPhase ω η (T - s) := by
-            rw [retardedSusceptibility_linearMixing U Φ measured source R S
-              hU hbar expectation hω hMeasured hSource i j T s]
-      _ = _ := mul_comm _ _
+      _ = adiabaticFrequencyPhase ω η (T - s) *
+          (∑ k : I, ∑ l : J, (R i k * S j l) *
+            retardedSusceptibility U hbar expectation (measured k) (source l) T s) := by
+        simp only [Finset.mul_sum, mul_left_comm (adiabaticFrequencyPhase ω η (T - s))]
+      _ = _ := by
+        rw [retardedSusceptibility_linearMixing U Φ measured source R S
+          hU hbar expectation hω hMeasured hSource i j T s]
   have hIntegralEq :
       (∑ k : I, ∑ l : J,
         (R i k * S j l) * (∫ s in (0 : ℝ)..T, K k l s)) =
