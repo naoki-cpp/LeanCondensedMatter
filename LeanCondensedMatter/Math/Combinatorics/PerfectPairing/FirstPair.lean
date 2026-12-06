@@ -141,8 +141,8 @@ theorem Pairing.eraseZeroPair_insertFirstPair {n : ℕ} (pairing : Pairing n)
     (j : Fin (2 * (n + 1))) (hj : j ≠ (0 : Fin (2 * (n + 1)))) :
     (pairing.insertFirstPair j hj).eraseZeroPair = pairing := by
   simp only [Pairing.eraseZeroPair, Pairing.insertFirstPair_partner_zero]
-  exact PairingOn.splitRight_ofSplit (deletedPositionsSumEquiv (2 * n) j hj)
-    boolPairing pairing
+  exact congrArg Prod.snd ((PairingOn.splitEquiv
+    (deletedPositionsSumEquiv (2 * n) j hj)).apply_symm_apply (boolPairing, pairing))
 
 /-- Erasing and reinserting the first pair recovers the original pairing. -/
 theorem Pairing.insertFirstPair_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)) :
@@ -152,7 +152,7 @@ theorem Pairing.insertFirstPair_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 
   have h := pairing.isSplit_firstPair
   change PairingOn.ofSplit e boolPairing (pairing.splitRight e h) = pairing
   rw [← boolPairing_unique (pairing.splitLeft e h)]
-  exact PairingOn.ofSplit_splitLeft_splitRight e h
+  exact congrArg Subtype.val ((PairingOn.splitEquiv e).symm_apply_apply ⟨pairing, h⟩)
 
 /-- A pairing decomposes into the partner of `0` and the smaller pairing obtained by erasing it. -/
 noncomputable def Pairing.equivSigma (n : ℕ) :

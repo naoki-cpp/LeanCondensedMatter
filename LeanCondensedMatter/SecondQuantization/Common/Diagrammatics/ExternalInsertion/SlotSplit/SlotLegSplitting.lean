@@ -202,8 +202,8 @@ theorem ExternalInsertionDiagram.ofSlotSplit_slotSplit
   · change PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
       (d.slotSplitExternal h hd).pairing ((d.slotSplitVacuum h hd).flatPairing 2) = d.pairing
     rw [slotSplitVacuum_flatPairing]
-    exact PairingOn.ofSplit_splitLeft_splitRight
-      (externalInsertionSlotLegSplitting (E := E) h) hd
+    exact congrArg Subtype.val ((PairingOn.splitEquiv
+      (externalInsertionSlotLegSplitting (E := E) h)).symm_apply_apply ⟨d.pairing, hd⟩)
 
 /-- Reassembling and reading off the external-bearing piece returns that piece. -/
 theorem ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit
@@ -216,8 +216,9 @@ theorem ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit
   refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
   · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h ext vac
       ⟨v.1, h v.2⟩ v.2
-  · exact PairingOn.splitLeft_ofSplit
-      (externalInsertionSlotLegSplitting (E := E) h) ext.pairing (vac.flatPairing 2)
+  · exact congrArg Prod.fst ((PairingOn.splitEquiv
+      (externalInsertionSlotLegSplitting (E := E) h)).apply_symm_apply
+        (ext.pairing, vac.flatPairing 2))
 
 /-- Reassembling and reading off the quartic complementary piece returns that piece. -/
 theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
@@ -235,7 +236,12 @@ theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
   have hp : d.pairing = vac.pairing := by
     change ((PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
       ext.pairing (vac.flatPairing 2)).splitRight _ hd).transport _ = vac.pairing
-    rw [PairingOn.splitRight_ofSplit]
+    have hright : ((PairingOn.ofSplit (externalInsertionSlotLegSplitting (E := E) h)
+        ext.pairing (vac.flatPairing 2)).splitRight _ hd) = vac.flatPairing 2 :=
+      congrArg Prod.snd ((PairingOn.splitEquiv
+        (externalInsertionSlotLegSplitting (E := E) h)).apply_symm_apply
+          (ext.pairing, vac.flatPairing 2))
+    rw [hright]
     unfold VertexDiagram.flatPairing
     exact PairingOn.transport_symm_transport _ _
   exact congrArg₂ (fun (q : ↥(S \ T) → InternalLabel)
