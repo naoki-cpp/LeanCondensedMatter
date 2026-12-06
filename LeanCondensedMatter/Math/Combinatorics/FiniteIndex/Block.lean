@@ -2,6 +2,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.OfFn
 import Mathlib.Order.Sigma
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.Finset.Sort
 import Mathlib.Algebra.BigOperators.Group.List.Basic
