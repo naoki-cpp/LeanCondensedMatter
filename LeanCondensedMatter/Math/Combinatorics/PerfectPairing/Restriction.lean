@@ -53,7 +53,6 @@ noncomputable def PairingOn.restrictAlongEquiv {α β : Type*} (pairing : Pairin
 
 /-- Transporting a restricted partner back to the ambient subtype recovers the ambient partner
 as its underlying value. -/
-@[simp]
 theorem PairingOn.restrictAlongEquiv_partner_symm_val {α β : Type*} (pairing : PairingOn α)
     (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i))
     (e : {i : α // p i} ≃ β) (i : β) :
