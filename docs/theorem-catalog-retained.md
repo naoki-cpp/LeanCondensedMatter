@@ -185,9 +185,6 @@ using a zero-consumer signal as grounds for changing its retention.
   division-free statistics-independent trace-log identity for a finite kernel at arbitrary exchange
   weight, including `ζ = 0`; the nonzero diagonal endpoint is derived from this reusable
   formal-series boundary by scalar cancellation.
-- `QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D_apply` — deliberate `[simp]`
-  boundary for the continuum-domain multiplication-operator vocabulary. The proof delegates to the
-  analysis-level operator theorem, but the specialization is the normalization rule for this API.
 - `SecondQuantization.Bosonic.numberOperator_basisState` — canonical number-operator eigenvalue
   equation `N_i |n⟩ = n_i |n⟩`; this is a physical statement about the named number operator rather
   than proof-routing around `create_annihilate_basisState_same`.

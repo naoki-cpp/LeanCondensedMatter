@@ -71,14 +71,6 @@ noncomputable def summableDiagonalTraceDomain
     have h := hA.mul_left c
     simpa only [LinearMap.comp_smul, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] using h
 
-/-- Membership is precisely summability of the weighted diagonal series. -/
-@[simp]
-theorem mem_summableDiagonalTraceDomain_iff
-    (B A : (Config →₀ R) →ₗ[R] (Config →₀ R)) :
-    A ∈ summableDiagonalTraceDomain B ↔
-      Summable (fun n => (B.comp A) (Finsupp.single n 1) n) :=
-  Iff.rfl
-
 /-- Trace ratio as a linear functional on its summability domain.
 A nonzero, summable denominator is needed before interpreting this as a normalized state. -/
 noncomputable def summableDiagonalTraceRatioLinear
