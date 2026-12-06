@@ -91,7 +91,7 @@ theorem tendsto_completedModeTruncation (ψ : CompletedFockSpace Mode) :
 
 end ModeTruncation
 
-variable [LinearOrder Mode]
+variable [DecidableEq Mode]
 
 /-- The completed single-mode number operator. It is the orthogonal coordinate projection onto
 occupation configurations containing `i`, hence has operator norm at most one. -/
