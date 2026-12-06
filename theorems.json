@@ -5228,46 +5228,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size), shuffle.headSlots.card = size 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.card_headSlots",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.SumEquiv.card_leftImage"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size),\n  shuffle.tailSlots.card = Combinatorics.FamilySlotShuffle.tailTotal size",
     "standardAxioms": [
@@ -5621,126 +5581,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size) (x : Fin (∑ i, size i)),\n  x ∈ shuffle.headSlots ↔ ∃ j, shuffle.slotEquiv ⟨0, j⟩ = x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.mem_headSlots_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size) (x : Fin (∑ i, size i)),\n  x ∈ shuffle.tailSlots ↔\n    ∃ y, shuffle.slotEquiv ((Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr y)) = x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.mem_tailSlots_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {k : ℕ} {size : Fin (k + 1) → ℕ} (shuffle : Combinatorics.FamilySlotShuffle size) (x : Fin (∑ i, size i)),\n  x ∈ shuffle.tailSlots ↔ x ∉ shuffle.headSlots",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.mem_tailSlots_iff_not_mem_headSlots",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": "The tail slots are exactly the complement of the head slots. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.FamilySlotShuffle.tailSlots_set_eq_compl_headSlots"
-    ],
-    "dependencies": [
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffle.tailSlots_set_eq_compl_headSlots"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ)\n  (outer : Combinatorics.SlotShuffle (size 0) (Combinatorics.FamilySlotShuffle.tailTotal size))\n  (tail : Combinatorics.FamilySlotShuffle (Combinatorics.FamilySlotShuffle.tailSize size)) (β : ℝ)\n  (localIntegrand : (i : Fin (k + 1)) → (Fin (size i) → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (∑ i, size i) β\n      (Combinatorics.FamilySlotShuffleTo.ambientIntegrand (Combinatorics.FamilySlotShuffle.cons size outer tail)\n        localIntegrand) =\n    intervalIntegral.orderedSimplexIntegral (size 0 + Combinatorics.FamilySlotShuffle.tailTotal size) β\n      (outer.integrand (localIntegrand 0)\n        (Combinatorics.FamilySlotShuffleTo.ambientIntegrand tail fun i => localIntegrand i.succ))",
     "standardAxioms": [
       "Classical.choice",
@@ -5887,7 +5727,7 @@
       "Combinatorics.FamilySlotShuffle.outerSlotEquiv_apply_inr"
     ],
     "dependencies": [
-      "Combinatorics.FamilySlotShuffle.mem_tailSlots_iff_not_mem_headSlots"
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -13318,7 +13158,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FamilySlotShuffle.card_headSlots",
       "Combinatorics.SlotShuffle.card_leftSlots",
       "Combinatorics.SumEquiv.card_rightImage"
     ],
@@ -13326,11 +13165,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffle.card_headSlots",
       "Combinatorics.SlotShuffle.card_leftSlots",
       "Combinatorics.SumEquiv.card_rightImage"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13536,7 +13374,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FamilySlotShuffle.mem_tailSlots_iff_not_mem_headSlots",
+      "Combinatorics.FamilySlotShuffle.tailSlots_set_eq_compl_headSlots",
       "Combinatorics.SlotShuffle.mem_rightSlots_iff_not_mem_leftSlots",
       "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage"
     ],
@@ -13547,7 +13385,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffle.mem_tailSlots_iff_not_mem_headSlots",
+      "Combinatorics.FamilySlotShuffle.tailSlots_set_eq_compl_headSlots",
       "Combinatorics.SlotShuffle.mem_rightSlots_iff_not_mem_leftSlots",
       "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage"
     ],
@@ -155960,7 +155798,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode) (ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode))\n  (n : SecondQuantization.Fermionic.Occupation Mode),\n  ↑((SecondQuantization.Fermionic.completedNumberOperator i) ψ) n = if i ∈ n then ↑ψ n else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] (i : Mode) (ψ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode))\n  (n : SecondQuantization.Fermionic.Occupation Mode),\n  ↑((SecondQuantization.Fermionic.completedNumberOperator i) ψ) n = if i ∈ n then ↑ψ n else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156000,7 +155838,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (SecondQuantization.Fermionic.completedNumberOperator i) (SecondQuantization.Fermionic.completedBasisState n) =\n    if i ∈ n then SecondQuantization.Fermionic.completedBasisState n else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] (i : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (SecondQuantization.Fermionic.completedNumberOperator i) (SecondQuantization.Fermionic.completedBasisState n) =\n    if i ∈ n then SecondQuantization.Fermionic.completedBasisState n else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159428,7 +159266,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {ε : Mode → ℝ} {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    SecondQuantization.Fermionic.fermionEnergy ε (SecondQuantization.Fermionic.insertOccupation i n) =\n      SecondQuantization.Fermionic.fermionEnergy ε n + ε i",
+    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] {ε : Mode → ℝ} {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    SecondQuantization.Fermionic.fermionEnergy ε (SecondQuantization.Fermionic.insertOccupation i n) =\n      SecondQuantization.Fermionic.fermionEnergy ε n + ε i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159476,7 +159314,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {ε : Mode → ℝ} {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n →\n    SecondQuantization.Fermionic.fermionEnergy ε (SecondQuantization.Fermionic.removeOccupation i n) =\n      SecondQuantization.Fermionic.fermionEnergy ε n - ε i",
+    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] {ε : Mode → ℝ} {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n →\n    SecondQuantization.Fermionic.fermionEnergy ε (SecondQuantization.Fermionic.removeOccupation i n) =\n      SecondQuantization.Fermionic.fermionEnergy ε n - ε i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160264,7 +160102,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n →\n    SecondQuantization.Fermionic.freeHamiltonianWeight ε n =\n      SecondQuantization.Fermionic.freeHamiltonianWeight ε (SecondQuantization.Fermionic.toggleOccupation i n) + ↑(ε i)",
+    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] (ε : Mode → ℝ) {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n →\n    SecondQuantization.Fermionic.freeHamiltonianWeight ε n =\n      SecondQuantization.Fermionic.freeHamiltonianWeight ε (SecondQuantization.Fermionic.toggleOccupation i n) + ↑(ε i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160311,7 +160149,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    SecondQuantization.Fermionic.freeHamiltonianWeight ε (SecondQuantization.Fermionic.toggleOccupation i n) =\n      SecondQuantization.Fermionic.freeHamiltonianWeight ε n + ↑(ε i)",
+    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] (ε : Mode → ℝ) {i : Mode}\n  {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    SecondQuantization.Fermionic.freeHamiltonianWeight ε (SecondQuantization.Fermionic.toggleOccupation i n) =\n      SecondQuantization.Fermionic.freeHamiltonianWeight ε n + ↑(ε i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189374,7 +189212,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (i : Mode) (c : ℂ)\n  {ψ φ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)},\n  ψ ∈ SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε →\n    (∀ (n : SecondQuantization.Fermionic.Occupation Mode),\n        ‖SecondQuantization.Fermionic.freeHamiltonianWeight ε n * ↑φ n‖ ≤\n          ‖(SecondQuantization.Fermionic.freeHamiltonianWeight ε (SecondQuantization.Fermionic.toggleOccupation i n) +\n                c) *\n              ↑ψ (SecondQuantization.Fermionic.toggleOccupation i n)‖) →\n      φ ∈ SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε",
+    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] (ε : Mode → ℝ) (i : Mode) (c : ℂ)\n  {ψ φ : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)},\n  ψ ∈ SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε →\n    (∀ (n : SecondQuantization.Fermionic.Occupation Mode),\n        ‖SecondQuantization.Fermionic.freeHamiltonianWeight ε n * ↑φ n‖ ≤\n          ‖(SecondQuantization.Fermionic.freeHamiltonianWeight ε (SecondQuantization.Fermionic.toggleOccupation i n) +\n                c) *\n              ↑ψ (SecondQuantization.Fermionic.toggleOccupation i n)‖) →\n      φ ∈ SecondQuantization.Fermionic.completedFreeHamiltonianDomain ε",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
