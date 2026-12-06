@@ -50,15 +50,6 @@ theorem ofFn_blockEquiv {α : Type*} {total n k : ℕ} (h : total = n * k)
   rw [List.ofFn_congr h, List.ofFn_mul]
   simp only [blockEquiv_cast_mul_add h]
 
-/-- Row-major flattening preserves the ordered product of the block products, without
-commutativity of the factors. -/
-theorem prod_ofFn_blockEquiv {α : Type*} [Monoid α] {total n k : ℕ}
-    (h : total = n * k) (f : Fin n → Fin k → α) :
-    (List.ofFn fun p => f (blockEquiv h p).1 (blockEquiv h p).2).prod =
-      (List.ofFn fun i => (List.ofFn (f i)).prod).prod := by
-  rw [ofFn_blockEquiv h, List.prod_flatten, List.map_ofFn]
-  rfl
-
 /-- Increasing enumeration of a dependent block family with the specified total size. -/
 noncomputable def dependentBlockOrderIso {n total : ℕ} (size : Fin n → ℕ)
     (h : (∑ i, size i) = total) : Fin total ≃o Lex (Σ i : Fin n, Fin (size i)) :=
