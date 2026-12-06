@@ -394,7 +394,7 @@ theorem completedDiagonalOperator_commutator_of_maskedReindex
   change w n * A (ψ : CompletedFock Config) n -
     A ((completedDiagonalOperator w).toFun ψ) n =
       c * A (ψ : CompletedFock Config) n
-  rw [hA, hA]
+  simp only [hA]
   by_cases hn : p n
   · simp only [ite_eq_left hn]
     rw [show (completedDiagonalOperator w).toFun ψ (e n) =
