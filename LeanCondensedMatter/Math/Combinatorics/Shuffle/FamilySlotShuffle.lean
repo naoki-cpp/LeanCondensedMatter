@@ -128,16 +128,6 @@ def FamilySlotShuffleTo.ambientRelabel
     Fin total ≃ Fin total :=
   σ.slotEquiv.symm.trans τ.slotEquiv
 
-/-- The ambient relabeling takes each exact source local slot to the
-same local slot in the target shuffle, including empty fibers. -/
-@[simp]
-theorem FamilySlotShuffleTo.ambientRelabel_apply_slot
-    {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total)
-    (v : Σ i, Fin (size i)) :
-    (σ.ambientRelabel τ) (σ.slotEquiv v) = τ.slotEquiv v := by
-  simp [FamilySlotShuffleTo.ambientRelabel]
-
 /-- The relabeling preserves the *physical owner* of every ambient slot.
 This lets the same standardized local Wick diagrams be carried through
 different physical interaction-owner assignments. -/
@@ -177,7 +167,8 @@ theorem FamilySlotShuffleTo.ambientRelabel_strictMono_ownerFiber
   rw [ha, hb] at hab
   have hj : ja < jb := (σ.strictMono i).lt_iff_lt.mp hab
   change (σ.ambientRelabel τ) a.1 < (σ.ambientRelabel τ) b.1
-  rw [ha, hb, σ.ambientRelabel_apply_slot, σ.ambientRelabel_apply_slot]
+  rw [ha, hb]
+  simp only [FamilySlotShuffleTo.ambientRelabel, Equiv.trans_apply, Equiv.symm_apply_apply]
   exact (τ.strictMono i) hj
 
 
