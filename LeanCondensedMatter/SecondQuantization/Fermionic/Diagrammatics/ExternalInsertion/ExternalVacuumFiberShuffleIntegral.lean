@@ -228,13 +228,7 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
     ext.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime
   have hcontinuous : Continuous (fun σ : Fin k → ℝ =>
       flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2) := by
-    have hkernel (σ : Fin k → ℝ) :
-        flatVertexLegPairValue 2 Common.quarticLocalLeg ε β x.1 σ =
-          (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
-            (legFieldForSequence 2 Common.quarticLocalLeg x.1 σ a)
-            (legFieldForSequence 2 Common.quarticLocalLeg x.1 σ b)) := rfl
-    simp only [flatVertexLegPairingEvaluation, hkernel]
-    simpa only [legFieldForSequence] using
+    simpa only [flatVertexLegPairingEvaluation, flatVertexLegPairValue, legFieldForSequence] using
       (continuous_grandCanonicalTimedFieldPairingEvaluation
         (X := Fin k → ℝ) (α := Fin (2 * (2 * k))) ε β 0 x.2
         (x.2.weight Statistics.fermion)
