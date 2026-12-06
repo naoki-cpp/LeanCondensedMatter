@@ -123,11 +123,11 @@ theorem bloch_de_dominicis_orderIso (data : ExpectationPairingRecursion Operator
       have hp : ∀ i, (E p).partner (e.toEquiv i) = e.toEquiv (p.partner i) := by
         intro i
         change (p.transport e.toEquiv.symm).partner (e.toEquiv i) = _
-        rw [PairingOn.transport_partner, Equiv.symm_apply_apply]
-        rfl
+        simp only [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
       have h := PairingOn.evaluation_eq_of_partnerEquiv_strictMono s p (E p)
-        e.toEquiv hp e.strictMono (fun a b => data.pairValue (C (e a)) (C (e b)))
-      simpa only [OrderIso.coe_toEquiv, OrderIso.apply_symm_apply] using h
+        e.toEquiv hp e.strictMono
+        (fun a b => data.pairValue (C (e.toEquiv a)) (C (e.toEquiv b)))
+      simpa only [Equiv.apply_symm_apply] using h
     _ = _ := Equiv.sum_comp E _
 
 end ExpectationPairingRecursion
