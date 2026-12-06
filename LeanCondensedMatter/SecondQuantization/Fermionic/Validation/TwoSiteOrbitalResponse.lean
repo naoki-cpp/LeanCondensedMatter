@@ -100,13 +100,6 @@ theorem boundedOrbitalBondFlux_reverse (hoppingStrength : ℝ) :
   rw [bondFluxOneToZero_eq_neg, boundedOrbitalMatrix_neg]
   rfl
 
-/-- Charge within the left two-orbital site, with q=1. -/
-def chargeProjectorZero : OrbitalMatrix :=
-  !![1, 0, 0, 0;
-     0, 1, 0, 0;
-     0, 0, 0, 0;
-     0, 0, 0, 0]
-
 /-- The oriented charge-bond vertex obtained from the same hopping term as
 the orbital flux. It is the negative Heisenberg change in the left-site charge. -/
 noncomputable def chargeBondSource (hoppingStrength : ℝ) : OrbitalMatrix :=

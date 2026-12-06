@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Reciprocity.Data
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import Mathlib.Tactic.Ring
@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 set_option linter.style.header false
 
 /-!
-# Operator time reversal and finite-time Kubo conductivity
+# Operator time reversal and conjugate-force Kubo reciprocity
 
 Hamiltonian covariance and preservation of operator exponentials give
 the reversal law for the Schrödinger propagators. Together with
@@ -19,14 +19,16 @@ derived from its operator covariance and Hermiticity.
 
 Unlike exact eigenvector pairing, these operator hypotheses permit a
 Kramers antiunitary with square minus identity on state vectors.
-The finite-time transform is kept separate from the infinite-time,
-zero-switching, DC, and thermodynamic limits.
+Current/current conductivity is treated at finite observation time. The
+displacement-force response also admits a fixed-positive-rate infinite-time
+identity; neither zero-switching, DC, nor thermodynamic limits are asserted.
 -/
 
 namespace QuantumTheory.Transport
 
 open QuantumTheory.LinearResponse
 open ContinuousLinearMap
+open Set MeasureTheory
 
 noncomputable section
 
@@ -190,23 +192,6 @@ theorem observable_commutator_reverse (m : M) (i j : d) (t : ℝ) :
   change c * _ - c * _ = c * (_ - _)
   ring
 
-/-- Contact reciprocity requires the matching operator covariance, rather
-than following from the measured/source parity alone. -/
-theorem contact_expectation_reverse (m : M) (i j : d) :
-    (data.density m).expectation ((data.contact m i j).1) =
-      ((data.parity i * data.parity j : ℝ) : ℂ) *
-        (data.density (data.reverse m)).expectation
-          ((data.contact (data.reverse m) j i).1) := by
-  have hself : star ((data.contact m i j).1) = (data.contact m i j).1 := by
-    rw [ContinuousLinearMap.star_eq_adjoint, (data.contact m i j).2.adjoint_eq]
-  calc
-    _ = star ((data.density m).expectation ((data.contact m i j).1)) := by
-      rw [← (data.density m).expectation_star, hself]
-    _ = (data.density (data.reverse m)).expectation
-          (data.timeReversal.conjugateOperator ((data.contact m i j).1)) :=
-      (data.expectation_reverse m _).symm
-    _ = _ := by rw [data.contact_reverse m i j, map_smul, smul_eq_mul]
-
 /-- Onsager--Casimir reciprocity of the canonical commutator susceptibility. -/
 theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
     commutatorSusceptibility
@@ -226,6 +211,101 @@ theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
     data.observable_commutator_reverse m i j t]
   ring
 
+/-- Reciprocity of the fixed-rate susceptibility of any two observables.
+No independently supplied contact or observation-time limit is needed for
+this transform identity. -/
+theorem adiabaticFrequencyDomainSusceptibility_reverse
+    (m : M) (i j : d) (ω η : ℝ) :
+    adiabaticFrequencyDomainSusceptibility
+      (freePropagatorGroup (data.system m)) (data.system m).hbar
+      (data.density m).toNormalizedExpectation
+      (data.observable m i).1 (data.observable m j).1 ω η =
+    ((data.parity i * data.parity j : ℝ) : ℂ) *
+      adiabaticFrequencyDomainSusceptibility
+        (freePropagatorGroup (data.system (data.reverse m)))
+        (data.system (data.reverse m)).hbar
+        (data.density (data.reverse m)).toNormalizedExpectation
+        (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 ω η := by
+  simp only [← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
+  unfold infiniteTimeAdiabaticTransform
+  rw [← integral_const_mul]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro t ht
+  change adiabaticFrequencyPhase ω η t *
+    commutatorSusceptibility
+      (freePropagatorGroup (data.system m)) (data.system m).hbar
+      (data.density m).toNormalizedExpectation
+      (data.observable m i).1 (data.observable m j).1 t 0 = _
+  rw [data.commutatorSusceptibility_reverse m i j t]
+  ring
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- Onsager--Casimir reciprocity for displacement-conjugate forces.
+The perturbation is minus the force times the source displacement. The
+measured current is the Heisenberg derivative of the measured displacement,
+and its source-induced contact is fixed by `ResponseChannel.ofDisplacement`.
+The existing displacement response identity cancels the equal-time boundary;
+no separate contact covariance or commutativity of displacements is assumed.
+
+In particular, a symmetric position/angular-momentum displacement gives the
+proper current (form the displacement before a one-body Lie realization).
+The parities here belong to the displacements; both derivative parities flip,
+so their product is the same. The common volume normalization is for force,
+not vector potential. The observation-time limit is taken at positive eta;
+no DC or thermodynamic limit is asserted. -/
+theorem displacementForceResponse_reverse
+    (volume : PositiveVolume) (ω η : ℝ) (hη : 0 < η)
+    (m : M) (i j : d) :
+    let R := fun n a b =>
+      (ResponseChannel.ofDisplacement (data.system n).hbar (data.system n).hamiltonian.1
+        (data.observable n a).1 (data.observable n b).1 1).infiniteTimeAdiabaticResponse
+          (freePropagatorGroup (data.system n)) (data.system n).hbar
+          (data.density n).toNormalizedExpectation ω η / (volume.volume : ℂ)
+    R m i j = ((data.parity i * data.parity j : ℝ) : ℂ) * R (data.reverse m) j i := by
+  intro R
+  have hresponse (n : M) (a b : d) :
+      R n a b = (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
+        adiabaticFrequencyDomainSusceptibility
+          (freePropagatorGroup (data.system n)) (data.system n).hbar
+          (data.density n).toNormalizedExpectation
+          (data.observable n a).1 (data.observable n b).1 ω η) /
+        (volume.volume : ℂ) := by
+    dsimp only [R]
+    rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
+      _ (data.system n) (data.density n).toNormalizedExpectation
+      (isStationary_toNormalizedExpectation_of_commute_hamiltonian
+        (data.system n) (data.density n) (data.density_stationary n))
+      (data.observable n a).1 rfl
+      (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul])
+      ω η hη]
+    rfl
+  rw [hresponse m i j, hresponse (data.reverse m) j i,
+    data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η]
+  ring
+
+variable (contact : M → d → d → Observable H)
+
+/-- Contact reciprocity requires the matching operator covariance, rather
+than following from the measured/source parity alone. -/
+theorem contact_expectation_reverse
+    (hcontact : ∀ m i j, data.timeReversal.conjugateOperator (contact m i j).1 =
+      ((data.parity i * data.parity j : ℝ) : ℂ) • (contact (data.reverse m) j i).1)
+    (m : M) (i j : d) :
+    (data.density m).expectation ((contact m i j).1) =
+      ((data.parity i * data.parity j : ℝ) : ℂ) *
+        (data.density (data.reverse m)).expectation
+          ((contact (data.reverse m) j i).1) := by
+  have hself : star ((contact m i j).1) = (contact m i j).1 := by
+    rw [ContinuousLinearMap.star_eq_adjoint, (contact m i j).2.adjoint_eq]
+  calc
+    _ = star ((data.density m).expectation ((contact m i j).1)) := by
+      rw [← (data.density m).expectation_star, hself]
+    _ = (data.density (data.reverse m)).expectation
+          (data.timeReversal.conjugateOperator ((contact m i j).1)) :=
+      (data.expectation_reverse m _).symm
+    _ = _ := by rw [hcontact m i j, map_smul, smul_eq_mul]
+
 /-- The existing electric-field normalization applied to each ordered pair.
 Its physical interpretation for mixed observables requires matching source
 and force conventions; the formula alone does not establish that identification. -/
@@ -240,16 +320,18 @@ noncomputable def conductivityFamily
             (data.density m).toNormalizedExpectation
             (data.observable m i).1 (data.observable m j).1 t 0)
           omega eta duration +
-          (data.density m).expectation (data.contact m i j).1) *
+          (data.density m).expectation (contact m i j).1) *
         finiteVolumeConductivityNormalization volume omega eta }
 
 /-- Finite-time mixed transport coefficients satisfy the signed exchange
 law, including the explicit contact. No DC or bulk limit is used. -/
 theorem conductivityFamily_reverse
+    (hcontact : ∀ m i j, data.timeReversal.conjugateOperator (contact m i j).1 =
+      ((data.parity i * data.parity j : ℝ) : ℂ) • (contact (data.reverse m) j i).1)
     (volume : PositiveVolume) (omega eta duration : ℝ) (m : M) (i j : d) :
-    (data.conductivityFamily volume omega eta duration m).component i j =
+    (data.conductivityFamily contact volume omega eta duration m).component i j =
       ((data.parity i * data.parity j : ℝ) : ℂ) *
-        (data.conductivityFamily volume omega eta duration (data.reverse m)).component j i := by
+        (data.conductivityFamily contact volume omega eta duration (data.reverse m)).component j i := by
   let c : ℂ := ((data.parity i * data.parity j : ℝ) : ℂ)
   let K := fun t => commutatorSusceptibility
     (freePropagatorGroup (data.system m)) (data.system m).hbar
@@ -272,24 +354,26 @@ theorem conductivityFamily_reverse
     rw [hK t]
     ring
   change (finiteTimeAdiabaticTransform K omega eta duration +
-    (data.density m).expectation (data.contact m i j).1) *
+    (data.density m).expectation (contact m i j).1) *
       finiteVolumeConductivityNormalization volume omega eta =
     c * ((finiteTimeAdiabaticTransform K' omega eta duration +
-      (data.density (data.reverse m)).expectation (data.contact (data.reverse m) j i).1) *
+      (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1) *
       finiteVolumeConductivityNormalization volume omega eta)
-  rw [htransform, data.contact_expectation_reverse m i j]
+  rw [htransform, data.contact_expectation_reverse contact hcontact m i j]
   change (c * _ + c * _) * _ = c * ((_ + _) * _)
   ring
 
 /-- Ordinary unsigned Onsager reciprocity is the special case in which all
 selected observables have odd parity, including the charge-current family. -/
 theorem conductivityFamily_isOnsagerReciprocal
+    (hcontact : ∀ m i j, data.timeReversal.conjugateOperator (contact m i j).1 =
+      ((data.parity i * data.parity j : ℝ) : ℂ) • (contact (data.reverse m) j i).1)
     (volume : PositiveVolume) (omega eta duration : ℝ)
     (hodd : ∀ i, data.parity i = -1) :
     ConductivityTensor.IsOnsagerReciprocal
-      (data.conductivityFamily volume omega eta duration) data.reverse := by
+      (data.conductivityFamily contact volume omega eta duration) data.reverse := by
   intro m i j
-  simpa [hodd i, hodd j] using data.conductivityFamily_reverse volume omega eta duration m i j
+  simpa [hodd i, hodd j] using data.conductivityFamily_reverse contact hcontact volume omega eta duration m i j
 
 end KuboTimeReversalData
 
