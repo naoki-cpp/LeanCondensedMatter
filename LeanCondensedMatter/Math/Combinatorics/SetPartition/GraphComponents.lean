@@ -45,7 +45,240 @@ end Finpartition
 
 namespace SimpleGraph
 
-variable {V : Type*} [DecidableEq V]
+variable {V : Type*}
+
+/-- Adding an edge between already reachable vertices does not alter graph reachability.
+-/
+theorem reachable_sup_edge_of_reachable
+    (G : SimpleGraph V) (a b : V)
+    (hab : G.Reachable a b) {u v : V}
+    (h : (G ⊔ SimpleGraph.edge a b).Reachable u v) :
+    G.Reachable u v := by
+  refine h.elim ?_
+  intro p
+  induction p with
+  | nil =>
+      exact SimpleGraph.Reachable.refl _
+  | @cons x y z hxy p ih =>
+      have hxy' : G.Reachable x y := by
+        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) x y).1 hxy with hG | hEdge
+        · exact SimpleGraph.Adj.reachable hG
+        · rcases ((SimpleGraph.edge_adj a b x y).1 hEdge).1 with
+            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+          · exact hab
+          · exact hab.symm
+      exact hxy'.trans (ih p.reachable)
+
+/-- If a walk from `x` to `a` uses edges of a graph together with the one
+edge `a-b`, then `x` was already connected to `a` or `b` in the original graph. -/
+theorem reachable_one_endpoint_of_reachable_sup_edge
+    (G : SimpleGraph V) (a b x : V)
+    (h : (G ⊔ SimpleGraph.edge a b).Reachable x a) :
+    G.Reachable x a ∨ G.Reachable x b := by
+  have transport {u v : V}
+      (p : (G ⊔ SimpleGraph.edge a b).Walk u v)
+      (hv : G.Reachable v a ∨ G.Reachable v b) :
+      G.Reachable u a ∨ G.Reachable u b := by
+    induction p with
+    | nil =>
+        exact hv
+    | @cons u v w huv p ih =>
+        have htail : G.Reachable v a ∨ G.Reachable v b := ih hv
+        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) u v).1 huv with hG | hedge
+        · rcases htail with ha | hb
+          · exact Or.inl ((SimpleGraph.Adj.reachable hG).trans ha)
+          · exact Or.inr ((SimpleGraph.Adj.reachable hG).trans hb)
+        · rcases ((SimpleGraph.edge_adj a b u v).1 hedge).1 with
+            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+          · exact Or.inl (SimpleGraph.Reachable.refl _)
+          · exact Or.inr (SimpleGraph.Reachable.refl _)
+  exact h.elim fun p => transport p (Or.inl (SimpleGraph.Reachable.refl a))
+
+/-- When adding one edge makes a graph preconnected, two vertices still disconnected in
+the original graph belong to opposite endpoint components. -/
+theorem endpoints_opposite_sides_of_sup_edge_preconnected
+    (G : SimpleGraph V) (a b s t : V)
+    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
+    (hsep : ¬ G.Reachable s t) :
+    (G.Reachable s a ∧ G.Reachable t b) ∨
+      (G.Reachable s b ∧ G.Reachable t a) := by
+  rcases G.reachable_one_endpoint_of_reachable_sup_edge a b s (hpre s a) with hsa | hsb
+  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
+    · exact False.elim (hsep (hsa.trans hta.symm))
+    · exact Or.inl ⟨hsa, htb⟩
+  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
+    · exact Or.inr ⟨hsb, hta⟩
+    · exact False.elim (hsep (hsb.trans htb.symm))
+
+/-- If adjoining one edge gives a preconnected graph but two vertices remain
+disconnected without it, every vertex lies in one of their two components. -/
+theorem reachable_side_of_sup_edge_preconnected
+    (G : SimpleGraph V) (a b s t : V)
+    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
+    (hsep : ¬ G.Reachable s t) (v : V) :
+    G.Reachable s v ∨ G.Reachable t v := by
+  rcases G.endpoints_opposite_sides_of_sup_edge_preconnected a b s t hpre hsep with
+    ⟨hsa, htb⟩ | ⟨hsb, hta⟩
+  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
+    · exact Or.inl (hsa.trans hva.symm)
+    · exact Or.inr (htb.trans hvb.symm)
+  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
+    · exact Or.inr (hta.trans hva.symm)
+    · exact Or.inl (hsb.trans hvb.symm)
+
+/-- A walk reachable from a root cannot use an edge whose two endpoints
+are outside the root's connected component. -/
+theorem reachable_deleteEdges_of_endpoints_outside
+    (G : SimpleGraph V) (removed : Sym2 V)
+    (root a b target : V)
+    (ha : ¬ (G.deleteEdges {removed}).Reachable root a)
+    (hb : ¬ (G.deleteEdges {removed}).Reachable root b)
+    (h : (G.deleteEdges {removed}).Reachable root target) :
+    (G.deleteEdges {s(a, b)}).Reachable root target := by
+  let H := G.deleteEdges {removed}
+  have transport {u v : V} (p : H.Walk u v)
+      (hu : H.Reachable root u) :
+      (G.deleteEdges {s(a, b)}).Reachable u v := by
+    induction p with
+    | nil =>
+        exact SimpleGraph.Reachable.refl _
+    | @cons u v w hadj p ih =>
+        have hv : H.Reachable root v :=
+          hu.trans (SimpleGraph.Adj.reachable hadj)
+        have hadj' : (G.deleteEdges {s(a, b)}).Adj u v := by
+          have hG : G.Adj u v := (SimpleGraph.deleteEdges_adj).1 hadj |>.1
+          apply (SimpleGraph.deleteEdges_adj).2
+          refine ⟨hG, ?_⟩
+          intro hbad
+          have heq : s(u, v) = s(a, b) := Set.mem_singleton_iff.mp hbad
+          rcases (Sym2.eq_iff).1 heq with ⟨hua, _⟩ | ⟨hub, _⟩
+          · exact ha (hua ▸ hu)
+          · exact hb (hub ▸ hu)
+        exact (SimpleGraph.Adj.reachable hadj').trans (ih hv)
+  exact h.elim fun p => transport p (SimpleGraph.Reachable.refl root)
+
+/-- Restoring a deleted edge recovers the original graph when that edge is present. -/
+private theorem deleteEdges_singleton_sup_edge_restore
+    (G : SimpleGraph V) (a b : V) (hab : G.Adj a b) :
+    G.deleteEdges {s(a, b)} ⊔ SimpleGraph.edge a b = G := by
+  apply SimpleGraph.ext
+  funext u v
+  apply propext
+  simp only [SimpleGraph.sup_adj, SimpleGraph.deleteEdges_adj]
+  constructor
+  · rintro (⟨h, _⟩ | h)
+    · exact h
+    · rcases ((SimpleGraph.edge_adj a b u v).1 h).1 with
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hab
+      · exact hab.symm
+  · intro h
+    by_cases he : s(u, v) ∈ ({s(a, b)} : Set (Sym2 V))
+    · right
+      exact (SimpleGraph.edge_adj a b u v).2
+        ⟨(Sym2.eq_iff).1 (Set.mem_singleton_iff.mp he), h.ne⟩
+    · exact Or.inl ⟨h, he⟩
+
+/-- A path in a subgraph can avoid an edge when both endpoints of the path
+are disconnected from one endpoint of that edge after its deletion in the
+ambient graph. -/
+theorem reachable_inf_deleteEdge_of_not_reachable
+    (G H : SimpleGraph V) (hle : H ≤ G) (a b u v : V)
+    (h : H.Reachable u v)
+    (hu : ¬ (G.deleteEdges {s(a, b)}).Reachable u b)
+    (hv : ¬ (G.deleteEdges {s(a, b)}).Reachable v b) :
+    (H ⊓ G.deleteEdges {s(a, b)}).Reachable u v := by
+  classical
+  have hdrop : H.deleteEdges {s(a, b)} ≤ G.deleteEdges {s(a, b)} :=
+    SimpleGraph.deleteEdges_mono hle
+  obtain ⟨p, hp⟩ := h.exists_isPath
+  have hnot : s(a, b) ∉ p.edges :=
+    hp.isTrail.notMem_edges_of_not_reachable
+      (fun hr => hu (SimpleGraph.Reachable.mono hdrop hr))
+      (fun hr => hv (SimpleGraph.Reachable.mono hdrop hr))
+  have hr : (H.deleteEdges {s(a, b)}).Reachable u v :=
+    (SimpleGraph.reachable_deleteEdges_iff_exists_walk).2 ⟨p, hnot⟩
+  apply SimpleGraph.Reachable.mono _ hr
+  intro x y hadj
+  have hh := SimpleGraph.deleteEdges_adj.mp hadj
+  exact ⟨hh.1, SimpleGraph.deleteEdges_adj.mpr ⟨hle hh.1, hh.2⟩⟩
+
+/-- If edges preserve the index of a dependent fiber decomposition and each fiber is
+internally reachable, reachability is exactly equality of fiber indices. -/
+theorem reachable_iff_same_fiber
+    {ι : Type*} {W : ι → Type*} (G : SimpleGraph V)
+    (e : V ≃ (Σ i, W i))
+    (hAdj : ∀ a b, G.Adj a b → (e a).1 = (e b).1)
+    (hwithin : ∀ i (u v : W i), G.Reachable (e.symm ⟨i, u⟩) (e.symm ⟨i, v⟩))
+    (a b : V) :
+    G.Reachable a b ↔ (e a).1 = (e b).1 := by
+  constructor
+  · intro h
+    simpa only [Relation.reflTransGen_eq_self] using
+      (Relation.ReflTransGen.lift (p := Eq)
+        (fun x => (e x).1) hAdj a b
+        ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h))
+  · intro h
+    obtain ⟨⟨i, u⟩, ha⟩ := e.symm.surjective a
+    obtain ⟨⟨j, v⟩, hb⟩ := e.symm.surjective b
+    rw [← ha, ← hb] at h ⊢
+    simp only [Equiv.apply_symm_apply] at h
+    subst j
+    exact hwithin i u v
+
+/-- Reachability in the image of an injective, adjacency-reflecting map lifts to the
+domain graph when the image is closed under taking adjacent vertices. -/
+theorem reachable_of_closed_image
+    {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
+    (f : V → W) (hf : Function.Injective f)
+    (hreflect : ∀ a b, H.Adj (f a) (f b) → G.Adj a b)
+    (hclosed : ∀ a z, H.Adj (f a) z → ∃ b, z = f b)
+    {u v : V} (h : H.Reachable (f u) (f v)) : G.Reachable u v := by
+  have lift : ∀ {z : W}, Relation.ReflTransGen H.Adj (f u) z →
+      ∃ w, z = f w ∧ G.Reachable u w := by
+    intro z hz
+    induction hz with
+    | refl => exact ⟨u, rfl, SimpleGraph.Reachable.refl u⟩
+    | @tail a c _ hadj ih =>
+        obtain ⟨w, rfl, hw⟩ := ih
+        obtain ⟨w', rfl⟩ := hclosed w c hadj
+        exact ⟨w', rfl, hw.trans (SimpleGraph.Adj.reachable (hreflect w w' hadj))⟩
+  obtain ⟨w, he, hw⟩ := lift ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h)
+  exact (hf he).symm ▸ hw
+
+/-- Reachability between right-side vertices of a graph sum is exactly reachability
+inside the right summand. -/
+theorem reachable_sum_inr_iff
+    {W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) (x y : W) :
+    (G ⊕g H).Reachable (Sum.inr x) (Sum.inr y) ↔ H.Reachable x y := by
+  classical
+  constructor
+  · intro h
+    refine reachable_of_closed_image (G := H) (H := G ⊕g H)
+      Sum.inr (fun _ _ he => Sum.inr.inj he)
+      (fun _ _ ha => SimpleGraph.sum_adj_inr.1 ha) ?_ h
+    intro a z ha
+    cases z with
+    | inl b =>
+        exact False.elim (SimpleGraph.not_adj_sum_inl_inr b a ((G ⊕g H).adj_symm ha))
+    | inr b => exact ⟨b, rfl⟩
+  · intro hreach
+    exact hreach.map SimpleGraph.Embedding.sumInr.toHom
+
+/-- Reachability between left-side vertices of a graph sum is exactly reachability
+inside the left summand. -/
+theorem reachable_sum_inl_iff
+    {W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) (x y : V) :
+    (G ⊕g H).Reachable (Sum.inl x) (Sum.inl y) ↔ G.Reachable x y := by
+  simpa [SimpleGraph.Iso.sumComm] using
+    ((SimpleGraph.Iso.reachable_iff
+      (φ := SimpleGraph.Iso.sumComm (G := G) (H := H))
+      (u := Sum.inl x) (v := Sum.inl y)).symm.trans
+        (SimpleGraph.reachable_sum_inr_iff H G x y))
+
+section FiniteComponents
+
+variable [DecidableEq V]
 
 open Classical in
 /-- The partition of a finite graph's vertex type into connected components. -/
@@ -113,144 +346,6 @@ theorem componentBlock_eq_iff_mem [Fintype V] (G : SimpleGraph V) {B : Finset V}
     G.componentBlock v = B ↔ v ∈ B := by
   change G.componentPartition.part v = B ↔ v ∈ B
   exact G.componentPartition.part_eq_iff_mem hB
-
-omit [DecidableEq V] in
-/-- Adding an edge between already reachable vertices does not alter graph reachability.
--/
-theorem reachable_sup_edge_of_reachable
-    (G : SimpleGraph V) (a b : V)
-    (hab : G.Reachable a b) {u v : V}
-    (h : (G ⊔ SimpleGraph.edge a b).Reachable u v) :
-    G.Reachable u v := by
-  refine h.elim ?_
-  intro p
-  induction p with
-  | nil =>
-      exact SimpleGraph.Reachable.refl _
-  | @cons x y z hxy p ih =>
-      have hxy' : G.Reachable x y := by
-        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) x y).1 hxy with hG | hEdge
-        · exact SimpleGraph.Adj.reachable hG
-        · rcases ((SimpleGraph.edge_adj a b x y).1 hEdge).1 with
-            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact hab
-          · exact hab.symm
-      exact hxy'.trans (ih p.reachable)
-
-omit [DecidableEq V] in
-/-- If a walk from `x` to `a` uses edges of a graph together with the one
-edge `a-b`, then `x` was already connected to `a` or `b` in the original graph. -/
-theorem reachable_one_endpoint_of_reachable_sup_edge
-    (G : SimpleGraph V) (a b x : V)
-    (h : (G ⊔ SimpleGraph.edge a b).Reachable x a) :
-    G.Reachable x a ∨ G.Reachable x b := by
-  have transport {u v : V}
-      (p : (G ⊔ SimpleGraph.edge a b).Walk u v)
-      (hv : G.Reachable v a ∨ G.Reachable v b) :
-      G.Reachable u a ∨ G.Reachable u b := by
-    induction p with
-    | nil =>
-        exact hv
-    | @cons u v w huv p ih =>
-        have htail : G.Reachable v a ∨ G.Reachable v b := ih hv
-        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) u v).1 huv with hG | hedge
-        · rcases htail with ha | hb
-          · exact Or.inl ((SimpleGraph.Adj.reachable hG).trans ha)
-          · exact Or.inr ((SimpleGraph.Adj.reachable hG).trans hb)
-        · rcases ((SimpleGraph.edge_adj a b u v).1 hedge).1 with
-            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact Or.inl (SimpleGraph.Reachable.refl _)
-          · exact Or.inr (SimpleGraph.Reachable.refl _)
-  exact h.elim fun p => transport p (Or.inl (SimpleGraph.Reachable.refl a))
-
-omit [DecidableEq V] in
-/-- When adding one edge makes a graph preconnected, two vertices still disconnected in
-the original graph belong to opposite endpoint components. -/
-theorem endpoints_opposite_sides_of_sup_edge_preconnected
-    (G : SimpleGraph V) (a b s t : V)
-    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
-    (hsep : ¬ G.Reachable s t) :
-    (G.Reachable s a ∧ G.Reachable t b) ∨
-      (G.Reachable s b ∧ G.Reachable t a) := by
-  rcases G.reachable_one_endpoint_of_reachable_sup_edge a b s (hpre s a) with hsa | hsb
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
-    · exact False.elim (hsep (hsa.trans hta.symm))
-    · exact Or.inl ⟨hsa, htb⟩
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
-    · exact Or.inr ⟨hsb, hta⟩
-    · exact False.elim (hsep (hsb.trans htb.symm))
-
-omit [DecidableEq V] in
-/-- If adjoining one edge gives a preconnected graph but two vertices remain
-disconnected without it, every vertex lies in one of their two components. -/
-theorem reachable_side_of_sup_edge_preconnected
-    (G : SimpleGraph V) (a b s t : V)
-    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
-    (hsep : ¬ G.Reachable s t) (v : V) :
-    G.Reachable s v ∨ G.Reachable t v := by
-  rcases G.endpoints_opposite_sides_of_sup_edge_preconnected a b s t hpre hsep with
-    ⟨hsa, htb⟩ | ⟨hsb, hta⟩
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
-    · exact Or.inl (hsa.trans hva.symm)
-    · exact Or.inr (htb.trans hvb.symm)
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
-    · exact Or.inr (hta.trans hva.symm)
-    · exact Or.inl (hsb.trans hvb.symm)
-
-omit [DecidableEq V] in
-/-- A walk reachable from a root cannot use an edge whose two endpoints
-are outside the root's connected component. -/
-theorem reachable_deleteEdges_of_endpoints_outside
-    (G : SimpleGraph V) (removed : Sym2 V)
-    (root a b target : V)
-    (ha : ¬ (G.deleteEdges {removed}).Reachable root a)
-    (hb : ¬ (G.deleteEdges {removed}).Reachable root b)
-    (h : (G.deleteEdges {removed}).Reachable root target) :
-    (G.deleteEdges {s(a, b)}).Reachable root target := by
-  let H := G.deleteEdges {removed}
-  have transport {u v : V} (p : H.Walk u v)
-      (hu : H.Reachable root u) :
-      (G.deleteEdges {s(a, b)}).Reachable u v := by
-    induction p with
-    | nil =>
-        exact SimpleGraph.Reachable.refl _
-    | @cons u v w hadj p ih =>
-        have hv : H.Reachable root v :=
-          hu.trans (SimpleGraph.Adj.reachable hadj)
-        have hadj' : (G.deleteEdges {s(a, b)}).Adj u v := by
-          have hG : G.Adj u v := (SimpleGraph.deleteEdges_adj).1 hadj |>.1
-          apply (SimpleGraph.deleteEdges_adj).2
-          refine ⟨hG, ?_⟩
-          intro hbad
-          have heq : s(u, v) = s(a, b) := Set.mem_singleton_iff.mp hbad
-          rcases (Sym2.eq_iff).1 heq with ⟨hua, _⟩ | ⟨hub, _⟩
-          · exact ha (hua ▸ hu)
-          · exact hb (hub ▸ hu)
-        exact (SimpleGraph.Adj.reachable hadj').trans (ih hv)
-  exact h.elim fun p => transport p (SimpleGraph.Reachable.refl root)
-
-omit [DecidableEq V] in
-/-- Restoring a deleted edge recovers the original graph when that edge is present. -/
-private theorem deleteEdges_singleton_sup_edge_restore
-    (G : SimpleGraph V) (a b : V) (hab : G.Adj a b) :
-    G.deleteEdges {s(a, b)} ⊔ SimpleGraph.edge a b = G := by
-  apply SimpleGraph.ext
-  funext u v
-  apply propext
-  simp only [SimpleGraph.sup_adj, SimpleGraph.deleteEdges_adj]
-  constructor
-  · rintro (⟨h, _⟩ | h)
-    · exact h
-    · rcases ((SimpleGraph.edge_adj a b u v).1 h).1 with
-        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact hab
-      · exact hab.symm
-  · intro h
-    by_cases he : s(u, v) ∈ ({s(a, b)} : Set (Sym2 V))
-    · right
-      exact (SimpleGraph.edge_adj a b u v).2
-        ⟨(Sym2.eq_iff).1 (Set.mem_singleton_iff.mp he), h.ne⟩
-    · exact Or.inl ⟨h, he⟩
 
 /-- The source-side components obtained by deleting two edges that separate the
 same pair of vertices in a finite preconnected graph are nested. -/
@@ -376,30 +471,7 @@ theorem mem_componentBlock_iff_of_reachable [Fintype V]
   rw [G.mem_componentBlock, G.mem_componentBlock]
   exact ⟨fun hu => h.symm.trans hu, fun hv => h.trans hv⟩
 
-omit [DecidableEq V] in
-/-- A path in a subgraph can avoid an edge when both endpoints of the path
-are disconnected from one endpoint of that edge after its deletion in the
-ambient graph. -/
-theorem reachable_inf_deleteEdge_of_not_reachable
-    (G H : SimpleGraph V) (hle : H ≤ G) (a b u v : V)
-    (h : H.Reachable u v)
-    (hu : ¬ (G.deleteEdges {s(a, b)}).Reachable u b)
-    (hv : ¬ (G.deleteEdges {s(a, b)}).Reachable v b) :
-    (H ⊓ G.deleteEdges {s(a, b)}).Reachable u v := by
-  classical
-  have hdrop : H.deleteEdges {s(a, b)} ≤ G.deleteEdges {s(a, b)} :=
-    SimpleGraph.deleteEdges_mono hle
-  obtain ⟨p, hp⟩ := h.exists_isPath
-  have hnot : s(a, b) ∉ p.edges :=
-    hp.isTrail.notMem_edges_of_not_reachable
-      (fun hr => hu (SimpleGraph.Reachable.mono hdrop hr))
-      (fun hr => hv (SimpleGraph.Reachable.mono hdrop hr))
-  have hr : (H.deleteEdges {s(a, b)}).Reachable u v :=
-    (SimpleGraph.reachable_deleteEdges_iff_exists_walk).2 ⟨p, hnot⟩
-  apply SimpleGraph.Reachable.mono _ hr
-  intro x y hadj
-  have hh := SimpleGraph.deleteEdges_adj.mp hadj
-  exact ⟨hh.1, SimpleGraph.deleteEdges_adj.mpr ⟨hle hh.1, hh.2⟩⟩
+end FiniteComponents
 
 /-- If every component of a graph with two distinguished left vertices meets the left sector
 in an even number of vertices, those two vertices must lie in the same component. -/
@@ -431,83 +503,6 @@ theorem reachable_finTwo_of_even_left_components
   have hParity := hEven B
   rw [hExternalSector] at hParity
   simp at hParity
-
-omit [DecidableEq V] in
-/-- If edges preserve the index of a dependent fiber decomposition and each fiber is
-internally reachable, reachability is exactly equality of fiber indices. -/
-theorem reachable_iff_same_fiber
-    {ι : Type*} {W : ι → Type*} (G : SimpleGraph V)
-    (e : V ≃ (Σ i, W i))
-    (hAdj : ∀ a b, G.Adj a b → (e a).1 = (e b).1)
-    (hwithin : ∀ i (u v : W i), G.Reachable (e.symm ⟨i, u⟩) (e.symm ⟨i, v⟩))
-    (a b : V) :
-    G.Reachable a b ↔ (e a).1 = (e b).1 := by
-  constructor
-  · intro h
-    simpa only [Relation.reflTransGen_eq_self] using
-      (Relation.ReflTransGen.lift (p := Eq)
-        (fun x => (e x).1) hAdj a b
-        ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h))
-  · intro h
-    obtain ⟨⟨i, u⟩, ha⟩ := e.symm.surjective a
-    obtain ⟨⟨j, v⟩, hb⟩ := e.symm.surjective b
-    rw [← ha, ← hb] at h ⊢
-    simp only [Equiv.apply_symm_apply] at h
-    subst j
-    exact hwithin i u v
-
-omit [DecidableEq V] in
-/-- Reachability in the image of an injective, adjacency-reflecting map lifts to the
-domain graph when the image is closed under taking adjacent vertices. -/
-theorem reachable_of_closed_image
-    {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-    (f : V → W) (hf : Function.Injective f)
-    (hreflect : ∀ a b, H.Adj (f a) (f b) → G.Adj a b)
-    (hclosed : ∀ a z, H.Adj (f a) z → ∃ b, z = f b)
-    {u v : V} (h : H.Reachable (f u) (f v)) : G.Reachable u v := by
-  have lift : ∀ {z : W}, Relation.ReflTransGen H.Adj (f u) z →
-      ∃ w, z = f w ∧ G.Reachable u w := by
-    intro z hz
-    induction hz with
-    | refl => exact ⟨u, rfl, SimpleGraph.Reachable.refl u⟩
-    | @tail a c _ hadj ih =>
-        obtain ⟨w, rfl, hw⟩ := ih
-        obtain ⟨w', rfl⟩ := hclosed w c hadj
-        exact ⟨w', rfl, hw.trans (SimpleGraph.Adj.reachable (hreflect w w' hadj))⟩
-  obtain ⟨w, he, hw⟩ := lift ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h)
-  exact (hf he).symm ▸ hw
-
-omit [DecidableEq V] in
-/-- Reachability between right-side vertices of a graph sum is exactly reachability
-inside the right summand. -/
-theorem reachable_sum_inr_iff
-    {W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) (x y : W) :
-    (G ⊕g H).Reachable (Sum.inr x) (Sum.inr y) ↔ H.Reachable x y := by
-  classical
-  constructor
-  · intro h
-    refine reachable_of_closed_image (G := H) (H := G ⊕g H)
-      Sum.inr (fun _ _ he => Sum.inr.inj he)
-      (fun _ _ ha => SimpleGraph.sum_adj_inr.1 ha) ?_ h
-    intro a z ha
-    cases z with
-    | inl b =>
-        exact False.elim (SimpleGraph.not_adj_sum_inl_inr b a ((G ⊕g H).adj_symm ha))
-    | inr b => exact ⟨b, rfl⟩
-  · intro hreach
-    exact hreach.map SimpleGraph.Embedding.sumInr.toHom
-
-omit [DecidableEq V] in
-/-- Reachability between left-side vertices of a graph sum is exactly reachability
-inside the left summand. -/
-theorem reachable_sum_inl_iff
-    {W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) (x y : V) :
-    (G ⊕g H).Reachable (Sum.inl x) (Sum.inl y) ↔ G.Reachable x y := by
-  simpa [SimpleGraph.Iso.sumComm] using
-    ((SimpleGraph.Iso.reachable_iff
-      (φ := SimpleGraph.Iso.sumComm (G := G) (H := H))
-      (u := Sum.inl x) (v := Sum.inl y)).symm.trans
-        (SimpleGraph.reachable_sum_inr_iff H G x y))
 
 section AmbientFinset
 
