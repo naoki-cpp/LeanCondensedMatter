@@ -81,7 +81,7 @@ theorem occupationConjugate_dGamma_diagonalOperator [Finite Site] (a : Site → 
   change AlgebraicFock.occupationConjugate _
     (AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (∑ i, a i • Finsupp.matrixUnit i i)) = _
   simp only [map_sum, map_smul, AlgebraicFock.dGammaLinear_apply,
-    occupationConjugate_dGamma_matrixUnit]
+    occupationConjugate_dGamma_matrixUnit, create_comp_annihilate_eq_numberOperator]
   apply Common.linearMap_ext_basisState
   intro n
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.diagonalOperator_single]
