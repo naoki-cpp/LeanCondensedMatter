@@ -184,7 +184,7 @@ theorem orbitalDisplacement_eq :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, orbitalZZero, orbitalZOne,
-      Matrix.mul_apply, Fin.sum_univ_four]
+      Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
 
 /-- The one-particle Hilbert realization of the two real orbitals at two sites. -/
 abbrev OneParticleSpace := EuclideanSpace ℂ (Fin 4)
@@ -289,50 +289,86 @@ private theorem displacement_reverse (i : Fin 2) :
       fin_cases a <;> fin_cases b <;> simp [orbitalZZero]
     simpa [displacement] using h
 
-/-- Any stationary time-reversal-invariant density of this explicit
-spinless two-site Hamiltonian gives microscopic displacement reciprocity
-data. The only remaining hypotheses concern the choice of equilibrium
-state, not the Hamiltonian or displacement parities. -/
-private noncomputable def reciprocityData (Δ t : ℝ)
-    (ρ : DensityOperator OneParticleSpace)
-    (hρ : Commute (system Δ t).hamiltonian.1 ρ.op)
-    (hρT : timeReversal.conjugateOperator ρ.op = ρ.op) :
+/-- The Gibbs state of the actual two-site Hamiltonian is stationary and
+fixed by spinless time reversal. Both facts follow in the finite energy
+eigenbasis, including degeneracies. -/
+private theorem gibbsState_invariant (Δ t β : ℝ) :
+    let H := (system Δ t).hamiltonian
+    let ρ := gibbsState H β
+    Commute H.1 ρ.op ∧ timeReversal.conjugateOperator ρ.op = ρ.op := by
+  intro H ρ
+  let b := H.2.isSymmetric.eigenvectorBasis rfl
+  let E := H.2.isSymmetric.eigenvalues rfl
+  have hE (i : Fin (Module.finrank ℂ OneParticleSpace)) :
+      H.1 (b i) = (E i : ℂ) • b i :=
+    H.2.isSymmetric.apply_eigenvectorBasis rfl i
+  have hρ (i : Fin (Module.finrank ℂ OneParticleSpace)) :
+      ρ.op (b i) =
+        (((spectralTrace (gibbsOp H β))⁻¹ : ℝ) • (Real.exp (-β * E i) : ℂ)) • b i :=
+    gibbsState_apply_eigenvector H β (hE i)
+  constructor
+  · change H.1 * ρ.op = ρ.op * H.1
+    rw [← ContinuousLinearMap.coe_inj]
+    apply b.toBasis.ext
+    intro i
+    change H.1 (ρ.op (b i)) = ρ.op (H.1 (b i))
+    simp only [hρ i, hE i, map_smul, smul_smul]
+    rw [mul_comm]
+  · rw [← ContinuousLinearMap.coe_inj]
+    apply b.toBasis.ext
+    intro i
+    change timeReversal.conjugateOperator ρ.op (b i) = ρ.op (b i)
+    have hH := congrArg (fun A : OneParticleSpace →L[ℂ] OneParticleSpace => A (b i))
+      (hamiltonian_reverse Δ t)
+    change timeReversal (H.1 (timeReversal.symm (b i))) = H.1 (b i) at hH
+    have he : H.1 (timeReversal.symm (b i)) =
+        (E i : ℂ) • timeReversal.symm (b i) := by
+      apply timeReversal.injective
+      rw [hH, hE i, map_smulₛₗ, timeReversal.apply_symm_apply]
+      simp
+    rw [LinearIsometryEquiv.conjugateOperator_apply,
+      gibbsState_apply_eigenvector H β he, map_smulₛₗ,
+      timeReversal.apply_symm_apply, hρ i]
+    simp [RCLike.real_smul_eq_coe_smul (K := ℂ)]
+
+/-- Microscopic Onsager data of the explicit two-site orbital Hamiltonian
+in its finite Gibbs state, with charge and orbital displacement indices. -/
+noncomputable def reciprocityData (Δ t β : ℝ) :
     KuboTimeReversalData Unit (Fin 2) OneParticleSpace where
   reverse := id
   system := fun _ => system Δ t
   hbar := 1
   system_hbar := fun _ => rfl
-  density := fun _ => ρ
-  density_stationary := fun _ => hρ
+  density := fun _ => gibbsState (system Δ t).hamiltonian β
+  density_stationary := fun _ => (gibbsState_invariant Δ t β).1
   timeReversal := timeReversal
   hamiltonian_reverse := fun _ => hamiltonian_reverse Δ t
-  density_reverse := fun _ => hρT
+  density_reverse := fun _ => (gibbsState_invariant Δ t β).2
   observable := fun _ => displacement
   parity := fun i => if i = 0 then 1 else -1
   parity_sign := by intro i; split_ifs <;> simp
   observable_reverse := fun _ => displacement_reverse
 
 /-- Concrete orbital/charge and charge/orbital conjugate-force responses
-for the two-site model obey the negative exchange law. Coordinate one is
-site zero; the measured orbital current is the derivative of its local
+for the two-site Gibbs model obey the negative exchange law. Coordinate one
+is site zero; the measured orbital current is the derivative of its local
 orbital moment, which equals the symmetric position/orbital displacement.
 Both channels include the source-induced contact. This is a longitudinal
-two-site test of reciprocity, not a transverse orbital Hall coefficient. -/
+two-site test of reciprocity, not a transverse orbital Hall coefficient or
+a nonvanishing mixed-response result. -/
 theorem orbitalChargeForceResponse_eq_neg_reverse
-    (Δ t : ℝ) (ρ : DensityOperator OneParticleSpace)
-    (hρ : Commute (system Δ t).hamiltonian.1 ρ.op)
-    (hρT : timeReversal.conjugateOperator ρ.op = ρ.op)
-    (volume : PositiveVolume) (ω η : ℝ) (hη : 0 < η) :
-    let sys := system Δ t
+    (Δ t β : ℝ) (volume : PositiveVolume) (ω η : ℝ) (hη : 0 < η) :
+    let data := reciprocityData Δ t β
+    let sys := data.system ()
     let R := fun i j =>
       (ResponseChannel.ofDisplacement 1 sys.hamiltonian.1
-        (displacement i).1 (displacement j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) 1 ρ.toNormalizedExpectation ω η / (volume.volume : ℂ)
+        (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
+        (freePropagatorGroup sys) 1 (data.density ()).toNormalizedExpectation ω η /
+          (volume.volume : ℂ)
     R 1 0 = -R 0 1 := by
-  intro sys R
-  have h := (reciprocityData Δ t ρ hρ hρT).displacementForceResponse_reverse
-    volume ω η hη () 1 0
-  simpa [reciprocityData, sys, R] using h
+  intro data sys R
+  have h := data.displacementForceResponse_reverse volume ω η hη () 1 0
+  simpa [data, sys, R, reciprocityData] using h
 
 end Reciprocity
 
