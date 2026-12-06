@@ -1,13 +1,15 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Transport.Analysis.FourierGeometry
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 set_option linter.style.header false
 
 /-!
-# Physical two-dimensional polar Fourier transform
+# Physical momentum Fourier phases and polar transform
 
-The angular Fourier–Bessel kernel and its analytic identities are provided by
+The Cartesian phase is defined for arbitrary finite dimension. The two-dimensional
+angular Fourier–Bessel kernel and its analytic identities are provided by
 `Analysis.Fourier.PolarRadialKernels.Core`. This physical adapter relates polar
 momenta to Cartesian Fourier phases and defines the finite-cutoff transform
 with the continuum momentum measure `d²p / (2πℏ)²`.
@@ -24,6 +26,12 @@ noncomputable section
 
 open MeasureTheory
 open scoped Interval ComplexConjugate
+
+/-- Physical finite-dimensional Fourier phase `exp(i p·r / ℏ)` in Cartesian coordinates. -/
+def physicalMomentumFourierPhase {n : ℕ}
+    (hbar : ℝ) (momentum position : Fin n → ℝ) : ℂ :=
+  Complex.exp
+    (Complex.I * ((((dotProduct momentum position) / hbar : ℝ) : ℂ)))
 
 /-- The physical polar Fourier phase at a polar real-space point depends only on the angular
 difference `θ - φ`. -/
