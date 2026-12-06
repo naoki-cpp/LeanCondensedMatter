@@ -37184,7 +37184,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearIsometryEquiv.conjugateOperator_exp",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse",
       "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution"
     ],
@@ -37193,7 +37193,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearIsometryEquiv.conjugateOperator_exp",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse",
       "QuantumTheory.Transport.KuboTimeReversalData.expectation_reverse",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution"
     ],
@@ -56303,8 +56303,7 @@
     "dependents": [
       "QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric",
       "QuantumTheory.Transport.KuboTimeReversalData.contact_expectation_reverse",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
-      "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.adjoint",
@@ -56321,10 +56320,9 @@
     "compiledConsumers": [
       "QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric",
       "QuantumTheory.Transport.KuboTimeReversalData.contact_expectation_reverse",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
-      "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57457,7 +57455,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
@@ -57466,7 +57464,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -63380,7 +63378,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.isStationary_eigenbasisNormalizedExpectation",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.toNormalizedExpectation_apply",
@@ -63391,7 +63389,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.isStationary_eigenbasisNormalizedExpectation",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -98861,7 +98859,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (i j : d) (t : ℝ),\n  QuantumTheory.LinearResponse.commutatorSusceptibility\n      (QuantumTheory.LinearResponse.freePropagatorGroup (data.system m)) (data.system m).hbar\n      (data.density m).toNormalizedExpectation (↑(data.current m i)) (↑(data.current m j)) t 0 =\n    QuantumTheory.LinearResponse.commutatorSusceptibility\n      (QuantumTheory.LinearResponse.freePropagatorGroup (data.system (data.reverse m)))\n      (data.system (data.reverse m)).hbar (data.density (data.reverse m)).toNormalizedExpectation\n      (↑(data.current (data.reverse m) j)) (↑(data.current (data.reverse m) i)) t 0",
+    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (i j : d) (t : ℝ),\n  QuantumTheory.LinearResponse.commutatorSusceptibility\n      (QuantumTheory.LinearResponse.freePropagatorGroup (data.system m)) (data.system m).hbar\n      (data.density m).toNormalizedExpectation (↑(data.observable m i)) (↑(data.observable m j)) t 0 =\n    ↑(data.parity i * data.parity j) *\n      QuantumTheory.LinearResponse.commutatorSusceptibility\n        (QuantumTheory.LinearResponse.freePropagatorGroup (data.system (data.reverse m)))\n        (data.system (data.reverse m)).hbar (data.density (data.reverse m)).toNormalizedExpectation\n        (↑(data.observable (data.reverse m) j)) (↑(data.observable (data.reverse m) i)) t 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -98876,20 +98874,20 @@
     "name": "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse",
     "module": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
     "externalAxioms": [],
-    "docString": "Onsager–Casimir reciprocity of the canonical Kubo commutator\nsusceptibility, without defining another current-specific response kernel. ",
+    "docString": "Onsager--Casimir reciprocity of the canonical commutator susceptibility. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal"
+      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
-      "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.observable_commutator_reverse"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal"
+      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -98906,7 +98904,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (volume : QuantumTheory.Transport.PositiveVolume)\n  (omega eta duration : ℝ),\n  QuantumTheory.Transport.ConductivityTensor.IsOnsagerReciprocal (data.conductivityFamily volume omega eta duration)\n    data.reverse",
+    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (volume : QuantumTheory.Transport.PositiveVolume)\n  (omega eta duration : ℝ),\n  (∀ (i : d), data.parity i = -1) →\n    QuantumTheory.Transport.ConductivityTensor.IsOnsagerReciprocal (data.conductivityFamily volume omega eta duration)\n      data.reverse",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -98921,13 +98919,12 @@
     "name": "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal",
     "module": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
     "externalAxioms": [],
-    "docString": "Onsager–Casimir reciprocity is proved without an eigenbasis pairing\nassumption or a postulated equality of conductivity components. ",
+    "docString": "Ordinary unsigned Onsager reciprocity is the special case in which all\nselected observables have odd parity, including the charge-current family. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse",
-      "QuantumTheory.Transport.KuboTimeReversalData.contact_expectation_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -98947,7 +98944,52 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (i j : d),\n  (data.density m).expectation ↑(data.contact m i j) =\n    (data.density (data.reverse m)).expectation ↑(data.contact (data.reverse m) j i)",
+    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (volume : QuantumTheory.Transport.PositiveVolume)\n  (omega eta duration : ℝ) (m : M) (i j : d),\n  (data.conductivityFamily volume omega eta duration m).component i j =\n    ↑(data.parity i * data.parity j) *\n      (data.conductivityFamily volume omega eta duration (data.reverse m)).component j i",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse",
+    "module": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
+    "externalAxioms": [],
+    "docString": "Finite-time mixed transport coefficients satisfy the signed exchange\nlaw, including the explicit contact. No DC or bulk limit is used. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse",
+      "QuantumTheory.Transport.KuboTimeReversalData.contact_expectation_reverse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (i j : d),\n  (data.density m).expectation ↑(data.contact m i j) =\n    ↑(data.parity i * data.parity j) * (data.density (data.reverse m)).expectation ↑(data.contact (data.reverse m) j i)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -98962,11 +99004,11 @@
     "name": "QuantumTheory.Transport.KuboTimeReversalData.contact_expectation_reverse",
     "module": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
     "externalAxioms": [],
-    "docString": "The physical contact response is reciprocal as a consequence of\noperator covariance and Hermiticity, not a scalar reciprocity axiom. ",
+    "docString": "Contact reciprocity requires the matching operator covariance, rather\nthan following from the measured/source parity alone. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal"
+      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse"
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_star",
@@ -98975,7 +99017,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal"
+      "QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -98992,7 +99034,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (t : ℝ) (A B A' B' : H →L[ℂ] H),\n  IsSelfAdjoint A' →\n    IsSelfAdjoint B' →\n      data.timeReversal.conjugateOperator A = -A' →\n        data.timeReversal.conjugateOperator B = -B' →\n          (data.density m).expectation\n              ((QuantumTheory.LinearResponse.heisenbergEvolution\n                    (QuantumTheory.LinearResponse.freePropagatorGroup (data.system m)) t)\n                  A *\n                B) =\n            (data.density (data.reverse m)).expectation\n              ((QuantumTheory.LinearResponse.heisenbergEvolution\n                    (QuantumTheory.LinearResponse.freePropagatorGroup (data.system (data.reverse m))) t)\n                  B' *\n                A')",
+    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (t : ℝ) (A B A' B' : H →L[ℂ] H) (p q : ℝ),\n  IsSelfAdjoint A' →\n    IsSelfAdjoint B' →\n      data.timeReversal.conjugateOperator A = ↑p • A' →\n        data.timeReversal.conjugateOperator B = ↑q • B' →\n          (data.density m).expectation\n              ((QuantumTheory.LinearResponse.heisenbergEvolution\n                    (QuantumTheory.LinearResponse.freePropagatorGroup (data.system m)) t)\n                  A *\n                B) =\n            ↑(p * q) *\n              (data.density (data.reverse m)).expectation\n                ((QuantumTheory.LinearResponse.heisenbergEvolution\n                      (QuantumTheory.LinearResponse.freePropagatorGroup (data.system (data.reverse m))) t)\n                    B' *\n                  A')",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99004,14 +99046,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
+    "name": "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse",
     "module": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
     "externalAxioms": [],
-    "docString": "Time reversal exchanges the measured and source slots of a two-point\nequilibrium correlation, including the reversal of the time argument\nand its cancellation by stationarity. ",
+    "docString": "Time reversal exchanges two equilibrium correlation slots, with the\nproduct of their real reversal factors. Stationarity cancels time reversal.\nThe factors need not be signs for this algebraic identity. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.observable_commutator_reverse"
     ],
     "dependencies": [
       "LinearIsometryEquiv.conjugateOperator_mul",
@@ -99025,53 +99067,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (i j : d) (t : ℝ),\n  (data.density m).expectation\n      ((QuantumTheory.LinearResponse.heisenbergEvolution\n              (QuantumTheory.LinearResponse.freePropagatorGroup (data.system m)) t)\n            ↑(data.current m i) *\n          ↑(data.current m j) -\n        ↑(data.current m j) *\n          (QuantumTheory.LinearResponse.heisenbergEvolution\n              (QuantumTheory.LinearResponse.freePropagatorGroup (data.system m)) t)\n            ↑(data.current m i)) =\n    (data.density (data.reverse m)).expectation\n      ((QuantumTheory.LinearResponse.heisenbergEvolution\n              (QuantumTheory.LinearResponse.freePropagatorGroup (data.system (data.reverse m))) t)\n            ↑(data.current (data.reverse m) j) *\n          ↑(data.current (data.reverse m) i) -\n        ↑(data.current (data.reverse m) i) *\n          (QuantumTheory.LinearResponse.heisenbergEvolution\n              (QuantumTheory.LinearResponse.freePropagatorGroup (data.system (data.reverse m))) t)\n            ↑(data.current (data.reverse m) j))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse",
-    "module": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
-    "externalAxioms": [],
-    "docString": "The current-current commutator is reciprocal under simultaneous\nreversal of the magnetic controls and exchange of current directions. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse"
-    ],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.expectation_star",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
-      "_private.LeanCondensedMatter.Transport.Reciprocity.Kubo.0.QuantumTheory.Transport.KuboTimeReversalData.star_evolved_of_selfAdjoint"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.observable_commutator_reverse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -99108,7 +99104,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.KuboTimeReversalData.contact_expectation_reverse",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "dependencies": [
       "LinearIsometryEquiv.conjugateOperator_mul",
@@ -99119,9 +99115,54 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.KuboTimeReversalData.contact_expectation_reverse",
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {M : Type u_1} {d : Type u_2} {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H]\n  (data : QuantumTheory.Transport.KuboTimeReversalData M d H) (m : M) (i j : d) (t : ℝ),\n  have A := ↑(data.observable m i);\n  have B := ↑(data.observable m j);\n  have Ap := ↑(data.observable (data.reverse m) i);\n  have Bp := ↑(data.observable (data.reverse m) j);\n  have U := QuantumTheory.LinearResponse.freePropagatorGroup (data.system m);\n  have Up := QuantumTheory.LinearResponse.freePropagatorGroup (data.system (data.reverse m));\n  (data.density m).expectation\n      ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A * B -\n        B * (QuantumTheory.LinearResponse.heisenbergEvolution U t) A) =\n    ↑(data.parity i * data.parity j) *\n      (data.density (data.reverse m)).expectation\n        ((QuantumTheory.LinearResponse.heisenbergEvolution Up t) Bp * Ap -\n          Ap * (QuantumTheory.LinearResponse.heisenbergEvolution Up t) Bp)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.KuboTimeReversalData.observable_commutator_reverse",
+    "module": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
+    "externalAxioms": [],
+    "docString": "The commutator of independently selected observables obeys the\nOnsager--Casimir sign law. Both slots may have different parities. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse",
+      "_private.LeanCondensedMatter.Transport.Reciprocity.Kubo.0.QuantumTheory.Transport.KuboTimeReversalData.star_evolved_of_selfAdjoint"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99201,7 +99242,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "dependencies": [
       "LinearIsometryEquiv.conjugateOperator_mul",
@@ -99211,7 +99252,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -192774,15 +192815,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
-      "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse",
+      "QuantumTheory.Transport.KuboTimeReversalData.observable_commutator_reverse"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse_of_odd",
-      "QuantumTheory.Transport.KuboTimeReversalData.current_commutator_reverse"
+      "QuantumTheory.Transport.KuboTimeReversalData.correlation_reverse",
+      "QuantumTheory.Transport.KuboTimeReversalData.observable_commutator_reverse"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
