@@ -350,6 +350,64 @@ theorem completedPhaseMultiplier_basisState
   exact completedBoundedDiagonalOperator_basisState phase zero_le_one
     (completedPhaseMultiplier_bound phase hphase) c
 
+/-! ## Diagonal-domain transport under masked coordinate shifts -/
+
+section DiagonalShift
+
+/-- A masked coordinate permutation with unit-modulus coefficients and a constant weight shift
+preserves the maximal diagonal domain. -/
+theorem mem_completedDiagonalDomain_of_maskedReindex
+    (w : Config → ℂ) (e : Config ≃ Config) (p : Config → Prop)
+    [DecidablePred p] (a : Config → ℂ) (c : ℂ)
+    (A : CompletedFock Config →L[ℂ] CompletedFock Config)
+    (hA : ∀ ψ n, A ψ n = if p n then a n * ψ (e n) else 0)
+    (hshift : ∀ n, p n → w n = w (e n) + c)
+    (ha : ∀ n, ‖a n‖ = 1) {ψ : CompletedFock Config}
+    (hψ : ψ ∈ completedDiagonalDomain w) :
+    A ψ ∈ completedDiagonalDomain w := by
+  rw [mem_completedDiagonalDomain_iff]
+  have hmem := mem_completedDiagonalDomain_add_const w c hψ
+  have hout := lp.memℓp
+    (completedReindex e (completedDiagonalOperator (fun n => w n + c) ⟨ψ, hmem⟩))
+  exact hout.mono' fun n => by
+    rw [completedReindex_apply, completedDiagonalOperator_apply, hA]
+    by_cases hn : p n
+    · rw [ite_eq_left hn, hshift n hn]
+      simp [norm_mul, ha n]
+    · simp [hn]
+
+/-- On an invariant diagonal domain, the commutator with a masked coordinate permutation is
+its constant weight shift times the original map. The commutator is an identity of linear
+maps on that domain, not a product of unrestricted unbounded operators. -/
+theorem completedDiagonalOperator_commutator_of_maskedReindex
+    (w : Config → ℂ) (e : Config ≃ Config) (p : Config → Prop)
+    [DecidablePred p] (a : Config → ℂ) (c : ℂ)
+    (A : CompletedFock Config →L[ℂ] CompletedFock Config)
+    (hA : ∀ ψ n, A ψ n = if p n then a n * ψ (e n) else 0)
+    (hshift : ∀ n, p n → w n = w (e n) + c)
+    (hdom : ∀ ψ ∈ (completedDiagonalOperator w).domain, A ψ ∈ (completedDiagonalOperator w).domain) :
+    (completedDiagonalOperator w).toFun.comp
+        (A.toLinearMap.restrict (p := (completedDiagonalOperator w).domain)
+          (q := (completedDiagonalOperator w).domain) hdom) -
+      A.toLinearMap.comp (completedDiagonalOperator w).toFun =
+      c • (A.toLinearMap.comp ((completedDiagonalOperator w).domain).subtype) := by
+  apply LinearMap.ext
+  intro ψ
+  apply lp.ext
+  funext n
+  change w n * A (ψ : CompletedFock Config) n -
+    A ((completedDiagonalOperator w).toFun ψ) n =
+      c * A (ψ : CompletedFock Config) n
+  simp only [hA]
+  by_cases hn : p n
+  · simp only [ite_eq_left hn]
+    rw [show (completedDiagonalOperator w).toFun ψ (e n) =
+      w (e n) * (ψ : CompletedFock Config) (e n) from rfl, hshift n hn]
+    ring
+  · simp [hn]
+
+end DiagonalShift
+
 end
 end Common
 end SecondQuantization
