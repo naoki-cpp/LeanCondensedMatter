@@ -188,7 +188,8 @@ noncomputable def ExternalInsertionDiagram.slotCongrEquiv (e : ↥T ≃ ↥U) :
     · change (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
         (externalInsertionLegCongr (E := E) e.symm).symm = d.pairing
       rw [externalInsertionLegCongr_symm]
-      simp
+      exact (PairingOn.transportEquiv
+        (externalInsertionLegCongr (E := E) e)).apply_symm_apply d.pairing
   right_inv d := by
     refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
     · simp [ExternalInsertionDiagram.slotCongr]
