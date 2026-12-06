@@ -1,4 +1,4 @@
-import Mathlib.Algebra.Algebra.Bilinear
+import LeanCondensedMatter.Math.Algebra.ScalarExchange
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Module
@@ -20,25 +20,20 @@ variable {K : Type*} [Field K]
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- The symmetric product as a bilinear map on an algebra. -/
-noncomputable def symmetrizedProductBilinear
-    (A : Type*) [Ring A] [Algebra K A] :
+/-- The symmetric product is half the exchange bracket at sign `-1`, as a bilinear map. -/
+noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A] :
     A →ₗ[K] A →ₗ[K] A :=
-  (1 / 2 : K) • (LinearMap.mul K A + (LinearMap.mul K A).flip)
-
-/-- Symmetric multiplication obtained by evaluating the bilinear map. -/
-noncomputable abbrev symmetrizedProduct {A : Type*} [Ring A] [Algebra K A]
-    (a b : A) : A :=
-  symmetrizedProductBilinear (K := K) A a b
+  (1 / 2 : K) • ScalarExchange.zetaCommutator (-1 : K)
 
 theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
-    symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) :=
-  rfl
+    symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) := by
+  simp [symmetrizedProduct, ScalarExchange.zetaCommutator_eq]
 
 @[simp]
 theorem symmetrizedProduct_apply {W : Type*} [AddCommGroup W] [Module K W]
     (A B : W →ₗ[K] W) (v : W) :
-    symmetrizedProduct (K := K) A B v = (1 / 2 : K) • (A (B v) + B (A v)) :=
+    symmetrizedProduct (K := K) A B v = (1 / 2 : K) • (A (B v) + B (A v)) := by
+  rw [symmetrizedProduct_eq]
   rfl
 
 section Algebra

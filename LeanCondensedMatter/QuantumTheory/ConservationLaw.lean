@@ -58,10 +58,10 @@ theorem heisenbergEvolution_symmetrizedProduct
         LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergEvolution ℏ h B) := by
   simp only [heisenbergEvolution_apply, LinearMap.lie_symmetrizedProduct, smul_add]
   have hleft :=
-    (((LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip B).map_smul
+    (((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip B).map_smul
       (heisenbergScale ℏ) ⁅h, A⁆).symm
   have hright :=
-    ((LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜 A).map_smul
+    ((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜) A).map_smul
       (heisenbergScale ℏ) ⁅h, B⁆).symm
   exact congrArg₂ (· + ·) hleft hright
 
