@@ -67,21 +67,21 @@ theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
     (ε : Mode → ℝ) (β μ : ℝ) (e : Fin (2 * n) ≃o α)
     (fields : α → TimedField Mode) :
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-        (List.prod (List.ofFn (fun p => timedFieldOperator ε (fields (e p))))) =
+        (List.prod (List.ofFn (fun p => timedFieldOperator ε (fields (e.toEquiv p))))) =
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight Common.Statistics.fermion)
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ (fields a) (fields b)) := by
   let data := Common.BlochDeDominicis.finiteGibbsExpectationRecursion
     Common.Statistics.fermion (fermionEnergy (fun i => ε i - μ)) β
-  have h : data.admissible n (fun p => timedFieldOperator ε (fields (e p))) := by
-    refine ⟨(fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e p)).label),
-      (fun a b => timedFieldCommutatorCoeff ε (fields (e a)) (fields (e b))),
-      (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields (e p))),
-      (fun a b _ => zetaCommutator_timedFieldOperator ε (fields (e a)) (fields (e b))), ?_⟩
+  have h : data.admissible n (fun p => timedFieldOperator ε (fields (e.toEquiv p))) := by
+    refine ⟨(fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label),
+      (fun a b => timedFieldCommutatorCoeff ε (fields (e.toEquiv a)) (fields (e.toEquiv b))),
+      (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields (e.toEquiv p))),
+      (fun a b _ => zetaCommutator_timedFieldOperator ε (fields (e.toEquiv a)) (fields (e.toEquiv b))), ?_⟩
     intro p
     simpa [Common.Statistics.zetaInt_fermion] using
       Complex.one_add_exp_ofReal_ne_zero
-        (Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e p)).label * β)
+        (Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label * β)
   exact data.bloch_de_dominicis_orderIso e (fun p => timedFieldOperator ε (fields p)) h
 
 /-- Grand-canonical finite free-fermion Wick expansion in consecutive positions. -/
