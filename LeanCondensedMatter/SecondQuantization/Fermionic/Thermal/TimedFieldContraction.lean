@@ -84,18 +84,5 @@ theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
         (Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label * β)
   exact data.bloch_de_dominicis_orderIso e (fun p => timedFieldOperator ε (fields p)) h
 
-/-- Grand-canonical finite free-fermion Wick expansion in consecutive positions. -/
-theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairing
-    (ε : Mode → ℝ) (β μ : ℝ) (n : ℕ) (fields : Fin (2 * n) → TimedField Mode) :
-    Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-        (List.prod (List.ofFn (fun p => timedFieldOperator ε (fields p)))) =
-      ∑ pairing : Pairing n,
-        pairing.evaluation (pairing.weight Common.Statistics.fermion)
-          (fun a b => Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-            ((timedFieldOperator ε (fields a)).comp
-              (timedFieldOperator ε (fields b)))) :=
-  grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
-    ε β μ (OrderIso.refl (Fin (2 * n))) fields
-
 end Fermionic
 end SecondQuantization
