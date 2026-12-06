@@ -1,4 +1,7 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.Diagram
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Data.Fintype.EquivFin
 
 set_option linter.style.header false
 
@@ -29,21 +32,21 @@ namespace Common
 variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
 
 /-- Cut one particular pair in the shared pairing vertex graph. -/
-noncomputable abbrev TwoPointDiagram.vertexGraphWithoutPropagator
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (cut : Fin (2 * (2 * S.card + 1))) : SimpleGraph (TwoPointVertex S) :=
-  d.pairing.vertexGraphWithoutPair twoPointVertexOfLeg cut
+noncomputable abbrev ExternalInsertionDiagram.vertexGraphWithoutPropagator
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (cut : Fin (2 * (2 * S.card + 1))) : SimpleGraph (ExternalInsertionVertex 1 S) :=
+  d.pairing.vertexGraphWithoutPair (externalInsertionVertexOfLeg (E := 1)) cut
 
 /-- A propagator is internal when both of its endpoints are interaction vertices. -/
-def TwoPointDiagram.IsInternalPropagator
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+def ExternalInsertionDiagram.IsInternalPropagator
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (leg : Fin (2 * (2 * S.card + 1))) : Prop :=
-  (∃ v : ↥S, twoPointVertexOfLeg leg = Sum.inr v) ∧
-    (∃ w : ↥S, twoPointVertexOfLeg (d.pairing.partner leg) = Sum.inr w)
+  (∃ v : ↥S, (externalInsertionVertexOfLeg (E := 1)) leg = Sum.inr v) ∧
+    (∃ w : ↥S, (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner leg) = Sum.inr w)
 
 /-- Internal-propagator membership is independent of the chosen end of the paired line. -/
-theorem TwoPointDiagram.isInternalPropagator_partner_iff
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.isInternalPropagator_partner_iff
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (cut : Fin (2 * (2 * S.card + 1))) :
     d.IsInternalPropagator (d.pairing.partner cut) ↔
       d.IsInternalPropagator cut := by
@@ -58,9 +61,9 @@ theorem TwoPointDiagram.isInternalPropagator_partner_iff
 
 /-- A connected two-point diagram is one-particle reducible when cutting one internal
 propagator disconnects its external vertices. -/
-def TwoPointDiagram.IsOneParticleReducible
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S) : Prop :=
-  d.IsExternallyConnected ∧
+def ExternalInsertionDiagram.IsOneParticleReducible
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S) : Prop :=
+  d.vertexGraph.Preconnected ∧
     ∃ cut : Fin (2 * (2 * S.card + 1)),
       d.IsInternalPropagator cut ∧
         ¬ (d.vertexGraphWithoutPropagator cut).Reachable
@@ -68,9 +71,9 @@ def TwoPointDiagram.IsOneParticleReducible
 
 /-- A proper one-particle-irreducible two-point diagram: a nontrivial externally connected
 diagram that stays externally connected after cutting *any internal propagator*. -/
-def TwoPointDiagram.IsOneParticleIrreducible
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S) : Prop :=
-  S.Nonempty ∧ d.IsExternallyConnected ∧
+def ExternalInsertionDiagram.IsOneParticleIrreducible
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S) : Prop :=
+  S.Nonempty ∧ d.vertexGraph.Preconnected ∧
     ∀ cut : Fin (2 * (2 * S.card + 1)),
       d.IsInternalPropagator cut →
         (d.vertexGraphWithoutPropagator cut).Reachable
@@ -78,10 +81,10 @@ def TwoPointDiagram.IsOneParticleIrreducible
 
 /-- Among nonempty externally connected two-point diagrams, proper 1PI is precisely
 the absence of an external-separating internal propagator. -/
-theorem TwoPointDiagram.isOneParticleIrreducible_iff_not_isOneParticleReducible
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S) :
+theorem ExternalInsertionDiagram.isOneParticleIrreducible_iff_not_isOneParticleReducible
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S) :
     d.IsOneParticleIrreducible ↔
-      S.Nonempty ∧ d.IsExternallyConnected ∧ ¬ d.IsOneParticleReducible := by
+      S.Nonempty ∧ d.vertexGraph.Preconnected ∧ ¬ d.IsOneParticleReducible := by
   constructor
   · rintro ⟨hne, hconnected, hcuts⟩
     refine ⟨hne, hconnected, ?_⟩
@@ -92,23 +95,6 @@ theorem TwoPointDiagram.isOneParticleIrreducible_iff_not_isOneParticleReducible
     intro cut hinternal
     by_contra hseparates
     exact hnotReducible ⟨hconnected, cut, hinternal, hseparates⟩
-
-/-- Every proper 1PI two-point diagram is externally connected and hence vacuum-free. -/
-theorem TwoPointDiagram.IsOneParticleIrreducible.isExternallyConnected
-    {d : TwoPointDiagram ExternalLabel InternalLabel N S}
-    (h : d.IsOneParticleIrreducible) : d.IsExternallyConnected :=
-  h.2.1
-
-/-- Proper one-particle-irreducible two-point diagrams, with vertex labels and pairing retained. -/
-def OneParticleIrreducibleTwoPointDiagram
-    (ExternalLabel InternalLabel : Type*) (N : ℕ) (S : Finset (Fin N)) : Type _ :=
-  {d : TwoPointDiagram ExternalLabel InternalLabel N S // d.IsOneParticleIrreducible}
-
-noncomputable instance OneParticleIrreducibleTwoPointDiagram.instFintype
-    [Fintype ExternalLabel] [Fintype InternalLabel] :
-    Fintype (OneParticleIrreducibleTwoPointDiagram ExternalLabel InternalLabel N S) :=
-  Fintype.ofFinite {d : TwoPointDiagram ExternalLabel InternalLabel N S //
-    d.IsOneParticleIrreducible}
 
 end Common
 end SecondQuantization

@@ -12,8 +12,7 @@ interaction vertices.  The parameter `E` represents `2 * E` one-legged external 
 total number of legs is automatically even and the existing ordered `Pairing` API applies without
 an additional parity witness.
 
-At `E = 1`, this core has two external insertions and therefore the same external/interaction
-shape as the established two-point diagram data; the two representations remain independent.
+At `E = 1`, this core directly represents two-point diagrams without a separate diagram type.
 Odd external sectors are not represented by this paired-diagram type; a fermionic application that
 needs them should prove the corresponding vanishing statement separately rather than weakening the
 pairing invariant.
