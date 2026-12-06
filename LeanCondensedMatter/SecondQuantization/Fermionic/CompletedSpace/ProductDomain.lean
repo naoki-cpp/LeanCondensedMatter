@@ -23,7 +23,11 @@ open scoped ENNReal
 
 noncomputable section
 
-variable {Mode : Type*} [LinearOrder Mode]
+variable {Mode : Type*}
+
+section Toggle
+
+variable [DecidableEq Mode]
 
 /-- Removing an occupied mode lowers the free occupation energy by exactly that one-particle
 energy. -/
@@ -70,6 +74,10 @@ private theorem mem_completedFreeHamiltonianDomain_of_toggle_bound
     rw [Common.completedReindex_apply, toggleOccupationEquiv_apply,
       Common.completedDiagonalOperator_apply]
     exact hbound n
+
+end Toggle
+
+variable [LinearOrder Mode]
 
 /-- Bounded fermionic creation preserves the maximal domain of the completed free Hamiltonian. -/
 theorem completedCreate_mem_completedFreeHamiltonianDomain
