@@ -112,6 +112,7 @@ theorem correlation_reverse (m : M) (t : ℝ)
       c • (heisenbergEvolution U (-t) A' * B') := by
     rw [data.timeReversal.conjugateOperator_mul, data.transform_heisenbergEvolution, hTA, hTB]
     simp only [U, c, map_smul, smul_mul_assoc, mul_smul_comm, smul_smul, Complex.ofReal_mul]
+    rw [mul_comm (q : ℂ) (p : ℂ)]
   have hAstar : star (heisenbergEvolution U (-t) A') =
       heisenbergEvolution U (-t) A' :=
     star_evolved_of_selfAdjoint _ A' hA (-t)
@@ -177,10 +178,13 @@ theorem observable_commutator_reverse (m : M) (i j : d) (t : ℝ) :
         c * (data.density (data.reverse m)).expectation
           (Ap * heisenbergEvolution Up t Bp) := by
     have h := congrArg star hfirst
-    simp only [star_mul, ← DensityOperator.expectation_star, hBst, hApst, hc,
-      star_evolved_of_selfAdjoint (data.system m) A (data.observable m i).2 t,
+    have hAst : star (heisenbergEvolution U t A) = heisenbergEvolution U t A :=
+      star_evolved_of_selfAdjoint (data.system m) A (data.observable m i).2 t
+    have hBpst : star (heisenbergEvolution Up t Bp) = heisenbergEvolution Up t Bp :=
       star_evolved_of_selfAdjoint (data.system (data.reverse m)) Bp
-        (data.observable (data.reverse m) j).2 t] at h
+        (data.observable (data.reverse m) j).2 t
+    simp only [star_mul, ← DensityOperator.expectation_star, hBst, hApst, hc,
+      hAst, hBpst] at h
     exact h.trans (mul_comm _ _)
   rw [map_sub, map_sub, hfirst, hsecond]
   change c * _ - c * _ = c * (_ - _)
@@ -263,6 +267,8 @@ theorem conductivityFamily_reverse
     rw [← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro t ht
+    change adiabaticFrequencyPhase omega eta t * K t =
+      c * (adiabaticFrequencyPhase omega eta t * K' t)
     rw [hK t]
     ring
   change (finiteTimeAdiabaticTransform K omega eta duration +
