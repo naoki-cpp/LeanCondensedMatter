@@ -186,8 +186,7 @@ theorem orbitalDisplacement_eq :
       orbitalZZero := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, orbitalZZero, orbitalZOne,
-      Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, orbitalZZero, orbitalZOne] <;> ring
 
 /-- For the chosen site coordinate, the proper orbital current contains
 the onsite crystal-field torque in addition to the oriented bond transport.
@@ -260,7 +259,7 @@ private theorem conjugate_matrixOperator (A B : OrbitalMatrix)
 
 private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpace where
   hamiltonian := ⟨matrixOperator (hamiltonian Δ t), by
-    apply IsSelfAdjoint.map _ matrixOperator
+    apply IsSelfAdjoint.map matrixOperator
     apply Matrix.IsHermitian.isSelfAdjoint
     apply Matrix.IsHermitian.ext
     intro i j
@@ -279,14 +278,14 @@ private theorem hamiltonian_reverse (Δ t : ℝ) :
 private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace :=
   if i = 0 then
     ⟨matrixOperator chargeProjectorZero, by
-      apply IsSelfAdjoint.map _ matrixOperator
+      apply IsSelfAdjoint.map matrixOperator
       apply Matrix.IsHermitian.isSelfAdjoint
       apply Matrix.IsHermitian.ext
       intro a b
       fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]⟩
   else
     ⟨matrixOperator orbitalZZero, by
-      apply IsSelfAdjoint.map _ matrixOperator
+      apply IsSelfAdjoint.map matrixOperator
       apply Matrix.IsHermitian.isSelfAdjoint
       apply Matrix.IsHermitian.ext
       intro a b
@@ -294,12 +293,14 @@ private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace
 
 private theorem displacement_reverse (i : Fin 2) :
     timeReversal.conjugateOperator (displacement i).1 =
-      ((if i = 0 then (1 : ℝ) else -1) : ℂ) • (displacement i).1 := by
+      Complex.ofReal (if i = 0 then (1 : ℝ) else -1) • (displacement i).1 := by
   fin_cases i
-  · simp only [displacement, if_pos rfl, Complex.ofReal_one, one_smul]
-    apply conjugate_matrixOperator
-    intro a b
-    fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]
+  · have h : timeReversal.conjugateOperator (matrixOperator chargeProjectorZero) =
+        matrixOperator chargeProjectorZero := by
+      apply conjugate_matrixOperator
+      intro a b
+      fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]
+    simpa [displacement] using h
   · have h : timeReversal.conjugateOperator (matrixOperator orbitalZZero) =
         matrixOperator (-orbitalZZero) := by
       apply conjugate_matrixOperator
@@ -307,22 +308,32 @@ private theorem displacement_reverse (i : Fin 2) :
       fin_cases a <;> fin_cases b <;> simp [orbitalZZero]
     simpa [displacement] using h
 
-/-- The Gibbs state of the actual two-site Hamiltonian is stationary and
-fixed by spinless time reversal. Both facts follow in the finite energy
-eigenbasis, including degeneracies. -/
-private theorem gibbsState_invariant (Δ t β : ℝ) :
-    let H := (system Δ t).hamiltonian
-    let ρ := gibbsState H β
-    Commute H.1 ρ.op ∧ timeReversal.conjugateOperator ρ.op = ρ.op := by
-  intro H ρ
+/-- Stationarity and antiunitary invariance of the finite Gibbs density
+follow from the energy eigenvector identities, including degeneracies.
+Keep the Hilbert space abstract here to avoid unfolding the concrete
+coordinate representation during the spectral proof. -/
+private theorem gibbsState_invariant
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    [Nontrivial K] [FiniteDimensional ℂ K]
+    (H : Observable K) (Θ : K ≃ₗᵢ⋆[ℂ] K)
+    (hT : Θ.conjugateOperator H.1 = H.1) (β : ℝ) :
+    Commute H.1 (gibbsState H β).op ∧
+      Θ.conjugateOperator (gibbsState H β).op = (gibbsState H β).op := by
+  let ρ := gibbsState H β
   let b := H.2.isSymmetric.eigenvectorBasis rfl
   let E := H.2.isSymmetric.eigenvalues rfl
-  have hE (i : Fin (Module.finrank ℂ OneParticleSpace)) :
+  have hE (i : Fin (Module.finrank ℂ K)) :
       H.1 (b i) = (E i : ℂ) • b i :=
     H.2.isSymmetric.apply_eigenvectorBasis rfl i
-  have hρ (i : Fin (Module.finrank ℂ OneParticleSpace)) :
-      ρ.op (b i) =
-        (((spectralTrace (gibbsOp H β))⁻¹ : ℝ) • (Real.exp (-β * E i) : ℂ)) • b i :=
+  let c (i : Fin (Module.finrank ℂ K)) : ℂ :=
+    (((spectralTrace (gibbsOp H β))⁻¹ : ℝ) • (Real.exp (-β * E i) : ℂ))
+  have hc (i : Fin (Module.finrank ℂ K)) : (starRingEnd ℂ) (c i) = c i := by
+    dsimp only [c]
+    rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul]
+    simp only [starRingEnd_apply, star_mul, RCLike.star_def, Complex.conj_ofReal]
+    ring
+  have hρ (i : Fin (Module.finrank ℂ K)) :
+      ρ.op (b i) = c i • b i :=
     gibbsState_apply_eigenvector H β (hE i)
   constructor
   · change H.1 * ρ.op = ρ.op * H.1
@@ -332,22 +343,21 @@ private theorem gibbsState_invariant (Δ t β : ℝ) :
     change H.1 (ρ.op (b i)) = ρ.op (H.1 (b i))
     simp only [hρ i, hE i, map_smul, smul_smul]
     rw [mul_comm]
-  · rw [← ContinuousLinearMap.coe_inj]
+  · change Θ.conjugateOperator ρ.op = ρ.op
+    rw [← ContinuousLinearMap.coe_inj]
     apply b.toBasis.ext
     intro i
-    change timeReversal.conjugateOperator ρ.op (b i) = ρ.op (b i)
-    have hH := congrArg (fun A : OneParticleSpace →L[ℂ] OneParticleSpace => A (b i))
-      (hamiltonian_reverse Δ t)
-    change timeReversal (H.1 (timeReversal.symm (b i))) = H.1 (b i) at hH
-    have he : H.1 (timeReversal.symm (b i)) =
-        (E i : ℂ) • timeReversal.symm (b i) := by
-      apply timeReversal.injective
-      rw [hH, hE i, map_smulₛₗ, timeReversal.apply_symm_apply]
-      simp
-    rw [LinearIsometryEquiv.conjugateOperator_apply,
-      gibbsState_apply_eigenvector H β he, map_smulₛₗ,
-      timeReversal.apply_symm_apply, hρ i]
-    simp [RCLike.real_smul_eq_coe_smul (K := ℂ)]
+    change Θ.conjugateOperator ρ.op (b i) = ρ.op (b i)
+    have hH := congrArg (fun A : K →L[ℂ] K => A (b i)) hT
+    change Θ (H.1 (Θ.symm (b i))) = H.1 (b i) at hH
+    have he : H.1 (Θ.symm (b i)) = (E i : ℂ) • Θ.symm (b i) := by
+      apply Θ.injective
+      rw [hH, hE i, map_smulₛₗ, Θ.apply_symm_apply]
+      rw [show (starRingEnd ℂ) (E i : ℂ) = (E i : ℂ) from Complex.conj_ofReal _]
+    have hp : ρ.op (Θ.symm (b i)) = c i • Θ.symm (b i) :=
+      gibbsState_apply_eigenvector H β he
+    rw [LinearIsometryEquiv.conjugateOperator_apply, hp, map_smulₛₗ,
+      Θ.apply_symm_apply, hc i, hρ i]
 
 /-- Microscopic Onsager data of the explicit two-site orbital Hamiltonian
 in its finite Gibbs state, with charge and orbital displacement indices. -/
@@ -358,14 +368,18 @@ noncomputable def reciprocityData (Δ t β : ℝ) :
   hbar := 1
   system_hbar := fun _ => rfl
   density := fun _ => gibbsState (system Δ t).hamiltonian β
-  density_stationary := fun _ => (gibbsState_invariant Δ t β).1
+  density_stationary := fun _ => (gibbsState_invariant (system Δ t).hamiltonian
+    timeReversal (hamiltonian_reverse Δ t) β).1
   timeReversal := timeReversal
   hamiltonian_reverse := fun _ => hamiltonian_reverse Δ t
-  density_reverse := fun _ => (gibbsState_invariant Δ t β).2
+  density_reverse := fun _ => (gibbsState_invariant (system Δ t).hamiltonian
+    timeReversal (hamiltonian_reverse Δ t) β).2
   observable := fun _ => displacement
   parity := fun i => if i = 0 then 1 else -1
   parity_sign := by intro i; split_ifs <;> simp
-  observable_reverse := fun _ => displacement_reverse
+  observable_reverse := by
+    intro m i
+    exact displacement_reverse i
 
 /-- Concrete orbital/charge and charge/orbital conjugate-force responses
 for the two-site Gibbs model obey the negative exchange law. Coordinate one
@@ -379,14 +393,19 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
     let data := reciprocityData Δ t β
     let sys := data.system ()
     let R := fun i j =>
-      (ResponseChannel.ofDisplacement 1 sys.hamiltonian.1
+      (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) 1 (data.density ()).toNormalizedExpectation ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedExpectation ω η /
           (volume.volume : ℂ)
     R 1 0 = -R 0 1 := by
   intro data sys R
   have h := data.displacementForceResponse_reverse volume ω η hη () 1 0
-  simpa [data, sys, R, reciprocityData] using h
+  change R 1 0 = ((data.parity 1 * data.parity 0 : ℝ) : ℂ) * R 0 1 at h
+  have hsign : ((data.parity 1 * data.parity 0 : ℝ) : ℂ) = -1 := by
+    change Complex.ofReal ((-1 : ℝ) * 1) = -1
+    norm_num
+  rw [hsign, neg_one_mul] at h
+  exact h
 
 end Reciprocity
 
