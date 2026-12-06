@@ -81,6 +81,26 @@ noncomputable def wickDiagramAmplitude
     .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0) d β
 
+/-- Continuity of the ordered fermionic evaluation for arbitrary finite local leg types. -/
+private theorem continuous_orderedFermionPairingEvaluation
+    {Label : Type*} {Leg : Label → Type*}
+    [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
+    (legs : ∀ q, Leg q → Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)
+    {S : Finset (Fin N)} (d : VertexDiagram Leg S) {k : ℕ} (order : Fin k ≃ ↥S) :
+    Continuous (Common.orderedVertexPairingEvaluation .fermion
+      (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
+      (grandCanonicalTimedFieldPairContraction ε β 0) d order) := by
+  let x := VertexDiagram.orderedDataEquiv order d
+  let p : PairingOn (Lex (Σ i : Fin k, Leg (x.1 i))) := x.2
+  change Continuous (fun τ : Fin k → ℝ =>
+    p.evaluation (p.weight .fermion)
+      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
+        ⟨τ a.1, legs (x.1 a.1) a.2⟩ ⟨τ b.1, legs (x.1 b.1) b.2⟩))
+  exact continuous_grandCanonicalTimedFieldPairingEvaluation
+    (X := Fin k → ℝ) (α := Lex (Σ i : Fin k, Leg (x.1 i)))
+    ε β 0 p (p.weight .fermion) (fun a => legs (x.1 a.1) a.2)
+    (fun a τ => τ a.1) (fun a => continuous_apply a.1)
+
 /-- The fermionic field-vertex Wick amplitude as a multiplicative weight on the shared connected
 vertex-diagram decomposition. -/
 noncomputable def wickDiagramMultiplicativeWeight
@@ -95,13 +115,8 @@ noncomputable def wickDiagramMultiplicativeWeight
     g (fun _ _ => 1) (fun _ => continuous_const)
     .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
-    (fun {_} d order => by
-      unfold Common.orderedVertexPairingEvaluation
-      exact continuous_grandCanonicalTimedFieldPairingEvaluation ε β 0
-        (VertexDiagram.orderedDataEquiv order d).2
-        ((VertexDiagram.orderedDataEquiv order d).2.weight .fermion)
-        (fun p => legs (d.vertexLabel (order p.1)) p.2)
-        (fun p τ => τ p.1) (fun p => continuous_apply _)) β
+    (fun {_} d order => continuous_orderedFermionPairingEvaluation
+      (Leg := fun _ : Label => Fin (2 * r)) legs ε β d order) β
 
 end Fermionic
 end SecondQuantization
