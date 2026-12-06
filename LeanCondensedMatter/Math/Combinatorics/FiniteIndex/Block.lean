@@ -2,6 +2,8 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.List.OfFn
 import Mathlib.Order.Sigma
+import Mathlib.Data.Fintype.Sigma
+import Mathlib.Data.Finset.Sort
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 set_option linter.style.header false
@@ -56,6 +58,19 @@ theorem prod_ofFn_blockEquiv {α : Type*} [Monoid α] {total n k : ℕ}
       (List.ofFn fun i => (List.ofFn (f i)).prod).prod := by
   rw [ofFn_blockEquiv h, List.prod_flatten, List.map_ofFn]
   rfl
+
+/-- Increasing enumeration of a dependent block family with the specified total size. -/
+noncomputable def dependentBlockOrderIso {n total : ℕ} (size : Fin n → ℕ)
+    (h : (∑ i, size i) = total) : Fin total ≃o Lex (Σ i : Fin n, Fin (size i)) :=
+  let I := Lex (Σ i : Fin n, Fin (size i))
+  let S : Finset I := Finset.univ
+  (S.orderIsoOfFin (by
+    change (Finset.univ : Finset I).card = total
+    rw [Finset.card_univ,
+      Fintype.card_congr (ofLex : I ≃ (Σ i : Fin n, Fin (size i))), Fintype.card_sigma]
+    simpa only [Fintype.card_fin] using h)).trans
+    { toEquiv := Equiv.subtypeUnivEquiv (fun x : I => Finset.mem_univ x)
+      map_rel_iff' := Iff.rfl }
 
 /-- Enumerating a dependent block family in lexicographic order concatenates its local
 lists. The result is independent of the increasing enumeration used, including empty blocks. -/
