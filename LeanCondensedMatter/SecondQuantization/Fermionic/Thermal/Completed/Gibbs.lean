@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
-import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Core
+import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators
 
 set_option linter.style.header false
 
