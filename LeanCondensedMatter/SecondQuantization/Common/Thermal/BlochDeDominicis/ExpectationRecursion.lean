@@ -105,17 +105,17 @@ resulting pairings and contractions live on the original position type. -/
 theorem bloch_de_dominicis_orderIso (data : ExpectationPairingRecursion Operator s)
     {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
     (e : Fin (2 * n) ≃o α) (C : α → Operator)
-    (hC : data.admissible n (fun i => C (e i))) :
-    data.expectation (List.ofFn (fun i => C (e i))) =
+    (hC : data.admissible n (fun i => C (e.toEquiv i))) :
+    data.expectation (List.ofFn (fun i => C (e.toEquiv i))) =
       ∑ p : PairingOn α, p.evaluation (p.weight s)
         (fun a b => data.pairValue (C a) (C b)) := by
   classical
   let E : Pairing n ≃ PairingOn α := (PairingOn.transportEquiv e.toEquiv).symm
   calc
     _ = ∑ p : Pairing n, p.evaluation (p.weight s)
-        (fun a b => data.pairValue (C (e a)) (C (e b))) := by
+        (fun a b => data.pairValue (C (e.toEquiv a)) (C (e.toEquiv b))) := by
       simpa only [PairingOn.evaluation] using
-        data.bloch_de_dominicis n (fun i => C (e i)) hC
+        data.bloch_de_dominicis n (fun i => C (e.toEquiv i)) hC
     _ = ∑ p : Pairing n, (E p).evaluation ((E p).weight s)
         (fun a b => data.pairValue (C a) (C b)) := by
       apply Finset.sum_congr rfl
@@ -128,7 +128,9 @@ theorem bloch_de_dominicis_orderIso (data : ExpectationPairingRecursion Operator
         e.toEquiv hp e.strictMono
         (fun a b => data.pairValue (C (e.toEquiv a)) (C (e.toEquiv b)))
       simpa only [Equiv.apply_symm_apply] using h
-    _ = _ := Equiv.sum_comp E _
+    _ = _ := Equiv.sum_comp E
+      (fun p : PairingOn α => p.evaluation (p.weight s)
+        (fun a b => data.pairValue (C a) (C b)))
 
 end ExpectationPairingRecursion
 
