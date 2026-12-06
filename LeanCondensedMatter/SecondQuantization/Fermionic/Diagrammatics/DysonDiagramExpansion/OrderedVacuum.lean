@@ -10,7 +10,7 @@ set_option linter.style.header false
 /-!
 # Ordered field-vertex vacuum contributions
 
-A vacuum diagram in fixed ordered coordinates consists of a field-vertex label sequence
+A vacuum diagram in dependent ordered coordinates consists of a field-vertex label sequence
 and a pairing. Its Dyson integrand and the sum of its integrated contributions
 use no external insertion data. The sum agrees with the normalized Dyson
 partition coefficient and is shared by two-point and arbitrary-external fibers.
@@ -72,24 +72,16 @@ noncomputable def wickDiagramAmplitude
     .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0) d β
 
-/-- Continuity of the ordered fermionic evaluation for arbitrary finite local leg types. -/
-private theorem continuous_orderedFermionPairingEvaluation
-    {Label : Type*} {Leg : Label → Type*}
-    [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
+/-- Continuity of a fixed ordered vacuum datum in the vertex times. -/
+theorem continuous_orderedVacuumPairingEvaluation
+    {Label : Type*} {Leg : Label → Type*} [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
     (legs : ∀ q, Leg q → Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)
-    {S : Finset (Fin N)} (d : VertexDiagram Leg S) {k : ℕ} (order : Fin k ≃ ↥S) :
-    Continuous (Common.orderedVertexPairingEvaluation .fermion
-      (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
-      (grandCanonicalTimedFieldPairContraction ε β 0) d order) := by
-  let x := VertexDiagram.orderedDataEquiv order d
-  let p : PairingOn (Lex (Σ i : Fin k, Leg (x.1 i))) := x.2
-  change Continuous (fun τ : Fin k → ℝ =>
-    p.evaluation (p.weight .fermion)
-      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
-        ⟨τ a.1, legs (x.1 a.1) a.2⟩ ⟨τ b.1, legs (x.1 b.1) b.2⟩))
+    {k : ℕ} (x : VertexDiagram.OrderedData Leg k) :
+    Continuous (orderedVacuumPairingEvaluation legs ε β x) := by
+  unfold orderedVacuumPairingEvaluation
   exact continuous_grandCanonicalTimedFieldPairingEvaluation
     (X := Fin k → ℝ) (α := Lex (Σ i : Fin k, Leg (x.1 i)))
-    ε β 0 p (p.weight .fermion) (fun a => legs (x.1 a.1) a.2)
+    ε β 0 x.2 (x.2.weight .fermion) (fun a => legs (x.1 a.1) a.2)
     (fun a τ => τ a.1) (fun a => continuous_apply a.1)
 
 /-- The fermionic field-vertex Wick amplitude as a multiplicative weight on the shared connected
@@ -107,7 +99,9 @@ noncomputable def wickDiagramMultiplicativeWeight
     g (fun _ _ => 1) (fun _ => continuous_const)
     .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
-    (fun {_} d order => continuous_orderedFermionPairingEvaluation legs ε β d order) β
+    (fun {_} d order => by
+      change Continuous (orderedVacuumPairingEvaluation legs ε β (VertexDiagram.orderedDataEquiv order d))
+      exact continuous_orderedVacuumPairingEvaluation legs ε β _) β
 
 end Fermionic
 end SecondQuantization
