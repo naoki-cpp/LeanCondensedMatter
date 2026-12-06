@@ -1,3 +1,7 @@
+import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.QuantumTheory.Gibbs.State
+import LeanCondensedMatter.Transport.Reciprocity.Kubo
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.Abel
@@ -65,6 +69,13 @@ def orbitalZOne : OrbitalMatrix :=
      0, 0, 0, 0;
      0, 0, 0, -Complex.I;
      0, 0, Complex.I, 0]
+
+/-- Charge within the left two-orbital site, with q=1. -/
+def chargeProjectorZero : OrbitalMatrix :=
+  !![1, 0, 0, 0;
+     0, 1, 0, 0;
+     0, 0, 0, 0;
+     0, 0, 0, 0]
 
 /-- Crystal-field torque on a specified local orbital moment. -/
 noncomputable def localTorque (Δ : ℝ) (L : OrbitalMatrix) : OrbitalMatrix :=
@@ -157,5 +168,172 @@ theorem totalOrbitalEvolution (Δ t : ℝ) :
   rw [add_mul, mul_add, hopping_commutes_totalOrbital t]
   simp only [mul_add, add_mul, smul_add, smul_sub]
   module
+
+section Reciprocity
+
+open QuantumTheory.LinearResponse QuantumTheory.Transport
+open ContinuousLinearMap
+open scoped BigOperators
+
+/-- Choose the coordinate one at site zero and zero at site one (unit
+separation). The orbital displacement is exactly the local orbital moment
+at site zero, not a product of two many-body operators. -/
+theorem orbitalDisplacement_eq :
+    LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero (orbitalZZero + orbitalZOne) =
+      orbitalZZero := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, orbitalZZero, orbitalZOne,
+      Matrix.mul_apply, Fin.sum_univ_four]
+
+/-- The one-particle Hilbert realization of the two real orbitals at two sites. -/
+abbrev OneParticleSpace := EuclideanSpace ℂ (Fin 4)
+
+private noncomputable def matrixOperator :
+    OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace) :=
+  Matrix.toEuclideanCLM
+
+/-- Spinless time reversal is coordinatewise complex conjugation in the
+real-orbital basis. -/
+private noncomputable def timeReversal : OneParticleSpace ≃ₗᵢ⋆[ℂ] OneParticleSpace where
+  toLinearEquiv :=
+    { toFun := fun x => WithLp.toLp 2 (fun i => star (x i))
+      invFun := fun x => WithLp.toLp 2 (fun i => star (x i))
+      left_inv := by
+        intro x
+        apply PiLp.ext
+        intro i
+        exact star_star (x i)
+      right_inv := by
+        intro x
+        apply PiLp.ext
+        intro i
+        exact star_star (x i)
+      map_add' := by
+        intro x y
+        apply PiLp.ext
+        intro i
+        exact star_add (x i) (y i)
+      map_smul' := by
+        intro c x
+        apply PiLp.ext
+        intro i
+        change star (c * x i) = star c * star (x i)
+        rw [star_mul, mul_comm] }
+  norm_map' := by
+    intro x
+    change ‖(WithLp.toLp 2 (fun i => star (x i)) : OneParticleSpace)‖ = ‖x‖
+    simp [EuclideanSpace.norm_eq]
+
+/-- Coordinate conjugation acts on the matrix realization by entrywise
+conjugation (not adjunction). -/
+private theorem conjugate_matrixOperator (A B : OrbitalMatrix)
+    (h : ∀ i j, star (A i j) = B i j) :
+    timeReversal.conjugateOperator (matrixOperator A) = matrixOperator B := by
+  apply ContinuousLinearMap.ext
+  intro x
+  apply PiLp.ext
+  intro i
+  change star (∑ j, A i j * star (x j)) = ∑ j, B i j * x j
+  rw [star_sum]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [star_mul, star_star, h i j, mul_comm]
+
+private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpace where
+  hamiltonian := ⟨matrixOperator (hamiltonian Δ t), by
+    apply IsSelfAdjoint.map _ matrixOperator
+    apply Matrix.IsHermitian.isSelfAdjoint
+    apply Matrix.IsHermitian.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]⟩
+  hbar := 1
+  hbar_pos := by norm_num
+
+private theorem hamiltonian_reverse (Δ t : ℝ) :
+    timeReversal.conjugateOperator (system Δ t).hamiltonian.1 =
+      (system Δ t).hamiltonian.1 := by
+  change timeReversal.conjugateOperator (matrixOperator (hamiltonian Δ t)) = _
+  apply conjugate_matrixOperator
+  intro i j
+  fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]
+
+private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace :=
+  if i = 0 then
+    ⟨matrixOperator chargeProjectorZero, by
+      apply IsSelfAdjoint.map _ matrixOperator
+      apply Matrix.IsHermitian.isSelfAdjoint
+      apply Matrix.IsHermitian.ext
+      intro a b
+      fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]⟩
+  else
+    ⟨matrixOperator orbitalZZero, by
+      apply IsSelfAdjoint.map _ matrixOperator
+      apply Matrix.IsHermitian.isSelfAdjoint
+      apply Matrix.IsHermitian.ext
+      intro a b
+      fin_cases a <;> fin_cases b <;> simp [orbitalZZero]⟩
+
+private theorem displacement_reverse (i : Fin 2) :
+    timeReversal.conjugateOperator (displacement i).1 =
+      ((if i = 0 then (1 : ℝ) else -1) : ℂ) • (displacement i).1 := by
+  fin_cases i
+  · simp only [displacement, if_pos rfl, Complex.ofReal_one, one_smul]
+    apply conjugate_matrixOperator
+    intro a b
+    fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]
+  · have h : timeReversal.conjugateOperator (matrixOperator orbitalZZero) =
+        matrixOperator (-orbitalZZero) := by
+      apply conjugate_matrixOperator
+      intro a b
+      fin_cases a <;> fin_cases b <;> simp [orbitalZZero]
+    simpa [displacement] using h
+
+/-- Any stationary time-reversal-invariant density of this explicit
+spinless two-site Hamiltonian gives microscopic displacement reciprocity
+data. The only remaining hypotheses concern the choice of equilibrium
+state, not the Hamiltonian or displacement parities. -/
+private noncomputable def reciprocityData (Δ t : ℝ)
+    (ρ : DensityOperator OneParticleSpace)
+    (hρ : Commute (system Δ t).hamiltonian.1 ρ.op)
+    (hρT : timeReversal.conjugateOperator ρ.op = ρ.op) :
+    KuboTimeReversalData Unit (Fin 2) OneParticleSpace where
+  reverse := id
+  system := fun _ => system Δ t
+  hbar := 1
+  system_hbar := fun _ => rfl
+  density := fun _ => ρ
+  density_stationary := fun _ => hρ
+  timeReversal := timeReversal
+  hamiltonian_reverse := fun _ => hamiltonian_reverse Δ t
+  density_reverse := fun _ => hρT
+  observable := fun _ => displacement
+  parity := fun i => if i = 0 then 1 else -1
+  parity_sign := by intro i; split_ifs <;> simp
+  observable_reverse := fun _ => displacement_reverse
+
+/-- Concrete orbital/charge and charge/orbital conjugate-force responses
+for the two-site model obey the negative exchange law. Coordinate one is
+site zero; the measured orbital current is the derivative of its local
+orbital moment, which equals the symmetric position/orbital displacement.
+Both channels include the source-induced contact. This is a longitudinal
+two-site test of reciprocity, not a transverse orbital Hall coefficient. -/
+theorem orbitalChargeForceResponse_eq_neg_reverse
+    (Δ t : ℝ) (ρ : DensityOperator OneParticleSpace)
+    (hρ : Commute (system Δ t).hamiltonian.1 ρ.op)
+    (hρT : timeReversal.conjugateOperator ρ.op = ρ.op)
+    (volume : PositiveVolume) (ω η : ℝ) (hη : 0 < η) :
+    let sys := system Δ t
+    let R := fun i j =>
+      (ResponseChannel.ofDisplacement 1 sys.hamiltonian.1
+        (displacement i).1 (displacement j).1 1).infiniteTimeAdiabaticResponse
+        (freePropagatorGroup sys) 1 ρ.toNormalizedExpectation ω η / (volume.volume : ℂ)
+    R 1 0 = -R 0 1 := by
+  intro sys R
+  have h := (reciprocityData Δ t ρ hρ hρT).displacementForceResponse_reverse
+    volume ω η hη () 1 0
+  simpa [reciprocityData, sys, R] using h
+
+end Reciprocity
 
 end QuantumTheory.Models.OrbitalTransport.TwoSite
