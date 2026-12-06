@@ -42,7 +42,7 @@ theorem grandCanonicalGibbsExpectation_sum_create_comp_annihilate
     (s : Finset Mode) (a : Mode → Mode → ℂ) :
     Common.gibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum
-        (∑ i ∈ s, ∑ j ∈ s, a i j • (completedCreate i).comp (completedAnnihilate j)) =
+        (∑ i ∈ s, ∑ j ∈ s, a i j • (completedCreate i * completedAnnihilate j)) =
       ∑ i ∈ s, a i i * (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)) := by
   classical
   change (Common.grandCanonicalGibbsDensityOperator
@@ -86,7 +86,7 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
   have hunit (i j : Mode) :
       ρ.expectation (boundedOneBodyOperator (Finsupp.matrixUnit i j)) =
         Common.gibbsExpectation E β hsum
-          ((completedCreate i).comp (completedAnnihilate j)) := by
+          (completedCreate i * completedAnnihilate j) := by
     change ρ.expectation
       (Common.finiteHilbertOperatorAlgEquiv
         (AlgebraicFock.occupationConjugate
