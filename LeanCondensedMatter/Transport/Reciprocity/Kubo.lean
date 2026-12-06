@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 set_option linter.style.header false
 
 /-!
-# Operator time reversal and finite-time Kubo conductivity
+# Operator time reversal and conjugate-force Kubo reciprocity
 
 Hamiltonian covariance and preservation of operator exponentials give
 the reversal law for the Schrödinger propagators. Together with
@@ -19,8 +19,9 @@ derived from its operator covariance and Hermiticity.
 
 Unlike exact eigenvector pairing, these operator hypotheses permit a
 Kramers antiunitary with square minus identity on state vectors.
-The finite-time transform is kept separate from the infinite-time,
-zero-switching, DC, and thermodynamic limits.
+Current/current conductivity is treated at finite observation time. The
+displacement-force response also admits a fixed-positive-rate infinite-time
+identity; neither zero-switching, DC, nor thermodynamic limits are asserted.
 -/
 
 namespace QuantumTheory.Transport
@@ -225,8 +226,7 @@ theorem adiabaticFrequencyDomainSusceptibility_reverse
         (data.system (data.reverse m)).hbar
         (data.density (data.reverse m)).toNormalizedExpectation
         (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 ω η := by
-  rw [← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
-    ← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
+  simp only [← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
   unfold infiniteTimeAdiabaticTransform
   rw [← integral_const_mul]
   apply setIntegral_congr_fun measurableSet_Ioi
