@@ -17688,6 +17688,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.CompletedThermalLadder.one_add_gibbsFactor_ne_zero",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairing"
     ],
@@ -17696,10 +17697,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.CompletedThermalLadder.one_add_gibbsFactor_ne_zero",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairing"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108088,10 +108090,6 @@
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
       "SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
     ],
@@ -108111,14 +108109,10 @@
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
       "SecondQuantization.Fermionic.grandCanonicalPartitionFunction_eq_prod",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
     ],
-    "compiledConsumerCount": 18,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132576,7 +132570,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -132588,23 +132582,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create"
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create"
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137125,7 +137111,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -137137,7 +137123,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.finiteGibbsExpectation_four_point"
+      "SecondQuantization.Common.finiteGibbsExpectation_four_point",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
     ],
     "dependencies": [
       "SecondQuantization.Common.finiteGibbsExpectation_eq_trace_div",
@@ -137148,9 +137135,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.finiteGibbsExpectation_four_point"
+      "SecondQuantization.Common.finiteGibbsExpectation_four_point",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137172,7 +137160,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -137184,11 +137172,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create"
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
     "dependencies": [
       "QuantumTheory.eigenbasisGibbsDensityOperator_expectation_transport",
@@ -137201,13 +137185,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create"
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137930,6 +137910,7 @@
       "SecondQuantization.Common.grandCanonicalGibbsSummable_iff_shifted",
       "SecondQuantization.Common.grandCanonicalPartitionFunction_eq_shifted",
       "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_annihilate",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
@@ -137945,11 +137926,12 @@
       "SecondQuantization.Common.grandCanonicalGibbsSummable_iff_shifted",
       "SecondQuantization.Common.grandCanonicalPartitionFunction_eq_shifted",
       "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_annihilate",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create",
       "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -153584,7 +153566,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.annihilate_comp_self",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_annihilate",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Common.linearMap_ext_basisState",
@@ -153595,7 +153577,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.annihilate_comp_self",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_annihilate",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -153633,7 +153615,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.anticomm_create_annihilate",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_create",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Common.linearMap_ext_basisState",
@@ -153644,7 +153626,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.anticomm_create_annihilate",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_create",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -153724,7 +153706,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
@@ -153737,7 +153719,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.anticomm_annihilate_create"
@@ -153745,7 +153727,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -153783,7 +153765,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.completedAnticomm_create_create",
       "SecondQuantization.Fermionic.create_comp_self",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Common.linearMap_ext_basisState",
@@ -153794,7 +153776,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.completedAnticomm_create_create",
       "SecondQuantization.Fermionic.create_comp_self",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -154566,9 +154548,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
       "SecondQuantization.Fermionic.star_completedCreate",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations.0.SecondQuantization.Fermionic.completedAnnihilate_algebraicToCompleted"
     ],
@@ -154584,13 +154563,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
       "SecondQuantization.Fermionic.star_completedCreate",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations.0.SecondQuantization.Fermionic.completedAnnihilate_algebraicToCompleted"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155239,9 +155215,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
       "SecondQuantization.Fermionic.star_completedCreate",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations.0.SecondQuantization.Fermionic.completedCreate_algebraicToCompleted"
     ],
@@ -155257,13 +155230,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
       "SecondQuantization.Fermionic.star_completedCreate",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations.0.SecondQuantization.Fermionic.completedCreate_algebraicToCompleted"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157858,6 +157828,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.heisenbergEvolve_timedFieldOperator",
       "SecondQuantization.Fermionic.timedFieldOperator_eq_smul"
     ],
@@ -157869,10 +157840,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.heisenbergEvolve_timedFieldOperator",
       "SecondQuantization.Fermionic.timedFieldOperator_eq_smul"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160983,50 +160955,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode),\n  SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Common.grandCanonicalEnergy ε μ) β\n      (SecondQuantization.Fermionic.annihilate i ∘ₗ SecondQuantization.Fermionic.annihilate j) =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeGibbsContraction",
-    "externalAxioms": [],
-    "docString": "**Anomalous contractions vanish.** The free Gibbs state is diagonal in the occupation basis, so\nthe expectation of two annihilation operators is zero: a contraction always pairs a creation\noperator with an annihilation operator. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.eigenbasisGibbsSummable_of_finite",
-      "SecondQuantization.Common.completedProduct_comp_algebraicToCompleted_of_core",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_pair"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode),\n  SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Common.grandCanonicalEnergy ε μ) β\n      (SecondQuantization.Fermionic.annihilate i ∘ₗ SecondQuantization.Fermionic.create j) =\n    if i = j then Complex.exp (↑β * ↑(ε i - μ)) / (Complex.exp (↑β * ↑(ε i - μ)) + 1) else 0",
     "standardAxioms": [
@@ -161041,9 +160969,9 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeGibbsContraction",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction",
     "externalAxioms": [],
-    "docString": "`⟨c_i c_j†⟩₀,β = δᵢⱼ (1 - f_i)`. ",
+    "docString": "The mixed annihilation-creation contraction in its conventional Fermi-factor form. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -161053,12 +160981,7 @@
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "dependencies": [
-      "QuantumTheory.eigenbasisGibbsSummable_of_finite",
-      "SecondQuantization.Common.completedProduct_comp_algebraicToCompleted_of_core",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_pair"
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161096,9 +161019,9 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeGibbsContraction",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction",
     "externalAxioms": [],
-    "docString": "`⟨c_j† c_i⟩₀,β = δᵢⱼ f_i`. ",
+    "docString": "The mixed creation-annihilation contraction in its conventional Fermi-factor form. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -161107,12 +161030,7 @@
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "dependencies": [
-      "QuantumTheory.eigenbasisGibbsSummable_of_finite",
-      "SecondQuantization.Common.completedProduct_comp_algebraicToCompleted_of_core",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate"
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161135,8 +161053,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode),\n  SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Common.grandCanonicalEnergy ε μ) β\n      (SecondQuantization.Fermionic.create i ∘ₗ SecondQuantization.Fermionic.create j) =\n    0",
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (C D : SecondQuantization.Common.FieldLabel Mode),\n  SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Common.grandCanonicalEnergy ε μ) β\n      (SecondQuantization.Fermionic.bareExternalFieldOperator C ∘ₗ\n        SecondQuantization.Fermionic.bareExternalFieldOperator D) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C D /\n      (1 + Complex.exp ↑(SecondQuantization.Common.FieldLabel.energyShift (fun i => ε i - μ) C * β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161148,24 +161066,30 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeGibbsContraction",
+    "name": "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction",
     "externalAxioms": [],
-    "docString": "**Anomalous contractions vanish.** The expectation of two creation operators is zero, for the\nsame particle-number selection rule. ",
+    "docString": "The finite Gibbs contraction of any two bare ladder fields follows directly from\nthe statistics-independent two-point CAR/KMS identity. The exchange coefficient\nalso covers the vanishing same-kind and unequal-mode contractions. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate"
+    ],
     "dependencies": [
-      "QuantumTheory.eigenbasisGibbsSummable_of_finite",
-      "SecondQuantization.Common.completedProduct_comp_algebraicToCompleted_of_core",
-      "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
-      "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted",
-      "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_pair"
+      "Complex.one_add_exp_ofReal_ne_zero",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
+      "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161511,7 +161435,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -161523,7 +161447,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_sum_create_comp_annihilate"
     ],
     "dependencies": [
@@ -161532,10 +161455,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_sum_create_comp_annihilate"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161569,9 +161491,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_completedNumberOperator",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate"
     ],
@@ -161582,13 +161501,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_annihilate",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_create",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_completedNumberOperator",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165125,6 +165041,55 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (A B : SecondQuantization.Common.FieldLabel Mode),\n  ((ScalarExchange.zetaCommutator ↑SecondQuantization.Common.Statistics.fermion.zetaInt)\n        (SecondQuantization.Fermionic.bareExternalFieldOperator A))\n      (SecondQuantization.Fermionic.bareExternalFieldOperator B) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion A B • LinearMap.id",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
+    "externalAxioms": [],
+    "docString": "The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.anticomm_annihilate_annihilate",
+      "SecondQuantization.Fermionic.anticomm_annihilate_create",
+      "SecondQuantization.Fermionic.anticomm_create_annihilate",
+      "SecondQuantization.Fermionic.anticomm_create_create"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (A B : SecondQuantization.Common.TimedField Mode),\n  ((ScalarExchange.zetaCommutator ↑SecondQuantization.Common.Statistics.fermion.zetaInt)\n        (SecondQuantization.Fermionic.timedFieldOperator ε A))\n      (SecondQuantization.Fermionic.timedFieldOperator ε B) =\n    SecondQuantization.Fermionic.timedFieldCommutatorCoeff ε A B • LinearMap.id",
     "standardAxioms": [
       "Classical.choice",
@@ -165148,7 +165113,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.timedFieldOperator_eq_smul",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -191358,53 +191323,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (A B : SecondQuantization.Common.FieldLabel Mode),\n  ((ScalarExchange.zetaCommutator ↑SecondQuantization.Common.Statistics.fermion.zetaInt)\n        (SecondQuantization.Fermionic.bareExternalFieldOperator A))\n      (SecondQuantization.Fermionic.bareExternalFieldOperator B) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion A B • LinearMap.id",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField.0.SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
-    "externalAxioms": [],
-    "docString": "The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.anticomm_annihilate_annihilate",
-      "SecondQuantization.Fermionic.anticomm_annihilate_create",
-      "SecondQuantization.Fermionic.anticomm_create_annihilate",
-      "SecondQuantization.Fermionic.anticomm_create_create"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (geometry : LatticeGeometry Site E) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀ (direction : E →ₗ[ℝ] ℝ) (x y : Site),\n      geometry.bondCoordinate (direction ∘ₗ L) x y = geometry.bondCoordinate direction (e x) (e y)",
     "standardAxioms": [
       "Classical.choice",
@@ -195372,7 +195290,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "summable_norm_inner_and_tsum_le_of_hasSum_norm_sq",
-    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Series",
+    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
     "externalAxioms": [],
     "docString": "The absolute inner-product series of two square-summable vector families is summable\nand bounded by the product of their square-sum roots. ",
     "directWrapperTargetModule": null,
