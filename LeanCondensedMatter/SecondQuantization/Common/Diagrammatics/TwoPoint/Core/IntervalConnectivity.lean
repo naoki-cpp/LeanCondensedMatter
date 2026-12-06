@@ -17,8 +17,8 @@ variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
 
 /-- Each replacement external vertex is adjacent to an interaction vertex
 in the standalone interval block, not to the other external vertex. -/
-theorem TwoPointDiagram.intervalBlock_external_adjacent_interaction
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalBlock_external_adjacent_interaction
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (boundaryLabels : Fin 2 → ExternalLabel)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
@@ -34,33 +34,33 @@ theorem TwoPointDiagram.intervalBlock_external_adjacent_interaction
   let T := interactionSector (d.verticesBetweenCuts earlier later)
   let b := d.intervalBlock boundaryLabels earlier later hsepLater hEarlier hLater hne hpne
   let p : Fin (2 * (2 * T.card + 1)) :=
-    b.pairing.partner (twoPointExternalLeg T i)
+    b.pairing.partner (externalInsertionExternalLeg 1 T i)
   have hp :
       (d.intervalBlockLegEquiv earlier later hsepLater) p =
         Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
           hEarlier hLater hne hpne) (Sum.inl i)) :=
     d.intervalBlock_partner_external boundaryLabels earlier later
       hsepLater hEarlier hLater hne hpne i
-  cases hz : twoPointLegEquiv T p with
+  cases hz : externalInsertionLegEquiv 1 T p with
   | inl j =>
       have hj :
           (d.intervalBlockLegEquiv earlier later hsepLater) p = Sum.inl j := by
-        simp [TwoPointDiagram.intervalBlockLegEquiv, T, hz]
+        simp [ExternalInsertionDiagram.intervalBlockLegEquiv, T, hz]
       rw [hj] at hp
       cases hp
   | inr vl =>
       refine ⟨vl.1, ?_⟩
-      change (b.pairing.vertexGraph twoPointVertexOfLeg).Adj
+      change (b.pairing.vertexGraph (externalInsertionVertexOfLeg (E := 1))).Adj
         (Sum.inl i) (Sum.inr vl.1)
-      refine ⟨by simp, twoPointExternalLeg T i, ?_, ?_⟩
-      · exact twoPointVertexOfLeg_externalLeg T i
-      · change twoPointVertexOfLeg p = Sum.inr vl.1
+      refine ⟨by simp, externalInsertionExternalLeg 1 T i, ?_, ?_⟩
+      · exact externalInsertionVertexOfLeg_externalLeg 1 T i
+      · change (externalInsertionVertexOfLeg (E := 1)) p = Sum.inr vl.1
         simp [externalInsertionVertexOfLeg, hz]
 
 
 /-- The vertices in an interval are precisely its interaction slots, in ambient coordinates. -/
 private noncomputable def intervalInteractionVertexEquiv
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsep : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))) :
@@ -97,8 +97,8 @@ private noncomputable def intervalInteractionVertexEquiv
 
 /-- The ambient graph induced on an interval maps into its reconstructed block.
 Only internal partners need to be preserved: boundary pairs are replaced by ports. -/
-noncomputable def TwoPointDiagram.intervalBlockInteractionHom
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.intervalBlockInteractionHom
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (boundaryLabels : Fin 2 → ExternalLabel)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
@@ -107,7 +107,7 @@ noncomputable def TwoPointDiagram.intervalBlockInteractionHom
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
     (hne : earlier ≠ later)
     (hpne : d.pairing.partner earlier ≠ later) :
-    SimpleGraph.induce (↑(d.verticesBetweenCuts earlier later) : Set (TwoPointVertex S))
+    SimpleGraph.induce (↑(d.verticesBetweenCuts earlier later) : Set (ExternalInsertionVertex 1 S))
       d.vertexGraph →g
       (d.intervalBlock boundaryLabels earlier later hsepLater
         hEarlier hLater hne hpne).vertexGraph := by
@@ -117,35 +117,35 @@ noncomputable def TwoPointDiagram.intervalBlockInteractionHom
   let E := d.intervalBlockLegEquiv earlier later hsepLater
   let I := d.intervalInteractionLegEquiv earlier later hsepLater
   let J := intervalInteractionVertexEquiv d earlier later hsepLater
-  change SimpleGraph.induce (↑B : Set (TwoPointVertex S))
-    (d.pairing.vertexGraph twoPointVertexOfLeg) →g b.pairing.vertexGraph twoPointVertexOfLeg
-  refine d.pairing.vertexGraphInduceHom b.pairing twoPointVertexOfLeg twoPointVertexOfLeg
-    (↑B : Set (TwoPointVertex S)) (fun v => Sum.inr (J.symm v))
+  change SimpleGraph.induce (↑B : Set (ExternalInsertionVertex 1 S))
+    (d.pairing.vertexGraph (externalInsertionVertexOfLeg (E := 1))) →g b.pairing.vertexGraph (externalInsertionVertexOfLeg (E := 1))
+  refine d.pairing.vertexGraphInduceHom b.pairing (externalInsertionVertexOfLeg (E := 1)) (externalInsertionVertexOfLeg (E := 1))
+    (↑B : Set (ExternalInsertionVertex 1 S)) (fun v => Sum.inr (J.symm v))
     (fun _ _ h => J.symm.injective (Sum.inr.inj h))
     (fun i => E.symm (Sum.inr i)) ?_ ?_
   · intro i
     let p : ↥T × Fin 4 := I.symm i
     have hp : I p = i := I.apply_symm_apply i
-    have hE : E (twoPointInteractionLeg p.1 p.2) = Sum.inr i := by
+    have hE : E (externalInsertionInteractionLeg (E := 1) p.1 p.2) = Sum.inr i := by
       rw [d.intervalBlockLegEquiv_interaction earlier later hsepLater, hp]
-    have hflat : E.symm (Sum.inr i) = twoPointInteractionLeg p.1 p.2 :=
+    have hflat : E.symm (Sum.inr i) = externalInsertionInteractionLeg (E := 1) p.1 p.2 :=
       E.injective (by simpa only [Equiv.apply_symm_apply] using hE.symm)
-    have hJ : J p.1 = (⟨twoPointVertexOfLeg i.1, i.2⟩ : ↥B) := by
+    have hJ : J p.1 = (⟨(externalInsertionVertexOfLeg (E := 1)) i.1, i.2⟩ : ↥B) := by
       apply Subtype.ext
       have hval : (I p).1 = i.1 := congrArg Subtype.val hp
       change (Sum.inr (⟨p.1.1, interactionSector_subset _ p.1.2⟩ : ↥S) :
-        TwoPointVertex S) = twoPointVertexOfLeg i.1
+        ExternalInsertionVertex 1 S) = (externalInsertionVertexOfLeg (E := 1)) i.1
       rw [← hval]
-      change _ = twoPointVertexOfLeg (twoPointInteractionLeg _ _)
-      exact (twoPointVertexOfLeg_interactionLeg _ _).symm
-    change twoPointVertexOfLeg (E.symm (Sum.inr i)) =
-      Sum.inr (J.symm ⟨twoPointVertexOfLeg i.1, i.2⟩)
-    rw [hflat, twoPointVertexOfLeg_interactionLeg, ← hJ, Equiv.symm_apply_apply]
+      change _ = (externalInsertionVertexOfLeg (E := 1)) (externalInsertionInteractionLeg (E := 1) _ _)
+      exact (externalInsertionVertexOfLeg_interactionLeg _ _).symm
+    change (externalInsertionVertexOfLeg (E := 1)) (E.symm (Sum.inr i)) =
+      Sum.inr (J.symm ⟨(externalInsertionVertexOfLeg (E := 1)) i.1, i.2⟩)
+    rw [hflat, externalInsertionVertexOfLeg_interactionLeg, ← hJ, Equiv.symm_apply_apply]
   · intro i hp
     obtain ⟨he, hpe⟩ := d.pairing.ne_pair_of_mem_of_boundary
-      (fun leg => twoPointVertexOfLeg leg ∈ B) earlier i.1 hEarlier i.2 hp
+      (fun leg => (externalInsertionVertexOfLeg (E := 1)) leg ∈ B) earlier i.1 hEarlier i.2 hp
     obtain ⟨hl, hpl⟩ := d.pairing.ne_pair_of_mem_of_boundary
-      (fun leg => twoPointVertexOfLeg leg ∈ B) later i.1 hLater i.2 hp
+      (fun leg => (externalInsertionVertexOfLeg (E := 1)) leg ∈ B) later i.1 hLater i.2 hp
     let j : {leg // d.IsInteriorLeg earlier later leg} :=
       ⟨i.1, i.2, he, hpe, hl, hpl⟩
     change b.pairing.partner (E.symm (Sum.inr i)) =
@@ -159,12 +159,12 @@ noncomputable def TwoPointDiagram.intervalBlockInteractionHom
 propagators does not change adjacency. Each boundary propagator has
 exactly one endpoint in the interval, so neither can join two vertices
 of the interval. -/
-theorem TwoPointDiagram.intervalVertices_doubleCut_adj_iff
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalVertices_doubleCut_adj_iff
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
-    (u v : TwoPointVertex S)
+    (u v : ExternalInsertionVertex 1 S)
     (hu : u ∈ d.verticesBetweenCuts earlier later)
     (hv : v ∈ d.verticesBetweenCuts earlier later) :
     (d.vertexGraphWithoutPropagator earlier ⊓
@@ -172,9 +172,9 @@ theorem TwoPointDiagram.intervalVertices_doubleCut_adj_iff
         d.vertexGraph.Adj u v := by
   change (d.vertexGraphWithoutPropagator earlier).Adj u v ∧
     (d.vertexGraphWithoutPropagator later).Adj u v ↔ d.vertexGraph.Adj u v
-  have he := d.pairing.vertexGraphWithoutPair_adj_iff_of_boundary twoPointVertexOfLeg
+  have he := d.pairing.vertexGraphWithoutPair_adj_iff_of_boundary (externalInsertionVertexOfLeg (E := 1))
     (fun v => v ∈ d.verticesBetweenCuts earlier later) earlier hEarlier hu hv
-  have hl := d.pairing.vertexGraphWithoutPair_adj_iff_of_boundary twoPointVertexOfLeg
+  have hl := d.pairing.vertexGraphWithoutPair_adj_iff_of_boundary (externalInsertionVertexOfLeg (E := 1))
     (fun v => v ∈ d.verticesBetweenCuts earlier later) later hLater hu hv
   exact ⟨fun h => he.mp h.1, fun h => ⟨he.mpr h, hl.mpr h⟩⟩
 
@@ -182,17 +182,17 @@ theorem TwoPointDiagram.intervalVertices_doubleCut_adj_iff
 boundary propagators changes nothing: the induced double-cut graph
 equals the graph induced from the original diagram. In particular,
 any interval-confined path can be used unchanged after both cuts. -/
-theorem TwoPointDiagram.intervalVertices_induce_doubleCut_eq
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalVertices_induce_doubleCut_eq
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later) :
     SimpleGraph.induce
-        (↑(d.verticesBetweenCuts earlier later) : Set (TwoPointVertex S))
+        (↑(d.verticesBetweenCuts earlier later) : Set (ExternalInsertionVertex 1 S))
         (d.vertexGraphWithoutPropagator earlier ⊓
           d.vertexGraphWithoutPropagator later) =
       SimpleGraph.induce
-        (↑(d.verticesBetweenCuts earlier later) : Set (TwoPointVertex S))
+        (↑(d.verticesBetweenCuts earlier later) : Set (ExternalInsertionVertex 1 S))
         d.vertexGraph := by
   apply SimpleGraph.ext
   funext u v
@@ -204,9 +204,9 @@ theorem TwoPointDiagram.intervalVertices_induce_doubleCut_eq
 /-- The ambient graph induced on a strictly nested cut interval is
 connected. The interval is one component after the two cuts are removed,
 and Mathlib's induced graph on a connected component is connected. -/
-theorem TwoPointDiagram.intervalVertices_induced_connected
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.intervalVertices_induced_connected
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hstrict :
       (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ⊂
@@ -218,7 +218,7 @@ theorem TwoPointDiagram.intervalVertices_induced_connected
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later) :
     (SimpleGraph.induce
-      (↑(d.verticesBetweenCuts earlier later) : Set (TwoPointVertex S))
+      (↑(d.verticesBetweenCuts earlier later) : Set (ExternalInsertionVertex 1 S))
       d.vertexGraph).Connected := by
   classical
   obtain ⟨u, hu⟩ : (d.verticesBetweenCuts earlier later).Nonempty :=
@@ -227,7 +227,7 @@ theorem TwoPointDiagram.intervalVertices_induced_connected
   let G := d.vertexGraphWithoutPropagator earlier ⊓
     d.vertexGraphWithoutPropagator later
   have hc := G.connected_induce_componentBlock u
-  change (SimpleGraph.induce (↑(G.componentBlock u) : Set (TwoPointVertex S)) G).Connected at hc
+  change (SimpleGraph.induce (↑(G.componentBlock u) : Set (ExternalInsertionVertex 1 S)) G).Connected at hc
   rw [d.doubleCut_componentBlock_eq_verticesBetweenCuts
     hconnected earlier later hsepEarlier hsepLater u hu] at hc
   rw [← d.intervalVertices_induce_doubleCut_eq earlier later hEarlier hLater]
