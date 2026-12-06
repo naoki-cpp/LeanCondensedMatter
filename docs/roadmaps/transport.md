@@ -42,7 +42,9 @@ The `Transport.Reciprocity.Data` module defines
 positive normalized density operator commuting with the Hamiltonian, a
 Hilbert-space antiunitary inducing conjugation on bounded operators,
 and the transformation laws of the Hamiltonian, density, independently selected
-observables with signs of time reversal, and contact operators. The canonical `DensityOperator.expectation` and `toNormalizedExpectation` APIs
+observables with signs of time reversal. The independently supplied contact
+operators and their covariance are arguments only to the current/current
+conductivity results. The canonical `DensityOperator.expectation` and `toNormalizedExpectation` APIs
 supply state expectations without choosing an eigenbasis. In particular, there is no
 same-label pairing requirement that would exclude Kramers systems.
 
@@ -55,7 +57,16 @@ finite-time, exponentially switched response with common electric-field normaliz
 `conductivityFamily_isOnsagerReciprocal` recovers ordinary unsigned reciprocity
 when all observables are odd. Mixed spin/orbital and charge response needs the
 appropriate conjugate source/force identification and contact covariance; these are
-not implied by parity alone. This is a finite-time statement,
+not implied by parity alone.
+
+For a family of displacement observables, `displacementForceResponse_reverse`
+instead uses the force perturbation `-F D_j` and measured derivative of `D_i`.
+The existing displacement-response integration-by-parts identity cancels the
+contact boundary and yields signed reciprocity at positive switching rate and
+infinite observation time. No independent contact covariance is needed in this
+case. Symmetric position/spin or position/orbital displacement gives the proper
+current. The displacement parity product fixes the sign; model-specific
+realizations of the force and displacement are still required. This is a finite-time statement,
 not the earlier infinite-time Lehmann evaluation. The `OperatorAlgebra.Conjugation.Antiunitary`
 module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
 a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
