@@ -120,14 +120,14 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight .boson)
           (fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)) := by
-  calc
-    _ = ∑ p : Pairing n, p.evaluation (p.weight .boson)
-        (fun a b => freeThermalPairValue (fun i => ε i - μ) β
-          (C (e.toEquiv a)) (C (e.toEquiv b))) := by
-      exact grandCanonicalGibbsExpectation_eq_sum_pairing_fin ε β μ hpos hsum hZ n
-        (fun i => C (e.toEquiv i))
-    _ = _ := Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso
-      .boson e (fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b))
+  let K : α → α → ℂ := fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)
+  change _ = ∑ pairing : PairingOn α, pairing.evaluation (pairing.weight .boson) K
+  have htransport :=
+    Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso .boson e K
+  rw [← htransport]
+  unfold PairingOn.evaluation
+  exact grandCanonicalGibbsExpectation_eq_sum_pairing_fin ε β μ hpos hsum hZ n
+    (fun i => C (e.toEquiv i))
 
 end
 end Bosonic
