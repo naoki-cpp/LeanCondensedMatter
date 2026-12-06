@@ -158,9 +158,12 @@ noncomputable def PairingOn.splitEquiv (e : α ⊕ β ≃ γ) :
   right_inv PQ := by
     obtain ⟨P, Q⟩ := PQ
     apply Prod.ext
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _ _ P
-        (PairingOn.ofSplit_partner_inl e P Q)
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _ _ Q
+    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq
+        (fun i => e (Sum.inl i)) (fun _ _ he => Sum.inl.inj (e.injective he))
+        (PairingOn.isSplit_ofSplit e P Q) P (PairingOn.ofSplit_partner_inl e P Q)
+    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq
+        (fun i => e (Sum.inr i)) (fun _ _ he => Sum.inr.inj (e.injective he))
+        (PairingOn.isSplit_inr e (PairingOn.isSplit_ofSplit e P Q)) Q
         (PairingOn.ofSplit_partner_inr e P Q)
 
 end Inverse
