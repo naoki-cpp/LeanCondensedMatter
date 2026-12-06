@@ -45,20 +45,20 @@ def orderedLegEquiv (q : ↥S → Label) {k : ℕ} (order : Fin k ≃ ↥S) :
     Lex (Σ i : Fin k, Leg (q (order i))) ≃ (Σ v : ↥S, Leg (q v)) :=
   ofLex.trans (Equiv.sigmaCongrLeft (β := fun v => Leg (q v)) order)
 
+/-- Ordered vertex labels with a pairing on their dependent lexicographic legs. -/
+abbrev OrderedData (Leg : Label → Type*) (k : ℕ) :=
+  Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))
+
 /-- Reindex a diagram by an arbitrary vertex order. The ordered pairing uses the
 lexicographic dependent sum of the local leg types, so vertices may have
 different arities (including zero). With linear orders on the local leg types,
 Mathlib supplies the linear order on the resulting positions. -/
 def orderedDataEquiv {k : ℕ} (order : Fin k ≃ ↥S) :
     VertexDiagram Leg S ≃
-      (Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))) :=
+      OrderedData Leg k :=
   equivSigma.trans
     (Equiv.sigmaCongr (Equiv.arrowCongr order.symm (Equiv.refl Label)) fun q =>
       PairingOn.transportEquiv (orderedLegEquiv (Leg := Leg) q order))
-
-/-- Ordered labels and a flat pairing for vertices of fixed even local width. -/
-abbrev FlatOrderedData (r : ℕ) (Label : Type*) (k : ℕ) :=
-  (Fin k → Label) × Pairing (r * k)
 
 /-- Flatten incident-vertex legs using the chosen enumeration of the finite set. -/
 noncomputable def flatPairing (r : ℕ)
@@ -66,23 +66,13 @@ noncomputable def flatPairing (r : ℕ)
   d.pairing.transport ((FiniteIndex.evenBlockFinsetEquiv r S).trans
     (Equiv.sigmaEquivProd ↥S (Fin (2 * r))).symm)
 
-/-- Flatten the general ordered data for a constant even local leg type. -/
-noncomputable def orderedFlatDataEquiv (r : ℕ) {k : ℕ}
-    (order : Fin k ≃ ↥S) :
-    VertexDiagram (fun _ : Label => Fin (2 * r)) S ≃ FlatOrderedData r Label k :=
-  (orderedDataEquiv order).trans
-    ((Equiv.sigmaEquivProd (Fin k → Label)
-      (PairingOn (Lex (Σ _ : Fin k, Fin (2 * r))))).trans
-      (Equiv.prodCongr (Equiv.refl _)
-        (PairingOn.transportEquiv
-          ((FiniteIndex.evenBlockEquiv r k).trans
-            ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex)))))
-
-/-- The flat pairing in the specified vertex order. -/
+/-- The flat pairing in the specified vertex order, for the mixed-time atomic boundary. -/
 noncomputable def pairingInOrder (r : ℕ) {k : ℕ}
     (d : VertexDiagram (fun _ : Label => Fin (2 * r)) S) (order : Fin k ≃ ↥S) :
     Pairing (r * k) :=
-  (orderedFlatDataEquiv r order d).2
+  (orderedDataEquiv order d).2.transport
+    ((FiniteIndex.evenBlockEquiv r k).trans
+      ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex))
 
 /-- Changing the block enumeration transports the flat pairing to the ordered pairing. -/
 theorem flatPairing_transport_eq_pairingInOrder (r : ℕ) {k : ℕ}

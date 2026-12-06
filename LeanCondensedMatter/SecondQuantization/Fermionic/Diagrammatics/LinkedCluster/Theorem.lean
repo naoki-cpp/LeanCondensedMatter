@@ -21,19 +21,20 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- Fermionic Dyson Linked Cluster Theorem. -/
 theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
-    {Label : Type*} [Fintype Label] (r : ℕ)
-    (legs : Label → Fin (2 * r) → Common.FieldLabel Mode)
+    {Label : Type*} [Fintype Label] {width : Label → ℕ}
+    (heven : ∀ a, 2 ∣ width a)
+    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ)
     (n : ℕ) (hn : n ≠ 0) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
           (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))) =
-      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r))
+      ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
-        wickDiagramAmplitude r legs ε β g d.1 := by
+        wickDiagramAmplitude legs ε β g d.1 := by
   have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
     (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
-  let W := wickDiagramMultiplicativeWeight (N := n) r legs ε β g
+  let W := wickDiagramMultiplicativeWeight (N := n) heven legs ε β g
   have hZ :
       PowerSeries.constantCoeff
           (PowerSeries.normalizeByConstantCoeff
@@ -47,7 +48,7 @@ theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWick
         W.normalizedObjectMoment := by
     simpa only [W] using
       (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
-        (N := n) r legs ε β g hZ)
+        (N := n) heven legs ε β g hZ)
   calc
     (n.factorial : ℂ) *
         PowerSeries.coeff n
@@ -58,9 +59,9 @@ theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWick
           (Z := PowerSeries.normalizeByConstantCoeff
             (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
           hZ (W := W) hMoment huniv)
-    _ = ∑ d : {d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r))
+    _ = ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
-          wickDiagramAmplitude r legs ε β g d.1 := by
+          wickDiagramAmplitude legs ε β g d.1 := by
       rfl
 
 end Fermionic
