@@ -45,13 +45,17 @@ def orderedLegEquiv (q : ↥S → Label) {k : ℕ} (order : Fin k ≃ ↥S) :
     Lex (Σ i : Fin k, Leg (q (order i))) ≃ (Σ v : ↥S, Leg (q v)) :=
   ofLex.trans (Equiv.sigmaCongrLeft (β := fun v => Leg (q v)) order)
 
+/-- Ordered vertex labels with a pairing on their dependent lexicographic legs. -/
+abbrev OrderedData (Leg : Label → Type*) (k : ℕ) :=
+  Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))
+
 /-- Reindex a diagram by an arbitrary vertex order. The ordered pairing uses the
 lexicographic dependent sum of the local leg types, so vertices may have
 different arities (including zero). With linear orders on the local leg types,
 Mathlib supplies the linear order on the resulting positions. -/
 def orderedDataEquiv {k : ℕ} (order : Fin k ≃ ↥S) :
     VertexDiagram Leg S ≃
-      (Σ q : Fin k → Label, PairingOn (Lex (Σ i : Fin k, Leg (q i)))) :=
+      OrderedData Leg k :=
   equivSigma.trans
     (Equiv.sigmaCongr (Equiv.arrowCongr order.symm (Equiv.refl Label)) fun q =>
       PairingOn.transportEquiv (orderedLegEquiv (Leg := Leg) q order))
