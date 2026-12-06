@@ -166,27 +166,6 @@ theorem FamilySlotShuffle.mem_tailSlots_iff_not_mem_headSlots
   simpa [FamilySlotShuffle.headSlots, FamilySlotShuffle.tailSlots] using
     (SumEquiv.mem_rightImage_iff_not_mem_leftImage shuffle.headTailSlotEquiv x)
 
-/-- The head local slots, viewed as the subtype of ambient head slots. -/
-noncomputable def FamilySlotShuffle.headSlotSubtypeEquiv
-    {size : Fin (k + 1) → ℕ} (shuffle : FamilySlotShuffle size) :
-    Fin (size 0) ≃ ↥shuffle.headSlots :=
-  SumEquiv.leftSubtypeEquiv shuffle.headTailSlotEquiv
-
-/-- The tail local slots, viewed as the subtype of ambient tail slots. -/
-noncomputable def FamilySlotShuffle.tailSlotSubtypeEquiv
-    {size : Fin (k + 1) → ℕ} (shuffle : FamilySlotShuffle size) :
-    (Σ i : Fin k, Fin (size i.succ)) ≃ ↥shuffle.tailSlots :=
-  SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv
-
-@[simp]
-theorem FamilySlotShuffle.tailSlotSubtypeEquiv_val
-    {size : Fin (k + 1) → ℕ} (shuffle : FamilySlotShuffle size)
-    (y : Σ i : Fin k, Fin (size i.succ)) :
-    ((shuffle.tailSlotSubtypeEquiv y : ↥shuffle.tailSlots) : Fin (∑ i, size i)) =
-      shuffle.slotEquiv
-        ((FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr y)) := by
-  rfl
-
 /-- The ambient tail-slot subtype is the set-theoretic complement of the ambient head-slot subtype. -/
 theorem FamilySlotShuffle.tailSlots_set_eq_compl_headSlots
     {size : Fin (k + 1) → ℕ} (shuffle : FamilySlotShuffle size) :
@@ -199,7 +178,7 @@ theorem FamilySlotShuffle.tailSlots_set_eq_compl_headSlots
 noncomputable def FamilySlotShuffle.tailShuffle {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
     FamilySlotShuffle (FamilySlotShuffle.tailSize size) where
-  slotEquiv := shuffle.tailSlotSubtypeEquiv.trans
+  slotEquiv := (SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv).trans
     (shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots).symm.toEquiv
   strictMono := by
     intro i a b hab
@@ -216,7 +195,7 @@ noncomputable def FamilySlotShuffle.outerSlotEquiv {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
     Fin (size 0) ⊕ Fin (FamilySlotShuffle.tailTotal size) ≃
       Fin (size 0 + FamilySlotShuffle.tailTotal size) :=
-  (Equiv.sumCongr shuffle.headSlotSubtypeEquiv
+  (Equiv.sumCongr (SumEquiv.leftSubtypeEquiv shuffle.headTailSlotEquiv)
       ((shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots).toEquiv.trans
         (Set.equivOfEq shuffle.tailSlots_set_eq_compl_headSlots))).trans
     ((Equiv.Set.sumCompl (↑shuffle.headSlots : Set (Fin (∑ i, size i)))).trans
@@ -239,8 +218,7 @@ theorem FamilySlotShuffle.outerSlotEquiv_apply_inr {size : Fin (k + 1) → ℕ}
           ↥shuffle.tailSlots) : Fin (∑ i, size i)) := by
   let y : ↥shuffle.tailSlots :=
     shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots r
-  simp only [FamilySlotShuffle.outerSlotEquiv, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inr]
+  simp only [FamilySlotShuffle.outerSlotEquiv]
   refine congrArg (finCongr (Fin.sum_univ_succ size)) ?_
   change
     (Equiv.Set.sumCompl (↑shuffle.headSlots : Set (Fin (∑ i, size i))))
@@ -277,7 +255,10 @@ theorem FamilySlotShuffle.cons_outerShuffle_tailShuffle
   | zero =>
       simp [FamilySlotShuffle.outerShuffle]
   | succ r =>
-      simp [FamilySlotShuffle.tailShuffle, FamilySlotShuffle.outerShuffle]
+      simp only [cons_slotEquiv_succ, finCongr_apply]
+      exact congrArg Subtype.val
+        ((shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots).apply_symm_apply
+          (SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv ⟨r, j⟩))
 
 /-- The recursive constructor is injective. -/
 theorem FamilySlotShuffle.cons_injective (size : Fin (k + 1) → ℕ) :
