@@ -326,7 +326,8 @@ private theorem gibbsState_invariant
       H.1 (b i) = (E i : ℂ) • b i :=
     H.2.isSymmetric.apply_eigenvectorBasis rfl i
   let c (i : Fin (Module.finrank ℂ K)) : ℂ :=
-    (((spectralTrace (gibbsOp H β))⁻¹ : ℝ) • (Real.exp (-β * E i) : ℂ))
+    ((((gibbsOp_isTraceClass H β).realTrace
+      (gibbsOp_isPositive H β).isSelfAdjoint)⁻¹ : ℝ) • (Real.exp (-β * E i) : ℂ))
   have hc (i : Fin (Module.finrank ℂ K)) : (starRingEnd ℂ) (c i) = c i := by
     dsimp only [c]
     rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul, map_mul]
