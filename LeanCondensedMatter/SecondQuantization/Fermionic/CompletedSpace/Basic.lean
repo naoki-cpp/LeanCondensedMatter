@@ -11,7 +11,8 @@ The completed fermionic occupation representation is
 construction to fermionic occupation configurations.
 
 This module exposes the canonical Hilbert basis, dense algebraic inclusion, coordinate projections,
-and the fermionic single-mode occupation predicate in that completed representation.
+the fermionic single-mode occupation predicate, and strongly convergent finite-mode projections.
+Finite-mode truncation converges as a net indexed by inclusion of finite mode sets.
 -/
 
 namespace SecondQuantization
@@ -54,6 +55,41 @@ theorem inner_completedBasisState_left (n : Occupation Mode) (ψ : CompletedFock
 noncomputable def algebraicToCompleted :
     OccupationFock Mode →ₗ[ℂ] CompletedFockSpace Mode :=
   Common.algebraicToCompleted
+
+/-! ## Finite-mode projections -/
+
+section ModeTruncation
+
+open Filter Topology
+
+/-- Classical decidable equality used internally by finite-mode truncation. -/
+local instance completedModeTruncationDecidableEq : DecidableEq Mode := Classical.decEq Mode
+
+/-- Finite-mode truncation as a bounded projection of norm at most one. -/
+noncomputable def completedModeTruncation (S : Finset Mode) :
+    CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
+  Common.completedCoordinateProjection (fun n : Occupation Mode => n ⊆ S)
+
+@[simp]
+theorem completedModeTruncation_apply (S : Finset Mode)
+    (ψ : CompletedFockSpace Mode) (n : Occupation Mode) :
+    completedModeTruncation S ψ n = if n ⊆ S then ψ n else 0 := by
+  simpa [completedModeTruncation] using
+    (Common.completedCoordinateProjection_apply
+      (Config := Occupation Mode) (fun m : Occupation Mode => m ⊆ S) ψ n)
+
+/-- Finite-mode truncations converge strongly to the identity as the finite mode set increases.
+This is a net convergence theorem over `Finset Mode`, not a sequential statement. -/
+theorem tendsto_completedModeTruncation (ψ : CompletedFockSpace Mode) :
+    Tendsto (fun S : Finset Mode => completedModeTruncation S ψ) atTop (𝓝 ψ) := by
+  change Tendsto (fun S : Finset Mode =>
+    Common.completedCoordinateProjection (fun n : Occupation Mode => n ⊆ S) ψ)
+      atTop (𝓝 ψ)
+  exact Common.tendsto_completedCoordinateProjection_of_eventually atTop
+    (fun S (n : Occupation Mode) => n ⊆ S)
+    (fun n => eventually_ge_atTop n) ψ
+
+end ModeTruncation
 
 variable [LinearOrder Mode]
 

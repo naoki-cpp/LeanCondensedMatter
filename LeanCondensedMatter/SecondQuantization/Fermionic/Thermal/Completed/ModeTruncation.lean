@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ModeTruncation
+import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
 import Mathlib.Analysis.Normed.Group.Tannery
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs
 
