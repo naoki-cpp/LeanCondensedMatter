@@ -5438,7 +5438,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/TwoPoint/Core/CutComponents.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.OneParticleIrreducible"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.OneParticleIrreducible",
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.External.ExternalConnectivity"
       ],
       "externalImportCount": 1
     },
@@ -5446,17 +5447,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/TwoPoint/Core/CutIntervals.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.SeparatingPaths"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/TwoPoint/Core/CutSides.lean",
-      "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.External.ExternalConnectivity"
+        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.SeparatingPaths"
       ],
       "externalImportCount": 0
     },
@@ -5518,7 +5510,6 @@
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals",
-        "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.Diagram",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalConnectivity",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.IntervalPairing",
@@ -5988,7 +5979,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/AlgebraicFock/OccupationEquivalence.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Basic",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation"
       ],
       "externalImportCount": 2
     },
@@ -6050,9 +6041,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/CreationAnnihilation.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace"
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
@@ -6060,15 +6052,6 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertSelfAdjoint",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/FockSpace.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation"
       ],
       "externalImportCount": 0
     },
@@ -6095,18 +6078,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/Occupation.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis"
       ],
       "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.ParticleNumberCharge",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/ParticleNumberCharge.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation"
-      ],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra",
@@ -6116,11 +6091,9 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.NumberOperator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.ParticleNumberCharge"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation"
       ],
       "externalImportCount": 0
     },
@@ -6129,7 +6102,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/Basic.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation"
       ],
       "externalImportCount": 0
     },

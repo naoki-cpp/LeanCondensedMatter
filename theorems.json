@@ -11404,7 +11404,7 @@
     ],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
-    "simpLemma": true,
+    "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
@@ -11448,7 +11448,7 @@
     ],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
-    "simpLemma": true,
+    "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
@@ -11769,7 +11769,7 @@
     ],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
-    "simpLemma": true,
+    "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
@@ -123709,7 +123709,8 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.reassembleComponentPairing_eq"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val"
+      "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
+      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -124995,6 +124996,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
     "dependencies": [
@@ -125004,9 +125006,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128484,7 +128487,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.TwoPointDiagram.reachable_external_side_withoutPropagator",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
     "externalAxioms": [],
     "docString": "Every vertex of an externally connected two-point diagram belongs to one of\nthe two external connected components after a separating propagator is cut.\n\nTogether with the separation hypothesis, this proves that the cut graph has\nexactly two components. The result includes the interaction vertices, so it\nrules out a third disconnected component becoming isolated by this cut. ",
     "directWrapperTargetModule": null,
@@ -128577,7 +128580,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.TwoPointDiagram.separatingCut_endpoints_opposite_sides",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutSides",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents",
     "externalAxioms": [],
     "docString": "The removed propagator joins the two *different* canonical external sides of\nthe cut, in one of its two orientations. No choice of representative leg is made\nby the conclusion. ",
     "directWrapperTargetModule": null,
@@ -154216,7 +154219,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.ParticleNumberCharge",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
     "externalAxioms": [],
     "docString": "A sum of one creation and one annihilation operator has fermion parity one,\nalthough its two summands carry opposite integer particle-number shifts. ",
     "directWrapperTargetModule": null,
@@ -154259,7 +154262,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.carriesParticleNumberCharge_annihilate",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.ParticleNumberCharge",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
     "externalAxioms": [],
     "docString": "**`annihilate i` carries particle-number charge `-1`**: it only ever connects a basis state\n`m` to a basis state `n` with one fewer particle, `particleNumber m = particleNumber\nn - 1`. ",
     "directWrapperTargetModule": null,
@@ -154305,7 +154308,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.carriesParticleNumberCharge_create",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.ParticleNumberCharge",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
     "externalAxioms": [],
     "docString": "**`create i` carries particle-number charge `+1`**: it only ever connects a basis state `m` to\na basis state `n` with one more particle, `particleNumber m = particleNumber n +\n1`. ",
     "directWrapperTargetModule": null,
@@ -162950,62 +162953,18 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.particleNumberSector_nonempty_iff_card",
-      "SecondQuantization.Fermionic.particleNumber_insertOccupation_of_mem",
       "SecondQuantization.Fermionic.particleNumber_insertOccupation_of_not_mem",
-      "SecondQuantization.Fermionic.particleNumber_removeOccupation_of_mem",
-      "SecondQuantization.Fermionic.particleNumber_removeOccupation_of_not_mem"
+      "SecondQuantization.Fermionic.particleNumber_removeOccupation_of_mem"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.particleNumberSector_nonempty_iff_card",
-      "SecondQuantization.Fermionic.particleNumber_insertOccupation_of_mem",
       "SecondQuantization.Fermionic.particleNumber_insertOccupation_of_not_mem",
-      "SecondQuantization.Fermionic.particleNumber_removeOccupation_of_mem",
-      "SecondQuantization.Fermionic.particleNumber_removeOccupation_of_not_mem"
+      "SecondQuantization.Fermionic.particleNumber_removeOccupation_of_mem"
     ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] {i : Mode} {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∈ n →\n    SecondQuantization.Fermionic.particleNumber (SecondQuantization.Fermionic.insertOccupation i n) =\n      SecondQuantization.Fermionic.particleNumber n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.particleNumber_insertOccupation_of_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.particleNumber_eq_card"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163094,46 +163053,6 @@
       "SecondQuantization.Fermionic.carriesParticleNumberCharge_annihilate"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : DecidableEq Mode] {i : Mode} {n : SecondQuantization.Fermionic.Occupation Mode},\n  i ∉ n →\n    SecondQuantization.Fermionic.particleNumber (SecondQuantization.Fermionic.removeOccupation i n) =\n      SecondQuantization.Fermionic.particleNumber n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.particleNumber_removeOccupation_of_not_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.particleNumber_eq_card"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
