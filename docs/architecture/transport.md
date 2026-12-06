@@ -204,6 +204,13 @@ Peierls contact. The geometric current and mixed contact are defined by the sing
 and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 
+The general `properCurrent_eq_transport_add_sourceMoment` names the two terms
+by their role in the symmetric-product Heisenberg derivative. The source moment
+is the torque dipole when the transported observable is angular momentum.
+`properCurrentConductivity_eq_add` carries both terms, including contact variations,
+through any matching complex Lie realization at positive switching rate. Neither
+identity alone establishes an origin-independent or locally conserved current.
+
 `QuantumTheory.LinearResponse.Response.CorrectedCurrent`
 owns `fluxRetardedResponse` and the corrected-current response laws for an arbitrary linear realization
 into bounded observables. The bounded fermionic one-body lift is one instance of this realization;

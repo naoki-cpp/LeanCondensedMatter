@@ -85,6 +85,44 @@ def conductivityYX : ℂ :=
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
       (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
 
+/-- The same physical benchmark splits into the one-body conventional spin
+current and torque dipole, each with its own source-induced contact.
+The symmetric product is formed before the Fock lift. -/
+theorem conductivityYX_eq_conventional_add_torque :
+    let X := (spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ)
+    let m := spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z)
+    let B := QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •
+      ⁅hopping.operator, (spinfulGeometry geometry).directionalPosition (LinearMap.fst ℝ ℝ ℝ)⁆
+    let F := boundedOneBodyOperator (Site := SpinfulSite Site)
+    let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
+    let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
+    let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
+      ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
+    let J := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
+      (ConservationLaw.heisenbergEvolution 1 k X) m)
+    let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
+      X (ConservationLaw.heisenbergEvolution 1 k m))
+    let σ := fun channel : ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) =>
+      QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
+        ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
+        (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
+          (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
+    conductivityYX =
+      σ { measured := J hopping.operator, source := F B, observableVariation := J (-B) } +
+      σ { measured := P hopping.operator, source := F B, observableVariation := P (-B) } := by
+  intro X m B F many data ψ J P σ
+  have hB : F B = boundedDirectionalCurrent
+      (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ) :=
+    F.map_smul _ _
+  have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
+    ⟨6, by norm_num⟩ many
+    (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
+    F hopping.operator X m B rfl (7 / 10) (1 / 5) (by norm_num)
+  dsimp only at h
+  rw [hB] at h
+  rw [hB]
+  exact h
+
 /-- The actual benchmark conductivity is the one-particle Lehmann response
 of the centered displacement and geometric charge source. -/
 theorem conductivityYX_eq_finiteLehmannTable :
