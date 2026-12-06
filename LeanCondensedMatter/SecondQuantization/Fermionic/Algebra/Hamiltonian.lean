@@ -1,12 +1,12 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.NumberOperator
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation
 
 set_option linter.style.header false
 
 /-!
-# Fermionic Hamiltonians
+# Fermionic occupation-diagonal operators
 
-The total-number, free, and density-density interaction Hamiltonians are defined as
+The single-mode and total-number operators, free, and density-density interaction Hamiltonians are defined as
 `Finsupp.diagonalOperator`s whose eigenvalues are occupation-dependent scalars. Since each
 `n : Occupation Mode := Finset Mode` is finite regardless of whether `Mode` is, the defining sums
 run over `n` (or `n × n`), not over all of `Mode`; none of the three definitions therefore needs
@@ -22,7 +22,35 @@ namespace Fermionic
 
 variable {Mode : Type*}
 
-/-! ## Free and interaction Hamiltonians -/
+/-! ## Single-mode occupation projector -/
+
+section NumberOperator
+
+variable [DecidableEq Mode]
+
+/-- The single-mode number operator is the diagonal projector onto occupations containing `i`. -/
+noncomputable def numberOperator (i : Mode) :
+    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  Finsupp.diagonalOperator (fun n : Occupation Mode => if i ∈ n then (1 : ℂ) else 0)
+
+/-- Occupation-basis vectors have number eigenvalue zero or one. -/
+theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
+    numberOperator i (basisState n) = if i ∈ n then basisState n else 0 := by
+  change Finsupp.diagonalOperator _ (Common.basisState n) = _
+  rw [Finsupp.diagonalOperator_single]
+  by_cases hi : i ∈ n <;> simp [hi, basisState]
+
+/-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
+theorem numberOperator_comp_self (i : Mode) :
+    (numberOperator i).comp (numberOperator i) = numberOperator i := by
+  simp only [numberOperator, ← Module.End.mul_eq_comp, ← map_mul]
+  congr 1
+  funext n
+  by_cases hi : i ∈ n <;> simp [hi]
+
+end NumberOperator
+
+/-! ## Total particle number and Hamiltonians -/
 
 /-- **The total number operator**, `N := Σᵢ Nᵢ` — the `Finsupp.diagonalOperator` with eigenvalue
 `n.card` (the total particle number) at each occupation state `n`. -/
