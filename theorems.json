@@ -6060,7 +6060,6 @@
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign"
     ],
     "dependencies": [
-      "Combinatorics.pow_eq_of_mod_two_eq",
       "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_self"
     ],
@@ -6107,7 +6106,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter"
     ],
     "dependencies": [
-      "Combinatorics.pow_eq_of_mod_two_eq",
       "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
     ],
@@ -7348,8 +7346,7 @@
       "SecondQuantization.Fermionic.externalPartitionOrderSign_eq_of_blockOrder"
     ],
     "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes",
-      "Combinatorics.pow_eq_of_mod_two_eq"
+      "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_sizes"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -9268,7 +9265,6 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
-      "Combinatorics.pow_eq_of_mod_two_eq",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
     "crossModuleDirectWrapper": false,
@@ -10213,7 +10209,6 @@
       "Combinatorics.PairingOn.sigmaCongrRight_transport",
       "Combinatorics.PairingOn.transport_symm_transport",
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.PairingOn.transport_transport_symm",
       "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.reassembleComponentPairing_eq",
@@ -10234,7 +10229,6 @@
       "Combinatorics.PairingOn.sigmaCongrRight_transport",
       "Combinatorics.PairingOn.transport_symm_transport",
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.PairingOn.transport_transport_symm",
       "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.reassembleComponentPairing_eq",
@@ -10242,7 +10236,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.boolPairing_unique",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner"
     ],
-    "compiledConsumerCount": 16,
+    "compiledConsumerCount": 15,
     "axioms": [
       "Quot.sound"
     ],
@@ -11842,46 +11836,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (pairing : Combinatorics.PairingOn α) (p : α → Prop)\n  (hpartner : ∀ (i : α), p i ↔ p (pairing.partner i)) (e : { i // p i } ≃ β) (i : { i // p i }),\n  (pairing.restrictAlongEquiv p hpartner e).partner (e i) = e ((pairing.restrict p hpartner).partner i)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.restrictAlongEquiv_partner",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
-    "externalAxioms": [],
-    "docString": "The transported restricted pairing agrees with the restricted partner under the chosen\nequivalence. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.transport_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} (pairing : Combinatorics.PairingOn α) (p : α → Prop)\n  (hpartner : ∀ (i : α), p i ↔ p (pairing.partner i)) (e : { i // p i } ≃ β) (i : β),\n  ↑(e.symm ((pairing.restrictAlongEquiv p hpartner e).partner i)) = pairing.partner ↑(e.symm i)",
     "standardAxioms": [
@@ -12650,13 +12604,11 @@
       "Combinatorics.PairingOn.ofSplit_partner_inl",
       "Combinatorics.PairingOn.ofSplit_partner_inr",
       "Combinatorics.PairingOn.ofSplit_reindex",
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner",
       "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
       "Combinatorics.PairingOn.sigmaCongrRight_transport",
       "Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst",
       "Combinatorics.PairingOn.transport_symm_transport",
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.PairingOn.transport_transport_symm",
       "Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.assembleComponentPairing_partner",
@@ -12678,13 +12630,11 @@
       "Combinatorics.PairingOn.ofSplit_partner_inl",
       "Combinatorics.PairingOn.ofSplit_partner_inr",
       "Combinatorics.PairingOn.ofSplit_reindex",
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner",
       "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
       "Combinatorics.PairingOn.sigmaCongrRight_transport",
       "Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst",
       "Combinatorics.PairingOn.transport_symm_transport",
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.PairingOn.transport_transport_symm",
       "Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.assembleComponentPairing_partner",
@@ -12698,7 +12648,7 @@
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inr",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
-    "compiledConsumerCount": 23,
+    "compiledConsumerCount": 21,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12712,7 +12662,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (e : α ≃ β), (P.transport e).transport e.symm = P",
     "standardAxioms": [
       "Classical.choice",
@@ -12720,9 +12670,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.transport_symm_transport",
@@ -12731,7 +12681,10 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_flatPairing",
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit"
+    ],
     "dependencies": [
       "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.transport_partner"
@@ -12739,9 +12692,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.transportEquiv"
+      "Combinatorics.PairingOn.transportEquiv",
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_flatPairing",
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -12799,58 +12754,6 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder"
     ],
     "compiledConsumerCount": 7,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn α) (e : α ≃ β), (P.transport e.symm).transport e = P",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.transport_transport_symm",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock",
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleComponentPairing_unshuffle",
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_flatPairing",
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.ext",
-      "Combinatorics.PairingOn.transport_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.transportEquiv",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock",
-      "SecondQuantization.Common.ExternalInsertionDiagram.assembleComponentPairing_unshuffle",
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_flatPairing",
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit"
-    ],
-    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16345,8 +16248,7 @@
       "Combinatorics.Pairing.insertFirstPair_partner_zero",
       "Combinatorics.Pairing.prod_pairs_eq_firstPair_mul",
       "Combinatorics.Pairing.sum_eq_sum_sum_insertFirstPair",
-      "Combinatorics.PairingOn.ext",
-      "Combinatorics.pow_eq_of_mod_two_eq"
+      "Combinatorics.PairingOn.ext"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -16852,58 +16754,6 @@
     "axioms": [
       "Classical.choice",
       "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Monoid R] {ζ : R}, ζ * ζ = 1 → ∀ {a b : ℕ}, a % 2 = b % 2 → ζ ^ a = ζ ^ b",
-    "standardAxioms": [
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.pow_eq_of_mod_two_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
-    "externalAxioms": [],
-    "docString": "A power of an involutive scalar (`ζ * ζ = 1`) only depends on the exponent's parity. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions",
-      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add",
-      "Combinatorics.FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_sizes",
-      "Combinatorics.Pairing.sign_eq_of_presentsPairs",
-      "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
-      "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.exchangeUnitWeight_sign_eq_cycleWeight",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions",
-      "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add",
-      "Combinatorics.FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_sizes",
-      "Combinatorics.Pairing.sign_eq_of_presentsPairs",
-      "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
-      "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
-      "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.exchangeUnitWeight_sign_eq_cycleWeight",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter"
-    ],
-    "compiledConsumerCount": 8,
-    "axioms": [
       "propext"
     ],
     "definitionallyEquivalentTo": [],
@@ -58761,51 +58611,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedExpectation H) (A C B V W : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    { measured := A + C, source := B, observableVariation := V + W }.infiniteTimeAdiabaticResponse\n        (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation ω η =\n      { measured := A, source := B, observableVariation := V }.infiniteTimeAdiabaticResponse\n          (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation ω η +\n        { measured := C, source := B, observableVariation := W }.infiniteTimeAdiabaticResponse\n          (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation ω η",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_add_measured",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-    "externalAxioms": [],
-    "docString": "At positive switching rate, the response is additive in the measured\nobservable and its variation for a common source. Bounded free dynamics supply\nthe integrability needed for additivity of the totalized integral. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.properCurrentConductivity_eq_add"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
-      "QuantumTheory.LinearResponse.retardedSusceptibility_eq_commutatorSusceptibility_of_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.properCurrentConductivity_eq_add"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedExpectation H),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H) (ω η : ℝ),\n      0 < η →\n        (∀ (T : ℝ),\n            0 ≤ T →\n              have K := fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source τ\n                  0;\n              channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n                  expectation ω η T =\n                QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η T * K T -\n                  (Complex.I * ↑ω - ↑η) * QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform K ω η T) →\n          channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η =\n            -(Complex.I * ↑ω - ↑η) *\n              QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source ω η",
     "standardAxioms": [
       "Classical.choice",
@@ -59435,7 +59240,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -59447,7 +59252,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_add_measured",
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
     ],
     "dependencies": [
@@ -59461,10 +59265,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_add_measured",
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64758,7 +64561,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_of_displacement",
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_add_measured",
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation"
     ],
@@ -64767,11 +64569,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_of_displacement",
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_add_measured",
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104038,8 +103839,7 @@
     ],
     "dependencies": [
       "QuantumTheory.ConservationLaw.map_heisenbergEvolution",
-      "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct",
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_add_measured"
+      "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -120904,9 +120704,7 @@
       "SecondQuantization.Common.BlochDeDominicis.Pairing.weight_eraseZeroPair",
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq"
     ],
-    "dependencies": [
-      "Combinatorics.pow_eq_of_mod_two_eq"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -121622,7 +121420,6 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.sigmaCongrRight_sigmaFiberPairing",
-      "Combinatorics.PairingOn.transport_transport_symm",
       "SecondQuantization.Common.ExternalInsertionDiagram.ext",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
@@ -123685,9 +123482,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.transport_transport_symm"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -126651,7 +126446,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.transport_transport_symm"
+      "Combinatorics.PairingOn.transport_symm_transport"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -126695,7 +126490,7 @@
     "dependencies": [
       "Combinatorics.PairingOn.isSplit_ofSplit",
       "Combinatorics.PairingOn.splitRight_ofSplit",
-      "Combinatorics.PairingOn.transport_transport_symm",
+      "Combinatorics.PairingOn.transport_symm_transport",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem"
     ],
     "crossModuleDirectWrapper": false,
@@ -177686,7 +177481,6 @@
     ],
     "dependencies": [
       "Combinatorics.cycleDefect_mod_two",
-      "Combinatorics.pow_eq_of_mod_two_eq",
       "_private.LeanCondensedMatter.Math.Permutation.PairingBridge.0.Combinatorics.exchangeUnitWeight_neg_one_pow"
     ],
     "crossModuleDirectWrapper": false,
@@ -191138,7 +190932,6 @@
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add",
       "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount",
-      "Combinatorics.pow_eq_of_mod_two_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPairEquiv_apply",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply"

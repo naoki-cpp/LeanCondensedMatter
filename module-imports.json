@@ -622,12 +622,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/ExchangeSign.lean",
-      "imports": [],
-      "externalImportCount": 3
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/FiniteIndex/Block.lean",
       "imports": [],
@@ -791,12 +785,11 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/FirstPairRecursion.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
@@ -826,12 +819,11 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Sign.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
@@ -1019,22 +1011,20 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffleInversions.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffleSign.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq",
         "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
@@ -1656,13 +1646,12 @@
       "name": "LeanCondensedMatter.Math.Permutation.PairingBridge",
       "sourceFile": "LeanCondensedMatter/Math/Permutation/PairingBridge.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.Math.Permutation.ConnectedDecomposition"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Permutation.SigmaPermutationSign",
@@ -5789,14 +5778,13 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/PairingWeight.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.ExchangeSign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace",
@@ -6367,7 +6355,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentIntegral",
