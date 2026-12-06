@@ -8,14 +8,43 @@ set_option linter.style.header false
 /-!
 # The fermionic number operator, and the reordering identity `c_i c_i† = id - N_i`
 
-The single-mode number operator is `Nᵢ = cᵢ† cᵢ`; its eigenvalues are zero or one.
+The single-mode number operator is the diagonal occupation projector, independent of mode order.
+The identity `Nᵢ = cᵢ† cᵢ` is recovered from the signed ladder representation.
 The concrete exchange-algebra instance supplies the reordering identity `cᵢ cᵢ† = id - Nᵢ`.
 -/
 
 namespace SecondQuantization
 namespace Fermionic
 
-variable {Mode : Type*} [LinearOrder Mode]
+variable {Mode : Type*}
+
+section NumberOperator
+
+variable [DecidableEq Mode]
+
+/-- The single-mode number operator is the diagonal projector onto occupations containing `i`. -/
+noncomputable def numberOperator (i : Mode) :
+    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
+  Finsupp.diagonalOperator (fun n : Occupation Mode => if i ∈ n then (1 : ℂ) else 0)
+
+/-- Occupation-basis vectors have number eigenvalue zero or one. -/
+theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
+    numberOperator i (basisState n) = if i ∈ n then basisState n else 0 := by
+  change Finsupp.diagonalOperator _ (Common.basisState n) = _
+  rw [Finsupp.diagonalOperator_single]
+  by_cases hi : i ∈ n <;> simp [hi, basisState]
+
+/-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
+theorem numberOperator_comp_self (i : Mode) :
+    (numberOperator i).comp (numberOperator i) = numberOperator i := by
+  simp only [numberOperator, ← Module.End.mul_eq_comp, ← map_mul]
+  congr 1
+  funext n
+  by_cases hi : i ∈ n <;> simp [hi]
+
+end NumberOperator
+
+variable [LinearOrder Mode]
 
 /-- The fermionic exchange algebra. -/
 noncomputable instance exchangeAlgebra :
@@ -32,18 +61,14 @@ noncomputable instance exchangeAlgebra :
     simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
       anticomm_create_create i j
 
-/-- **The single-mode number operator** `Nᵢ := aᵢ† aᵢ`. -/
-noncomputable def numberOperator (i : Mode) :
-    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  (create i).comp (annihilate i)
-
-/-- **The number-operator eigenvalue equation**, on basis states: `Nᵢ` acts as the identity on
-occupied modes and as zero on unoccupied ones — occupation-number states are simultaneous
-eigenvectors of every `numberOperator i`, with eigenvalue `0` or `1`. -/
-theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
-    numberOperator i (basisState n) = if i ∈ n then basisState n else 0 := by
-  change create i (annihilate i (basisState n)) =
-    if i ∈ n then basisState n else 0
+/-- The signed fermionic ladder representation recovers the order-independent occupation
+projector: `cᵢ† cᵢ = Nᵢ`. -/
+theorem create_comp_annihilate_eq_numberOperator (i : Mode) :
+    (create i).comp (annihilate i) = numberOperator i := by
+  apply Common.linearMap_ext_basisState
+  intro n
+  change create i (annihilate i (basisState n)) = numberOperator i (basisState n)
+  rw [numberOperator_basisState]
   by_cases hi : i ∈ n
   · rw [ite_eq_left hi]
     have hnotmem : i ∉ removeOccupation i n := Finset.notMem_erase i n
@@ -54,26 +79,6 @@ theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
       fermionSign_sq_complex, one_smul]
   · rw [ite_eq_right hi, annihilate_basisState_of_not_mem hi, map_zero]
 
-/-- The single-mode number operator is the basis-diagonal projector onto occupations containing
-mode `i`. This is the canonical bridge from the CAR definition `aᵢ† aᵢ` to the common
-basis-diagonal operator API. -/
-theorem numberOperator_eq_diagonalOperator (i : Mode) :
-    numberOperator i =
-      Finsupp.diagonalOperator (fun n : Occupation Mode => if i ∈ n then (1 : ℂ) else 0) := by
-  apply Common.linearMap_ext_basisState
-  intro n
-  rw [Finsupp.diagonalOperator_single]
-  by_cases hi : i ∈ n <;>
-    simpa [basisState, hi] using (numberOperator_basisState i n)
-
-/-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
-theorem numberOperator_comp_self (i : Mode) :
-    (numberOperator i).comp (numberOperator i) = numberOperator i := by
-  simp only [numberOperator_eq_diagonalOperator, ← Module.End.mul_eq_comp, ← map_mul]
-  congr 1
-  funext n
-  by_cases hi : i ∈ n <;> simp [hi]
-
 /-- **`cᵢ cᵢ†` is idempotent**: `(cᵢ cᵢ†)(cᵢ cᵢ†) = cᵢ cᵢ†`, from `cᵢ cᵢ† = id - Nᵢ`
 and `Nᵢ`'s idempotency. -/
 theorem annihilate_comp_create_comp_self (i : Mode) :
@@ -82,8 +87,11 @@ theorem annihilate_comp_create_comp_self (i : Mode) :
   have horder : (annihilate i).comp (create i) = LinearMap.id - numberOperator i := by
     have h := Common.annihilate_comp_create_self (s := Common.Statistics.fermion)
       (Config := Occupation Mode) i
-    rwa [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_smul,
+    rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_smul,
       ← sub_eq_add_neg] at h
+    change (annihilate i).comp (create i) =
+      LinearMap.id - (create i).comp (annihilate i) at h
+    rwa [create_comp_annihilate_eq_numberOperator] at h
   simp only [horder, LinearMap.sub_comp, LinearMap.comp_sub,
     LinearMap.id_comp, LinearMap.comp_id, numberOperator_comp_self]
   abel

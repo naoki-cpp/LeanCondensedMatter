@@ -339,7 +339,7 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
       apply Finset.sum_congr rfl
       intro i _
       rw [Finset.sum_eq_single i]
-      · simp [hcoord, numberOperator]
+      · simp [hcoord, create_comp_annihilate_eq_numberOperator]
       · intro j _ hji
         simp [hcoord, hji]
       · simp
