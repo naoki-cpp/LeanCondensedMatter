@@ -354,15 +354,14 @@ theorem completedPhaseMultiplier_basisState
 
 section DiagonalShift
 
-variable (w : Config → ℂ) (e : Config ≃ Config) (p : Config → Prop)
-variable [DecidablePred p] (a : Config → ℂ) (c : ℂ)
-variable (A : CompletedFock Config →L[ℂ] CompletedFock Config)
-variable (hA : ∀ ψ n, A ψ n = if p n then a n * ψ (e n) else 0)
-variable (hshift : ∀ n, p n → w n = w (e n) + c)
-
 /-- A masked coordinate permutation with unit-modulus coefficients and a constant weight shift
 preserves the maximal diagonal domain. -/
 theorem mem_completedDiagonalDomain_of_maskedReindex
+    (w : Config → ℂ) (e : Config ≃ Config) (p : Config → Prop)
+    [DecidablePred p] (a : Config → ℂ) (c : ℂ)
+    (A : CompletedFock Config →L[ℂ] CompletedFock Config)
+    (hA : ∀ ψ n, A ψ n = if p n then a n * ψ (e n) else 0)
+    (hshift : ∀ n, p n → w n = w (e n) + c)
     (ha : ∀ n, ‖a n‖ = 1) {ψ : CompletedFock Config}
     (hψ : ψ ∈ completedDiagonalDomain w) :
     A ψ ∈ completedDiagonalDomain w := by
@@ -381,12 +380,17 @@ theorem mem_completedDiagonalDomain_of_maskedReindex
 its constant weight shift times the original map. The commutator is an identity of linear
 maps on that domain, not a product of unrestricted unbounded operators. -/
 theorem completedDiagonalOperator_commutator_of_maskedReindex
-    (hdom : ∀ ψ ∈ completedDiagonalDomain w, A ψ ∈ completedDiagonalDomain w) :
+    (w : Config → ℂ) (e : Config ≃ Config) (p : Config → Prop)
+    [DecidablePred p] (a : Config → ℂ) (c : ℂ)
+    (A : CompletedFock Config →L[ℂ] CompletedFock Config)
+    (hA : ∀ ψ n, A ψ n = if p n then a n * ψ (e n) else 0)
+    (hshift : ∀ n, p n → w n = w (e n) + c)
+    (hdom : ∀ ψ ∈ (completedDiagonalOperator w).domain, A ψ ∈ (completedDiagonalOperator w).domain) :
     (completedDiagonalOperator w).toFun.comp
-        (A.toLinearMap.restrict (p := completedDiagonalDomain w)
-          (q := completedDiagonalDomain w) hdom) -
+        (A.toLinearMap.restrict (p := (completedDiagonalOperator w).domain)
+          (q := (completedDiagonalOperator w).domain) hdom) -
       A.toLinearMap.comp (completedDiagonalOperator w).toFun =
-      c • (A.toLinearMap.comp (completedDiagonalDomain w).subtype) := by
+      c • (A.toLinearMap.comp ((completedDiagonalOperator w).domain).subtype) := by
   apply LinearMap.ext
   intro ψ
   apply lp.ext
