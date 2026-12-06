@@ -88,6 +88,44 @@ private theorem prod_timedFieldOperator_legFieldForSequence
 
 variable [Fintype Mode]
 
+/-- The Wick expansion of an interaction-picture vertex sequence in its dependent ordered
+leg coordinates. Only the total number of legs needs to be even for this pointwise identity. -/
+theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
+    {Label : Type*} {width : Label → ℕ}
+    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (ε : Mode → ℝ) (β μ : ℝ) {n m : ℕ} (q : Fin n → Label)
+    (e : Fin (2 * m) ≃o Lex (Σ i : Fin n, Fin (width (q i))))
+    (τ : Fin n → ℝ) :
+    Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+      (Common.sequenceInteractionPicture (fermionEnergy ε)
+        (Common.fieldVertexOperator create annihilate legs) q τ) =
+      ∑ p : PairingOn (Lex (Σ i : Fin n, Fin (width (q i)))),
+        p.evaluation (p.weight .fermion)
+          (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+            ⟨τ a.1, legs (q a.1) a.2⟩ ⟨τ b.1, legs (q b.1) b.2⟩) := by
+  let fields : Lex (Σ i : Fin n, Fin (width (q i))) → TimedField Mode :=
+    fun p => ⟨τ p.1, legs (q p.1) p.2⟩
+  have hprod :
+      (List.ofFn (fun p => timedFieldOperator ε (fields (e.toEquiv p)))).prod =
+        Common.sequenceInteractionPicture (fermionEnergy ε)
+          (Common.fieldVertexOperator create annihilate legs) q τ := by
+    calc
+      _ = (List.ofFn fun i : Fin n =>
+          (List.ofFn fun l : Fin (width (q i)) =>
+            timedFieldOperator ε ⟨τ i, legs (q i) l⟩).prod).prod :=
+        FiniteIndex.prod_ofFn_dependentBlockOrderIso e
+          (fun i l => timedFieldOperator ε ⟨τ i, legs (q i) l⟩)
+      _ = _ := by
+        unfold Common.sequenceInteractionPicture Common.interactionPicture
+        apply congrArg List.prod
+        apply congrArg List.ofFn
+        funext i
+        simp only [timedFieldOperator, externalFieldOperator, imaginaryTimeEvolve,
+          Common.fieldVertexOperator, Common.orderedOperatorProduct,
+          map_list_prod, List.map_ofFn, Function.comp_def]
+  rw [← hprod]
+  exact grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn ε β μ e fields
+
 /-! ## Integrating the pairing sum over the ordered simplex -/
 
 
