@@ -231,13 +231,6 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
       intervalIntegral.MeasurableLocallyBounded
         (fun σ : Fin m → ℝ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) :=
     ext.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime
-  have hcontinuous : Continuous (orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x) := by
-    unfold orderedVacuumPairingEvaluation
-    exact continuous_grandCanonicalTimedFieldPairingEvaluation
-      (X := Fin k → ℝ) (α := Lex (Σ _ : Fin k, Fin 4)) ε β 0 x.2
-      (x.2.weight Statistics.fermion)
-      (fun p => Common.quarticLocalLeg (x.1 p.1) p.2)
-      (fun p σ => σ p.1) (fun p => continuous_apply p.1)
   have hvac :
       intervalIntegral.MeasurableLocallyBounded
         (fun σ : Fin k → ℝ =>
@@ -245,7 +238,8 @@ theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
             orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ) :=
     (intervalIntegral.measurableLocallyBounded_const
       ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)))).mul
-      (intervalIntegral.Continuous.measurableLocallyBounded hcontinuous)
+      (intervalIntegral.Continuous.measurableLocallyBounded
+        (continuous_orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x))
   calc
     _ = intervalIntegral.orderedSimplexIntegral m β
           (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) *
