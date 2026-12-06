@@ -40,6 +40,7 @@ theorem dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude
   unfold wickDiagramAmplitude
   rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData]
   simp only [Common.sequenceTimeFactor, Finset.prod_const_one, mul_one]
+  rfl
 
 /-! ## Normalized partition-series moments -/
 
