@@ -46,7 +46,6 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
   classical
   rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_familyBlockDisagreementCount]
   refine pow_eq_pow_of_modEq (n := 2) ?_ (by decide)
-  change Nat.ModEq 2 _ _
   refine Nat.ModEq.sum ?_
   intro i _
   refine Nat.ModEq.sum ?_
