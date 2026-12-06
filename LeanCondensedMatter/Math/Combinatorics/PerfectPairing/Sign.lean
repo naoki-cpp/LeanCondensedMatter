@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.ExchangeSign
+import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
@@ -112,7 +112,7 @@ theorem Pairing.sign_eq_of_presentsPairs (pairing : Pairing n) (τ : Equiv.Perm 
   obtain ⟨e, hpres⟩ := h
   rw [sign_eq_pow_blockInversions τ]
   congr 1
-  refine pow_eq_of_mod_two_eq (ζ := (-1 : ℤˣ)) (by decide) ?_
+  refine pow_eq_pow_of_modEq (n := 2) (x := (-1 : ℤˣ)) ?_ (by decide)
   exact pairing.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount e (blockPair τ) hpres
 
 /-- **Criterion for presenting a pairing.** A permutation presents a pairing as soon as each of its
