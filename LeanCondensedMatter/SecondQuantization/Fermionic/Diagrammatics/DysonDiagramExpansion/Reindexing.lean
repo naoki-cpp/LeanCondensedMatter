@@ -7,8 +7,7 @@ set_option linter.style.header false
 /-!
 # Dyson diagram expansion: reindexing and normalized moments
 
-The reindexing layer consumes the canonical `flatVertexLegPairingEvaluation` API. Expanded
-crossing-weight times pair-product expressions are intentionally kept out of this boundary.
+The reindexing layer uses dependent ordered Wick data directly.
 The factorial-normalized partition-series moments are identified with the multiplicative
 field-vertex Wick-diagram object moments.
 -/
@@ -41,30 +40,6 @@ theorem dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude
   unfold wickDiagramAmplitude
   rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData]
   simp only [Common.sequenceTimeFactor, Finset.prod_const_one, mul_one]
-
-/-- Fixed-width compatibility for the external/vacuum support-fiber decomposition. -/
-theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
-    {Label : Type*} [Fintype Label] (r : ℕ)
-    (legs : Label → Fin (2 * r) → Common.FieldLabel Mode)
-    (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) (k : ℕ) :
-    (∑ x : VertexDiagram.FlatOrderedData r Label k,
-      (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-        intervalIntegral.orderedSimplexIntegral k β
-          (fun σ => flatVertexLegPairingEvaluation r legs ε β x.1 σ x.2)) =
-      PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) := by
-  classical
-  have h := dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude
-    (width := fun _ : Label => 2 * r) (fun _ => dvd_mul_right 2 r)
-    legs ε β g (Finset.univ : Finset (Fin k))
-  rw [PowerSeries.egfCoeff, Finset.card_univ, Fintype.card_fin] at h
-  unfold wickDiagramAmplitude at h
-  rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData r] at h
-  simp only [Common.sequenceTimeFactor, Finset.prod_const_one, mul_one,
-    Finset.card_univ, Fintype.card_fin] at h
-  have hfac : ((k.factorial : ℕ) : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero k
-  apply mul_left_cancel₀ hfac
-  exact h.symm
 
 /-! ## Normalized partition-series moments -/
 
