@@ -150,9 +150,13 @@ theorem properCurrentConductivity_eq_add
     rw [hH, Complex.ofReal_one, one_smul, hsplit h, hcontact]
   rw [hchannel]
   dsimp only [σ]
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse_add_measured system expectation
-    (J h) (P h) (F B) (J (-B)) (P (-B)) ω η hη]
-  exact add_mul _ _ _
+  let R := ResponseChannel.infiniteTimeAdiabaticResponseMeasuredLinearMap
+    system expectation (F B) ω η hη
+  change R ((J h, J (-B)) + (P h, P (-B))) *
+      finiteVolumeConductivityNormalization volume ω η =
+    R (J h, J (-B)) * finiteVolumeConductivityNormalization volume ω η +
+      R (P h, P (-B)) * finiteVolumeConductivityNormalization volume ω η
+  rw [map_add, add_mul]
 
 /-- In a finite energy eigenbasis the same normalized displacement derivative
 requires only the displacement/source Lehmann table, not a separate contact table. -/
