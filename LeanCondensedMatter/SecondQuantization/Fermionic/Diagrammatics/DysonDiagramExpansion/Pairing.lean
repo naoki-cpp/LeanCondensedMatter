@@ -123,12 +123,13 @@ theorem finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explic
           (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
             (legFieldForSequence r legs q τ a)
             (legFieldForSequence r legs q τ b))) := by
-    exact continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
-      (pairing.weight Common.Statistics.fermion)
-      (fun p => legs (q (FiniteIndex.evenBlockEquiv r S.card p).1)
-        (FiniteIndex.evenBlockEquiv r S.card p).2)
-      (fun p τ => τ (FiniteIndex.evenBlockEquiv r S.card p).1)
-      (fun p => continuous_apply _)
+    simpa only [legFieldForSequence] using
+      (continuous_grandCanonicalTimedFieldPairingEvaluation ε β μ pairing
+        (pairing.weight Common.Statistics.fermion)
+        (fun p => legs (q (FiniteIndex.evenBlockEquiv r S.card p).1)
+          (FiniteIndex.evenBlockEquiv r S.card p).2)
+        (fun p (τ : Fin S.card → ℝ) => τ (FiniteIndex.evenBlockEquiv r S.card p).1)
+        (fun p => continuous_apply _))
   have hsum :
       (∑ q : Fin S.card → Label, (∏ i, g (q i)) *
         intervalIntegral.orderedSimplexIntegral S.card β
