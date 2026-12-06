@@ -132,7 +132,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
         source v m probeEnergy broadening disorderStrength hbar pMax radius p =
-      finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight source v m probeEnergy broadening disorderStrength hbar pMax *
+      finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight
+        source v m probeEnergy broadening disorderStrength hbar pMax *
         (((p : ℂ) ^ 2) *
           polarFourierFirstCosineAngularKernel (p * radius / hbar) *
           (dR⁻¹ - dA⁻¹)) := by
@@ -170,7 +171,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
         .z source v m probeEnergy broadening disorderStrength hbar pMax radius p =
-      finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight source v m probeEnergy broadening disorderStrength hbar pMax *
+      finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight
+        source v m probeEnergy broadening disorderStrength hbar pMax *
         (((p : ℂ) ^ 2) *
           polarFourierFirstCosineAngularKernel (p * radius / hbar) *
           (dR⁻¹ - dA⁻¹)) := by
@@ -267,7 +269,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
         source v m probeEnergy broadening disorderStrength hbar pMax radius =
-      finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight source v m probeEnergy broadening disorderStrength hbar pMax *
+      finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight
+        source v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
         v m probeEnergy broadening disorderStrength hbar pMax radius := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral
@@ -288,7 +291,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .z source v m probeEnergy broadening disorderStrength hbar pMax radius =
-      finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight source v m probeEnergy broadening disorderStrength hbar pMax *
+      finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight
+        source v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
         v m probeEnergy broadening disorderStrength hbar pMax radius := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
@@ -470,7 +474,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
         source v m probeEnergy broadening disorderStrength hbar pMax radius) =
-      finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight source v m probeEnergy broadening disorderStrength hbar pMax *
+      finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight
+        source v m probeEnergy broadening disorderStrength hbar pMax *
       ((hbar : ℂ) *
         (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
           .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
@@ -492,7 +497,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .z source v m probeEnergy broadening disorderStrength hbar pMax radius) =
-      finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight source v m probeEnergy broadening disorderStrength hbar pMax *
+      finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight
+        source v m probeEnergy broadening disorderStrength hbar pMax *
       ((hbar : ℂ) *
         (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
           .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
