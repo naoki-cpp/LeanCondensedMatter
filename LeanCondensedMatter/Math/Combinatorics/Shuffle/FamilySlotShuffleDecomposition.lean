@@ -130,49 +130,18 @@ def FamilySlotShuffle.tailSlots {size : Fin (k + 1) → ℕ}
   SumEquiv.rightImage shuffle.headTailSlotEquiv
 
 @[simp]
-theorem FamilySlotShuffle.card_headSlots {size : Fin (k + 1) → ℕ}
-    (shuffle : FamilySlotShuffle size) : shuffle.headSlots.card = size 0 := by
-  simpa [FamilySlotShuffle.headSlots] using
-    (SumEquiv.card_leftImage shuffle.headTailSlotEquiv)
-
-@[simp]
 theorem FamilySlotShuffle.card_tailSlots {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
     shuffle.tailSlots.card = FamilySlotShuffle.tailTotal size := by
   simpa [FamilySlotShuffle.tailSlots, Fintype.card_sigma] using
     (SumEquiv.card_rightImage shuffle.headTailSlotEquiv)
 
-@[simp]
-theorem FamilySlotShuffle.mem_headSlots_iff {size : Fin (k + 1) → ℕ}
-    (shuffle : FamilySlotShuffle size) (x : Fin (∑ i, size i)) :
-    x ∈ shuffle.headSlots ↔ ∃ j : Fin (size 0), shuffle.slotEquiv ⟨0, j⟩ = x := by
-  simpa [FamilySlotShuffle.headSlots, FamilySlotShuffle.headTailSlotEquiv] using
-    (SumEquiv.mem_leftImage_iff shuffle.headTailSlotEquiv x)
-
-@[simp]
-theorem FamilySlotShuffle.mem_tailSlots_iff {size : Fin (k + 1) → ℕ}
-    (shuffle : FamilySlotShuffle size) (x : Fin (∑ i, size i)) :
-    x ∈ shuffle.tailSlots ↔ ∃ y : Σ i : Fin k, Fin (size i.succ),
-      shuffle.slotEquiv
-        ((FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr y)) = x := by
-  simpa [FamilySlotShuffle.tailSlots, FamilySlotShuffle.headTailSlotEquiv] using
-    (SumEquiv.mem_rightImage_iff shuffle.headTailSlotEquiv x)
-
-/-- The tail slots are exactly the complement of the head slots. -/
-theorem FamilySlotShuffle.mem_tailSlots_iff_not_mem_headSlots
-    {size : Fin (k + 1) → ℕ} (shuffle : FamilySlotShuffle size)
-    (x : Fin (∑ i, size i)) :
-    x ∈ shuffle.tailSlots ↔ x ∉ shuffle.headSlots := by
-  simpa [FamilySlotShuffle.headSlots, FamilySlotShuffle.tailSlots] using
-    (SumEquiv.mem_rightImage_iff_not_mem_leftImage shuffle.headTailSlotEquiv x)
-
 /-- The ambient tail-slot subtype is the set-theoretic complement of the ambient head-slot subtype. -/
 theorem FamilySlotShuffle.tailSlots_set_eq_compl_headSlots
     {size : Fin (k + 1) → ℕ} (shuffle : FamilySlotShuffle size) :
     (↑shuffle.tailSlots : Set (Fin (∑ i, size i))) =
       (↑shuffle.headSlots : Set (Fin (∑ i, size i)))ᶜ := by
-  ext x
-  simp [shuffle.mem_tailSlots_iff_not_mem_headSlots x]
+  exact Set.ext fun x => SumEquiv.mem_rightImage_iff_not_mem_leftImage shuffle.headTailSlotEquiv x
 
 /-- Extract the shuffle internal to the tail family. -/
 noncomputable def FamilySlotShuffle.tailShuffle {size : Fin (k + 1) → ℕ}
