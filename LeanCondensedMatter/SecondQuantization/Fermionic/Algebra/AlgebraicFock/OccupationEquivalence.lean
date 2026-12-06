@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Basic
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis

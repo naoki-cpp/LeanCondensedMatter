@@ -76,7 +76,6 @@ private def modeFoundationModules : Array Name := #[
   `LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis,
   `LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock,
   `LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation,
-  `LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace,
   `LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation,
   `LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace,
 ]

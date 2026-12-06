@@ -1,4 +1,6 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
+import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Finsupp.LSum
 
 set_option linter.style.header false
@@ -15,7 +17,7 @@ is the number of *occupied* modes ordered strictly before `i`. This requires fix
 `[LinearOrder Mode]` on the mode set so "before" is meaningful.
 
 This file proves the basis-level action, including vacuum behavior, particle-number changes, and
-Pauli exclusion. The canonical anticommutation relations are proved separately in
+Pauli exclusion, and the integer particle-number and parity shifts. The canonical anticommutation relations are proved separately in
 `CanonicalAnticommutationRelations.lean`.
 -/
 
@@ -248,6 +250,65 @@ theorem star_matrixCoeff_create_eq_matrixCoeff_annihilate
         rw [← h] at hi
         exact hn hi
       simp [hn, hne]
+
+/-! ## Particle-number charge and fermion parity -/
+
+/-- **`annihilate i` carries particle-number charge `-1`**: it only ever connects a basis state
+`m` to a basis state `n` with one fewer particle, `particleNumber m = particleNumber
+n - 1`. -/
+theorem carriesParticleNumberCharge_annihilate (i : Mode) :
+    Finsupp.CarriesShift
+      (fun n : Occupation Mode => (particleNumber n : ℤ)) (annihilate i) (-1) := by
+  refine Finsupp.CarriesShift.of_single_smul
+    (target := removeOccupation i)
+    (coeff := fun n : Occupation Mode =>
+      if i ∈ n then (fermionSign i n : ℂ) else 0)
+    (annihilate_basisState_eq i) ?_
+  intro n hn
+  by_cases hi : i ∈ n
+  · have hcard := particleNumber_removeOccupation_of_mem hi
+    change (particleNumber (removeOccupation i n) : ℤ) =
+      (particleNumber n : ℤ) + (-1)
+    omega
+  · simp [hi] at hn
+
+/-- **`create i` carries particle-number charge `+1`**: it only ever connects a basis state `m` to
+a basis state `n` with one more particle, `particleNumber m = particleNumber n +
+1`. -/
+theorem carriesParticleNumberCharge_create (i : Mode) :
+    Finsupp.CarriesShift
+      (fun n : Occupation Mode => (particleNumber n : ℤ)) (create i) 1 := by
+  refine Finsupp.CarriesShift.of_single_smul
+    (target := insertOccupation i)
+    (coeff := fun n : Occupation Mode =>
+      if i ∈ n then 0 else (fermionSign i n : ℂ))
+    (create_basisState_eq i) ?_
+  intro n hn
+  by_cases hi : i ∈ n
+  · simp [hi] at hn
+  · have hcard := particleNumber_insertOccupation_of_not_mem hi
+    change (particleNumber (insertOccupation i n) : ℤ) =
+      (particleNumber n : ℤ) + 1
+    omega
+
+/-- A sum of one creation and one annihilation operator has fermion parity one,
+although its two summands carry opposite integer particle-number shifts. -/
+theorem carriesFermionParity_create_add_annihilate (i : Mode) :
+    Finsupp.CarriesShift
+      (fun n : Occupation Mode => ((particleNumber n : ℤ) : ZMod 2))
+      (create i + annihilate i) 1 := by
+  have hcreate : Finsupp.CarriesShift
+      (fun n : Occupation Mode => ((particleNumber n : ℤ) : ZMod 2))
+      (create i) 1 := by
+    simpa [Function.comp_def] using
+      (carriesParticleNumberCharge_create i).map (Int.castAddHom (ZMod 2))
+  have hannihilate : Finsupp.CarriesShift
+      (fun n : Occupation Mode => ((particleNumber n : ℤ) : ZMod 2))
+      (annihilate i) 1 := by
+    have hneg : ((-1 : ℤ) : ZMod 2) = 1 := by decide
+    simpa [Function.comp_def, hneg] using
+      (carriesParticleNumberCharge_annihilate i).map (Int.castAddHom (ZMod 2))
+  exact hcreate.add hannihilate
 
 end Fermionic
 end SecondQuantization

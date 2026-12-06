@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FockSpace
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.CoordinateProjection
 
 set_option linter.style.header false

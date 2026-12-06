@@ -2,17 +2,18 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Finset.SymmDiff
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 
 set_option linter.style.header false
 
 /-!
-# Fermionic occupation-number states
+# Fermionic occupation-number states and algebraic Fock representation
 
 Pauli exclusion means a fermionic occupation-number state is fully determined by *which* modes are
 occupied — no mode can hold more than one particle — so `Occupation Mode := Finset Mode` (the set
 of occupied modes), unlike the bosonic case's `Mode →₀ ℕ` in `Bosonic/Algebra/Occupation.lean`.
 
-This file owns the fermionic occupation-number bookkeeping: the concrete vacuum and inserting,
+This file owns the algebraic occupation Fock representation and the occupation-number bookkeeping: the concrete vacuum and inserting,
 removing, or toggling a mode in the occupied set. The statistics-independent total particle-number
 grade is owned by `Common.OccupationBasis`; this module supplies the fermionic instance and its
 `Finset.card` specialization. Creation and annihilation operators are defined separately in
@@ -85,6 +86,19 @@ theorem particleNumberSector_nonempty_iff_card [Fintype Mode] (N : ℕ) :
     have hu : N ≤ (Finset.univ : Finset Mode).card := by simpa using h
     obtain ⟨n, _, hn⟩ := Finset.exists_subset_card_eq hu
     exact ⟨⟨n, (particleNumber_eq_card n).trans hn⟩⟩
+
+/-- The occupation-basis representation of algebraic fermionic Fock space: the free `ℂ`-vector
+space on finite occupation subsets. This is basis-dependent representation data, distinct from the
+basis-independent exterior-algebra `AlgebraicFock`. -/
+abbrev OccupationFock (Mode : Type*) :=
+  Common.AlgebraicFock (Occupation Mode)
+
+/-- **The basis vector** corresponding to occupation-number state `n`. -/
+noncomputable def basisState (n : Occupation Mode) : OccupationFock Mode :=
+  Common.basisState n
+
+/-- **The occupation-basis Fock vacuum vector**, the basis vector of the empty occupation state. -/
+noncomputable def fockVacuum : OccupationFock Mode := basisState vacuum
 
 variable [DecidableEq Mode]
 
@@ -163,22 +177,10 @@ theorem particleNumber_insertOccupation_of_not_mem {i : Mode} {n : Occupation Mo
     particleNumber (insertOccupation i n) = particleNumber n + 1 := by
   simpa [particleNumber_eq_card, insertOccupation] using Finset.card_insert_of_notMem h
 
-theorem particleNumber_insertOccupation_of_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∈ n) :
-    particleNumber (insertOccupation i n) = particleNumber n := by
-  rw [particleNumber_eq_card, particleNumber_eq_card, insertOccupation,
-    Finset.insert_eq_self.2 h]
-
 theorem particleNumber_removeOccupation_of_mem {i : Mode} {n : Occupation Mode}
     (h : i ∈ n) :
     particleNumber (removeOccupation i n) + 1 = particleNumber n := by
   simpa [particleNumber_eq_card, removeOccupation] using Finset.card_erase_add_one h
-
-theorem particleNumber_removeOccupation_of_not_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∉ n) :
-    particleNumber (removeOccupation i n) = particleNumber n := by
-  rw [particleNumber_eq_card, particleNumber_eq_card, removeOccupation,
-    Finset.erase_eq_of_notMem h]
 
 end Fermionic
 end SecondQuantization
