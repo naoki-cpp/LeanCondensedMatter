@@ -5,6 +5,7 @@ import Mathlib.Order.Sigma
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.Finset.Sort
 import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 set_option linter.style.header false
 
@@ -15,6 +16,8 @@ Mathlib supplies `finProdFinEquiv : Fin n × Fin k ≃ Fin (n * k)`. This module
 inverse together with an arbitrary equality for the total cardinality and records the coordinate and
 order facts needed when a flat finite index is viewed as a block index plus a local index.
 -/
+
+open scoped BigOperators
 
 namespace Combinatorics
 namespace FiniteIndex
@@ -68,7 +71,7 @@ lists. The result is independent of the increasing enumeration used, including e
 theorem ofFn_dependentBlockOrderIso {α : Type*} {n total : ℕ} {size : Fin n → ℕ}
     (e : Fin total ≃o Lex (Σ i : Fin n, Fin (size i)))
     (f : ∀ i, Fin (size i) → α) :
-    List.ofFn (fun p => f (e.toEquiv p).1 (e.toEquiv p).2) =
+    List.ofFn (fun p => f (ofLex (e.toEquiv p)).1 (ofLex (e.toEquiv p)).2) =
       (List.ofFn fun i => List.ofFn (f i)).flatten := by
   classical
   let I := Lex (Σ i : Fin n, Fin (size i))
@@ -108,16 +111,19 @@ theorem ofFn_dependentBlockOrderIso {α : Type*} {n total : ℕ} {size : Fin n �
   let g : I → α := fun x => f (ofLex x).1 (ofLex x).2
   calc
     _ = lhs.map g := by
-      rw [lhs, List.map_ofFn]
+      dsimp only [lhs]
+      rw [List.map_ofFn]
       rfl
     _ = rhs.map g := congrArg (List.map g) he
     _ = _ := by
-      rw [rhs, List.map_flatten, List.map_ofFn]
+      dsimp only [rhs]
+      rw [List.map_flatten, List.map_ofFn]
       apply congrArg List.flatten
       apply congrArg List.ofFn
       funext i
       change (block i).map g = List.ofFn (f i)
-      rw [block, List.map_ofFn]
+      dsimp only [block]
+      rw [List.map_ofFn]
       rfl
 
 /-- The ordered product of a dependent block family equals the product of its block
@@ -125,7 +131,7 @@ products, without commutativity of the factors. -/
 theorem prod_ofFn_dependentBlockOrderIso {α : Type*} [Monoid α] {n total : ℕ}
     {size : Fin n → ℕ} (e : Fin total ≃o Lex (Σ i : Fin n, Fin (size i)))
     (f : ∀ i, Fin (size i) → α) :
-    (List.ofFn fun p => f (e.toEquiv p).1 (e.toEquiv p).2).prod =
+    (List.ofFn fun p => f (ofLex (e.toEquiv p)).1 (ofLex (e.toEquiv p)).2).prod =
       (List.ofFn fun i => (List.ofFn (f i)).prod).prod := by
   rw [ofFn_dependentBlockOrderIso e f, List.prod_flatten, List.map_ofFn]
   rfl
