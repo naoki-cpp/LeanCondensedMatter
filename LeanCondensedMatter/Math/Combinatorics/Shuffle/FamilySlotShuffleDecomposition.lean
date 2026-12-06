@@ -249,11 +249,11 @@ theorem FamilySlotShuffle.cons_injective (size : Fin (k + 1) → ℕ) :
     ext x
     constructor
     · intro hx
-      obtain ⟨j, hj⟩ := (outer₁.mem_leftSlots_iff x).1 hx
-      exact (outer₂.mem_leftSlots_iff x).2 ⟨j, (hleft j).symm.trans hj⟩
+      obtain ⟨j, hj⟩ := (SumEquiv.mem_leftImage_iff outer₁.slotEquiv x).1 hx
+      exact (SumEquiv.mem_leftImage_iff outer₂.slotEquiv x).2 ⟨j, (hleft j).symm.trans hj⟩
     · intro hx
-      obtain ⟨j, hj⟩ := (outer₂.mem_leftSlots_iff x).1 hx
-      exact (outer₁.mem_leftSlots_iff x).2 ⟨j, (hleft j).trans hj⟩
+      obtain ⟨j, hj⟩ := (SumEquiv.mem_leftImage_iff outer₂.slotEquiv x).1 hx
+      exact (SumEquiv.mem_leftImage_iff outer₁.slotEquiv x).2 ⟨j, (hleft j).trans hj⟩
   subst outer₂
   have htail : tail₁ = tail₂ := by
     apply FamilySlotShuffleTo.ext
