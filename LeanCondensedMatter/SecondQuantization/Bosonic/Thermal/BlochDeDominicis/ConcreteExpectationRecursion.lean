@@ -100,14 +100,15 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
     (hsum : ∀ fields : List (FreeThermalField Mode),
       FreeThermalField.orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
     (hZ : grandCanonicalAlgebraicPartition ε β μ ≠ 0)
-    (n : ℕ) (C : Fin (2 * n) → FreeThermalField Mode) :
-    grandCanonicalGibbsExpectation ε β μ (FreeThermalField.orderedProduct (List.ofFn C)) =
-      ∑ pairing : Pairing n,
-        pairing.weight .boson *
-          ∏ pr ∈ pairing.pairs,
-            freeThermalPairValue (fun i => ε i - μ) β (C pr.1) (C pr.2) := by
-  exact (concreteGrandCanonicalGibbsPairingRecursion ε β μ hpos hsum hZ).bloch_de_dominicis
-    n C trivial
+    {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
+    (e : Fin (2 * n) ≃o α) (C : α → FreeThermalField Mode) :
+    grandCanonicalGibbsExpectation ε β μ
+        (FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i))) =
+      ∑ pairing : PairingOn α,
+        pairing.evaluation (pairing.weight .boson)
+          (fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)) :=
+  (concreteGrandCanonicalGibbsPairingRecursion ε β μ hpos hsum hZ).bloch_de_dominicis_orderIso
+    e C trivial
 
 end
 end Bosonic
