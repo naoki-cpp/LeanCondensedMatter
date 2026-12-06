@@ -40,12 +40,6 @@ dimensions, not on which orthonormal basis `stdOrthonormalBasis` happens to pick
 def HasSummableRealEigenvalues (T : H →L[ℂ] H) : Prop :=
   Summable (fun a : EigenvectorIndex T => |a.1.1|)
 
-/-- The (totalized) spectral sum of the indexed nonzero real eigenvalues of `T`, with
-multiplicity.  As for Mathlib's `tsum`, this definition is available for every operator; theorems
-that identify or manipulate the sum state `HasSummableRealEigenvalues T` explicitly. -/
-noncomputable def spectralTrace (T : H →L[ℂ] H) : ℝ :=
-  ∑' a : EigenvectorIndex T, a.1.1
-
 omit [CompleteSpace H] in
 /-- Splits the spectral-trace `tsum` over `EigenvectorIndex S` into an outer sum over the
 base nonzero eigenvalues and an inner finite sum over each eigenspace's basis vectors. -/
@@ -175,13 +169,14 @@ theorem isTraceClass_iff_hasSummableRealEigenvalues
     have hweights : Summable (fun a : EigenvectorIndex T => |a.1.1|) := hspec
     exact (isTraceClass_iff_isTraceClassWrt b T).mpr ((hb _).mpr hweights.hasSum).summable
 
-/-- The lossless real trace of a self-adjoint trace-class operator equals its spectral sum. -/
-theorem IsTraceClass.realTrace_eq_spectralTrace
+/-- The nonzero real eigenvalues of a self-adjoint trace-class operator, counted with
+multiplicity, sum to its canonical real trace. -/
+theorem IsTraceClass.hasSum_eigenvalues_realTrace
     (hT : IsTraceClass T) (hself : IsSelfAdjoint T) :
-    hT.realTrace hself = spectralTrace T := by
+    HasSum (fun a : EigenvectorIndex T => a.1.1) (hT.realTrace hself) := by
   obtain ⟨u, b, hb⟩ := exists_diagonal_hilbertBasis_hasSum_iff hT.isCompact hself
     hself (fun c => c) rfl (fun _ _ hv => hv)
-  exact ((hb _).mp (hT.hasSum_realTrace hself b)).tsum_eq.symm
+  exact (hb _).mp (hT.hasSum_realTrace hself b)
 
 /-- On self-adjoint trace-class operators, the canonical trace norm is the absolute eigenvalue sum
 with multiplicity. -/

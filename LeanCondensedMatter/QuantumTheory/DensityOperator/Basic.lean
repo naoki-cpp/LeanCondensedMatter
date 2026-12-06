@@ -52,12 +52,6 @@ theorem DensityOperator.realTrace_op_eq_one (ρ : DensityOperator H) :
   rw [ρ.isTraceClass.coe_realTrace ρ.isSelfAdjoint]
   simpa using ρ.trace_eq_one
 
-/-- The real spectral representation of a density operator's trace is one. -/
-@[simp]
-theorem DensityOperator.spectralTrace_op_eq_one (ρ : DensityOperator H) :
-    spectralTrace ρ.op = 1 :=
-  (ρ.isTraceClass.realTrace_eq_spectralTrace ρ.isSelfAdjoint).symm.trans ρ.realTrace_op_eq_one
-
 /-- The general trace norm of a density operator is one. -/
 @[simp]
 theorem DensityOperator.traceNorm_eq_one (ρ : DensityOperator H) :
