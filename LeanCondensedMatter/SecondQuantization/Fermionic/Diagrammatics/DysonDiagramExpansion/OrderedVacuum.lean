@@ -23,14 +23,43 @@ open Combinatorics Common
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {N : ℕ}
 
-/-- The Dyson-signed vacuum integrand written only in fixed ordered even-width data. -/
+/-- Contraction of a pairing in dependent ordered vacuum coordinates. -/
+noncomputable def orderedVacuumPairingEvaluation
+    {Label : Type*} {Leg : Label → Type*} [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
+    (legs : ∀ q, Leg q → Common.FieldLabel Mode)
+    (ε : Mode → ℝ) (β : ℝ) {k : ℕ}
+    (x : VertexDiagram.OrderedData Leg k) (σ : Fin k → ℝ) : ℂ :=
+  x.2.evaluation (x.2.weight .fermion)
+    (fun a b => grandCanonicalTimedFieldPairContraction ε β 0
+      ⟨σ a.1, legs (x.1 a.1) a.2⟩ ⟨σ b.1, legs (x.1 b.1) b.2⟩)
+
+/-- The Dyson-signed vacuum integrand in dependent ordered data. -/
 noncomputable def orderedVacuumDysonIntegrand
-    {Label : Type*} (r : ℕ) (legs : Label → Fin (2 * r) → Common.FieldLabel Mode)
+    {Label : Type*} {Leg : Label → Type*} [∀ q, Fintype (Leg q)] [∀ q, LinearOrder (Leg q)]
+    (legs : ∀ q, Leg q → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) {k : ℕ}
-    (x : Combinatorics.VertexDiagram.FlatOrderedData r Label k)
-    (σ : Fin k → ℝ) : ℂ :=
+    (x : VertexDiagram.OrderedData Leg k) (σ : Fin k → ℝ) : ℂ :=
   (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-    flatVertexLegPairingEvaluation r legs ε β x.1 σ x.2
+    orderedVacuumPairingEvaluation legs ε β x σ
+
+/-- The ordered vacuum sum is the normalized partition coefficient for even local widths. -/
+theorem sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
+    {Label : Type*} [Fintype Label] {width : Label → ℕ}
+    (heven : ∀ q, 2 ∣ width q)
+    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
+    (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) (k : ℕ) :
+    (∑ x : VertexDiagram.OrderedData (fun q => Fin (width q)) k,
+      (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
+        intervalIntegral.orderedSimplexIntegral k β
+          (orderedVacuumPairingEvaluation legs ε β x)) =
+      PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff
+        (Common.dysonTraceSeries (fermionEnergy ε) β
+          (Common.fieldInteractionOn Finset.univ create annihilate legs g))) := by
+  rw [Common.coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectation]
+  have h := finiteGibbsExpectation_dysonCoeff_fieldInteraction_eq_sum_pairing_explicitMu
+    heven legs ε β 0 g k
+  simp only [sub_zero] at h
+  exact h.symm
 
 /-! ## Labelled vacuum diagrams and connected components -/
 
