@@ -39,13 +39,6 @@ noncomputable def flatVertexLegPairValue {Label : Type*} (r : ℕ) (legs : Label
   fun a b => grandCanonicalTimedFieldPairContraction ε β 0
     (legFieldForSequence r legs q τ a) (legFieldForSequence r legs q τ b)
 
-/-- Canonical scalar value of a flattened-leg pairing. -/
-noncomputable def flatVertexLegPairingEvaluation {Label : Type*} (r : ℕ) (legs : Label → Fin (2 * r) → Common.FieldLabel Mode) {n : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (q : Fin n → Label)
-    (τ : Fin n → ℝ) (pairing : Pairing (r * n)) : ℂ :=
-  pairing.evaluation (pairing.weight Common.Statistics.fermion)
-    (flatVertexLegPairValue r legs ε β q τ)
-
 end PairEvaluation
 
 variable [LinearOrder Mode]
