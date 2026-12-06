@@ -6,7 +6,7 @@ set_option linter.style.header false
 /-!
 # Bosonic creation/annihilation operators carry particle-number charge `±1`
 
-The bosonic mirror of `Fermionic/Algebra/ParticleNumberCharge.lean`: instantiates
+The bosonic mirror of `Fermionic/Algebra/CreationAnnihilation.lean`: instantiates
 `Finsupp.CarriesShift` for `annihilate i`/`create i`, with `particleNumber` (cast to `ℤ`) as the
 additive grading. The proof needs no positivity fact about the `√n`/`√(n+1)` normalization
 coefficients — `Finsupp.CarriesShift.of_single_smul` reduces support selection
