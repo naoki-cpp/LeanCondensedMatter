@@ -41,7 +41,7 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
   have hC :
       Common.heisenbergEvolve (fermionEnergy ξ) (-β) (bareExternalFieldOperator C) =
         Complex.exp (((C.energyShift ξ * (-β) : ℝ) : ℂ)) • bareExternalFieldOperator C := by
-    simpa only [externalFieldOperator, imaginaryTimeEvolve,
+    simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
       mul_comm (-β) (C.energyShift ξ)] using
       (externalFieldOperator_eq_smul_bare ξ (-β) C)
   have hcomm : ScalarExchange.zetaCommutator (-1 : ℂ)
@@ -76,7 +76,7 @@ theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
     Common.FieldLabel.exchangeValue, Common.FieldLabel.energyShift] at h
   rw [h]
   by_cases hij : i = j
-  · simp only [if_pos hij]
+  · simp only [ite_eq_left hij]
     rw [show ((-(ε i - μ) * β : ℝ) : ℂ) =
       -((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) by push_cast; ring, Complex.exp_neg]
     field_simp [Complex.exp_ne_zero]
