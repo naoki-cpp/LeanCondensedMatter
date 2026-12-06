@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Series
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.Compact
