@@ -106,9 +106,11 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
         (FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i))) =
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight .boson)
-          (fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)) :=
-  (concreteGrandCanonicalGibbsPairingRecursion ε β μ hpos hsum hZ).bloch_de_dominicis_orderIso
-    e C trivial
+          (fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)) := by
+  let data := concreteGrandCanonicalGibbsPairingRecursion ε β μ hpos hsum hZ
+  have h : data.admissible n (fun i => C (e.toEquiv i)) := trivial
+  have hw := data.bloch_de_dominicis_orderIso e C h
+  simpa only [data, concreteGrandCanonicalGibbsPairingRecursion] using hw
 
 end
 end Bosonic
