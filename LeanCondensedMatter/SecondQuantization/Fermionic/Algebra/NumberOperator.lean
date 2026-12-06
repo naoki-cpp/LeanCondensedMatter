@@ -87,8 +87,11 @@ theorem annihilate_comp_create_comp_self (i : Mode) :
   have horder : (annihilate i).comp (create i) = LinearMap.id - numberOperator i := by
     have h := Common.annihilate_comp_create_self (s := Common.Statistics.fermion)
       (Config := Occupation Mode) i
-    rwa [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_smul,
-      ← sub_eq_add_neg, create_comp_annihilate_eq_numberOperator] at h
+    rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_smul,
+      ← sub_eq_add_neg] at h
+    change (annihilate i).comp (create i) =
+      LinearMap.id - (create i).comp (annihilate i) at h
+    rwa [create_comp_annihilate_eq_numberOperator] at h
   simp only [horder, LinearMap.sub_comp, LinearMap.comp_sub,
     LinearMap.id_comp, LinearMap.comp_id, numberOperator_comp_self]
   abel
