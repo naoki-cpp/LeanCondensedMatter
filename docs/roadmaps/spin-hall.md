@@ -574,8 +574,8 @@ The degree-one embedding into finite occupation-Hilbert coordinates,
 `AlgebraicFock.finiteHilbertOneParticleEmbedding`, is isometric for every
 orthonormal one-particle basis. Its inner-product identity follows from the
 existing creation/annihilation adjoint and vacuum identities.
-`finiteHilbertOperator_dGamma_apply_embedding` transports the existing
-degree-one action of dΓ, preserving the original matrix elements.
+The degree-one action follows from `finiteHilbertOperator_dGamma_oneParticle` and
+`finiteHilbertOneParticleEmbedding_apply`; the isometric embedding preserves the original matrix elements.
 
 For the finite lattice realization,
 `Lattice.finiteSecondQuantization_apply_oneParticle` identifies the same
