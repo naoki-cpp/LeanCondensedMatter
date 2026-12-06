@@ -255,8 +255,7 @@ theorem FamilySlotShuffle.cons_outerShuffle_tailShuffle
   | zero =>
       simp [FamilySlotShuffle.outerShuffle]
   | succ r =>
-      simp [FamilySlotShuffle.tailShuffle, FamilySlotShuffle.outerShuffle,
-        FamilySlotShuffle.headTailSlotEquiv]
+      simp only [cons_slotEquiv_succ, finCongr_apply]
       exact congrArg Subtype.val
         ((shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots).apply_symm_apply
           (SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv ⟨r, j⟩))
