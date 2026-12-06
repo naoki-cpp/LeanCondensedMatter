@@ -57,7 +57,11 @@ Transport/
 `Transport.Reciprocity.Data` owns transport-specific microscopic time-reversal hypotheses;
 `Transport.Reciprocity.Kubo` derives signed finite-time mixed-observable reciprocity from the canonical
 Kubo susceptibility and finite-time adiabatic transform. Ordinary charge-current
-reciprocity is the all-odd case; the contact must satisfy the signed exchange law. The finite-spectral scalar
+reciprocity is the all-odd case; independent contacts must satisfy the signed exchange law.
+For displacement-conjugate forces, `displacementForceResponse_reverse` instead derives
+the contact from the measured displacement and source using `ResponseChannel.ofDisplacement`.
+The equal-time boundary cancels, and the fixed-positive-rate force response is reciprocal
+with the displacement parity product, without independent contact covariance. The finite-spectral scalar
 conductivity evaluator remains under `FiniteConductivityTable` and is not a dependency of
 this Kubo theorem.
 
