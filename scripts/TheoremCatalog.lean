@@ -792,6 +792,101 @@ private def structuredStatement (name : Name) (info : ConstantInfo) : MetaM Json
     | .null => result
     | _ => result.setObjVal! "definitionBody" body
 
+private structure ArgumentUsage where
+  count : Nat := 0
+  uniform : Option String := none
+  deriving Inhabited
+
+private structure DeclarationUsage where
+  applications : Nat := 0
+  bareReferences : Nat := 0
+  kernelProjections : Nat := 0
+  sampleCallers : Array Name := #[]
+  arguments : Array ArgumentUsage := #[]
+
+/-- Only cheap syntactic observations. A numeral or constant name is not a
+claim of equality of elaborated values (types and instances may differ). -/
+private def argumentPattern (argument : Expr) : Option String :=
+  match argument.consumeMData with
+  | .const name _ => some s!"constant:{name}"
+  | .lit (.natVal n) => some s!"nat:{n}"
+  | .lit (.strVal _) => none
+  | e =>
+    if e.getAppFn.constName? == some ``OfNat.ofNat then
+      match e.getAppArgs[1]? with
+      | some (Expr.lit (Literal.natVal n)) => some s!"numeral:{n}"
+      | _ => none
+    else none
+
+private def recordApplication (usage : DeclarationUsage) (args : Array Expr) :
+    DeclarationUsage := Id.run do
+  let mut positions := usage.arguments
+  for i in [:args.size] do
+    let previous := positions[i]?.getD {}
+    let pattern := argumentPattern args[i]!
+    let uniform := if previous.count == 0 || previous.uniform == pattern then pattern else none
+    let next : ArgumentUsage := { count := previous.count + 1, uniform }
+    positions := if i < positions.size then positions.set! i next else positions.push next
+  return { usage with applications := usage.applications + 1, arguments := positions }
+
+private structure UsageScan where
+  seen : Std.HashSet Expr := {}
+  usages : NameMap DeclarationUsage := {}
+
+private def recordUsage (caller : Name) (names : NameSet) (callee : Name)
+    (update : DeclarationUsage → DeclarationUsage) : StateM UsageScan Unit := do
+  if caller != callee && names.contains callee then
+    modify fun s =>
+      let usage := update ((s.usages.find? callee).getD {})
+      let sampleCallers := if usage.sampleCallers.size < 3 &&
+          !usage.sampleCallers.contains caller then usage.sampleCallers.push caller
+        else usage.sampleCallers
+      { s with usages := s.usages.insert callee { usage with sampleCallers } }
+
+/-- Visit distinct syntactic subexpressions of one source declaration. Peel the
+whole application spine so its prefixes are not counted as separate calls.
+Count kernel projections against their named structure field, when available. -/
+private partial def scanUsage (env : Environment) (names : NameSet) (caller : Name)
+    (expr : Expr) : StateM UsageScan Unit := do
+  if (← get).seen.contains expr then return
+  modify fun s => { s with seen := s.seen.insert expr }
+  match expr with
+  | .app .. =>
+    let fn := expr.getAppFn
+    let args := expr.getAppArgs
+    if let .const name _ := fn then
+      recordUsage caller names name (recordApplication · args)
+    else
+      scanUsage env names caller fn
+    for arg in args do scanUsage env names caller arg
+  | .const name _ =>
+    recordUsage caller names name fun u => { u with bareReferences := u.bareReferences + 1 }
+  | .proj structName index value =>
+    if let some projection := (getStructureInfo? env structName).bind (·.getProjFn? index) then
+      recordUsage caller names projection fun u => { u with kernelProjections := u.kernelProjections + 1 }
+    scanUsage env names caller value
+  | _ =>
+    let _ ← expr.traverseChildren fun child => do
+      scanUsage env names caller child
+      pure child
+    pure ()
+
+/-- Review signals only; omitted positions are mixed, unobserved, or observed
+once. Positions include implicit and instance arguments and are zero-based. -/
+private def usageJson (usage : DeclarationUsage) : Json := Id.run do
+  let mut uniformArguments := #[]
+  for i in [:usage.arguments.size] do
+    let arg := usage.arguments[i]!
+    if arg.count >= 2 && arg.count == usage.applications && usage.bareReferences == 0 then
+      if let some pattern := arg.uniform then
+        uniformArguments := uniformArguments.push <| Json.mkObj [
+          ("index", .num i), ("pattern", .str pattern), ("observations", .num arg.count)]
+  return .mkObj [
+    ("applications", .num usage.applications), ("bareReferences", .num usage.bareReferences),
+    ("kernelProjections", .num usage.kernelProjections),
+    ("sampleCallers", .arr <| (sortedNameStrings usage.sampleCallers).map Json.str),
+    ("uniformArguments", .arr uniformArguments)]
+
 /-- The declaration graph includes every compiled project constant. Source ranges are queried
 directly: Lean's convenience range lookup inherits ranges for generated recursors. -/
 private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.mkObj []) :
@@ -808,6 +903,8 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
   logInfo m!"Declaration graph: collected {count} constants in {collected - start} ms."
   let names := constants.foldl (init := NameSet.empty) fun names (name, _, _) => names.insert name
   let mut rows : Array (Name × Json) := #[]
+  let mut usages : NameMap DeclarationUsage := {}
+  let mut usageMs := 0
   let mut consumers : NameMap (Array String) := {}
   let auditRows := audit.getArr?.toOption.getD #[]
   let auditByName := auditRows.foldl (init := ({} : NameMap Json)) fun result row =>
@@ -830,6 +927,16 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
       | .defnInfo value => some value.value
       | .opaqueInfo value => some value.value
       | _ => none
+    -- Source-backed callers only: generated implementation helpers remain in
+    -- the dependency graph but do not inflate these advisory observations.
+    if ranges.isSome then
+      let usageStart ← IO.monoMsNow
+      let scan : StateM UsageScan Unit := do
+        scanUsage env names name info.type
+        if let some value := value? then scanUsage env names name value
+      let (_, scanned) := scan.run { usages }
+      usages := scanned.usages
+      usageMs := usageMs + ((← IO.monoMsNow) - usageStart)
     let typeDependencies := directProjectTheoremDependencyNames names name info.type
     let valueDependencies := value?.map (directProjectTheoremDependencyNames names name) |>.getD #[]
     let dependencies := typeDependencies.foldl (init := valueDependencies) fun result dep =>
@@ -872,8 +979,10 @@ private def declarationGraph (audit : Json) (cachedPresentations : Json := Json.
       row.setObjVal! key value
     rows := rows.push (name, row)
   rows := rows.qsort fun a b => a.1.toString < b.1.toString
+  logInfo m!"Declaration graph: compiled argument and projection usage {usageMs} ms."
   return .arr <| rows.map fun (name, row) =>
-    row.setObjVal! "dependents" (.arr <| (sortedConsumers consumers name).map Json.str)
+    (row.setObjVal! "dependents" (.arr <| (sortedConsumers consumers name).map Json.str))
+      |>.setObjVal! "compiledUsage" (usageJson ((usages.find? name).getD {}))
 
 run_cmd do
   let mode ← liftIO <| IO.getEnv "LCM_CATALOG_MODE"
