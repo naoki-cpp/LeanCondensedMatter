@@ -106,7 +106,7 @@ theorem SlotShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : SlotShuffle m n}
   | inl i =>
       exact congrFun (σ.strictMonoLeft.eq_of_fin_range_subset τ.strictMonoLeft
         (fun k => (SumEquiv.mem_leftImage_iff σ.slotEquiv _).1 (by
-          rw [hslots]
+          rw [show SumEquiv.leftImage σ.slotEquiv = SumEquiv.leftImage τ.slotEquiv from hslots]
           exact (SumEquiv.mem_leftImage_iff τ.slotEquiv _).2 ⟨k, rfl⟩))) i
   | inr j =>
       exact congrFun (σ.strictMonoRight.eq_of_fin_range_subset τ.strictMonoRight
@@ -144,7 +144,8 @@ private noncomputable def SlotShuffle.ofLeftSlotSet {m n : ℕ} (s : Set.powerse
 private theorem SlotShuffle.ofLeftSlotSet_leftSlots {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
     (SlotShuffle.ofLeftSlotSet s).leftSlots = s.1 := by
   ext x
-  rw [SumEquiv.mem_leftImage_iff (SlotShuffle.ofLeftSlotSet s).slotEquiv x]
+  change x ∈ SumEquiv.leftImage (SlotShuffle.ofLeftSlotSet s).slotEquiv ↔ x ∈ s.1
+  rw [SumEquiv.mem_leftImage_iff]
   constructor
   · rintro ⟨i, rfl⟩
     exact (s.1.orderIsoOfFin s.2 i).2
