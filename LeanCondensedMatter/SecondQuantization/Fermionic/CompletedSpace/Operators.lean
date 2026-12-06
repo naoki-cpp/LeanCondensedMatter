@@ -20,7 +20,14 @@ namespace Fermionic
 
 noncomputable section
 
-variable {Mode : Type*} [LinearOrder Mode]
+variable {Mode : Type*}
+
+private theorem algebraicToCompleted_basisState' (n : Occupation Mode) :
+    algebraicToCompleted (basisState n) = completedBasisState n := by
+  simpa [algebraicToCompleted, basisState, completedBasisState] using
+    (Common.algebraicToCompleted_basisState (Config := Occupation Mode) n)
+
+variable [LinearOrder Mode]
 
 /-- The fermionic sign, regarded as a complex phase for completed-space operators. -/
 def fermionPhase (i : Mode) (n : Occupation Mode) : ℂ :=
@@ -137,12 +144,6 @@ theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (
   simp [hi, removeOccupation]
 
 /-! ## Compatibility with the algebraic core and adjoints -/
-
-omit [LinearOrder Mode] in
-private theorem algebraicToCompleted_basisState' (n : Occupation Mode) :
-    algebraicToCompleted (basisState n) = completedBasisState n := by
-  simpa [algebraicToCompleted, basisState, completedBasisState] using
-    (Common.algebraicToCompleted_basisState (Config := Occupation Mode) n)
 
 /-- Completed creation agrees with algebraic creation on every finite-support vector. -/
 theorem completedCreate_comp_algebraicToCompleted (i : Mode) :
