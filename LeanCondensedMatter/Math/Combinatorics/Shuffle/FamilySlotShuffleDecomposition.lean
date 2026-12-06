@@ -218,8 +218,7 @@ theorem FamilySlotShuffle.outerSlotEquiv_apply_inr {size : Fin (k + 1) → ℕ}
           ↥shuffle.tailSlots) : Fin (∑ i, size i)) := by
   let y : ↥shuffle.tailSlots :=
     shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots r
-  simp only [FamilySlotShuffle.outerSlotEquiv, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inr]
+  simp only [FamilySlotShuffle.outerSlotEquiv]
   refine congrArg (finCongr (Fin.sum_univ_succ size)) ?_
   change
     (Equiv.Set.sumCompl (↑shuffle.headSlots : Set (Fin (∑ i, size i))))
@@ -258,6 +257,9 @@ theorem FamilySlotShuffle.cons_outerShuffle_tailShuffle
   | succ r =>
       simp [FamilySlotShuffle.tailShuffle, FamilySlotShuffle.outerShuffle,
         FamilySlotShuffle.headTailSlotEquiv]
+      exact congrArg Subtype.val
+        ((shuffle.tailSlots.orderIsoOfFin shuffle.card_tailSlots).apply_symm_apply
+          (SumEquiv.rightSubtypeEquiv shuffle.headTailSlotEquiv ⟨r, j⟩))
 
 /-- The recursive constructor is injective. -/
 theorem FamilySlotShuffle.cons_injective (size : Fin (k + 1) → ℕ) :
