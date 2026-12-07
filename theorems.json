@@ -30145,90 +30145,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (i j : ι) (v : ι →₀ R),\n  (Finsupp.matrixUnit i j) v = Finsupp.single i (v j)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Finsupp.matrixUnit_apply",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.dGamma_matrixUnit"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.dGamma_matrixUnit"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : CommSemiring R] (V : (ι →₀ R) →ₗ[R] ι →₀ R) (order : ℕ) (n : ι),\n  Finsupp.reachableSupport V (order + 1) n =\n    (Finsupp.reachableSupport V order n).biUnion fun k => (V (Finsupp.single k 1)).support",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Finsupp.reachableSupport_succ",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Finsupp.support_apply_subset_reachableSupport_succ"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Finsupp.support_apply_subset_reachableSupport_succ"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A (Finsupp.single k 1)) n * (B (Finsupp.single n 1)) k) →\n    Summable fun n => ((A ∘ₗ B) (Finsupp.single n 1)) n",
     "standardAxioms": [
       "Classical.choice",
@@ -30295,8 +30211,7 @@
       "SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ"
     ],
     "dependencies": [
-      "Finsupp.exists_mem_support_of_apply_ne_zero",
-      "Finsupp.reachableSupport_succ"
+      "Finsupp.exists_mem_support_of_apply_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -147982,7 +147897,6 @@
       "SecondQuantization.Fermionic.Lattice.occupationConjugate_dGamma_matrixUnit"
     ],
     "dependencies": [
-      "Finsupp.matrixUnit_apply",
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_dualRankOne"
     ],
     "crossModuleDirectWrapper": false,
