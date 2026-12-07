@@ -130,7 +130,7 @@ theorem isSelfAdjoint_boundedHoppingHamiltonian
   intro i j
   change star (K.operator (Finsupp.single j 1) i) =
     K.operator (Finsupp.single i 1) j
-  simp only [LocallyFiniteOperator.operator_single, one_smul, LocallyFiniteOperator.amplitude]
+  simp only [LocallyFiniteOperator.operator_single, one_smul]
   exact hK i j
 
 end Finite
