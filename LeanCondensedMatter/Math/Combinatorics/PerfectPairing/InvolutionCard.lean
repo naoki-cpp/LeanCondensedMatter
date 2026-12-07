@@ -43,10 +43,10 @@ theorem PairingOn.even_card {α : Type*} [Fintype α] (P : PairingOn α) :
 
 /-- **A set of positions closed under `partner` has even size.** Its elements come in pairs, so it
 carries half as many pairs — the hypothesis a two-part splitting of the positions needs. -/
-theorem Pairing.even_card_of_partner_mem {n : ℕ} (P : Pairing n) {A : Finset (Fin (2 * n))}
+theorem PairingOn.even_card_of_partner_mem {α : Type*} (P : PairingOn α) {A : Finset α}
     (hA : ∀ x ∈ A, P.partner x ∈ A) : Even A.card := by
   classical
-  have hinvariant (x : Fin (2 * n)) : x ∈ A ↔ P.partner x ∈ A := by
+  have hinvariant (x : α) : x ∈ A ↔ P.partner x ∈ A := by
     refine ⟨hA x, fun hx => ?_⟩
     simpa only [P.partner_partner] using hA (P.partner x) hx
   have hcard := (P.restrict (fun x => x ∈ A) hinvariant).even_card
