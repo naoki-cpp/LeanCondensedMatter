@@ -26,7 +26,8 @@ noncomputable section
 variable {Mode : Type*}
 
 /-- File-local classical decidable equality for the concrete pair kernel. -/
-local instance instDecidableEqConcreteExpectationRecursion : DecidableEq Mode := Classical.decEq Mode
+local instance (priority := 1) instDecidableEqConcreteExpectationRecursion :
+    DecidableEq Mode := Classical.decEq Mode
 
 namespace FreeThermalField
 
@@ -124,7 +125,7 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
   change _ = ∑ pairing : PairingOn α, pairing.evaluation (pairing.weight .boson) K
   have htransport :=
     Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso .boson e K
-  rw [← htransport]
+  refine Eq.trans ?_ htransport
   unfold PairingOn.evaluation
   exact grandCanonicalGibbsExpectation_eq_sum_pairing_fin ε β μ hpos hsum hZ n
     (fun i => C (e.toEquiv i))
