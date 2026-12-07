@@ -4,7 +4,6 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
 
