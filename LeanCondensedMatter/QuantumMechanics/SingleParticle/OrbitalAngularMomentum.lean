@@ -143,7 +143,7 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq
           ((X u).comp ((Complex.I * (ℏ : ℂ)) • Dv) -
             (X v).comp ((Complex.I * (ℏ : ℂ)) • Du)) := by
   rw [LinearMap.symmetrizedProduct_eq_mul_sub_half_lie,
-    lie_orbitalAngularMomentum_continuum_sign M X P u v Du Dv ℏ hXu hXv hPu hPv] <;> rfl
+    lie_orbitalAngularMomentum_continuum_sign M X P u v Du Dv ℏ hXu hXv hPu hPv]
 
 /-- Canonical position-momentum commutators identify the orbital generator's infinitesimal
 action on a position component. In orthonormal Cartesian directions the scalars are the
