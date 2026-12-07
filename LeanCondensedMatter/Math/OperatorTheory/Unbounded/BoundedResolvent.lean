@@ -414,8 +414,9 @@ private theorem star_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : (star z).im ≠ 0 
 /-- The adjoint of a nonreal resolvent is the resolvent at the conjugate spectral parameter. -/
 theorem nonrealResolvent_adjoint
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
-    ContinuousLinearMap.adjoint (nonrealResolvent A hA z hz) =
+    star (nonrealResolvent A hA z hz) =
       nonrealResolvent A hA (star z) (star_im_ne_zero hz) := by
+  rw [ContinuousLinearMap.star_eq_adjoint]
   symm
   apply (ContinuousLinearMap.eq_adjoint_iff
     (nonrealResolvent A hA (star z) (star_im_ne_zero hz))
@@ -466,17 +467,15 @@ theorem cayleyTransform_shift_apply
 /-- Conjugating the spectral parameter gives the adjoint Cayley transform. -/
 theorem cayleyTransform_adjoint
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
-    ContinuousLinearMap.adjoint (cayleyTransform A hA z hz) =
+    star (cayleyTransform A hA z hz) =
       cayleyTransform A hA (star z) (star_im_ne_zero hz) := by
-  change star (cayleyTransform A hA z hz) =
-    cayleyTransform A hA (star z) (star_im_ne_zero hz)
   simp only [cayleyTransform, star_add, star_one, star_smul,
-    ContinuousLinearMap.star_eq_adjoint, nonrealResolvent_adjoint, star_sub, star_star]
+    nonrealResolvent_adjoint, star_sub, star_star]
 
 /-- The Cayley transforms at `z` and `star z` are mutual inverses in this order. -/
 private theorem cayleyTransform_conj_comp
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
-    cayleyTransform A hA (star z) (star_im_ne_zero hz) ∘L
+    cayleyTransform A hA (star z) (star_im_ne_zero hz) *
         cayleyTransform A hA z hz = 1 := by
   apply ContinuousLinearMap.ext
   intro y
@@ -484,11 +483,11 @@ private theorem cayleyTransform_conj_comp
   have hy : A u - z • (u : H) = y := by
     exact shiftDomainMap_nonrealShiftInverseDomain A hA z hz y
   calc
-    (cayleyTransform A hA (star z) (star_im_ne_zero hz) ∘L
+    (cayleyTransform A hA (star z) (star_im_ne_zero hz) *
         cayleyTransform A hA z hz) y =
         cayleyTransform A hA (star z) (star_im_ne_zero hz)
           (A u - star z • (u : H)) := by
-            rw [ContinuousLinearMap.comp_apply, ← hy]
+            rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ← hy]
             rw [cayleyTransform_shift_apply]
     _ = A u - star (star z) • (u : H) := by
       rw [cayleyTransform_shift_apply]
@@ -501,10 +500,6 @@ theorem cayleyTransform_mem_unitary
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
     cayleyTransform A hA z hz ∈ unitary (H →L[ℂ] H) := by
   rw [Unitary.mem_iff]
-  change ContinuousLinearMap.adjoint (cayleyTransform A hA z hz) ∘L
-      cayleyTransform A hA z hz = 1 ∧
-    cayleyTransform A hA z hz ∘L
-      ContinuousLinearMap.adjoint (cayleyTransform A hA z hz) = 1
   rw [cayleyTransform_adjoint]
   exact ⟨cayleyTransform_conj_comp A hA z hz,
     by simpa using cayleyTransform_conj_comp A hA (star z) (star_im_ne_zero hz)⟩

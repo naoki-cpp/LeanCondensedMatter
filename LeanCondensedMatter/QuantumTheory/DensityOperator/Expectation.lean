@@ -99,7 +99,7 @@ theorem DensityOperator.expectation_star (ρ : DensityOperator H) (A : H →L[�
   rw [ρ.expectation_apply, ρ.expectation_apply, ← (ρ.isTraceClass.comp_right A).trace_adjoint,
     ρ.isTraceClass.trace_comp_comm (star A)]
   apply IsTraceClass.trace_congr
-  simp only [← ContinuousLinearMap.star_eq_adjoint, star_mul, ρ.isSelfAdjoint.star_eq]
+  simp only [star_mul, ρ.isSelfAdjoint.star_eq]
 
 /-- The expectation of a symmetric bounded observable is self-adjoint. -/
 theorem DensityOperator.expectation_isSelfAdjoint_of_isSymmetric

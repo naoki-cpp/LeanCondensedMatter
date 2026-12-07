@@ -78,7 +78,7 @@ theorem resolventRegularizer_isSelfAdjoint
     simp [regularizerCoefficient]
   rw [isSelfAdjoint_iff]
   simp only [resolventRegularizer, star_smul, star_sub,
-    ContinuousLinearMap.star_eq_adjoint, hstar]
+    hstar]
   rw [nonrealResolvent_adjoint A hA (imaginaryParameter r) (imaginaryParameter_im_ne_zero hr),
     nonrealResolvent_adjoint A hA (star (imaginaryParameter r))
       (star_imaginaryParameter_im_ne_zero hr)]
@@ -102,7 +102,7 @@ theorem boundedSelfAdjointApproximation_isSelfAdjoint
     simp [approximationCoefficient]
   rw [isSelfAdjoint_iff]
   simp only [boundedSelfAdjointApproximation, star_smul, star_add,
-    ContinuousLinearMap.star_eq_adjoint, hstar]
+    hstar]
   rw [nonrealResolvent_adjoint A hA (imaginaryParameter r) (imaginaryParameter_im_ne_zero hr),
     nonrealResolvent_adjoint A hA (star (imaginaryParameter r))
       (star_imaginaryParameter_im_ne_zero hr)]

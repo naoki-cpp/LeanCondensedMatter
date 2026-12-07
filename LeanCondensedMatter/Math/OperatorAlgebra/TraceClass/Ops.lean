@@ -37,7 +37,7 @@ theorem IsTraceClass.comp_right {T : H →L[ℂ] H} (hT : IsTraceClass T)
 theorem IsTraceClass.comp_left (W : H →L[ℂ] H) {T : H →L[ℂ] H}
     (hT : IsTraceClass T) :
     IsTraceClass (W * T) := by
-  simpa only [← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star] using
+  simpa only [star_mul, star_star] using
     (hT.adjoint.comp_right (star W)).adjoint
 
 /-- If `W` is a contraction, the absolute diagonal pairing with a trace-class operator is bounded
@@ -211,10 +211,8 @@ private theorem traceNorm_adjoint_le {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     hT.adjoint.traceNorm ≤ hT.traceNorm := by
   obtain ⟨A, B, hA, hB, hfactor, hAnorm, hBnorm⟩ :=
     hT.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
-  have hfactorAdj :
-      star B * A = ContinuousLinearMap.adjoint T := by
-    simpa only [star_mul, star_star, ContinuousLinearMap.star_eq_adjoint T] using
-      congrArg star hfactor
+  have hfactorAdj : star B * A = star T := by
+    simpa only [star_mul, star_star] using congrArg star hfactor
   have hbound :=
     hT.adjoint.traceNorm_le_sqrt_normSq_mul_of_factorization hB hA hfactorAdj
   calc
@@ -228,9 +226,9 @@ theorem traceNorm_adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
   apply le_antisymm (traceNorm_adjoint_le hT)
   have hrev := traceNorm_adjoint_le hT.adjoint
   have hTT : IsTraceClass T := by
-    simpa only [ContinuousLinearMap.adjoint_adjoint] using hT.adjoint.adjoint
+    simpa only [star_star] using hT.adjoint.adjoint
   have hrev' : hTT.traceNorm ≤ hT.adjoint.traceNorm := by
-    simpa only [ContinuousLinearMap.adjoint_adjoint] using hrev
+    simpa only [star_star] using hrev
   exact hrev'
 
 /-- Right multiplication by a bounded operator scales the trace norm by at most its
