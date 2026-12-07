@@ -243,8 +243,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
       apply PairingOn.ext
       apply Equiv.ext
       intro j
-      simp only [PairingOn.transport_partner, Equiv.symm_symm,
-        Equiv.apply_symm_apply, Equiv.symm_apply_apply]
+      simp only [PairingOn.transport_partner, Equiv.symm_symm, Equiv.apply_symm_apply]
     have hlocal : localPairing.transport (Equiv.refl _) = localPairing := by
       apply PairingOn.ext
       apply Equiv.ext
