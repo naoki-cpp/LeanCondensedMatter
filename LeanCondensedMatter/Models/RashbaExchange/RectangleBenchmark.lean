@@ -73,7 +73,8 @@ including the Peierls contact term. -/
 def conductivityYX : ℂ :=
   let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
   let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
-    ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
+    ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
+      data.basis.orthonormal.1 occupied⟩
   let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
   let channel := ResponseChannel.ofDisplacement 1 many.hamiltonian.1
     (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
@@ -97,7 +98,8 @@ theorem conductivityYX_eq_conventional_add_torque :
     let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
     let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
     let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
-      ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
+      ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
+        data.basis.orthonormal.1 occupied⟩
     let J := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
       (ConservationLaw.heisenbergEvolution 1 k X) m)
     let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
@@ -118,9 +120,11 @@ theorem conductivityYX_eq_conventional_add_torque :
     ⟨6, by norm_num⟩ many
     (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
     F hopping.operator X m B rfl (7 / 10) (1 / 5) (by norm_num)
-  dsimp only at h
-  rw [hB] at h
-  rw [hB]
+  change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
+      (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =
+    σ { measured := J hopping.operator, source := F B, observableVariation := J (-B) } +
+    σ { measured := P hopping.operator, source := F B, observableVariation := P (-B) } at h
+  rw [hB] at h ⊢
   exact h
 
 /-- The actual benchmark conductivity is the one-particle Lehmann response
