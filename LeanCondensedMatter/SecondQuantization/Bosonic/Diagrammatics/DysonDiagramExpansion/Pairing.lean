@@ -31,7 +31,8 @@ noncomputable section
 variable {Mode : Type*}
 
 /-- File-local classical equality matches the concrete free-thermal pair kernel. -/
-local instance instDecidableEqBosonicDysonPairing : DecidableEq Mode := Classical.decEq Mode
+local instance (priority := 1) instDecidableEqBosonicDysonPairing :
+    DecidableEq Mode := Classical.decEq Mode
 
 /-- Ordered product of the concatenated local field lists, with arbitrary vertex widths. -/
 private theorem freeThermalOrderedProduct_eq_orderedOperatorProduct
@@ -40,7 +41,7 @@ private theorem freeThermalOrderedProduct_eq_orderedOperatorProduct
     FreeThermalField.orderedProduct (List.ofFn fun i => List.ofFn (legs (q i))).flatten =
       Common.orderedOperatorProduct (Common.fieldVertexOperator create annihilate legs) q := by
   unfold FreeThermalField.orderedProduct Common.orderedOperatorProduct
-  rw [List.map_flatten, List.prod_flatten, List.map_ofFn]
+  rw [List.map_flatten, List.prod_flatten, List.map_ofFn, List.map_ofFn]
   apply congrArg List.prod
   apply congrArg List.ofFn
   funext i
@@ -104,7 +105,8 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
           ∑ p : PairingOn (Lex (Σ i : Fin n, Fin (width (q i : Label)))),
             p.evaluation (p.weight .boson)
               (fun a b => freeThermalPairValue (fun i => ε i - μ) β
-                (legs (q a.1 : Label) a.2) (legs (q b.1 : Label) b.2)) := by
+                (legs (q (ofLex a).1 : Label) (ofLex a).2)
+                (legs (q (ofLex b).1 : Label) (ofLex b).2)) := by
   letI := Fintype.ofFinite Mode
   classical
   rw [grandCanonicalGibbsDysonCoeff, dysonCoeff_fieldInteractionOn_eq_sum legs support ε g n t]
@@ -130,8 +132,13 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
   have hwick := grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ hpos
     (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos)
     (grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos) e
-      (fun a => legs (q a.1 : Label) a.2)
-  simpa only [grandCanonicalGibbsExpectation] using congrArg
+      (fun a => legs (q (ofLex a).1 : Label) (ofLex a).2)
+  change Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
+      (fun i => (q i : Label)) t *
+      grandCanonicalGibbsExpectation ε β μ
+        (FreeThermalField.orderedProduct (List.ofFn fun i =>
+          legs (q (ofLex (e.toEquiv i)).1 : Label) (ofLex (e.toEquiv i)).2)) = _
+  exact congrArg
     (fun z => Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
       (fun i => (q i : Label)) t * z) hwick
 
@@ -161,12 +168,19 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
             ∑ p : PairingOn (Lex (Σ i : Fin S.card, Fin (width (q i)))),
               p.evaluation (p.weight .boson)
                 (fun a b => freeThermalPairValue (fun i => ε i - μ) β
-                  (legs (q a.1) a.2) (legs (q b.1) b.2)) := by
+                  (legs (q (ofLex a).1) (ofLex a).2)
+                  (legs (q (ofLex b).1) (ofLex b).2)) := by
     rw [← Equiv.sum_comp e]
-    simpa [Common.fieldInteractionOn,
-      e, Equiv.arrowCongr, Equiv.subtypeUnivEquiv, Function.comp_def] using
-      (grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation
-        heven legs (Finset.univ : Finset Label) ε β μ hpos g S.card t)
+    change _ = ∑ q : Fin S.card → ↥(Finset.univ : Finset Label),
+      Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
+        (fun i => (q i : Label)) t *
+        ∑ p : PairingOn (Lex (Σ i : Fin S.card, Fin (width (q i : Label)))),
+          p.evaluation (p.weight .boson)
+            (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+              (legs (q (ofLex a).1 : Label) (ofLex a).2)
+              (legs (q (ofLex b).1 : Label) (ofLex b).2))
+    exact grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation
+      heven legs (Finset.univ : Finset Label) ε β μ hpos g S.card t
   unfold dysonThermalAmplitude
   rw [Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData, hcoeff,
     Fintype.sum_sigma]
