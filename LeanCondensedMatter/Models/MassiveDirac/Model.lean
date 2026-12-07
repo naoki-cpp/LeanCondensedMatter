@@ -4,7 +4,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.Models.MassiveDirac.Model.Occupation
 import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
-import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
 import LeanCondensedMatter.Models.MassiveDirac.Model.Berry
 
