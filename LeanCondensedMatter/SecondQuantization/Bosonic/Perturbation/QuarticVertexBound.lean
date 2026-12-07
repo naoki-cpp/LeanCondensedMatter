@@ -55,9 +55,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
       ((particleNumber n : ℝ) + 2) ^ 2 := by
   classical
   by_cases h1 : n (q.annihilationModes 0) = 0
-  · rw [Common.matrixCoeff]
-    change ‖(fieldVertexOperator create annihilate quarticLocalLeg q (basisState n)) n‖ ≤ _
-    simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
+  · simp only [Common.matrixCoeff, quarticVertexOperator_eq_comp, LinearMap.comp_apply]
     rw [annihilate_basisState_of_zero h1]
     simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
     positivity
@@ -65,9 +63,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
     have hN1 : particleNumber n1 + 1 = particleNumber n := by
       simpa [n1] using particleNumber_removeOccupation_of_pos h1
     by_cases h2 : n1 (q.annihilationModes 1) = 0
-    · rw [Common.matrixCoeff]
-      change ‖(fieldVertexOperator create annihilate quarticLocalLeg q (basisState n)) n‖ ≤ _
-      simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
+    · simp only [Common.matrixCoeff, quarticVertexOperator_eq_comp, LinearMap.comp_apply]
       rw [annihilate_basisState_of_pos h1, map_smul]
       change ‖(create (q.creationModes 0)
         (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •

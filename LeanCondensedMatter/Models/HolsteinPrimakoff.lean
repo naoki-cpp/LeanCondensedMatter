@@ -235,8 +235,9 @@ theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
     (spinPlus hbar twiceSpin i) (basisState n) =
       (hbar : ℂ) • spinPlus hbar twiceSpin i (basisState n)
   by_cases hz : n i = 0
-  · simp [ScalarExchange.zetaCommutator_apply, spinPlus_basisState_of_zero,
-      spinZ_basisState, hz]
+  · simp only [ScalarExchange.zetaCommutator_apply,
+      spinPlus_basisState_of_zero hbar twiceSpin i n hz, map_zero,
+      spinZ_basisState, map_smul, smul_zero, sub_zero]
   · simp only [ScalarExchange.zetaCommutator_apply, spinPlus_basisState,
       spinZ_basisState, map_smul, removeOccupation_apply_same,
       smul_smul]

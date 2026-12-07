@@ -383,7 +383,6 @@ theorem occupationConjugate_dGamma_eq_diagonalOperator [Finite Mode]
         ext i
         simp
       rw [hs, ← Finset.sum_smul]
-      rfl
 
 end
 end AlgebraicFock
