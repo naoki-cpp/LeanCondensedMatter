@@ -73,7 +73,7 @@ theorem schwartzSpin_symmetrizedLocalization_eq
     exact FiniteComponents.lie_compLeft_internalOperator_eq_zero
       (SchwartzKinetic1D.multiplicationOperator f)
       (QuantumTheory.SpinHalf.spinMatrix ℏ spinComponent)
-  rw [hcomm, smul_zero, sub_zero] <;> rfl
+  rw [hcomm, smul_zero, sub_zero, Module.End.mul_eq_comp]
 
 /-- With velocity fixed, the one-particle symmetrized spin-current density is real-linear in the
 spin-space component vector. -/
