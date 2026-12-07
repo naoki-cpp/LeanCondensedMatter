@@ -185,19 +185,12 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
   intro S order localFixed split mixedSplit e depSplit
   let slot := externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
   let fixed := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
-  let ambient := slot.trans fixed.symm
   let right := e.symm.trans (FiniteIndex.evenBlockReindex 2 S order)
-  have hs : depSplit = (Equiv.sumCongr localFixed right).trans ambient := by
-    apply Equiv.ext
-    intro z
-    cases z <;> rfl
-  have hright : (vac.flatPairing 2).transport right =
-      (VertexDiagram.orderedDataEquiv order vac).2 := by
-    change (vac.flatPairing 2).transport right =
-      vac.pairing.transport (VertexDiagram.orderedLegEquiv
-        (Leg := fun _ : InternalLabel => Fin 4) vac.vertexLabel order)
-    rw [VertexDiagram.flatPairing, PairingOn.transport_trans]
-    apply congrArg vac.pairing.transport
+  let unflatten := (FiniteIndex.evenBlockFinsetEquiv 2 S).trans
+    (Equiv.sigmaEquivProd ↥S (Fin 4)).symm
+  let ordered := VertexDiagram.orderedLegEquiv
+    (Leg := fun _ : InternalLabel => Fin 4) vac.vertexLabel order
+  have hr : right.trans unflatten = ordered := by
     apply Equiv.ext
     intro z
     suffices h :
@@ -207,19 +200,34 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
         ((FiniteIndex.evenBlockFinsetEquiv 2 (Finset.univ \ T))
           ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm (order (ofLex z).1, (ofLex z).2))).2 =
             (ofLex z).2 by
-      simpa [right, e, FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv] using h
+      simpa [right, e, FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv, unflatten, ordered] using h
     have hz := (FiniteIndex.evenBlockFinsetEquiv 2 S).apply_symm_apply
       (order (ofLex z).1, (ofLex z).2)
     exact ⟨congrArg Prod.fst hz, congrArg Prod.snd hz⟩
-  change (PairingOn.ofSplit slot ext.pairing (vac.flatPairing 2)).transport fixed = _
+  let ambient := (externalInsertionDependentSlotLegSplitting (E := E) (Finset.subset_univ T)).trans fixed.symm
+  have hs : depSplit = (Equiv.sumCongr localFixed ordered).trans ambient := by
+    apply Equiv.ext
+    intro z
+    cases z with
+    | inl i => rfl
+    | inr j =>
+      have hj : ordered j = unflatten (right j) :=
+        (congrArg (fun f => f j) hr).symm
+      change fixed.symm (slot (Sum.inr (right j))) =
+        fixed.symm (slot (Sum.inr (unflatten.symm (ordered j))))
+      rw [hj, Equiv.symm_apply_apply]
+  change (PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E)
+    (Finset.subset_univ T)) ext.pairing vac.pairing).transport fixed = _
   calc
-    _ = PairingOn.ofSplit ambient ext.pairing (vac.flatPairing 2) := by
+    _ = PairingOn.ofSplit ambient ext.pairing vac.pairing := by
       rw [PairingOn.ofSplit, PairingOn.transport_trans]
       rfl
-    _ = PairingOn.ofSplit ((Equiv.sumCongr localFixed right).trans ambient)
-          (ext.pairing.transport localFixed) ((vac.flatPairing 2).transport right) :=
-      (PairingOn.ofSplit_reindex ambient ext.pairing (vac.flatPairing 2) localFixed right).symm
-    _ = _ := by rw [← hs, hright]
+    _ = PairingOn.ofSplit ((Equiv.sumCongr localFixed ordered).trans ambient)
+          (ext.pairing.transport localFixed) (vac.pairing.transport ordered) :=
+      (PairingOn.ofSplit_reindex ambient ext.pairing vac.pairing localFixed ordered).symm
+    _ = _ := by
+      rw [← hs]
+      rfl
 
 /-- The external half of the reindexed mixed-time slot splitting is strictly
 increasing. This does not assert that the original flattened external order is
