@@ -14,13 +14,15 @@ open MeasureTheory
 namespace LinearMap
 
 /-- A linear functional of finitely many matrix entries over an `RCLike` field commutes with
-entrywise interval integration for any measure on the real line. -/
+entrywise interval integration for any measure on the real line. A pointwise formula for the
+linear functional may be substituted directly under the integral. -/
 theorem prefactor_entrywise_intervalIntegral {𝕜 ι κ : Type*} [RCLike 𝕜]
     [Finite ι] [Finite κ] {μ : Measure ℝ}
     (L : (ι → κ → 𝕜) →ₗ[𝕜] 𝕜) (kernel : ℝ → ι → κ → 𝕜) (prefactor : 𝕜)
-    (a b : ℝ) (hkernel : ∀ i j, IntervalIntegrable (fun p => kernel p i j) μ a b) :
+    (a b : ℝ) (hkernel : ∀ i j, IntervalIntegrable (fun p => kernel p i j) μ a b)
+    (f : ℝ → 𝕜) (hpoint : ∀ p, L (kernel p) = f p) :
     L (fun i j => prefactor * ∫ p in a..b, kernel p i j ∂μ) =
-      prefactor * ∫ p in a..b, L (kernel p) ∂μ := by
+      prefactor * ∫ p in a..b, f p ∂μ := by
   letI := Fintype.ofFinite ι
   letI := Fintype.ofFinite κ
   have hI : IntervalIntegrable kernel μ a b :=
@@ -36,5 +38,6 @@ theorem prefactor_entrywise_intervalIntegral {𝕜 ι κ : Type*} [RCLike 𝕜]
   have h := (L.toContinuousLinearMap.intervalIntegral_comp_comm hI).symm
   simp only [LinearMap.coe_toContinuousLinearMap'] at h
   rw [h, smul_eq_mul]
+  simp_rw [hpoint]
 
 end LinearMap
