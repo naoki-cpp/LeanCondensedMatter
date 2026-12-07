@@ -876,7 +876,7 @@ private theorem externalInsertionMixedEventShuffle_slotEquiv {E n : ℕ}
           (fun i l => block ⟨order i, l⟩)
       _ = _ := by
         simp only [hblock, externalInsertionMixedTimeOrderedAtomicLegs,
-          List.flatMap_def, ← horder, List.map_ofFn]
+          List.flatMap_def, ← horder, List.map_ofFn, Function.comp_def]
   have he : ∀ p, block (shuffle.slotEquiv.symm p) = atomic p :=
     congrFun (List.ofFn_injective hlist)
   apply Equiv.ext
