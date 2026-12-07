@@ -51,30 +51,6 @@ noncomputable def schwartzSpinOperatorLinear
   ((FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) (ι := Fin 2)).restrictScalars ℝ).comp
     (QuantumTheory.SpinHalf.spinMatrix ℏ)
 
-/-- The localized spin generator is ordinary multiplication by the localization function
-followed by the internal spin action. Unlike a spatial differential generator, an internal
-spin rotation has no half-density correction. -/
-theorem schwartzSpin_symmetrizedLocalization_eq
-    (ℏ : ℝ) (spinComponent : QuantumTheory.SpinHalf.SpinSpace)
-    (f : SchwartzComponents1D.Spatial) :
-    _root_.LinearMap.symmetrizedProduct (K := ℂ)
-        (SchwartzComponents1D.multiplicationOperator (ι := Fin 2) f)
-        (schwartzSpinOperatorLinear ℏ spinComponent) =
-      (SchwartzComponents1D.multiplicationOperator (ι := Fin 2) f).comp
-        (schwartzSpinOperatorLinear ℏ spinComponent) := by
-  rw [_root_.LinearMap.symmetrizedProduct_eq_mul_sub_half_lie]
-  have hcomm :
-      ⁅SchwartzComponents1D.multiplicationOperator (ι := Fin 2) f,
-        schwartzSpinOperatorLinear ℏ spinComponent⁆ = 0 := by
-    change
-      ⁅(SchwartzKinetic1D.multiplicationOperator f).compLeft (Fin 2),
-        FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
-          (QuantumTheory.SpinHalf.spinMatrix ℏ spinComponent)⁆ = 0
-    exact FiniteComponents.lie_compLeft_internalOperator_eq_zero
-      (SchwartzKinetic1D.multiplicationOperator f)
-      (QuantumTheory.SpinHalf.spinMatrix ℏ spinComponent)
-  rw [hcomm, smul_zero, sub_zero, Module.End.mul_eq_comp]
-
 /-- With velocity fixed, the one-particle symmetrized spin-current density is real-linear in the
 spin-space component vector. -/
 noncomputable def schwartzSpinCurrentDensityLinear1D
