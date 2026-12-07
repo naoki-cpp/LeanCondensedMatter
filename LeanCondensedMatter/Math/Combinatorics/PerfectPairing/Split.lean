@@ -116,17 +116,7 @@ theorem PairingOn.ofSplit_reindex
   apply Equiv.ext
   intro z
   obtain ⟨x, rfl⟩ := ((Equiv.sumCongr left right).trans e).surjective z
-  cases x with
-  | inl i =>
-      rw [PairingOn.ofSplit_partner_inl]
-      change e (Sum.inl (left ((P.transport left).partner i))) =
-        (PairingOn.ofSplit e P Q).partner (e (Sum.inl (left i)))
-      rw [PairingOn.ofSplit_partner_inl, PairingOn.transport_partner, Equiv.apply_symm_apply]
-  | inr j =>
-      rw [PairingOn.ofSplit_partner_inr]
-      change e (Sum.inr (right ((Q.transport right).partner j))) =
-        (PairingOn.ofSplit e P Q).partner (e (Sum.inr (right j)))
-      rw [PairingOn.ofSplit_partner_inr, PairingOn.transport_partner, Equiv.apply_symm_apply]
+  cases x <;> simp [PairingOn.ofSplit]
 
 /-- An assembled pairing is split by the splitting it was assembled along. -/
 theorem PairingOn.isSplit_ofSplit (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
