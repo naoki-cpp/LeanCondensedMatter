@@ -269,13 +269,10 @@ theorem boundedHoppingHamiltonian_siteCovariance
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y))) :
     Φ (boundedHoppingHamiltonian K) = boundedHoppingHamiltonian K := by
-  rw [boundedHoppingHamiltonian_eq_sum_matrixUnit]
-  simp only [map_sum, map_smul, hUnit]
-  refine Fintype.sum_equiv p _ _ ?_
-  intro x
-  refine Fintype.sum_equiv p _ _ ?_
-  intro y
-  rw [hK x y]
+  exact Finsupp.map_endomorphism_of_matrixUnit_relabel
+    (boundedOneBodyOperator (Site := Site)).toLinearMap Φ p K.operator K.operator hUnit
+    (fun x y => by
+      simpa only [LocallyFiniteOperator.operator_single, one_smul] using hK x y)
 
 /-- Every finite site permutation has a unitary implementation on the full
 fermionic occupation Hilbert space, conjugating the bounded second quantization
