@@ -374,8 +374,8 @@ theorem mem_completedDiagonalDomain_of_maskedReindex
     by_cases hn : p n
     · rw [ite_eq_left hn, hshift n hn]
       simp [ha n]
-    · simp [hn]
-      positivity
+    · rw [ite_eq_right hn, mul_zero, norm_zero]
+      exact norm_nonneg _
 
 /-- On an invariant diagonal domain, the commutator with a masked coordinate permutation is
 its constant weight shift times the original map. The commutator is an identity of linear
