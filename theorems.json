@@ -103201,7 +103201,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] [inst_4 : FiniteDimensional ℂ H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (current₁ current₂ : H →L[ℂ] H)\n  (energy broadening : ℝ),\n  0 < broadening →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand (↑system.hamiltonian) current₁ current₂ energy broadening =\n      QuantumTheory.Transport.regularizedBastinSpectralTraceSum system data current₁ current₂ energy broadening",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_4 : FiniteDimensional ℂ H]\n  (current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ),\n  0 < broadening →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand (↑system.hamiltonian) current₁ current₂ energy broadening =\n      QuantumTheory.Transport.regularizedBastinSpectralTraceSum system data current₁ current₂ energy broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -192107,7 +192107,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] [inst_4 : FiniteDimensional ℂ H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (operator : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace operator = ∑ m, inner ℂ (data.basis m) (operator (data.basis m))",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_4 : FiniteDimensional ℂ H]\n  (operator : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace operator = ∑ m, inner ℂ (data.basis m) (operator (data.basis m))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
