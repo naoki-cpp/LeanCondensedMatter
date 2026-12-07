@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.QuantumTheory.SpinfulLattice
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 
 set_option linter.style.header false
 
