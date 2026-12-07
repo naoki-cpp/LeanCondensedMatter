@@ -93,11 +93,12 @@ theorem ExternalInsertionDiagram.isOneParticleIrreducible_iff_separatingInternal
     · intro he
       rcases Finset.mem_image.mp he with ⟨cut, hcut, rfl⟩
       obtain ⟨hinternal, hsep⟩ := (Finset.mem_filter.mp hcut).2
-      exact False.elim (hsep (h.2.2 cut hinternal))
+      exact False.elim (hsep ((h.2.2 cut hinternal) _ _))
     · simp
   · rintro ⟨hne, hconnected, hempty⟩
     refine ⟨hne, hconnected, ?_⟩
     intro cut hinternal
+    apply (d.preconnected_withoutPropagator_iff_reachable_two hconnected cut).2
     by_contra hsep
     have hmem : s((externalInsertionVertexOfLeg (E := 1)) cut,
         (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner cut)) ∈
