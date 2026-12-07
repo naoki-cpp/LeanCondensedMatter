@@ -7,7 +7,7 @@ import LeanCondensedMatter.Math.FunctionalAnalysis
 import LeanCondensedMatter.Math.OperatorAlgebra
 import LeanCondensedMatter.Math.OperatorTheory
 import LeanCondensedMatter.Math.Combinatorics
-import LeanCondensedMatter.Math.Permutation
+import LeanCondensedMatter.Math.Combinatorics.Permutation
 
 set_option linter.style.header false
 

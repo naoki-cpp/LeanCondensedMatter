@@ -134,7 +134,7 @@ is only a wrapper around Mathlib's recurrence.
 - duplicate-free flattened-list block order belongs in
   `Math/Combinatorics/Order/ListFlatMap.lean`, independently of its imaginary-time consumer;
 - signs of fiberwise permutations on dependent sums belong in
-  `Math/Permutation/SigmaPermutationSign.lean`, under `Equiv.Perm`, independently of the
+  `Math/Combinatorics/Permutation/SigmaPermutationSign.lean`, under `Equiv.Perm`, independently of the
   diagrammatic relative-shuffle consumer;
 - generic formal power-series algebra and the formal-log/cumulant bridge live in
   `Math/RingTheory/PowerSeries`; pure set-partition theorems should not acquire new power-series

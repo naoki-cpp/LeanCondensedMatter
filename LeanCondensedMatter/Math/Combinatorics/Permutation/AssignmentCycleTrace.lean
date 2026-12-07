@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Permutation.ConnectedDecomposition
+import LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.GroupTheory.Perm.Centralizer

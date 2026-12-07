@@ -139,8 +139,8 @@
         "LeanCondensedMatter"
       ],
       "layers": [
-        {"id": "combinatorics", "modulePrefixes": ["LeanCondensedMatter.Math.Combinatorics"]},
-        {"id": "permutation", "modulePrefixes": ["LeanCondensedMatter.Math.Permutation"]}
+        {"id": "permutation", "modulePrefixes": ["LeanCondensedMatter.Math.Combinatorics.Permutation"]},
+        {"id": "combinatorics", "modulePrefixes": ["LeanCondensedMatter.Math.Combinatorics"]}
       ],
       "edges": [
         {"upstream": "combinatorics", "downstream": "permutation"}

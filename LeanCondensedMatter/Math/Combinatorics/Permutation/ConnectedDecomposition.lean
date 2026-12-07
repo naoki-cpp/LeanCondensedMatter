@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
-import LeanCondensedMatter.Math.Permutation.OrbitPartition
+import LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition
 
 set_option linter.style.header false
 

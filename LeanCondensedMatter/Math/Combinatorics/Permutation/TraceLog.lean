@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Permutation.AssignmentCycleTrace
+import LeanCondensedMatter.Math.Combinatorics.Permutation.AssignmentCycleTrace
 import Mathlib.Basic.Complex.Basic
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp

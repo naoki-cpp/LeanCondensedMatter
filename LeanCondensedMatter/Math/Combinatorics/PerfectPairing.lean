@@ -22,5 +22,5 @@ Fixed-point-free involutions on arbitrary types, normalized pairs on finite orde
 matching and pairing evaluation, restriction and reindexing, component decompositions,
 crossing parity, and first-pair deletion and insertion.
 For abstract first-pair recursion, import `Combinatorics.PerfectPairing.FirstPairRecursion`;
-for crossing-weighted permutation sums, import `Permutation.PairingBridge`.
+for crossing-weighted permutation sums, import `Combinatorics.Permutation.PairingBridge`.
 -/

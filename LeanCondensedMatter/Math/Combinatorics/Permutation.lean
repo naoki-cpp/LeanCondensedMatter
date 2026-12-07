@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Math.Permutation.PairingBridge
-import LeanCondensedMatter.Math.Permutation.TraceLog
+import LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge
+import LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog
 
 set_option linter.style.header false
 

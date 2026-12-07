@@ -161,8 +161,8 @@
       "roots": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.Math.Permutation.ConnectedDecomposition",
-        "LeanCondensedMatter.Math.Permutation.PairingBridge"
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge"
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
