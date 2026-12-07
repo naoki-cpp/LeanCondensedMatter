@@ -28,6 +28,34 @@ Map region changes update the current history entry, which also stores the selec
 
 `docs-site/statement-types.js` classifies structured binders and compound expressions using type evidence and supplies setting summaries. `docs-site/statement-notation.js` owns mathematical symbols and notation rules, including the shared Dirac rendering. `docs-site/statement-model.js` traverses the expression tree, manages binder scopes and assembles the statement model. `docs-site/statement-view.js` renders that model into DOM elements; `docs-site/lean-math.js` supplies the Lean-text fallback and MathJax integration.
 
+## Canonical mathematical notation
+
+The elaborated Lean declaration is the source of truth. Custom mathematical notation belongs to the canonical Lean form of an operation, not to every definitionally or propositionally equivalent expression. When several expressions represent the same operation in the same mathematical setting, select and use the canonical API in Lean first. Do not add parallel Explorer rules to conceal a redundant definition, wrapper, or alternate algebraic form.
+
+For linear and continuous-linear maps, the canonical forms are:
+
+| Mathematical setting | Lean form | Custom mathematical notation |
+| --- | --- | --- |
+| Product of endomorphisms | `A * B` | Ordered operator product |
+| Composition of general maps, including covectors with operators | `A.comp B` | Composition or typed application notation |
+| Adjoint in a star algebra of endomorphisms | `star A` | Operator dagger when supported by type evidence |
+| Adjoint between different inner product spaces | `adjoint A` | Adjoint of the map |
+| Multiplicative identity in an endomorphism algebra | `1` | Operator identity when supported by type evidence |
+| General identity morphism | `LinearMap.id`, `ContinuousLinearMap.id` | Identity map in its morphism context |
+
+The distinction depends on elaborated types and available algebraic structure, not merely constant names, variable labels, or visual similarity. Generic star operations, scalar complex conjugation, and adjoints between different spaces have distinct typed interpretations. Do not infer operator identity from an untyped numeral or replace a meaningful heterogeneous composition with multiplication.
+
+When introducing or changing mathematical notation:
+
+1. Identify the canonical Lean expression and verify its mathematical setting.
+2. Migrate competing Lean definitions and statements when they are genuinely redundant; retain operations with distinct semantic roles. Proof-local conversions at Mathlib interfaces remain legitimate.
+3. Extend the structured catalog and type-driven rendering only as needed for the canonical expression. Test both the intended rendering and the rejection of unsupported or noncanonical alternatives.
+4. Remove custom rendering branches for superseded forms rather than maintaining display aliases. Use the ordinary Lean presentation when a canonical form or sufficient type evidence is absent.
+
+This is the policy for custom notation, not a claim that every existing renderer rule or library declaration already conforms. Existing noncanonical special cases are candidates for removal after the Lean migration. The original Lean statement must remain accessible, and CI audits of compiled declarations should enforce the Lean-side invariant once existing candidates have been reviewed.
+
+## Browser integration
+
 `docs-site/graph.js` owns browser state, data loading, navigation, DOM rendering, selection, and viewport interaction. It supplies the filter predicate and renders the results from the layout and presentation modules.
 
 Tests exercise the same presentation and layout interfaces as the browser. Presentation tests check that declaration and import legends match drawing rules. Layout tests cover cyclic references, missing neighbors, filtering, direction, determinism, and truncation.
