@@ -163,7 +163,8 @@ theorem FamilySlotShuffle.cons_outerShuffle_tailShuffle
         (finCongr (Fin.sum_univ_succ size)
           (shuffle.headTailSlotEquiv (Sum.inr
             (shuffle.tailShuffle.slotEquiv.symm (shuffle.tailShuffle.slotEquiv ⟨r, j⟩))))) = _
-      simp only [Equiv.symm_apply_apply] <;> rfl
+      simp only [Equiv.symm_apply_apply]
+      rfl
 
 /-- The recursive constructor is injective. -/
 theorem FamilySlotShuffle.cons_injective (size : Fin (k + 1) → ℕ) :
