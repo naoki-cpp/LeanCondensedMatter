@@ -108,19 +108,8 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
             v m probeEnergy broadening disorderStrength hbar pMax * kernel p := by
       rw [intervalIntegral.integral_const_mul]
       ring
-    _ = (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          coeff * ((p : ℂ) *
-            polarFourierZerothAngularKernel (p * radius / hbar) *
-            ((finiteCutoffContinuumBornDysonDenominator
-              .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
-             (finiteCutoffContinuumBornDysonDenominator
-              .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)) := by
-      congr 1
-      apply intervalIntegral.integral_congr
-      intro p _
-      exact hpoint p
     _ = _ := by
+      simp_rw [hpoint]
       rw [intervalIntegral.integral_const_mul]
       ring
 
@@ -340,23 +329,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
       -(radius : ℂ) * measure *
         ((∫ p in (0 : ℝ)..pMax, momentR p) -
           ∫ p in (0 : ℝ)..pMax, momentA p) := by
-    calc
-      _ = (hbar : ℂ) ^ 2 *
-          ((radius : ℂ) *
-            deriv (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-              .retarded v m probeEnergy broadening disorderStrength hbar pMax r)) radius -
-            deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-              .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius) -
-        (hbar : ℂ) ^ 2 *
-          ((radius : ℂ) *
-            deriv (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-              .advanced v m probeEnergy broadening disorderStrength hbar pMax r)) radius -
-            deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-              .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius) := by ring
-      _ = (-(radius : ℂ) * measure * ∫ p in (0 : ℝ)..pMax, momentR p) -
-          (-(radius : ℂ) * measure * ∫ p in (0 : ℝ)..pMax, momentA p) := by
-          rw [hR, hA]
-      _ = _ := by ring
+    convert congrArg₂ (fun x y : ℂ => x - y) hR hA using 1 <;> ring
   calc
     (radius : ℂ) *
         finiteCutoffContinuumBornDysonRASpectralGap
@@ -517,13 +490,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_
     let d : ℝ := (D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2
     have hsepAt : δ ≤ |D0.re - v ^ 2 * p ^ 2| := hsep p hp
     have hsquared : δ ^ 2 ≤ (D0.re - v ^ 2 * p ^ 2) ^ 2 := by
-      have hprod : 0 ≤
-          (|D0.re - v ^ 2 * p ^ 2| - δ) *
-            (|D0.re - v ^ 2 * p ^ 2| + δ) :=
-        mul_nonneg
-          (sub_nonneg.mpr hsepAt)
-          (add_nonneg (abs_nonneg (D0.re - v ^ 2 * p ^ 2)) hδ.le)
-      nlinarith [sq_abs (D0.re - v ^ 2 * p ^ 2)]
+      calc
+        δ ^ 2 ≤ |D0.re - v ^ 2 * p ^ 2| ^ 2 :=
+          pow_le_pow_left₀ hδ.le hsepAt 2
+        _ = _ := sq_abs _
     have hd : δ ^ 2 ≤ d := by
       dsimp [d]
       nlinarith [sq_nonneg D0.im]
@@ -701,9 +671,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_dressed
       (nhds ((2 * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         (v : ℂ) ^ 2) * factorLimit)) :=
     tendsto_const_nhds.mul hfactor
-  have hresult : Tendsto (fun t => dressed t * tail t) l (nhds 0) := by
-    simpa using hdressed.mul htail
-  apply hresult.congr'
+  apply (show Tendsto (fun t => dressed t * tail t) l (nhds 0) by
+    simpa using hdressed.mul htail).congr'
   exact Filter.Eventually.of_forall fun t => by
     dsimp [tail, dressed, D0]
     ring
@@ -819,38 +788,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energySh
   dsimp only
   let D0 := finiteCutoffContinuumBornDysonDenominator
     .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax
-  let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-    v m probeEnergy broadening disorderStrength hbar pMax
-  let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hj := finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax
   have hsub := gaussianCrossed_K2_radialLorentzian_eq_energyShell
     v hbar pMax radius D0.re D0.im hv hpMax hwidth
   dsimp only at hj hsub
-  calc
-    (((2 * v ^ 4 : ℝ) : ℂ)) * (D0.im : ℂ) *
-        (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-            .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius -
-         finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-            .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius) =
-      (2 * measure * (v : ℂ) ^ 2 * factor) *
-        (((2 * v ^ 4 : ℝ) : ℂ)) * (D0.im : ℂ) *
-          ∫ p in (0 : ℝ)..pMax,
-            (p : ℂ) ^ 3 *
-              polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-              (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹ := by
-            rw [hj]
-            ring
-    _ = (2 * measure * (v : ℂ) ^ 2 * factor) *
-          ∫ offset in -D0.re..(v ^ 2 * pMax ^ 2 - D0.re),
-            (Lorentzian.spectralKernel offset D0.im : ℂ) *
-              ((D0.re + offset : ℝ) : ℂ) *
-              polarFourierSecondCosineAngularKernel
-                (Real.sqrt ((D0.re + offset) / v ^ 2) * radius / hbar) := by
-            rw [← hsub]
-            ring
-
+  rw [hj, ← hsub]
+  ring
 
 /-- A fixed positive offset window eventually lies strictly inside the
 actual moving Born-Dyson spectral interval after the external broadening
