@@ -45,7 +45,7 @@ noncomputable def ExternalInsertionBlockLayout.blockGraphEmbedding
         ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
     (B : layout.partition.parts) :
     (F B).vertexGraph ↪g (layout.assembleDiagram S F).vertexGraph :=
-  PairingOn.vertexGraph_sigmaCongrRight_transportEmbedding
+  PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
     (fun B => (F B).pairing) (layout.legEquiv S) (layout.vertexEquiv S)
     externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
     (layout.vertexEquiv_vertexOfLeg S) B
