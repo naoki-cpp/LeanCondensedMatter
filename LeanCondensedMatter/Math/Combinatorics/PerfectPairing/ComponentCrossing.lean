@@ -152,6 +152,34 @@ noncomputable def PairingOn.interComponentCrossingCount [Fintype ι] (pairing : 
   ∑ BC ∈ (Finset.univ : Finset ι).offDiag,
     pairing.componentCrossingCount e BC.1 BC.2
 
+/-- Residual inter-component crossing parity equals the sum of position inversions over one
+orientation of each distinct component pair. No order-preservation hypothesis is needed on
+the position maps; the component endpoint orientations may be reversed. -/
+theorem PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
+    [Fintype ι] {P : ι → Type*} [∀ B, Fintype (P B)] {κ : Type*} [LinearOrder κ]
+    (pairing : PairingOn α) (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair)
+    (endpointEquiv : ∀ B, F B × Fin 2 ≃ P B) (position : ∀ B, P B → α)
+    (hposition : ∀ B p, (e ⟨B, p⟩).1 =
+        (position B (endpointEquiv B (p, 0)), position B (endpointEquiv B (p, 1))) ∨
+      (e ⟨B, p⟩).1 =
+        (position B (endpointEquiv B (p, 1)), position B (endpointEquiv B (p, 0))))
+    (blockOrder : ι → κ) (horder : Function.Injective blockOrder) :
+    pairing.interComponentCrossingCount e % 2 =
+      (∑ BC ∈ (Finset.univ : Finset ι).offDiag,
+        if blockOrder BC.1 < blockOrder BC.2 then
+          ∑ p : P BC.1, ∑ q : P BC.2, if position BC.2 q < position BC.1 p then 1 else 0
+        else 0) % 2 := by
+  classical
+  apply finset_sum_offDiag_modEq_of_pair_add_modEq_of_order
+    2 (Finset.univ : Finset ι) blockOrder (fun _ _ _ _ h => horder h)
+    (fun B C => pairing.componentCrossingCount e B C)
+    (fun B C => ∑ p : P B, ∑ q : P C, if position C q < position B p then 1 else 0)
+  intro B _ C _ hBC
+  change (pairing.componentCrossingCount e B C + pairing.componentCrossingCount e C B) % 2 = _
+  rw [← pairing.componentGeometricCrossingCount_eq_oriented_add e B C]
+  exact pairing.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount
+    e endpointEquiv position hposition B C hBC
+
 /-- The crossing count of a pairing assembled from order-preserving local pairings is
 the sum of the local crossing counts and the residual crossings between components.
 The normalized-pair decomposition may use arbitrary component fibers. -/
