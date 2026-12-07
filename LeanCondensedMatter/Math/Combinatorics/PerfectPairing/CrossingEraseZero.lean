@@ -29,7 +29,7 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
   have hFmem : F ∈ S := pairing.firstPair_mem_pairs
   have hFnotA : F ∉ A := fun h => (Finset.mem_erase.mp h).1 rfl
   have hsplit : S = insert F A := (Finset.insert_erase hFmem).symm
-  have hcount (B C : Finset (Fin (2 * (n + 1)) × Fin (2 * (n + 1)))) :
+  have hcount {α : Type} [LinearOrder α] (B C : Finset (α × α)) :
       ((B.product C).filter fun pq => Crosses pq.1 pq.2).card =
         ∑ p ∈ B, (C.filter fun q => Crosses p q).card := by
     rw [Finset.card_filter]
@@ -39,7 +39,7 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     simp_rw [Finset.card_filter]
   have hsum : pairing.crossingCount =
       (S.filter (fun q => Crosses F q)).card + ∑ p ∈ A, (S.filter (fun q => Crosses p q)).card := by
-    rw [PairingOn.crossingCount, ← hS, hcount, hsplit,
+    rw [PairingOn.crossingCount, ← hS, hcount S S, hsplit,
       Finset.sum_insert hFnotA, ← hsplit]
   have hFterm : (S.filter (fun q => Crosses F q)).card = pairing.crossingsWithFirstPair := rfl
   have hAterm : ∀ p ∈ A, S.filter (fun q => Crosses p q) = A.filter (fun q => Crosses p q) := by
@@ -63,33 +63,18 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     let mapPair := pairing.eraseZeroPairEmbedding
     have hAimage : A = pairing.eraseZeroPair.pairs.image mapPair :=
       pairing.pairs_erase_firstPair_eq_image
-    apply Finset.card_bij
-      (i := fun PQ _ => (mapPair PQ.1, mapPair PQ.2))
-    · rintro ⟨P, Q⟩ hPQ
-      simp only [Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product] at hPQ ⊢
-      obtain ⟨⟨hP, hQ⟩, hcross⟩ := hPQ
-      refine ⟨⟨?_, ?_⟩, ?_⟩
-      · rw [hAimage]
-        exact Finset.mem_image.2 ⟨P, hP, rfl⟩
-      · rw [hAimage]
-        exact Finset.mem_image.2 ⟨Q, hQ, rfl⟩
-      · exact (crosses_map_iff
-          (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
-          pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).2 hcross
-    · rintro ⟨P, Q⟩ _ ⟨P', Q'⟩ _ h
-      exact Prod.ext (mapPair.injective (congrArg Prod.fst h))
-        (mapPair.injective (congrArg Prod.snd h))
-    · rintro ⟨p, q⟩ hpq
-      simp only [Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product] at hpq
-      obtain ⟨⟨hp, hq⟩, hcross⟩ := hpq
-      rw [hAimage] at hp hq
-      obtain ⟨P, hP, rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.mp hq
-      refine ⟨(P, Q), ?_, rfl⟩
-      simp only [Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product]
-      exact ⟨⟨hP, hQ⟩, (crosses_map_iff
-        (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
-        pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).1 hcross⟩
+    have hmap : A = pairing.eraseZeroPair.pairs.map mapPair := by
+      rw [Finset.map_eq_image]
+      exact hAimage
+    rw [hcount pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs, hcount A A]
+    simp_rw [Finset.card_filter, hmap, Finset.sum_map]
+    refine Finset.sum_congr rfl fun P _ => ?_
+    refine Finset.sum_congr rfl fun Q _ => ?_
+    change (if Crosses P Q then (1 : ℕ) else 0) =
+      (if Crosses (mapPair P) (mapPair Q) then 1 else 0)
+    exact if_congr (crosses_map_iff
+      (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
+      pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).symm rfl rfl
   rw [hsum', ← hAcross, PairingOn.crossingCount, hbij]
   omega
 
