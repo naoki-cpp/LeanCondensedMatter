@@ -66,29 +66,14 @@ open Common
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-/-- Field label carried by one canonical external-insertion leg. -/
-def orderedExternalInsertionLegFieldLabel {E n : ℕ}
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (q : Fin n → Common.QuarticVertexLabel Mode) :
-    OrderedExternalInsertionLeg E n → Common.FieldLabel Mode
-  | .inl e => externalLabel e
-  | .inr leg => (Common.quarticLocalLeg (q leg.1.1) leg.2)
-
-/-- Imaginary time carried by one canonical external-insertion leg. -/
-def orderedExternalInsertionLegTime {E n : ℕ}
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    OrderedExternalInsertionLeg E n → ℝ
-  | .inl e => externalTime e
-  | .inr leg => σ leg.1.1
-
 /-- Time-labelled field carried by one canonical external-insertion leg. -/
 def orderedExternalInsertionLegField {E n : ℕ}
     (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (leg : OrderedExternalInsertionLeg E n) : TimedField Mode :=
-  ⟨orderedExternalInsertionLegTime externalTime σ leg,
-    orderedExternalInsertionLegFieldLabel externalLabel q leg⟩
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    OrderedExternalInsertionLeg E n → TimedField Mode
+  | .inl e => ⟨externalTime e, externalLabel e⟩
+  | .inr leg => ⟨σ leg.1.1, Common.quarticLocalLeg (q leg.1.1) leg.2⟩
 
 /-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
 position. -/
@@ -215,8 +200,7 @@ theorem ExternalInsertionWickDiagram.slotCongr_mixedAtomicFieldFamily_eq_of_inje
   | inl a => rfl
   | inr pair =>
       rcases pair with ⟨⟨v, hv⟩, l⟩
-      simp [orderedExternalInsertionLegMap, orderedExternalInsertionLegField,
-        orderedExternalInsertionLegFieldLabel, orderedExternalInsertionLegTime]
+      simp [orderedExternalInsertionLegMap, orderedExternalInsertionLegField]
 
 /-- Under distinct interaction times, both the actual physical
 mixed-time Wick pairing and its oriented free-Gibbs pair kernel agree
@@ -370,9 +354,8 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
     apply continuous_finsetProd
     intro pr _
     simp only [grandCanonicalTimedFieldPairContraction_eq, Function.comp_apply,
-      orderedExternalInsertionLegField, orderedExternalInsertionLegTime,
-      orderedExternalInsertionLegFieldLabel]
-    split <;> split <;> fun_prop
+      orderedExternalInsertionLegField]
+    split <;> split <;> dsimp only <;> fun_prop
   · intro σ
     symm
     apply d.dysonFixedTimeChamberRepresentative_eq_of_sameChamber
