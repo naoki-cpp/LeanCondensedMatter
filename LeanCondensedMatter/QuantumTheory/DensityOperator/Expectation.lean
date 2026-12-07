@@ -33,15 +33,14 @@ theorem DensityOperator.expectation_apply (ρ : DensityOperator H) (A : H →L[�
 expectation rotation by cyclicity of the trace. No Gibbs or ladder-operator assumptions are needed. -/
 theorem DensityOperator.expectation_comp_rotate_of_intertwine
     (ρ : DensityOperator H) (C A : H →L[ℂ] H) (q : ℂ)
-    (hcomm : ρ.op.comp C = q • (C.comp ρ.op)) :
-    ρ.expectation (C.comp A) = q * ρ.expectation (A.comp C) := by
-  change ρ.op * C = q • (C * ρ.op) at hcomm
+    (hcomm : ρ.op * C = q • (C * ρ.op)) :
+    ρ.expectation (C * A) = q * ρ.expectation (A * C) := by
   rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
   let X : traceClassSubmodule (H := H) :=
     ⟨C * (ρ.op * A), (ρ.isTraceClass.comp_right A).comp_left C⟩
   calc
     _ = traceClassTrace (q • X) := by
-      change traceClassTrace (⟨ρ.op * (C * A), ρ.isTraceClass.comp_right (C.comp A)⟩ :
+      change traceClassTrace (⟨ρ.op * (C * A), ρ.isTraceClass.comp_right (C * A)⟩ :
         traceClassSubmodule (H := H)) = traceClassTrace (q • X)
       apply congrArg (traceClassTrace (H := H))
       apply Subtype.ext
@@ -50,7 +49,7 @@ theorem DensityOperator.expectation_comp_rotate_of_intertwine
     _ = q * ((ρ.isTraceClass.comp_right A).comp_left C).trace :=
       map_smul (traceClassTrace (H := H)) q X
     _ = _ := by
-      simpa only [← ContinuousLinearMap.mul_def, mul_assoc] using
+      simpa only [mul_assoc] using
         congrArg (fun z : ℂ => q * z) ((ρ.isTraceClass.comp_right A).trace_comp_comm C).symm
 
 /-- The spectral series of a bounded operator sums to its density-state expectation. -/
@@ -67,11 +66,11 @@ theorem DensityOperator.expectation_pure
     (ψ : ↥(Metric.sphere (0 : H) 1)) (A : H →L[ℂ] H) :
     (pure ψ).expectation A = inner ℂ ψ.1 (A ψ.1) := by
   have hproduct : (pure ψ).op * A =
-      InnerProductSpace.rankOne ℂ ψ.1 (ContinuousLinearMap.adjoint A ψ.1) := by
+      InnerProductSpace.rankOne ℂ ψ.1 (star A ψ.1) := by
     change (InnerProductSpace.rankOne ℂ ψ.1 ψ.1).comp A = _
-    rw [InnerProductSpace.rankOne_comp]
+    rw [InnerProductSpace.rankOne_comp, ContinuousLinearMap.star_eq_adjoint]
   have htrace : IsTraceClass
-      (InnerProductSpace.rankOne ℂ ψ.1 (ContinuousLinearMap.adjoint A ψ.1)) := by
+      (InnerProductSpace.rankOne ℂ ψ.1 (star A ψ.1)) := by
     rw [← hproduct]
     exact (pure ψ).isTraceClass.comp_right A
   rw [DensityOperator.expectation_apply,

@@ -38,7 +38,7 @@ theorem IsTraceClass.comp_left (W : H →L[ℂ] H) {T : H →L[ℂ] H}
     (hT : IsTraceClass T) :
     IsTraceClass (W * T) := by
   simpa only [← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star] using
-    (hT.adjoint.comp_right (ContinuousLinearMap.adjoint W)).adjoint
+    (hT.adjoint.comp_right (star W)).adjoint
 
 /-- If `W` is a contraction, the absolute diagonal pairing with a trace-class operator is bounded
 by the trace norm. -/
@@ -121,28 +121,26 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
   obtain ⟨ι, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
   have hfactorRight :
-      ContinuousLinearMap.adjoint A * (B * W) = T * W := by
+      star A * (B * W) = T * W := by
     rw [← mul_assoc, hfactor]
-  have hAdjAW :
-      ContinuousLinearMap.adjoint (A * ContinuousLinearMap.adjoint W) =
-        W * ContinuousLinearMap.adjoint A := by
-    simp only [← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star]
+  have hAdjAW : star (A * star W) = W * star A := by
+    simp only [star_mul, star_star]
   have hfactorLeft :
-      ContinuousLinearMap.adjoint (A * ContinuousLinearMap.adjoint W) * B = W * T := by
+      star (A * star W) * B = W * T := by
     rw [hAdjAW, mul_assoc, hfactor]
   calc
     (hT.comp_right W).trace = innerHS d A (B * W) :=
       by
         rw [← ((hT.comp_right W).hasSum_trace d).tsum_eq]
         simp only [innerHS, ← hfactorRight, mul_apply_eq_comp,
-          ContinuousLinearMap.adjoint_inner_right]
-    _ = innerHS d (A * ContinuousLinearMap.adjoint W) B :=
+          ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+    _ = innerHS d (A * star W) B :=
       innerHS_comp_right d hA hB W
     _ = (hT.comp_left W).trace :=
       by
         rw [← ((hT.comp_left W).hasSum_trace d).tsum_eq]
         simp only [innerHS, ← hfactorLeft, mul_apply_eq_comp,
-          ContinuousLinearMap.adjoint_inner_right]
+          ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
 
 /-! ## Adjoint-conjugation closure and trace invariance -/
 
@@ -214,9 +212,9 @@ private theorem traceNorm_adjoint_le {T : H →L[ℂ] H} (hT : IsTraceClass T) :
   obtain ⟨A, B, hA, hB, hfactor, hAnorm, hBnorm⟩ :=
     hT.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
   have hfactorAdj :
-      ContinuousLinearMap.adjoint B * A = ContinuousLinearMap.adjoint T := by
-    simpa only [star_mul, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_adjoint] using congrArg star hfactor
+      star B * A = ContinuousLinearMap.adjoint T := by
+    simpa only [star_mul, star_star, ContinuousLinearMap.star_eq_adjoint T] using
+      congrArg star hfactor
   have hbound :=
     hT.adjoint.traceNorm_le_sqrt_normSq_mul_of_factorization hB hA hfactorAdj
   calc
@@ -243,7 +241,7 @@ theorem traceNorm_comp_right_le
   obtain ⟨A, B, hA, hB, hfactor, hAnorm, hBnorm⟩ :=
     hT.exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
   have hBW := isHilbertSchmidt_comp_right hB W
-  have hf : ContinuousLinearMap.adjoint A * (B * W) = T * W := by
+  have hf : star A * (B * W) = T * W := by
     rw [← mul_assoc, hfactor]
   have hbound : hBW.normSq ≤ ‖W‖ ^ 2 * hT.traceNorm := by
     simpa only [hBnorm] using hB.normSq_comp_right_le W

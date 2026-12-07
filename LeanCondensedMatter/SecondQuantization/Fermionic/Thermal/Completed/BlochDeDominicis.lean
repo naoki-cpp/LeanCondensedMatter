@@ -68,9 +68,9 @@ theorem grandCanonicalGibbsDensityOperator_comp_operator
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
     (C : Common.FieldLabel Mode) :
-    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op.comp (operator C) =
+    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op * operator C =
       C.kmsFactor (fun i => ε i - μ) β •
-        ((operator C).comp
+        (operator C *
           (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op) := by
   cases C with
   | creation i =>
@@ -99,19 +99,18 @@ noncomputable def operatorProduct (l : List (Common.FieldLabel Mode)) :
 
 @[simp]
 theorem operatorProduct_nil :
-    operatorProduct ([] : List (Common.FieldLabel Mode)) =
-      ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
+    operatorProduct ([] : List (Common.FieldLabel Mode)) = 1 := rfl
 
 @[simp]
 theorem operatorProduct_cons (C : Common.FieldLabel Mode)
     (t : List (Common.FieldLabel Mode)) :
-    operatorProduct (C :: t) = (operator C).comp (operatorProduct t) := by
-  simp only [operatorProduct, List.map_cons, List.prod_cons, ContinuousLinearMap.mul_def]
+    operatorProduct (C :: t) = operator C * operatorProduct t := by
+  simp only [operatorProduct, List.map_cons, List.prod_cons]
 
 /-- Products respect list concatenation. -/
 theorem operatorProduct_append (l₁ l₂ : List (Common.FieldLabel Mode)) :
-    operatorProduct (l₁ ++ l₂) = (operatorProduct l₁).comp (operatorProduct l₂) := by
-  simp [operatorProduct, List.map_append, List.prod_append, ContinuousLinearMap.mul_def]
+    operatorProduct (l₁ ++ l₂) = operatorProduct l₁ * operatorProduct l₂ := by
+  simp [operatorProduct, List.map_append, List.prod_append]
 
 private theorem operator_mul_operator_eq_exchange
     (C D : Common.FieldLabel Mode) :
@@ -129,13 +128,13 @@ private theorem operator_mul_operator_eq_exchange
 
 private theorem operator_comp_operatorProduct_eq_peelSum
     (C₁ : Common.FieldLabel Mode) (l : List (Common.FieldLabel Mode)) :
-    (operator C₁).comp (operatorProduct l) =
+    operator C₁ * operatorProduct l =
       ScalarExchange.peelSum operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) l +
-        ((-1 : ℂ) ^ l.length) • ((operatorProduct l).comp (operator C₁)) := by
+        ((-1 : ℂ) ^ l.length) • (operatorProduct l * operator C₁) := by
   have h := ScalarExchange.mul_prod_eq_peelSum
     operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) (operator C₁) l
     (fun D _ => operator_mul_operator_eq_exchange C₁ D)
-  simpa [operatorProduct, ContinuousLinearMap.mul_def] using h
+  simpa [operatorProduct] using h
 
 /-- Canonical completed free-Gibbs expectation of an ordered thermal-ladder list. -/
 noncomputable def grandCanonicalGibbsExpectation
@@ -149,7 +148,8 @@ theorem grandCanonicalGibbsExpectation_nil
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
     grandCanonicalGibbsExpectation ε β μ hsum [] = 1 := by
-  simp [grandCanonicalGibbsExpectation]
+  rw [grandCanonicalGibbsExpectation, operatorProduct_nil]
+  exact DensityOperator.expectation_id _
 
 /-- Expectation-level exchange formula before the KMS rotation of the final term. -/
 theorem grandCanonicalGibbsExpectation_cons_eq_peel_add_rotated
@@ -191,9 +191,9 @@ theorem grandCanonicalGibbsExpectation_operator_comp
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
     (C : Common.FieldLabel Mode)
     (A : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) :
-    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation ((operator C).comp A) =
+    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (operator C * A) =
       C.kmsFactor (fun i => ε i - μ) β *
-        (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (A.comp (operator C)) := by
+        (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (A * operator C) := by
   exact DensityOperator.expectation_comp_rotate_of_intertwine
     (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum)
     (operator C) A (C.kmsFactor (fun i => ε i - μ) β)
@@ -362,13 +362,13 @@ theorem grandCanonicalGibbsDensityOperator_expectation_pair
     (C D : Common.FieldLabel Mode) :
     (Common.grandCanonicalGibbsDensityOperator
       (Config := Occupation Mode) ε β μ hsum).expectation
-        ((CompletedThermalLadder.operator C).comp (CompletedThermalLadder.operator D)) =
+        (CompletedThermalLadder.operator C * CompletedThermalLadder.operator D) =
       (C.kmsFactor (fun i => ε i - μ) β /
         (1 + C.kmsFactor (fun i => ε i - μ) β)) * Common.FieldLabel.exchangeValue .fermion C D := by
   simpa only [CompletedThermalLadder.grandCanonicalGibbsExpectation,
     CompletedThermalLadder.operatorProduct_cons,
     CompletedThermalLadder.operatorProduct_nil,
-    ContinuousLinearMap.comp_id] using
+    mul_one] using
       (CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq ε β μ hsum C D)
 
 /-- A bounded creation-annihilation bilinear has the diagonal Fermi--Dirac mean in the completed
@@ -379,7 +379,7 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
     (i j : Mode) :
     (Common.grandCanonicalGibbsDensityOperator
       (Config := Occupation Mode) ε β μ hsum).expectation
-        ((completedCreate j).comp (completedAnnihilate i)) =
+        (completedCreate j * completedAnnihilate i) =
       if i = j then 1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) else 0 := by
   have hpair := grandCanonicalGibbsDensityOperator_expectation_pair ε β μ hsum
     (Common.FieldLabel.creation j) (Common.FieldLabel.annihilation i)
@@ -410,12 +410,13 @@ theorem grandCanonicalGibbsDensityOperator_expectation_completedNumberOperator
         (1 + Complex.exp (-(β : ℂ) * ((ε i - μ : ℝ) : ℂ))) := by
   have hpair := grandCanonicalGibbsDensityOperator_expectation_pair
     ε β μ hsum (Common.FieldLabel.creation i) (Common.FieldLabel.annihilation i)
+  have hnumber : completedCreate i * completedAnnihilate i = completedNumberOperator i :=
+    completedCreate_comp_completedAnnihilate_eq_numberOperator i
   simpa only [CompletedThermalLadder.operator_create,
     CompletedThermalLadder.operator_annihilate,
     Common.FieldLabel.kmsFactor,
     Common.FieldLabel.exchangeValue,
-    completedCreate_comp_completedAnnihilate_eq_numberOperator,
-    ↓reduceIte, mul_one] using hpair
+    hnumber, ↓reduceIte, mul_one] using hpair
 
 end
 end Fermionic
