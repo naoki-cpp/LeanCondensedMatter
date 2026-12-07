@@ -130,7 +130,7 @@ theorem twoSiteDimerContact_zero_hopping :
 @[simp]
 theorem twoSiteDimerBondCurrent_zero_charge (t : ℂ) :
     boundedBondCurrent (1 : ℂ) 0 (twoSiteDimerHopping t) 0 1 = 0 := by
-  rw [boundedBondCurrent_eq_peierlsCoupling_smul]
+  rw [boundedBondCurrent_eq_matrixUnit]
   simp [peierlsCoupling]
 
 /-- At zero charge, the source derivative of the Peierls current also vanishes. -/
