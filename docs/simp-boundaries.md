@@ -41,8 +41,6 @@ homomorphic normalization rules:
 - `ConservationLaw.localizationCorrectionCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`
 - `diagonalDet_zero`
-- `SchwartzKinetic1D.derivative_apply`
-- `SchwartzKinetic1D.multiplicationOperator_apply`
 - `ConservationLaw.localizedQuantityFunctional_apply`
 - `zetaCommutator_apply`
 - `orderedSimplexIntegral_zero`

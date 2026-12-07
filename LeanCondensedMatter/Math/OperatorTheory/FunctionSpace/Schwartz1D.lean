@@ -27,19 +27,9 @@ abbrev Space := SchwartzMap ℝ ℂ
 @[expose] noncomputable def derivative : Space →ₗ[ℂ] Space :=
   (SchwartzMap.derivCLM ℂ ℂ).toLinearMap
 
-@[simp]
-theorem derivative_apply (f : Space) (x : ℝ) :
-    derivative f x = deriv f x :=
-  rfl
-
 /-- Multiplication by a fixed complex Schwartz function. -/
 @[expose] noncomputable def multiplicationOperator (f : Space) : Space →ₗ[ℂ] Space :=
   (SchwartzMap.pairing (ContinuousLinearMap.mul ℂ ℂ) f).toLinearMap
-
-@[simp]
-theorem multiplicationOperator_apply (f ψ : Space) (x : ℝ) :
-    multiplicationOperator f ψ x = f x * ψ x :=
-  rfl
 
 /-- The multiplication operator depends complex-linearly on its Schwartz multiplier. -/
 @[expose] noncomputable def multiplicationLinear : Space →ₗ[ℂ] (Space →ₗ[ℂ] Space) :=
