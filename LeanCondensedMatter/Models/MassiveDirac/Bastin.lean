@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Berry
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit

@@ -144,7 +144,7 @@
     {
       "id": "massiveDiracBastinUmbrella",
       "path": "LeanCondensedMatter/Models/MassiveDirac/Bastin.lean",
-      "modules": ["LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral"]
+      "modules": ["LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband"]
     },
     {
       "id": "thermalPublicUmbrella",

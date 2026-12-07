@@ -4,7 +4,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral
 import Mathlib.Tactic.NormNum
 
 set_option linter.style.header false
