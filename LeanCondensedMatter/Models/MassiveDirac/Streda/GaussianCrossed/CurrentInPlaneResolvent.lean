@@ -569,6 +569,14 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_dressed
     ring
 
 
+/-- The energy-shell weight is continuous before any spectral-center translation. -/
+private theorem continuous_gaussianCrossed_K2_energyFactor (v hbar radius : ℝ) :
+    Continuous (fun energy : ℝ => (energy : ℂ) *
+      polarFourierSecondCosineAngularKernel
+        (Real.sqrt (energy / v ^ 2) * radius / hbar)) :=
+  Complex.continuous_ofReal.mul
+    (continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop))
+
 /-- Exact finite-interval *energy-shell* substitution for the physical
 traceless crossed-current harmonic. Mathlib's vector-valued interval
 substitution theorem gives the exact Jacobian of u=v²p²-A directly
@@ -593,14 +601,12 @@ private theorem gaussianCrossed_K2_radialLorentzian_eq_energyShell
     (Lorentzian.spectralKernel offset B : ℂ) * ((A + offset : ℝ) : ℂ) *
       polarFourierSecondCosineAngularKernel
         (Real.sqrt ((A + offset) / v ^ 2) * radius / hbar)
-  have harg : Continuous (fun offset : ℝ =>
-      Real.sqrt ((A + offset) / v ^ 2) * radius / hbar) := by fun_prop
   have hg : Continuous g := by
-    dsimp [g]
-    exact ((Complex.continuous_ofReal.comp
-      (Lorentzian.continuous_spectralKernel_fixed_broadening B hB)).mul
-        (Complex.continuous_ofReal.comp (continuous_const.add continuous_id))).mul
-      (continuous_polarFourierSecondCosineAngularKernel.comp harg)
+    simpa only [g, Function.comp_apply, mul_assoc] using
+      (Complex.continuous_ofReal.comp
+        (Lorentzian.continuous_spectralKernel_fixed_broadening B hB)).mul
+        ((continuous_gaussianCrossed_K2_energyFactor v hbar radius).comp
+          (continuous_const.add continuous_id))
   have hpoint (p : ℝ) (hp : 0 ≤ p) :
       (2 * v ^ 2 * p) • g (v ^ 2 * p ^ 2 - A) =
         (((2 * v ^ 4 : ℝ) : ℂ)) * (B : ℂ) *
@@ -745,13 +751,9 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
     ((E0 + q.1 : ℝ) : ℂ) *
       polarFourierSecondCosineAngularKernel
         (Real.sqrt ((E0 + q.1) / v ^ 2) * radius / hbar)
-  have harg : Continuous (fun q : ℝ × ℝ =>
-      Real.sqrt ((E0 + q.1) / v ^ 2) * radius / hbar) := by
-    fun_prop
-  have hfactor : Continuous factor := by
-    dsimp only [factor]
-    exact (Complex.continuous_ofReal.comp (by fun_prop)).mul
-      (continuous_polarFourierSecondCosineAngularKernel.comp harg)
+  have hfactor : Continuous factor :=
+    (continuous_gaussianCrossed_K2_energyFactor v hbar radius).comp
+      (continuous_const.add continuous_fst)
   have hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧ ContinuousOn factor
       (Set.Icc (-windowRadius) windowRadius ×ˢ Set.Icc (0 : ℝ) etaMax) :=
     ⟨1, by norm_num, hfactor.continuousOn⟩
@@ -806,13 +808,9 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
         (Real.sqrt ((a + offset) / v ^ 2) * radius / hbar)
   let U : Set ℝ := Set.Icc (E0 - 1) (E0 + 1)
   let V : Set ℝ := Set.Icc (-windowRadius) windowRadius
-  have hcont : Continuous (fun q : ℝ × ℝ => F q.1 q.2) := by
-    dsimp only [F]
-    have harg : Continuous (fun q : ℝ × ℝ =>
-        Real.sqrt ((q.1 + q.2) / v ^ 2) * radius / hbar) := by
-      fun_prop
-    exact (Complex.continuous_ofReal.comp (by fun_prop)).mul
-      (continuous_polarFourierSecondCosineAngularKernel.comp harg)
+  have hcont : Continuous (fun q : ℝ × ℝ => F q.1 q.2) :=
+    (continuous_gaussianCrossed_K2_energyFactor v hbar radius).comp
+      (continuous_fst.add continuous_snd)
   have huniformContinuous : UniformContinuousOn (Function.uncurry F) (U ×ˢ V) :=
     (isCompact_Icc.prod isCompact_Icc).uniformContinuousOn_of_continuous
       hcont.continuousOn
@@ -824,15 +822,11 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
   have hCenter : Tendsto center l (nhds E0) :=
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff).1
-  have hCenterWithin : Tendsto center l (nhdsWithin E0 U) := by
-    apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨hCenter, ?_⟩
-    have hinside := hCenter.eventually
-      (Ioo_mem_nhds (by dsimp [E0]; linarith : E0 - 1 < E0)
-        (by dsimp [E0]; linarith : E0 < E0 + 1))
-    filter_upwards [hinside] with W hW
-    dsimp only [U] 
-    exact ⟨hW.1.le, hW.2.le⟩
+  have hCenterWithin : Tendsto center l (nhdsWithin E0 U) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hCenter,
+      (hCenter.eventually (Ioo_mem_nhds
+        (by linarith : E0 - 1 < E0) (by linarith : E0 < E0 + 1))).mono
+          (fun _ hW => ⟨hW.1.le, hW.2.le⟩)⟩
   change TendstoUniformlyOn (fun W offset => F (center W) offset) (F E0) l V
   intro entourage hEntourage
   exact hCenterWithin (hUniform entourage hEntourage)
