@@ -374,5 +374,29 @@ noncomputable def ExternalInsertionDiagram.vertexDiagramGraphIso {S : Finset (Fi
       · change (f (e.symm ((externalInsertionLegEquiv E S).symm (Sum.inr (w, k))))).1 = _
         simp [e, f, v, externalInsertionCombinedLegEquiv, externalInsertionVertexOfLeg])
 
+/-- The component decomposition of an external-insertion diagram is the
+ordinary vertex-diagram decomposition with the sector-label constraint.
+The constraint on the output is expressed directly on the component labels,
+using the partition's canonical vertex enumeration. -/
+noncomputable def ExternalVertexDiagram.componentDecompositionEquiv
+    {S : Finset (Fin N)} (Leg : InternalLabel → Type*) :
+    ExternalVertexDiagram ExternalLabel InternalLabel Leg E S ≃
+      {x : Σ π : Finpartition (Finset.univ : Finset (ExternalInsertionVertex E S)),
+        ∀ B : π.parts,
+          {d : VertexDiagram (Sum.elim (fun _ : ExternalLabel => PUnit) Leg)
+            (B : Finset (ExternalInsertionVertex E S)) // d.IsConnected} //
+        ∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
+          (fun v => (x.2 (x.1.equivSigmaParts v).1).1.vertexLabel
+            (x.1.equivSigmaParts v).2) = externalInsertionCombinedLabel a q} := by
+  let e := VertexDiagram.componentDecompositionEquiv
+    (Leg := Sum.elim (fun _ : ExternalLabel => PUnit) Leg)
+    (S := (Finset.univ : Finset (ExternalInsertionVertex E S)))
+  refine Equiv.subtypeEquiv e (fun d => ?_)
+  change (∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
+    d.vertexLabel = externalInsertionCombinedLabel a q) ↔
+      ∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
+        (e.symm (e d)).vertexLabel = externalInsertionCombinedLabel a q
+  rw [e.symm_apply_apply]
+
 end Common
 end SecondQuantization
