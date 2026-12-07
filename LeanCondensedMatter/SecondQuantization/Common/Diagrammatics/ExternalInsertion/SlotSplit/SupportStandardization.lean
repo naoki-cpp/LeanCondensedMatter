@@ -121,7 +121,7 @@ noncomputable def ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
       Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin 4) k) :=
   Equiv.prodCongr
     (ExternalInsertionDiagram.standardizeVacuumFree
-      shuffle.leftSlots shuffle.card_leftSlots)
+      shuffle.leftSlots (show shuffle.leftSlots.card = m by simp))
     (Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv)
 
 
