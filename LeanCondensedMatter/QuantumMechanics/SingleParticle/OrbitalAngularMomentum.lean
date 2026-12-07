@@ -316,7 +316,7 @@ variation is half the divergence of the inverse rotation vector field. The resul
 generator is precisely the symmetric localization of the global rotation generator.
 This is a pointwise chain/product-rule theorem; the Jacobian and flow existence are
 separate geometric obligations. -/
-theorem localPlanarRotationDerivative_eq_symmetrized
+private theorem localPlanarRotationDerivative_eq_symmetrized
     (ψ : (ℝ × ℝ) → ℂ) (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
     (Dψ : (ℝ × ℝ) →L[ℝ] ℂ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
     (hψ : HasFDerivAt ψ Dψ x) (hf : HasFDerivAt f Df x)
@@ -369,6 +369,46 @@ theorem halfDensityPlanarRotationDerivative_eq_symmetrized
   exact localPlanarRotationDerivative_eq_symmetrized ψ f x Dψ Df hψ hf
     (fun t => Real.sqrt (localPlanarRotationJacobian f x t))
     (by simp [localPlanarRotationJacobian_eq f x Df hf]) hweight
+
+/-- The geometric local rotation generator is the existing symmetrically localized orbital
+observable in any supplied Cartesian differential representation on a common domain.
+Position, momentum, and multiplication actions are the representation assumptions;
+the operator ordering itself follows from the Jacobian-weighted pullback derivative. -/
+theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
+    (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
+    (evaluate : V →ₗ[ℂ] ((ℝ × ℝ) → ℂ)) (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ)
+    (f : (ℝ × ℝ) → ℝ) (Dψ DMψ : (ℝ × ℝ) →L[ℝ] ℂ)
+    (Df : (ℝ × ℝ) →L[ℝ] ℝ)
+    (hψ : HasFDerivAt (evaluate ψ) Dψ x)
+    (hMψ : HasFDerivAt (evaluate (M ψ)) DMψ x)
+    (hf : HasFDerivAt f Df x)
+    (hM : ∀ χ : V, ∀ y, evaluate (M χ) y = (f y : ℂ) * evaluate χ y)
+    (hXu : ∀ χ : V, evaluate (X u χ) x = (x.1 : ℂ) * evaluate χ x)
+    (hXv : ∀ χ : V, evaluate (X v χ) x = (x.2 : ℂ) * evaluate χ x)
+    (hP : ∀ (χ : V) (D : (ℝ × ℝ) →L[ℝ] ℂ), HasFDerivAt (evaluate χ) D x →
+      evaluate (P u χ) x = -Complex.I * (ℏ : ℂ) * D (1, 0) ∧
+      evaluate (P v χ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
+    evaluate (LinearMap.symmetrizedProduct (K := ℂ) M
+      (orbitalAngularMomentum X P u v) ψ) x =
+      Complex.I * (ℏ : ℂ) * deriv (fun t : ℝ =>
+        (Real.sqrt (localPlanarRotationJacobian f x t) : ℂ) *
+          evaluate ψ (inversePlanarRotation (t * f x) x)) 0 := by
+  have hp := hP ψ Dψ hψ
+  have hmp := hP (M ψ) DMψ hMψ
+  have hL := orbitalAngularMomentum_eq_rotationDerivative
+    X P u v evaluate ψ x Dψ ℏ hψ hXu hXv hp.1 hp.2
+  have hLM := orbitalAngularMomentum_eq_rotationDerivative
+    X P u v evaluate (M ψ) x DMψ ℏ hMψ hXu hXv hmp.1 hmp.2
+  have hfun : (fun t : ℝ => evaluate (M ψ) (inversePlanarRotation t x)) =
+      (fun t : ℝ => (f (inversePlanarRotation t x) : ℂ) *
+        evaluate ψ (inversePlanarRotation t x)) := by
+    funext t
+    exact hM ψ _
+  rw [hfun] at hLM
+  rw [halfDensityPlanarRotationDerivative_eq_symmetrized (evaluate ψ) f x Dψ Df hψ hf]
+  simp only [LinearMap.symmetrizedProduct_apply, map_smul, map_add, Pi.smul_apply,
+    Pi.add_apply, smul_eq_mul, hM, hL, hLM]
+  ring
 
 end SingleParticle
 end QuantumMechanics
