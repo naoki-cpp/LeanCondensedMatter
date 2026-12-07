@@ -99,7 +99,28 @@ noncomputable def spinRotation (component : SpinSpace) (angle : ℝ) : InternalS
     (-Complex.I * (Real.sin (angle / 2) : ℂ)) •
       InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
 
-/-- Entrywise infinitesimal spinor rotation, allowing a real angular speed (in particular a
+/-- The half-angle matrices compose additively for a unit Pauli axis, expressed by
+the equivalent algebraic condition that its Pauli synthesis squares to the identity.
+This is the fixed-axis one-parameter representation; no global parametrization of
+SU(2) by axis-angle coordinates is required. -/
+theorem spinRotation_add
+    (component : SpinSpace)
+    (hunit : InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) *
+        InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) =
+      (1 : InternalSpace.PauliMatrix)) (t s : ℝ) :
+    spinRotation component (t + s) = spinRotation component t * spinRotation component s := by
+  simp only [spinRotation, add_div, Real.cos_add, Real.sin_add, Complex.ofReal_sub,
+    Complex.ofReal_add, Complex.ofReal_mul, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+    one_mul, mul_one, smul_smul, hunit]
+  rw [show (-Complex.I * (Real.sin (t / 2) : ℂ)) *
+        (-Complex.I * (Real.sin (s / 2) : ℂ)) =
+      -((Real.sin (t / 2) : ℂ) * (Real.sin (s / 2) : ℂ)) by
+        calc
+          _ = Complex.I ^ 2 * ((Real.sin (t / 2) : ℂ) * (Real.sin (s / 2) : ℂ)) := by ring
+          _ = _ := by rw [Complex.I_sq, neg_one_mul]]
+  module
+
+, allowing a real angular speed (in particular a
 position-dependent angle evaluated at a fixed position). -/
 theorem hasDerivAt_spinRotation_entry_zero
     (component : SpinSpace) (speed : ℝ) (i j : Fin 2) :
@@ -128,7 +149,8 @@ theorem spinMatrix_eq_rotationDerivative
     ((speed : ℂ) • spinMatrix ℏ component) i j =
       Complex.I * (ℏ : ℂ) * deriv (fun t : ℝ => spinRotation component (t * speed) i j) 0 := by
   rw [(hasDerivAt_spinRotation_entry_zero component speed i j).deriv]
-  simp only [spinMatrix, LinearMap.coe_mk, AddHom.coe_mk, Matrix.smul_apply, smul_eq_mul]
+  change (speed : ℂ) * (((ℏ / 2 : ℝ) : ℂ) *
+    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j) = _
   push_cast
   ring_nf
   simp only [Complex.I_sq]
