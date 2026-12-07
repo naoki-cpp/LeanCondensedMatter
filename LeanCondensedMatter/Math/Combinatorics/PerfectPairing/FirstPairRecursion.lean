@@ -61,6 +61,7 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
     have hweight : ζ ^ P.crossingCount = ζ ^ (j : ℕ) * ζ ^ Q.crossingCount := by
       rw [P.pow_crossingCount_eraseZeroPair ζ hζ, hPe,
         Pairing.interveningPositionCount, hP0]
+      rfl
     have hpred : (P.partner 0).pred (P.partner_ne 0) = j := by
       apply Fin.succ_injective
       rw [Fin.succ_pred, hP0]
