@@ -274,25 +274,14 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_gen
   have hderiv := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
     side v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax
-  rw [hderiv.deriv]
-  calc
-    _ = (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          finiteCutoffContinuumBornDysonRadialGreenPauliKernel .x
-            side v m probeEnergy broadening disorderStrength hbar pMax radius p :=
-      finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
-        .x side v m probeEnergy broadening disorderStrength hbar pMax radius
-        hbroadening hdisorder hpMax
-    _ = (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax, alpha * d p := by
-      congr 1
-      apply intervalIntegral.integral_congr
-      intro p _
-      exact hpoint p
-    _ = _ := by
-      rw [intervalIntegral.integral_const_mul]
-      dsimp [alpha, d]
-      ring
+  rw [hderiv.deriv,
+    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
+      .x side v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax]
+  simp_rw [hpoint]
+  rw [intervalIntegral.integral_const_mul]
+  dsimp [alpha, d]
+  ring
 
 /-- The full finite-cutoff radial Born--Dyson Dirac Green matrix is generated
 by a single scalar Fourier integral: the scalar and out-of-plane channels
