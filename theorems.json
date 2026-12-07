@@ -5437,150 +5437,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ) (i : Fin k) (j : Fin (size i.succ)),\n  (Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv size) ⟨i.succ, j⟩ = Sum.inr ⟨i, j⟩",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv_succ",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ) (j : Fin (size 0)),\n  (Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inl j) = ⟨0, j⟩",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv_symm_inl",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ) (x : (i : Fin k) × Fin (size i.succ)),\n  (Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr x) = ⟨x.fst.succ, x.snd⟩",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv_symm_inr",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ) (j : Fin (size 0)),\n  (Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv size) ⟨0, j⟩ = Sum.inl j",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.FamilySlotShuffle.headTailLocalSlotEquiv_zero",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {k : ℕ} (size : Fin (k + 1) → ℕ)\n  (outer : Combinatorics.SlotShuffle (size 0) (Combinatorics.FamilySlotShuffle.tailTotal size))\n  (tail : Combinatorics.FamilySlotShuffle (Combinatorics.FamilySlotShuffle.tailSize size)) (β : ℝ)\n  (localIntegrand : (i : Fin (k + 1)) → (Fin (size i) → ℝ) → ℂ),\n  intervalIntegral.orderedSimplexIntegral (∑ i, size i) β\n      (Combinatorics.FamilySlotShuffleTo.ambientIntegrand (Combinatorics.FamilySlotShuffle.cons size outer tail)\n        localIntegrand) =\n    intervalIntegral.orderedSimplexIntegral (size 0 + Combinatorics.FamilySlotShuffle.tailTotal size) β\n      (outer.integrand (localIntegrand 0)\n        (Combinatorics.FamilySlotShuffleTo.ambientIntegrand tail fun i => localIntegrand i.succ))",
     "standardAxioms": [
       "Classical.choice",
@@ -68676,12 +68532,10 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_GreenGenerator_sub_eq_K0_integral"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero"
@@ -68691,14 +68545,12 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_GreenGenerator_sub_eq_K0_integral"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -71994,9 +71846,9 @@
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -75121,7 +74973,7 @@
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv"
     ],
     "crossModuleDirectWrapper": false,
@@ -77674,6 +77526,54 @@
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        ∀ (weight : ℝ → ℂ),\n          Continuous weight →\n            ∫ (p : ℝ) in 0..pMax,\n                weight p *\n                  ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                        QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength\n                        hbar pMax)⁻¹ -\n                    (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                        QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength\n                        hbar pMax)⁻¹) =\n              (∫ (p : ℝ) in 0..pMax,\n                  weight p *\n                    (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                        QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength\n                        hbar pMax)⁻¹) -\n                ∫ (p : ℝ) in 0..pMax,\n                  weight p *\n                    (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                        QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength\n                        hbar pMax)⁻¹",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
+    "externalAxioms": [],
+    "docString": "A continuous radial weight can be integrated against the R/A resolvent difference\nby subtracting its two causal moments. This covers all finite-cutoff angular harmonics. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_GreenGenerator_sub_eq_K0_integral"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_GreenGenerator_sub_eq_K0_integral"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145194,8 +145094,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis.0.SecondQuantization.Fermionic.CompletedThermalLadder.operator_mul_operator_eq_exchange"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.operator_annihilate",
-      "SecondQuantization.Fermionic.CompletedThermalLadder.operator_create",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_annihilate",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_create",
       "SecondQuantization.Fermionic.completedAnticomm_create_annihilate",
@@ -145795,7 +145693,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operator (SecondQuantization.Common.FieldLabel.annihilation i) =\n    SecondQuantization.Fermionic.completedAnnihilate i",
     "standardAxioms": [
       "Classical.choice",
@@ -145803,7 +145701,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -145814,16 +145712,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.completedAnticomm_operator_operator"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.completedAnticomm_operator_operator"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145837,7 +145731,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i : Mode),\n  SecondQuantization.Fermionic.CompletedThermalLadder.operator (SecondQuantization.Common.FieldLabel.creation i) =\n    SecondQuantization.Fermionic.completedCreate i",
     "standardAxioms": [
       "Classical.choice",
@@ -145845,7 +145739,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -145856,16 +145750,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.completedAnticomm_operator_operator"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.CompletedThermalLadder.completedAnticomm_operator_operator"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181371,7 +181261,7 @@
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
