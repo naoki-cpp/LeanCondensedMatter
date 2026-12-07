@@ -52,13 +52,11 @@ noncomputable def assembleOrder (π : Finpartition s) (orders : π.PartOrders)
 theorem assembleOrder_apply_slot (π : Finpartition s) (orders : π.PartOrders)
     (shuffle : π.PartShuffle) (B : π.parts) (i : Fin (B : Finset α).card) :
     π.assembleOrder orders shuffle (shuffle.slotEquiv ⟨B, i⟩) =
-      π.equivSigmaParts.symm ⟨B, orders B i⟩ := by
-  apply (π.assembleOrder orders shuffle).symm.injective
-  rw [Equiv.symm_apply_apply]
-  exact (Combinatorics.assembleFamilyOrderOfSize_symm_apply
+      π.equivSigmaParts.symm ⟨B, orders B i⟩ :=
+  Combinatorics.assembleFamilyOrderOfSize_slot
     (F := fun C : π.parts => ↥(C : Finset α))
     (size := fun C : π.parts => (C : Finset α).card)
-    π.equivSigmaParts orders shuffle B i).symm
+    π.equivSigmaParts orders shuffle B i
 
 /-- A global finite-set order is equivalent to part-local orders together with an order-preserving
 shuffle of their slots. -/

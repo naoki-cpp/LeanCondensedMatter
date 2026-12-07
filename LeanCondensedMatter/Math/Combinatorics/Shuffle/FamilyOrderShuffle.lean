@@ -53,27 +53,6 @@ theorem assembleFamilyOrderOfSize_symm_apply {total : ℕ} (size : ι → ℕ)
     exact (Equiv.sigmaCongrRight orders).symm_apply_apply ⟨i, j⟩
   simp [assembleFamilyOrderOfSize, familyOrderedEquiv, hsigma]
 
-theorem assembleFamilyOrderOfSize_eq_order {total : ℕ} (size : ι → ℕ)
-    (ambientEquiv : α ≃ Σ i, F i)
-    (orders : FamilyOrdersOf F size)
-    (shuffle : FamilySlotShuffleTo size total)
-    (order : Fin total ≃ α)
-    (hslot : ∀ i j,
-      order.symm (ambientEquiv.symm ⟨i, orders i j⟩) = shuffle.slotEquiv ⟨i, j⟩) :
-    assembleFamilyOrderOfSize F size ambientEquiv orders shuffle = order := by
-  have hshuffle :
-      (familyOrderedEquiv F size orders).trans (ambientEquiv.symm.trans order.symm) =
-        shuffle.slotEquiv := by
-    ext z
-    obtain ⟨i, j⟩ := z
-    simpa [familyOrderedEquiv, Equiv.trans_apply] using
-      congrArg (fun x => x.val) (hslot i j)
-  ext i
-  change (familyOrderedEquiv F size orders).trans ambientEquiv.symm
-      (shuffle.slotEquiv.symm i) = order i
-  rw [← hshuffle]
-  simp [Equiv.trans_assoc]
-
 /-- Changing the ambient shuffle while retaining the same family of
 local orders is exactly precomposition of the original global order by
 the inverse ambient slot relabeling. This is the algebraic identification
@@ -352,9 +331,8 @@ theorem FamilySlotShuffleTo.card_ownerFiber
 open Classical in
 /-- Construct the unique order-preserving shuffle of a fixed prescribed
 local size from an owner assignment with those fiber cardinalities. -/
-@[nolint unusedArguments]
 noncomputable def assignmentShuffleOfSize
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
+    {ι : Type*} {size : ι → ℕ} {total : ℕ}
     (owner : Fin total → ι)
     (hcard : ∀ i, Fintype.card {v : Fin total // owner v = i} = size i) :
     FamilySlotShuffleTo size total :=
@@ -364,29 +342,10 @@ noncomputable def assignmentShuffleOfSize
     (Equiv.refl (Fin total))).2
 
 open Classical in
-/-- Each assigned local shuffle slot still belongs to its original
-owner block. -/
-theorem assignmentShuffleOfSize_apply_owner
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (owner : Fin total → ι)
-    (hcard : ∀ i, Fintype.card {v : Fin total // owner v = i} = size i)
-    (i : ι) (j : Fin (size i)) :
-    owner ((assignmentShuffleOfSize owner hcard).slotEquiv ⟨i, j⟩) = i := by
-  classical
-  let orders :=
-    familyOrdersOfOrder
-      (fun i : ι => {v : Fin total // owner v = i})
-      size hcard (Equiv.sigmaFiberEquiv owner).symm
-      (Equiv.refl (Fin total))
-  have h := (orders i j).property
-  change owner ((orders i j).1) = i
-  exact h
-
-open Classical in
 /-- Unshuffling the fixed-size owner assignment recovers its original
 block name pointwise. -/
 theorem assignmentShuffleOfSize_symm_owner
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
+    {ι : Type*} {size : ι → ℕ} {total : ℕ}
     (owner : Fin total → ι)
     (hcard : ∀ i, Fintype.card {v : Fin total // owner v = i} = size i)
     (v : Fin total) :
@@ -397,44 +356,11 @@ theorem assignmentShuffleOfSize_symm_owner
     (Equiv.sigmaFiberEquiv owner).symm (Equiv.refl (Fin total)) v
 
 open Classical in
-/-- The canonically increasing shuffle determined by an assignment of
-ambient slots to family blocks. This is the assignment-side counterpart of
-`familyOrderDecompositionEquiv`, specialized to the identity ambient order.
-A block with no assigned slots retains its zero-size local fiber. -/
-@[nolint unusedArguments]
-noncomputable def ownerCanonicalShuffle
-    {ι : Type*} [Fintype ι] {total : ℕ} (owner : Fin total → ι) :
-    FamilySlotShuffleTo
-      (fun i => Fintype.card {v : Fin total // owner v = i}) total := by
-  classical
-  exact assignmentShuffleOfSize owner (fun _ => rfl)
-
-open Classical in
-/-- Each slot in the shuffle of a particular owner fiber retains that
-owner, even if the other fibers have zero cardinality. -/
-theorem ownerCanonicalShuffle_apply_owner
-    {ι : Type*} [Fintype ι] {total : ℕ} (owner : Fin total → ι)
-    (i : ι) (j : Fin (Fintype.card {v : Fin total // owner v = i})) :
-    owner ((ownerCanonicalShuffle owner).slotEquiv ⟨i, j⟩) = i := by
-  simpa only [ownerCanonicalShuffle] using
-    (assignmentShuffleOfSize_apply_owner owner (fun _ => rfl) i j)
-
-open Classical in
-/-- Recover the exact assigned owner of every ambient interaction slot
-by unshuffling the canonical owner shuffle. -/
-theorem ownerCanonicalShuffle_symm_owner
-    {ι : Type*} [Fintype ι] {total : ℕ} (owner : Fin total → ι)
-    (v : Fin total) :
-    ((ownerCanonicalShuffle owner).slotEquiv.symm v).1 = owner v := by
-  simpa only [ownerCanonicalShuffle] using
-    (assignmentShuffleOfSize_symm_owner owner (fun _ => rfl) v)
-
-open Classical in
 /-- At fixed block sizes, assignments of all ambient slots to named
 blocks, each with exactly its prescribed size, are equivalent to
 order-preserving family shuffles. This includes empty blocks. -/
 noncomputable def familyShuffleOwnerEquiv
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ} :
+    {ι : Type*} {size : ι → ℕ} {total : ℕ} :
     FamilySlotShuffleTo size total ≃
       {owner : Fin total → ι //
         ∀ i, Fintype.card {v : Fin total // owner v = i} = size i} where
@@ -457,7 +383,7 @@ open Classical in
 encoded by its realized fiber sizes and their increasing interleaving shuffle.
 The equivalence also retains blocks whose fiber has size zero. -/
 noncomputable def ownerSizeShuffleEquiv
-    {ι : Type*} [Fintype ι] {total : ℕ} :
+    {ι : Type*} {total : ℕ} :
     (Fin total → ι) ≃
       Σ size : ι → ℕ, FamilySlotShuffleTo size total := by
   classical
