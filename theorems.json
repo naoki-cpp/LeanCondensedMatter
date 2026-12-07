@@ -40920,13 +40920,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le"
+      "Lorentzian.tendsto_width_mul_integral_offShell_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le"
+      "Lorentzian.tendsto_width_mul_integral_offShell_zero"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -41453,6 +41453,50 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {l : Filter ι} (weight : ι → ℝ → ℂ) (offset : ι → ℝ → ℝ) (width : ι → ℝ) (a b δ C : ℝ),\n  a ≤ b →\n    0 < δ →\n      Filter.Tendsto width l (nhds 0) →\n        (∀ᶠ (t : ι) in l, ∀ p ∈ Set.Icc a b, ‖weight t p‖ ≤ C) →\n          (∀ᶠ (t : ι) in l, ∀ p ∈ Set.Icc a b, δ ≤ |offset t p|) →\n            Filter.Tendsto (fun t => ↑(width t) * ∫ (p : ℝ) in a..b, weight t p * (↑(offset t p ^ 2 + width t ^ 2))⁻¹) l\n              (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.tendsto_width_mul_integral_offShell_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+    "externalAxioms": [],
+    "docString": "A uniformly bounded off-shell weight has vanishing width-scaled integral as the\nwidth tends to zero, even when the offset and weight depend on the limiting parameter. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
+    ],
+    "dependencies": [
+      "Lorentzian.norm_width_mul_integral_offShell_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -47237,7 +47281,7 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
     ],
     "dependencies": [
       "PolarRadialKernels.norm_polarFourierRadialPhase",
@@ -47247,7 +47291,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -71710,51 +71754,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius a b δ : ℝ),\n  0 ≤ a →\n    a ≤ b →\n      b ≤ pMax →\n        0 < δ →\n          (∀ p ∈ Set.Icc a b,\n              δ ≤\n                |(QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                        QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength\n                        hbar pMax).re -\n                    v ^ 2 * p ^ 2|) →\n            have D0 :=\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax;\n            ‖↑D0.im *\n                  ∫ (p : ℝ) in a..b,\n                    ↑p ^ 3 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                      (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹‖ ≤\n              (b - a) * (|D0.im| * pMax ^ 3 * (2 * Real.pi) / δ ^ 2)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
-    "externalAxioms": [],
-    "docString": "A quantitative **off-shell** estimate for the physical Gaussian-crossed\nK2 Fourier kernel. If the radial momenta in [a,b] stay a fixed spectral\ndistance δ from the *actual finite-regulator* Dyson shell, the width-scaled\nK2 contribution is bounded linearly by the imaginary Dyson width.\nThis is the needed tail estimate before using an on-shell Lorentzian\nconcentration theorem; no clean-spectrum substitution is made. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
-    ],
-    "dependencies": [
-      "Lorentzian.norm_width_mul_integral_offShell_le",
-      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal e v m\n      probeEnergy broadening disorderStrength hbar pMax rMax =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity\n        QuantumTheory.Models.MassiveDirac.GaussianCrossedDiagram.x e v m probeEnergy broadening disorderStrength hbar\n        pMax rMax +\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity\n        QuantumTheory.Models.MassiveDirac.GaussianCrossedDiagram.psi e v m probeEnergy broadening disorderStrength hbar\n        pMax rMax",
     "standardAxioms": [
@@ -84929,7 +84928,8 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_dressedCurrent_zero"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le"
+      "Lorentzian.tendsto_width_mul_integral_offShell_zero",
+      "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
