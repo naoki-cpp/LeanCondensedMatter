@@ -95,26 +95,13 @@ theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber
     pairing.componentGeometricCrossingCount e B C % 2 = 0 := by
   classical
   letI : (D : ι) → Fintype (P D) := fun D => Fintype.ofFinite (P D)
-  letI : Fintype β := Fintype.ofFinite β
   rw [pairing.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount
     e endpointEquiv position hposition B C hBC]
   apply Nat.mod_eq_zero_of_dvd
   refine Finset.dvd_sum fun p _ => ?_
-  rw [← Equiv.sum_comp fiber.symm, Fintype.sum_sigma]
-  refine Finset.dvd_sum fun v _ => ?_
-  by_cases h : Nonempty (γ v)
-  · let q := Classical.choice h
-    have hsum :
-        (∑ j : γ v, if position C (fiber.symm ⟨v, j⟩) < position B p then 1 else 0) =
-          ∑ _ : γ v, if position C (fiber.symm ⟨v, q⟩) < position B p then 1 else 0 := by
-      apply Finset.sum_congr rfl
-      intro j _
-      exact if_congr (huniform p (fiber.symm ⟨v, j⟩) (fiber.symm ⟨v, q⟩) (by simp)) rfl rfl
-    rw [hsum]
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    exact dvd_mul_of_dvd_left (hcard v) _
-  · letI : IsEmpty (γ v) := not_nonempty_iff.mp h
-    simp
+  exact Fintype.dvd_sum_equiv_sigma_of_dvd_card fiber
+    (fun q => if position C q < position B p then 1 else 0)
+    (fun q r h => if_congr (huniform p q r h) rfl rfl) hcard
 
 /-- The diagonal component crossing count agrees with a local pairing's crossing count when
 the component equivalence maps local normalized pairs by a strictly monotone ambient position

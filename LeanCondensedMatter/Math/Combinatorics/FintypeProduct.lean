@@ -17,17 +17,28 @@ with elements of order two.
 
 namespace Fintype
 
-/-- A first-coordinate sum is divisible by every divisor of the repeated fiber's cardinality. -/
-theorem dvd_sum_equiv_fst_of_dvd_card {α β γ : Type*}
-    [Fintype α] [Finite β] [Fintype γ]
-    (e : α ≃ β × γ) (f : β → ℕ) {d : ℕ} (hcard : d ∣ card γ) :
-    d ∣ ∑ x : α, f (e x).1 := by
+/-- A sum constant on each dependent fiber is divisible by every common divisor of the
+fiber cardinalities. Empty fibers are allowed. -/
+theorem dvd_sum_equiv_sigma_of_dvd_card {α β : Type*} {γ : β → Type*}
+    [Fintype α] [Finite β] [∀ v, Fintype (γ v)]
+    (e : α ≃ Σ v : β, γ v) (f : α → ℕ)
+    (hconst : ∀ x y, (e x).1 = (e y).1 → f x = f y)
+    {d : ℕ} (hcard : ∀ v, d ∣ card (γ v)) :
+    d ∣ ∑ x : α, f x := by
+  classical
   letI : Fintype β := Fintype.ofFinite β
-  have hsum : (∑ x : α, f (e x).1) = card γ * ∑ y : β, f y := by
-    rw [← Equiv.sum_comp e.symm, sum_prod_type]
-    simp [Finset.mul_sum]
-  rw [hsum]
-  exact dvd_mul_of_dvd_left hcard _
+  rw [← Equiv.sum_comp e.symm, Fintype.sum_sigma]
+  refine Finset.dvd_sum fun v _ => ?_
+  by_cases h : Nonempty (γ v)
+  · let q := Classical.choice h
+    have hsum : (∑ j : γ v, f (e.symm ⟨v, j⟩)) =
+        ∑ _ : γ v, f (e.symm ⟨v, q⟩) :=
+      Finset.sum_congr rfl fun j _ => hconst _ _ (by simp)
+    rw [hsum]
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact dvd_mul_of_dvd_left (hcard v) _
+  · letI : IsEmpty (γ v) := not_nonempty_iff.mp h
+    simp
 
 end Fintype
 
