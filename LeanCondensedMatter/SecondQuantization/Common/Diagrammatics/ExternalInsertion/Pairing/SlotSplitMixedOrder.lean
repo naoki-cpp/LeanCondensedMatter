@@ -225,7 +225,9 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
     _ = PairingOn.ofSplit ((Equiv.sumCongr localFixed ordered).trans ambient)
           (ext.pairing.transport localFixed) (vac.pairing.transport ordered) :=
       (PairingOn.ofSplit_reindex ambient ext.pairing vac.pairing localFixed ordered).symm
-    _ = _ := by rw [← hs]
+    _ = _ := by
+      rw [← hs]
+      rfl
 
 /-- The external half of the reindexed mixed-time slot splitting is strictly
 increasing. This does not assert that the original flattened external order is
