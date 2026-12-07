@@ -995,7 +995,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
@@ -4589,7 +4589,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation"
       ],
       "externalImportCount": 2
     },
@@ -4600,15 +4600,6 @@
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator"
       ],
       "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/FockSpace.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity",
@@ -4633,6 +4624,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/Occupation.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis"
       ],
       "externalImportCount": 3
@@ -4655,23 +4647,14 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.QuarticInteraction",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/QuarticInteraction.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.QuarticInteraction"
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
       "externalImportCount": 0
     },
@@ -4679,7 +4662,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Basic",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/Basic.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic"
       ],
       "externalImportCount": 0
@@ -4820,9 +4803,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.FieldDysonExpansion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/FieldDysonExpansion.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.QuarticInteraction",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion"
       ],
@@ -4832,7 +4816,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.QuarticVertexBound",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Perturbation/QuarticVertexBound.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.QuarticInteraction"
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
       ],
       "externalImportCount": 1
     },
@@ -6355,7 +6340,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.SlotSplitMixedSign",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude"
       ],
       "externalImportCount": 0
@@ -6548,9 +6533,9 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/BoundedMatrixUnitAdjoint.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
       "externalImportCount": 1
     },
@@ -6562,7 +6547,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
@@ -6603,17 +6588,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/RankOneSecondQuantization.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice.lean",
       "imports": [
@@ -6624,8 +6598,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0
     },
@@ -6720,8 +6693,8 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis"
       ],
       "externalImportCount": 0
