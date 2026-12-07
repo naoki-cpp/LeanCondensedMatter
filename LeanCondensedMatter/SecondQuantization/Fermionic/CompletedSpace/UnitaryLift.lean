@@ -74,14 +74,15 @@ private theorem completedExterior_annihilate (v : Common.CompletedFock Mode)
         (completedExterior (AlgebraicFock.create _ w x)) =
           completedExterior (AlgebraicFock.annihilate _ v (AlgebraicFock.create _ w x))
       rw [completedExterior_create]
-      have h := congrArg (fun T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode =>
-        T (completedExterior x)) (completedAnticomm_adjoint_createField v w)
-      simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
-        mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply, hx] at h
       have hc : AlgebraicFock.annihilate _ v (AlgebraicFock.create _ w x) =
           inner ℂ v w • x - AlgebraicFock.create _ w (AlgebraicFock.annihilate _ v x) :=
         AlgebraicFock.annihilateDual_create_apply _ (AlgebraicFock.innerDual _ v) w x
-      rw [hc, map_sub, map_smul, completedExterior_create]
+      rw [hc, map_sub, map_smul, completedExterior_create, ← hx]
+      generalize completedExterior x = ψ
+      have h := congrArg (fun T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode =>
+        T ψ) (completedAnticomm_adjoint_createField v w)
+      simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
+        mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply] at h
       exact eq_sub_of_add_eq h
 
 private theorem inner_completedExterior_create (v : Common.CompletedFock Mode)
