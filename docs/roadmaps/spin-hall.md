@@ -391,7 +391,7 @@ limits remain separate tasks.
 
 ## Real-space spin-displacement Kubo channel and Peierls variation (partial R4)
 
-The shared `GeometricPeierls.boundedDirectionalPeierlsHamiltonian_zero`
+The shared `GeometricCurrent.boundedDirectionalPeierlsHamiltonian_zero`
 identifies the zero-source family with the original bounded hopping
 Hamiltonian (including onsite terms).
 `hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero`
