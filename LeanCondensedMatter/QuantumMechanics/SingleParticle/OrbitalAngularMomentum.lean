@@ -137,8 +137,9 @@ private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : 
     simpa [Function.comp_def] using (Real.hasDerivAt_cos (0 * speed)).comp 0 ht
   have hs : HasDerivAt (fun t : ℝ => Real.sin (t * speed)) speed 0 := by
     simpa [Function.comp_def] using (Real.hasDerivAt_sin (0 * speed)).comp 0 ht
-  simpa [inversePlanarRotation, Pi.add_apply] using
-    (hc.smul_const x).add (hs.smul_const (x.2, -x.1))
+  have h := (hc.smul_const x).add (hs.smul_const (x.2, -x.1))
+  change HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x) _ 0 at h
+  simpa only [zero_smul, zero_add] using h
 
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
@@ -219,7 +220,7 @@ private theorem localPlanarRotation_componentDerivatives
   · convert (hc.mul h2).sub (hs.mul h1) using 1
     · funext r
       simp [Function.comp_def, inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
-      <;> ring
+      ring
     · simp
       ring
 
