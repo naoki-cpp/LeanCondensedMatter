@@ -476,70 +476,20 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_
   dsimp only
   let D0 := finiteCutoffContinuumBornDysonDenominator
     .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax
-  let weight : ℝ → ℂ := fun p =>
-    (p : ℂ) ^ 3 * polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-      (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹
-  let C : ℝ := |D0.im| * pMax ^ 3 * (2 * Real.pi) / δ ^ 2
-  have hpMax : 0 ≤ pMax := le_trans (le_trans ha hab) hb
-  have hδsq : 0 < δ ^ 2 := sq_pos_of_pos hδ
-  have hpoint (p : ℝ) (hp : p ∈ Set.Icc a b) :
-      ‖(D0.im : ℂ) * weight p‖ ≤ C := by
-    have hp0 : 0 ≤ p := le_trans ha hp.1
-    have hpUpper : p ≤ pMax := le_trans hp.2 hb
-    have hpow : p ^ 3 ≤ pMax ^ 3 := by gcongr
-    let d : ℝ := (D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2
-    have hsepAt : δ ≤ |D0.re - v ^ 2 * p ^ 2| := hsep p hp
-    have hsquared : δ ^ 2 ≤ (D0.re - v ^ 2 * p ^ 2) ^ 2 := by
-      calc
-        δ ^ 2 ≤ |D0.re - v ^ 2 * p ^ 2| ^ 2 :=
-          pow_le_pow_left₀ hδ.le hsepAt 2
-        _ = _ := sq_abs _
-    have hd : δ ^ 2 ≤ d := by
-      dsimp [d]
-      nlinarith [sq_nonneg D0.im]
-    have hdPos : 0 < d := lt_of_lt_of_le hδsq hd
-    have hinv : d⁻¹ ≤ (δ ^ 2)⁻¹ :=
-      (inv_le_inv₀ hdPos hδsq).2 hd
-    have hkernel :
-        ‖polarFourierSecondCosineAngularKernel (p * radius / hbar)‖ ≤
-          2 * Real.pi :=
-      polarFourierSecondCosineAngularKernel_norm_le _
-    have hnorm :
-        ‖(D0.im : ℂ) * weight p‖ =
-          |D0.im| * p ^ 3 *
-            ‖polarFourierSecondCosineAngularKernel (p * radius / hbar)‖ * d⁻¹ := by
-      change ‖(D0.im : ℂ) *
-          ((p : ℂ) ^ 3 *
-            polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-            (d : ℂ)⁻¹)‖ =
-            |D0.im| * p ^ 3 *
-              ‖polarFourierSecondCosineAngularKernel (p * radius / hbar)‖ * d⁻¹
-      simp only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
-        norm_inv, abs_of_nonneg hp0, abs_of_pos hdPos]
-      ring_nf
-    rw [hnorm]
-    dsimp [C]
-    calc
-      _ ≤ |D0.im| * pMax ^ 3 * (2 * Real.pi) * (δ ^ 2)⁻¹ := by
-        gcongr
-      _ = _ := by ring
-  have hnorm :=
-    intervalIntegral.norm_integral_le_of_norm_le_const
-      (a := a) (b := b) (C := C)
-      (f := fun p => (D0.im : ℂ) * weight p)
-      (by
-        intro p hp
-        apply hpoint p
-        simpa [Set.uIcc_of_le hab] using (Set.uIoc_subset_uIcc hp))
-  calc
-    ‖(D0.im : ℂ) * ∫ p in a..b, weight p‖ =
-      ‖∫ p in a..b, (D0.im : ℂ) * weight p‖ := by
-        rw [intervalIntegral.integral_const_mul]
-    _ ≤ C * |b - a| := hnorm
-    _ = (b - a) * (|D0.im| * pMax ^ 3 * (2 * Real.pi) / δ ^ 2) := by
-      rw [abs_of_nonneg (sub_nonneg.mpr hab)]
-      dsimp [C]
-      ring
+  have hbound := Lorentzian.norm_width_mul_integral_offShell_le
+    (fun p : ℝ => (p : ℂ) ^ 3 *
+      polarFourierSecondCosineAngularKernel (p * radius / hbar))
+    (fun p => D0.re - v ^ 2 * p ^ 2) a b D0.im δ (pMax ^ 3 * (2 * Real.pi))
+    hab hδ (by
+      intro p hp
+      have hp0 : 0 ≤ p := ha.trans hp.1
+      have hpUpper : p ≤ pMax := hp.2.trans hb
+      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp0]
+      exact mul_le_mul (pow_le_pow_left₀ hp0 hpUpper 3)
+        (polarFourierSecondCosineAngularKernel_norm_le _) (norm_nonneg _)
+        (pow_nonneg (hp0.trans hpUpper) 3)) hsep
+  refine hbound.trans_eq ?_
+  ring
 
 
 /-- The **actual Dyson K2 off-shell spectral contribution vanishes in the
