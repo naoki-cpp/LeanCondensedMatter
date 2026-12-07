@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Basic
 
 set_option linter.style.header false

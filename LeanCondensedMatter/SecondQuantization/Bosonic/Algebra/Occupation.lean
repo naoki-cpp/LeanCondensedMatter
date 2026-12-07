@@ -2,17 +2,19 @@ import Mathlib.Data.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 
 set_option linter.style.header false
 
 /-!
-# Bosonic occupation-number states
+# Bosonic occupation-number states and algebraic Fock representation
 
 A bosonic occupation state is a finitely supported function `Mode →₀ ℕ`. The support is finite even
 when the mode type is not, so the occupation bookkeeping does not require `[Fintype Mode]`.
 
 This file equips bosonic occupation states with the common occupation-basis interface and the total
-particle-number grading used by the algebraic bosonic Fock construction.
+particle-number grading and defines the algebraic Fock space as the free complex vector space
+on bosonic occupation states. No Hilbert-space completion or operator-domain theory is included.
 -/
 
 namespace SecondQuantization
@@ -25,6 +27,17 @@ abbrev Occupation (Mode : Type*) := Mode →₀ ℕ
 
 /-- The zero-particle occupation configuration. -/
 def vacuum : Occupation Mode := 0
+
+/-- The algebraic bosonic Fock space on occupation-number states. -/
+abbrev FockSpace (Mode : Type*) :=
+  Common.AlgebraicFock (Occupation Mode)
+
+/-- The basis vector corresponding to occupation state `n`. -/
+noncomputable def basisState (n : Occupation Mode) : FockSpace Mode :=
+  Common.basisState n
+
+/-- The basis vector of the zero-occupation state. -/
+noncomputable def fockVacuum : FockSpace Mode := basisState vacuum
 
 /-- The shared occupation-basis interface for bosonic occupation states. -/
 instance occupationBasis : Common.OccupationBasis Mode (Occupation Mode) where
