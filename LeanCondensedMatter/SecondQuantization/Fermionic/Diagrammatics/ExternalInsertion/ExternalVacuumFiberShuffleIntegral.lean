@@ -123,14 +123,14 @@ theorem externalInsertionSupportDysonFactor_eq_shuffleStandardizedData
     ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (ext.1.slotCongr e) ε β g externalTime (σ ∘ f) =
       ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
       ((ExternalInsertionDiagram.standardizeVacuumFree
-        T shuffle.card_leftSlots) ext).1 ε β g externalTime
+        T (show shuffle.leftSlots.card = m by simp)) ext).1 ε β g externalTime
           (fun i => σ (shuffle.slotEquiv (Sum.inl i))) := by
   dsimp only
   have h := externalSupportDysonFactor_orderIsoOfFin ε β g
-    shuffle.leftSlots shuffle.card_leftSlots ext.1 externalTime σ
+    shuffle.leftSlots (show shuffle.leftSlots.card = m by simp) ext.1 externalTime σ
   have htime :
       (fun i : Fin m =>
-        σ ((shuffle.leftSlots.orderIsoOfFin shuffle.card_leftSlots i).1)) =
+        σ ((shuffle.leftSlots.orderIsoOfFin (show shuffle.leftSlots.card = m by simp) i).1)) =
       (fun i : Fin m => σ (shuffle.slotEquiv (Sum.inl i))) := by
     funext i
     exact congrArg σ (shuffle.leftSlots_orderEmbOfFin i)
@@ -194,7 +194,7 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
       (E := E) shuffle).apply_symm_apply q
   have hpExt :
       (ExternalInsertionDiagram.standardizeVacuumFree
-        shuffle.leftSlots shuffle.card_leftSlots p.1) = q.1 :=
+        shuffle.leftSlots (show shuffle.leftSlots.card = m by simp) p.1) = q.1 :=
     congrArg Prod.fst hp
   have hpVac :
       Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv p.2 = q.2 :=
