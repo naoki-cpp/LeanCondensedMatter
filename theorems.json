@@ -4419,15 +4419,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (i : Fin m),\n  σ.consLeft.leftSlot i.succ = Fin.cast ⋯ (σ.leftSlot i).succ",
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (i : Fin m),\n  σ.consLeft.slotEquiv (Sum.inl i.succ) = Fin.cast ⋯ (σ.leftSlot i).succ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -4438,50 +4438,16 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary"
     ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n), σ.consLeft.leftSlot 0 = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.BinaryShuffle.leftSlot_consLeft_zero",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffleSlots",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4496,7 +4462,49 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (i : Fin m), σ.consRight.leftSlot i = Fin.cast ⋯ (σ.leftSlot i).succ",
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n), σ.consLeft.slotEquiv (Sum.inl 0) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.BinaryShuffle.leftSlot_consLeft_zero",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffleSlots",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (i : Fin m),\n  σ.consRight.slotEquiv (Sum.inl i) = Fin.cast ⋯ (σ.leftSlot i).succ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4524,44 +4532,6 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consRight_boundary"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (i : Fin m) (j : Fin n), σ.leftSlot i ≠ σ.rightSlot j",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.BinaryShuffle.leftSlot_ne_rightSlot",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffleSlots",
-    "externalAxioms": [],
-    "docString": "A left and a right local slot never occupy the same ambient position. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4615,15 +4585,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (j : Fin n), σ.consLeft.rightSlot j = Fin.cast ⋯ (σ.rightSlot j).succ",
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (j : Fin n),\n  σ.consLeft.slotEquiv (Sum.inr j) = Fin.cast ⋯ (σ.rightSlot j).succ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -4634,12 +4604,16 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_consLeft_boundary"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4654,7 +4628,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (j : Fin n),\n  σ.consRight.rightSlot j.succ = Fin.cast ⋯ (σ.rightSlot j).succ",
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n) (j : Fin n),\n  σ.consRight.slotEquiv (Sum.inr j.succ) = Fin.cast ⋯ (σ.rightSlot j).succ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -4696,7 +4670,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n), σ.consRight.rightSlot 0 = 0",
+    "statement": "∀ {m n : ℕ} (σ : Combinatorics.BinaryShuffle m n), σ.consRight.slotEquiv (Sum.inr 0) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17463,7 +17437,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H}, T.IsTraceClass → (ContinuousLinearMap.adjoint T).IsTraceClass",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H}, T.IsTraceClass → (star T).IsTraceClass",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37456,7 +37430,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0),\n  ContinuousLinearMap.adjoint (A.cayleyTransform hA z hz) = A.cayleyTransform hA (star z) ⋯",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0),\n  star (A.cayleyTransform hA z hz) = A.cayleyTransform hA (star z) ⋯",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37841,7 +37815,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0),\n  ContinuousLinearMap.adjoint (A.nonrealResolvent hA z hz) = A.nonrealResolvent hA (star z) ⋯",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0),\n  star (A.nonrealResolvent hA z hz) = A.nonrealResolvent hA (star z) ⋯",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163168,140 +163142,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V),\n  G.Preconnected →\n    G.Adj a₁ b₁ →\n      G.Adj a₂ b₂ →\n        ¬(G.deleteEdges {s(a₁, b₁)}).Reachable source target →\n          ¬(G.deleteEdges {s(a₂, b₂)}).Reachable source target →\n            (G.deleteEdges {s(a₁, b₁)}).componentBlock source ⊆ (G.deleteEdges {s(a₂, b₂)}).componentBlock source ∨\n              (G.deleteEdges {s(a₂, b₂)}).componentBlock source ⊆ (G.deleteEdges {s(a₁, b₁)}).componentBlock source",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SimpleGraph.componentBlocks_deleteEdges_comparable",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "The source-side components obtained by deleting two edges that separate the\nsame pair of vertices in a finite preconnected graph are nested. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
-    ],
-    "dependencies": [
-      "SimpleGraph.mem_componentBlock",
-      "SimpleGraph.reachable_deleteEdges_of_endpoints_outside",
-      "SimpleGraph.reachable_side_of_sup_edge_preconnected",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.deleteEdges_singleton_sup_edge_restore"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V),\n  G.Preconnected →\n    G.Adj a₂ b₂ →\n      ¬(G.deleteEdges {s(a₂, b₂)}).Reachable source target →\n        ((G.deleteEdges {s(a₁, b₁)}).componentBlock source = (G.deleteEdges {s(a₂, b₂)}).componentBlock source ↔\n          s(a₁, b₁) = s(a₂, b₂))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "If the second edge separates the source and target, deleting any other edge\ncannot produce the same source-side component block. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
-    ],
-    "dependencies": [
-      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
-      "SimpleGraph.mem_componentBlock",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.deleteEdges_singleton_sup_edge_restore"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SimpleGraph.componentBlocks_deleteEdges_strict_comparable"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (source target a₁ b₁ a₂ b₂ : V),\n  G.Preconnected →\n    G.Adj a₁ b₁ →\n      G.Adj a₂ b₂ →\n        ¬(G.deleteEdges {s(a₁, b₁)}).Reachable source target →\n          ¬(G.deleteEdges {s(a₂, b₂)}).Reachable source target →\n            s(a₁, b₁) ≠ s(a₂, b₂) →\n              (G.deleteEdges {s(a₁, b₁)}).componentBlock source ⊂ (G.deleteEdges {s(a₂, b₂)}).componentBlock source ∨\n                (G.deleteEdges {s(a₂, b₂)}).componentBlock source ⊂ (G.deleteEdges {s(a₁, b₁)}).componentBlock source",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SimpleGraph.componentBlocks_deleteEdges_strict_comparable",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "Distinct edges separating the same vertices give strictly nested\nsource-side blocks, independently of the choice of a source-to-target path. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SimpleGraph.componentBlocks_deleteEdges_comparable",
-      "SimpleGraph.componentBlocks_deleteEdges_eq_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (G : SimpleGraph ↥s) (π : Finpartition s),\n  (∀ (u v : ↥s), G.Reachable u v ↔ (π.equivSigmaParts u).fst = (π.equivSigmaParts v).fst) → G.componentPartitionOn = π",
     "standardAxioms": [
       "Classical.choice",
@@ -163410,7 +163250,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.separatingCut_endpoints_opposite_sides",
-      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.reachable_side_of_sup_edge_preconnected"
     ],
     "dependencies": [
@@ -163420,10 +163259,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.separatingCut_endpoints_opposite_sides",
-      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.reachable_side_of_sup_edge_preconnected"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -163478,8 +163316,6 @@
       "SecondQuantization.Common.interactionSector_componentBlock_slotSplitVacuumVertex",
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentBlock_eq_of_reachable",
-      "SimpleGraph.componentBlocks_deleteEdges_comparable",
-      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.connected_induce_componentBlock",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
@@ -163511,14 +163347,12 @@
       "SecondQuantization.Common.interactionSector_componentBlock_slotSplitVacuumVertex",
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentBlock_eq_of_reachable",
-      "SimpleGraph.componentBlocks_deleteEdges_comparable",
-      "SimpleGraph.componentBlocks_deleteEdges_eq_iff",
       "SimpleGraph.connected_induce_componentBlock",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 28,
+    "compiledConsumerCount": 26,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163615,48 +163449,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutIntervals.0.SecondQuantization.Common.sourceSide_mem_partner_iff"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (removed : Sym2 V) (root a b target : V),\n  ¬(G.deleteEdges {removed}).Reachable root a →\n    ¬(G.deleteEdges {removed}).Reachable root b →\n      (G.deleteEdges {removed}).Reachable root target → (G.deleteEdges {s(a, b)}).Reachable root target",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SimpleGraph.reachable_deleteEdges_of_endpoints_outside",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "A walk reachable from a root cannot use an edge whose two endpoints\nare outside the root's connected component. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SimpleGraph.componentBlocks_deleteEdges_comparable"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SimpleGraph.componentBlocks_deleteEdges_comparable"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163887,7 +163679,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -163899,8 +163691,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.reachable_external_side_withoutPropagator",
-      "SimpleGraph.componentBlocks_deleteEdges_comparable"
+      "SecondQuantization.Common.ExternalInsertionDiagram.reachable_external_side_withoutPropagator"
     ],
     "dependencies": [
       "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
@@ -163909,10 +163700,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.reachable_external_side_withoutPropagator",
-      "SimpleGraph.componentBlocks_deleteEdges_comparable"
+      "SecondQuantization.Common.ExternalInsertionDiagram.reachable_external_side_withoutPropagator"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -166263,6 +166053,9 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.intervalIntegrable_orderedSimplexContribution_consLeft"
     ],
     "dependencies": [
+      "Combinatorics.BinaryShuffle.leftSlot_consLeft_succ",
+      "Combinatorics.BinaryShuffle.leftSlot_consLeft_zero",
+      "Combinatorics.BinaryShuffle.rightSlot_consLeft",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexContribution_eq_orderedSimplexIntegral_integrand",
       "intervalIntegral.orderedSimplexIntegral_congr"
     ],
@@ -171566,50 +171359,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b : V), G.Adj a b → G.deleteEdges {s(a, b)} ⊔ SimpleGraph.edge a b = G",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.deleteEdges_singleton_sup_edge_restore",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "Restoring a deleted edge recovers the original graph when that edge is present. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SimpleGraph.componentBlocks_deleteEdges_comparable",
-      "SimpleGraph.componentBlocks_deleteEdges_eq_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SimpleGraph.componentBlocks_deleteEdges_comparable",
-      "SimpleGraph.componentBlocks_deleteEdges_eq_iff"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (n k : ℕ), ∑ i ∈ Finset.range (n + 1), n.choose i * i.stirlingSecond k = (n + 1).stirlingSecond (k + 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -174150,7 +173899,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0),\n  A.cayleyTransform hA (star z) ⋯ ∘SL A.cayleyTransform hA z hz = 1",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0),\n  A.cayleyTransform hA (star z) ⋯ * A.cayleyTransform hA z hz = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
