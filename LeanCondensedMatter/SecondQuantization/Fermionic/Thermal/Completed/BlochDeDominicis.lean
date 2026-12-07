@@ -85,23 +85,11 @@ theorem completedAnticomm_operator_operator
     ScalarExchange.zetaCommutator (-1 : ℂ) (operator C) (operator D) =
       Common.FieldLabel.exchangeValue .fermion C D •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
-  cases C with
-  | creation i =>
-      cases D with
-      | creation j =>
-          rw [operator_create, operator_create, completedAnticomm_create_create]
-          simp [Common.FieldLabel.exchangeValue]
-      | annihilation j =>
-          rw [operator_create, operator_annihilate, completedAnticomm_create_annihilate]
-          by_cases h : i = j <;> simp [Common.FieldLabel.exchangeValue, h]
-  | annihilation i =>
-      cases D with
-      | creation j =>
-          rw [operator_annihilate, operator_create, completedAnticomm_annihilate_create]
-          by_cases h : i = j <;> simp [Common.FieldLabel.exchangeValue, h]
-      | annihilation j =>
-          rw [operator_annihilate, operator_annihilate, completedAnticomm_annihilate_annihilate]
-          simp [Common.FieldLabel.exchangeValue]
+  cases C <;> cases D <;>
+    simp only [operator_create, operator_annihilate, completedAnticomm_create_create,
+      completedAnticomm_create_annihilate, completedAnticomm_annihilate_create,
+      completedAnticomm_annihilate_annihilate, Common.FieldLabel.exchangeValue,
+      ite_smul, one_smul, zero_smul]
 
 
 /-- Right-associated bounded product of completed thermal ladder operators. -/
