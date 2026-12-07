@@ -79,6 +79,10 @@ theorem sum_objectWeight_eq_weightedMomentFromCumulant
       rw [Fintype.sum_sigma, Finpartition.weightedMomentFromCumulant]
       apply Finset.sum_congr rfl
       intro π _
+      change (∑ y : ∀ B : π.parts, D.ConnectedObject (B : Finset α),
+          partitionWeight S π * ∏ B : π.parts, connectedWeight (y B)) =
+        partitionWeight S π * Finpartition.partitionProduct
+          (fun T => ∑ d : D.ConnectedObject T, connectedWeight d) π
       rw [← Finset.mul_sum, Finpartition.partitionProduct,
         ← Finset.prod_coe_sort π.parts
           (fun T => ∑ d : D.ConnectedObject T, connectedWeight d)]
@@ -108,7 +112,7 @@ noncomputable def connectedContribution (S : Finset α) : R :=
 theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
     W.objectMoment S = Finpartition.momentFromCumulant W.connectedContribution S := by
   classical
-  simpa only [Finpartition.weightedMomentFromCumulant_one] using
+  simpa only [objectMoment, connectedContribution, Finpartition.weightedMomentFromCumulant_one] using
     (D.sum_objectWeight_eq_weightedMomentFromCumulant S (fun _ _ => (1 : R))
       W.objectWeight W.connectedWeight
       (fun d => by simpa only [one_mul] using W.weight_decompose d))
