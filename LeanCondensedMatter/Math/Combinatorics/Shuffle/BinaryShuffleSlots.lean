@@ -147,23 +147,11 @@ theorem slotEquiv_injective :
   | m + 1, n, .consLeft σ, .consLeft τ, h => by
       congr 1
       apply slotEquiv_injective σ τ
-      apply Equiv.ext
-      intro x
-      cases x with
-      | inl i =>
-          apply Fin.ext
-          change (leftSlot σ i).val = (leftSlot τ i).val
-          have hxv : (leftSlot (.consLeft σ) i.succ).val = (leftSlot (.consLeft τ) i.succ).val :=
-            congrArg (fun e => (e (Sum.inl i.succ)).val) h
-          simp only [leftSlot_consLeft_succ, Fin.val_cast, Fin.val_succ] at hxv
-          lia
-      | inr j =>
-          apply Fin.ext
-          change (rightSlot σ j).val = (rightSlot τ j).val
-          have hxv : (rightSlot (.consLeft σ) j).val = (rightSlot (.consLeft τ) j).val :=
-            congrArg (fun e => (e (Sum.inr j)).val) h
-          simp only [rightSlot_consLeft, Fin.val_cast, Fin.val_succ] at hxv
-          lia
+      apply Equiv.optionCongr_injective
+      apply ((leftStep m n).symm.equivCongr
+        ((finSuccEquiv (m + n)).symm.trans
+          (finCongr (show (m + n) + 1 = m + 1 + n by omega)))).injective
+      simpa only [slotEquiv, Equiv.equivCongr, Equiv.symm_symm, Equiv.trans_assoc] using h
   | m + 1, n + 1, .consLeft σ, .consRight τ, h => by
       exfalso
       have hxv : (leftSlot (.consLeft σ) 0).val = (leftSlot (.consRight τ) 0).val :=
@@ -174,23 +162,13 @@ theorem slotEquiv_injective :
   | m, n + 1, .consRight σ, .consRight τ, h => by
       congr 1
       apply slotEquiv_injective σ τ
-      apply Equiv.ext
-      intro x
-      cases x with
-      | inl i =>
-          apply Fin.ext
-          change (leftSlot σ i).val = (leftSlot τ i).val
-          have hxv : (leftSlot (.consRight σ) i).val = (leftSlot (.consRight τ) i).val :=
-            congrArg (fun e => (e (Sum.inl i)).val) h
-          simp only [leftSlot_consRight, Fin.val_cast, Fin.val_succ] at hxv
-          lia
-      | inr j =>
-          apply Fin.ext
-          change (rightSlot σ j).val = (rightSlot τ j).val
-          have hxv : (rightSlot (.consRight σ) j.succ).val = (rightSlot (.consRight τ) j.succ).val :=
-            congrArg (fun e => (e (Sum.inr j.succ)).val) h
-          simp only [rightSlot_consRight_succ, Fin.val_cast, Fin.val_succ] at hxv
-          lia
+      apply ((Equiv.sumComm (Fin m) (Fin n)).equivCongr (Equiv.refl (Fin (m + n)))).injective
+      apply Equiv.optionCongr_injective
+      apply (((Equiv.sumComm (Fin m) (Fin (n + 1))).trans (leftStep n m)).symm.equivCongr
+        ((finSuccEquiv (m + n)).symm.trans
+          (finCongr (show (m + n) + 1 = m + (n + 1) by omega)))).injective
+      simpa only [slotEquiv, Equiv.equivCongr, Equiv.symm_symm, Equiv.sumComm_symm,
+        Equiv.trans_refl, Equiv.trans_assoc] using h
   | m + 1, n + 1, .consRight σ, .consLeft τ, h => by
       exfalso
       have hxv : (leftSlot (.consRight σ) 0).val = (leftSlot (.consLeft τ) 0).val :=
