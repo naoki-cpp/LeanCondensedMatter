@@ -66,30 +66,6 @@ noncomputable def flatPairing (r : ℕ)
   d.pairing.transport ((FiniteIndex.evenBlockFinsetEquiv r S).trans
     (Equiv.sigmaEquivProd ↥S (Fin (2 * r))).symm)
 
-/-- The flat pairing in the specified vertex order, for the mixed-time atomic boundary. -/
-noncomputable def pairingInOrder (r : ℕ) {k : ℕ}
-    (d : VertexDiagram (fun _ : Label => Fin (2 * r)) S) (order : Fin k ≃ ↥S) :
-    Pairing (r * k) :=
-  (orderedDataEquiv order d).2.transport
-    ((FiniteIndex.evenBlockEquiv r k).trans
-      ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex))
-
-/-- Changing the block enumeration transports the flat pairing to the ordered pairing. -/
-theorem flatPairing_transport_eq_pairingInOrder (r : ℕ) {k : ℕ}
-    (d : VertexDiagram (fun _ : Label => Fin (2 * r)) S) (order : Fin k ≃ ↥S) :
-    (d.flatPairing r).transport (FiniteIndex.evenBlockReindex r S order) =
-      d.pairingInOrder r order := by
-  change (d.flatPairing r).transport (FiniteIndex.evenBlockReindex r S order) =
-    (d.pairing.transport (orderedLegEquiv (Leg := fun _ : Label => Fin (2 * r))
-      d.vertexLabel order)).transport
-      ((FiniteIndex.evenBlockEquiv r k).trans
-        ((Equiv.sigmaEquivProd (Fin k) (Fin (2 * r))).symm.trans toLex))
-  rw [flatPairing, PairingOn.transport_trans, PairingOn.transport_trans]
-  apply congrArg d.pairing.transport
-  apply Equiv.ext
-  intro p
-  simp [FiniteIndex.evenBlockReindex, orderedLegEquiv]
-
 /-- Finite label and leg types give a finite family of diagrams. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
     Fintype (VertexDiagram Leg S) := by
