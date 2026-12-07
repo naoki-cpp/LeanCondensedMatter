@@ -326,7 +326,8 @@ operator has eigenvalues given by the sum of the occupied complex coefficients. 
 theorem occupationConjugate_dGamma_eq_diagonalOperator [Finite Mode]
     (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁)
     (a : Mode → ℂ) (ha : ∀ i, A (b i) = a i • b i) :
-    occupationConjugate b (dGamma 𝓗₁ A) = Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i) := by
+    occupationConjugate b (dGamma 𝓗₁ A) =
+      Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i) := by
   classical
   letI : Fintype Mode := Fintype.ofFinite Mode
   rw [occupationConjugate_dGamma_eq_sum]
@@ -357,8 +358,7 @@ theorem occupationConjugate_dGamma_eq_diagonalOperator [Finite Mode]
       have hs : (Finset.univ : Finset Mode).filter (fun i => i ∈ n) = n := by
         ext i
         simp
-      rw [hs, ← Finset.sum_smul]
-      rfl
+      rw [hs, ← Finset.sum_smul] <;> rfl
 
 
 /-- An eigenbasis of the one-particle Hamiltonian identifies its second
@@ -372,8 +372,7 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
   congr 1
   funext n
   rw [fermionEnergy_eq_sum]
-  push_cast
-  rfl
+  push_cast <;> rfl
 
 end
 end AlgebraicFock
