@@ -137,7 +137,7 @@ private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : 
     simpa [Function.comp_def] using (Real.hasDerivAt_cos (0 * speed)).comp 0 ht
   have hs : HasDerivAt (fun t : ℝ => Real.sin (t * speed)) speed 0 := by
     simpa [Function.comp_def] using (Real.hasDerivAt_sin (0 * speed)).comp 0 ht
-  simpa [inversePlanarRotation] using
+  simpa [inversePlanarRotation, Pi.add_apply] using
     (hc.smul_const x).add (hs.smul_const (x.2, -x.1))
 
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
@@ -152,8 +152,8 @@ theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
     simp [inversePlanarRotation]
   have h := hψ
   rw [← hbase] at h
-  simpa [Function.comp_def, map_smul] using
-    h.comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
+  rw [← map_smul]
+  exact h.comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
 
 /-- The physical angular momentum obtained from the pullback derivative is the Cartesian
 position-momentum expression. The representation assumptions concern only the individual
@@ -213,13 +213,14 @@ private theorem localPlanarRotation_componentDerivatives
   · convert (hc.mul h1).add (hs.mul h2) using 1
     · funext r
       simp [Function.comp_def, inversePlanarRotation, smul_eq_mul]
-    · simp [Function.comp_def]
+      ring
+    · simp
       ring
   · convert (hc.mul h2).sub (hs.mul h1) using 1
     · funext r
       simp [Function.comp_def, inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
       <;> ring
-    · simp [Function.comp_def]
+    · simp
       ring
 
 /-- The signed Jacobian determinant of the local inverse rotation in Cartesian
@@ -290,6 +291,10 @@ theorem halfDensityPlanarRotationDerivative_eq_symmetrized
   have hlocal := hweight.ofReal_comp.mul
     (hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ (f x))
   have hproduct := hdf.ofReal_comp.mul hdψ
+  change HasDerivAt (fun t : ℝ => (Real.sqrt (localPlanarRotationJacobian f x t) : ℂ) *
+    ψ (inversePlanarRotation (t * f x) x)) _ 0 at hlocal
+  change HasDerivAt (fun t : ℝ => (f (inversePlanarRotation t x) : ℂ) *
+    ψ (inversePlanarRotation t x)) _ 0 at hproduct
   rw [hlocal.deriv, hdψ.deriv, hproduct.deriv]
   simp [inversePlanarRotation, localPlanarRotationJacobian_eq f x Df hf, Complex.real_smul]
   ring
