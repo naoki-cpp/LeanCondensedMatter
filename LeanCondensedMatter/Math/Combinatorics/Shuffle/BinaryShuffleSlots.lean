@@ -187,19 +187,11 @@ noncomputable def slotEquiv {m n : ℕ} (σ : BinaryShuffle m n) :
   Equiv.ofBijective (slot σ)
     ((Fintype.bijective_iff_injective_and_card (slot σ)).2 ⟨slot_injective σ, by simp⟩)
 
-@[simp]
-theorem slotEquiv_inl {m n : ℕ} (σ : BinaryShuffle m n) (i : Fin m) :
-    slotEquiv σ (Sum.inl i) = leftSlot σ i := rfl
-
-@[simp]
-theorem slotEquiv_inr {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n) :
-    slotEquiv σ (Sum.inr j) = rightSlot σ j := rfl
-
 /-- Forget the recursive presentation and retain only the ambient slot equivalence. -/
 noncomputable def toSlotShuffle {m n : ℕ} (σ : BinaryShuffle m n) : SlotShuffle m n where
   slotEquiv := slotEquiv σ
-  strictMonoLeft := by simpa using leftSlot_strictMono σ
-  strictMonoRight := by simpa using rightSlot_strictMono σ
+  strictMonoLeft := leftSlot_strictMono σ
+  strictMonoRight := rightSlot_strictMono σ
 
 /-- The ambient slot equivalence determines the recursive binary shuffle. -/
 theorem slotEquiv_injective :
@@ -214,22 +206,22 @@ theorem slotEquiv_injective :
       | inl i =>
           apply Fin.ext
           change (leftSlot σ i).val = (leftSlot τ i).val
-          have hx := congrArg (fun e => e (Sum.inl i.succ)) h
-          have hxv := congrArg Fin.val hx
-          simp only [slotEquiv_inl, leftSlot_consLeft_succ, Fin.val_cast, Fin.val_succ] at hxv
+          have hxv : (leftSlot (.consLeft σ) i.succ).val = (leftSlot (.consLeft τ) i.succ).val :=
+            congrArg (fun e => (e (Sum.inl i.succ)).val) h
+          simp only [leftSlot_consLeft_succ, Fin.val_cast, Fin.val_succ] at hxv
           lia
       | inr j =>
           apply Fin.ext
           change (rightSlot σ j).val = (rightSlot τ j).val
-          have hx := congrArg (fun e => e (Sum.inr j)) h
-          have hxv := congrArg Fin.val hx
-          simp only [slotEquiv_inr, rightSlot_consLeft, Fin.val_cast, Fin.val_succ] at hxv
+          have hxv : (rightSlot (.consLeft σ) j).val = (rightSlot (.consLeft τ) j).val :=
+            congrArg (fun e => (e (Sum.inr j)).val) h
+          simp only [rightSlot_consLeft, Fin.val_cast, Fin.val_succ] at hxv
           lia
   | m + 1, n + 1, .consLeft σ, .consRight τ, h => by
       exfalso
-      have hx := congrArg (fun e => e (Sum.inl (0 : Fin (m + 1)))) h
-      have hxv := congrArg Fin.val hx
-      simp only [slotEquiv_inl, leftSlot_consLeft_zero, leftSlot_consRight, Fin.val_zero,
+      have hxv : (leftSlot (.consLeft σ) 0).val = (leftSlot (.consRight τ) 0).val :=
+        congrArg (fun e => (e (Sum.inl (0 : Fin (m + 1)))).val) h
+      simp only [leftSlot_consLeft_zero, leftSlot_consRight, Fin.val_zero,
         Fin.val_cast, Fin.val_succ] at hxv
       lia
   | m, n + 1, .consRight σ, .consRight τ, h => by
@@ -241,31 +233,24 @@ theorem slotEquiv_injective :
       | inl i =>
           apply Fin.ext
           change (leftSlot σ i).val = (leftSlot τ i).val
-          have hx := congrArg (fun e => e (Sum.inl i)) h
-          have hxv := congrArg Fin.val hx
-          simp only [slotEquiv_inl, leftSlot_consRight, Fin.val_cast, Fin.val_succ] at hxv
+          have hxv : (leftSlot (.consRight σ) i).val = (leftSlot (.consRight τ) i).val :=
+            congrArg (fun e => (e (Sum.inl i)).val) h
+          simp only [leftSlot_consRight, Fin.val_cast, Fin.val_succ] at hxv
           lia
       | inr j =>
           apply Fin.ext
           change (rightSlot σ j).val = (rightSlot τ j).val
-          have hx := congrArg (fun e => e (Sum.inr j.succ)) h
-          have hxv := congrArg Fin.val hx
-          simp only [slotEquiv_inr, rightSlot_consRight_succ, Fin.val_cast, Fin.val_succ] at hxv
+          have hxv : (rightSlot (.consRight σ) j.succ).val = (rightSlot (.consRight τ) j.succ).val :=
+            congrArg (fun e => (e (Sum.inr j.succ)).val) h
+          simp only [rightSlot_consRight_succ, Fin.val_cast, Fin.val_succ] at hxv
           lia
   | m + 1, n + 1, .consRight σ, .consLeft τ, h => by
       exfalso
-      have hx := congrArg (fun e => e (Sum.inl (0 : Fin (m + 1)))) h
-      have hxv := congrArg Fin.val hx
-      simp only [slotEquiv_inl, leftSlot_consRight, leftSlot_consLeft_zero, Fin.val_zero,
+      have hxv : (leftSlot (.consRight σ) 0).val = (leftSlot (.consLeft τ) 0).val :=
+        congrArg (fun e => (e (Sum.inl (0 : Fin (m + 1)))).val) h
+      simp only [leftSlot_consRight, leftSlot_consLeft_zero, Fin.val_zero,
         Fin.val_cast, Fin.val_succ] at hxv
       lia
-
-/-- Forgetting the recursive presentation is injective. -/
-theorem toSlotShuffle_injective {m n : ℕ} :
-    Function.Injective (toSlotShuffle : BinaryShuffle m n → SlotShuffle m n) := by
-  intro σ τ h
-  apply slotEquiv_injective σ τ
-  exact congrArg SlotShuffle.slotEquiv h
 
 /-- Recursive binary shuffles are counted by the same binomial coefficient. -/
 theorem card_eq_choose : ∀ (m n : ℕ),
@@ -282,7 +267,8 @@ noncomputable def slotShuffleEquiv (m n : ℕ) :
     BinaryShuffle m n ≃ SlotShuffle m n :=
   Equiv.ofBijective (fun σ : BinaryShuffle m n => toSlotShuffle σ)
     ((Fintype.bijective_iff_injective_and_card _).2
-      ⟨toSlotShuffle_injective, by rw [card_eq_choose, SlotShuffle.card_eq_choose]⟩)
+      ⟨fun σ τ h => slotEquiv_injective σ τ (congrArg SlotShuffle.slotEquiv h),
+        by rw [card_eq_choose, SlotShuffle.card_eq_choose]⟩)
 
 /-- Reindex a finite sum over ambient slot shuffles by recursive binary shuffles. -/
 theorem sum_slotShuffle [AddCommMonoid M] (m n : ℕ) (F : SlotShuffle m n → M) :
