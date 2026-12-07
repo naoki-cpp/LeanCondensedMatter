@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 
 set_option linter.style.header false
