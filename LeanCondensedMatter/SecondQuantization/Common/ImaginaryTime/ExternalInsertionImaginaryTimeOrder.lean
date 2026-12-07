@@ -641,11 +641,11 @@ noncomputable def externalInsertionEventShuffleOfOrder {E n total : ℕ}
     Combinatorics.FamilySlotShuffleTo size total where
   slotEquiv :=
     ((Equiv.sigmaCongrLeft (β := fun e => Fin (size e)) order).symm.trans toLex).trans
-      (FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
+      (Combinatorics.FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
         ((Equiv.sum_comp order size).trans h)).toEquiv.symm
   strictMono := by
     intro e p q hpq
-    apply (FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
+    apply (Combinatorics.FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
       ((Equiv.sum_comp order size).trans h)).symm.strictMono
     obtain ⟨i, rfl⟩ := order.surjective e
     have hleft (l : Fin (size (order i))) :
@@ -670,7 +670,7 @@ theorem externalInsertionEventShuffleOfOrder_lt_iff {E n total : ℕ}
   obtain ⟨i, rfl⟩ := order.surjective a
   obtain ⟨j, rfl⟩ := order.surjective b
   have hij : i ≠ j := fun h => hab (congrArg order h)
-  let e := FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
+  let e := Combinatorics.FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
     ((Equiv.sum_comp order size).trans h)
   let f := Equiv.sigmaCongrLeft (β := fun a => Fin (size a)) order
   change e.symm (toLex (f.symm ⟨order i, p⟩)) <
@@ -686,29 +686,29 @@ theorem externalInsertionEventShuffleOfOrder_lt_iff {E n total : ℕ}
   rw [Sigma.Lex.lt_def]
   simp [hij]
 
-/-- For even interaction blocks and singleton external blocks the atomic
-permutation sign depends only on the relative order of external events,
-regardless of interaction arity or the presence of empty blocks. -/
-theorem externalInsertionEventShuffleOfOrder_sign {E n total : ℕ}
-    (size : ExternalInsertionTimedEvent E n → ℕ)
-    (fixed mixed : Fin (2 * E + n) ≃ ExternalInsertionTimedEvent E n)
-    (h : (∑ e, size e) = total)
+/-- For singleton external events and even interaction events, the atomic sign
+depends only on the relative order of external events. This applies to any
+realization of the fixed and mixed ordered blocks. -/
+theorem externalInsertionEventShuffle_sign {E n total : ℕ}
+    {size : ExternalInsertionTimedEvent E n → ℕ}
+    (fixed mixed : Combinatorics.FamilySlotShuffleTo size total)
+    (r s : ExternalInsertionTimedEvent E n → ℕ)
+    (hfixed : ∀ a b, a ≠ b → ∀ (p : Fin (size a)) (q : Fin (size b)),
+      (fixed.slotEquiv ⟨a, p⟩ < fixed.slotEquiv ⟨b, q⟩) ↔ r a < r b)
+    (hmixed : ∀ a b, a ≠ b → ∀ (p : Fin (size a)) (q : Fin (size b)),
+      (mixed.slotEquiv ⟨a, p⟩ < mixed.slotEquiv ⟨b, q⟩) ↔ s a < s b)
     (hext : ∀ e : Fin (2 * E), size (.inl e) = 1)
     (heven : ∀ v : Fin n, 2 ∣ size (.inr v)) :
-    Equiv.Perm.sign ((externalInsertionEventShuffleOfOrder size fixed h).ambientRelabel
-      (externalInsertionEventShuffleOfOrder size mixed h)) =
+    Equiv.Perm.sign (fixed.ambientRelabel mixed) =
       (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
-        if fixed.symm (.inl a) < fixed.symm (.inl b) ∧
-          mixed.symm (.inl b) < mixed.symm (.inl a) then 1 else 0) := by
+        if r (.inl a) < r (.inl b) ∧ s (.inl b) < s (.inl a) then 1 else 0) := by
   classical
   rw [Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
-    _ _ (fun e => (fixed.symm e).val) (fun e => (mixed.symm e).val)
-    (fun a b hab p q => externalInsertionEventShuffleOfOrder_lt_iff size fixed h a b hab p q)
-    (fun a b hab p q => externalInsertionEventShuffleOfOrder_lt_iff size mixed h a b hab p q)]
+    fixed mixed r s hfixed hmixed]
   congr 1
   have hv (v : Fin n) : size (.inr v) % 2 = 0 := Nat.mod_eq_zero_of_dvd (heven v)
   simp_rw [Fintype.sum_sum_type]
-  simp [hext, hv, Fin.lt_def]
+  simp [hext, hv]
 
 /-! The following fixed-width specialization is retained while the downstream
 external-insertion amplitudes still use their original atomic coordinates. -/
@@ -929,15 +929,13 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
       externalInsertionEventShuffle, externalInsertionFixedEventSlotEquiv, externalInsertionMixedEventSlotEquiv,
       externalInsertionStandardToMixedAtomicPositionEquiv, Equiv.trans_apply]
     rfl
-  rw [← hrel, Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
+  rw [← hrel, externalInsertionEventShuffle_sign
     f m externalInsertionTimedEventRank
     (fun e => (orderedExternalInsertionTimedEvents externalTime σ).idxOf e)
     externalInsertionFixedEventShuffle_lt_iff
-    (externalInsertionMixedEventShuffle_lt_iff externalTime σ)]
+    (externalInsertionMixedEventShuffle_lt_iff externalTime σ)
+    (fun _ => rfl) (fun _ => by decide)]
   congr 1
-  simp_rw [Fintype.sum_sum_type]
-  simp only [externalInsertionEventBlockSize, Nat.reduceMod, Nat.mul_one, Nat.mul_zero,
-    ite_self, Finset.sum_const_zero, add_zero]
   apply Finset.sum_congr rfl
   intro a _
   apply Finset.sum_congr rfl
