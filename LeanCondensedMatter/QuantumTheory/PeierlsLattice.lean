@@ -143,8 +143,8 @@ theorem oneParticleMixedDirectionalContact_eq_bondSum
   let w (x y : Site) := (geometry.bondCoordinate measured x y : ℂ)
   let u (x y : Site) := (geometry.bondCoordinate source x y : ℂ)
   let c := peierlsCoupling ℏ q
-  let A (x y : Site) := (w x y * u x y) •
-    (K.amplitude x y • Finsupp.matrixUnit x y)
+  let A (x y : Site) : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
+    (w x y * u x y) • (K.amplitude x y • Finsupp.matrixUnit x y)
   have hentry (x y : Site) :
       ⁅⁅K.operator, Y⁆, X⁆ (Finsupp.single y 1) x =
         w x y * (u x y * K.amplitude x y) := by
