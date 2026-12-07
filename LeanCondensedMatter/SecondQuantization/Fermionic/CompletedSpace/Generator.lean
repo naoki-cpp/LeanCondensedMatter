@@ -53,20 +53,11 @@ theorem completedFockUnitary_completedExterior_hasDerivAt_zero
         (completedExterior (ExteriorAlgebra.map j (AlgebraicFock.create V v x))))
         ((-Complex.I) • completedExterior
           (ExteriorAlgebra.map j (AlgebraicFock.dGamma V T (AlgebraicFock.create V v x)))) 0
-      have hc := ((completedCreateField (Mode := Mode)).restrictScalars ℝ).hasFDerivAt
-        |>.comp_hasDerivAt 0 (he v)
-      let B : CompletedFockSpace Mode →L[ℝ]
-          (CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) →L[ℝ] CompletedFockSpace Mode :=
-        (ContinuousLinearMap.apply ℂ (CompletedFockSpace Mode)).bilinearRestrictScalars ℝ
-      have hd := ContinuousLinearMap.hasDerivAt_of_bilinear (B := B)
-        (fun _ => hx) (fun _ => hc)
-      change HasDerivAt (fun t : ℝ => completedCreateField (e t (j v))
-        (completedFockUnitary (e t) (completedExterior (ExteriorAlgebra.map j x))))
-        (completedCreateField ((-Complex.I) • j (T v))
-            (completedFockUnitary (e 0) (completedExterior (ExteriorAlgebra.map j x))) +
-          completedCreateField (e 0 (j v))
-            ((-Complex.I) • completedExterior
-              (ExteriorAlgebra.map j (AlgebraicFock.dGamma V T x)))) 0 at hd
+      have hd := ContinuousLinearMap.hasDerivAt_of_bilinear
+        (B := (completedCreateField (Mode := Mode)).bilinearRestrictScalars ℝ)
+        (fun _ => he v) (fun _ => hx)
+      simp only [ContinuousLinearMap.bilinearRestrictScalars_apply_apply] at hd
+      rw [add_comm] at hd
       rw [show AlgebraicFock.dGamma V T (AlgebraicFock.create V v x) =
           AlgebraicFock.create V (T v) x +
             AlgebraicFock.create V v (AlgebraicFock.dGamma V T x) from
