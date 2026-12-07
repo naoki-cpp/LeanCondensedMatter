@@ -28,7 +28,7 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
   have hFmem : F ∈ S := pairing.firstPair_mem_pairs
   have hFnotA : F ∉ A := fun h => (Finset.mem_erase.mp h).1 rfl
   have hsplit : S = insert F A := (Finset.insert_erase hFmem).symm
-  have hcount {α : Type*} [LinearOrder α] (B C : Finset (α × α)) :
+  have hcount {α : Type} [LinearOrder α] (B C : Finset (α × α)) :
       ((B.product C).filter fun pq => Crosses pq.1 pq.2).card =
         ∑ p ∈ B, (C.filter fun q => Crosses p q).card := by
     rw [Finset.card_filter]
@@ -38,7 +38,7 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     simp_rw [Finset.card_filter]
   have hsum : pairing.crossingCount =
       (S.filter (fun q => Crosses F q)).card + ∑ p ∈ A, (S.filter (fun q => Crosses p q)).card := by
-    rw [PairingOn.crossingCount, ← hS, hcount, hsplit,
+    rw [PairingOn.crossingCount, ← hS, hcount S S, hsplit,
       Finset.sum_insert hFnotA, ← hsplit]
   have hFterm : (S.filter (fun q => Crosses F q)).card = pairing.crossingsWithFirstPair := rfl
   have hAterm : ∀ p ∈ A, S.filter (fun q => Crosses p q) = A.filter (fun q => Crosses p q) := by
@@ -65,7 +65,8 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     have hmap : A = pairing.eraseZeroPair.pairs.map mapPair := by
       rw [Finset.map_eq_image]
       exact hAimage
-    simp_rw [hcount, Finset.card_filter, hmap, Finset.sum_map]
+    rw [hcount pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs, hcount A A]
+    simp_rw [Finset.card_filter, hmap, Finset.sum_map]
     refine Finset.sum_congr rfl fun P _ => ?_
     refine Finset.sum_congr rfl fun Q _ => ?_
     change (if Crosses P Q then (1 : ℕ) else 0) =
