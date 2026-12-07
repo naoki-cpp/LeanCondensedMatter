@@ -683,7 +683,12 @@ theorem externalInsertionEventShuffleOfOrder_lt_iff {E n total : ℕ}
   change (toLex (⟨i, p⟩ : Σ k : Fin (2 * E + n), Fin (size (order k)))) <
     toLex ⟨j, q⟩ ↔ i < j
   rw [Sigma.Lex.lt_def]
-  simp [hij]
+  change (i < j ∨ ∃ h : i = j, _) ↔ i < j
+  constructor
+  · rintro (h | ⟨h, _⟩)
+    · exact h
+    · exact (hij h).elim
+  · exact Or.inl
 
 /-- For singleton external events and even interaction events, the atomic sign
 depends only on the relative order of external events. This applies to any
@@ -862,12 +867,16 @@ private theorem externalInsertionMixedEventShuffle_slotEquiv {E n : ℕ}
   have hlist : List.ofFn (fun p => block (shuffle.slotEquiv.symm p)) =
       List.ofFn atomic := by
     rw [← externalInsertionMixedTimeOrderedAtomicLegs_eq_ofFn]
-    change List.ofFn (fun p => block ⟨order (ofLex (iso p)).1, (ofLex (iso p)).2⟩) =
+    change List.ofFn (fun p => block ⟨order (ofLex (iso.toEquiv p)).1,
+      (ofLex (iso.toEquiv p)).2⟩) =
       externalInsertionMixedTimeOrderedAtomicLegs externalTime σ
-    rw [Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso iso
-      (fun i l => block ⟨order i, l⟩)]
-    simp only [hblock, externalInsertionMixedTimeOrderedAtomicLegs, List.flatMap_def,
-      ← List.map_ofFn, horder]
+    calc
+      _ = (List.ofFn fun i => List.ofFn (fun l => block ⟨order i, l⟩)).flatten :=
+        Combinatorics.FiniteIndex.ofFn_dependentBlockOrderIso iso
+          (fun i l => block ⟨order i, l⟩)
+      _ = _ := by
+        simp only [hblock, externalInsertionMixedTimeOrderedAtomicLegs,
+          List.flatMap_def, ← horder, List.map_ofFn]
   have he : ∀ p, block (shuffle.slotEquiv.symm p) = atomic p :=
     congrFun (List.ofFn_injective hlist)
   apply Equiv.ext
