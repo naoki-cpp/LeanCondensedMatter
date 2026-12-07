@@ -578,8 +578,8 @@ The degree-one action follows from `finiteHilbertOperator_dGamma_oneParticle` an
 `finiteHilbertOneParticleEmbedding_apply`; the isometric embedding preserves the original matrix elements.
 
 For the finite lattice realization,
-`Lattice.finiteSecondQuantization_apply_oneParticle` identifies the same
-embedding with the canonical algebraic lattice coordinates. The bounded
+`AlgebraicFock.finiteSecondQuantization_apply_oneParticle` identifies the degree-one
+restriction in any finite orthonormal basis; the canonical Euclidean basis specializes it to the lattice. The bounded
 one-body Lie-homomorphism property and the existing exponential
 conjugation theorem give the following equality by composing
 `finiteSecondQuantization_exp_conjugate`, `finiteSecondQuantization_lie`

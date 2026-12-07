@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 
 set_option linter.style.header false
@@ -18,6 +18,10 @@ namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
 open _root_.SecondQuantization.Fermionic.Lattice
+open _root_.SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
+  finiteSecondQuantization_ofAlgebraic finiteSecondQuantization_lie
+  finiteSecondQuantization_apply_oneParticle inner_finiteSecondQuantization_oneParticle
+  finiteSecondQuantization_exp_conjugate)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
