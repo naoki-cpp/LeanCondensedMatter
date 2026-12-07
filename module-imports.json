@@ -377,7 +377,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Lorentzian/Kernel.lean",
       "imports": [],
-      "externalImportCount": 9
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
@@ -480,8 +480,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.PowerSeries.CoefficientSum",
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series",
-        "LeanCondensedMatter.Math.RingTheory.Derivation.FrobeniusWronskian",
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.FrobeniusWronskian"
+        "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian"
       ],
       "externalImportCount": 7
     },
@@ -558,7 +557,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Inversion.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius"
       ],
       "externalImportCount": 0
@@ -740,7 +739,8 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/CrossingEraseZero.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair"
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard"
       ],
       "externalImportCount": 3
     },
@@ -872,6 +872,64 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.AssignmentCycleTrace",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/AssignmentCycleTrace.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition"
+      ],
+      "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/ConnectedDecomposition.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/OrbitPartition.lean",
+      "imports": [],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/PairingBridge.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition"
+      ],
+      "externalImportCount": 3
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/SigmaPermutationSign.lean",
+      "imports": [],
+      "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/TraceLog.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.AssignmentCycleTrace"
+      ],
+      "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Permutation",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge",
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.TraceLog"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/Coarsening.lean",
       "imports": [
@@ -970,7 +1028,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
@@ -1601,68 +1659,10 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Permutation.AssignmentCycleTrace",
-      "sourceFile": "LeanCondensedMatter/Math/Permutation/AssignmentCycleTrace.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Permutation.ConnectedDecomposition"
-      ],
+      "name": "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
+      "sourceFile": "LeanCondensedMatter/Math/RingTheory/FrobeniusWronskian.lean",
+      "imports": [],
       "externalImportCount": 5
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Permutation.ConnectedDecomposition",
-      "sourceFile": "LeanCondensedMatter/Math/Permutation/ConnectedDecomposition.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
-        "LeanCondensedMatter.Math.Permutation.OrbitPartition"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Permutation.OrbitPartition",
-      "sourceFile": "LeanCondensedMatter/Math/Permutation/OrbitPartition.lean",
-      "imports": [],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Permutation.PairingBridge",
-      "sourceFile": "LeanCondensedMatter/Math/Permutation/PairingBridge.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
-        "LeanCondensedMatter.Math.Permutation.ConnectedDecomposition"
-      ],
-      "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Permutation.SigmaPermutationSign",
-      "sourceFile": "LeanCondensedMatter/Math/Permutation/SigmaPermutationSign.lean",
-      "imports": [],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Permutation.TraceLog",
-      "sourceFile": "LeanCondensedMatter/Math/Permutation/TraceLog.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Permutation.AssignmentCycleTrace"
-      ],
-      "externalImportCount": 5
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Permutation",
-      "sourceFile": "LeanCondensedMatter/Math/Permutation.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Permutation.PairingBridge",
-        "LeanCondensedMatter.Math.Permutation.TraceLog"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Math.RingTheory.Derivation.FrobeniusWronskian",
-      "sourceFile": "LeanCondensedMatter/Math/RingTheory/Derivation/FrobeniusWronskian.lean",
-      "imports": [],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
@@ -1690,14 +1690,6 @@
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/ExponentialGeneratingFunction.lean",
       "imports": [],
-      "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.FrobeniusWronskian",
-      "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/FrobeniusWronskian.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.RingTheory.Derivation.FrobeniusWronskian"
-      ],
       "externalImportCount": 3
     },
     {
@@ -1731,9 +1723,9 @@
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries.lean",
       "imports": [
+        "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.FrobeniusWronskian",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica"
@@ -1744,7 +1736,7 @@
       "name": "LeanCondensedMatter.Math.RingTheory",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory.lean",
       "imports": [
-        "LeanCondensedMatter.Math.RingTheory.Derivation.FrobeniusWronskian",
+        "LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries"
@@ -1758,12 +1750,12 @@
         "LeanCondensedMatter.Math.Algebra",
         "LeanCondensedMatter.Math.Analysis",
         "LeanCondensedMatter.Math.Combinatorics",
+        "LeanCondensedMatter.Math.Combinatorics.Permutation",
         "LeanCondensedMatter.Math.FunctionalAnalysis",
         "LeanCondensedMatter.Math.Geometry",
         "LeanCondensedMatter.Math.LinearAlgebra",
         "LeanCondensedMatter.Math.OperatorAlgebra",
         "LeanCondensedMatter.Math.OperatorTheory",
-        "LeanCondensedMatter.Math.Permutation",
         "LeanCondensedMatter.Math.RingTheory"
       ],
       "externalImportCount": 0
@@ -2941,7 +2933,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
@@ -3256,7 +3248,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
       "externalImportCount": 0
     },
@@ -3314,7 +3306,7 @@
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
       "externalImportCount": 0
     },
@@ -4021,7 +4013,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/ConservationLaws.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density"
       ],
@@ -4054,18 +4046,6 @@
         "LeanCondensedMatter.QuantumTheory.Postulates"
       ],
       "externalImportCount": 3
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/PictureEquivalence.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
-        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Pure",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
@@ -4398,7 +4378,6 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density",
@@ -5285,8 +5264,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Factorization/MixedComponentShuffle.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
-        "LeanCondensedMatter.Math.Permutation.SigmaPermutationSign",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData"
       ],
       "externalImportCount": 0
@@ -6517,7 +6496,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
@@ -6527,17 +6506,6 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/BoundedMatrixUnitAdjoint.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
-      ],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice",
@@ -6573,7 +6541,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/HermitianBondCurrent.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0
@@ -6593,7 +6561,6 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
@@ -6837,7 +6804,7 @@
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
       "externalImportCount": 3
     },
