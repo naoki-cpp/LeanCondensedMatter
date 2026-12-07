@@ -451,47 +451,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
     _ = _ := rfl
 
 
-/-- A quantitative **off-shell** estimate for the physical Gaussian-crossed
-K2 Fourier kernel. If the radial momenta in [a,b] stay a fixed spectral
-distance δ from the *actual finite-regulator* Dyson shell, the width-scaled
-K2 contribution is bounded linearly by the imaginary Dyson width.
-This is the needed tail estimate before using an on-shell Lorentzian
-concentration theorem; no clean-spectrum substitution is made. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le
-    (v m probeEnergy broadening disorderStrength hbar pMax radius a b δ : ℝ)
-    (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ pMax)
-    (hδ : 0 < δ)
-    (hsep : ∀ p ∈ Set.Icc a b,
-      δ ≤ |(finiteCutoffContinuumBornDysonDenominator
-        .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax).re -
-        v ^ 2 * p ^ 2|) :
-    let D0 := finiteCutoffContinuumBornDysonDenominator
-      .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax
-    ‖(D0.im : ℂ) *
-        ∫ p in a..b,
-          (p : ℂ) ^ 3 *
-            polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-            (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹‖ ≤
-      (b - a) * (|D0.im| * pMax ^ 3 * (2 * Real.pi) / δ ^ 2) := by
-  dsimp only
-  let D0 := finiteCutoffContinuumBornDysonDenominator
-    .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax
-  have hbound := Lorentzian.norm_width_mul_integral_offShell_le
-    (fun p : ℝ => (p : ℂ) ^ 3 *
-      polarFourierSecondCosineAngularKernel (p * radius / hbar))
-    (fun p => D0.re - v ^ 2 * p ^ 2) a b D0.im δ (pMax ^ 3 * (2 * Real.pi))
-    hab hδ (by
-      intro p hp
-      have hp0 : 0 ≤ p := ha.trans hp.1
-      have hpUpper : p ≤ pMax := hp.2.trans hb
-      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp0]
-      exact mul_le_mul (pow_le_pow_left₀ hp0 hpUpper 3)
-        (polarFourierSecondCosineAngularKernel_norm_le _) (norm_nonneg _)
-        (pow_nonneg (hp0.trans hpUpper) 3)) hsep
-  refine hbound.trans_eq ?_
-  ring
-
-
 /-- The **actual Dyson K2 off-shell spectral contribution vanishes in the
 zero-width limit** on any fixed radial interval uniformly separated from
 the moving Dyson shell. This is a genuine asymptotic statement: the
@@ -529,34 +488,17 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_i
     finiteCutoffContinuumBornDysonDenominator
       .retarded v m 0 0 probeEnergy (broadening t) (disorderStrength t)
       hbar pMax
-  let tail : ι → ℂ := fun t =>
-    ((D0 t).im : ℂ) *
-      ∫ p in a..b,
-        (p : ℂ) ^ 3 *
-          polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-          ((((D0 t).re - v ^ 2 * p ^ 2) ^ 2 + (D0 t).im ^ 2 : ℝ) : ℂ)⁻¹
-  have hw : Tendsto (fun t => |(D0 t).im|) l (nhds 0) := by
-    simpa only [D0, abs_zero] using hwidth.abs
-  let C : ℝ := (b - a) * (pMax ^ 3 * (2 * Real.pi) / δ ^ 2)
-  have hupper : Tendsto (fun t => |(D0 t).im| * C) l (nhds 0) := by
-    simpa using hw.mul_const C
-  have hnorm : Tendsto (fun t => ‖tail t‖) l (nhds 0) := by
-    refine squeeze_zero' ?_ ?_ hupper
-    · exact Filter.Eventually.of_forall (fun t => norm_nonneg (tail t))
-    · filter_upwards [hsep] with t ht
-      have hbound :=
-        finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le
-          v m probeEnergy (broadening t) (disorderStrength t)
-          hbar pMax radius a b δ ha hab hb hδ ht
-      calc
-        ‖tail t‖ ≤
-            (b - a) * (|(D0 t).im| * pMax ^ 3 * (2 * Real.pi) / δ ^ 2) := by
-              simpa only [tail, D0] using hbound
-        _ = |(D0 t).im| * C := by
-          dsimp [C]
-          ring
-  change Tendsto tail l (nhds 0)
-  exact (tendsto_zero_iff_norm_tendsto_zero).2 hnorm
+  exact Lorentzian.tendsto_width_mul_integral_offShell_zero
+    (fun _ p => (p : ℂ) ^ 3 * polarFourierSecondCosineAngularKernel (p * radius / hbar))
+    (fun t p => (D0 t).re - v ^ 2 * p ^ 2) (fun t => (D0 t).im)
+    a b δ (pMax ^ 3 * (2 * Real.pi)) hab hδ hwidth
+    (Filter.Eventually.of_forall fun _ p hp => by
+      have hp0 : 0 ≤ p := ha.trans hp.1
+      have hpUpper : p ≤ pMax := hp.2.trans hb
+      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp0]
+      exact mul_le_mul (pow_le_pow_left₀ hp0 hpUpper 3)
+        (polarFourierSecondCosineAngularKernel_norm_le _) (norm_nonneg _)
+        (pow_nonneg (hp0.trans hpUpper) 3)) hsep
 
 
 /-- The off-shell part of the *dressed physical K2 crossed current* has
