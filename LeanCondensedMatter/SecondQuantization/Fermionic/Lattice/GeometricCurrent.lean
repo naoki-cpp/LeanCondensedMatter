@@ -136,13 +136,10 @@ theorem boundedDirectionalCurrent_siteCovariance
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
   have h := Finsupp.map_endomorphism_of_matrixUnit_relabel D Φ e
     ⁅K.operator, geometry.directionalPosition (direction.comp L)⁆
-    ⁅K.operator, geometry.directionalPosition direction⁆ hUnit (fun x y => by
-      change ⁅K.operator, geometry.directionalPosition direction⁆ (latticeKet (e y)) (e x) =
-        ⁅K.operator, geometry.directionalPosition (direction.comp L)⁆ (latticeKet y) x
-      simp only [geometry.lie_directionalPosition_latticeKet]
-      rw [geometry.bondCoordinate_comp_sitePermutation e L a hposition direction x y]
-      simp only [latticeKet, LocallyFiniteOperator.operator_single, one_smul]
-      rw [show K.column (e y) (e x) = K.column y x from hK x y])
+    ⁅K.operator, geometry.directionalPosition direction⁆ hUnit
+    (geometry.lie_directionalPosition_entry_relabel e L a hposition direction
+      (fun x y => by
+        simpa only [latticeKet, LocallyFiniteOperator.operator_single, one_smul] using hK x y))
   change Φ (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
     D ⁅K.operator, geometry.directionalPosition (direction.comp L)⁆) =
       QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
@@ -168,16 +165,11 @@ theorem boundedMixedDirectionalContact_siteCovariance
     ⁅⁅K.operator, geometry.directionalPosition (source.comp L)⁆,
       geometry.directionalPosition (measured.comp L)⁆
     ⁅⁅K.operator, geometry.directionalPosition source⁆,
-      geometry.directionalPosition measured⁆ hUnit (fun x y => by
-      change ⁅⁅K.operator, geometry.directionalPosition source⁆,
-        geometry.directionalPosition measured⁆ (latticeKet (e y)) (e x) =
-        ⁅⁅K.operator, geometry.directionalPosition (source.comp L)⁆,
-          geometry.directionalPosition (measured.comp L)⁆ (latticeKet y) x
-      simp only [geometry.lie_directionalPosition_latticeKet]
-      rw [geometry.bondCoordinate_comp_sitePermutation e L a hposition measured x y,
-        geometry.bondCoordinate_comp_sitePermutation e L a hposition source x y]
-      simp only [latticeKet, LocallyFiniteOperator.operator_single, one_smul]
-      rw [show K.column (e y) (e x) = K.column y x from hK x y])
+      geometry.directionalPosition measured⁆ hUnit
+    (geometry.lie_directionalPosition_entry_relabel e L a hposition measured
+      (geometry.lie_directionalPosition_entry_relabel e L a hposition source
+        (fun x y => by
+          simpa only [latticeKet, LocallyFiniteOperator.operator_single, one_smul] using hK x y)))
   change Φ ((-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
     D ⁅⁅K.operator, geometry.directionalPosition (source.comp L)⁆,
       geometry.directionalPosition (measured.comp L)⁆) =
