@@ -102,10 +102,7 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     exact Common.grandCanonicalEnergy_eq_shifted ε 0 n
   rw [hE] at h
   simp only [sub_zero] at h
-  have hquant : Lattice.finiteSecondQuantization (Common.finiteHilbertOperatorAlgEquiv D) =
-      Lattice.boundedOneBodyOperator D := by
-    simp [Lattice.finiteSecondQuantization]
-  rw [hquant] at h
+  rw [AlgebraicFock.finiteSecondQuantization_ofAlgebraic] at h
   simp only [AlgEquiv.symm_apply_apply] at h
   change Common.finiteGibbsExpectation (fermionEnergy ε) β
     (AlgebraicFock.occupationConjugate
@@ -119,7 +116,7 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
   rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
   push_cast [fermiDiracOccupation, Complex.ofReal_exp]
   simpa [D, Common.matrixCoeff_diagonalOperator, Finsupp.diagonalOperator_apply,
-    latticeKet, Finsupp.single_apply, fermionEnergy_eq_sum, div_eq_mul_inv] using h
+    Finsupp.single_apply, fermionEnergy_eq_sum, div_eq_mul_inv] using h
 
 /-- The full-occupation-space finite fermionic grand-canonical Gibbs entropy is the
 sum of binary entropies for occupations at the effective energy `ε - μ`.
