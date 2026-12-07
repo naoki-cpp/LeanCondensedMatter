@@ -47,18 +47,6 @@ noncomputable section
 variable {Site E : Type*}
 variable [AddCommGroup E] [Module ℝ E]
 
-/-- Under affine site relabeling the translation cancels from each displacement.
-The transformed directional functional is a pullback by the linear part. -/
-private theorem bondCoordinate_comp_sitePermutation
-    (geometry : LatticeGeometry Site E) (e : Equiv.Perm Site)
-    (L : E →ₗ[ℝ] E) (a : E)
-    (hposition : ∀ x, geometry.position (e x) = L (geometry.position x) + a)
-    (direction : E →ₗ[ℝ] ℝ) (x y : Site) :
-    geometry.bondCoordinate (direction.comp L) x y =
-      geometry.bondCoordinate direction (e x) (e y) := by
-  simp [LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
-    LinearMap.comp_apply, hposition, map_sub]
-
 variable [LinearOrder Site] [Fintype Site]
 
 /-- Spatial charge current as a real-linear map of the measurement direction. -/
@@ -145,18 +133,24 @@ theorem boundedDirectionalCurrent_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedDirectionalCurrent geometry ℏ q K (direction.comp L)) =
       boundedDirectionalCurrent geometry ℏ q K direction := by
-  simp only [boundedDirectionalCurrent_eq_bondSum]
-  simp only [map_smul, map_sum, boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit]
-  congr 1
-  refine Fintype.sum_equiv e _ _ ?_
-  intro x
-  refine Fintype.sum_equiv e _ _ ?_
-  intro y
-  rw [bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y]
+  let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
+  have h := Finsupp.map_endomorphism_of_matrixUnit_relabel D Φ e
+    ⁅K.operator, geometry.directionalPosition (direction.comp L)⁆
+    ⁅K.operator, geometry.directionalPosition direction⁆ hUnit (fun x y => by
+      change ⁅K.operator, geometry.directionalPosition direction⁆ (latticeKet (e y)) (e x) =
+        ⁅K.operator, geometry.directionalPosition (direction.comp L)⁆ (latticeKet y) x
+      simp only [geometry.lie_directionalPosition_latticeKet]
+      rw [geometry.bondCoordinate_comp_sitePermutation e L a hposition direction x y]
+      simp only [latticeKet, LocallyFiniteOperator.operator_single, one_smul]
+      rw [show K.column (e y) (e x) = K.column y x from hK x y])
+  change Φ (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
+    D ⁅K.operator, geometry.directionalPosition (direction.comp L)⁆) =
+      QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
+        D ⁅K.operator, geometry.directionalPosition direction⁆
+  rw [map_smul, h]
 
 /-- The mixed Peierls contact transforms by the pullback in both directions.
-Both geometric weights are transported by the same site permutation, while
-the bond contact covariance follows from the hopping amplitudes and matrix units. -/
+Both position commutators transform through the same matrix-entry relabeling law. -/
 theorem boundedMixedDirectionalContact_siteCovariance
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site)
@@ -169,15 +163,28 @@ theorem boundedMixedDirectionalContact_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedMixedDirectionalContact geometry ℏ q K (measured.comp L) (source.comp L)) =
       boundedMixedDirectionalContact geometry ℏ q K measured source := by
-  simp only [boundedMixedDirectionalContact_eq_bondSum]
-  simp only [map_smul, map_sum, boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit]
-  congr 1
-  refine Fintype.sum_equiv e _ _ ?_
-  intro x
-  refine Fintype.sum_equiv e _ _ ?_
-  intro y
-  rw [bondCoordinate_comp_sitePermutation geometry e L a hposition measured x y,
-    bondCoordinate_comp_sitePermutation geometry e L a hposition source x y]
+  let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
+  have h := Finsupp.map_endomorphism_of_matrixUnit_relabel D Φ e
+    ⁅⁅K.operator, geometry.directionalPosition (source.comp L)⁆,
+      geometry.directionalPosition (measured.comp L)⁆
+    ⁅⁅K.operator, geometry.directionalPosition source⁆,
+      geometry.directionalPosition measured⁆ hUnit (fun x y => by
+      change ⁅⁅K.operator, geometry.directionalPosition source⁆,
+        geometry.directionalPosition measured⁆ (latticeKet (e y)) (e x) =
+        ⁅⁅K.operator, geometry.directionalPosition (source.comp L)⁆,
+          geometry.directionalPosition (measured.comp L)⁆ (latticeKet y) x
+      simp only [geometry.lie_directionalPosition_latticeKet]
+      rw [geometry.bondCoordinate_comp_sitePermutation e L a hposition measured x y,
+        geometry.bondCoordinate_comp_sitePermutation e L a hposition source x y]
+      simp only [latticeKet, LocallyFiniteOperator.operator_single, one_smul]
+      rw [show K.column (e y) (e x) = K.column y x from hK x y])
+  change Φ ((-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
+    D ⁅⁅K.operator, geometry.directionalPosition (source.comp L)⁆,
+      geometry.directionalPosition (measured.comp L)⁆) =
+      (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
+        D ⁅⁅K.operator, geometry.directionalPosition source⁆,
+          geometry.directionalPosition measured⁆
+  rw [map_smul, h]
 
 /-- Hermitian hopping and real physical parameters make every geometric current component
 self-adjoint. -/
