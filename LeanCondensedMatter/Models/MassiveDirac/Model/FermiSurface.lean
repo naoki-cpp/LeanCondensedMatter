@@ -139,9 +139,11 @@ theorem bandEnergy_upper_lt_fermi_iff_lt_metallicFermiRadius
     bandEnergy .upper v m p 0 < fermiEnergy ↔
       p < metallicFermiRadius v m fermiEnergy := by
   rw [bandEnergy_upper]
-  rw [← energy_metallicFermiRadius v m fermiEnergy hv hmF]
-  exact (strictMonoOn_energy_radial v m hv).lt_iff_lt hp
-    (metallicFermiRadius_nonneg v m fermiEnergy)
+  simpa only [energy_metallicFermiRadius v m fermiEnergy hv hmF] using
+    (strictMonoOn_energy_radial v m hv).lt_iff_lt
+      (show p ∈ Set.Ici 0 from hp)
+      (show metallicFermiRadius v m fermiEnergy ∈ Set.Ici 0 from
+        metallicFermiRadius_nonneg v m fermiEnergy)
 
 /-- Isotropic full-angle mean square of the `x` group-velocity component evaluated at the explicit
 upper-band Fermi radius. -/
