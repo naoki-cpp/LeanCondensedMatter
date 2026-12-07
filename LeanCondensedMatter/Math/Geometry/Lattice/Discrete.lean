@@ -88,6 +88,21 @@ theorem lie_directionalPosition_latticeKet
     Finsupp.lie_diagonalOperator_single_apply A
       (fun i => (direction (geometry.position i) : ℂ)) x y
 
+
+/-- Position commutators preserve matrix-entry covariance under an affine relabeling,
+with the direction pulled back by the linear part. This can be iterated. -/
+theorem lie_directionalPosition_entry_relabel
+    (geometry : LatticeGeometry Site E) (e : Equiv.Perm Site)
+    (L : E →ₗ[ℝ] E) (a : E)
+    (hposition : ∀ x, geometry.position (e x) = L (geometry.position x) + a)
+    (direction : E →ₗ[ℝ] ℝ) {A B : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)}
+    (hentry : ∀ x y, B (latticeKet (e y)) (e x) = A (latticeKet y) x)
+    (x y : Site) :
+    ⁅B, geometry.directionalPosition direction⁆ (latticeKet (e y)) (e x) =
+      ⁅A, geometry.directionalPosition (direction.comp L)⁆ (latticeKet y) x := by
+  rw [geometry.lie_directionalPosition_latticeKet, geometry.lie_directionalPosition_latticeKet,
+    geometry.bondCoordinate_comp_sitePermutation e L a hposition direction x y, hentry x y]
+
 variable [Fintype Site]
 
 /-- The position commutator equals the displacement-weighted sum of oriented
