@@ -99,6 +99,46 @@ theorem bloch_de_dominicis (data : ExpectationPairingRecursion Operator s) :
     data.admissible_erase data.expectation_succ n C hC
   simpa only [PairingOn.weight] using h
 
+/-- An increasing enumeration does not change the total weighted pairing evaluation. -/
+theorem sum_pairingEvaluation_orderIso
+    {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
+    (s : Statistics) (e : Fin (2 * n) ≃o α) (K : α → α → ℂ) :
+    (∑ p : Pairing n, p.evaluation (p.weight s)
+        (fun a b => K (e.toEquiv a) (e.toEquiv b))) =
+      ∑ p : PairingOn α, p.evaluation (p.weight s) K := by
+  classical
+  let E : Pairing n ≃ PairingOn α := (PairingOn.transportEquiv e.toEquiv).symm
+  calc
+    _ = ∑ p : Pairing n, (E p).evaluation ((E p).weight s) K := by
+      apply Finset.sum_congr rfl
+      intro p _
+      have hp : ∀ i, (E p).partner (e.toEquiv i) = e.toEquiv (p.partner i) := by
+        intro i
+        change (p.transport e.toEquiv.symm).partner (e.toEquiv i) = _
+        simp only [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
+      have h := PairingOn.evaluation_eq_of_partnerEquiv_strictMono s p (E p)
+        e.toEquiv hp e.strictMono (fun a b => K (e.toEquiv a) (e.toEquiv b))
+      simpa only [Equiv.apply_symm_apply] using h
+    _ = _ := Equiv.sum_comp E
+      (fun p : PairingOn α => p.evaluation (p.weight s) K)
+
+/-- Wick expansion on any finite ordered position type. The increasing enumeration
+is used only for the ordered operator list and the first-pair recursion; the
+resulting pairings and contractions live on the original position type. -/
+theorem bloch_de_dominicis_orderIso (data : ExpectationPairingRecursion Operator s)
+    {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
+    (e : Fin (2 * n) ≃o α) (C : α → Operator)
+    (hC : data.admissible n (fun i => C (e.toEquiv i))) :
+    data.expectation (List.ofFn (fun i => C (e.toEquiv i))) =
+      ∑ p : PairingOn α, p.evaluation (p.weight s)
+        (fun a b => data.pairValue (C a) (C b)) := by
+  calc
+    _ = ∑ p : Pairing n, p.evaluation (p.weight s)
+        (fun a b => data.pairValue (C (e.toEquiv a)) (C (e.toEquiv b))) := by
+      simpa only [PairingOn.evaluation] using
+        data.bloch_de_dominicis n (fun i => C (e.toEquiv i)) hC
+    _ = _ := sum_pairingEvaluation_orderIso s e (fun a b => data.pairValue (C a) (C b))
+
 end ExpectationPairingRecursion
 
 end BlochDeDominicis

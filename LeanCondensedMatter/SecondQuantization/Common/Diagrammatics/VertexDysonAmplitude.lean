@@ -9,8 +9,8 @@ set_option linter.style.header false
 # Ordered vertex evaluations and Dyson amplitudes
 
 The scalar vertex evolution and local field contraction are independent inputs.
-Component factorization applies to arbitrary even local leg types. Flattened
-even-width coordinates are used only to compare with finite-position Wick coefficients.
+Component factorization applies to arbitrary even local leg types. The flat comparison
+is retained only for the mixed-time external insertion pairing boundary.
 -/
 
 namespace SecondQuantization
@@ -193,43 +193,43 @@ noncomputable def dysonAmplitudeMultiplicativeWeight [DecidableEq α] [Fintype L
     (fun d => vertexDysonAmplitude g f s field kernel d t)
     (fun d => vertexDysonAmplitude_eq_prod_components heven g f hf s field kernel hc d t)
 
-/-- Sum integrated fixed even-width diagrams by ordered label sequences and flattened pairings.
-Each vertex order contributes the same sum, giving the factorial multiplicity. -/
-theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData
-    {L F : Type*} [Fintype L] {N : ℕ} (r : ℕ) (S : Finset (Fin N))
+/-- Sum integrated diagrams in dependent ordered coordinates. Each vertex order contributes
+the same sum, even when the local leg type depends on the vertex label. -/
+theorem sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData
+    {L F : Type*} [Fintype L] {LocalLeg : L → Type*}
+    [∀ a, Fintype (LocalLeg a)] [∀ a, LinearOrder (LocalLeg a)]
+    {N : ℕ} (S : Finset (Fin N))
     (g : L → ℂ) (f : L → ℝ → ℂ) (s : Statistics)
-    (field : L → Fin (2 * r) → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
-    (∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin (2 * r)) S, vertexDysonAmplitude g f s field kernel d t) =
+    (field : ∀ q, LocalLeg q → ℝ → F) (kernel : F → F → ℂ) (t : ℝ) :
+    (∑ d : VertexDiagram LocalLeg S, vertexDysonAmplitude g f s field kernel d t) =
       (S.card.factorial : ℂ) *
-        ∑ x : Combinatorics.VertexDiagram.FlatOrderedData r L S.card,
+        ∑ x : (Σ q : Fin S.card → L, PairingOn (Lex (Σ i : Fin S.card, LocalLeg (q i)))),
           (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
             intervalIntegral.orderedSimplexIntegral S.card t
               (fun τ => x.2.evaluation (x.2.weight s)
-                (fun a b => kernel (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) a)
-                  (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
+                (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1))) *
                 sequenceTimeFactor f x.1 τ) := by
   classical
-  let A : Combinatorics.VertexDiagram.FlatOrderedData r L S.card → ℂ := fun x =>
-    (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
+  let A : (Σ q : Fin S.card → L, PairingOn (Lex (Σ i : Fin S.card, LocalLeg (q i)))) → ℂ :=
+    fun x => (-1 : ℂ) ^ S.card * (∏ i, g (x.1 i)) *
       intervalIntegral.orderedSimplexIntegral S.card t
         (fun τ => x.2.evaluation (x.2.weight s)
-          (fun a b => kernel (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) a)
-            (FiniteIndex.evenBlockFamily r (fun i l => field (x.1 i) l (τ i)) b)) *
+          (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1))) *
           sequenceTimeFactor f x.1 τ)
   change _ = (S.card.factorial : ℂ) * ∑ x, A x
-  simp_rw [vertexDysonAmplitude, orderedVertexPairingEvaluation_eq_flat r, Finset.mul_sum]
+  simp_rw [vertexDysonAmplitude, Finset.mul_sum]
   rw [Finset.sum_comm]
   calc
-    _ = ∑ order : (Fin S.card ≃ ↥S),
-          ∑ d : Combinatorics.VertexDiagram (fun _ : L => Fin (2 * r)) S, A (Combinatorics.VertexDiagram.orderedFlatDataEquiv r order d) := by
+    _ = ∑ order : Fin S.card ≃ ↥S,
+          ∑ d : VertexDiagram LocalLeg S, A (VertexDiagram.orderedDataEquiv order d) := by
         apply Finset.sum_congr rfl
         intro order _
         apply Finset.sum_congr rfl
         intro d _
         rw [d.vertexWeight_eq_prod_vertexLabel_order g order]
         rfl
-    _ = ∑ _order : (Fin S.card ≃ ↥S), ∑ x, A x :=
-      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (Combinatorics.VertexDiagram.orderedFlatDataEquiv r order) A
+    _ = ∑ _order : Fin S.card ≃ ↥S, ∑ x, A x :=
+      Finset.sum_congr rfl fun order _ => Equiv.sum_comp (VertexDiagram.orderedDataEquiv order) A
     _ = _ := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_equiv (S.orderIsoOfFin rfl).toEquiv,
         Fintype.card_fin]

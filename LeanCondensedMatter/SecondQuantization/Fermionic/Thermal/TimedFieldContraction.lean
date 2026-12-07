@@ -137,31 +137,30 @@ theorem continuous_grandCanonicalTimedFieldPairingEvaluation
     have hb := htime pr.2
     fun_prop)
 
-/-- Grand-canonical finite free-fermion Wick expansion for physical-time fields.
-The time evolution uses `ε`, while the Gibbs distribution and KMS rotation use `ε - μ`.
-This is not a fixed-particle-number canonical Wick theorem. -/
-theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairing
-    (ε : Mode → ℝ) (β μ : ℝ) (n : ℕ) (fields : Fin (2 * n) → TimedField Mode) :
+/-- Grand-canonical free-fermion Wick expansion on an arbitrary finite ordered
+position type of even cardinality. The physical evolution uses `ε`, while
+the Gibbs weight and KMS rotation use `ε - μ`. -/
+theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
+    {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
+    (ε : Mode → ℝ) (β μ : ℝ) (e : Fin (2 * n) ≃o α)
+    (fields : α → TimedField Mode) :
     Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-        (List.prod (List.ofFn (fun p => timedFieldOperator ε (fields p)))) =
-      ∑ pairing : Pairing n,
+        (List.prod (List.ofFn (fun p => timedFieldOperator ε (fields (e.toEquiv p))))) =
+      ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight Common.Statistics.fermion)
-          (fun a b => Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-            ((timedFieldOperator ε (fields a)).comp
-              (timedFieldOperator ε (fields b)))) := by
-  have hgen :=
-    Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pairing
-      Common.Statistics.fermion (fermionEnergy (fun i => ε i - μ)) β n
-      (fun p => timedFieldOperator ε (fields p))
-      (fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields p).label)
-      (fun a b => timedFieldCommutatorCoeff ε (fields a) (fields b))
-      (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields p))
-      (fun a b _ => zetaCommutator_timedFieldOperator ε (fields a) (fields b))
-      (fun p => by
-        simpa [Common.Statistics.zetaInt_fermion] using
-          Complex.one_add_exp_ofReal_ne_zero
-            (Common.FieldLabel.energyShift (fun i => ε i - μ) (fields p).label * β))
-  simpa only [Combinatorics.PairingOn.evaluation] using hgen
+          (fun a b => grandCanonicalTimedFieldPairContraction ε β μ (fields a) (fields b)) := by
+  let data := Common.BlochDeDominicis.finiteGibbsExpectationRecursion
+    Common.Statistics.fermion (fermionEnergy (fun i => ε i - μ)) β
+  have h : data.admissible n (fun p => timedFieldOperator ε (fields (e.toEquiv p))) := by
+    refine ⟨(fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label),
+      (fun a b => timedFieldCommutatorCoeff ε (fields (e.toEquiv a)) (fields (e.toEquiv b))),
+      (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields (e.toEquiv p))),
+      (fun a b _ => zetaCommutator_timedFieldOperator ε (fields (e.toEquiv a)) (fields (e.toEquiv b))), ?_⟩
+    intro p
+    simpa [Common.Statistics.zetaInt_fermion] using
+      Complex.one_add_exp_ofReal_ne_zero
+        (Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label * β)
+  exact data.bloch_de_dominicis_orderIso e (fun p => timedFieldOperator ε (fields p)) h
 
 end Fermionic
 end SecondQuantization

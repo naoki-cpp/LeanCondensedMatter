@@ -26,7 +26,8 @@ noncomputable section
 variable {Mode : Type*}
 
 /-- File-local classical decidable equality for the concrete pair kernel. -/
-local instance instDecidableEqConcreteExpectationRecursion : DecidableEq Mode := Classical.decEq Mode
+local instance (priority := 1) instDecidableEqConcreteExpectationRecursion :
+    DecidableEq Mode := Classical.decEq Mode
 
 namespace FreeThermalField
 
@@ -92,10 +93,7 @@ private noncomputable def concreteGrandCanonicalGibbsPairingRecursion
     simpa only [Statistics.zetaInt_boson, Int.cast_one, one_pow, one_mul] using
       FreeThermalField.grandCanonicalGibbsExpectation_firstPair_recursion ε β μ hpos hsum n C
 
-/-- Grand-canonical free-boson Wick/Bloch--de Dominicis factorization at arbitrary chemical
-potential. The free-field pairing kernel uses `ε - μ`; the abstract recurrence is applied on this
-effective thermal dispersion. This does not assert fixed-particle-number canonical Wick factorization. -/
-theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
+private theorem grandCanonicalGibbsExpectation_eq_sum_pairing_fin
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
     (hsum : ∀ fields : List (FreeThermalField Mode),
       FreeThermalField.orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
@@ -108,6 +106,29 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
             freeThermalPairValue (fun i => ε i - μ) β (C pr.1) (C pr.2) := by
   exact (concreteGrandCanonicalGibbsPairingRecursion ε β μ hpos hsum hZ).bloch_de_dominicis
     n C trivial
+
+/-- Grand-canonical free-boson Wick/Bloch--de Dominicis factorization on arbitrary finite
+ordered positions. The contraction uses the effective thermal dispersion ε - μ. -/
+theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
+    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
+    (hsum : ∀ fields : List (FreeThermalField Mode),
+      FreeThermalField.orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
+    (hZ : grandCanonicalAlgebraicPartition ε β μ ≠ 0)
+    {α : Type*} [Fintype α] [LinearOrder α] {n : ℕ}
+    (e : Fin (2 * n) ≃o α) (C : α → FreeThermalField Mode) :
+    grandCanonicalGibbsExpectation ε β μ
+        (FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i))) =
+      ∑ pairing : PairingOn α,
+        pairing.evaluation (pairing.weight .boson)
+          (fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)) := by
+  let K : α → α → ℂ := fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)
+  change _ = ∑ pairing : PairingOn α, pairing.evaluation (pairing.weight .boson) K
+  have htransport :=
+    Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso .boson e K
+  refine Eq.trans ?_ htransport
+  unfold PairingOn.evaluation
+  exact grandCanonicalGibbsExpectation_eq_sum_pairing_fin ε β μ hpos hsum hZ n
+    (fun i => C (e.toEquiv i))
 
 end
 end Bosonic
