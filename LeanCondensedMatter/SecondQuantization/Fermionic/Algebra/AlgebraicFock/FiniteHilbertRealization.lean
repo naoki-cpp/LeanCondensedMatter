@@ -259,8 +259,7 @@ theorem finiteSecondQuantization_apply_oneParticle {b : OrthonormalBasis Mode â„
       finiteHilbertOneParticleEmbedding b (A v) := by
   change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H A.toLinearMap)
       (finiteHilbertEquiv b.toBasis (oneParticle H v)) = _
-  rw [finiteHilbertOperator_dGamma_oneParticle]
-  rfl
+  exact finiteHilbertOperator_dGamma_oneParticle b.toBasis A.toLinearMap v
 
 /-- Matrix elements on the isometric degree-one sector are the original ones. -/
 theorem inner_finiteSecondQuantization_oneParticle {b : OrthonormalBasis Mode â„‚ H}
