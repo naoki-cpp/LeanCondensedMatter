@@ -204,12 +204,12 @@ theorem ExternalInsertionDiagram.ext {S : Finset (Fin N)}
   rfl
 
 /-- An external-insertion diagram as its two label functions and pairing. -/
-private def ExternalInsertionDiagram.equivData {S : Finset (Fin N)} :
+def ExternalInsertionDiagram.equivData {S : Finset (Fin N)} :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S ≃
-      (Fin (2 * E) → ExternalLabel) ×
-        (↥S → InternalLabel) × Pairing (2 * S.card + E) where
-  toFun d := (d.externalLabel, d.vertexLabel, d.pairing)
-  invFun p := ⟨p.1, p.2.1, p.2.2⟩
+      ((Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel)) ×
+        Pairing (2 * S.card + E) where
+  toFun d := ((d.externalLabel, d.vertexLabel), d.pairing)
+  invFun p := ⟨p.1.1, p.1.2, p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -345,20 +345,10 @@ noncomputable def ExternalInsertionDiagram.vertexDiagramEquiv {S : Finset (Fin N
   let e : Fin (2 * E) ⊕ (Σ _ : ↥S, Fin 4) ≃ Fin (2 * (2 * S.card + E)) :=
     (Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
       (Equiv.sigmaEquivProd ↥S (Fin 4))).trans (externalInsertionLegEquiv E S).symm
-  let f : ExternalInsertionDiagram ExternalLabel InternalLabel E N S ≃
-      (Σ q : (Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel),
-        PairingOn (Fin (2 * E) ⊕ (Σ _ : ↥S, Fin 4))) :=
-    { toFun d := ⟨(d.externalLabel, d.vertexLabel), d.pairing.transport e⟩
-      invFun x := ⟨x.1.1, x.1.2, x.2.transport e.symm⟩
-      left_inv d := ExternalInsertionDiagram.ext rfl rfl
-        (PairingOn.transport_symm_transport d.pairing e)
-      right_inv := by
-        rintro ⟨⟨a, q⟩, P⟩
-        change (⟨(a, q), (P.transport e.symm).transport e⟩ :
-          Σ _ : (Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel),
-            PairingOn (Fin (2 * E) ⊕ (Σ _ : ↥S, Fin 4))) = ⟨(a, q), P⟩
-        rw [PairingOn.transport_symm_transport] }
-  exact f.trans (externalVertexDiagramEquiv (fun _ => Fin 4))
+  exact ExternalInsertionDiagram.equivData.trans
+    ((Equiv.prodCongr (Equiv.refl _) (PairingOn.transportEquiv e)).trans
+      ((Equiv.sigmaEquivProd _ _).symm.trans
+        (externalVertexDiagramEquiv (fun _ => Fin 4))))
 
 /-- The dependent representation preserves the incidence graph, including all
 external vertices. This is a coordinate change, not a change of connectivity. -/
