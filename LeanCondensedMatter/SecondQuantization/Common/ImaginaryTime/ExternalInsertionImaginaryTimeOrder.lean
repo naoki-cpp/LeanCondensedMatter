@@ -657,6 +657,59 @@ noncomputable def externalInsertionEventShuffleOfOrder {E n total : ℕ}
     rw [hleft, hleft]
     exact Sigma.Lex.right _ _ hpq
 
+/-- Legs from distinct events are ordered precisely by their event indices. -/
+theorem externalInsertionEventShuffleOfOrder_lt_iff {E n total : ℕ}
+    (size : ExternalInsertionTimedEvent E n → ℕ)
+    (order : Fin (2 * E + n) ≃ ExternalInsertionTimedEvent E n)
+    (h : (∑ e, size e) = total)
+    (a b : ExternalInsertionTimedEvent E n) (hab : a ≠ b)
+    (p : Fin (size a)) (q : Fin (size b)) :
+    (externalInsertionEventShuffleOfOrder size order h).slotEquiv ⟨a, p⟩ <
+      (externalInsertionEventShuffleOfOrder size order h).slotEquiv ⟨b, q⟩ ↔
+      order.symm a < order.symm b := by
+  obtain ⟨i, rfl⟩ := order.surjective a
+  obtain ⟨j, rfl⟩ := order.surjective b
+  have hij : i ≠ j := fun h => hab (congrArg order h)
+  let e := FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
+    ((Equiv.sum_comp order size).trans h)
+  let f := Equiv.sigmaCongrLeft (β := fun a => Fin (size a)) order
+  change e.symm (toLex (f.symm ⟨order i, p⟩)) <
+    e.symm (toLex (f.symm ⟨order j, q⟩)) ↔
+    order.symm (order i) < order.symm (order j)
+  rw [e.symm.lt_iff_lt, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+  have hp : f.symm ⟨order i, p⟩ = ⟨i, p⟩ := f.symm_apply_apply ⟨i, p⟩
+  have hq : f.symm ⟨order j, q⟩ = ⟨j, q⟩ := f.symm_apply_apply ⟨j, q⟩
+  rw [hp, hq]
+  change Sigma.Lex (· < ·) (fun _ => (· < ·))
+    (⟨i, p⟩ : Σ k : Fin (2 * E + n), Fin (size (order k)))
+    ⟨j, q⟩ ↔ i < j
+  rw [Sigma.Lex.lt_def]
+  simp [hij]
+
+/-- For even interaction blocks and singleton external blocks the atomic
+permutation sign depends only on the relative order of external events,
+regardless of interaction arity or the presence of empty blocks. -/
+theorem externalInsertionEventShuffleOfOrder_sign {E n total : ℕ}
+    (size : ExternalInsertionTimedEvent E n → ℕ)
+    (fixed mixed : Fin (2 * E + n) ≃ ExternalInsertionTimedEvent E n)
+    (h : (∑ e, size e) = total)
+    (hext : ∀ e : Fin (2 * E), size (.inl e) = 1)
+    (heven : ∀ v : Fin n, 2 ∣ size (.inr v)) :
+    Equiv.Perm.sign ((externalInsertionEventShuffleOfOrder size fixed h).ambientRelabel
+      (externalInsertionEventShuffleOfOrder size mixed h)) =
+      (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
+        if fixed.symm (.inl a) < fixed.symm (.inl b) ∧
+          mixed.symm (.inl b) < mixed.symm (.inl a) then 1 else 0) := by
+  classical
+  rw [Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions
+    _ _ (fun e => (fixed.symm e).val) (fun e => (mixed.symm e).val)
+    (fun a b hab p q => externalInsertionEventShuffleOfOrder_lt_iff size fixed h a b hab p q)
+    (fun a b hab p q => externalInsertionEventShuffleOfOrder_lt_iff size mixed h a b hab p q)]
+  congr 1
+  have hv (v : Fin n) : size (.inr v) % 2 = 0 := Nat.mod_eq_zero_of_dvd (heven v)
+  simp_rw [Fintype.sum_sum_type]
+  simp [hext, hv, Fin.lt_def]
+
 /-! The following fixed-width specialization is retained while the downstream
 external-insertion amplitudes still use their original atomic coordinates. -/
 
