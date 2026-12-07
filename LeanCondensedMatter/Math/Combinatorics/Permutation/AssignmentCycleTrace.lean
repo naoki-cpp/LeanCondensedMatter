@@ -141,7 +141,9 @@ private theorem cycleAssignmentKernelSum_finRotate_eq_trace [CommSemiring R] [De
         (fun x => pathKernelWeight K (x 0) (Fin.tail x) (x 0))).symm
       change (∑ x : Fin (n + 1) → ι, pathKernelWeight K (x 0) (Fin.tail x) (x 0)) =
         ∑ p : ι × (Fin n → ι), pathKernelWeight K
-          (Fin.cons p.1 p.2 0) (Fin.tail (Fin.cons p.1 p.2)) (Fin.cons p.1 p.2 0) at h
+          ((Fin.cons p.1 p.2 : Fin (n + 1) → ι) 0)
+          (Fin.tail (Fin.cons p.1 p.2 : Fin (n + 1) → ι))
+          ((Fin.cons p.1 p.2 : Fin (n + 1) → ι) 0) at h
       simpa only [Fin.cons_zero, Fin.tail_cons] using h
     _ = _ := by
       rw [Fintype.sum_prod_type]
@@ -222,7 +224,9 @@ private theorem fullCycle_card_one :
       intro x _ y _
       apply Fin.ext
       omega⟩
-  exact Fintype.card_of_subsingleton defaultCycle
+  letI : Unique {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} :=
+    ⟨defaultCycle, fun σ => Subsingleton.elim σ defaultCycle⟩
+  exact Fintype.card_unique
 
 private theorem assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum [CommSemiring R]
     (K : Matrix ι ι R) (m : ℕ) :
