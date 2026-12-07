@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Ext
@@ -125,6 +126,39 @@ theorem lie_orbitalAngularMomentum_continuum_sign
         (X v).comp ((Complex.I * (ℏ : ℂ)) • Du) := by
   exact lie_orbitalAngularMomentum_of_derivative_localizers
     M X P u v Du Dv (Complex.I * (ℏ : ℂ)) hXu hXv hPu hPv
+
+/-- Localizing the continuum orbital generator by a multiplication operator gives its
+left-localized action with the half-density correction. The supplied derivative-localizers
+represent the directional product rule; no existence or differentiability of the underlying
+diffeomorphism flow is assumed. -/
+theorem orbitalAngularMomentum_symmetrizedLocalization_eq
+    (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
+    (Du Dv : V →ₗ[ℂ] V) (ℏ : ℝ)
+    (hXu : ⁅M, X u⁆ = 0) (hXv : ⁅M, X v⁆ = 0)
+    (hPu : ⁅M, P u⁆ = (Complex.I * (ℏ : ℂ)) • Du)
+    (hPv : ⁅M, P v⁆ = (Complex.I * (ℏ : ℂ)) • Dv) :
+    LinearMap.symmetrizedProduct (K := ℂ) M (orbitalAngularMomentum X P u v) =
+      M.comp (orbitalAngularMomentum X P u v) -
+        (1 / 2 : ℂ) •
+          ((X u).comp ((Complex.I * (ℏ : ℂ)) • Dv) -
+            (X v).comp ((Complex.I * (ℏ : ℂ)) • Du)) := by
+  rw [LinearMap.symmetrizedProduct_eq_mul_sub_half_lie,
+    lie_orbitalAngularMomentum_continuum_sign M X P u v Du Dv ℏ hXu hXv hPu hPv] <;> rfl
+
+/-- Canonical position-momentum commutators identify the orbital generator's infinitesimal
+action on a position component. In orthonormal Cartesian directions the scalars are the
+corresponding metric components times `iℏ`. This is a commutator identity on the algebraic
+domain, not yet a differentiation theorem for finite rotations. -/
+theorem lie_position_orbitalAngularMomentum_of_canonical
+    (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v w : E) (a b : ℂ)
+    (hXu : ⁅X w, X u⁆ = 0) (hXv : ⁅X w, X v⁆ = 0)
+    (hPu : ⁅X w, P u⁆ = a • LinearMap.id)
+    (hPv : ⁅X w, P v⁆ = b • LinearMap.id) :
+    ⁅X w, orbitalAngularMomentum X P u v⁆ = b • X u - a • X v := by
+  rw [lie_orbitalAngularMomentum_of_commutes_position (X w) X P u v hXu hXv,
+    hPu, hPv]
+  ext z
+  simp
 
 end SingleParticle
 end QuantumMechanics
