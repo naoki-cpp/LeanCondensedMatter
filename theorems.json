@@ -9213,7 +9213,7 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.even_card",
-      "Combinatorics.PairingOn.partner_partner"
+      "Combinatorics.PairingOn.partner_invariant_of_closed"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -10073,7 +10073,6 @@
     "dependents": [
       "Combinatorics.Pairing.insertFirstPair_partner_zero",
       "Combinatorics.PairingOn.isSplit_ofSplit",
-      "Combinatorics.PairingOn.ofSplit_reindex",
       "SecondQuantization.Common.ExternalInsertionDiagram.intervalAugmentedPairing_partner_external",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
@@ -10086,11 +10085,10 @@
     "compiledConsumers": [
       "Combinatorics.Pairing.insertFirstPair_partner_zero",
       "Combinatorics.PairingOn.isSplit_ofSplit",
-      "Combinatorics.PairingOn.ofSplit_reindex",
       "SecondQuantization.Common.ExternalInsertionDiagram.intervalAugmentedPairing_partner_external",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10124,7 +10122,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.ofSplit_reindex",
       "SecondQuantization.Common.ExternalInsertionDiagram.intervalAugmentedPairing_partner_interior",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
@@ -10135,11 +10132,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.ofSplit_reindex",
       "SecondQuantization.Common.ExternalInsertionDiagram.intervalAugmentedPairing_partner_interior",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split.0.Combinatorics.PairingOn.ofSplit_pairEndpointEquiv_partner"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10177,8 +10173,8 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.ext",
-      "Combinatorics.PairingOn.ofSplit_partner_inl",
-      "Combinatorics.PairingOn.ofSplit_partner_inr",
+      "Combinatorics.PairingOn.sumCongr_partner_inl",
+      "Combinatorics.PairingOn.sumCongr_partner_inr",
       "Combinatorics.PairingOn.transport_partner"
     ],
     "crossModuleDirectWrapper": false,
@@ -10385,6 +10381,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop),\n  (∀ (x : α), p x → p (P.partner x)) → ∀ (x : α), p x ↔ p (P.partner x)",
+    "standardAxioms": [
+      "Quot.sound"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.partner_invariant_of_closed",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
+    "externalAxioms": [],
+    "docString": "For an involutive partner map, forward closure of a predicate is already invariance. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.even_card_of_partner_mem",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction.0.Combinatorics.range_partner_invariant"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.partner_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.even_card_of_partner_mem",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction.0.Combinatorics.range_partner_invariant"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Quot.sound"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] (source : Combinatorics.PairingOn α)\n  (target : Combinatorics.PairingOn β) (f : α → β),\n  (∀ (i : α), target.partner (f i) = f (source.partner i)) →\n    ∀ (pr : source.NormalizedPair), target.partner (f (↑pr).1) = f (↑pr).2",
     "standardAxioms": [
       "Classical.choice",
@@ -10449,15 +10487,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.Pairing.crossingsWithFirstPair_mod_two",
-      "Combinatorics.PairingOn.even_card_of_partner_mem",
       "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
       "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
+      "Combinatorics.PairingOn.partner_invariant_of_closed",
       "SecondQuantization.Common.ExternalInsertionDiagram.cutComponent_external_card_odd",
       "SecondQuantization.Common.ExternalInsertionDiagram.isInteriorLeg_partner_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction.0.Combinatorics.range_partner_invariant",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.exists_mem_pairs_inl_inl_of_not_isBipartite"
     ],
     "dependencies": [],
@@ -10465,18 +10502,17 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.Pairing.crossingsWithFirstPair_mod_two",
-      "Combinatorics.PairingOn.even_card_of_partner_mem",
       "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
       "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
+      "Combinatorics.PairingOn.partner_invariant_of_closed",
       "SecondQuantization.Common.ExternalInsertionDiagram.cutComponent_external_card_odd",
       "SecondQuantization.Common.ExternalInsertionDiagram.isInteriorLeg_partner_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction.0.Combinatorics.range_partner_invariant",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.exists_mem_pairs_inl_inl_of_not_isBipartite"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Quot.sound"
     ],
@@ -11282,7 +11318,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -11294,15 +11330,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.ofSplit_partner_inl"
+      "Combinatorics.PairingOn.ofSplit_partner_inl",
+      "Combinatorics.PairingOn.ofSplit_reindex"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.ofSplit_partner_inl"
+      "Combinatorics.PairingOn.ofSplit_partner_inl",
+      "Combinatorics.PairingOn.ofSplit_reindex"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -11322,7 +11360,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -11334,15 +11372,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.ofSplit_partner_inr"
+      "Combinatorics.PairingOn.ofSplit_partner_inr",
+      "Combinatorics.PairingOn.ofSplit_reindex"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.ofSplit_partner_inr"
+      "Combinatorics.PairingOn.ofSplit_partner_inr",
+      "Combinatorics.PairingOn.ofSplit_reindex"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -118723,7 +118763,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (s : SecondQuantization.Common.Statistics)\n  (energy : Config → ℝ) (β : ℝ) (n : ℕ)\n  (C :\n    Fin (2 * n) → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),\n  (∀ (i : Fin (2 * n)),\n      (SecondQuantization.Common.heisenbergEvolve energy (-β)) (C i) = Complex.exp ↑(q i * -β) • C i) →\n    (∀ (i j : Fin (2 * n)), i ≠ j → ((ScalarExchange.zetaCommutator ↑s.zetaInt) (C i)) (C j) = c i j • LinearMap.id) →\n      (∀ (i : Fin (2 * n)), 1 - ↑s.zetaInt * Complex.exp ↑(q i * β) ≠ 0) →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (List.ofFn C).prod =\n          ∑ pairing,\n            Combinatorics.PairingOn.weight s pairing *\n              ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n                SecondQuantization.Common.finiteGibbsExpectation energy β (C pr.1 ∘ₗ C pr.2)",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (s : SecondQuantization.Common.Statistics)\n  (energy : Config → ℝ) (β : ℝ) (n : ℕ)\n  (C :\n    Fin (2 * n) → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),\n  (∀ (i : Fin (2 * n)),\n      (SecondQuantization.Common.heisenbergEvolve energy (-β)) (C i) = Complex.exp ↑(q i * -β) • C i) →\n    (∀ (i j : Fin (2 * n)), i ≠ j → ((ScalarExchange.zetaCommutator ↑s.zetaInt) (C i)) (C j) = c i j • 1) →\n      (∀ (i : Fin (2 * n)), 1 - ↑s.zetaInt * Complex.exp ↑(q i * β) ≠ 0) →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (List.ofFn C).prod =\n          ∑ pairing,\n            Combinatorics.PairingOn.weight s pairing *\n              ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n                SecondQuantization.Common.finiteGibbsExpectation energy β (C pr.1 * C pr.2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135235,7 +135275,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ c1j : ℂ)\n  (C1 Cj : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    ((ScalarExchange.zetaCommutator ζ) C1) Cj = c1j • LinearMap.id →\n      1 - ζ * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 ∘ₗ Cj) = c1j / (1 - ζ * Complex.exp ↑(q1 * β))",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ c1j : ℂ)\n  (C1 Cj : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    ((ScalarExchange.zetaCommutator ζ) C1) Cj = c1j • 1 →\n      1 - ζ * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * Cj) = c1j / (1 - ζ * Complex.exp ↑(q1 * β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135426,7 +135466,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  SecondQuantization.Common.finiteGibbsExpectation energy β A =\n    (LinearMap.trace ℂ (SecondQuantization.Common.AlgebraicFock Config))\n        (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ A) /\n      (LinearMap.trace ℂ (SecondQuantization.Common.AlgebraicFock Config))\n        (SecondQuantization.Common.diagonalEvolution energy (-β))",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  SecondQuantization.Common.finiteGibbsExpectation energy β A =\n    (LinearMap.trace ℂ (SecondQuantization.Common.AlgebraicFock Config))\n        (SecondQuantization.Common.diagonalEvolution energy (-β) * A) /\n      (LinearMap.trace ℂ (SecondQuantization.Common.AlgebraicFock Config))\n        (SecondQuantization.Common.diagonalEvolution energy (-β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135483,7 +135523,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ)\n  (ζ c12 c13 c14 : ℂ)\n  (C1 C2 C3 C4 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    C1 ∘ₗ C2 - ζ • C2 ∘ₗ C1 = c12 • LinearMap.id →\n      C1 ∘ₗ C3 - ζ • C3 ∘ₗ C1 = c13 • LinearMap.id →\n        C1 ∘ₗ C4 - ζ • C4 ∘ₗ C1 = c14 • LinearMap.id →\n          ζ ^ 2 = 1 →\n            1 - ζ * Complex.exp ↑(q1 * β) ≠ 0 →\n              SecondQuantization.Common.finiteGibbsExpectation energy β (C1 ∘ₗ C2 ∘ₗ C3 ∘ₗ C4) =\n                SecondQuantization.Common.finiteGibbsExpectation energy β (C1 ∘ₗ C2) *\n                      SecondQuantization.Common.finiteGibbsExpectation energy β (C3 ∘ₗ C4) +\n                    ζ * SecondQuantization.Common.finiteGibbsExpectation energy β (C1 ∘ₗ C3) *\n                      SecondQuantization.Common.finiteGibbsExpectation energy β (C2 ∘ₗ C4) +\n                  SecondQuantization.Common.finiteGibbsExpectation energy β (C1 ∘ₗ C4) *\n                    SecondQuantization.Common.finiteGibbsExpectation energy β (C2 ∘ₗ C3)",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ)\n  (ζ c12 c13 c14 : ℂ)\n  (C1 C2 C3 C4 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    C1 * C2 - ζ • (C2 * C1) = c12 • 1 →\n      C1 * C3 - ζ • (C3 * C1) = c13 • 1 →\n        C1 * C4 - ζ • (C4 * C1) = c14 • 1 →\n          ζ ^ 2 = 1 →\n            1 - ζ * Complex.exp ↑(q1 * β) ≠ 0 →\n              SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * (C2 * (C3 * C4))) =\n                SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * C2) *\n                      SecondQuantization.Common.finiteGibbsExpectation energy β (C3 * C4) +\n                    ζ * SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * C3) *\n                      SecondQuantization.Common.finiteGibbsExpectation energy β (C2 * C4) +\n                  SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * C4) *\n                    SecondQuantization.Common.finiteGibbsExpectation energy β (C2 * C3)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135606,7 +135646,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.zetaCommutator ζ) C1) p.1 = p.2 • LinearMap.id) →\n      1 - ζ ^ l.length * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 ∘ₗ (List.map Prod.fst l).prod) =\n          (∑ j,\n              ζ ^ ↑j * l[↑j].2 *\n                SecondQuantization.Common.finiteGibbsExpectation energy β (List.map Prod.fst (l.eraseIdx ↑j)).prod) /\n            (1 - ζ ^ l.length * Complex.exp ↑(q1 * β))",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.zetaCommutator ζ) C1) p.1 = p.2 • 1) →\n      1 - ζ ^ l.length * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * (List.map Prod.fst l).prod) =\n          (∑ j,\n              ζ ^ ↑j * l[↑j].2 *\n                SecondQuantization.Common.finiteGibbsExpectation energy β (List.map Prod.fst (l.eraseIdx ↑j)).prod) /\n            (1 - ζ ^ l.length * Complex.exp ↑(q1 * β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167511,7 +167551,7 @@
       "Combinatorics.PairingOn.restrictAlongInjection_partner"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.partner_partner"
+      "Combinatorics.PairingOn.partner_invariant_of_closed"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
