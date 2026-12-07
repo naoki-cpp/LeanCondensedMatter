@@ -42,6 +42,32 @@ noncomputable def finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
         polarFourierZerothAngularKernel (p * radius / hbar)
 
+/-- A continuous radial weight can be integrated against the R/A resolvent difference
+by subtracting its two causal moments. This covers all finite-cutoff angular harmonics. -/
+theorem finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) (weight : ℝ → ℂ) (hweight : Continuous weight) :
+    (∫ p in (0 : ℝ)..pMax, weight p *
+      ((finiteCutoffContinuumBornDysonDenominator
+        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
+       (finiteCutoffContinuumBornDysonDenominator
+        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)) =
+      (∫ p in (0 : ℝ)..pMax, weight p *
+        (finiteCutoffContinuumBornDysonDenominator
+          .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) -
+      ∫ p in (0 : ℝ)..pMax, weight p *
+        (finiteCutoffContinuumBornDysonDenominator
+          .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
+  have hc (side : SpectralSide) : Continuous (fun p : ℝ => weight p *
+      (finiteCutoffContinuumBornDysonDenominator
+        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) :=
+    hweight.mul (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+      side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)
+  simp_rw [mul_sub]
+  exact intervalIntegral.integral_sub
+    ((hc .retarded).intervalIntegrable 0 pMax) ((hc .advanced).intervalIntegrable 0 pMax)
+
 /-- Differentiation in the signed radial coordinate commutes with the
 regulated scalar Green Fourier integral; the resulting channel is K₁. -/
 theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
