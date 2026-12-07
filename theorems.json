@@ -8747,50 +8747,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] {δ : Type u_4} [inst_3 : Fintype δ] [inst_4 : LinearOrder δ]\n  (pairing : Combinatorics.PairingOn α) (localPairing : Combinatorics.PairingOn δ)\n  (e : (B : ι) × F B ≃ pairing.NormalizedPair) (B : ι) (localEquiv : localPairing.NormalizedPair ≃ F B)\n  (position : δ → α),\n  StrictMono position →\n    (∀ (pr : localPairing.NormalizedPair), ↑(e ⟨B, localEquiv pr⟩) = (position (↑pr).1, position (↑pr).2)) →\n      pairing.componentCrossingCount e B B = localPairing.crossingCount",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.componentCrossingCount_self_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
-    "externalAxioms": [],
-    "docString": "The diagonal component crossing count agrees with a local pairing's crossing count when\nthe component equivalence maps local normalized pairs by a strictly monotone ambient position\nmap. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] (pairing : Combinatorics.PairingOn α) (e : (B : ι) × F B ≃ pairing.NormalizedPair)\n  (B C : ι), pairing.componentGeometricCrossingCount e B C = pairing.componentGeometricCrossingCount e C B",
     "standardAxioms": [
@@ -8811,61 +8767,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] (pairing : Combinatorics.PairingOn α) (e : (B : ι) × F B ≃ pairing.NormalizedPair)\n  (B C : ι),\n  pairing.componentGeometricCrossingCount e B C =\n    pairing.componentCrossingCount e B C + pairing.componentCrossingCount e C B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
-    "externalAxioms": [],
-    "docString": "The geometric crossing count between two components is the sum of its two orientations. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_comm",
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions"
-    ],
-    "dependencies": [
-      "Combinatorics.sum_sum_crosses_oriented_add"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_comm",
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
-      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8903,7 +8809,8 @@
       "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
+      "Combinatorics.sum_sum_crosses_oriented_add"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -9105,7 +9012,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] [inst_3 : Fintype ι] {δ : ι → Type u_4} [inst_4 : (B : ι) → Fintype (δ B)]\n  [inst_5 : (B : ι) → LinearOrder (δ B)] (pairing : Combinatorics.PairingOn α)\n  (localPairing : (B : ι) → Combinatorics.PairingOn (δ B)) (e : (B : ι) × F B ≃ pairing.NormalizedPair)\n  (localEquiv : (B : ι) → (localPairing B).NormalizedPair ≃ F B) (position : (B : ι) → δ B → α),\n  (∀ (B : ι), StrictMono (position B)) →\n    (∀ (B : ι) (pr : (localPairing B).NormalizedPair),\n        ↑(e ⟨B, (localEquiv B) pr⟩) = (position B (↑pr).1, position B (↑pr).2)) →\n      pairing.crossingCount = ∑ B, (localPairing B).crossingCount + pairing.interComponentCrossingCount e",
+    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype ι] {δ : ι → Type u_4}\n  [inst_3 : (B : ι) → Fintype (δ B)] [inst_4 : (B : ι) → LinearOrder (δ B)] (pairing : Combinatorics.PairingOn α)\n  (localPairing : (B : ι) → Combinatorics.PairingOn (δ B))\n  (e : (B : ι) × (localPairing B).NormalizedPair ≃ pairing.NormalizedPair) (position : (B : ι) → δ B → α),\n  (∀ (B : ι), StrictMono (position B)) →\n    (∀ (B : ι) (pr : (localPairing B).NormalizedPair), ↑(e ⟨B, pr⟩) = (position B (↑pr).1, position B (↑pr).2)) →\n      pairing.crossingCount = ∑ B, (localPairing B).crossingCount + pairing.interComponentCrossingCount e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9120,7 +9027,7 @@
     "name": "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
     "externalAxioms": [],
-    "docString": "The crossing count of a pairing assembled from order-preserving local pairings is\nthe sum of the local crossing counts and the residual crossings between components.\nThe normalized-pair decomposition may use arbitrary component fibers. ",
+    "docString": "The crossing count of a pairing assembled from order-preserving local pairings is\nthe sum of the local crossing counts and the residual crossings between components.\nThe component equivalence is indexed directly by the local normalized pairs. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -9128,8 +9035,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod_components"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.componentCrossingCount_self_eq",
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
+      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
       "Combinatorics.finset_sum_sum_eq_sum_diag_add_sum_offDiag"
     ],
     "crossModuleDirectWrapper": false,
@@ -9274,7 +9181,6 @@
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add",
       "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
       "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter",
       "Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq",
@@ -9773,7 +9679,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude.0.SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add",
       "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
       "Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq_of_order"
     ],
@@ -11717,8 +11622,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.componentCrossingCount_self_eq",
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "dependencies": [
@@ -11728,8 +11633,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.componentCrossingCount_self_eq",
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "compiledConsumerCount": 3,
@@ -16659,7 +16564,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add",
+      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "dependencies": [
@@ -16668,7 +16573,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_eq_oriented_add",
+      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "compiledConsumerCount": 2,
