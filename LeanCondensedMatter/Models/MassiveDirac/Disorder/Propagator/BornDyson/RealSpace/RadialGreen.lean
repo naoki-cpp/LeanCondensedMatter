@@ -268,21 +268,15 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKern
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonRadialGreenScalarKernel
             side v m probeEnergy broadening disorderStrength hbar pMax radius p := by
-  change (InternalSpace.pauliScalarCoefficient)
-    (fun i j => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-      ∫ p in (0 : ℝ)..pMax, finiteCutoffContinuumBornDysonRadialGreenEntryKernel
-        side v m probeEnergy broadening disorderStrength hbar pMax radius p i j) = _
-  refine (LinearMap.prefactor_entrywise_intervalIntegral
+  exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := InternalSpace.pauliScalarCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
     (kernel := fun p i j => finiteCutoffContinuumBornDysonRadialGreenEntryKernel
       side v m probeEnergy broadening disorderStrength hbar pMax radius p i j)
-    (hkernel := fun i j =>
-      intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
-        side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax i j)).trans ?_
-  exact congrArg (fun f : ℝ → ℂ =>
-    (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * ∫ p in (0 : ℝ)..pMax, f p)
-    (funext fun p => finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoefficient
+    (hkernel := intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
+      side v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax)
+    (hpoint := fun p => finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoefficient
       side v m probeEnergy broadening disorderStrength hbar pMax radius p)
 
 /-- In the finite-broadening finite-cutoff regime, every radial Green Pauli component is the momentum
@@ -298,21 +292,15 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKerne
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonRadialGreenPauliKernel
             axis side v m probeEnergy broadening disorderStrength hbar pMax radius p := by
-  change ((LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient)
-    (fun i j => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-      ∫ p in (0 : ℝ)..pMax, finiteCutoffContinuumBornDysonRadialGreenEntryKernel
-        side v m probeEnergy broadening disorderStrength hbar pMax radius p i j) = _
-  refine (LinearMap.prefactor_entrywise_intervalIntegral
+  exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
     (kernel := fun p i j => finiteCutoffContinuumBornDysonRadialGreenEntryKernel
       side v m probeEnergy broadening disorderStrength hbar pMax radius p i j)
-    (hkernel := fun i j =>
-      intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
-        side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax i j)).trans ?_
-  exact congrArg (fun f : ℝ → ℂ =>
-    (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * ∫ p in (0 : ℝ)..pMax, f p)
-    (funext fun p => finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient
+    (hkernel := intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
+      side v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax)
+    (hpoint := fun p => finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient
       axis side v m probeEnergy broadening disorderStrength hbar pMax radius p)
 
 /-- Reversing the radial real-space coordinate conjugates the massive-Dirac Green matrix by

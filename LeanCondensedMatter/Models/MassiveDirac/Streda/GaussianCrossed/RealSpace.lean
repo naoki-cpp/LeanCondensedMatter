@@ -675,21 +675,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoeffici
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
             source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
-  change (InternalSpace.pauliScalarCoefficient)
-    (fun i j => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-      ∫ p in (0 : ℝ)..pMax, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-        source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) = _
-  refine (LinearMap.prefactor_entrywise_intervalIntegral
+  exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := InternalSpace.pauliScalarCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
     (kernel := fun p i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
       source v m probeEnergy broadening disorderStrength hbar pMax radius p i j)
-    (hkernel := fun i j =>
-      intervalIntegrable_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-        source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax i j)).trans ?_
-  exact congrArg (fun f : ℝ → ℂ =>
-    (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * ∫ p in (0 : ℝ)..pMax, f p)
-    (funext fun p => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient
+    (hkernel := intervalIntegrable_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax)
+    (hpoint := fun p => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient
       source v m probeEnergy broadening disorderStrength hbar pMax radius p)
 
 /-- In the finite-broadening finite-cutoff regime, every radial Gaussian-crossed current Pauli component
@@ -706,21 +700,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
             axis source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
-  change ((LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient)
-    (fun i j => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-      ∫ p in (0 : ℝ)..pMax, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-        source v m probeEnergy broadening disorderStrength hbar pMax radius p i j) = _
-  refine (LinearMap.prefactor_entrywise_intervalIntegral
+  exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
     (kernel := fun p i j => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
       source v m probeEnergy broadening disorderStrength hbar pMax radius p i j)
-    (hkernel := fun i j =>
-      intervalIntegrable_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-        source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax i j)).trans ?_
-  exact congrArg (fun f : ℝ → ℂ =>
-    (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * ∫ p in (0 : ℝ)..pMax, f p)
-    (funext fun p => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient
+    (hkernel := intervalIntegrable_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax)
+    (hpoint := fun p => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient
       axis source v m probeEnergy broadening disorderStrength hbar pMax radius p)
 
 end
