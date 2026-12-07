@@ -62,33 +62,18 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     let mapPair := pairing.eraseZeroPairEmbedding
     have hAimage : A = pairing.eraseZeroPair.pairs.image mapPair :=
       pairing.pairs_erase_firstPair_eq_image
-    apply Finset.card_bij
-      (i := fun PQ _ => (mapPair PQ.1, mapPair PQ.2))
-    · rintro ⟨P, Q⟩ hPQ
-      simp only [Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product] at hPQ ⊢
-      obtain ⟨⟨hP, hQ⟩, hcross⟩ := hPQ
-      refine ⟨⟨?_, ?_⟩, ?_⟩
-      · rw [hAimage]
-        exact Finset.mem_image.2 ⟨P, hP, rfl⟩
-      · rw [hAimage]
-        exact Finset.mem_image.2 ⟨Q, hQ, rfl⟩
-      · exact (crosses_map_iff
+    simp_rw [hcount, Finset.card_filter]
+    rw [hAimage, Finset.sum_image]
+    · refine Finset.sum_congr rfl fun P _ => ?_
+      rw [Finset.sum_image]
+      · refine Finset.sum_congr rfl fun Q _ => ?_
+        exact if_congr (crosses_map_iff
           (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
-          pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).2 hcross
-    · rintro ⟨P, Q⟩ _ ⟨P', Q'⟩ _ h
-      exact Prod.ext (mapPair.injective (congrArg Prod.fst h))
-        (mapPair.injective (congrArg Prod.snd h))
-    · rintro ⟨p, q⟩ hpq
-      simp only [Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product] at hpq
-      obtain ⟨⟨hp, hq⟩, hcross⟩ := hpq
-      rw [hAimage] at hp hq
-      obtain ⟨P, hP, rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨Q, hQ, rfl⟩ := Finset.mem_image.mp hq
-      refine ⟨(P, Q), ?_, rfl⟩
-      simp only [Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product]
-      exact ⟨⟨hP, hQ⟩, (crosses_map_iff
-        (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
-        pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).1 hcross⟩
+          pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).symm rfl rfl
+      · intro p _ q _ h
+        exact mapPair.injective h
+    · intro p _ q _ h
+      exact mapPair.injective h
   rw [hsum', ← hAcross, PairingOn.crossingCount, hbij]
   omega
 
