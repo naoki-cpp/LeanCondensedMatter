@@ -244,7 +244,6 @@ private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #
 ]
 
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
-  let pictureModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
   let freeModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
   let adjointConjugationModule := `LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
   let traceClassOpsModule :=
@@ -252,7 +251,12 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   #[
     { declaration := `QuantumTheory.LinearResponse.heisenbergObservable, moduleName := freeModule },
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator, moduleName := freeModule },
-    { declaration := `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_heisenberg, moduleName := pictureModule },
+    { declaration := `QuantumTheory.DensityOperator.expectation_unitaryConjugate,
+      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation },
+    { declaration := `QuantumTheory.unitaryConjugate_pure,
+      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Pure },
+    { declaration := `QuantumTheory.IsPureDensity.unitaryConjugate,
+      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Pure },
     { declaration := `ContinuousLinearMap.adjointConjugate, moduleName := adjointConjugationModule },
     { declaration := `ContinuousLinearMap.adjointConjugate_rankOne, moduleName := adjointConjugationModule },
     { declaration := `Module.End.eigenspace_conj, moduleName := `LeanCondensedMatter.Math.LinearAlgebra.Eigenspace.Conjugation },

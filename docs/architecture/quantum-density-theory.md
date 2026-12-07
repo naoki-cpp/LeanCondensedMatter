@@ -80,7 +80,8 @@ The density layer proves that `pure ψ` is invariant under a unit-modulus global
 two normalized representatives give the same density operator exactly when they differ by such a
 phase. Purity is expressed by `IsPureDensity`, not a separate state type.
 Unitary density evolution preserves purity and commutes with the rank-one embedding
-(`evolveDensityOperator_pure`).
+(`unitaryConjugate_pure` and `IsPureDensity.unitaryConjugate`), independently of the
+Hamiltonian generating the unitary.
 
 ## Density-state expectations
 

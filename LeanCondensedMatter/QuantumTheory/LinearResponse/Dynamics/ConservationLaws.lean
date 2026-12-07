@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.PictureEquivalence
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
 
@@ -57,7 +57,8 @@ theorem expectation_evolveDensityOperator_eq_of_commute_hamiltonian
     (ρ : DensityOperator H) (A : H →L[ℂ] H)
     (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     (evolveDensityOperator system ρ t).expectation A = ρ.expectation A := by
-  rw [expectation_evolveDensityOperator_eq_heisenberg system,
+  rw [evolveDensityOperator, DensityOperator.expectation_unitaryConjugate,
+    ← heisenbergEvolution_apply (freePropagatorGroup system) t A,
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA t]
 
 /-- The Hamiltonian expectation is conserved in every density state. -/
@@ -92,8 +93,10 @@ theorem isStationary_toNormalizedExpectation_of_commute_hamiltonian
   intro t A
   rw [DensityOperator.toNormalizedExpectation_apply,
     DensityOperator.toNormalizedExpectation_apply]
-  rw [← expectation_evolveDensityOperator_eq_heisenberg system ρ A t]
-  rw [evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ t]
+  rw [heisenbergEvolution_apply,
+    ← ρ.expectation_unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t)) A]
+  exact congrArg (fun σ : DensityOperator H => σ.expectation A)
+    (evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ t)
 
 /-- A normalized real-energy eigenvector supplies a stationary physical
 rank-one density expectation, including on non-self-adjoint operators. -/
