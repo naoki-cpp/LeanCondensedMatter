@@ -102,27 +102,20 @@ theorem orderedVertexPairingEvaluation_eq_flat {Label Field : Type*} {N : ℕ}
     · change (FiniteIndex.evenBlockEquiv r n p).1 = (FiniteIndex.evenBlockEquiv r n q).1 at h
       rw [h]
       exact Sigma.Lex.right _ _ hl
-  let v : Fin (2 * (r * S.card)) → Fin (2 * (r * S.card)) → ℂ :=
-    fun a b => kernel
-      (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
-      (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)
+  let p := (VertexDiagram.orderedDataEquiv order d).2
+  let K : Lex (Σ _ : Fin S.card, Fin (2 * r)) →
+      Lex (Σ _ : Fin S.card, Fin (2 * r)) → ℂ :=
+    fun a b => kernel (field (d.vertexLabel (order a.1)) a.2 (τ a.1))
+      (field (d.vertexLabel (order b.1)) b.2 (τ b.1))
+  change p.evaluation (p.weight s) K =
+    (d.pairingInOrder r order).evaluation ((d.pairingInOrder r order).weight s)
+      (fun a b => K (e S.card a) (e S.card b))
   symm
-  calc
-    (d.pairingInOrder r order).evaluation ((d.pairingInOrder r order).weight s) v =
-        (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
-          (((VertexDiagram.orderedDataEquiv order) d).2.weight s)
-          (fun a b => v ((e S.card).symm a) ((e S.card).symm b)) := by
-      refine BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono s _ _
-        (e S.card) ?_ (hmono S.card) v
-      intro p
-      exact ((e S.card).apply_symm_apply (((VertexDiagram.orderedDataEquiv order) d).2.partner (e S.card p))).symm
-    _ = orderedVertexPairingEvaluation s field kernel d order τ := by
-      unfold orderedVertexPairingEvaluation
-      apply congrArg (fun K => (((VertexDiagram.orderedDataEquiv order) d).2).evaluation
-        (((VertexDiagram.orderedDataEquiv order) d).2.weight s) K)
-      funext a b
-      simp only [v, e, FiniteIndex.evenBlockFamily, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
-      rfl
+  simpa only [Equiv.apply_symm_apply] using
+    (BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono s
+      (d.pairingInOrder r order) p (e S.card)
+      (fun i => ((e S.card).apply_symm_apply (p.partner (e S.card i))).symm)
+      (hmono S.card) (fun a b => K (e S.card a) (e S.card b)))
 
 variable {α Label Field : Type*} {Leg : Label → Type*}
   [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
