@@ -72,21 +72,12 @@ private theorem sum_singleCycleContribution_assignments_eq_pow_mul_assignmentSin
       singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) =
       ζ ^ (m - 1) * assignmentSingleCycleContributionOne K m := by
   classical
-  rw [assignmentSingleCycleContributionOne]
-  calc
-    (∑ x : Fin m → ι,
-        singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) =
-        ∑ x : Fin m → ι,
-          ζ ^ ((Finset.univ : Finset (Fin m)).card - 1) *
-            singleCycleContribution (1 : R) (fun a b : Fin m => K (x a) (x b)) Finset.univ := by
-      apply Finset.sum_congr rfl
-      intro x _
-      exact singleCycleContribution_factor_exchangeWeight ζ
-        (fun a b : Fin m => K (x a) (x b)) Finset.univ
-    _ = ζ ^ (m - 1) *
-        ∑ x : Fin m → ι,
-          singleCycleContribution (1 : R) (fun a b : Fin m => K (x a) (x b)) Finset.univ := by
-      simp [Finset.mul_sum]
+  rw [assignmentSingleCycleContributionOne, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  simpa only [Finset.card_univ, Fintype.card_fin] using
+    singleCycleContribution_factor_exchangeWeight ζ
+      (fun a b : Fin m => K (x a) (x b)) Finset.univ
 
 private noncomputable def cycleAssignmentKernelSum [CommSemiring R]
     (K : Matrix ι ι R) {m : ℕ} (σ : Equiv.Perm (Fin m)) : R :=
@@ -117,22 +108,14 @@ private theorem pathKernelSum_succ [CommSemiring R]
     (K : Matrix ι ι R) (n : ℕ) (a b : ι) :
     pathKernelSum K (n + 1) a b = ∑ c : ι, K a c * pathKernelSum K n c b := by
   classical
-  rw [pathKernelSum]
+  change (∑ v : Fin (n + 1) → ι, pathKernelWeight K a v b) = _
   calc
-    (∑ v : Fin (n + 1) → ι, pathKernelWeight K a v b) =
-        ∑ p : ι × (Fin n → ι), pathKernelWeight K a (Fin.cons p.1 p.2) b := by
-      exact (Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
+    _ = ∑ p : ι × (Fin n → ι), pathKernelWeight K a (Fin.cons p.1 p.2) b :=
+      (Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
         (fun v => pathKernelWeight K a v b)).symm
-    _ = ∑ p : ι × (Fin n → ι), K a p.1 * pathKernelWeight K p.1 p.2 b := by
-      apply Finset.sum_congr rfl
-      intro p _
-      exact pathKernelWeight_cons K a p.1 b p.2
-    _ = ∑ c : ι, ∑ v : Fin n → ι, K a c * pathKernelWeight K c v b := by
+    _ = _ := by
       rw [Fintype.sum_prod_type]
-    _ = ∑ c : ι, K a c * pathKernelSum K n c b := by
-      apply Finset.sum_congr rfl
-      intro c _
-      rw [pathKernelSum, Finset.mul_sum]
+      simp_rw [pathKernelWeight_cons, pathKernelSum, Finset.mul_sum]
 
 private theorem pathKernelSum_eq_pow [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R) (n : ℕ) (a b : ι) :
@@ -153,25 +136,16 @@ private theorem cycleAssignmentKernelSum_finRotate_eq_trace [CommSemiring R] [De
   rw [cycleAssignmentKernelSum]
   simp_rw [cycleKernelWeight_finRotate]
   calc
-    (∑ x : Fin (n + 1) → ι, pathKernelWeight K (x 0) (Fin.tail x) (x 0)) =
-        ∑ p : ι × (Fin n → ι),
-          pathKernelWeight K
-            (((Fin.consEquiv (fun _ : Fin (n + 1) => ι)) p) 0)
-            (Fin.tail ((Fin.consEquiv (fun _ : Fin (n + 1) => ι)) p))
-            (((Fin.consEquiv (fun _ : Fin (n + 1) => ι)) p) 0) := by
-      exact (Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
-        (fun x => pathKernelWeight K (x 0) (Fin.tail x) (x 0))).symm
     _ = ∑ p : ι × (Fin n → ι), pathKernelWeight K p.1 p.2 p.1 := by
-      apply Finset.sum_congr rfl
-      intro p _
-      have hp :
-          (Fin.consEquiv (fun _ : Fin (n + 1) => ι)) p =
-            (Fin.cons p.1 p.2 : Fin (n + 1) → ι) := rfl
-      rw [hp, Fin.cons_zero, Fin.tail_cons]
-    _ = ∑ a : ι, pathKernelSum K n a a := by
+      have h := (Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
+        (fun x => pathKernelWeight K (x 0) (Fin.tail x) (x 0))).symm
+      change (∑ x : Fin (n + 1) → ι, pathKernelWeight K (x 0) (Fin.tail x) (x 0)) =
+        ∑ p : ι × (Fin n → ι), pathKernelWeight K
+          (Fin.cons p.1 p.2 0) (Fin.tail (Fin.cons p.1 p.2)) (Fin.cons p.1 p.2 0) at h
+      simpa only [Fin.cons_zero, Fin.tail_cons] using h
+    _ = _ := by
       rw [Fintype.sum_prod_type]
-      rfl
-    _ = Matrix.trace (K ^ (n + 1)) := by
+      change (∑ a : ι, pathKernelSum K n a a) = _
       simp_rw [pathKernelSum_eq_pow]
       rfl
 
@@ -235,12 +209,7 @@ private theorem cycleAssignmentKernelSum_fullCycle_one [CommSemiring R] [Decidab
     (K : Matrix ι ι R)
     (σ : {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))}) :
     cycleAssignmentKernelSum K σ.1 = Matrix.trace (K ^ 1) := by
-  have hσ : σ.1 = finRotate 1 := by
-    apply Equiv.ext
-    intro x
-    apply Fin.ext
-    omega
-  rw [hσ]
+  rw [show σ.1 = finRotate 1 from Subsingleton.elim _ _]
   simpa using cycleAssignmentKernelSum_finRotate_eq_trace K 0
 
 private theorem fullCycle_card_one :
@@ -253,15 +222,7 @@ private theorem fullCycle_card_one :
       intro x _ y _
       apply Fin.ext
       omega⟩
-  letI : Unique {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} :=
-    { default := defaultCycle
-      uniq := fun σ => by
-        apply Subtype.ext
-        apply Equiv.ext
-        intro x
-        apply Fin.ext
-        omega }
-  exact Fintype.card_unique
+  exact Fintype.card_of_subsingleton defaultCycle
 
 private theorem assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum [CommSemiring R]
     (K : Matrix ι ι R) (m : ℕ) :
