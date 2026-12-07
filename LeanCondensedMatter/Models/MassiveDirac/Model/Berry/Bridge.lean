@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
-import LeanCondensedMatter.Models.MassiveDirac.Model.Interband
+import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise
 
 set_option linter.style.header false
