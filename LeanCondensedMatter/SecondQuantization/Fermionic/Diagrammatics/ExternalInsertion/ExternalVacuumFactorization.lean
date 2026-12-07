@@ -124,8 +124,6 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     let leftKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
       ext.externalLabel externalTime
       (fun v => ext.vertexLabel (T.orderIsoOfFin rfl v)) (σ ∘ fT)
-    let rightKernel := flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
-      (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)
     StrictAnti (σ ∘ f) →
       (d.pairingInMixedOrder externalTime σ).evaluation
           ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
@@ -136,11 +134,10 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
               if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) *
           (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
               leftKernel *
-            (vac.pairingInOrder 2 order).evaluation
-              ((vac.pairingInOrder 2 order).weight Common.Statistics.fermion)
-              rightKernel) := by
+            orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
+              (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)) := by
   intro S order f fT localFixed split mixedSplit localPairing d kernel
-    leftKernel rightKernel htime
+    leftKernel htime
   have hleftMono :
       StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
         mixedSplit (Sum.inl p)) :=
@@ -181,10 +178,36 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     rw [hposLeft, hposLeft]
     exact externalInsertionMixedTimeOrderedAtomicPairValue_ofSlotSplit_left
       ε β T ext vac externalTime σ pr.1.1 pr.1.2
-  have hright : ∀ pr : (vac.pairingInOrder 2 order).NormalizedPair,
-      kernel (mixedSplit (Sum.inr pr.1.1))
-        (mixedSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
+  let R := Lex (Σ _ : Fin S.card, Fin 4)
+  let e : Fin (2 * (2 * S.card)) ≃ R :=
+    (FiniteIndex.evenBlockEquiv 2 S.card).trans
+      ((Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm.trans toLex)
+  have he : StrictMono e := by
+    intro p q hpq
+    change Sigma.Lex (· < ·) (fun _ : Fin S.card => (· < ·))
+      (⟨(FiniteIndex.evenBlockEquiv 2 S.card p).1, (FiniteIndex.evenBlockEquiv 2 S.card p).2⟩ : Σ _ : Fin S.card, Fin 4)
+      (⟨(FiniteIndex.evenBlockEquiv 2 S.card q).1, (FiniteIndex.evenBlockEquiv 2 S.card q).2⟩ : Σ _ : Fin S.card, Fin 4)
+    rcases (FiniteIndex.blockEquiv_lt_iff
+      (by ring : 2 * (2 * S.card) = S.card * (2 * 2)) p q).1 hpq with h | ⟨h, hl⟩
+    · exact Sigma.Lex.left _ _ h
+    · change (FiniteIndex.evenBlockEquiv 2 S.card p).1 = (FiniteIndex.evenBlockEquiv 2 S.card q).1 at h
+      rw [h]
+      exact Sigma.Lex.right _ _ hl
+  let x := VertexDiagram.orderedDataEquiv order vac
+  let rightKernel : R → R → ℂ := fun a b =>
+    grandCanonicalTimedFieldPairContraction ε β 0
+      ⟨σ (f a.1), Common.quarticLocalLeg (x.1 a.1) a.2⟩
+      ⟨σ (f b.1), Common.quarticLocalLeg (x.1 b.1) b.2⟩
+  let depSplit := (Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E)))) e.symm).trans mixedSplit
+  have hmono : StrictMono (fun j : R => depSplit (Sum.inr j)) := by
+    intro a b hab
+    exact hrightMono (he.lt_iff_lt.mp (by simpa only [Equiv.apply_symm_apply] using hab))
+  have hright : ∀ pr : x.2.NormalizedPair,
+      kernel (depSplit (Sum.inr pr.1.1))
+        (depSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
     intro pr
+    change kernel (mixedSplit (Sum.inr (e.symm pr.1.1)))
+      (mixedSplit (Sum.inr (e.symm pr.1.2))) = _
     rw [hposRight, hposRight]
     have hvertices :
         d.vertexLabelSequence ∘ f =
@@ -194,26 +217,44 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
       exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
         (Finset.subset_univ T) ext vac
         ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
+    have hcoord (z : R) : FiniteIndex.evenBlockEquiv 2 S.card (e.symm z) = (z.1, z.2) := by
+      have hz := e.apply_symm_apply z
+      exact congrArg (fun p : R => (p.1, p.2)) hz
     change externalInsertionMixedTimeOrderedAtomicPairValue ε β
-      d.externalLabel externalTime d.vertexLabelSequence σ _ _ =
-        flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
-          (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f) pr.1.1 pr.1.2
-    rw [← hvertices]
+      d.externalLabel externalTime d.vertexLabelSequence σ _ _ = _
+    rw [hcoord, hcoord]
     simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
       externalInsertionMixedTimeOrderedAtomicFieldFamily,
-      externalInsertionMixedTimeOrderedAtomicLegEquiv_position,
-      flatVertexLegPairValue]
+      externalInsertionMixedTimeOrderedAtomicLegEquiv_position, rightKernel]
+    change grandCanonicalTimedFieldPairContraction ε β 0
+      ⟨σ (f pr.1.1.1), Common.quarticLocalLeg ((d.vertexLabelSequence ∘ f) pr.1.1.1) pr.1.1.2⟩
+      ⟨σ (f pr.1.2.1), Common.quarticLocalLeg ((d.vertexLabelSequence ∘ f) pr.1.2.1) pr.1.2.2⟩ = _
+    rw [hvertices]
     rfl
   have hpairing :
       d.pairingInMixedOrder externalTime σ =
-        PairingOn.ofSplit mixedSplit localPairing (vac.pairingInOrder 2 order) :=
-    externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
-      T ext vac externalTime σ
+        PairingOn.ofSplit depSplit localPairing x.2 := by
+    rw [externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
+      T ext vac externalTime σ]
+    have htransport : (vac.pairingInOrder 2 order).transport e.symm = x.2 := by
+      change (x.2.transport e).transport e.symm = x.2
+      rw [PairingOn.transport_trans, Equiv.self_trans_symm, PairingOn.transport_refl]
+    have h := PairingOn.ofSplit_reindex mixedSplit localPairing (vac.pairingInOrder 2 order)
+      (Equiv.refl _) e.symm
+    rw [htransport, PairingOn.transport_refl] at h
+    exact h.symm
   rw [hpairing]
-  exact Common.BlochDeDominicis.PairingOn.evaluation_ofSplit_eq_positionInversions_mul
-    Common.Statistics.fermion mixedSplit localPairing (vac.pairingInOrder 2 order)
-    kernel leftKernel rightKernel hleftMono hrightMono hleft hright
-
+  have h := Common.BlochDeDominicis.PairingOn.evaluation_ofSplit_eq_positionInversions_mul
+    Common.Statistics.fermion depSplit localPairing x.2 kernel leftKernel rightKernel
+    hleftMono hmono hleft hright
+  have hinversions (i : Fin (2 * (2 * T.card + E))) :
+      (∑ j : R, if depSplit (Sum.inr j) < depSplit (Sum.inl i) then 1 else 0 : ℕ) =
+        ∑ j : Fin (2 * (2 * S.card)),
+          if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0 := by
+    exact Equiv.sum_comp e.symm (fun j : Fin (2 * (2 * S.card)) =>
+      if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then (1 : ℕ) else 0)
+  simp_rw [hinversions] at h
+  exact h
 
 end Fermionic
 end SecondQuantization
@@ -317,17 +358,8 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
           orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
             (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)) := by
   intro S order f fT e d htime
-  let vacuumKernel := flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
-    (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)
-  let vacuumValue : ℂ :=
-    (vac.pairingInOrder 2 order).evaluation
-      ((vac.pairingInOrder 2 order).weight Statistics.fermion) vacuumKernel
-  have hvac : orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
-      (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) = vacuumValue :=
-    Common.orderedVertexPairingEvaluation_eq_flat 2 .fermion
-      (fun q l t => (⟨t, Common.quarticLocalLeg q l⟩ : TimedField Mode))
-      (grandCanonicalTimedFieldPairContraction ε β 0) vac order (σ ∘ f)
-  rw [hvac]
+  let vacuumValue := orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
+    (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)
   let localFixed :=
     (externalInsertionStandardToMixedAtomicPositionEquiv externalTime (σ ∘ fT)).symm
   let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
@@ -348,7 +380,6 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
     let kernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
       d.externalLabel externalTime d.vertexLabelSequence σ
     let leftKernel := localKernel
-    let rightKernel := vacuumKernel
     change
       (((Equiv.Perm.sign
           (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) : ℤ) : ℂ)) *
@@ -360,9 +391,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
             ℤ) : ℂ)) *
           (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
               leftKernel *
-            (vac.pairingInOrder 2 order).evaluation
-              ((vac.pairingInOrder 2 order).weight Common.Statistics.fermion)
-              rightKernel)
+            vacuumValue)
     let split :=
       ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
         (FiniteIndex.evenBlockReindex 2 S order)).trans
@@ -395,9 +424,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
           (Common.Statistics.fermion.zetaInt : ℂ) ^ inversions *
             (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
                 leftKernel *
-              (vac.pairingInOrder 2 order).evaluation
-                ((vac.pairingInOrder 2 order).weight Common.Statistics.fermion)
-                rightKernel) :=
+              vacuumValue) :=
       externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti
         ε β T ext vac externalTime σ htime
     rw [hpairingEval, ← mul_assoc, hsign]
