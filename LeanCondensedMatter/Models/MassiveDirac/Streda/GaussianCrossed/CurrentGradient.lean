@@ -158,12 +158,12 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
   have hgap := finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
-  cases component with
-  | scalar =>
+  cases component
+  case' scalar =>
     simp only [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight,
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel]
-  | z =>
+  case' z =>
     simp only [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight,
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel]
@@ -260,10 +260,12 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
       finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
         v m probeEnergy broadening disorderStrength hbar pMax radius := by
   have hIntegral :
-      finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent component source v m probeEnergy broadening disorderStrength hbar pMax radius =
+      finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent
+        component source v m probeEnergy broadening disorderStrength hbar pMax radius =
         (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
           ∫ p in (0 : ℝ)..pMax,
-            finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel component source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
+            finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel
+              component source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
     cases component with
     | scalar =>
       exact finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral
