@@ -1198,13 +1198,9 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
       case' inr.inl a b => fin_cases b
       all_goals simp [block, pairedExternalEventBlock] at hx hy
       all_goals
-        first
-        | rcases hx with (rfl | rfl)
-        | subst x
+        first | subst x | (rcases hx with hx | hx) <;> subst x
       all_goals
-        first
-        | rcases hy with (rfl | rfl)
-        | subst y
+        first | subst y | (rcases hy with hy | hy) <;> subst y
       all_goals simp_all [externalInsertionTimedEventRank, -Fin.val_fin_le]
       all_goals omega
   have hsorted : (source.flatMap block).Pairwise r₂ :=
