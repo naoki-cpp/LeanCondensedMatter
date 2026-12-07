@@ -243,7 +243,7 @@ theorem finiteSecondQuantization_lie {b : OrthonormalBasis Mode ℂ H}
     (A B : H →L[ℂ] H) :
     finiteHilbertSecondQuantization b ⁅A, B⁆ =
       ⁅finiteHilbertSecondQuantization b A, finiteHilbertSecondQuantization b B⁆ := by
-  let e := Module.End.toContinuousLinearMap H
+  let e : (H →ₗ[ℂ] H) ≃ₐ[ℂ] (H →L[ℂ] H) := Module.End.toContinuousLinearMap H
   change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm (A * B - B * A))) =
     ⁅finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm A)),
       finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm B))⁆
@@ -278,6 +278,7 @@ theorem finiteSecondQuantization_exp_conjugate {b : OrthonormalBasis Mode ℂ H}
       NormedSpace.exp (t • finiteHilbertSecondQuantization b generator) *
         finiteHilbertSecondQuantization b observable *
           NormedSpace.exp (-(t • finiteHilbertSecondQuantization b generator)) := by
+  letI : CompleteSpace H := FiniteDimensional.complete ℂ H
   apply ContinuousLinearMap.map_exp_conjugate_of_commutator
     ((finiteHilbertSecondQuantization b).restrictScalars ℝ) generator
     (finiteHilbertSecondQuantization b generator) ?_ observable t
@@ -312,10 +313,16 @@ theorem finiteSecondQuantization_ofAlgebraic
   apply ContinuousLinearMap.ext
   intro x
   obtain ⟨v, rfl⟩ := (finiteHilbertEquiv b₀).surjective x
-  rw [← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj v,
-    finiteHilbertOperator_apply, ← map_dGamma j.toLinearMap A T hT,
-    finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj,
-    finiteHilbertOperator_apply]
+  calc
+    _ = finiteHilbertOperatorAlgEquiv b.toBasis (dGamma _ T)
+        (finiteHilbertEquiv b.toBasis (ExteriorAlgebra.map j.toLinearMap v)) := by
+          rw [finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj v]
+    _ = finiteHilbertEquiv b.toBasis
+        (ExteriorAlgebra.map j.toLinearMap (dGamma _ A v)) := by
+          rw [finiteHilbertOperator_apply, map_dGamma j.toLinearMap A T hT]
+    _ = finiteHilbertEquiv b₀ (dGamma _ A v) :=
+      finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj _
+    _ = _ := (finiteHilbertOperator_apply b₀ (dGamma _ A) v).symm
 
 variable {N : Type*} [LinearOrder N] [Fintype N]
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
