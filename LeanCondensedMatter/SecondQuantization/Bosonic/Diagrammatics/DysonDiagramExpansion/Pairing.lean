@@ -190,9 +190,17 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro pairing _
+  let P : ℂ := pairing.evaluation (pairing.weight .boson)
+    (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+      (legs (q (ofLex a).1) (ofLex a).2)
+      (legs (q (ofLex b).1) (ofLex b).2))
+  let I := intervalIntegral.orderedSimplexIntegral S.card t
+    (sequenceTimeFactor (vertexTimeFactor ε legs) q)
   unfold Common.dysonSequenceCoeff
   rw [intervalIntegral.orderedSimplexIntegral_smul]
-  ring
+  change ((-1 : ℂ) ^ S.card * (∏ i, g (q i))) * I * P =
+    ((-1 : ℂ) ^ S.card * (∏ i, g (q i))) * (P * I)
+  ac_rfl
 
 end
 end Bosonic
