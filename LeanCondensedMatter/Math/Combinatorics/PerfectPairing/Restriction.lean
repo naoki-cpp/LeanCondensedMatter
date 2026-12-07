@@ -155,7 +155,7 @@ theorem PairingOn.sigmaFiberPairing_partner
     (P : PairingOn (Σ i, β i))
     (h : ∀ x, (P.partner x).1 = x.1) (i : ι) (x : β i) :
     P.partner ⟨i, x⟩ = ⟨i, (P.sigmaFiberPairing h i).partner x⟩ := by
-  (P.restrictAlongEquiv_partner_symm_val
+  exact (P.restrictAlongEquiv_partner_symm_val
     (fun z : Σ j, β j => z.1 = i)
     (fun z => by rw [h z])
     (Equiv.sigmaSubtype i) x).symm
