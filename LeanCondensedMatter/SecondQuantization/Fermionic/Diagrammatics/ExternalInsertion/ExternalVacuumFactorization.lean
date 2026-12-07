@@ -201,7 +201,9 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
   let depSplit := (Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E)))) e.symm).trans mixedSplit
   have hmono : StrictMono (fun j : R => depSplit (Sum.inr j)) := by
     intro a b hab
-    exact hrightMono (he.lt_iff_lt.mp (by simpa only [Equiv.apply_symm_apply] using hab))
+    apply hrightMono
+    apply he.lt_iff_lt.mp
+    simpa only [Equiv.apply_symm_apply] using hab
   have hright : ∀ pr : x.2.NormalizedPair,
       kernel (depSplit (Sum.inr pr.1.1))
         (depSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
@@ -238,10 +240,19 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
       T ext vac externalTime σ]
     have htransport : (vac.pairingInOrder 2 order).transport e.symm = x.2 := by
       change (x.2.transport e).transport e.symm = x.2
-      rw [PairingOn.transport_trans, Equiv.self_trans_symm, PairingOn.transport_refl]
+      apply PairingOn.ext
+      apply Equiv.ext
+      intro j
+      simp only [PairingOn.transport_partner, Equiv.symm_symm,
+        Equiv.apply_symm_apply, Equiv.symm_apply_apply]
+    have hlocal : localPairing.transport (Equiv.refl _) = localPairing := by
+      apply PairingOn.ext
+      apply Equiv.ext
+      intro j
+      rfl
     have h := PairingOn.ofSplit_reindex mixedSplit localPairing (vac.pairingInOrder 2 order)
       (Equiv.refl _) e.symm
-    rw [htransport, PairingOn.transport_refl] at h
+    rw [htransport, hlocal] at h
     exact h.symm
   rw [hpairing]
   have h := Common.BlochDeDominicis.PairingOn.evaluation_ofSplit_eq_positionInversions_mul
