@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import Mathlib.Data.Finset.Sum
 
 set_option linter.style.header false
@@ -112,6 +113,31 @@ theorem allExternalVerticesConnected_iff_reachable_anchor
     exact h anchor e
   · intro h a b
     exact (h a).symm.trans (h b)
+
+/-- A split whose left legs are precisely those incident to externally
+supported components is respected by the pairing. No local leg count enters
+the argument: partners always lie in the same graph component. -/
+theorem pairing_isSplit_of_externalComponent
+    {L R A : Type*} [Fintype External] [DecidableEq External]
+    [Fintype Internal] [DecidableEq Internal]
+    (P : Combinatorics.PairingOn A) (vertex : A → External ⊕ Internal)
+    (split : L ⊕ R ≃ A)
+    (hleft : ∀ leg : A, (∃ i : L, split (Sum.inl i) = leg) ↔
+      ComponentMeetsExternal ((P.vertexGraph vertex).componentBlock (vertex leg))) :
+    P.IsSplit split := by
+  intro i
+  let leg := split (Sum.inl i)
+  have hmeet := (hleft leg).1 ⟨i, rfl⟩
+  have hblock :
+      (P.vertexGraph vertex).componentBlock (vertex leg) =
+        (P.vertexGraph vertex).componentBlock (vertex (P.partner leg)) :=
+    P.vertexGraph_componentBlock_partner vertex leg
+  have hpartner : ComponentMeetsExternal
+      ((P.vertexGraph vertex).componentBlock (vertex (P.partner leg))) := by
+    rw [← hblock]
+    exact hmeet
+  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2 hpartner
+  exact ⟨j, hj.symm⟩
 
 section SupportedInteraction
 
