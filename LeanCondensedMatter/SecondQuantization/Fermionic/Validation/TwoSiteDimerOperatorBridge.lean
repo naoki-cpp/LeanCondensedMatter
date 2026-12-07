@@ -97,8 +97,7 @@ theorem twoSiteDimerCurrent_one_eq_matrixUnits :
         (boundedDgammaMatrixUnit (0 : TwoSite) 1 -
           boundedDgammaMatrixUnit (1 : TwoSite) 0) := by
   unfold twoSiteDimerCurrent
-  rw [boundedBondCurrent_eq_peierlsCoupling_smul]
-  rw [LocallyFiniteOperator.boundedBondOperator_eq]
+  rw [boundedBondCurrent_eq_matrixUnit]
   norm_num [peierlsCoupling, LocallyFiniteOperator.amplitude, twoSiteDimerHopping]
 
 /-- The oriented unit current sends `|0⟩` to `-i |1⟩`. -/
