@@ -84,9 +84,9 @@ block order. A compatible family shuffle supplies these position maps as a speci
 The generic `PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` additionally
 identifies the diagonal contributions with the crossing counts of any order-preserving
 component-local pairings, while retaining the exact inter-component remainder.
-`PairingOn.crossingCount_mod_two_eq_sum_componentCrossingCount_of_geometric_even`
-expresses the common parity consequence of even geometric crossings between distinct
-components; Quartic and TwoPoint supply their own four-leg and mixed-time evenness proofs.
+The even-fiber parity theorem `PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber`
+uses the same exact local decomposition and the generic off-diagonal modular cancellation theorem.
+Even-sized position fibers with uniform relative order make the inter-component remainder even.
 
 The canonical-leg-order and mixed-time-order external-insertion modules supply their own endpoint
 data and compatibility proofs. Endpoint inversion reindexing and off-diagonal parity summation
