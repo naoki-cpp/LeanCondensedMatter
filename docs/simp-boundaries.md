@@ -53,9 +53,7 @@ homomorphic normalization rules:
 - `boundedUnitaryEvolution_zero`
 - `resolventApproximationEvolution_zero`
 - `stoneEvolution_zero`
-- `shiftDomainMap_apply`
 - `Fredholm.diagonalDet_fintype`
-- `LinearPMap.cayleyTransform_apply`
 
 ## Green: Combinatorics
 
