@@ -37720,16 +37720,13 @@
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "externalAxioms": [],
     "docString": "The bounded resolvent is a right inverse of the nonreal shift. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
+    "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
+    "directWrapperOf": "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain",
     "dependents": [
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain"
     ],
     "dependencies": [
-      "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealResolvent_mem_domain",
-      "LinearPMap.shiftDomainMap_apply",
       "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain"
     ],
     "crossModuleDirectWrapper": false,
@@ -38343,48 +38340,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H),\n  (A.cayleyTransform hA z hz) y = y + (z - star z) • (A.nonrealResolvent hA z hz) y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.cayleyTransform_apply",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.cayleyTransform_shift_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.cayleyTransform_shift_apply"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0), A.cayleyTransform hA z hz ∈ unitary (H →L[ℂ] H)",
     "standardAxioms": [
@@ -38450,7 +38405,6 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.cayleyTransform_conj_comp"
     ],
     "dependencies": [
-      "LinearPMap.cayleyTransform_apply",
       "LinearPMap.nonrealResolvent_shift_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -38751,7 +38705,6 @@
       "LinearPMap.resolventRegularizer_isSelfAdjoint"
     ],
     "dependencies": [
-      "LinearPMap.shiftDomainMap_apply",
       "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.star_im_ne_zero"
     ],
@@ -38796,7 +38749,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_commute",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.resolventRegularizer_apply_domain",
@@ -38808,7 +38760,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_commute",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.resolventRegularizer_apply_domain",
@@ -38816,7 +38767,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38949,7 +38900,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_mem_domain"
@@ -38958,12 +38908,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_mem_domain"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39514,60 +39463,6 @@
       "LinearPMap.boundedSelfAdjointApproximation_strong_convergence"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (A : H →ₗ.[ℂ] H) (z : ℂ)\n  (x : ↥A.domain), (A.shiftDomainMap z) x = ↑A x - z • ↑x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.shiftDomainMap_apply",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
-      "LinearPMap.nonrealResolvent_adjoint",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.cayleyTransform_conj_comp",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_injective",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_range_isClosed",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.nonrealShiftLinearEquiv_symm_norm_le"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
-      "LinearPMap.nonrealResolvent_adjoint",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.cayleyTransform_conj_comp",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_injective",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_range_isClosed",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.nonrealShiftLinearEquiv_symm_norm_le"
-    ],
-    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -71754,6 +71649,138 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent\n              component source v m probeEnergy broadening disorderStrength hbar pMax radius =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment v m\n              probeEnergy broadening disorderStrength hbar pMax radius",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
+    "externalAxioms": [],
+    "docString": "Each integrated first harmonic is its weight times the physical R/A difference moment. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          Complex.I *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n                  disorderStrength hbar pMax *\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent\n                  component source v m probeEnergy broadening disorderStrength hbar pMax radius) =\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n                source v m probeEnergy broadening disorderStrength hbar pMax *\n              (↑hbar *\n                (deriv\n                    (fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                        QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar\n                        pMax r)\n                    radius -\n                  deriv\n                    (fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                        QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar\n                        pMax r)\n                    radius))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
+    "externalAxioms": [],
+    "docString": "Exact spectral-gap-multiplied gradient identity for both first-harmonic components\nand both source directions, without dividing by the gap. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have dR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel component\n              source v m probeEnergy broadening disorderStrength hbar pMax radius p =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) * (dR⁻¹ - dA⁻¹))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
+    "externalAxioms": [],
+    "docString": "Both first-harmonic components become a single-resolvent difference after multiplication\nby the physical spectral gap, for either source direction. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have D0 :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax;\n        have factor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m probeEnergy\n            broadening disorderStrength hbar pMax;\n        have measure := ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar);\n        have jxx :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        have jyy :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n        jxx - jyy =\n          2 * measure * ↑v ^ 2 * factor *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p ^ 3 * PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n                (↑((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2))⁻¹",
     "standardAxioms": [
       "Classical.choice",
@@ -72870,6 +72897,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one",
@@ -72877,8 +72905,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
     ],
     "dependencies": [
       "LinearMap.prefactor_entrywise_intervalIntegral",
@@ -72888,6 +72915,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one",
@@ -72895,8 +72923,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
     ],
     "compiledConsumerCount": 9,
     "axioms": [
@@ -73284,9 +73311,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero"
     ],
     "dependencies": [
       "LinearMap.prefactor_entrywise_intervalIntegral",
@@ -73296,9 +73323,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -74252,137 +74279,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient\n              source v m probeEnergy broadening disorderStrength hbar pMax radius =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment v m\n              probeEnergy broadening disorderStrength hbar pMax radius",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
-    "externalAxioms": [],
-    "docString": "The integrated scalar first harmonic is the corresponding weight times the\nphysical R/A difference moment, for either source direction. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          Complex.I *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n                  disorderStrength hbar pMax *\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient\n                  source v m probeEnergy broadening disorderStrength hbar pMax radius) =\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight\n                source v m probeEnergy broadening disorderStrength hbar pMax *\n              (↑hbar *\n                (deriv\n                    (fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                        QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar\n                        pMax r)\n                    radius -\n                  deriv\n                    (fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                        QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar\n                        pMax r)\n                    radius))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
-    "externalAxioms": [],
-    "docString": "Exact spectral-gap-multiplied gradient identity for the scalar crossed current,\nvalid for either in-plane source direction without dividing by the gap. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have dR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel\n              source v m probeEnergy broadening disorderStrength hbar pMax radius p =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarFirstHarmonicWeight\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) * (dR⁻¹ - dA⁻¹))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
-    "externalAxioms": [],
-    "docString": "The scalar first-harmonic kernel becomes a single-resolvent difference after\nmultiplication by the physical spectral gap, for either source direction. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (diagram : QuantumTheory.Models.MassiveDirac.GaussianCrossedDiagram)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius angle : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have tensor :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor diagram v m\n            probeEnergy broadening disorderStrength hbar pMax radius;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m\n            probeEnergy broadening disorderStrength hbar pMax (PolarRadialKernels.polarPoint2D radius angle) =\n          ↑(Real.cos angle) ^ 2 * tensor 0 1 - ↑(Real.sin angle) ^ 2 * tensor 1 0 +\n            ↑(Real.cos angle) * ↑(Real.sin angle) * (tensor 0 0 - tensor 1 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -74593,137 +74489,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n              InternalSpace.PauliAxis.z source v m probeEnergy broadening disorderStrength hbar pMax radius =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight source v m\n              probeEnergy broadening disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment v m\n              probeEnergy broadening disorderStrength hbar pMax radius",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
-    "externalAxioms": [],
-    "docString": "The integrated Pauli-z first harmonic is the corresponding weight times the\nphysical R/A difference moment, for either source direction. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient.0.QuantumTheory.Models.MassiveDirac.massiveDiracRASpectralGap_mul_integral"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  hbar ≠ 0 →\n    broadening ≠ 0 →\n      0 ≤ disorderStrength →\n        0 ≤ pMax →\n          Complex.I *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n                  disorderStrength hbar pMax *\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n                  InternalSpace.PauliAxis.z source v m probeEnergy broadening disorderStrength hbar pMax radius) =\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight source v\n                m probeEnergy broadening disorderStrength hbar pMax *\n              (↑hbar *\n                (deriv\n                    (fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                        QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar\n                        pMax r)\n                    radius -\n                  deriv\n                    (fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                        QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar\n                        pMax r)\n                    radius))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
-    "externalAxioms": [],
-    "docString": "Exact spectral-gap-multiplied gradient identity for the Pauli-z crossed current,\nvalid for either in-plane source direction without dividing by the gap. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have dR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n              InternalSpace.PauliAxis.z source v m probeEnergy broadening disorderStrength hbar pMax radius p =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZFirstHarmonicWeight source v m\n              probeEnergy broadening disorderStrength hbar pMax *\n            (↑p ^ 2 * PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) * (dR⁻¹ - dA⁻¹))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
-    "externalAxioms": [],
-    "docString": "The Pauli-z first-harmonic kernel becomes a single-resolvent difference after\nmultiplication by the physical spectral gap, for either source direction. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -75194,7 +74959,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -75206,8 +74971,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient"
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
@@ -75217,10 +74981,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_gradient",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_gradient"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -75254,10 +75017,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_difference",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
@@ -75266,12 +75028,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_difference",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarKernel_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZKernel_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Green_difference"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -128784,7 +128545,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) {β : ℝ},\n  0 ≤ β →\n    ∀ (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n      (lam : ℂ),\n      SecondQuantization.Common.analyticDysonPartitionFunction energy β V lam =\n        ContinuousLinearMap.finiteDimensionalOperatorTrace\n          (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) ∘SL\n            Dyson.evolution (SecondQuantization.Common.continuousInteractionPicture energy V) lam β)",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) {β : ℝ},\n  0 ≤ β →\n    ∀ (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n      (lam : ℂ),\n      SecondQuantization.Common.analyticDysonPartitionFunction energy β V lam =\n        ContinuousLinearMap.finiteDimensionalOperatorTrace\n          (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n            Dyson.evolution (SecondQuantization.Common.continuousInteractionPicture energy V) lam β)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132039,7 +131800,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) (τ τ' : ℝ),\n  SecondQuantization.Common.continuousDiagonalEvolution energy τ ∘SL\n      SecondQuantization.Common.continuousDiagonalEvolution energy τ' =\n    SecondQuantization.Common.continuousDiagonalEvolution energy (τ + τ')",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) (τ τ' : ℝ),\n  SecondQuantization.Common.continuousDiagonalEvolution energy τ *\n      SecondQuantization.Common.continuousDiagonalEvolution energy τ' =\n    SecondQuantization.Common.continuousDiagonalEvolution energy (τ + τ')",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132131,7 +131892,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.continuousDiagonalEvolution energy τ ∘SL\n      SecondQuantization.Common.continuousDiagonalEvolution energy (-τ) =\n    1",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.continuousDiagonalEvolution energy τ *\n      SecondQuantization.Common.continuousDiagonalEvolution energy (-τ) =\n    1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132224,7 +131985,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.continuousDiagonalEvolution energy (-τ) ∘SL\n      SecondQuantization.Common.continuousDiagonalEvolution energy τ =\n    1",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.continuousDiagonalEvolution energy (-τ) *\n      SecondQuantization.Common.continuousDiagonalEvolution energy τ =\n    1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132365,7 +132126,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (τ : ℝ),\n  SecondQuantization.Common.continuousInteractionPicture energy V τ =\n    SecondQuantization.Common.continuousDiagonalEvolution energy τ ∘SL\n      SecondQuantization.Common.finiteContinuousOperatorAlgEquiv V ∘SL\n        SecondQuantization.Common.continuousDiagonalEvolution energy (-τ)",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (τ : ℝ),\n  SecondQuantization.Common.continuousInteractionPicture energy V τ =\n    SecondQuantization.Common.continuousDiagonalEvolution energy τ *\n      (SecondQuantization.Common.finiteContinuousOperatorAlgEquiv V *\n        SecondQuantization.Common.continuousDiagonalEvolution energy (-τ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147151,7 +146912,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y =\n    SecondQuantization.Fermionic.finiteHilbertCreate x ∘SL SecondQuantization.Fermionic.finiteHilbertAnnihilate y",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y =\n    SecondQuantization.Fermionic.finiteHilbertCreate x * SecondQuantization.Fermionic.finiteHilbertAnnihilate y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172355,7 +172116,6 @@
     ],
     "dependencies": [
       "LinearPMap.cayleyTransform_shift_apply",
-      "LinearPMap.shiftDomainMap_apply",
       "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.star_im_ne_zero"
     ],
@@ -172449,7 +172209,6 @@
       "LinearPMap.isSelfAdjoint_shiftDomainMap_bijective"
     ],
     "dependencies": [
-      "LinearPMap.shiftDomainMap_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_sub_smul_eq_zero_iff"
     ],
     "crossModuleDirectWrapper": false,
@@ -172494,7 +172253,6 @@
       "LinearPMap.isSelfAdjoint_shiftDomainMap_bijective"
     ],
     "dependencies": [
-      "LinearPMap.shiftDomainMap_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul"
     ],
     "crossModuleDirectWrapper": false,
@@ -172539,7 +172297,6 @@
       "LinearPMap.isSelfAdjoint_shiftDomainMap_bijective"
     ],
     "dependencies": [
-      "LinearPMap.shiftDomainMap_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_sub_smul_eq_zero_iff"
     ],
     "crossModuleDirectWrapper": false,
@@ -172630,7 +172387,6 @@
       "LinearPMap.norm_nonrealResolvent_le"
     ],
     "dependencies": [
-      "LinearPMap.shiftDomainMap_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul"
     ],
     "crossModuleDirectWrapper": false,
@@ -181300,7 +181056,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -181312,17 +181068,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedScalarCurrent_gap_eq",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedZCurrent_gap_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
