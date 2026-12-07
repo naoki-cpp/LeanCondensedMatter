@@ -581,7 +581,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.externalInsertionLegCongr_interactionLeg` — Interaction-slot relabeling preserves the local leg number.
 - `SecondQuantization.Common.supportSlotVertexEquiv_inl` — Canonical evaluation of the general slot-splitting vertex equivalence on the external-bearing side.
 
-- `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_pairingInMixedOrder_eq_ofSplit_orderedVacuum` — Reassembled mixed pairing equals the split pairing of the external sector and the ordered vacuum sector for arbitrary external arity; this retains the pairing transport identity without a chamber restriction.
+- `SecondQuantization.Common.externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal` — Reassembled mixed pairing equals the split pairing of the external sector and the ordered vacuum sector for arbitrary external arity; this retains the pairing transport identity without a chamber restriction.
 - `SecondQuantization.Common.externalInsertionSlotLegSplitting_right_orderedMixedPosition` — Identifies the ambient mixed position of each ordered vacuum leg for arbitrary external arity.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
 
