@@ -81,21 +81,21 @@ theorem completedFreeHamiltonian_create_commutator (ε : Mode → ℝ) (i : Mode
     (completedFreeHamiltonian ε).toFun.comp
         ((completedCreate i).toLinearMap.restrict
           (p := (completedFreeHamiltonian ε).domain) (q := (completedFreeHamiltonian ε).domain)
-          (fun _ hψ => completedCreate_mem_(completedFreeHamiltonian ε).domain i hψ)) -
+          (fun _ hψ => completedCreate_mem_completedFreeHamiltonianDomain i hψ)) -
       (completedCreate i).toLinearMap.comp (completedFreeHamiltonian ε).toFun =
       (ε i : ℂ) • ((completedCreate i).toLinearMap.comp ((completedFreeHamiltonian ε).domain).subtype) :=
   Common.completedDiagonalOperator_commutator_of_maskedReindex
     (freeHamiltonianWeight ε) (toggleOccupationEquiv i) (fun n => i ∈ n)
     (fun n => fermionPhase i (toggleOccupation i n)) (ε i : ℂ) (completedCreate i)
     (completedCreate_apply i) (fun _ h => freeHamiltonianWeight_toggle_of_mem ε h)
-    (fun _ hψ => completedCreate_mem_(completedFreeHamiltonian ε).domain i hψ)
+    (fun _ hψ => completedCreate_mem_completedFreeHamiltonianDomain i hψ)
 
 /-- The completed free-Hamiltonian annihilation commutator on its invariant domain. -/
 theorem completedFreeHamiltonian_annihilate_commutator (ε : Mode → ℝ) (i : Mode) :
     (completedFreeHamiltonian ε).toFun.comp
         ((completedAnnihilate i).toLinearMap.restrict
           (p := (completedFreeHamiltonian ε).domain) (q := (completedFreeHamiltonian ε).domain)
-          (fun _ hψ => completedAnnihilate_mem_(completedFreeHamiltonian ε).domain i hψ)) -
+          (fun _ hψ => completedAnnihilate_mem_completedFreeHamiltonianDomain i hψ)) -
       (completedAnnihilate i).toLinearMap.comp (completedFreeHamiltonian ε).toFun =
       (-(ε i : ℂ)) •
         ((completedAnnihilate i).toLinearMap.comp ((completedFreeHamiltonian ε).domain).subtype) :=
@@ -103,7 +103,7 @@ theorem completedFreeHamiltonian_annihilate_commutator (ε : Mode → ℝ) (i : 
     (freeHamiltonianWeight ε) (toggleOccupationEquiv i) (fun n => i ∉ n)
     (fun n => fermionPhase i (toggleOccupation i n)) (-(ε i : ℂ)) (completedAnnihilate i)
     (completedAnnihilate_apply_mask i) (fun _ h => freeHamiltonianWeight_toggle_of_not_mem ε h)
-    (fun _ hψ => completedAnnihilate_mem_(completedFreeHamiltonian ε).domain i hψ)
+    (fun _ hψ => completedAnnihilate_mem_completedFreeHamiltonianDomain i hψ)
 
 end
 end Fermionic
