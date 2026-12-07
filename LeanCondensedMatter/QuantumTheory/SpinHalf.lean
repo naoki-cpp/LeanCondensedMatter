@@ -111,12 +111,12 @@ theorem spinRotation_add
     spinRotation component (t + s) = spinRotation component t * spinRotation component s := by
   simp only [spinRotation, add_div, Real.cos_add, Real.sin_add, Complex.ofReal_sub,
     Complex.ofReal_add, Complex.ofReal_mul, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
-    one_mul, mul_one, smul_smul, hunit]
-  rw [show (-Complex.I * (Real.sin (t / 2) : ℂ)) *
-        (-Complex.I * (Real.sin (s / 2) : ℂ)) =
-      -((Real.sin (t / 2) : ℂ) * (Real.sin (s / 2) : ℂ)) by
+    one_mul, mul_one, hunit, smul_add, smul_smul]
+  rw [show (-Complex.I * (Real.sin (s / 2) : ℂ)) *
+        (-Complex.I * (Real.sin (t / 2) : ℂ)) =
+      -((Real.sin (s / 2) : ℂ) * (Real.sin (t / 2) : ℂ)) by
         calc
-          _ = Complex.I ^ 2 * ((Real.sin (t / 2) : ℂ) * (Real.sin (s / 2) : ℂ)) := by ring
+          _ = Complex.I ^ 2 * ((Real.sin (s / 2) : ℂ) * (Real.sin (t / 2) : ℂ)) := by ring
           _ = _ := by rw [Complex.I_sq, neg_one_mul]]
   module
 
@@ -136,7 +136,7 @@ private theorem hasDerivAt_spinRotation_entry_zero
       ((speed / 2 : ℝ) : ℂ) 0 := by
     simpa [Function.comp_def] using
       (((Real.hasDerivAt_sin (0 * speed / 2)).comp 0 ht).ofReal_comp)
-  simpa [spinRotation, Matrix.smul_apply, smul_eq_mul] using
+  simpa [spinRotation, Matrix.smul_apply, smul_eq_mul, Pi.add_apply] using
     (hc.mul_const ((1 : InternalSpace.PauliMatrix) i j)).add
       ((hs.const_mul (-Complex.I)).mul_const
         (InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j))
