@@ -321,21 +321,21 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
     occupationConjugate_annihilateDual]
 
 
-/-- An eigenbasis of the one-particle Hamiltonian identifies its second
-quantization with the occupation-energy Hamiltonian. -/
-theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
+/-- In any finite ordered eigenbasis, the second quantization of a diagonal one-particle
+operator has eigenvalues given by the sum of the occupied complex coefficients. -/
+theorem occupationConjugate_dGamma_eq_diagonalOperator [Finite Mode]
     (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁)
-    (ε : Mode → ℝ) (hε : ∀ i, A (b i) = (ε i : ℂ) • b i) :
-    occupationConjugate b (dGamma 𝓗₁ A) = freeHamiltonian ε := by
+    (a : Mode → ℂ) (ha : ∀ i, A (b i) = a i • b i) :
+    occupationConjugate b (dGamma 𝓗₁ A) = Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i) := by
   classical
   letI : Fintype Mode := Fintype.ofFinite Mode
   rw [occupationConjugate_dGamma_eq_sum]
   have hcoord (i j : Mode) :
-      b.repr (A (b j)) i = if j = i then (ε j : ℂ) else 0 := by
-    rw [hε, map_smul, Finsupp.smul_apply, b.repr_self_apply]
+      b.repr (A (b j)) i = if j = i then a j else 0 := by
+    rw [ha, map_smul, Finsupp.smul_apply, b.repr_self_apply]
     split <;> simp_all
   calc
-    _ = ∑ i : Mode, (ε i : ℂ) • numberOperator i := by
+    _ = ∑ i : Mode, a i • numberOperator i := by
       apply Finset.sum_congr rfl
       intro i _
       rw [Finset.sum_eq_single i]
@@ -343,22 +343,37 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
       · intro j _ hji
         simp [hcoord, hji]
       · simp
-    _ = freeHamiltonian ε := by
+    _ = Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i) := by
       apply Common.linearMap_ext_basisState
       intro n
-      change (∑ i : Mode, (ε i : ℂ) • numberOperator i)
+      change (∑ i : Mode, a i • numberOperator i)
           (SecondQuantization.Fermionic.basisState n) =
-        freeHamiltonian ε (SecondQuantization.Fermionic.basisState n)
-      rw [freeHamiltonian_basisState]
+        Finsupp.diagonalOperator (fun m : Occupation Mode => ∑ i ∈ m, a i)
+          (Common.basisState n)
+      rw [Finsupp.diagonalOperator_single]
       simp only [LinearMap.sum_apply, LinearMap.smul_apply, numberOperator_basisState,
         smul_ite, smul_zero]
       rw [← Finset.sum_filter]
       have hs : (Finset.univ : Finset Mode).filter (fun i => i ∈ n) = n := by
         ext i
         simp
-      rw [hs, ← Finset.sum_smul, fermionEnergy_eq_sum]
-      push_cast
+      rw [hs, ← Finset.sum_smul]
       rfl
+
+
+/-- An eigenbasis of the one-particle Hamiltonian identifies its second
+quantization with the occupation-energy Hamiltonian. -/
+theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
+    (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁)
+    (ε : Mode → ℝ) (hε : ∀ i, A (b i) = (ε i : ℂ) • b i) :
+    occupationConjugate b (dGamma 𝓗₁ A) = freeHamiltonian ε := by
+  rw [occupationConjugate_dGamma_eq_diagonalOperator b A (fun i => (ε i : ℂ)) hε]
+  unfold freeHamiltonian
+  congr 1
+  funext n
+  rw [fermionEnergy_eq_sum]
+  push_cast
+  rfl
 
 end
 end AlgebraicFock
