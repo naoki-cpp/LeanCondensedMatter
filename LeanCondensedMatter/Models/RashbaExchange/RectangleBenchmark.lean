@@ -18,6 +18,8 @@ namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulLattice QuantumTheory.LinearResponse
 open SecondQuantization.Fermionic.Lattice SecondQuantization.Fermionic.Transport
+open SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
+  finiteSecondQuantization_ofAlgebraic)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

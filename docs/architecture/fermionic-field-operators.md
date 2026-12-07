@@ -120,8 +120,9 @@ serves current derivatives and response composition; the bundled map also preser
 It does not preserve one-particle products. It does not own generic response, conductivity, disorder, or
 validation theory.
 
-`Lattice.BoundedEvolution` gives the continuous finite-Hilbert realization
-`finiteSecondQuantization` and its exponential-conjugation identity. The reusable analytic
+`AlgebraicFock.FiniteHilbertRealization` gives the continuous second quantization
+`finiteHilbertSecondQuantization` in arbitrary finite orthonormal coordinates and its canonical
+Euclidean specialization `finiteSecondQuantization`, together with exponential conjugation. The reusable analytic
 intertwining theorem lives in `Analysis.Calculus.ExponentialConjugation`: it assumes preservation
 of the commutator with the generator, not multiplication. Its conjugation derivative also supplies
 the general bounded Heisenberg equation. No unbounded bosonic evolution or thermal trace reduction
