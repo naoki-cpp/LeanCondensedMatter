@@ -620,6 +620,46 @@ noncomputable def externalInsertionStandardToMixedAtomicPositionEquiv {E n : ℕ
     ((externalInsertionLegEquiv E (Finset.univ : Finset (Fin n))).trans
       (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ).symm)
 
+/-- The stable time ordering of the events, independent of their local leg counts. -/
+noncomputable def externalInsertionMixedEventOrder {E n : ℕ}
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    Fin (2 * E + n) ≃ ExternalInsertionTimedEvent E n :=
+  let events := orderedExternalInsertionTimedEvents externalTime σ
+  let e := List.Nodup.getEquivOfForallMemList events
+    (orderedExternalInsertionTimedEvents_nodup externalTime σ)
+    (orderedExternalInsertionTimedEvents_all_mem externalTime σ)
+  (finCongr (by
+    have h := Fintype.card_congr e
+    simpa using h.symm)).trans e
+
+/-- Each event has its own local leg count. This construction uses the dependent
+block enumeration, so no uniform arity or nonempty interaction block is required. -/
+noncomputable def externalInsertionEventShuffleOfOrder {E n total : ℕ}
+    (size : ExternalInsertionTimedEvent E n → ℕ)
+    (order : Fin (2 * E + n) ≃ ExternalInsertionTimedEvent E n)
+    (h : (∑ e, size e) = total) :
+    Combinatorics.FamilySlotShuffleTo size total where
+  slotEquiv :=
+    ((Equiv.sigmaCongrLeft (β := fun e => Fin (size e)) order).symm.trans toLex).trans
+      (FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
+        ((Equiv.sum_comp order size).trans h)).toEquiv.symm
+  strictMono := by
+    intro e p q hpq
+    apply (FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
+      ((Equiv.sum_comp order size).trans h)).symm.strictMono
+    obtain ⟨i, rfl⟩ := order.surjective e
+    have hleft (l : Fin (size (order i))) :
+        (Equiv.sigmaCongrLeft (β := fun e => Fin (size e)) order).symm ⟨order i, l⟩ =
+          ⟨i, l⟩ := (Equiv.sigmaCongrLeft (β := fun e => Fin (size e)) order).symm_apply_apply ⟨i, l⟩
+    change Sigma.Lex (· < ·) (fun _ => (· < ·))
+      ((Equiv.sigmaCongrLeft (β := fun e => Fin (size e)) order).symm ⟨order i, p⟩)
+      ((Equiv.sigmaCongrLeft (β := fun e => Fin (size e)) order).symm ⟨order i, q⟩)
+    rw [hleft, hleft]
+    exact Sigma.Lex.right _ _ hpq
+
+/-! The following fixed-width specialization is retained while the downstream
+external-insertion amplitudes still use their original atomic coordinates. -/
+
 /-! ## Event-block permutation parity -/
 
 private abbrev externalInsertionEventBlockSize (E n : ℕ) :
