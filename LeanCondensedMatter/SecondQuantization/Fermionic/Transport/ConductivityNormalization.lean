@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Crystal.PointGroup
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 
 set_option linter.style.header false

@@ -2,7 +2,6 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls
 
 set_option linter.style.header false
 

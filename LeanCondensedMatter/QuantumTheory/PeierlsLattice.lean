@@ -25,7 +25,7 @@ variable {Site : Type*} [DecidableEq Site]
 
 This is the link contribution, not the full hopping Hamiltonian. Link variables remain separate
 from a uniform vector potential. Geometric link coordinates and their finite-lattice aggregation
-are owned by `Lattice.GeometricCurrent` and `Lattice.GeometricPeierls`; response and conductivity
+are owned by `Lattice.GeometricCurrent`; response and conductivity
 specializations remain downstream in `Fermionic.Transport`. -/
 noncomputable def peierlsBondHamiltonian (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
