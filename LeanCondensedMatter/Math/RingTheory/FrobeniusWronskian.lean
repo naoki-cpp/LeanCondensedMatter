@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.RingTheory.Derivation.FrobeniusWronskian
+import Mathlib.RingTheory.Derivation.Basic
+import Mathlib.Tactic.LinearCombination
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Algebra.Module.Rat
 import Mathlib.Tactic.Ring
@@ -6,7 +7,10 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Formal Frobenius Wronskian conservation
+# Frobenius Wronskian conservation
+
+The first integral is first established for an arbitrary derivation on a commutative ring,
+without assumptions on the kernel of the derivation.
 
 For two formal power series A and B over a commutative rational algebra satisfying
 
@@ -26,6 +30,25 @@ belong in their respective consumer modules.
 -/
 
 namespace FrobeniusWronskian
+
+section Derivation
+
+variable {R A : Type*} [CommSemiring R] [CommRing A] [Algebra R A]
+
+/-- First integral of the paired homogeneous and inhomogeneous equations. -/
+def invariant (D : Derivation R A A) (x a b : A) : A :=
+  a * a + x * (D a * b - a * D b) + x * (D a * b - a * D b)
+
+/-- The first integral lies in the kernel of the derivation. -/
+theorem derivation_invariant_eq_zero (D : Derivation R A A) (x a b : A)
+    (ha : D (x * D a) = a)
+    (hb : D (x * D b) = b + D a) :
+    D (invariant D x a b) = 0 := by
+  unfold invariant
+  simp only [map_add, map_sub, Derivation.leibniz, smul_eq_mul] at ha hb ⊢
+  linear_combination (2 * b) * ha - (2 * a) * hb
+
+end Derivation
 
 noncomputable section
 

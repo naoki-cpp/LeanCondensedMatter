@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunc
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.FrobeniusWronskian
+import LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian
 
 set_option linter.style.header false
 

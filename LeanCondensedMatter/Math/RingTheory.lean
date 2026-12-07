@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.RingTheory.Derivation.FrobeniusWronskian
+import LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian
 import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
 import LeanCondensedMatter.Math.RingTheory.PowerSeries
