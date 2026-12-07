@@ -113,8 +113,7 @@ theorem twoSiteDimerHamiltonian_zero :
 @[simp]
 theorem twoSiteDimerCurrent_zero_hopping :
     twoSiteDimerCurrent 0 = 0 := by
-  rw [twoSiteDimerCurrent, boundedBondCurrent_eq_peierlsCoupling_smul]
-  rw [LocallyFiniteOperator.boundedBondOperator_eq]
+  rw [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit]
   simp [twoSiteDimerHopping, LocallyFiniteOperator.amplitude]
 
 /-- Turning off the hopping also removes the Peierls contact operator. -/
