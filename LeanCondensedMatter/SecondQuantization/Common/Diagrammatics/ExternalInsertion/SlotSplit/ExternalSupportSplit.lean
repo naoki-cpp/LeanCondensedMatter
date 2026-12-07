@@ -68,19 +68,8 @@ theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionP
         have hvT : v.1 ∈ T := (mem_externallySupportedInteractionPart d.vertexGraph v).2 hmeet
         exact ⟨(externalInsertionLegEquiv E T).symm (Sum.inr (⟨v.1, hvT⟩, l)),
           externalInsertionSlotLegSplitting_left_interaction hT ⟨v.1, hvT⟩ l⟩
-  intro i
-  let leg := split (Sum.inl i)
-  have hmeet := (hleft leg).1 ⟨i, rfl⟩
-  have hblock :
-      d.vertexGraph.componentBlock (externalInsertionVertexOfLeg leg) =
-        d.vertexGraph.componentBlock (externalInsertionVertexOfLeg (d.pairing.partner leg)) :=
-    d.pairing.vertexGraph_componentBlock_partner (externalInsertionVertexOfLeg (E := E)) leg
-  have hpartner : ComponentMeetsExternal
-      (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg (d.pairing.partner leg))) := by
-    rw [← hblock]
-    exact hmeet
-  obtain ⟨j, hj⟩ := (hleft (d.pairing.partner leg)).2 hpartner
-  exact ⟨j, hj.symm⟩
+  exact pairing_isSplit_of_externalComponent d.pairing
+    (externalInsertionVertexOfLeg (E := E)) split hleft
 
 end Common
 end SecondQuantization
