@@ -8,6 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 set_option linter.style.header false
 
@@ -132,19 +133,44 @@ theorem inversePlanarRotation_add (t s : ℝ) (x : ℝ × ℝ) :
   · simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul]
     ring
 
+/-- Differentiate inverse rotations along an affine spatial line with a varying angle. -/
+private theorem inversePlanarRotation_affine_componentDerivatives
+    (x v : ℝ × ℝ) {a : ℝ → ℝ} {da : ℝ} (ha : HasDerivAt a da 0) :
+    let c := Real.cos (a 0)
+    let s := Real.sin (a 0)
+    HasDerivAt (fun r : ℝ => (inversePlanarRotation (a r) (x + r • v)).1)
+      (c * v.1 + s * v.2 + da * (-s * x.1 + c * x.2)) 0 ∧
+    HasDerivAt (fun r : ℝ => (inversePlanarRotation (a r) (x + r • v)).2)
+      (c * v.2 - s * v.1 + da * (-s * x.2 - c * x.1)) 0 := by
+  dsimp only
+  have h1 : HasDerivAt (fun r : ℝ => x.1 + r * v.1) v.1 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.1).const_add x.1
+  have h2 : HasDerivAt (fun r : ℝ => x.2 + r * v.2) v.2 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.2).const_add x.2
+  constructor
+  · convert (ha.cos.mul h1).add (ha.sin.mul h2) using 1
+    · funext r
+      simp [inversePlanarRotation, smul_eq_mul]
+      ring
+    · simp
+      ring
+  · convert (ha.cos.mul h2).sub (ha.sin.mul h1) using 1
+    · funext r
+      simp [inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
+      ring
+    · simp
+      ring
+
 /-- Infinitesimal inverse rotation of a point, allowing arbitrary real angular speed. -/
 private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : ℝ) :
     HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x)
       (speed • (x.2, -x.1)) 0 := by
   have ht : HasDerivAt (fun t : ℝ => t * speed) speed 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).mul_const speed
-  have hc : HasDerivAt (fun t : ℝ => Real.cos (t * speed)) 0 0 := by
-    simpa using ht.cos
-  have hs : HasDerivAt (fun t : ℝ => Real.sin (t * speed)) speed 0 := by
-    simpa using ht.sin
-  have h := (hc.smul_const x).add (hs.smul_const (x.2, -x.1))
-  change HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x) _ 0 at h
-  simpa only [zero_smul, zero_add] using h
+  have h := inversePlanarRotation_affine_componentDerivatives x 0 ht
+  dsimp only at h
+  have hd := h.1.prodMk h.2
+  simpa [smul_eq_mul] using hd
 
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
@@ -187,46 +213,6 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
   simp only [Complex.real_smul]
   ring
 
-/-- Directional derivatives of the two Cartesian components of a spatially varying
-inverse rotation. The angle is `t * f(x)`, not an independently supplied generator. -/
-private theorem localPlanarRotation_componentDerivatives
-    (f : (ℝ × ℝ) → ℝ) (x v : ℝ × ℝ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
-    (hf : HasFDerivAt f Df x) (t : ℝ) :
-    let c := Real.cos (t * f x)
-    let s := Real.sin (t * f x)
-    HasDerivAt (fun r : ℝ =>
-      (inversePlanarRotation (t * f (x + r • v)) (x + r • v)).1)
-      (c * v.1 + s * v.2 + (t * Df v) * (-s * x.1 + c * x.2)) 0 ∧
-    HasDerivAt (fun r : ℝ =>
-      (inversePlanarRotation (t * f (x + r • v)) (x + r • v)).2)
-      (c * v.2 - s * v.1 + (t * Df v) * (-s * x.2 - c * x.1)) 0 := by
-  dsimp only
-  have hx : HasDerivAt (fun r : ℝ => x + r • v) v 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
-  have hf' : HasDerivAt (fun r : ℝ => f (x + r • v)) (Df v) 0 := by
-    have h : HasFDerivAt f Df (x + (0 : ℝ) • v) := by simpa using hf
-    exact h.comp_hasDerivAt 0 hx
-  have ha := hf'.const_mul t
-  have hc := ha.cos
-  have hs := ha.sin
-  have h1 : HasDerivAt (fun r : ℝ => x.1 + r * v.1) v.1 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.1).const_add x.1
-  have h2 : HasDerivAt (fun r : ℝ => x.2 + r * v.2) v.2 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.2).const_add x.2
-  constructor
-  · convert (hc.mul h1).add (hs.mul h2) using 1
-    · funext r
-      simp [inversePlanarRotation, smul_eq_mul]
-      ring
-    · simp
-      ring
-  · convert (hc.mul h2).sub (hs.mul h1) using 1
-    · funext r
-      simp [inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
-      ring
-    · simp
-      ring
-
 /-- The signed Jacobian determinant of the local inverse rotation in Cartesian
 coordinates. Its columns are the derivatives along the two coordinate lines. -/
 noncomputable def localPlanarRotationJacobian (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
@@ -245,9 +231,16 @@ theorem localPlanarRotationJacobian_eq
     (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
     (hf : HasFDerivAt f Df x) (t : ℝ) :
     localPlanarRotationJacobian f x t = 1 + t * Df (x.2, -x.1) := by
-  have h1 := localPlanarRotation_componentDerivatives f x (1, 0) Df hf t
-  have h2 := localPlanarRotation_componentDerivatives f x (0, 1) Df hf t
+  have hangle (v : ℝ × ℝ) :
+      HasDerivAt (fun r : ℝ => t * f (x + r • v)) (t * Df v) 0 := by
+    have hx : HasDerivAt (fun r : ℝ => x + r • v) v 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
+    have h : HasFDerivAt f Df (x + (0 : ℝ) • v) := by simpa using hf
+    exact (h.comp_hasDerivAt 0 hx).const_mul t
+  have h1 := inversePlanarRotation_affine_componentDerivatives x (1, 0) (hangle (1, 0))
+  have h2 := inversePlanarRotation_affine_componentDerivatives x (0, 1) (hangle (0, 1))
   dsimp only at h1 h2
+  simp only [zero_smul, add_zero] at h1 h2
   unfold localPlanarRotationJacobian
   dsimp only
   rw [h1.1.deriv, h1.2.deriv, h2.1.deriv, h2.2.deriv]
@@ -282,10 +275,7 @@ theorem halfDensityPlanarRotationDerivative_eq_symmetrized
   have hweight : HasDerivAt (fun t : ℝ => Real.sqrt (localPlanarRotationJacobian f x t))
       (Df (x.2, -x.1) / 2) 0 := by
     simp only [localPlanarRotationJacobian_eq f x Df hf]
-    have hs : HasDerivAt Real.sqrt (1 / 2)
-        (1 + (0 : ℝ) * Df (x.2, -x.1)) := by
-      simpa using (Real.hasDerivAt_sqrt (x := (1 : ℝ)) one_ne_zero)
-    simpa [Function.comp_def, div_eq_mul_inv, mul_comm] using hs.comp 0 hlin
+    simpa using hlin.sqrt (by simp)
   have hdψ : HasDerivAt (fun t : ℝ => ψ (inversePlanarRotation t x))
       (Dψ (x.2, -x.1)) 0 := by
     simpa using hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ 1
