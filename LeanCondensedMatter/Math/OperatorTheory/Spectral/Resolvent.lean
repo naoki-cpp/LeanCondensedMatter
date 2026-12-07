@@ -28,22 +28,8 @@ noncomputable section
 
 /-! ## Dissipative spectral shifts -/
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- A bounded operator that is bounded below and whose adjoint is injective is a unit. -/
-theorem isUnit_of_antilipschitz_of_star_injective
-    (A : H →L[ℂ] H) {c : NNReal} (hA : AntilipschitzWith c A)
-    (hstar : Function.Injective (star A : H →L[ℂ] H)) : IsUnit A := by
-  rw [ContinuousLinearMap.isUnit_iff_bijective]
-  apply (ContinuousLinearMap.bijective_iff_dense_range_and_antilipschitz A).2
-  refine ⟨?_, c, hA⟩
-  calc
-    A.range.topologicalClosure = (star A).kerᗮ := by
-      simpa only [← ContinuousLinearMap.star_eq_adjoint, star_star] using
-        (ContinuousLinearMap.orthogonal_ker (star A)).symm
-    _ = ⊤ := by rw [LinearMap.ker_eq_bot.mpr hstar]; simp
-
-omit [CompleteSpace H] in
 /-- A nonzero uniform lower bound on the absolute imaginary quadratic form
 gives an inverse Lipschitz bound. -/
 private theorem antilipschitz_of_abs_im_inner_lower
@@ -64,6 +50,69 @@ private theorem antilipschitz_of_abs_im_inner_lower
   calc
     ‖ψ‖ = c⁻¹ * (c * ‖ψ‖) := by rw [← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
     _ ≤ c⁻¹ * ‖A ψ‖ := mul_le_mul_of_nonneg_left hbound (inv_nonneg.mpr hc.le)
+
+/-- Signed imaginary quadratic-form nonpositivity is preserved by addition. -/
+theorem signed_im_inner_add_nonpos
+    (γ : ℝ) (A B : H →L[ℂ] H) (ψ : H)
+    (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0)
+    (hB : γ * (inner ℂ ψ (B ψ)).im ≤ 0) :
+    γ * (inner ℂ ψ ((A + B) ψ)).im ≤ 0 := by
+  simp only [add_apply, inner_add_right, Complex.add_im, mul_add]
+  exact add_nonpos hA hB
+
+/-- Signed imaginary quadratic-form nonpositivity is preserved by nonnegative real scaling. -/
+theorem signed_im_inner_smul_nonpos
+    (γ c : ℝ) (A : H →L[ℂ] H) (ψ : H)
+    (hc : 0 ≤ c) (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0) :
+    γ * (inner ℂ ψ (((c : ℂ) • A) ψ)).im ≤ 0 := by
+  simp only [smul_apply, inner_smul_right, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+  simpa only [mul_assoc, mul_comm, mul_left_comm] using mul_nonpos_of_nonneg_of_nonpos hc hA
+
+/-- A resolvent acts on an eigenvector by the scalar resolvent factor. No self-adjointness is needed;
+only exclusion of the spectral parameter from the spectrum and the corresponding nonzero scalar
+shift. -/
+theorem resolvent_apply_eigenvector
+    (operator : H →L[ℂ] H) (z eigenvalue : ℂ) {v : H}
+    (hz : z ∉ spectrum ℂ operator) (hshift : z - eigenvalue ≠ 0)
+    (hv : operator v = eigenvalue • v) :
+    resolvent operator z v = (z - eigenvalue)⁻¹ • v := by
+  let S : H →L[ℂ] H := algebraMap ℂ (H →L[ℂ] H) z - operator
+  let G : H →L[ℂ] H := resolvent operator z
+  have hGS : G * S = 1 := by
+    have hres : z ∈ resolventSet ℂ operator := spectrum.notMem_iff.mp hz
+    dsimp [G, S]
+    rw [spectrum.resolvent_eq hres]
+    exact hres.val_inv_mul
+  have hS_v : S v = (z - eigenvalue) • v := by
+    change z • v - operator v = _
+    rw [hv]
+    exact (sub_smul z eigenvalue v).symm
+  have hscalar : (z - eigenvalue) • G v = v := by
+    calc
+      (z - eigenvalue) • G v = G ((z - eigenvalue) • v) :=
+        (map_smul G (z - eigenvalue) v).symm
+      _ = G (S v) := congrArg G hS_v.symm
+      _ = (G * S) v := rfl
+      _ = v := by rw [hGS]; simp
+  calc
+    G v = (z - eigenvalue)⁻¹ • ((z - eigenvalue) • G v) := by
+      rw [smul_smul, inv_mul_cancel₀ hshift, one_smul]
+    _ = (z - eigenvalue)⁻¹ • v := by rw [hscalar]
+variable [CompleteSpace H]
+
+/-- A bounded operator that is bounded below and whose adjoint is injective is a unit. -/
+theorem isUnit_of_antilipschitz_of_star_injective
+    (A : H →L[ℂ] H) {c : NNReal} (hA : AntilipschitzWith c A)
+    (hstar : Function.Injective (star A : H →L[ℂ] H)) : IsUnit A := by
+  rw [ContinuousLinearMap.isUnit_iff_bijective]
+  apply (ContinuousLinearMap.bijective_iff_dense_range_and_antilipschitz A).2
+  refine ⟨?_, c, hA⟩
+  calc
+    A.range.topologicalClosure = (star A).kerᗮ := by
+      simpa only [← ContinuousLinearMap.star_eq_adjoint, star_star] using
+        (ContinuousLinearMap.orthogonal_ker (star A)).symm
+    _ = ⊤ := by rw [LinearMap.ker_eq_bot.mpr hstar]; simp
 
 /-- Imaginary quadratic form of a shifted self-adjoint operator with an arbitrary correction. -/
 theorem im_inner_spectralShift_sub_apply
@@ -168,26 +217,6 @@ theorem norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
   change ‖G v‖ ≤ |z.im|⁻¹ * ‖v‖ at h
   exact h
 
-omit [CompleteSpace H] in
-/-- Signed imaginary quadratic-form nonpositivity is preserved by addition. -/
-theorem signed_im_inner_add_nonpos
-    (γ : ℝ) (A B : H →L[ℂ] H) (ψ : H)
-    (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0)
-    (hB : γ * (inner ℂ ψ (B ψ)).im ≤ 0) :
-    γ * (inner ℂ ψ ((A + B) ψ)).im ≤ 0 := by
-  simp only [add_apply, inner_add_right, Complex.add_im, mul_add]
-  exact add_nonpos hA hB
-
-omit [CompleteSpace H] in
-/-- Signed imaginary quadratic-form nonpositivity is preserved by nonnegative real scaling. -/
-theorem signed_im_inner_smul_nonpos
-    (γ c : ℝ) (A : H →L[ℂ] H) (ψ : H)
-    (hc : 0 ≤ c) (hA : γ * (inner ℂ ψ (A ψ)).im ≤ 0) :
-    γ * (inner ℂ ψ (((c : ℂ) • A) ψ)).im ≤ 0 := by
-  simp only [smul_apply, inner_smul_right, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-  simpa only [mul_assoc, mul_comm, mul_left_comm] using mul_nonpos_of_nonneg_of_nonpos hc hA
-
 /-- Signed imaginary quadratic-form nonpositivity is preserved by integration over
 a positively oriented interval. -/
 theorem signed_im_inner_intervalIntegral_nonpos
@@ -215,37 +244,6 @@ theorem not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
   exact hz (IsSelfAdjoint.im_eq_zero_of_mem_spectrum
     (A := H →L[ℂ] H) hself hmem)
 
-omit [CompleteSpace H] in
-/-- A resolvent acts on an eigenvector by the scalar resolvent factor. No self-adjointness is needed;
-only exclusion of the spectral parameter from the spectrum and the corresponding nonzero scalar
-shift. -/
-theorem resolvent_apply_eigenvector
-    (operator : H →L[ℂ] H) (z eigenvalue : ℂ) {v : H}
-    (hz : z ∉ spectrum ℂ operator) (hshift : z - eigenvalue ≠ 0)
-    (hv : operator v = eigenvalue • v) :
-    resolvent operator z v = (z - eigenvalue)⁻¹ • v := by
-  let S : H →L[ℂ] H := algebraMap ℂ (H →L[ℂ] H) z - operator
-  let G : H →L[ℂ] H := resolvent operator z
-  have hGS : G * S = 1 := by
-    have hres : z ∈ resolventSet ℂ operator := spectrum.notMem_iff.mp hz
-    dsimp [G, S]
-    rw [spectrum.resolvent_eq hres]
-    exact hres.val_inv_mul
-  have hS_v : S v = (z - eigenvalue) • v := by
-    change z • v - operator v = _
-    rw [hv]
-    exact (sub_smul z eigenvalue v).symm
-  have hscalar : (z - eigenvalue) • G v = v := by
-    calc
-      (z - eigenvalue) • G v = G ((z - eigenvalue) • v) :=
-        (map_smul G (z - eigenvalue) v).symm
-      _ = G (S v) := congrArg G hS_v.symm
-      _ = (G * S) v := rfl
-      _ = v := by rw [hGS]; simp
-  calc
-    G v = (z - eigenvalue)⁻¹ • ((z - eigenvalue) • G v) := by
-      rw [smul_smul, inv_mul_cancel₀ hshift, one_smul]
-    _ = (z - eigenvalue)⁻¹ • v := by rw [hscalar]
 
 end
 

@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
 
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.InteractionPictureVertexDyson
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.OneParticleIrreducible
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.OneParticleIrreducible
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 
 set_option linter.style.header false
@@ -751,7 +751,7 @@ noncomputable def oneParticleIrreducibleTwoPointDysonCoefficient (ε : Mode → 
     (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
-    if TwoPointDiagram.IsOneParticleIrreducible d.1 then
+    if ExternalInsertionDiagram.IsOneParticleIrreducible d.1 then
       d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
 /-- The unamputated 1PI two-point series. -/

@@ -151,17 +151,10 @@ theorem sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicE
     have henergy : (fun i : Mode => ε i - (0 : ℝ)) = ε := by
       funext i
       simp
-    have hgen := grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairing
-      ε β 0 (2 * n + E)
+    have hgen := grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
+      ε β 0 (OrderIso.refl (Fin (2 * (2 * n + E))))
       (externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime q σ)
     rw [henergy] at hgen
-    have hpair (A B : TimedField Mode) :
-        Common.finiteGibbsExpectation (fermionEnergy ε) β
-          ((timedFieldOperator ε A).comp (timedFieldOperator ε B)) =
-        grandCanonicalTimedFieldPairContraction ε β 0 A B := by
-      simp only [grandCanonicalTimedFieldPairContraction]
-      rw [henergy]
-    simp_rw [hpair] at hgen
     exact hgen
   calc
     _ = ∑ x : (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E), F x :=

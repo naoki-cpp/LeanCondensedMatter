@@ -161,7 +161,7 @@ theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteOperator �
   change boundedOneBodyOperator K.operator = _
   rw [Finsupp.eq_sum_matrixUnit K.operator]
   simp only [LocallyFiniteOperator.operator_single, one_smul,
-    LocallyFiniteOperator.amplitude_eq, map_sum, map_smul]
+    LocallyFiniteOperator.amplitude, map_sum, map_smul]
 
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
@@ -217,14 +217,16 @@ theorem exists_unitary_sitePermutation
     intro z
     change f (Finsupp.matrixUnit x y (latticeKet z)) =
       Finsupp.matrixUnit (p x) (p y) (f (latticeKet z))
+    change f (Finsupp.single x (latticeKet z y)) =
+      Finsupp.single (p x) (f (latticeKet z) (p y))
     rw [hket z]
     by_cases h : z = y
     · subst z
-      simp only [Finsupp.matrixUnit_apply, latticeKet, Finsupp.single_eq_same]
+      simp only [latticeKet, Finsupp.single_eq_same]
       exact hket x
     · have hyz : y ≠ z := Ne.symm h
       have hp : p y ≠ p z := fun heq => hyz (p.injective heq)
-      simp [Finsupp.matrixUnit_apply, latticeKet, Finsupp.single_eq_of_ne hyz,
+      simp [latticeKet, Finsupp.single_eq_of_ne hyz,
         Finsupp.single_eq_of_ne hp]
   refine ⟨AlgebraicFock.finiteHilbertMap b b e, ?_⟩
   intro x y

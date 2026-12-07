@@ -27,12 +27,12 @@ variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
 
 /-- The flattened interaction-leg map is injective: distinct interaction
 slots or local legs are never identified by flattening. -/
-private theorem twoPointInteractionLeg_injective (S : Finset (Fin N)) :
+private theorem intervalInteractionLeg_injective (S : Finset (Fin N)) :
     Function.Injective
-      (fun p : ↥S × Fin 4 => twoPointInteractionLeg p.1 p.2) := by
+      (fun p : ↥S × Fin 4 => externalInsertionInteractionLeg (E := 1) p.1 p.2) := by
   intro p q hpq
-  have h := congrArg (twoPointLegEquiv S) hpq
-  simpa [twoPointInteractionLeg] using h
+  have h := congrArg (externalInsertionLegEquiv 1 S) hpq
+  simpa [externalInsertionInteractionLeg] using h
 
 /-- The interaction legs of the finite vertex interval, in their original
 ambient flattened coordinates.
@@ -40,23 +40,23 @@ ambient flattened coordinates.
 The only inputs are the two cuts and the fact that the later cut separates
 the external vertices. The source external vertex is never in the interval;
 the separation hypothesis excludes the target external vertex. -/
-noncomputable def TwoPointDiagram.intervalInteractionLegEquiv
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.intervalInteractionLegEquiv
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsep : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))) :
     (↥(interactionSector (d.verticesBetweenCuts earlier later)) × Fin 4) ≃
       {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later} := by
+        (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later} := by
   classical
   let f :
       ↥(interactionSector (d.verticesBetweenCuts earlier later)) × Fin 4 →
         {leg : Fin (2 * (2 * S.card + 1)) //
-          twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later} := fun p => by
+          (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later} := fun p => by
     let v : ↥S :=
       ⟨p.1.1, interactionSector_subset (d.verticesBetweenCuts earlier later) p.1.2⟩
-    refine ⟨twoPointInteractionLeg v p.2, ?_⟩
-    simpa only [twoPointVertexOfLeg_interactionLeg] using
+    refine ⟨externalInsertionInteractionLeg (E := 1) v p.2, ?_⟩
+    simpa only [externalInsertionVertexOfLeg_interactionLeg] using
       (mem_interactionSector_subtype (d.verticesBetweenCuts earlier later) v).1 p.1.2
   refine Equiv.ofBijective f ?_
   constructor
@@ -67,15 +67,15 @@ noncomputable def TwoPointDiagram.intervalInteractionLegEquiv
           (d.verticesBetweenCuts earlier later) p.1.2⟩ : ↥S), p.2) =
         ((⟨q.1.1, interactionSector_subset
           (d.verticesBetweenCuts earlier later) q.1.2⟩ : ↥S), q.2) :=
-      twoPointInteractionLeg_injective S (by simpa [f] using hflat)
+      intervalInteractionLeg_injective S (by simpa [f] using hflat)
     apply Prod.ext
     · apply Subtype.ext
       exact congrArg (fun x => (x.1 : ↥S).1) hpair
     · exact congrArg (fun x : ↥S × Fin 4 => x.2) hpair
   · rintro ⟨leg, hleg⟩
-    cases h : twoPointLegEquiv S leg with
+    cases h : externalInsertionLegEquiv 1 S leg with
     | inl e =>
-        have hv : twoPointVertexOfLeg leg = (Sum.inl e : TwoPointVertex S) := by
+        have hv : (externalInsertionVertexOfLeg (E := 1)) leg = (Sum.inl e : ExternalInsertionVertex 1 S) := by
           simp [externalInsertionVertexOfLeg, h]
         fin_cases e
         · exact False.elim
@@ -84,7 +84,7 @@ noncomputable def TwoPointDiagram.intervalInteractionLegEquiv
             (d.externalOne_not_mem_verticesBetweenCuts earlier later hsep (hv ▸ hleg))
     | inr p =>
         obtain ⟨v, l⟩ := p
-        have hv : twoPointVertexOfLeg leg = (Sum.inr v : TwoPointVertex S) := by
+        have hv : (externalInsertionVertexOfLeg (E := 1)) leg = (Sum.inr v : ExternalInsertionVertex 1 S) := by
           simp [externalInsertionVertexOfLeg, h]
         have hmem : (v : Fin N) ∈
             interactionSector (d.verticesBetweenCuts earlier later) :=
@@ -92,37 +92,37 @@ noncomputable def TwoPointDiagram.intervalInteractionLegEquiv
             (hv ▸ hleg)
         refine ⟨(⟨(v : Fin N), hmem⟩, l), ?_⟩
         apply Subtype.ext
-        apply (twoPointLegEquiv S).injective
-        simp [f, twoPointInteractionLeg, h]
+        apply (externalInsertionLegEquiv 1 S).injective
+        simp [f, externalInsertionInteractionLeg, h]
 
 /-- A cut has exactly one endpoint incident to the given interval. -/
-def TwoPointDiagram.HasIntervalBoundaryEndpoint
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+def ExternalInsertionDiagram.HasIntervalBoundaryEndpoint
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later cut : Fin (2 * (2 * S.card + 1))) : Prop :=
-  (twoPointVertexOfLeg cut ∈ d.verticesBetweenCuts earlier later ∧
-      twoPointVertexOfLeg (d.pairing.partner cut) ∉ d.verticesBetweenCuts earlier later) ∨
-    (twoPointVertexOfLeg (d.pairing.partner cut) ∈ d.verticesBetweenCuts earlier later ∧
-      twoPointVertexOfLeg cut ∉ d.verticesBetweenCuts earlier later)
+  ((externalInsertionVertexOfLeg (E := 1)) cut ∈ d.verticesBetweenCuts earlier later ∧
+      (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner cut) ∉ d.verticesBetweenCuts earlier later) ∨
+    ((externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner cut) ∈ d.verticesBetweenCuts earlier later ∧
+      (externalInsertionVertexOfLeg (E := 1)) cut ∉ d.verticesBetweenCuts earlier later)
 
 /-- Distinguish the two interval-facing boundary legs by the new external
 vertex to which they will be paired. -/
-noncomputable def TwoPointDiagram.intervalBoundaryFacingLeg
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.intervalBoundaryFacingLeg
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (e : Fin 2) : Fin (2 * (2 * S.card + 1)) :=
   d.intervalFacingLeg earlier later (if e = 0 then earlier else later)
 
 @[simp]
-theorem TwoPointDiagram.intervalBoundaryFacingLeg_zero
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalBoundaryFacingLeg_zero
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1))) :
     d.intervalBoundaryFacingLeg earlier later 0 =
       d.intervalFacingLeg earlier later earlier := by
   simp [intervalBoundaryFacingLeg]
 
 @[simp]
-theorem TwoPointDiagram.intervalBoundaryFacingLeg_one
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalBoundaryFacingLeg_one
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1))) :
     d.intervalBoundaryFacingLeg earlier later 1 =
       d.intervalFacingLeg earlier later later := by
@@ -130,8 +130,8 @@ theorem TwoPointDiagram.intervalBoundaryFacingLeg_one
 
 /-- Different boundary propagators give an injective choice of the two
 incident boundary legs. -/
-theorem TwoPointDiagram.intervalBoundaryFacingLeg_injective
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalBoundaryFacingLeg_injective
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hne : earlier ≠ later)
     (hpne : d.pairing.partner earlier ≠ later) :
@@ -147,8 +147,8 @@ theorem TwoPointDiagram.intervalBoundaryFacingLeg_injective
 /-- The interaction legs of an interval consist of two boundary ends and
 the partner-invariant subtype of interior legs. The two boundary ends
 are distinguished but retain their original ambient identities. -/
-noncomputable def TwoPointDiagram.intervalBoundaryInteriorLegEquiv
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.intervalBoundaryInteriorLegEquiv
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
@@ -157,12 +157,12 @@ noncomputable def TwoPointDiagram.intervalBoundaryInteriorLegEquiv
     (Fin 2 ⊕ {leg : Fin (2 * (2 * S.card + 1)) //
       d.IsInteriorLeg earlier later leg}) ≃
       {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later} := by
+        (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later} := by
   classical
   let cut : Fin 2 → Fin (2 * (2 * S.card + 1)) :=
     fun e => if e = 0 then earlier else later
   apply d.pairing.boundaryInteriorEquiv
-    (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later)
+    (fun leg => (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later)
     (d.IsInteriorLeg earlier later) cut
   · intro leg
     constructor
@@ -188,7 +188,7 @@ noncomputable def TwoPointDiagram.intervalBoundaryInteriorLegEquiv
 unchanged interior legs into the augmented two-point leg domain. This
 equivalence also specifies the conjugation used by the pairing. -/
 private noncomputable def intervalAugmentedLegEquiv
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
@@ -196,7 +196,7 @@ private noncomputable def intervalAugmentedLegEquiv
     (hpne : d.pairing.partner earlier ≠ later) :
     ((Fin 2 ⊕ Fin 2) ⊕ {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg}) ≃
       (Fin 2 ⊕ {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) :=
+        (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later}) :=
   (Equiv.sumAssoc (Fin 2) (Fin 2) {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg}).trans
     (Equiv.sumCongr (Equiv.refl (Fin 2))
       (d.intervalBoundaryInteriorLegEquiv earlier later hEarlier hLater hne hpne))
@@ -204,8 +204,8 @@ private noncomputable def intervalAugmentedLegEquiv
 /-- The interval pairing before flattening its legs: the new external
 ends are paired to the old boundary ends and the remaining edges retain
 their exact ambient pairing. -/
-noncomputable def TwoPointDiagram.intervalAugmentedPairing
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.intervalAugmentedPairing
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hEarlier : d.HasIntervalBoundaryEndpoint earlier later earlier)
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
@@ -213,60 +213,60 @@ noncomputable def TwoPointDiagram.intervalAugmentedPairing
     (hpne : d.pairing.partner earlier ≠ later) :
     PairingOn (Fin 2 ⊕
       {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) :=
+        (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later}) :=
   PairingOn.ofSplit (intervalAugmentedLegEquiv d earlier later hEarlier hLater hne hpne)
     (PairingOn.sumSwap (Fin 2)) (d.interiorPairing earlier later)
 
 /-- The standard flattened block-leg space is identified with a new pair
 of external legs together with all ambient legs incident to the interval. -/
-noncomputable def TwoPointDiagram.intervalBlockLegEquiv
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.intervalBlockLegEquiv
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))) :
     Fin (2 * (2 * (interactionSector (d.verticesBetweenCuts earlier later)).card + 1)) ≃
       (Fin 2 ⊕ {leg : Fin (2 * (2 * S.card + 1)) //
-        twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) :=
-  (twoPointLegEquiv (interactionSector (d.verticesBetweenCuts earlier later))).trans
+        (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later}) :=
+  (externalInsertionLegEquiv 1 (interactionSector (d.verticesBetweenCuts earlier later))).trans
     (Equiv.sumCongr (Equiv.refl (Fin 2))
       (d.intervalInteractionLegEquiv earlier later hsepLater))
 
 /-- Under interval-block reindexing, an artificial external leg remains
 the corresponding external port. -/
 @[simp]
-theorem TwoPointDiagram.intervalBlockLegEquiv_external
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalBlockLegEquiv_external
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
     (i : Fin 2) :
     (d.intervalBlockLegEquiv earlier later hsepLater)
-      (twoPointExternalLeg (interactionSector (d.verticesBetweenCuts earlier later)) i) =
+      (externalInsertionExternalLeg 1 (interactionSector (d.verticesBetweenCuts earlier later)) i) =
         Sum.inl i := by
-  simp [TwoPointDiagram.intervalBlockLegEquiv, twoPointExternalLeg]
+  simp [ExternalInsertionDiagram.intervalBlockLegEquiv, externalInsertionExternalLeg]
 
 /-- Under interval-block reindexing, an interaction leg becomes exactly
 its incident original ambient leg, without changing the interaction slot.
 This is the incidence correspondence used when transporting internal paths. -/
-theorem TwoPointDiagram.intervalBlockLegEquiv_interaction
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalBlockLegEquiv_interaction
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
     (v : ↥(interactionSector (d.verticesBetweenCuts earlier later)))
     (l : Fin 4) :
     (d.intervalBlockLegEquiv earlier later hsepLater)
-      (twoPointInteractionLeg v l) =
+      (externalInsertionInteractionLeg (E := 1) v l) =
         Sum.inr ((d.intervalInteractionLegEquiv earlier later hsepLater) (v, l)) := by
-  simp [TwoPointDiagram.intervalBlockLegEquiv, twoPointInteractionLeg]
+  simp [ExternalInsertionDiagram.intervalBlockLegEquiv, externalInsertionInteractionLeg]
 
 /-- Make a standalone two-point pairing diagram on an interval, replacing
 the two cut propagators by external legs. The caller supplies labels for
 these artificial boundary ports: they are not inherited from the original
 physical external vertices. This applies even when the two cuts are not
 consecutive (such a block need not be 1PI). -/
-noncomputable def TwoPointDiagram.intervalBlock
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.intervalBlock
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (boundaryLabels : Fin 2 → ExternalLabel)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
@@ -275,7 +275,7 @@ noncomputable def TwoPointDiagram.intervalBlock
     (hLater : d.HasIntervalBoundaryEndpoint earlier later later)
     (hne : earlier ≠ later)
     (hpne : d.pairing.partner earlier ≠ later) :
-    TwoPointDiagram ExternalLabel InternalLabel N
+    ExternalInsertionDiagram ExternalLabel InternalLabel 1 N
       (interactionSector (d.verticesBetweenCuts earlier later)) where
   externalLabel := boundaryLabels
   vertexLabel v := d.vertexLabel
@@ -285,8 +285,8 @@ noncomputable def TwoPointDiagram.intervalBlock
       (d.intervalBlockLegEquiv earlier later hsepLater)
 
 @[simp]
-theorem TwoPointDiagram.intervalBlock_externalLabel
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalBlock_externalLabel
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (boundaryLabels : Fin 2 → ExternalLabel)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
@@ -300,7 +300,7 @@ theorem TwoPointDiagram.intervalBlock_externalLabel
 
 section PartnerCorrespondence
 
-variable (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+variable (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (boundaryLabels : Fin 2 → ExternalLabel)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
@@ -311,7 +311,7 @@ variable (d : TwoPointDiagram ExternalLabel InternalLabel N S)
     (hpne : d.pairing.partner earlier ≠ later)
 
 /-- Each new external port is paired with its interval-facing cut endpoint. -/
-theorem TwoPointDiagram.intervalAugmentedPairing_partner_external (i : Fin 2) :
+theorem ExternalInsertionDiagram.intervalAugmentedPairing_partner_external (i : Fin 2) :
     (d.intervalAugmentedPairing earlier later hEarlier hLater hne hpne).partner
       (Sum.inl i) =
         Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
@@ -321,7 +321,7 @@ theorem TwoPointDiagram.intervalAugmentedPairing_partner_external (i : Fin 2) :
     (PairingOn.sumSwap (Fin 2)) (d.interiorPairing earlier later) (Sum.inl i)
 
 /-- The augmented pairing preserves the restricted interior partner. -/
-theorem TwoPointDiagram.intervalAugmentedPairing_partner_interior
+theorem ExternalInsertionDiagram.intervalAugmentedPairing_partner_interior
     (i : {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg}) :
     (d.intervalAugmentedPairing earlier later hEarlier hLater hne hpne).partner
       (Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
@@ -334,7 +334,7 @@ theorem TwoPointDiagram.intervalAugmentedPairing_partner_interior
     (PairingOn.sumSwap (Fin 2)) (d.interiorPairing earlier later) i
 
 /-- The flattened block's partner is conjugate to the augmented pairing. -/
-theorem TwoPointDiagram.intervalBlock_partner_equiv
+theorem ExternalInsertionDiagram.intervalBlock_partner_equiv
     (p : Fin (2 * (2 * (interactionSector
       (d.verticesBetweenCuts earlier later)).card + 1))) :
     (d.intervalBlockLegEquiv earlier later hsepLater)
@@ -342,15 +342,15 @@ theorem TwoPointDiagram.intervalBlock_partner_equiv
         hEarlier hLater hne hpne).pairing.partner p) =
       (d.intervalAugmentedPairing earlier later hEarlier hLater hne hpne).partner
         ((d.intervalBlockLegEquiv earlier later hsepLater) p) := by
-  simp only [TwoPointDiagram.intervalBlock, PairingOn.transport_partner,
+  simp only [ExternalInsertionDiagram.intervalBlock, PairingOn.transport_partner,
     Equiv.apply_symm_apply]
 
 /-- The standalone block's new external leg connects to its boundary endpoint. -/
-theorem TwoPointDiagram.intervalBlock_partner_external (i : Fin 2) :
+theorem ExternalInsertionDiagram.intervalBlock_partner_external (i : Fin 2) :
     (d.intervalBlockLegEquiv earlier later hsepLater)
       ((d.intervalBlock boundaryLabels earlier later hsepLater
         hEarlier hLater hne hpne).pairing.partner
-          (twoPointExternalLeg (interactionSector
+          (externalInsertionExternalLeg 1 (interactionSector
             (d.verticesBetweenCuts earlier later)) i)) =
       Sum.inr ((d.intervalBoundaryInteriorLegEquiv earlier later
         hEarlier hLater hne hpne) (Sum.inl i)) := by
@@ -363,18 +363,18 @@ theorem TwoPointDiagram.intervalBlock_partner_external (i : Fin 2) :
 /-- Under interval-block reindexing, the partner of an interior leg
 agrees with its ambient pairing partner. This concrete incidence
 equation subsumes the intermediate restricted-pairing representation. -/
-theorem TwoPointDiagram.intervalBlock_partner_interior_ambient
+theorem ExternalInsertionDiagram.intervalBlock_partner_interior_ambient
     (i : {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg}) :
     (d.intervalBlockLegEquiv earlier later hsepLater)
       ((d.intervalBlock boundaryLabels earlier later hsepLater
         hEarlier hLater hne hpne).pairing.partner
         ((d.intervalBlockLegEquiv earlier later hsepLater).symm
           (Sum.inr (⟨i.1, i.2.1⟩ : {leg : Fin (2 * (2 * S.card + 1)) //
-            twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later})))) =
+            (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later})))) =
       Sum.inr (⟨d.pairing.partner i.1,
         ((d.isInteriorLeg_partner_iff earlier later i.1).mp i.2).1⟩ :
         {leg : Fin (2 * (2 * S.card + 1)) //
-          twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) := by
+          (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later}) := by
   have h :
       (d.intervalBlockLegEquiv earlier later hsepLater)
         ((d.intervalBlock boundaryLabels earlier later hsepLater
@@ -396,21 +396,21 @@ theorem TwoPointDiagram.intervalBlock_partner_interior_ambient
         hEarlier hLater hne hpne).pairing.partner
         ((d.intervalBlockLegEquiv earlier later hsepLater).symm
           (Sum.inr (⟨i.1, i.2.1⟩ : {leg : Fin (2 * (2 * S.card + 1)) //
-            twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later})))) =
+            (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later})))) =
       Sum.inr (⟨((d.interiorPairing earlier later).partner i).1,
         ((d.interiorPairing earlier later).partner i).2.1⟩ :
         {leg : Fin (2 * (2 * S.card + 1)) //
-          twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later}) at h
-  simpa only [TwoPointDiagram.interiorPairing, Combinatorics.PairingOn.restrict_partner_val] using h
+          (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later}) at h
+  simpa only [ExternalInsertionDiagram.interiorPairing, Combinatorics.PairingOn.restrict_partner_val] using h
 
 end PartnerCorrespondence
 
 /-- Strictly nested, external-separating cuts have two distinct interval-facing
 endpoints. This packages exactly the boundary data needed by `intervalBlock`
 without assuming either endpoint orientation. -/
-theorem TwoPointDiagram.strictCuts_boundaryData
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.strictCuts_boundaryData
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hstrict :
       (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ⊂
@@ -431,7 +431,7 @@ theorem TwoPointDiagram.strictCuts_boundaryData
     subst later
     have hcut : d.vertexGraphWithoutPropagator (d.pairing.partner earlier) =
         d.vertexGraphWithoutPropagator earlier :=
-      d.pairing.vertexGraphWithoutPair_partner twoPointVertexOfLeg earlier
+      d.pairing.vertexGraphWithoutPair_partner (externalInsertionVertexOfLeg (E := 1)) earlier
     rw [hcut] at hstrict
     exact (lt_irrefl _) hstrict
   have hpne' : d.pairing.partner later ≠ earlier := by

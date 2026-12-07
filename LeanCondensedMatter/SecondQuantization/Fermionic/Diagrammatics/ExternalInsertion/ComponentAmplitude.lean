@@ -3,7 +3,8 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.ComponentMixedPairEquiv
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentShuffleParity
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
@@ -73,21 +74,29 @@ private theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_ext
     d.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external blockOrder
   change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
     d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 at hfixed
-  have hmixed :=
-    PairingOn.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount
+  let mixedShuffle := d.componentMixedPositionShuffle externalTime σ
+  have hmixed : (d.pairingInMixedOrder externalTime σ).interComponentCrossingCount
+      (d.componentMixedPairEquiv externalTime σ) % 2 =
+        mixedShuffle.orderedBlockInversionCount blockOrder % 2 := by
+    refine (PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
       (d.pairingInMixedOrder externalTime σ)
       (d.componentMixedPairEquiv externalTime σ)
       (fun B =>
         ((d.componentOrderedDiagram B).pairingInMixedOrder
           (d.componentExternalTime externalTime B)
           (d.componentInteractionTime σ B)).pairEndpointEquiv)
-      (d.componentMixedPositionShuffle externalTime σ)
+      (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
       (fun B p => Or.inl (by
         apply Prod.ext <;>
-          simp [ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
+          simp [mixedShuffle, ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
             PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
             d.componentMixedPairEquiv_apply externalTime σ]))
-      blockOrder
+      blockOrder blockOrder.injective).trans ?_
+    congr 1
+    unfold FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.sum_congr rfl
+    intro BC hBC
+    rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
   rw [pow_eq_pow_of_modEq (n := 2) hfixed (show (-1 : ℂ) ^ 2 = 1 by norm_num)]
   rw [pow_eq_pow_of_modEq (n := 2) hmixed.symm (show (-1 : ℂ) ^ 2 = 1 by norm_num)]
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]

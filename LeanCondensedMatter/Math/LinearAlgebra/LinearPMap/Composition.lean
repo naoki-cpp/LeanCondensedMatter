@@ -58,11 +58,6 @@ theorem mem_naturalCompDomain_iff (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) (x :
             simpa only using hg)
   }
 
-@[simp]
-theorem compOnDomain_domain (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) :
-    (g.compOnDomain f).domain = naturalCompDomain g f :=
-  rfl
-
 /-- Evaluation of a natural-domain composition on any witnesses of the two domain conditions. -/
 theorem compOnDomain_apply (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) {x : E}
     (hx : x ∈ (g.compOnDomain f).domain) (hxf : x ∈ f.domain)

@@ -20,7 +20,46 @@ namespace Combinatorics
 
 open Finset
 
-variable {ι R : Type*} [Fintype ι]
+variable {ι R : Type*}
+
+private theorem cycleKernelWeight_conj [CommSemiring R] {m : ℕ}
+    (K : Matrix ι ι R) (e σ : Equiv.Perm (Fin m)) (x : Fin m → ι) :
+    (∏ a : Fin m, K (x a) (x ((e * σ * e⁻¹) a))) =
+      ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
+  classical
+  calc
+    (∏ a : Fin m, K (x a) (x ((e * σ * e⁻¹) a))) =
+        ∏ a : Fin m, K (x (e a)) (x ((e * σ * e⁻¹) (e a))) := by
+      exact (Equiv.prod_comp e (fun a => K (x a) (x ((e * σ * e⁻¹) a)))).symm
+    _ = ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
+      apply Finset.prod_congr rfl
+      intro a _
+      simp [Equiv.Perm.mul_apply]
+
+private noncomputable def pathKernelWeight [CommSemiring R]
+    (K : Matrix ι ι R) (a : ι) {n : ℕ} (v : Fin n → ι) (b : ι) : R :=
+  ∏ i : Fin (n + 1),
+    K ((Fin.cons a v : Fin (n + 1) → ι) i) ((Fin.snoc v b : Fin (n + 1) → ι) i)
+
+private theorem pathKernelWeight_cons [CommSemiring R]
+    (K : Matrix ι ι R) (a c b : ι) {n : ℕ} (v : Fin n → ι) :
+    pathKernelWeight K a (Fin.cons c v) b = K a c * pathKernelWeight K c v b := by
+  classical
+  rw [pathKernelWeight, ← Fin.cons_snoc_eq_snoc_cons c v b, Fin.prod_univ_succ]
+  simp only [Fin.cons_zero, Fin.cons_succ]
+  rfl
+
+private theorem cycleKernelWeight_finRotate [CommSemiring R] {n : ℕ}
+    (K : Matrix ι ι R) (x : Fin (n + 1) → ι) :
+    (∏ i : Fin (n + 1), K (x i) (x (finRotate (n + 1) i))) =
+      pathKernelWeight K (x 0) (Fin.tail x) (x 0) := by
+  classical
+  have hcons : Fin.cons (x 0) (Fin.tail x) = x := Fin.cons_self_tail x
+  have hsnoc : Fin.snoc (Fin.tail x) (x 0) = fun i => x (finRotate (n + 1) i) := by
+    rw [Fin.snoc_eq_cons_rotate, hcons]
+  rw [pathKernelWeight, hcons, hsnoc]
+
+variable [Fintype ι]
 
 private noncomputable def assignmentSingleCycleContributionOne [CommSemiring R]
     (K : Matrix ι ι R) (m : ℕ) : R :=
@@ -53,21 +92,6 @@ private noncomputable def cycleAssignmentKernelSum [CommSemiring R]
     (K : Matrix ι ι R) {m : ℕ} (σ : Equiv.Perm (Fin m)) : R :=
   ∑ x : Fin m → ι, ∏ a : Fin m, K (x a) (x (σ a))
 
-omit [Fintype ι] in
-private theorem cycleKernelWeight_conj [CommSemiring R] {m : ℕ}
-    (K : Matrix ι ι R) (e σ : Equiv.Perm (Fin m)) (x : Fin m → ι) :
-    (∏ a : Fin m, K (x a) (x ((e * σ * e⁻¹) a))) =
-      ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
-  classical
-  calc
-    (∏ a : Fin m, K (x a) (x ((e * σ * e⁻¹) a))) =
-        ∏ a : Fin m, K (x (e a)) (x ((e * σ * e⁻¹) (e a))) := by
-      exact (Equiv.prod_comp e (fun a => K (x a) (x ((e * σ * e⁻¹) a)))).symm
-    _ = ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
-      apply Finset.prod_congr rfl
-      intro a _
-      simp [Equiv.Perm.mul_apply]
-
 private theorem cycleAssignmentKernelSum_conj [CommSemiring R] {m : ℕ}
     (K : Matrix ι ι R) (e σ : Equiv.Perm (Fin m)) :
     cycleAssignmentKernelSum K (e * σ * e⁻¹) = cycleAssignmentKernelSum K σ := by
@@ -85,23 +109,9 @@ private theorem cycleAssignmentKernelSum_conj [CommSemiring R] {m : ℕ}
         (Equiv.sum_comp (Equiv.arrowCongr e.symm (Equiv.refl ι))
           (fun x => ∏ a : Fin m, K (x a) (x (σ a))))
 
-private noncomputable def pathKernelWeight [CommSemiring R]
-    (K : Matrix ι ι R) (a : ι) {n : ℕ} (v : Fin n → ι) (b : ι) : R :=
-  ∏ i : Fin (n + 1),
-    K ((Fin.cons a v : Fin (n + 1) → ι) i) ((Fin.snoc v b : Fin (n + 1) → ι) i)
-
 private noncomputable def pathKernelSum [CommSemiring R]
     (K : Matrix ι ι R) (n : ℕ) (a b : ι) : R :=
   ∑ v : Fin n → ι, pathKernelWeight K a v b
-
-omit [Fintype ι] in
-private theorem pathKernelWeight_cons [CommSemiring R]
-    (K : Matrix ι ι R) (a c b : ι) {n : ℕ} (v : Fin n → ι) :
-    pathKernelWeight K a (Fin.cons c v) b = K a c * pathKernelWeight K c v b := by
-  classical
-  rw [pathKernelWeight, ← Fin.cons_snoc_eq_snoc_cons c v b, Fin.prod_univ_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ]
-  rfl
 
 private theorem pathKernelSum_succ [CommSemiring R]
     (K : Matrix ι ι R) (n : ℕ) (a b : ι) :
@@ -135,17 +145,6 @@ private theorem pathKernelSum_eq_pow [CommSemiring R] [DecidableEq ι]
       simp_rw [ih]
       change (K * K ^ (n + 1)) a b = (K ^ ((n + 1) + 1)) a b
       exact congrArg (fun M : Matrix ι ι R => M a b) (pow_succ' K (n + 1)).symm
-
-omit [Fintype ι] in
-private theorem cycleKernelWeight_finRotate [CommSemiring R] {n : ℕ}
-    (K : Matrix ι ι R) (x : Fin (n + 1) → ι) :
-    (∏ i : Fin (n + 1), K (x i) (x (finRotate (n + 1) i))) =
-      pathKernelWeight K (x 0) (Fin.tail x) (x 0) := by
-  classical
-  have hcons : Fin.cons (x 0) (Fin.tail x) = x := Fin.cons_self_tail x
-  have hsnoc : Fin.snoc (Fin.tail x) (x 0) = fun i => x (finRotate (n + 1) i) := by
-    rw [Fin.snoc_eq_cons_rotate, hcons]
-  rw [pathKernelWeight, hcons, hsnoc]
 
 private theorem cycleAssignmentKernelSum_finRotate_eq_trace [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R) (n : ℕ) :

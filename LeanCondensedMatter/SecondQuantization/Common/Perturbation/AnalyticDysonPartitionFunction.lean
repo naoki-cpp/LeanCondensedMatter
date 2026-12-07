@@ -38,15 +38,10 @@ theorem analyticDysonPartitionFunction_eq_trace_dysonEvolution
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (lam : ℂ) :
     analyticDysonPartitionFunction energy β V lam =
       ContinuousLinearMap.finiteDimensionalOperatorTrace
-        ((continuousDiagonalEvolution energy (-β)).comp
-          (Dyson.evolution (continuousInteractionPicture energy V) lam β)) := by
+        (continuousDiagonalEvolution energy (-β) *
+          Dyson.evolution (continuousInteractionPicture energy V) lam β) := by
   unfold analyticDysonPartitionFunction
-  apply congrArg ContinuousLinearMap.finiteDimensionalOperatorTrace
-  change NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam) =
-    continuousDiagonalEvolution energy (-β) *
-      Dyson.evolution (continuousInteractionPicture energy V) lam β
-  exact (continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp
-    energy V hβ lam).symm
+  rw [continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp energy V hβ lam]
 
 /-! ## Partition-function series and analyticity -/
 
@@ -71,9 +66,9 @@ theorem hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
         dysonTraceCoeff energy β V n := by
     rw [← finiteContinuousOperator_dysonCoeff_eq_coeff]
     change ContinuousLinearMap.finiteDimensionalOperatorTrace
-      ((finiteContinuousOperatorAlgEquiv (diagonalEvolution energy (-β))).comp
-        (finiteContinuousOperatorAlgEquiv (dysonCoeff energy V n β))) = _
-    rw [← ContinuousLinearMap.mul_def, ← map_mul, Module.End.mul_eq_comp,
+      (finiteContinuousOperatorAlgEquiv (diagonalEvolution energy (-β)) *
+        finiteContinuousOperatorAlgEquiv (dysonCoeff energy V n β)) = _
+    rw [← map_mul, Module.End.mul_eq_comp,
       finiteDimensionalOperatorTrace_finiteContinuousOperator]
     rfl
   have h := (Dyson.hasSum_evolution_of_bound
@@ -88,7 +83,7 @@ theorem hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
       lam ^ n * dysonTraceCoeff energy β V n
     rw [map_smul, smul_eq_mul, htrace]
   rw [hterms] at h
-  simpa [traceLeft, ContinuousLinearMap.mul_def] using h
+  simpa [traceLeft] using h
 
 /-- The one-variable formal multilinear series of Common Dyson trace coefficients. -/
 noncomputable def dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)

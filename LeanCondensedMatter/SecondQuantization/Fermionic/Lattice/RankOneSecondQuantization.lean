@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.NumberOperator
 
 set_option linter.style.header false
 
@@ -33,7 +32,6 @@ theorem dGamma_matrixUnit (x y : Site) :
       (Finsupp.lapply y : Module.Dual ℂ (Site →₀ ℂ)).smulRight (latticeKet x) := by
     apply LinearMap.ext
     intro ψ
-    rw [Finsupp.matrixUnit_apply]
     change Finsupp.single x (ψ y) = (ψ y) • Finsupp.single x 1
     exact (Finsupp.smul_single_one x (ψ y)).symm
   rw [h]

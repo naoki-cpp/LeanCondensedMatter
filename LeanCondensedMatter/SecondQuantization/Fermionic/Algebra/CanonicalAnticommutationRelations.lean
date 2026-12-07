@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Math.Algebra.ScalarExchange
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
 
 set_option linter.style.header false
 
@@ -203,6 +205,41 @@ theorem anticomm_create_annihilate (i j : Mode) :
       if i = j then LinearMap.id else 0 := by
   simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add,
     add_comm, eq_comm] using anticomm_annihilate_create j i
+
+/-! ## Exchange-algebra instance and occupation projector -/
+
+/-- The fermionic exchange algebra. -/
+noncomputable instance exchangeAlgebra :
+    Common.ExchangeAlgebra Common.Statistics.fermion Mode (Occupation Mode) where
+  annihilate := annihilate
+  create := create
+  annihilate_create i j := by
+    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
+      anticomm_annihilate_create i j
+  annihilate_annihilate i j := by
+    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
+      anticomm_annihilate_annihilate i j
+  create_create i j := by
+    simpa [Common.exchangeCommutator, Common.Statistics.zetaInt_fermion] using
+      anticomm_create_create i j
+
+/-- The signed fermionic ladder representation recovers the order-independent occupation
+projector: `cᵢ† cᵢ = Nᵢ`. -/
+theorem create_comp_annihilate_eq_numberOperator (i : Mode) :
+    (create i).comp (annihilate i) = numberOperator i := by
+  apply Common.linearMap_ext_basisState
+  intro n
+  change create i (annihilate i (basisState n)) = numberOperator i (basisState n)
+  rw [numberOperator_basisState]
+  by_cases hi : i ∈ n
+  · rw [ite_eq_left hi]
+    have hnotmem : i ∉ removeOccupation i n := Finset.notMem_erase i n
+    have heq : insertOccupation i (removeOccupation i n) = n := by
+      rw [insertOccupation, removeOccupation, Finset.insert_erase hi]
+    rw [annihilate_basisState_of_mem hi, map_smul, create_basisState_of_not_mem hnotmem,
+      fermionSign_removeOccupation_of_not_lt (lt_irrefl i), heq, smul_smul,
+      fermionSign_sq_complex, one_smul]
+  · rw [ite_eq_right hi, annihilate_basisState_of_not_mem hi, map_zero]
 
 end Fermionic
 end SecondQuantization

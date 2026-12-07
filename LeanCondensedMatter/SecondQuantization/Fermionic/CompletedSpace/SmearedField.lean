@@ -59,9 +59,10 @@ private theorem createFieldCore_anticomm (v w : Mode →₀ ℂ) :
     rw [Finset.sum_smul]
     apply Finset.sum_congr rfl
     intro i _
+    simp only [smul_ite, smul_zero, Finset.sum_ite_eq]
     by_cases hi : i ∈ w.support
-    · simp [smul_ite, hi]
-    · simp [smul_ite, hi, Finsupp.notMem_support_iff.mp hi]
+    · rw [ite_eq_left hi]
+    · rw [ite_eq_right hi, Finsupp.notMem_support_iff.mp hi, mul_zero, zero_smul]
   rw [hsum, hscalar] at h
   simpa only [createFieldCore, Finsupp.linearCombination_apply, Finsupp.sum,
     star_sum, star_smul, star_completedCreate] using h

@@ -28,7 +28,7 @@ by the physical spectral gap.
 The traceless diagonal combination has an independent second-harmonic
 K2 kernel, already evaluated to a resolvent-difference moment in
 `RadialHarmonics`. It remains as a *specific nonzero-regulator residual*,
-not an assumed vanishing term. Together with `CurrentGradientSourceY`,
+not an assumed vanishing term. Together with `CurrentGradient`,
 this accounts for every radial-axis scalar/Pauli current component
 without postulating the full Ado Eq. (14) identity.
 -/
@@ -61,38 +61,15 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
               .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
              (finiteCutoffContinuumBornDysonDenominator
               .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) := by
-  let oneSide : SpectralSide → ℝ → ℂ := fun side p =>
-    (p : ℂ) *
-      (finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-      polarFourierZerothAngularKernel (p * radius / hbar)
-  have hcont (side : SpectralSide) : Continuous (oneSide side) := by
-    exact (Complex.continuous_ofReal.mul
-      (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-        side v m probeEnergy broadening disorderStrength hbar pMax
-        hbroadening hdisorder hpMax)).mul
-      (continuous_polarFourierZerothAngularKernel.comp (by fun_prop))
-  have hRint : IntervalIntegrable (oneSide .retarded) volume 0 pMax :=
-    (hcont .retarded).intervalIntegrable 0 pMax
-  have hAint : IntervalIntegrable (oneSide .advanced) volume 0 pMax :=
-    (hcont .advanced).intervalIntegrable 0 pMax
   unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-  calc
-    _ = (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ((∫ p in (0 : ℝ)..pMax, oneSide .retarded p) -
-         (∫ p in (0 : ℝ)..pMax, oneSide .advanced p)) := by
-      dsimp [oneSide]
-      ring
-    _ = (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          oneSide .retarded p - oneSide .advanced p := by
-      rw [intervalIntegral.integral_sub hRint hAint]
-    _ = _ := by
-      congr 1
-      apply intervalIntegral.integral_congr
-      intro p _
-      dsimp [oneSide]
-      ring
+  rw [← mul_sub]
+  congr 1
+  rw [finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
+    v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+    (fun p : ℝ => (p : ℂ) * polarFourierZerothAngularKernel (p * radius / hbar))
+    (Complex.continuous_ofReal.mul
+      (continuous_polarFourierZerothAngularKernel.comp (by fun_prop)))]
+  congr 1 <;> apply intervalIntegral.integral_congr <;> intro p _ <;> ring
 
 /-- General K0 spectral-gap bridge. This reduces an *actual finite*
 current integral to the physical scalar Green difference, assuming
@@ -333,35 +310,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
       _ = _ := by
             rw [intervalIntegral.integral_const_mul]
             ring
-  have hcK2 : Continuous k2 :=
-    continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop)
-  have hcInvR : Continuous invR :=
-    continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
-  have hcInvA : Continuous invA :=
-    continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
-  have hcR : Continuous momentR := by
-    dsimp [momentR]
-    exact ((Complex.continuous_ofReal.pow 3).mul hcK2).mul hcInvR
-  have hcA : Continuous momentA := by
-    dsimp [momentA]
-    exact ((Complex.continuous_ofReal.pow 3).mul hcK2).mul hcInvA
   have hsplit :
       (∫ p in (0 : ℝ)..pMax,
         (p : ℂ) ^ 3 * k2 p * (invR p - invA p)) =
       (∫ p in (0 : ℝ)..pMax, momentR p) -
         ∫ p in (0 : ℝ)..pMax, momentA p := by
-    calc
-      _ = ∫ p in (0 : ℝ)..pMax, momentR p - momentA p := by
-        apply intervalIntegral.integral_congr
-        intro p _
-        dsimp [momentR, momentA]
-        ring
-      _ = _ := intervalIntegral.integral_sub
-        (hcR.intervalIntegrable 0 pMax) (hcA.intervalIntegrable 0 pMax)
+    exact finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
+      v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+      (fun p : ℝ => (p : ℂ) ^ 3 * k2 p)
+      ((Complex.continuous_ofReal.pow 3).mul
+        (continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop)))
   have hR := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
     .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
     hhbar hbroadening hdisorder hpMax

@@ -41,8 +41,6 @@ homomorphic normalization rules:
 - `ConservationLaw.localizationCorrectionCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`
 - `diagonalDet_zero`
-- `SchwartzKinetic1D.derivative_apply`
-- `SchwartzKinetic1D.multiplicationOperator_apply`
 - `ConservationLaw.localizedQuantityFunctional_apply`
 - `zetaCommutator_apply`
 - `orderedSimplexIntegral_zero`
@@ -53,9 +51,7 @@ homomorphic normalization rules:
 - `boundedUnitaryEvolution_zero`
 - `resolventApproximationEvolution_zero`
 - `stoneEvolution_zero`
-- `shiftDomainMap_apply`
 - `Fredholm.diagonalDet_fintype`
-- `LinearPMap.cayleyTransform_apply`
 
 ## Green: Combinatorics
 

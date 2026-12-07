@@ -32,12 +32,6 @@ noncomputable abbrev l2MultiplicationOperator1D
     ContinuumL2Wavefunction1D →L[ℂ] ContinuumL2Wavefunction1D :=
   L2Multiplication.multiplicationOperator (volume : Measure ℝ) f
 
-@[simp]
-theorem l2MultiplicationOperator1D_apply
-    (f : ContinuumLInfMultiplier1D) (ψ : ContinuumL2Wavefunction1D) :
-    l2MultiplicationOperator1D f ψ = (f • ψ : ContinuumL2Wavefunction1D) := by
-  exact L2Multiplication.multiplicationOperator_apply (volume : Measure ℝ) f ψ
-
 /-- The `L²` expectation of a bounded multiplication operator is the Lebesgue integral of the
 pointwise inner-product density. -/
 theorem inner_l2MultiplicationOperator1D_eq_integral

@@ -76,11 +76,10 @@ and owns the consecutive two-slot permutation sign calculation.
 normalized pairs, allowing either local endpoint orientation. Binary splitting and component
 crossing counts use this same identity to reindex endpoint inversions into position inversions.
 
-`PerfectPairing.ComponentShuffleParity` owns the relation between a pairing's residual inter-component
-crossing parity and a compatible family shuffle's ordered block-inversion parity.
-`PairingOn.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount` accepts the pair
-decomposition, local endpoint equivalences, the shuffle, endpoint compatibility up to exchange, and an
-explicit block order. It does not assume the residual parity is zero.
+`PerfectPairing.ComponentCrossing` owns the general relation between residual inter-component
+crossing parity and ordered position inversions. `PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions`
+accepts arbitrary finite position fibers, endpoint compatibility up to exchange, and an injective
+block order. A compatible family shuffle supplies these position maps as a specialization.
 
 The generic `PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` additionally
 identifies the diagonal contributions with the crossing counts of any order-preserving

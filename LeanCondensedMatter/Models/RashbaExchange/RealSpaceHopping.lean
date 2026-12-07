@@ -94,7 +94,7 @@ theorem realSpaceRashbaHopping_hasHermitianAmplitudes [Fintype Site] [DecidableE
     (onsite exchange : Site → ℝ) :
     (realSpaceRashbaHopping geometry bond onsite exchange).HasHermitianAmplitudes := by
   intro x y
-  simpa only [realSpaceRashbaHopping, LocallyFiniteOperator.amplitude_eq,
+  simpa only [realSpaceRashbaHopping, LocallyFiniteOperator.amplitude,
     LocallyFiniteOperator.ofFiniteAmplitudes_column_apply]
     using star_realSpaceRashbaAmplitude geometry bond onsite exchange x y
 

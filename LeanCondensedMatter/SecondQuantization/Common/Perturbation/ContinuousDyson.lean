@@ -62,26 +62,19 @@ theorem continuousDiagonalEvolution_zero (energy : Config → ℝ) :
   rw [continuousDiagonalEvolution, diagonalEvolution_zero, ← Module.End.one_eq_id, map_one]
 
 theorem continuousDiagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
-    (continuousDiagonalEvolution energy τ).comp
-        (continuousDiagonalEvolution energy τ') =
+    continuousDiagonalEvolution energy τ * continuousDiagonalEvolution energy τ' =
       continuousDiagonalEvolution energy (τ + τ') := by
-  change
-    (finiteContinuousOperatorAlgEquiv (diagonalEvolution energy τ)).comp
-        (finiteContinuousOperatorAlgEquiv (diagonalEvolution energy τ')) =
-      finiteContinuousOperatorAlgEquiv (diagonalEvolution energy (τ + τ'))
-  rw [← ContinuousLinearMap.mul_def, ← map_mul, Module.End.mul_eq_comp,
-    diagonalEvolution_add]
+  simp only [continuousDiagonalEvolution]
+  rw [← map_mul, Module.End.mul_eq_comp, diagonalEvolution_add]
 
 @[simp]
 theorem continuousDiagonalEvolution_comp_neg (energy : Config → ℝ) (τ : ℝ) :
-    (continuousDiagonalEvolution energy τ).comp
-        (continuousDiagonalEvolution energy (-τ)) = 1 := by
+    continuousDiagonalEvolution energy τ * continuousDiagonalEvolution energy (-τ) = 1 := by
   rw [continuousDiagonalEvolution_add, add_neg_cancel, continuousDiagonalEvolution_zero]
 
 @[simp]
 theorem continuousDiagonalEvolution_neg_comp (energy : Config → ℝ) (τ : ℝ) :
-    (continuousDiagonalEvolution energy (-τ)).comp
-        (continuousDiagonalEvolution energy τ) = 1 := by
+    continuousDiagonalEvolution energy (-τ) * continuousDiagonalEvolution energy τ = 1 := by
   rw [continuousDiagonalEvolution_add, neg_add_cancel, continuousDiagonalEvolution_zero]
 
 /-- The transported continuous interaction-picture operator. -/
@@ -103,12 +96,10 @@ theorem continuous_continuousInteractionPicture (energy : Config → ℝ)
 theorem continuousInteractionPicture_eq_conj (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
     continuousInteractionPicture energy V τ =
-      (continuousDiagonalEvolution energy τ).comp
-        ((finiteContinuousOperatorAlgEquiv V).comp
-          (continuousDiagonalEvolution energy (-τ))) := by
+      continuousDiagonalEvolution energy τ *
+        (finiteContinuousOperatorAlgEquiv V * continuousDiagonalEvolution energy (-τ)) := by
   simp only [continuousInteractionPicture, interactionPicture, heisenbergEvolve_eq_comp,
-    continuousDiagonalEvolution]
-  simp only [← Module.End.mul_eq_comp, ← ContinuousLinearMap.mul_def, map_mul]
+    continuousDiagonalEvolution, ← Module.End.mul_eq_comp, map_mul]
 
 /-! ## Finite-configuration Dyson coefficient bridge -/
 
@@ -155,10 +146,8 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
           continuousInteractionPicture energy V σ *
             Dyson.coeff (continuousInteractionPicture energy V) n σ
       rw [← ih σ]
-      simp only [continuousInteractionPicture]
-      simpa only [← Module.End.mul_eq_comp, ← ContinuousLinearMap.mul_def] using
-        map_mul (finiteContinuousOperatorAlgEquiv (Config := Config))
-          (interactionPicture energy V σ) (dysonCoeff energy V n σ)
+      exact map_mul (finiteContinuousOperatorAlgEquiv (Config := Config))
+        (interactionPicture energy V σ) (dysonCoeff energy V n σ)
 
 end
 end Common
