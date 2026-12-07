@@ -60,12 +60,6 @@ def orderedDataEquiv {k : ℕ} (order : Fin k ≃ ↥S) :
     (Equiv.sigmaCongr (Equiv.arrowCongr order.symm (Equiv.refl Label)) fun q =>
       PairingOn.transportEquiv (orderedLegEquiv (Leg := Leg) q order))
 
-/-- Flatten incident-vertex legs using the chosen enumeration of the finite set. -/
-noncomputable def flatPairing (r : ℕ)
-    (d : VertexDiagram (fun _ : Label => Fin (2 * r)) S) : Pairing (r * S.card) :=
-  d.pairing.transport ((FiniteIndex.evenBlockFinsetEquiv r S).trans
-    (Equiv.sigmaEquivProd ↥S (Fin (2 * r))).symm)
-
 /-- Finite label and leg types give a finite family of diagrams. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
     Fintype (VertexDiagram Leg S) := by
