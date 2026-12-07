@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Basic.Complex.Basic
@@ -38,6 +39,16 @@ noncomputable def orderedOperatorProduct {Config Label : Type*} {n : ℕ}
 /-- **The basis vector** corresponding to occupation state `c`. -/
 noncomputable abbrev basisState {Config : Type*} (c : Config) : AlgebraicFock Config :=
   Finsupp.single c 1
+
+/-- The free Hamiltonian in the occupation representation, independent of particle statistics. -/
+noncomputable def freeHamiltonian {Mode Config : Type*} [OccupationBasis Mode Config]
+    (ε : Mode → ℝ) : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
+  Finsupp.diagonalOperator fun n : Config => (occupationEnergy ε n : ℂ)
+
+theorem freeHamiltonian_basisState {Mode Config : Type*} [OccupationBasis Mode Config]
+    (ε : Mode → ℝ) (n : Config) :
+    freeHamiltonian ε (basisState n) = (occupationEnergy ε n : ℂ) • basisState n :=
+  Finsupp.diagonalOperator_single _ n
 
 /-- Two linear maps out of `AlgebraicFock Config` into any complex module that agree on every basis
 state are equal. -/

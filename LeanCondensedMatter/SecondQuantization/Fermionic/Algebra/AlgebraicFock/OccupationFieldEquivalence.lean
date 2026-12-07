@@ -326,7 +326,7 @@ quantization with the occupation-energy Hamiltonian. -/
 theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
     (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁)
     (ε : Mode → ℝ) (hε : ∀ i, A (b i) = (ε i : ℂ) • b i) :
-    occupationConjugate b (dGamma 𝓗₁ A) = freeHamiltonian ε := by
+    occupationConjugate b (dGamma 𝓗₁ A) = Common.freeHamiltonian (Config := Occupation Mode) ε := by
   classical
   letI : Fintype Mode := Fintype.ofFinite Mode
   rw [occupationConjugate_dGamma_eq_sum]
@@ -343,13 +343,16 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
       · intro j _ hji
         simp [hcoord, hji]
       · simp
-    _ = freeHamiltonian ε := by
+    _ = Common.freeHamiltonian (Config := Occupation Mode) ε := by
       apply Common.linearMap_ext_basisState
       intro n
       change (∑ i : Mode, (ε i : ℂ) • numberOperator i)
           (SecondQuantization.Fermionic.basisState n) =
-        freeHamiltonian ε (SecondQuantization.Fermionic.basisState n)
-      rw [freeHamiltonian_basisState]
+        Common.freeHamiltonian ε (SecondQuantization.Fermionic.basisState n)
+      have hH : Common.freeHamiltonian ε (SecondQuantization.Fermionic.basisState n) =
+          (fermionEnergy ε n : ℂ) • SecondQuantization.Fermionic.basisState n :=
+        Common.freeHamiltonian_basisState ε n
+      rw [hH]
       simp only [LinearMap.sum_apply, LinearMap.smul_apply, numberOperator_basisState,
         smul_ite, smul_zero]
       rw [← Finset.sum_filter]

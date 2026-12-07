@@ -33,7 +33,7 @@ noncomputable def completedFreeHeatOperator
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 < β) (hε : ∀ i, 0 ≤ ε i) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
   Common.completedDiagonalHeatOperator (freeEigenvalue ε) β 0 hβ
-    (freeEigenvalue_nonneg ε hε)
+    (Common.occupationEnergy_nonneg ε hε)
 
 @[simp]
 theorem completedFreeHeatOperator_basisState
@@ -43,7 +43,7 @@ theorem completedFreeHeatOperator_basisState
       (Real.exp (-β * freeEigenvalue ε n) : ℂ) • completedBasisState n := by
   simpa [completedFreeHeatOperator, completedBasisState] using
     (Common.completedDiagonalHeatOperator_basisState
-      (freeEigenvalue ε) β 0 hβ (freeEigenvalue_nonneg ε hε) n)
+      (freeEigenvalue ε) β 0 hβ (Common.occupationEnergy_nonneg ε hε) n)
 
 /-- The completed free heat operator has norm at most one for nonnegative one-particle energies. -/
 theorem norm_completedFreeHeatOperator_le_one
@@ -51,7 +51,7 @@ theorem norm_completedFreeHeatOperator_le_one
     ‖completedFreeHeatOperator ε β hβ hε‖ ≤ 1 := by
   simpa [completedFreeHeatOperator] using
     (Common.norm_completedDiagonalHeatOperator_le
-      (freeEigenvalue ε) β 0 hβ (freeEigenvalue_nonneg ε hε))
+      (freeEigenvalue ε) β 0 hβ (Common.occupationEnergy_nonneg ε hε))
 
 /-- Summable occupation Boltzmann weights make the completed free heat operator trace class,
 without requiring finitely many modes. -/

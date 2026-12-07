@@ -11,7 +11,7 @@ set_option linter.style.header false
 
 This module contains the bosonic imaginary-time layer:
 
-- the free-energy eigenvalue and diagonal free Hamiltonian;
+- the free-energy eigenvalue (the diagonal free Hamiltonian is `Common.freeHamiltonian`);
 - algebraic free and Heisenberg imaginary-time evolution;
 - fixed energy shifts, evolved creation/annihilation operators, and their two-field diagonal coefficients;
 - the algebraic interaction-picture operator.
@@ -46,29 +46,11 @@ theorem freeEigenvalue_eq_finsupp_sum (ε : Mode → ℝ) (n : Occupation Mode) 
     freeEigenvalue ε n = n.sum fun i k => (k : ℝ) * ε i := by
   rfl
 
-/-- Nonnegative one-particle energies give a nonnegative many-boson free energy. -/
-theorem freeEigenvalue_nonneg (ε : Mode → ℝ) (hε : ∀ i, 0 ≤ ε i)
-    (n : Occupation Mode) :
-    0 ≤ freeEigenvalue ε n := by
-  classical
-  rw [freeEigenvalue_eq_finsupp_sum]
-  unfold Finsupp.sum
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (by positivity) (hε i)
-
-theorem freeEigenvalue_add (ε : Mode → ℝ) (m n : Occupation Mode) :
-    freeEigenvalue ε (m + n) = freeEigenvalue ε m + freeEigenvalue ε n := by
-  rw [freeEigenvalue_eq_finsupp_sum, freeEigenvalue_eq_finsupp_sum,
-    freeEigenvalue_eq_finsupp_sum]
-  exact Finsupp.sum_add_index' (fun i => by simp)
-    (fun i k1 k2 => by push_cast; ring)
-
-theorem freeEigenvalue_singleOccupation (ε : Mode → ℝ) (i : Mode) :
-    freeEigenvalue ε (singleOccupation i) = ε i := by
-  simp [freeEigenvalue_eq_finsupp_sum, singleOccupation]
-
 theorem freeEigenvalue_createOccupation (ε : Mode → ℝ) (i : Mode) (n : Occupation Mode) :
     freeEigenvalue ε (createOccupation i n) = freeEigenvalue ε n + ε i := by
-  rw [createOccupation, freeEigenvalue_add, freeEigenvalue_singleOccupation]
+  exact Common.occupationEnergy_add_single ε
+    (show Common.occupationFinsupp (createOccupation i n) =
+      Common.occupationFinsupp n + Finsupp.single i 1 from rfl)
 
 theorem freeEigenvalue_removeOccupation_of_pos {ε : Mode → ℝ} {i : Mode} {n : Occupation Mode}
     (h : n i ≠ 0) :
@@ -76,15 +58,6 @@ theorem freeEigenvalue_removeOccupation_of_pos {ε : Mode → ℝ} {i : Mode} {n
   have heq := freeEigenvalue_createOccupation ε i (removeOccupation i n)
   rw [createOccupation_removeOccupation_of_pos h] at heq
   linarith
-
-/-- The free bosonic Hamiltonian, diagonal in the occupation basis. -/
-noncomputable def freeHamiltonian (ε : Mode → ℝ) :
-    FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  Finsupp.diagonalOperator fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)
-
-theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
-    freeHamiltonian ε (basisState n) = (freeEigenvalue ε n : ℂ) • basisState n :=
-  Finsupp.diagonalOperator_single _ n
 
 /-- The diagonal algebraic realization of `e^{τH₀}`. -/
 noncomputable def imaginaryTimeEvolveFree (ε : Mode → ℝ) (τ : ℝ) :

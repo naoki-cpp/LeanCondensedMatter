@@ -58,6 +58,10 @@ noncomputable instance occupationBasis : Common.OccupationBasis Mode (Occupation
       have hi := h i
       by_cases hm : i ∈ m <;> by_cases hn : i ∈ n <;> simp_all
 
+open scoped Classical in
+theorem occupationBasis_occupation (n : Occupation Mode) (i : Mode) :
+    Common.OccupationBasis.occupation n i = if i ∈ n then 1 else 0 := rfl
+
 /-- Fermionic spelling of the statistics-independent particle-number grade from `Common`. -/
 noncomputable abbrev particleNumber (n : Occupation Mode) : ℕ :=
   Common.particleNumber (Mode := Mode) (Config := Occupation Mode) n
@@ -172,15 +176,31 @@ theorem toggleOccupationEquiv_symm (i : Mode) :
     (toggleOccupationEquiv i).symm = toggleOccupationEquiv i :=
   rfl
 
+theorem occupationFinsupp_insert {i : Mode} {n : Occupation Mode} (h : i ∉ n) :
+    Common.occupationFinsupp (insertOccupation i n) =
+      Common.occupationFinsupp n + Finsupp.single i 1 := by
+  ext j
+  simp only [Common.occupationFinsupp_apply, occupationBasis_occupation, Finsupp.add_apply]
+  by_cases hj : j = i
+  · subst j
+    simp [insertOccupation, h]
+  · simp [insertOccupation, hj, Finsupp.single_apply, Ne.symm hj]
+
+theorem occupationFinsupp_remove {i : Mode} {n : Occupation Mode} (h : i ∈ n) :
+    Common.occupationFinsupp n =
+      Common.occupationFinsupp (removeOccupation i n) + Finsupp.single i 1 := by
+  have he := occupationFinsupp_insert (n := removeOccupation i n) (Finset.notMem_erase i n)
+  rwa [insertOccupation, removeOccupation, Finset.insert_erase h] at he
+
 theorem particleNumber_insertOccupation_of_not_mem {i : Mode} {n : Occupation Mode}
     (h : i ∉ n) :
-    particleNumber (insertOccupation i n) = particleNumber n + 1 := by
-  simpa [particleNumber_eq_card, insertOccupation] using Finset.card_insert_of_notMem h
+    particleNumber (insertOccupation i n) = particleNumber n + 1 :=
+  Common.particleNumber_add_single (occupationFinsupp_insert h)
 
 theorem particleNumber_removeOccupation_of_mem {i : Mode} {n : Occupation Mode}
     (h : i ∈ n) :
-    particleNumber (removeOccupation i n) + 1 = particleNumber n := by
-  simpa [particleNumber_eq_card, removeOccupation] using Finset.card_erase_add_one h
+    particleNumber (removeOccupation i n) + 1 = particleNumber n :=
+  (Common.particleNumber_add_single (occupationFinsupp_remove h)).symm
 
 end Fermionic
 end SecondQuantization

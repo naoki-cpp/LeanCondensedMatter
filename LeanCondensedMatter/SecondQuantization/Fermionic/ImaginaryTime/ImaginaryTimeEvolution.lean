@@ -11,7 +11,7 @@ set_option linter.style.header false
 # Imaginary-time evolution under the free Hamiltonian
 
 The free imaginary-time evolution is realized as a basis-diagonal algebraic operator for
-`H₀ = freeHamiltonian ε`. The diagonal density-density interaction Hamiltonian is invariant under
+`H₀ = Common.freeHamiltonian ε`. The diagonal density-density interaction Hamiltonian is invariant under
 this evolution; creation and annihilation acquire their canonical free-energy shifts.
 
 This file defines the scalar action of free evolution directly on each basis vector:

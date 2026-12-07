@@ -42,13 +42,13 @@ private def twoModeFockLehmannTable (energy : Fin 2 → ℝ)
 /-- Bounded full-Fock dynamics of the two independent energy modes. -/
 private def twoModeFockSystem (energy : Fin 2 → ℝ) (hbar : ℝ) (hhbar : 0 < hbar) :
     BoundedFreeSystem (Common.FiniteHilbertFock (Occupation (Fin 2))) where
-  hamiltonian := ⟨Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian energy), by
+  hamiltonian := ⟨Common.finiteHilbertOperatorAlgEquiv (Common.freeHamiltonian (Config := Occupation (Fin 2)) energy), by
     rw [isSelfAdjoint_iff, Common.star_finiteHilbertOperator_eq_iff_matrixCoeff]
     intro m n
     by_cases h : m = n
     · subst n
-      simp [freeHamiltonian, Common.matrixCoeff_diagonalOperator]
-    · simp [freeHamiltonian, Common.matrixCoeff_diagonalOperator, h, Ne.symm h]⟩
+      simp [Common.freeHamiltonian, Common.matrixCoeff_diagonalOperator]
+    · simp [Common.freeHamiltonian, Common.matrixCoeff_diagonalOperator, h, Ne.symm h]⟩
   hbar := hbar
   hbar_pos := hhbar
 
@@ -65,12 +65,10 @@ private def twoModeFockEigenbasisData (energy : Fin 2 → ℝ)
   probability_hasSum := hsum
   hamiltonian_apply_basis := by
     intro n
-    change Common.finiteHilbertOperatorAlgEquiv (freeHamiltonian energy)
+    change Common.finiteHilbertOperatorAlgEquiv (Common.freeHamiltonian (Config := Occupation (Fin 2)) energy)
       (Common.finiteHilbertBasis n) = _
     rw [Common.finiteHilbertBasis_apply, Common.finiteHilbertOperator_basisState]
-    have h := freeHamiltonian_basisState energy n
-    change freeHamiltonian energy (Common.basisState n) = _ at h
-    rw [h, map_smul]
+    rw [Common.freeHamiltonian_basisState, map_smul]
     simp only [basisState, Common.finiteHilbertFockEquiv_basisState]
 
 /-- The four-state scalar response is supplied by the existing operator-level causal Kubo

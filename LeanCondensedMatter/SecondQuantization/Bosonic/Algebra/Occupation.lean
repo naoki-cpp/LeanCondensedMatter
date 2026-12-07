@@ -127,7 +127,9 @@ noncomputable def createOccupation (i : Mode) (n : Occupation Mode) : Occupation
 @[simp]
 theorem particleNumber_createOccupation (i : Mode) (n : Occupation Mode) :
     particleNumber (createOccupation i n) = particleNumber n + 1 := by
-  rw [createOccupation, particleNumber_add, particleNumber_singleOccupation]
+  exact Common.particleNumber_add_single
+    (show Common.occupationFinsupp (createOccupation i n) =
+      Common.occupationFinsupp n + Finsupp.single i 1 from rfl)
 
 @[simp]
 theorem createOccupation_apply_same (i : Mode) (n : Occupation Mode) :
@@ -182,8 +184,8 @@ theorem createOccupation_injective (i : Mode) :
 
 theorem particleNumber_removeOccupation_of_pos {i : Mode} {n : Occupation Mode} (h : n i ≠ 0) :
     particleNumber (removeOccupation i n) + 1 = particleNumber n := by
-  conv_rhs => rw [← createOccupation_removeOccupation_of_pos h]
-  rw [particleNumber_createOccupation]
+  simpa only [createOccupation_removeOccupation_of_pos h] using
+    (particleNumber_createOccupation i (removeOccupation i n)).symm
 
 /-- Creating particles in two modes commutes. -/
 theorem createOccupation_comm (i j : Mode) (n : Occupation Mode) :

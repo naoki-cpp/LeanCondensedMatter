@@ -61,8 +61,8 @@ theorem completedFreeHamiltonian_comp_algebraicCore (ε : Mode → ℝ) :
     (completedFreeHamiltonian ε).toFun.comp
         (Common.algebraicToCompletedDiagonalDomain
           (fun n : Occupation Mode => (freeEigenvalue ε n : ℂ))) =
-      algebraicToCompleted.comp (freeHamiltonian ε) := by
-  simpa [completedFreeHamiltonian, algebraicToCompleted, freeHamiltonian] using
+      algebraicToCompleted.comp (Common.freeHamiltonian (Config := Occupation Mode) ε) := by
+  simpa [completedFreeHamiltonian, algebraicToCompleted, Common.freeHamiltonian, freeEigenvalue] using
     (Common.completedDiagonalOperator_comp_algebraicCore
       (fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)))
 

@@ -1,4 +1,6 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Finsupp.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic
 
 set_option linter.style.header false
@@ -39,6 +41,26 @@ class OccupationBasis (Mode Config : Type*) where
   /-- The occupation-number reading determines the state. -/
   ext : ∀ {m n}, (∀ i, occupation m i = occupation n i) → m = n
 
+/-- The finite-support occupation vector of a configuration. -/
+def occupationFinsupp {Mode Config : Type*} [OccupationBasis Mode Config] (n : Config) :
+    Mode →₀ ℕ :=
+  ⟨OccupationBasis.support n, OccupationBasis.occupation n,
+    OccupationBasis.mem_support_iff n⟩
+
+theorem occupationFinsupp_apply {Mode Config : Type*} [OccupationBasis Mode Config]
+    (n : Config) (i : Mode) : occupationFinsupp n i = OccupationBasis.occupation n i := rfl
+
+/-- Every additive occupation sum changes by the weight of the added occupation at one mode.
+The codomain need not admit subtraction. -/
+theorem occupationSum_add_single {Mode Config M : Type*} [OccupationBasis Mode Config]
+    [AddCommMonoid M] (f : Mode → ℕ → M)
+    (hzero : ∀ j, f j 0 = 0) (hadd : ∀ j k l, f j (k + l) = f j k + f j l)
+    {m n : Config} {i : Mode} {k : ℕ}
+    (h : occupationFinsupp m = occupationFinsupp n + Finsupp.single i k) :
+    (occupationFinsupp m).sum f = (occupationFinsupp n).sum f + f i k := by
+  classical
+  rw [h, Finsupp.sum_add_index' hzero hadd, Finsupp.sum_single_index (hzero i)]
+
 /-- **The total particle-number grade** of an occupation-basis state. The sum is taken over the support supplied by `OccupationBasis`, so the definition works for
 arbitrary mode types without a `Fintype Mode` assumption. -/
 noncomputable def particleNumber {Mode Config : Type*} [OccupationBasis Mode Config]
@@ -53,6 +75,13 @@ theorem particleNumber_vacuum {Mode Config : Type*} [OccupationBasis Mode Config
   classical
   simp [particleNumber, OccupationBasis.occupation_vacuum]
 
+/-- The particle-number change is the additive occupation sum with unit weight. -/
+theorem particleNumber_add_single {Mode Config : Type*} [OccupationBasis Mode Config]
+    {m n : Config} {i : Mode}
+    (h : occupationFinsupp m = occupationFinsupp n + Finsupp.single i 1) :
+    particleNumber (Mode := Mode) m = particleNumber (Mode := Mode) n + 1 :=
+  occupationSum_add_single (fun _ k => k) (fun _ => rfl) (fun _ _ _ => rfl) h
+
 /-- Occupation configurations with a sharp total particle number `N`. This grading is
 statistics-independent; choosing a canonical Gibbs state is a separate thermal construction. -/
 abbrev ParticleNumberSector (Mode Config : Type*) [OccupationBasis Mode Config] (N : ℕ) :=
@@ -64,6 +93,26 @@ noncomputable def occupationEnergy {Mode Config : Type*} [OccupationBasis Mode C
     (ε : Mode → ℝ) (n : Config) : ℝ :=
   (OccupationBasis.support (Mode := Mode) (Config := Config) n).sum
     (fun i => (OccupationBasis.occupation (Mode := Mode) (Config := Config) n i : ℝ) * ε i)
+
+/-- The energy change is the additive occupation sum with one-particle energy weights. -/
+theorem occupationEnergy_add_single {Mode Config : Type*} [OccupationBasis Mode Config]
+    (ε : Mode → ℝ) {m n : Config} {i : Mode}
+    (h : occupationFinsupp m = occupationFinsupp n + Finsupp.single i 1) :
+    occupationEnergy ε m = occupationEnergy ε n + ε i := by
+  simpa only [Nat.cast_one, one_mul] using
+    (occupationSum_add_single (fun j k => (k : ℝ) * ε j)
+      (fun j => by simp) (fun j k l => by simp [Nat.cast_add, add_mul]) h)
+
+/-- The energy with unit weights is the particle number. -/
+theorem occupationEnergy_one {Mode Config : Type*} [OccupationBasis Mode Config]
+    (n : Config) : occupationEnergy (fun _ : Mode => 1) n = (particleNumber (Mode := Mode) n : ℝ) := by
+  simp [occupationEnergy, particleNumber, Nat.cast_sum]
+
+/-- Nonnegative one-particle energies give a nonnegative occupation energy. -/
+theorem occupationEnergy_nonneg {Mode Config : Type*} [OccupationBasis Mode Config]
+    (ε : Mode → ℝ) (hε : ∀ i, 0 ≤ ε i) (n : Config) : 0 ≤ occupationEnergy ε n := by
+  unfold occupationEnergy
+  exact Finset.sum_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _) (hε i)
 
 /-- The vacuum has zero free occupation energy. -/
 @[simp]
