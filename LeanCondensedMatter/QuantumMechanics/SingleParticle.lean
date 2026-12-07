@@ -1,6 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentumCurrent
 
 set_option linter.style.header false
 
