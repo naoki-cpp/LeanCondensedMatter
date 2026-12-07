@@ -34,6 +34,25 @@ theorem eq_sum_matrixUnit [Fintype ι] (A : (ι →₀ R) →ₗ[R] (ι →₀ R
   simp [LinearMap.sum_apply, Finsupp.finsetSum_apply,
     Finsupp.single_apply]
 
+
+/-- Covariance of a linear realization of coordinate endomorphisms follows from
+the matrix-unit transformation law and the corresponding entry transformation.
+The target may be any module; no multiplicativity of either map is required. -/
+theorem map_endomorphism_of_matrixUnit_relabel [Fintype ι]
+    {V : Type*} [AddCommMonoid V] [Module R V]
+    (D : ((ι →₀ R) →ₗ[R] (ι →₀ R)) →ₗ[R] V) (Φ : V →ₗ[R] V)
+    (p : Equiv.Perm ι) (A B : (ι →₀ R) →ₗ[R] (ι →₀ R))
+    (hUnit : ∀ i j, Φ (D (matrixUnit i j)) = D (matrixUnit (p i) (p j)))
+    (hentry : ∀ i j, B (Finsupp.single (p j) 1) (p i) = A (Finsupp.single j 1) i) :
+    Φ (D A) = D B := by
+  rw [eq_sum_matrixUnit A, eq_sum_matrixUnit B]
+  simp only [map_sum, map_smul, hUnit]
+  refine Fintype.sum_equiv p _ _ ?_
+  intro i
+  refine Fintype.sum_equiv p _ _ ?_
+  intro j
+  rw [hentry i j]
+
 end Finsupp
 
 namespace Finsupp
