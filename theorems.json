@@ -21510,7 +21510,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_exp_conjugate"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate"
     ],
     "dependencies": [
       "hasDerivAt_exp_conjugate"
@@ -21518,7 +21518,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_exp_conjugate"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -53783,7 +53783,7 @@
       "QuantumMechanics.SingleParticle.halfDensityPlanarRotationDerivative_eq_symmetrized"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.localPlanarRotation_componentDerivatives"
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.inversePlanarRotation_affine_componentDerivatives"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -66978,82 +66978,6 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (μ : Fin 2) (band : QuantumTheory.TwoBand) (e v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference μ μ band e v m px py = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_self",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
-    "externalAxioms": [],
-    "docString": "The antisymmetric interband Bastin block vanishes on equal current directions. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (e v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference ν μ band e v m px py =\n    -QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference μ ν band e v m px py",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_swap",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
-    "externalAxioms": [],
-    "docString": "Exchanging the two current directions reverses the sign of the interband Bastin block\ndifference. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -83505,7 +83429,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
     "externalAxioms": [],
     "docString": "At nonzero broadening, the concrete massive-Dirac pair integral is the generic isolated\ninterband Bastin pole integral. ",
     "directWrapperTargetModule": null,
@@ -86415,7 +86339,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.PairIntegral",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
     "externalAxioms": [],
     "docString": "The real part of the extracted interband Bastin pair converges pointwise to\n`-2π e² Ω_n(p)`. The analytic real-part pole limit is generic; this specialization supplies only\nthe massive-Dirac Berry-curvature identification. ",
     "directWrapperTargetModule": null,
@@ -89947,7 +89871,7 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_ofAlgebraic",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Transport.displacementConductivity_oneParticleFock_eq_finiteLehmannTable"
     ],
     "crossModuleDirectWrapper": false,
@@ -97918,6 +97842,7 @@
       "QuantumTheory.Models.Parabolic2DEG.greenOperator_apply",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_scbaStep_sub_le",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift",
       "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.UltravioletSelfEnergy.0.QuantumTheory.Models.MassiveDirac.bornSelfEnergyScalarWeight_ne_zero",
@@ -97938,12 +97863,13 @@
       "QuantumTheory.Models.Parabolic2DEG.greenOperator_apply",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_scbaStep_sub_le",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift",
       "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.UltravioletSelfEnergy.0.QuantumTheory.Models.MassiveDirac.bornSelfEnergyScalarWeight_ne_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq_channels"
     ],
-    "compiledConsumerCount": 15,
+    "compiledConsumerCount": 16,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102394,7 +102320,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_4 : FiniteDimensional ℂ H]\n  (current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ),\n  0 < broadening →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand (↑system.hamiltonian) current₁ current₂ energy broadening =\n      QuantumTheory.Transport.regularizedBastinSpectralTraceSum system data current₁ current₂ energy broadening",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : Fintype ι]\n  [inst_3 : CompleteSpace H] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_4 : FiniteDimensional ℂ H]\n  (current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ),\n  0 < broadening →\n    QuantumTheory.Transport.regularizedBastinTraceIntegrand (↑system.hamiltonian) current₁ current₂ energy broadening =\n      QuantumTheory.Transport.regularizedBastinSpectralTraceSum system data current₁ current₂ energy broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102417,14 +102343,11 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_bastinTrace_one_one"
     ],
     "dependencies": [
+      "QuantumTheory.Transport.SpectralSide.regulator_ne_zero",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy",
-      "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator",
-      "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator",
-      "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
-      "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
       "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.finiteDimensionalOperatorTrace_eq_sum_inner_energyEigenbasis",
-      "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal",
+      "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_mul_diagonal_mul_mul_diagonal",
       "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.regularizedBastinOperatorIntegrand_eq_expanded"
     ],
     "crossModuleDirectWrapper": false,
@@ -103527,7 +103450,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -103542,7 +103464,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -103550,7 +103471,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103674,7 +103595,6 @@
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -103690,7 +103610,6 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -103698,7 +103617,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103735,7 +103654,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfaceGreenWeight_eq_regularized",
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfacePointKernel_eq_regularized",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.continuous_retardedAdvancedResolvents_energy",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.hasDerivAt_retardedAdvancedResolvents_energy"
     ],
@@ -103748,11 +103666,10 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfaceGreenWeight_eq_regularized",
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfacePointKernel_eq_regularized",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.continuous_retardedAdvancedResolvents_energy",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.hasDerivAt_retardedAdvancedResolvents_energy"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103835,7 +103752,6 @@
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfaceGreenWeight_eq_regularized",
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfacePointKernel_eq_regularized",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.continuous_retardedAdvancedResolvents_energy",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.hasDerivAt_retardedAdvancedResolvents_energy"
     ],
@@ -103849,11 +103765,10 @@
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfaceGreenWeight_eq_regularized",
       "QuantumTheory.Models.Parabolic2DEG.stredaSurfacePointKernel_eq_regularized",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.continuous_retardedAdvancedResolvents_energy",
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.hasDerivAt_retardedAdvancedResolvents_energy"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136058,8 +135973,8 @@
     "dependents": [
       "SecondQuantization.Common.completedFiniteHilbertEquiv_basisState",
       "SecondQuantization.Common.finiteHilbertOperator_basisState",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle",
       "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
       "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_one"
@@ -136070,8 +135985,8 @@
     "compiledConsumers": [
       "SecondQuantization.Common.completedFiniteHilbertEquiv_basisState",
       "SecondQuantization.Common.finiteHilbertOperator_basisState",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.Lattice.exists_unitary_sitePermutation",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle",
       "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
       "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_one"
@@ -142861,7 +142776,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -142873,15 +142788,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie",
       "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_commutes_dGamma"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie",
       "SecondQuantization.Fermionic.AlgebraicFock.totalNumberOperator_commutes_dGamma"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143098,7 +143015,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_apply_of_basis",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationEquiv_symm_exteriorBasis"
@@ -143107,7 +143024,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_apply_of_basis",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -143316,6 +143233,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.inner_finiteHilbert_create"
     ],
     "dependencies": [],
@@ -143324,9 +143242,10 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization.0.SecondQuantization.Fermionic.AlgebraicFock.inner_finiteHilbert_create"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143360,7 +143279,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_apply_oneParticle"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle",
@@ -143369,9 +143288,197 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_apply_oneParticle"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_2} [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : FiniteDimensional ℂ H] {b : OrthonormalBasis Mode ℂ H} (A : H →L[ℂ] H)\n  (v : H),\n  ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) A)\n      ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding b) v) =\n    (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding b) (A v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_apply_oneParticle",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+    "externalAxioms": [],
+    "docString": "The degree-one restriction is the original one-particle operator. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteSecondQuantization_oneParticle",
+      "SecondQuantization.Fermionic.Transport.isStationary_oneParticleFockState"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteSecondQuantization_oneParticle",
+      "SecondQuantization.Fermionic.Transport.isStationary_oneParticleFockState"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_2} [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : FiniteDimensional ℂ H] {b : OrthonormalBasis Mode ℂ H}\n  (generator observable : H →L[ℂ] H) (t : ℝ),\n  (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b)\n      (NormedSpace.exp (t • generator) * observable * NormedSpace.exp (-(t • generator))) =\n    NormedSpace.exp (t • (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) generator) *\n        (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) observable *\n      NormedSpace.exp (-(t • (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) generator))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+    "externalAxioms": [],
+    "docString": "Exponential conjugation is intertwined because the bounded lift preserves commutators. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_2} [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : FiniteDimensional ℂ H] {b : OrthonormalBasis Mode ℂ H} (A B : H →L[ℂ] H),\n  (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) ⁅A, B⁆ =\n    ⁅(SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) A,\n      (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) B⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+    "externalAxioms": [],
+    "docString": "The bounded lift preserves commutators, not products. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate",
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.AlgebraicFock.dGamma_lie"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate",
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (A : (Mode →₀ ℂ) →ₗ[ℂ] Mode →₀ ℂ),\n  SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization\n      (SecondQuantization.Common.finiteHilbertOperatorAlgEquiv A) =\n    (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperatorAlgEquiv Finsupp.basisSingleOne)\n      (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Mode →₀ ℂ) A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+    "externalAxioms": [],
+    "docString": "Algebraic coordinate transport commutes with the canonical bounded second quantization. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable",
+      "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_apply",
+      "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable",
+      "SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac",
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143511,6 +143618,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {H : Type u_2} [inst_2 : NormedAddCommGroup H]\n  [inst_3 : InnerProductSpace ℂ H] [inst_4 : FiniteDimensional ℂ H] {b : OrthonormalBasis Mode ℂ H} (A : H →L[ℂ] H)\n  (v w : H),\n  inner ℂ ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding b) v)\n      (((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertSecondQuantization b) A)\n        ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding b) w)) =\n    inner ℂ v (A w)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteSecondQuantization_oneParticle",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+    "externalAxioms": [],
+    "docString": "Matrix elements on the isometric degree-one sector are the original ones. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_apply_oneParticle"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {V : Type u_2} {W : Type u_3} {E : Type u_4} {F : Type u_5} [inst : NormedAddCommGroup V]\n  [inst_1 : InnerProductSpace ℂ V] [inst_2 : NormedAddCommGroup W] [inst_3 : InnerProductSpace ℂ W]\n  [inst_4 : NormedAddCommGroup E] [inst_5 : InnerProductSpace ℂ E] [inst_6 : NormedAddCommGroup F]\n  [inst_7 : InnerProductSpace ℂ F] (R : SecondQuantization.Fermionic.AlgebraicFock V →ₗ[ℂ] E)\n  (S : SecondQuantization.Fermionic.AlgebraicFock W →ₗ[ℂ] F) (e : V →ₗᵢ[ℂ] W),\n  (∀ (v : V) (x y : SecondQuantization.Fermionic.AlgebraicFock V),\n      inner ℂ (R (((SecondQuantization.Fermionic.AlgebraicFock.create V) v) x)) (R y) =\n        inner ℂ (R x) (R (((SecondQuantization.Fermionic.AlgebraicFock.annihilate V) v) y))) →\n    (∀ (v : W) (x y : SecondQuantization.Fermionic.AlgebraicFock W),\n        inner ℂ (S (((SecondQuantization.Fermionic.AlgebraicFock.create W) v) x)) (S y) =\n          inner ℂ (S x) (S (((SecondQuantization.Fermionic.AlgebraicFock.annihilate W) v) y))) →\n      ‖S 1‖ = ‖R 1‖ →\n        ∀ (x y : SecondQuantization.Fermionic.AlgebraicFock V),\n          inner ℂ (S ((ExteriorAlgebra.map e.toLinearMap) x)) (S ((ExteriorAlgebra.map e.toLinearMap) y)) =\n            inner ℂ (R x) (R y)",
     "standardAxioms": [
       "Classical.choice",
@@ -143629,6 +143780,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma_conj"
     ],
     "dependencies": [
@@ -143639,9 +143791,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma_conj"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147319,185 +147472,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (A : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (v : EuclideanSpace ℂ Site),\n  (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization A)\n      ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding\n          SecondQuantization.Common.finiteHilbertOrthonormalBasis)\n        v) =\n    (SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding\n        SecondQuantization.Common.finiteHilbertOrthonormalBasis)\n      (A v)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
-    "externalAxioms": [],
-    "docString": "The bounded second quantization acts on the canonical isometric\none-particle embedding as the original bounded operator. This identifies\nthe actual lattice realization, not a separate occupation-sector model. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.inner_finiteSecondQuantization_oneParticle",
-      "SecondQuantization.Fermionic.Transport.isStationary_oneParticleFockState"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_map_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.inner_finiteSecondQuantization_oneParticle",
-      "SecondQuantization.Fermionic.Transport.isStationary_oneParticleFockState"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (generator observable : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t : ℝ),\n  SecondQuantization.Fermionic.Lattice.finiteSecondQuantization\n      (NormedSpace.exp (t • generator) * observable * NormedSpace.exp (-(t • generator))) =\n    NormedSpace.exp (t • SecondQuantization.Fermionic.Lattice.finiteSecondQuantization generator) *\n        SecondQuantization.Fermionic.Lattice.finiteSecondQuantization observable *\n      NormedSpace.exp (-(t • SecondQuantization.Fermionic.Lattice.finiteSecondQuantization generator))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_exp_conjugate",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
-    "externalAxioms": [],
-    "docString": "Exponential evolution of one-particle observables lifts exactly to the full finite Fock\nspace. For real-time Hamiltonian evolution, take an imaginary scalar multiple of the Hamiltonian\nas `generator`; no self-adjointness is needed for the algebraic conjugation identity itself. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_lie"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site),\n  SecondQuantization.Fermionic.Lattice.finiteSecondQuantization ⁅A, B⁆ =\n    ⁅SecondQuantization.Fermionic.Lattice.finiteSecondQuantization A,\n      SecondQuantization.Fermionic.Lattice.finiteSecondQuantization B⁆",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_lie",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
-    "externalAxioms": [],
-    "docString": "Second quantization of bounded one-body operators preserves the commutator,\nalthough it does not in general preserve operator products. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_exp_conjugate",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_exp_conjugate",
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (A : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  SecondQuantization.Fermionic.Lattice.finiteSecondQuantization\n      (SecondQuantization.Common.finiteHilbertOperatorAlgEquiv A) =\n    SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator A",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_ofAlgebraic",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
-    "externalAxioms": [],
-    "docString": "The continuous second quantization agrees with the existing algebraic\none-body lift after canonical finite-Hilbert transport. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_finiteLehmannTable"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction, D⁆) 0",
     "standardAxioms": [
@@ -147707,50 +147681,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (A : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (v w : EuclideanSpace ℂ Site),\n  inner ℂ\n      ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding\n          SecondQuantization.Common.finiteHilbertOrthonormalBasis)\n        v)\n      ((SecondQuantization.Fermionic.Lattice.finiteSecondQuantization A)\n        ((SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertOneParticleEmbedding\n            SecondQuantization.Common.finiteHilbertOrthonormalBasis)\n          w)) =\n    inner ℂ v (A w)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.inner_finiteSecondQuantization_oneParticle",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution",
-    "externalAxioms": [],
-    "docString": "Matrix elements in the canonical one-particle sector of the full\nfinite lattice Fock space are exactly the original bounded matrix elements. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -147996,7 +147926,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.Lattice.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (ψ : ↑(Metric.sphere 0 1)) (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n        QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n            (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n            (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation\n            (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization A)\n            (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization B) ω η =\n          QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n            (QuantumTheory.LinearResponse.freePropagatorGroup one) one.hbar\n            (QuantumTheory.pure ψ).toNormalizedExpectation A B ω η",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (ψ : ↑(Metric.sphere 0 1)) (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n        QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n            (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n            (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation\n            (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A)\n            (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B) ω η =\n          QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n            (QuantumTheory.LinearResponse.freePropagatorGroup one) one.hbar\n            (QuantumTheory.pure ψ).toNormalizedExpectation A B ω η",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148020,8 +147950,8 @@
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_pure",
       "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_lie",
-      "SecondQuantization.Fermionic.Lattice.inner_finiteSecondQuantization_oneParticle",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_lie",
+      "SecondQuantization.Fermionic.AlgebraicFock.inner_finiteSecondQuantization_oneParticle",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
     "crossModuleDirectWrapper": false,
@@ -148044,7 +147974,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] {ι : Type u_2} [inst_2 : Fintype ι]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.Lattice.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData one ι) (occupied : ι),\n        data.probability occupied = 1 →\n          ∀ (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n            0 < η →\n              have ψ := ⟨data.basis occupied, ⋯⟩;\n              QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n                  (QuantumTheory.pure\n                      (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation\n                  (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization A)\n                  (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization B) ω η =\n                QuantumTheory.LinearResponse.finiteLehmannTableResponse one.hbar ω η\n                  (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis one data A B)",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] {ι : Type u_2} [inst_2 : Fintype ι]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData one ι) (occupied : ι),\n        data.probability occupied = 1 →\n          ∀ (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n            0 < η →\n              have ψ := ⟨data.basis occupied, ⋯⟩;\n              QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n                  (QuantumTheory.pure\n                      (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation\n                  (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A)\n                  (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B) ω η =\n                QuantumTheory.LinearResponse.finiteLehmannTableResponse one.hbar ω η\n                  (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis one data A B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148129,7 +148059,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] {ι : Type u_2} [inst_2 : Fintype ι]\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.Lattice.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData one ι) (occupied : ι),\n        data.probability occupied = 1 →\n          ∀ (D B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n            0 < η →\n              have ψ := ⟨data.basis occupied, ⋯⟩;\n              QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n                  ((QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement many.hbar (↑many.hamiltonian)\n                        (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization D)\n                        (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization B)\n                        1).infiniteTimeAdiabaticResponse\n                    (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n                    (QuantumTheory.pure\n                        (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation\n                    ω η) =\n                -QuantumTheory.LinearResponse.finiteLehmannTableResponse one.hbar ω η\n                      (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis one data D B) /\n                  ↑volume.volume",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] {ι : Type u_2} [inst_2 : Fintype ι]\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData one ι) (occupied : ι),\n        data.probability occupied = 1 →\n          ∀ (D B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (ω η : ℝ),\n            0 < η →\n              have ψ := ⟨data.basis occupied, ⋯⟩;\n              QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n                  ((QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement many.hbar (↑many.hamiltonian)\n                        (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization D)\n                        (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization B)\n                        1).infiniteTimeAdiabaticResponse\n                    (QuantumTheory.LinearResponse.freePropagatorGroup many) many.hbar\n                    (QuantumTheory.pure\n                        (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation\n                    ω η) =\n                -QuantumTheory.LinearResponse.finiteLehmannTableResponse one.hbar ω η\n                      (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis one data D B) /\n                  ↑volume.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148175,7 +148105,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.Lattice.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (A : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t : ℝ),\n        SecondQuantization.Fermionic.Lattice.finiteSecondQuantization\n            ((QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup one) t)\n              A) =\n          (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup many) t)\n            (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization A)",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    many.hbar = one.hbar →\n      ∀ (A : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t : ℝ),\n        SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization\n            ((QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup one) t)\n              A) =\n          (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup many) t)\n            (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148199,7 +148129,7 @@
     "dependencies": [
       "QuantumTheory.LinearResponse.freePropagator_eq_exp",
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_exp_conjugate"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148309,7 +148239,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.Lattice.finiteSecondQuantization ↑one.hamiltonian →\n    ∀ (ψ : ↑(Metric.sphere 0 1)) (energy : ℝ),\n      ↑one.hamiltonian ↑ψ = ↑energy • ↑ψ →\n        QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup many)\n          (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site]\n  (one : QuantumTheory.LinearResponse.BoundedFreeSystem (EuclideanSpace ℂ Site))\n  (many :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site)),\n  ↑many.hamiltonian = SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization ↑one.hamiltonian →\n    ∀ (ψ : ↑(Metric.sphere 0 1)) (energy : ℝ),\n      ↑one.hamiltonian ↑ψ = ↑energy • ↑ψ →\n        QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup many)\n          (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedExpectation",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148332,7 +148262,7 @@
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.isStationary_pure_of_eigenvector",
-      "SecondQuantization.Fermionic.Lattice.finiteSecondQuantization_apply_oneParticle"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_apply_oneParticle"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -155526,6 +155456,7 @@
       "SecondQuantization.Common.finiteGibbsExpectation_eq_sum",
       "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
       "SecondQuantization.Common.matrixCoeff_diagonalOperator",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
       "SecondQuantization.Fermionic.fermionEnergy_eq_sum",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
@@ -158449,7 +158380,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (A : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode),\n  (QuantumTheory.eigenbasisGibbsDensityOperator SecondQuantization.Common.finiteHilbertBasis\n          (SecondQuantization.Common.grandCanonicalEnergy ε μ) β ⋯).expectation\n      (SecondQuantization.Fermionic.Lattice.finiteSecondQuantization A) =\n    ∑ i,\n      ((SecondQuantization.Common.finiteHilbertOperatorAlgEquiv.symm A) (latticeKet i)) i *\n        (1 / (Complex.exp (↑β * ↑(ε i - μ)) + 1))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (A : EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode),\n  (QuantumTheory.eigenbasisGibbsDensityOperator SecondQuantization.Common.finiteHilbertBasis\n          (SecondQuantization.Common.grandCanonicalEnergy ε μ) β ⋯).expectation\n      (SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization A) =\n    ∑ i,\n      ((SecondQuantization.Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i *\n        (1 / (Complex.exp (↑β * ↑(ε i - μ)) + 1))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158475,6 +158406,7 @@
       "QuantumTheory.eigenbasisGibbsSummable_of_finite",
       "SecondQuantization.Common.completedProduct_comp_algebraicToCompleted_of_core",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore",
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_matrixUnit",
       "SecondQuantization.Fermionic.completedAnnihilate_comp_algebraicToCompleted",
       "SecondQuantization.Fermionic.completedCreate_comp_algebraicToCompleted",
@@ -181343,7 +181275,9 @@
     "dependents": [
       "QuantumMechanics.SingleParticle.hasDerivAt_planarRotationPullback_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.inversePlanarRotation_affine_componentDerivatives"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -181364,34 +181298,36 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (f : ℝ × ℝ → ℝ) (x v : ℝ × ℝ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt f Df x →\n    ∀ (t : ℝ),\n      have c := Real.cos (t * f x);\n      have s := Real.sin (t * f x);\n      HasDerivAt (fun r => (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f (x + r • v)) (x + r • v)).1)\n          (c * v.1 + s * v.2 + t * Df v * (-s * x.1 + c * x.2)) 0 ∧\n        HasDerivAt (fun r => (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f (x + r • v)) (x + r • v)).2)\n          (c * v.2 - s * v.1 + t * Df v * (-s * x.2 - c * x.1)) 0",
+    "statement": "∀ (x v : ℝ × ℝ) {a : ℝ → ℝ} {da : ℝ},\n  HasDerivAt a da 0 →\n    have c := Real.cos (a 0);\n    have s := Real.sin (a 0);\n    HasDerivAt (fun r => (QuantumMechanics.SingleParticle.inversePlanarRotation (a r) (x + r • v)).1)\n        (c * v.1 + s * v.2 + da * (-s * x.1 + c * x.2)) 0 ∧\n      HasDerivAt (fun r => (QuantumMechanics.SingleParticle.inversePlanarRotation (a r) (x + r • v)).2)\n        (c * v.2 - s * v.1 + da * (-s * x.2 - c * x.1)) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.localPlanarRotation_componentDerivatives",
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.inversePlanarRotation_affine_componentDerivatives",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
     "externalAxioms": [],
-    "docString": "Directional derivatives of the two Cartesian components of a spatially varying\ninverse rotation. The angle is `t * f(x)`, not an independently supplied generator. ",
+    "docString": "Differentiate inverse rotations along an affine spatial line with a varying angle. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.localPlanarRotationJacobian_eq"
+      "QuantumMechanics.SingleParticle.localPlanarRotationJacobian_eq",
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.hasDerivAt_inversePlanarRotation_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.localPlanarRotationJacobian_eq"
+      "QuantumMechanics.SingleParticle.localPlanarRotationJacobian_eq",
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.hasDerivAt_inversePlanarRotation_zero"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191132,7 +191068,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_4 : FiniteDimensional ℂ H]\n  (operator : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace operator = ∑ m, inner ℂ (data.basis m) (operator (data.basis m))",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : Fintype ι]\n  [inst_3 : CompleteSpace H] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_4 : FiniteDimensional ℂ H]\n  (operator : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace operator = ∑ m, inner ℂ (data.basis m) (operator (data.basis m))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191176,49 +191112,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (left diagonal right : H →L[ℂ] H)\n  (diagonalFactor : ι → ℂ),\n  (∀ (n : ι), diagonal (data.basis n) = diagonalFactor n • data.basis n) →\n    ∀ (m : ι),\n      inner ℂ (data.basis m) ((left * diagonal * right) (data.basis m)) =\n        ∑ n,\n          diagonalFactor n * inner ℂ (data.basis m) (left (data.basis n)) *\n            inner ℂ (data.basis n) (right (data.basis m))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_energyEigenbasis_mul_diagonal_mul",
-    "module": "LeanCondensedMatter.Transport.Streda.TraceSpectral",
-    "externalAxioms": [],
-    "docString": "Matrix element of `left * diagonal * right` when the middle operator is diagonal in the\nsupplied eigenbasis basis. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (left middle right terminal : H →L[ℂ] H)\n  (middleFactor terminalFactor : ι → ℂ),\n  (∀ (n : ι), middle (data.basis n) = middleFactor n • data.basis n) →\n    (∀ (n : ι), terminal (data.basis n) = terminalFactor n • data.basis n) →\n      ∀ (m : ι),\n        inner ℂ (data.basis m) ((left * middle * right * terminal) (data.basis m)) =\n          terminalFactor m *\n            ∑ n,\n              middleFactor n * inner ℂ (data.basis m) (left (data.basis n)) *\n                inner ℂ (data.basis n) (right (data.basis m))",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : Fintype ι]\n  (b : HilbertBasis ι ℂ H) (left middle right terminal : H →L[ℂ] H) (middleFactor terminalFactor : ι → ℂ),\n  (∀ (n : ι), middle (b n) = middleFactor n • b n) →\n    (∀ (n : ι), terminal (b n) = terminalFactor n • b n) →\n      ∀ (m k : ι),\n        inner ℂ (b m) ((left * middle * right * terminal) (b k)) =\n          terminalFactor k * ∑ n, middleFactor n * inner ℂ (b m) (left (b n)) * inner ℂ (b n) (right (b k))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191230,18 +191124,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal",
+    "name": "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_mul_diagonal_mul_mul_diagonal",
     "module": "LeanCondensedMatter.Transport.Streda.TraceSpectral",
     "externalAxioms": [],
-    "docString": "Matrix element of `left * middle * right * terminal` when both inserted operators are diagonal\nin the supplied eigenbasis basis. ",
+    "docString": "Matrix elements of a product with two diagonal factors in any finite Hilbert basis. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Streda.TraceSpectral.0.QuantumTheory.Transport.inner_energyEigenbasis_mul_diagonal_mul"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
