@@ -120,9 +120,9 @@ theorem spinRotation_add
           _ = _ := by rw [Complex.I_sq, neg_one_mul]]
   module
 
-, allowing a real angular speed (in particular a
+/-- Entrywise infinitesimal spinor rotation, allowing a real angular speed (in particular a
 position-dependent angle evaluated at a fixed position). -/
-theorem hasDerivAt_spinRotation_entry_zero
+private theorem hasDerivAt_spinRotation_entry_zero
     (component : SpinSpace) (speed : ℝ) (i j : Fin 2) :
     HasDerivAt (fun t : ℝ => spinRotation component (t * speed) i j)
       ((-Complex.I * ((speed / 2 : ℝ) : ℂ)) *
