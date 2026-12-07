@@ -487,7 +487,7 @@ private theorem cayleyTransform_conj_comp
         cayleyTransform A hA z hz) y =
         cayleyTransform A hA (star z) (star_im_ne_zero hz)
           (A u - star z • (u : H)) := by
-            rw [ContinuousLinearMap.mul_apply_eq_comp, ← hy]
+            rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ← hy]
             rw [cayleyTransform_shift_apply]
     _ = A u - star (star z) • (u : H) := by
       rw [cayleyTransform_shift_apply]
