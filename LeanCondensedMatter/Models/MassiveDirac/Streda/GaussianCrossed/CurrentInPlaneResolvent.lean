@@ -794,7 +794,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energySh
   have hsub := gaussianCrossed_K2_radialLorentzian_eq_energyShell
     v hbar pMax radius D0.re D0.im hv hpMax hwidth
   dsimp only at hj hsub
-  rw [hj, ← hsub] <;> ring
+  rw [hj, ← hsub]
+  ring
 
 /-- A fixed positive offset window eventually lies strictly inside the
 actual moving Born-Dyson spectral interval after the external broadening
