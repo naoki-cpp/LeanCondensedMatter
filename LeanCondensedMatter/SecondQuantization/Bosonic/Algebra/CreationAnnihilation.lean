@@ -96,12 +96,12 @@ theorem matrixCoeff_annihilate (i : Mode) (m n : Occupation Mode) :
 /-- Creating a particle from the vacuum gives the corresponding one-particle basis state. -/
 @[simp]
 theorem create_fockVacuum (i : Mode) :
-    create i (fockVacuum : FockSpace Mode) = basisState (singleOccupation i) := by
-  simp [fockVacuum, create_basisState_eq, vacuum, createOccupation]
+    create i (basisState (vacuum : Occupation Mode)) = basisState (singleOccupation i) := by
+  simp [create_basisState_eq, vacuum, createOccupation]
 
 @[simp]
 theorem annihilate_fockVacuum (i : Mode) :
-    annihilate i (fockVacuum : FockSpace Mode) = 0 :=
+    annihilate i (basisState (vacuum : Occupation Mode)) = 0 :=
   annihilate_basisState_of_zero (by simp [vacuum])
 
 end

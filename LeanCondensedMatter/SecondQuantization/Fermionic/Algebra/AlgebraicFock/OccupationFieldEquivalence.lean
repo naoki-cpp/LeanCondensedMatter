@@ -372,7 +372,7 @@ theorem occupationConjugate_dGamma_eq_diagonalOperator [Finite Mode]
       apply Common.linearMap_ext_basisState
       intro n
       change (∑ i : Mode, a i • numberOperator i)
-          (SecondQuantization.Fermionic.basisState n) =
+          (Common.basisState n) =
         Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i)
           (Common.basisState n)
       rw [Finsupp.diagonalOperator_single]

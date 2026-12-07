@@ -58,10 +58,10 @@ private theorem annihilate_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occu
     rw [matrixCoeff_annihilate]
     by_cases h : a = createOccupation i n
     · subst a
-      simp [evalC, basisState, Common.basisState, removeOccupation_createOccupation,
+      simp [evalC, basisState, removeOccupation_createOccupation,
         createOccupation_apply_same]
     · by_cases ha : a i = 0
-      · simp [ha, h, evalC, basisState, Common.basisState]
+      · simp [ha, h, evalC, basisState]
       · have hrem : n ≠ removeOccupation i a := by
           intro hrem
           apply h
@@ -69,7 +69,7 @@ private theorem annihilate_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occu
             a = createOccupation i (removeOccupation i a) :=
               (createOccupation_removeOccupation_of_pos ha).symm
             _ = createOccupation i n := by rw [← hrem]
-        simp [hrem, h, evalC, basisState, Common.basisState]
+        simp [hrem, h, evalC, basisState]
   have hx := congrArg (fun L => L x) hmap
   simpa only [evalN, evalC, LinearMap.comp_apply, LinearMap.smul_apply,
     Finsupp.lapply_apply, smul_eq_mul] using hx
@@ -94,7 +94,7 @@ private theorem create_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occupati
         have hc := congrArg (fun m : Occupation Mode => m i) hca
         rw [hi, createOccupation_apply_same] at hc
         omega
-      simp [hi, hca, evalR, basisState, Common.basisState]
+      simp [hi, hca, evalR, basisState]
     · by_cases h : a = removeOccupation i n
       · subst a
         have htarget : n = createOccupation i (removeOccupation i n) :=
@@ -104,7 +104,7 @@ private theorem create_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occupati
           push_cast
           ring
         rw [ite_eq_left htarget, hcoord]
-        simp [evalR, basisState, Common.basisState]
+        simp [evalR, basisState]
       · have hca : n ≠ createOccupation i a := by
           intro hca
           apply h
@@ -112,7 +112,7 @@ private theorem create_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occupati
             a = removeOccupation i (createOccupation i a) :=
               (removeOccupation_createOccupation i a).symm
             _ = removeOccupation i n := by rw [← hca]
-        simp [h, hca, evalR, basisState, Common.basisState]
+        simp [h, hca, evalR, basisState]
   have hx := congrArg (fun L => L x) hmap
   simpa only [evalN, evalR, LinearMap.comp_apply, LinearMap.smul_apply,
     Finsupp.lapply_apply, smul_eq_mul] using hx

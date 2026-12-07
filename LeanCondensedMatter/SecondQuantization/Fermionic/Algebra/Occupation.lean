@@ -93,12 +93,7 @@ basis-independent exterior-algebra `AlgebraicFock`. -/
 abbrev OccupationFock (Mode : Type*) :=
   Common.AlgebraicFock (Occupation Mode)
 
-/-- **The basis vector** corresponding to occupation-number state `n`. -/
-noncomputable def basisState (n : Occupation Mode) : OccupationFock Mode :=
-  Common.basisState n
-
-/-- **The occupation-basis Fock vacuum vector**, the basis vector of the empty occupation state. -/
-noncomputable def fockVacuum : OccupationFock Mode := basisState vacuum
+export Common (basisState)
 
 variable [DecidableEq Mode]
 

@@ -51,13 +51,13 @@ def hamiltonian (J : ℝ) (twiceSpin : ℕ) : Module.End ℂ (FockSpace (ZMod N)
     excitationHamiltonian J twiceSpin
 
 theorem hamiltonian_vacuum (J : ℝ) (twiceSpin : ℕ) :
-    hamiltonian (N := N) J twiceSpin fockVacuum =
-      (polarizedEnergy N J twiceSpin : ℂ) • fockVacuum := by
+    hamiltonian (N := N) J twiceSpin (basisState (vacuum : Occupation (ZMod N))) =
+      (polarizedEnergy N J twiceSpin : ℂ) • (basisState (vacuum : Occupation (ZMod N))) := by
   have hBond (i j : ZMod N) :
-      excitationBond J twiceSpin i j fockVacuum = 0 := by
-    simp [excitationBond, numberOperator, fockVacuum, vacuum,
+      excitationBond J twiceSpin i j (basisState (vacuum : Occupation (ZMod N))) = 0 := by
+    simp [excitationBond, numberOperator, vacuum,
       annihilate_basisState_of_zero]
-  have hExcitation : excitationHamiltonian (N := N) J twiceSpin fockVacuum = 0 := by
+  have hExcitation : excitationHamiltonian (N := N) J twiceSpin (basisState (vacuum : Occupation (ZMod N))) = 0 := by
     simp [excitationHamiltonian, LinearMap.sum_apply, hBond]
   simp [hamiltonian, hExcitation]
 

@@ -129,10 +129,9 @@ private theorem finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
   rw [← hempty, ← occupationEquiv_basisState]
   change Common.finiteHilbertFockEquiv
     ((occupationEquiv b).symm (occupationEquiv b
-      (SecondQuantization.Fermionic.basisState (∅ : Occupation Mode)))) = _
+      (Common.basisState (∅ : Occupation Mode)))) = _
   rw [LinearEquiv.symm_apply_apply]
-  simpa only [SecondQuantization.Fermionic.basisState] using
-    Common.finiteHilbertFockEquiv_basisState (∅ : Occupation Mode)
+  exact Common.finiteHilbertFockEquiv_basisState (∅ : Occupation Mode)
 
 private theorem norm_finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
     ‖finiteHilbertEquiv b 1‖ = 1 := by

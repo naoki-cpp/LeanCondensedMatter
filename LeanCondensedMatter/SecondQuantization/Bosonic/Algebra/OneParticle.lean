@@ -35,17 +35,17 @@ theorem oneParticleEmbedding_single (i : Mode) :
 
 /-- The embedded vector is obtained by creating that one-particle amplitude from the vacuum. -/
 theorem createVector_fockVacuum (v : EuclideanSpace ℂ Mode) :
-    createVector v fockVacuum = oneParticleEmbedding v := by
+    createVector v (basisState (vacuum : Occupation Mode)) = oneParticleEmbedding v := by
   simp [createVector, oneParticleEmbedding, LinearMap.sum_apply]
 
 /-- Annihilation recovers the corresponding one-particle amplitude as a vacuum coefficient. -/
 @[simp]
 theorem annihilate_oneParticleEmbedding (i : Mode) (v : EuclideanSpace ℂ Mode) :
-    annihilate i (oneParticleEmbedding v) = v i • fockVacuum := by
+    annihilate i (oneParticleEmbedding v) = v i • (basisState (vacuum : Occupation Mode)) := by
   have hsingle (j : Mode) :
       annihilate i (basisState (singleOccupation j)) =
-        if i = j then fockVacuum else 0 := by
-    have h := LinearMap.congr_fun (comm_annihilate_create i j) fockVacuum
+        if i = j then (basisState (vacuum : Occupation Mode)) else 0 := by
+    have h := LinearMap.congr_fun (comm_annihilate_create i j) (basisState (vacuum : Occupation Mode))
     by_cases hij : i = j <;>
       simpa [hij, ScalarExchange.zetaCommutator_apply] using h
   simp [oneParticleEmbedding, map_sum, map_smul, hsingle, smul_ite]
@@ -56,7 +56,7 @@ theorem oneParticleEmbedding_injective :
   intro v w h
   ext i
   have hi := congrArg (fun ψ : FockSpace Mode => annihilate i ψ vacuum) h
-  simpa [fockVacuum, basisState, Common.basisState] using hi
+  simpa [basisState] using hi
 
 /-- The embedding is supported entirely on occupation configurations of total particle number one. -/
 theorem oneParticleEmbedding_mem_supported (v : EuclideanSpace ℂ Mode) :
