@@ -18388,7 +18388,7 @@
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.measurementExpectation_eq_real_expectation",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
@@ -18411,7 +18411,7 @@
       "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.measurementExpectation_eq_real_expectation",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
@@ -20033,7 +20033,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.measurementExpectation_eq_real_expectation",
       "QuantumTheory.purity_le_one",
       "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
@@ -20045,7 +20045,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.measurementExpectation_eq_real_expectation",
       "QuantumTheory.purity_le_one",
       "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
@@ -20595,7 +20595,7 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue",
-      "QuantumTheory.isPureDensity_of_purity_eq_one"
+      "QuantumTheory.isPureDensity_iff_purity_eq_one"
     ],
     "dependencies": [
       "ContinuousLinearMap.apply_eigenvectorFamily",
@@ -20605,7 +20605,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.hasSum_eigen_expansion_diagonalExpectationValue",
-      "QuantumTheory.isPureDensity_of_purity_eq_one"
+      "QuantumTheory.isPureDensity_iff_purity_eq_one"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -21635,7 +21635,7 @@
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "dependencies": [],
@@ -21647,7 +21647,7 @@
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "compiledConsumerCount": 7,
@@ -54829,7 +54829,7 @@
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.pure_smul_of_norm_eq_one",
       "QuantumTheory.unitaryConjugate_pure",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_shift_invariant",
@@ -54845,7 +54845,7 @@
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.pure_smul_of_norm_eq_one",
       "QuantumTheory.unitaryConjugate_pure",
       "SecondQuantization.Common.canonicalFullGibbsDensityOperator_shift_invariant",
@@ -54926,9 +54926,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
-      "QuantumTheory.purity_eq_tsum",
-      "QuantumTheory.purity_le_one"
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.purity_nonneg"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.isCompact",
@@ -54941,9 +54941,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
-      "QuantumTheory.purity_eq_tsum",
-      "QuantumTheory.purity_le_one"
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
+      "QuantumTheory.purity_le_one",
+      "QuantumTheory.purity_nonneg"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -54980,7 +54980,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.purity_le_one",
       "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
@@ -54995,7 +54995,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.purity_le_one",
       "QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
@@ -55290,7 +55290,7 @@
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "dependencies": [],
@@ -55301,7 +55301,7 @@
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
+      "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
     "compiledConsumerCount": 6,
@@ -107995,49 +107995,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.isPureDensity_of_purity_eq_one",
-      "QuantumTheory.purity_pure"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": true,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H), QuantumTheory.purity ρ = 1 → QuantumTheory.IsPureDensity ρ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.isPureDensity_of_purity_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Purity",
-    "externalAxioms": [],
-    "docString": "A density operator with purity one is a physical pure state. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.isPureDensity_iff_purity_eq_one"
-    ],
-    "dependencies": [
       "ContinuousLinearMap.IsTraceClass.isCompact",
       "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "ContinuousLinearMap.hasSum_eigenvectorFamily",
@@ -108046,14 +108003,13 @@
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
       "QuantumTheory.DensityOperator.isSymmetric",
+      "QuantumTheory.purity_pure",
       "Real.exists_unique_index_of_hasSum_sq_eq_one"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.isPureDensity_iff_purity_eq_one"
-    ],
-    "compiledConsumerCount": 1,
+    "completedMention": true,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108666,52 +108622,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H), QuantumTheory.purity ρ = ∑' (a : ρ.op.EigenvectorIndex), ↑a.fst ^ 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.purity_eq_tsum",
-    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Purity",
-    "externalAxioms": [],
-    "docString": "The spectral representation of purity. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.purity_le_one",
-      "QuantumTheory.purity_nonneg"
-    ],
-    "dependencies": [
-      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.purity_le_one",
-      "QuantumTheory.purity_nonneg"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (ρ : QuantumTheory.DensityOperator H), QuantumTheory.purity ρ ≤ 1",
     "standardAxioms": [
@@ -108736,7 +108646,6 @@
       "ContinuousLinearMap.eigenvalue_nonneg_of_isPositive",
       "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq",
       "QuantumTheory.DensityOperator.hasSum_eigenvalues_eq_one",
-      "QuantumTheory.purity_eq_tsum",
       "Real.weight_le_of_hasSum"
     ],
     "crossModuleDirectWrapper": false,
@@ -108777,7 +108686,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.purity_eq_tsum"
+      "QuantumTheory.DensityOperator.hasSum_eigenvalue_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
@@ -109863,7 +109772,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.isPureDensity_of_purity_eq_one"
+      "QuantumTheory.isPureDensity_iff_purity_eq_one"
     ],
     "dependencies": [
       "Real.weight_le_of_hasSum"
@@ -109871,7 +109780,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.isPureDensity_of_purity_eq_one"
+      "QuantumTheory.isPureDensity_iff_purity_eq_one"
     ],
     "compiledConsumerCount": 1,
     "axioms": [

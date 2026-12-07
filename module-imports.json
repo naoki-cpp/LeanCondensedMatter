@@ -3785,9 +3785,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Purity"
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation"
       ],
       "externalImportCount": 1
     },
