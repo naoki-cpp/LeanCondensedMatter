@@ -9,8 +9,7 @@ set_option linter.style.header false
 # Ordered vertex evaluations and Dyson amplitudes
 
 The scalar vertex evolution and local field contraction are independent inputs.
-Component factorization applies to arbitrary even local leg types. The flat comparison
-is retained only for the mixed-time external insertion pairing boundary.
+Component factorization applies to arbitrary even local leg types.
 -/
 
 namespace SecondQuantization
@@ -77,45 +76,6 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
     (fun B pr => by
       rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
       exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
-
-/-- The dependent-leg evaluation agrees with the flattened even-width Wick coordinates. -/
-theorem orderedVertexPairingEvaluation_eq_flat {Label Field : Type*} {N : ℕ}
-    (r : ℕ) (s : Statistics) (field : Label → Fin (2 * r) → ℝ → Field) (kernel : Field → Field → ℂ)
-    {S : Finset (Fin N)} (d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r)) S)
-    (order : (Fin S.card ≃ ↥S)) (τ : Fin S.card → ℝ) :
-    orderedVertexPairingEvaluation (Leg := fun _ : Label => Fin (2 * r)) s field kernel d order τ =
-      (d.pairingInOrder r order).evaluation ((d.pairingInOrder r order).weight s)
-        (fun a b =>
-          kernel (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) a)
-            (FiniteIndex.evenBlockFamily r (fun i l => field (d.vertexLabel (order i)) l (τ i)) b)) := by
-  classical
-  let e (n : ℕ) : Fin (2 * (r * n)) ≃ Lex (Σ _ : Fin n, Fin (2 * r)) :=
-    (FiniteIndex.evenBlockEquiv r n).trans ((Equiv.sigmaEquivProd (Fin n) (Fin (2 * r))).symm.trans toLex)
-  have hmono (n : ℕ) : StrictMono (e n) := by
-    intro p q hpq
-    change Sigma.Lex (· < ·) (fun _ : Fin n => (· < ·))
-      (⟨(FiniteIndex.evenBlockEquiv r n p).1, (FiniteIndex.evenBlockEquiv r n p).2⟩ : Σ _ : Fin n, Fin (2 * r))
-      (⟨(FiniteIndex.evenBlockEquiv r n q).1, (FiniteIndex.evenBlockEquiv r n q).2⟩ : Σ _ : Fin n, Fin (2 * r))
-    rcases (FiniteIndex.blockEquiv_lt_iff
-      (by ring : 2 * (r * n) = n * (2 * r)) p q).1 hpq with h | ⟨h, hl⟩
-    · exact Sigma.Lex.left _ _ h
-    · change (FiniteIndex.evenBlockEquiv r n p).1 = (FiniteIndex.evenBlockEquiv r n q).1 at h
-      rw [h]
-      exact Sigma.Lex.right _ _ hl
-  let p := (VertexDiagram.orderedDataEquiv order d).2
-  let K : Lex (Σ _ : Fin S.card, Fin (2 * r)) →
-      Lex (Σ _ : Fin S.card, Fin (2 * r)) → ℂ :=
-    fun a b => kernel (field (d.vertexLabel (order a.1)) a.2 (τ a.1))
-      (field (d.vertexLabel (order b.1)) b.2 (τ b.1))
-  change p.evaluation (p.weight s) K =
-    (d.pairingInOrder r order).evaluation ((d.pairingInOrder r order).weight s)
-      (fun a b => K (e S.card a) (e S.card b))
-  symm
-  simpa only [Equiv.apply_symm_apply] using
-    (BlochDeDominicis.PairingOn.evaluation_eq_of_partnerEquiv_strictMono s
-      (d.pairingInOrder r order) p (e S.card)
-      (fun i => ((e S.card).apply_symm_apply (p.partner (e S.card i))).symm)
-      (hmono S.card) (fun a b => K (e S.card a) (e S.card b)))
 
 variable {α Label Field : Type*} {Leg : Label → Type*}
   [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
