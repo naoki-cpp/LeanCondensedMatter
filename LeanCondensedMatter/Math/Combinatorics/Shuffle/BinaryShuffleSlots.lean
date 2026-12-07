@@ -151,7 +151,8 @@ theorem slotEquiv_injective :
       apply ((leftStep m n).symm.equivCongr
         ((finSuccEquiv (m + n)).symm.trans
           (finCongr (show (m + n) + 1 = m + 1 + n by omega)))).injective
-      simpa only [slotEquiv, Equiv.equivCongr, Equiv.symm_symm, Equiv.trans_assoc] using h
+      simpa only [slotEquiv, Equiv.equivCongr, Equiv.coe_fn_mk, Equiv.symm_symm,
+        Equiv.trans_assoc] using h
   | m + 1, n + 1, .consLeft σ, .consRight τ, h => by
       exfalso
       have hxv : (leftSlot (.consLeft σ) 0).val = (leftSlot (.consRight τ) 0).val :=
@@ -167,8 +168,8 @@ theorem slotEquiv_injective :
       apply (((Equiv.sumComm (Fin m) (Fin (n + 1))).trans (leftStep n m)).symm.equivCongr
         ((finSuccEquiv (m + n)).symm.trans
           (finCongr (show (m + n) + 1 = m + (n + 1) by omega)))).injective
-      simpa only [slotEquiv, Equiv.equivCongr, Equiv.symm_symm, Equiv.sumComm_symm,
-        Equiv.trans_refl, Equiv.trans_assoc] using h
+      simpa only [slotEquiv, Equiv.equivCongr, Equiv.coe_fn_mk, Equiv.symm_symm,
+        Equiv.sumComm_symm, Equiv.trans_refl, Equiv.trans_assoc] using h
   | m + 1, n + 1, .consRight σ, .consLeft τ, h => by
       exfalso
       have hxv : (leftSlot (.consRight σ) 0).val = (leftSlot (.consLeft τ) 0).val :=
