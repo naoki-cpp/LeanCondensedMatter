@@ -37290,7 +37290,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝕜 : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : RCLike 𝕜] [Finite ι] [Finite κ] {μ : MeasureTheory.Measure ℝ}\n  (L : (ι → κ → 𝕜) →ₗ[𝕜] 𝕜) (kernel : ℝ → ι → κ → 𝕜) (prefactor : 𝕜) (a b : ℝ),\n  (∀ (i : ι) (j : κ), IntervalIntegrable (fun p => kernel p i j) μ a b) →\n    (L fun i j => prefactor * ∫ (p : ℝ) in a..b, kernel p i j ∂μ) = prefactor * ∫ (p : ℝ) in a..b, L (kernel p) ∂μ",
+    "statement": "∀ {𝕜 : Type u_1} {ι : Type u_2} {κ : Type u_3} [inst : RCLike 𝕜] [Finite ι] [Finite κ] {μ : MeasureTheory.Measure ℝ}\n  (L : (ι → κ → 𝕜) →ₗ[𝕜] 𝕜) (kernel : ℝ → ι → κ → 𝕜) (prefactor : 𝕜) (a b : ℝ),\n  (∀ (i : ι) (j : κ), IntervalIntegrable (fun p => kernel p i j) μ a b) →\n    ∀ (f : ℝ → 𝕜),\n      (∀ (p : ℝ), L (kernel p) = f p) →\n        (L fun i j => prefactor * ∫ (p : ℝ) in a..b, kernel p i j ∂μ) = prefactor * ∫ (p : ℝ) in a..b, f p ∂μ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37305,7 +37305,7 @@
     "name": "LinearMap.prefactor_entrywise_intervalIntegral",
     "module": "LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral",
     "externalAxioms": [],
-    "docString": "A linear functional of finitely many matrix entries over an `RCLike` field commutes with\nentrywise interval integration for any measure on the real line. ",
+    "docString": "A linear functional of finitely many matrix entries over an `RCLike` field commutes with\nentrywise interval integration for any measure on the real line. A pointwise formula for the\nlinear functional may be substituted directly under the integral. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
