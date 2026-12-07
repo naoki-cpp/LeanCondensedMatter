@@ -139,9 +139,9 @@ private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : 
   have ht : HasDerivAt (fun t : ℝ => t * speed) speed 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).mul_const speed
   have hc : HasDerivAt (fun t : ℝ => Real.cos (t * speed)) 0 0 := by
-    simpa [Function.comp_def] using (Real.hasDerivAt_cos (0 * speed)).comp 0 ht
+    simpa using ht.cos
   have hs : HasDerivAt (fun t : ℝ => Real.sin (t * speed)) speed 0 := by
-    simpa [Function.comp_def] using (Real.hasDerivAt_sin (0 * speed)).comp 0 ht
+    simpa using ht.sin
   have h := (hc.smul_const x).add (hs.smul_const (x.2, -x.1))
   change HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x) _ 0 at h
   simpa only [zero_smul, zero_add] using h
@@ -156,10 +156,8 @@ theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
       (speed • D (x.2, -x.1)) 0 := by
   have hbase : inversePlanarRotation (0 * speed) x = x := by
     simp [inversePlanarRotation]
-  have h := hψ
-  rw [← hbase] at h
   rw [← map_smul]
-  exact h.comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
+  exact (hbase.symm ▸ hψ).comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
 
 /-- The physical angular momentum obtained from the pullback derivative is the Cartesian
 position-momentum expression. The representation assumptions concern only the individual
@@ -209,8 +207,8 @@ private theorem localPlanarRotation_componentDerivatives
     have h : HasFDerivAt f Df (x + (0 : ℝ) • v) := by simpa using hf
     exact h.comp_hasDerivAt 0 hx
   have ha := hf'.const_mul t
-  have hc := (Real.hasDerivAt_cos (t * f (x + (0 : ℝ) • v))).comp 0 ha
-  have hs := (Real.hasDerivAt_sin (t * f (x + (0 : ℝ) • v))).comp 0 ha
+  have hc := ha.cos
+  have hs := ha.sin
   have h1 : HasDerivAt (fun r : ℝ => x.1 + r * v.1) v.1 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.1).const_add x.1
   have h2 : HasDerivAt (fun r : ℝ => x.2 + r * v.2) v.2 0 := by
@@ -218,13 +216,13 @@ private theorem localPlanarRotation_componentDerivatives
   constructor
   · convert (hc.mul h1).add (hs.mul h2) using 1
     · funext r
-      simp [Function.comp_def, inversePlanarRotation, smul_eq_mul]
+      simp [inversePlanarRotation, smul_eq_mul]
       ring
     · simp
       ring
   · convert (hc.mul h2).sub (hs.mul h1) using 1
     · funext r
-      simp [Function.comp_def, inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
+      simp [inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
       ring
     · simp
       ring

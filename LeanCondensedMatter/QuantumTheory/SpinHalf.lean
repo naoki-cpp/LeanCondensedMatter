@@ -46,39 +46,20 @@ private def pauliComponent (component : SpinSpace) (axis : InternalSpace.PauliAx
 The Cartesian coordinates are consumed only inside this representation map; callers supply the
 spin-space component vector itself. -/
 noncomputable def spinMatrix (ℏ : ℝ) :
-    SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix where
-  toFun := fun component =>
-    (((ℏ / 2 : ℝ) : ℂ)) •
-      InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
-  map_add' := by
-    intro u v
-    have hcoeff :
-        (fun axis => (pauliComponent (u + v) axis : ℂ)) =
-          (fun axis => (pauliComponent u axis : ℂ)) +
-            (fun axis => (pauliComponent v axis : ℂ)) := by
-      funext axis
-      cases axis <;> simp [pauliComponent]
-    rw [hcoeff, map_add, smul_add]
-  map_smul' := by
-    intro c u
-    have hcoeff :
-        (fun axis => (pauliComponent (c • u) axis : ℂ)) =
-          (c : ℂ) • (fun axis => (pauliComponent u axis : ℂ)) := by
-      funext axis
-      cases axis <;> simp [pauliComponent]
-    rw [hcoeff, map_smul]
-    ext i j
-    simp
-    ring
-
+    SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix :=
+  ((((ℏ / 2 : ℝ) : ℂ) • InternalSpace.pauliCombination).restrictScalars ℝ).comp
+    (LinearMap.pi fun axis =>
+      Complex.ofRealCLM.toLinearMap.comp (EuclideanSpace.projₗ (cartesianIndex axis)))
 
 /-- The standard Cartesian spin-space basis is represented by the corresponding Pauli matrix. -/
 theorem spinMatrix_cartesianBasisVector (ℏ : ℝ) (axis : InternalSpace.PauliAxis) :
     spinMatrix ℏ (cartesianBasisVector axis) =
       (((ℏ / 2 : ℝ) : ℂ)) • InternalSpace.pauliBasis axis := by
+  change (((ℏ / 2 : ℝ) : ℂ)) •
+      InternalSpace.pauliCombination (fun a => (pauliComponent (cartesianBasisVector axis) a : ℂ)) = _
   cases axis <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [spinMatrix, cartesianBasisVector, cartesianIndex, pauliComponent,
+    simp [cartesianBasisVector, cartesianIndex, pauliComponent,
       InternalSpace.pauliCombination_eq_components, InternalSpace.pauliBasis,
       InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
 
@@ -130,12 +111,10 @@ private theorem hasDerivAt_spinRotation_entry_zero
   have ht : HasDerivAt (fun t : ℝ => t * speed / 2) (speed / 2) 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const speed).div_const 2
   have hc : HasDerivAt (fun t : ℝ => (Real.cos (t * speed / 2) : ℂ)) 0 0 := by
-    simpa [Function.comp_def] using
-      (((Real.hasDerivAt_cos (0 * speed / 2)).comp 0 ht).ofReal_comp)
+    simpa using ht.cos.ofReal_comp
   have hs : HasDerivAt (fun t : ℝ => (Real.sin (t * speed / 2) : ℂ))
       ((speed / 2 : ℝ) : ℂ) 0 := by
-    simpa [Function.comp_def] using
-      (((Real.hasDerivAt_sin (0 * speed / 2)).comp 0 ht).ofReal_comp)
+    simpa using ht.sin.ofReal_comp
   have h := (hc.mul_const ((1 : InternalSpace.PauliMatrix) i j)).add
     ((hs.const_mul (-Complex.I)).mul_const
       (InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j))
