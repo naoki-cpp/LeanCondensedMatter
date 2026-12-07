@@ -84,7 +84,7 @@ eigenbasisGibbsDensityOperator
 
 with `EigenbasisGibbsSummable` as the explicit state-existence hypothesis.
 The distribution-level Gibbs variational principle and equality characterization are owned by
-`QuantumTheory.Gibbs.DistributionVariational` and `QuantumTheory.Gibbs.DistributionUniqueness`;
+`QuantumTheory.Gibbs.DistributionVariational`;
 they require only energy levels and normalized probability weights. For a finite spectral index,
 `eigenbasisGibbsSummable_of_finite` supplies the summability proof to the same
 `eigenbasisGibbsDensityOperator` constructor; no finite-only density-state wrapper is needed.

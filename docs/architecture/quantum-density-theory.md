@@ -166,7 +166,7 @@ the bounded Hamiltonian, and identifies the spectral trace of its heat operator 
 partition sum. Bounded Gibbs entropy uses this equality and the canonical identity in
 `Gibbs/EigenbasisEntropy.lean`. Eigenvector action of the bounded state belongs to
 `Gibbs/State.lean`, independently of entropy.
-`Gibbs/DistributionVariational.lean` and `Gibbs/DistributionUniqueness.lean` prove
+`Gibbs/DistributionVariational.lean` proves
 Gibbs free-energy minimality and uniqueness for normalized energy-level distributions,
 without introducing a Hilbert space or an operator representation.
 
