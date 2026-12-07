@@ -505,23 +505,17 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_injective
   funext B
   apply ExternalInsertionDiagram.ext
   · funext e
-    have he := congrArg (fun d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S =>
-      d.externalLabel (layout.sourceEquiv.symm ⟨B, e⟩)) h
-    simpa only [layout.assembleDiagram_externalLabel] using he
+    simpa only [layout.assembleDiagram_externalLabel] using
+      congrArg (fun d => d.externalLabel (layout.sourceEquiv.symm ⟨B, e⟩)) h
   · funext v
-    have hv := congrArg (fun d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S =>
-      d.vertexLabel ((layout.interactionEquiv S).symm ⟨B, v⟩)) h
-    simpa only [layout.assembleDiagram_vertexLabel] using hv
-  · apply Combinatorics.PairingOn.ext
+    simpa only [layout.assembleDiagram_vertexLabel] using
+      congrArg (fun d => d.vertexLabel ((layout.interactionEquiv S).symm ⟨B, v⟩)) h
+  · apply PairingOn.ext
     apply Equiv.ext
     intro p
-    have hp := congrArg (fun d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S =>
-      d.pairing.partner ((layout.legEquiv S).symm ⟨B, p⟩)) h
+    have hp := congrArg (fun d => d.pairing.partner ((layout.legEquiv S).symm ⟨B, p⟩)) h
     simp only [layout.assembleDiagram_partner] at hp
-    have hpair := (layout.legEquiv S).symm.injective hp
-    exact eq_of_heq (Sigma.mk.inj_iff.mp hpair).2
-
-
+    exact eq_of_heq (Sigma.mk.inj_iff.mp ((layout.legEquiv S).symm.injective hp)).2
 
 /-- A pairing whose partners stay in their prescribed external blocks
 also preserves the dependent sigma index after transport by the concrete
@@ -570,13 +564,9 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictBlock
     layout.assembleDiagram S (layout.restrictBlock S d hblock) = d := by
   apply ExternalInsertionDiagram.ext
   · funext e
-    change d.externalLabel (layout.sourceEquiv.symm (layout.sourceEquiv e)) =
-      d.externalLabel e
-    rw [Equiv.symm_apply_apply]
+    exact congrArg d.externalLabel (layout.sourceEquiv.symm_apply_apply e)
   · funext v
-    change d.vertexLabel ((layout.interactionEquiv S).symm
-      (layout.interactionEquiv S v)) = d.vertexLabel v
-    rw [Equiv.symm_apply_apply]
+    exact congrArg d.vertexLabel ((layout.interactionEquiv S).symm_apply_apply v)
   · change
       (PairingOn.sigmaCongrRight (fun B =>
         (d.pairing.transport (layout.legEquiv S).symm).sigmaFiberPairing
