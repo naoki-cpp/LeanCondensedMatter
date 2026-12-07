@@ -3738,25 +3738,17 @@
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/OrbitalAngularMomentum.lean",
-      "imports": [],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentumCurrent",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/OrbitalAngularMomentumCurrent.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw"
+        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle.lean",
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentumCurrent"
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum"
       ],
       "externalImportCount": 0
     },
@@ -4508,7 +4500,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
