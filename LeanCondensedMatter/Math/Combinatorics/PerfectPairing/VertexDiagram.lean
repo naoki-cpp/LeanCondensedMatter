@@ -418,11 +418,6 @@ noncomputable def reassemble (π : Finpartition S)
   pairing := (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
     (assemblyLegEquiv π F)
 
-private theorem assemblyLegEquiv_fst (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
-    (p : Σ v : ↥S, Leg ((reassemble π F).vertexLabel v)) :
-    (assemblyLegEquiv π F p).1 = (π.equivSigmaParts p.1).1 := rfl
-
 private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
@@ -431,22 +426,10 @@ private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
 /-- The inclusion of each block into the reassembled diagram preserves adjacency. -/
 noncomputable def reassembleComponentHom (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) (B : π.parts) :
-    (F B).vertexGraph →g (reassemble π F).vertexGraph where
-  toFun v := π.equivSigmaParts.symm ⟨B, v⟩
-  map_rel' := by
-    intro u v hu
-    obtain ⟨hne, p, hp, hq⟩ := hu
-    let e := assemblyLegEquiv π F
-    refine ⟨fun he => hne (by
-      have hh := π.equivSigmaParts.symm.injective he
-      simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh),
-      e.symm ⟨B, p⟩, ?_, ?_⟩
-    · rw [assemblyLegEquiv_symm_vertex, hp]
-    · change (((PairingOn.sigmaCongrRight fun C => (F C).pairing).transport e).partner
-          (e.symm ⟨B, p⟩)).1 = _
-      rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
-        PairingOn.sigmaCongrRight_partner]
-      rw [assemblyLegEquiv_symm_vertex, hq]
+    (F B).vertexGraph →g (reassemble π F).vertexGraph :=
+  (PairingOn.vertexGraph_sigmaCongrRight_transportEmbedding
+    (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
+    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) B).toHom
 
 /-- If every input block is connected, reassembly recovers precisely the
 original vertex partition. -/
@@ -457,10 +440,9 @@ theorem componentPartition_reassemble (π : Finpartition S)
   let G := (reassemble π F).vertexGraph
   have hadj (u v : ↥S) (hu : G.Adj u v) :
       (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 := by
-    obtain ⟨_, p, hp, hq⟩ := hu
-    rw [← hp, ← hq, ← assemblyLegEquiv_fst π F, ← assemblyLegEquiv_fst π F]
-    exact (PairingOn.sigmaCongrRight_transport_partner_fst
-      (fun B => (F B).pairing) (assemblyLegEquiv π F) p).symm
+    exact PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+      (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
+      Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) hu
   have hreach (u v : ↥S) :
       G.Reachable u v ↔ (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 :=
     G.reachable_iff_same_fiber π.equivSigmaParts hadj
