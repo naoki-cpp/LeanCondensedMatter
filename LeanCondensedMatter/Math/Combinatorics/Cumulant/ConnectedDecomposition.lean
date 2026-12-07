@@ -55,48 +55,36 @@ attribute [local instance] ConnectedDecomposition.fintypeObject
 
 variable {α R : Type*} [DecidableEq α] [CommSemiring R]
 
-/-- A connected decomposition transports object weights to a partition-weighted moment.
-The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed. -/
+/-- A connected decomposition transports object weights on a fixed support to a partition-weighted
+moment. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.
+Weight factorization is required only for objects on the support being summed. -/
 theorem sum_objectWeight_eq_weightedMomentFromCumulant
-    (D : ConnectedDecomposition α)
-    (partitionWeight : ∀ S : Finset α, Finpartition S → R)
-    (objectWeight : ∀ {S : Finset α}, D.Object S → R)
-    (connectedWeight : ∀ {S : Finset α}, D.ConnectedObject S → R)
-    (hweight : ∀ {S : Finset α} (d : D.Object S),
+    (D : ConnectedDecomposition α) (S : Finset α)
+    (partitionWeight : ∀ T : Finset α, Finpartition T → R)
+    (objectWeight : D.Object S → R)
+    (connectedWeight : ∀ {T : Finset α}, D.ConnectedObject T → R)
+    (hweight : ∀ d : D.Object S,
       objectWeight d =
         partitionWeight S (D.decompose S d).1 *
-          ∏ B : (D.decompose S d).1.parts,
-            connectedWeight ((D.decompose S d).2 B))
-    (S : Finset α) :
+          ∏ B : (D.decompose S d).1.parts, connectedWeight ((D.decompose S d).2 B)) :
     (∑ d : D.Object S, objectWeight d) =
       Finpartition.weightedMomentFromCumulant partitionWeight
         (fun T => ∑ d : D.ConnectedObject T, connectedWeight d) S := by
   classical
-  have hreindex :
-      (∑ d : D.Object S, objectWeight d) =
-        ∑ x : Σ π : Finpartition S,
-          ∀ B : π.parts, D.ConnectedObject (B : Finset α),
-          partitionWeight S x.1 * ∏ B : x.1.parts, connectedWeight (x.2 B) := by
-    rw [← Equiv.sum_comp (D.decompose S)
-      (fun x : Σ π : Finpartition S,
-        ∀ B : π.parts, D.ConnectedObject (B : Finset α) =>
-          partitionWeight S x.1 * ∏ B : x.1.parts, connectedWeight (x.2 B))]
-    exact Finset.sum_congr rfl fun d _ => hweight d
-  rw [hreindex, Fintype.sum_sigma, Finpartition.weightedMomentFromCumulant]
-  apply Finset.sum_congr rfl
-  intro π _
-  change (∑ y : ∀ B : π.parts, D.ConnectedObject (B : Finset α),
-      partitionWeight S π * ∏ B : π.parts, connectedWeight (y B)) =
-    partitionWeight S π * Finpartition.partitionProduct
-      (fun T => ∑ d : D.ConnectedObject T, connectedWeight d) π
-  rw [← Finset.mul_sum]
-  apply congrArg (fun z : R => partitionWeight S π * z)
-  rw [Finpartition.partitionProduct,
-    ← Finset.prod_coe_sort π.parts
-      (fun T => ∑ d : D.ConnectedObject T, connectedWeight d)]
-  exact (Fintype.prod_sum (fun B : π.parts => fun d : D.ConnectedObject (B : Finset α) =>
-    connectedWeight d)).symm
-
+  calc
+    _ = ∑ x : Σ π : Finpartition S, ∀ B : π.parts, D.ConnectedObject (B : Finset α),
+        partitionWeight S x.1 * ∏ B : x.1.parts, connectedWeight (x.2 B) :=
+      Fintype.sum_equiv (D.decompose S) _ _ hweight
+    _ = _ := by
+      rw [Fintype.sum_sigma, Finpartition.weightedMomentFromCumulant]
+      apply Finset.sum_congr rfl
+      intro π _
+      rw [← Finset.mul_sum, Finpartition.partitionProduct,
+        ← Finset.prod_coe_sort π.parts
+          (fun T => ∑ d : D.ConnectedObject T, connectedWeight d)]
+      exact congrArg (fun z : R => partitionWeight S π * z)
+        (Fintype.prod_sum (fun B : π.parts => fun d : D.ConnectedObject (B : Finset α) =>
+          connectedWeight d)).symm
 
 end ConnectedDecomposition
 
@@ -120,13 +108,10 @@ noncomputable def connectedContribution (S : Finset α) : R :=
 theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
     W.objectMoment S = Finpartition.momentFromCumulant W.connectedContribution S := by
   classical
-  change (∑ d : D.Object S, W.objectWeight d) =
-    Finpartition.momentFromCumulant
-      (fun T => ∑ d : D.ConnectedObject T, W.connectedWeight d) S
   simpa only [Finpartition.weightedMomentFromCumulant_one] using
-    (D.sum_objectWeight_eq_weightedMomentFromCumulant (fun _ _ => (1 : R))
+    (D.sum_objectWeight_eq_weightedMomentFromCumulant S (fun _ _ => (1 : R))
       W.objectWeight W.connectedWeight
-      (fun {S} d => by simpa only [one_mul] using W.weight_decompose d) S)
+      (fun d => by simpa only [one_mul] using W.weight_decompose d))
 
 /-- The total object moment, bundled with its canonical empty-set normalization.
 This construction uses only the forward connected-decomposition moment theorem. -/
