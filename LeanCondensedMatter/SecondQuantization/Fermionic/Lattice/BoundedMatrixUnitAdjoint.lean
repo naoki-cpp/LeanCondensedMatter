@@ -105,59 +105,33 @@ theorem star_boundedDgammaMatrixUnit (x y : Site) :
     boundedDgammaMatrixUnit_eq_create_comp_annihilate]
   rw [star_mul, star_finiteHilbertAnnihilate, star_finiteHilbertCreate]
 
-/-- A Hermitian finite one-particle coefficient matrix lifts to a self-adjoint
-observable on the entire fermionic Fock space. The proof uses only the canonical
-adjoint reversal of the second-quantized matrix units. -/
+/-- A Hermitian coefficient matrix yields a self-adjoint Fock observable for any
+assignment of its labels to modes. No injectivity of the assignment is needed. -/
 theorem isSelfAdjoint_sum_boundedDgammaMatrixUnit
-    (A : Matrix Site Site ℂ) (hA : A.IsHermitian) :
+    {Label : Type*} [Fintype Label] (site : Label → Site)
+    (A : Matrix Label Label ℂ) (hA : A.IsHermitian) :
     IsSelfAdjoint
-      (∑ i : Site, ∑ j : Site, A i j • boundedDgammaMatrixUnit i j) := by
-  have hentry (i j : Site) : star (A j i) = A i j := by
-    have h := congrArg (fun B : Matrix Site Site ℂ => B i j) hA.star_eq
+      (∑ i : Label, ∑ j : Label, A i j • boundedDgammaMatrixUnit (site i) (site j)) := by
+  have hentry (i j : Label) : star (A j i) = A i j := by
+    have h := congrArg (fun B : Matrix Label Label ℂ => B i j) hA.star_eq
     simpa [Matrix.conjTranspose_apply] using h
   rw [isSelfAdjoint_iff]
   simp only [star_sum, star_smul, star_boundedDgammaMatrixUnit]
   rw [Finset.sum_comm]
   simp_rw [hentry]
 
-/-- A finite collection of Hermitian internal matrix blocks yields a self-adjoint
-full-Fock observable, even when the block-to-mode labels are supplied abstractly. -/
-theorem isSelfAdjoint_sum_boundedDgammaMatrixUnit_blocks
-    {Block Label : Type*} [Fintype Block] [Fintype Label]
-    (site : Block → Label → Site)
-    (blocks : Block → Matrix Label Label ℂ)
-    (hblocks : ∀ k, (blocks k).IsHermitian) :
-    IsSelfAdjoint
-      (∑ k : Block, ∑ a : Label, ∑ b : Label,
-        blocks k a b • boundedDgammaMatrixUnit (site k a) (site k b)) := by
-  have hentry (k : Block) (a b : Label) :
-      star (blocks k b a) = blocks k a b := by
-    have h := congrArg (fun B : Matrix Label Label ℂ => B a b) (hblocks k).star_eq
-    simpa [Matrix.conjTranspose_apply] using h
-  rw [isSelfAdjoint_iff]
-  simp only [star_sum, star_smul, star_boundedDgammaMatrixUnit]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [Finset.sum_comm]
-  simp_rw [hentry k]
-
 /-- The existing finite-lattice hopping Hamiltonian is self-adjoint whenever
 its one-particle hopping amplitudes are Hermitian. -/
 theorem isSelfAdjoint_boundedHoppingHamiltonian
     (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes) :
     IsSelfAdjoint (boundedHoppingHamiltonian K) := by
-  let A : Matrix Site Site ℂ := fun x y => K.amplitude x y
-  have hA : A.IsHermitian := by
-    change Matrix.conjTranspose A = A
-    apply Matrix.ext
-    intro x y
-    change star (K.amplitude y x) = K.amplitude x y
-    exact hK y x
-  have hsum : boundedHoppingHamiltonian K =
-      ∑ x : Site, ∑ y : Site, A x y • boundedDgammaMatrixUnit x y :=
-    boundedHoppingHamiltonian_eq_sum_matrixUnit K
-  rw [hsum]
-  exact isSelfAdjoint_sum_boundedDgammaMatrixUnit A hA
+  rw [isSelfAdjoint_iff]
+  apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
+  intro i j
+  change star (K.operator (Finsupp.single j 1) i) =
+    K.operator (Finsupp.single i 1) j
+  simp only [LocallyFiniteOperator.operator_single, one_smul, LocallyFiniteOperator.amplitude]
+  exact hK i j
 
 end Finite
 
