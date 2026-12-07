@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.NumberOperator
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FockSpace
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Finsupp.LSum
 
