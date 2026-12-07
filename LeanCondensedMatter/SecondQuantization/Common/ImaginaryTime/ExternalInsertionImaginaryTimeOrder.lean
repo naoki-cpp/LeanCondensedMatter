@@ -1165,6 +1165,10 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
   have hcross (a b : ExternalInsertionTimedEvent 1 n) (hne : a ≠ b)
       (hab : r₁ a b) (x y : ExternalInsertionTimedEvent 2 n)
       (hx : x ∈ block a) (hy : y ∈ block b) : r₂ x y := by
+    have hsmall (v : Fin n) (k : ℕ) (hk : k < 4) : k ≤ 4 + v.val := by
+      omega
+    have hlarge (v : Fin n) (k : ℕ) (hk : k < 2) : ¬ 2 + v.val ≤ k := by
+      omega
     cases a <;> cases b
     case' inl.inl a b => fin_cases a <;> fin_cases b
     case' inl.inr a b => fin_cases a
@@ -1173,15 +1177,9 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
       simp_all [block, pairedExternalEventBlock, r₁, r₂, times,
         externalInsertionTimedEventBeforeOrEqual, Combinatorics.stableTimedEventBeforeOrEqual_iff,
         externalInsertionTimedEventTime, externalInsertionTimedEventRank,
-        pairedExternalTimes]
-    all_goals
-      aesop (add safe tactic (by
-          first
-          | omega
-          | exact (Fin.strictMono_castAdd n).monotone (show (0 : Fin 4) ≤ 2 by decide)
-          | exact (Fin.strictMono_castAdd n).monotone (show (0 : Fin 4) ≤ 3 by decide)
-          | exact (Fin.strictMono_castAdd n).monotone (show (1 : Fin 4) ≤ 2 by decide)
-          | exact (Fin.strictMono_castAdd n).monotone (show (1 : Fin 4) ≤ 3 by decide)))
+        pairedExternalTimes, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
+        Fin.val_castAdd, Fin.val_natAdd, Fin.le_iff_val_le_val, hsmall, hlarge]
+    all_goals aesop
   have hsorted : (source.flatMap block).Pairwise r₂ :=
     List.pairwise_flatMap.mpr
       ⟨fun a _ => hwithin a,
