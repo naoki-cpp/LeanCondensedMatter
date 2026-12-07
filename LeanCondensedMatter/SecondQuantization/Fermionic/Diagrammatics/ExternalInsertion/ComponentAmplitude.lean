@@ -144,7 +144,6 @@ private theorem ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod
       (pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ))
       (PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
         pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-        (fun B => Equiv.refl _)
         (fun B => d.componentMixedPosition externalTime σ B)
         (fun B => d.componentMixedPosition_strictMono externalTime σ B)
         (d.componentMixedPairEquiv_apply externalTime σ)))

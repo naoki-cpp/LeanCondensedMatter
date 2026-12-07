@@ -82,8 +82,9 @@ accepts arbitrary finite position fibers, endpoint compatibility up to exchange,
 block order. A compatible family shuffle supplies these position maps as a specialization.
 
 The generic `PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` additionally
-identifies the diagonal contributions with the crossing counts of any order-preserving
-component-local pairings, while retaining the exact inter-component remainder.
+identifies the diagonal contributions with the crossing counts of order-preserving component-local
+pairings, using their normalized pairs directly as the component fibers and retaining the exact
+inter-component remainder.
 The even-fiber parity theorem `PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber`
 uses the same exact local decomposition and the generic off-diagonal modular cancellation theorem.
 Even-sized position fibers with uniform relative order make the inter-component remainder even.
