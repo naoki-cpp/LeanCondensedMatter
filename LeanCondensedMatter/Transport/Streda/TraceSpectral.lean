@@ -28,7 +28,7 @@ noncomputable section
 
 variable {H ι : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable [Fintype ι] [FiniteDimensional ℂ H]
+variable [Fintype ι]
 
 variable
   (system : BoundedFreeSystem H)
@@ -39,22 +39,6 @@ noncomputable def stredaSpectralFactor
     (side : SpectralSide) (energy broadening : ℝ) (n : ι) : ℂ :=
   (spectralParameter side energy broadening - (data.energy n : ℂ))⁻¹
 
-/-- Ordinary finite-dimensional trace written as the diagonal sum in the supplied eigenbasis
-basis. -/
-private theorem finiteDimensionalOperatorTrace_eq_sum_inner_energyEigenbasis
-    (operator : H →L[ℂ] H) :
-    finiteDimensionalOperatorTrace (H := H) operator =
-      ∑ m : ι, inner ℂ (data.basis m) (operator (data.basis m)) := by
-  rw [finiteDimensionalOperatorTrace_apply]
-  rw [LinearMap.trace_eq_sum_inner
-    (operator : H →ₗ[ℂ] H) data.basis.toOrthonormalBasis]
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [show data.basis.toOrthonormalBasis m = data.basis m by
-    exact congrFun (HilbertBasis.coe_toOrthonormalBasis data.basis) m]
-  rfl
-
-omit [FiniteDimensional ℂ H] in
 /-- Matrix element of `left * diagonal * right` when the middle operator is diagonal in the
 supplied eigenbasis basis. -/
 private theorem inner_energyEigenbasis_mul_diagonal_mul
@@ -78,7 +62,6 @@ private theorem inner_energyEigenbasis_mul_diagonal_mul
   rw [hb n, hdiagonal n, map_smul, inner_smul_right]
   ring_nf
 
-omit [FiniteDimensional ℂ H] in
 /-- Matrix element of `left * middle * right * terminal` when both inserted operators are diagonal
 in the supplied eigenbasis basis. -/
 private theorem inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal
@@ -119,7 +102,6 @@ noncomputable def regularizedBastinSpectralTraceSum
             inner ℂ (data.basis m) (current₂ (data.basis n)) *
             inner ℂ (data.basis n) (current₁ (data.basis m)))
 
-omit [FiniteDimensional ℂ H] in
 /-- The canonical Bastin operator integrand in a form with all noncommutative signs expanded. -/
 private theorem regularizedBastinOperatorIntegrand_eq_expanded
     (current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ) :
@@ -131,6 +113,23 @@ private theorem regularizedBastinOperatorIntegrand_eq_expanded
           retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening := by
   unfold regularizedBastinOperatorIntegrand
   noncomm_ring
+
+variable [FiniteDimensional ℂ H]
+
+/-- Ordinary finite-dimensional trace written as the diagonal sum in the supplied eigenbasis
+basis. -/
+private theorem finiteDimensionalOperatorTrace_eq_sum_inner_energyEigenbasis
+    (operator : H →L[ℂ] H) :
+    finiteDimensionalOperatorTrace (H := H) operator =
+      ∑ m : ι, inner ℂ (data.basis m) (operator (data.basis m)) := by
+  rw [finiteDimensionalOperatorTrace_apply]
+  rw [LinearMap.trace_eq_sum_inner
+    (operator : H →ₗ[ℂ] H) data.basis.toOrthonormalBasis]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [show data.basis.toOrthonormalBasis m = data.basis m by
+    exact congrFun (HilbertBasis.coe_toOrthonormalBasis data.basis) m]
+  rfl
 
 /-- Finite eigenbasis spectral expansion of the canonical ordinary-trace Bastin integrand. -/
 theorem regularizedBastinTraceIntegrand_eq_spectral_sum
@@ -220,7 +219,7 @@ noncomputable section
 
 variable {H ι : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable [Fintype ι] [FiniteDimensional ℂ H]
+variable [Fintype ι]
 
 /-- Occupation-weighted finite eigenbasis spectral energy integral associated with the canonical
 ordinary-trace Bastin kernel. -/
@@ -234,6 +233,8 @@ noncomputable def regularizedBastinSpectralEnergyIntegral
     occupation energy *
       regularizedBastinSpectralTraceSum
         system data current₁ current₂ energy broadening
+
+variable [FiniteDimensional ℂ H]
 
 /-- At positive broadening, the canonical traced Bastin energy integral is exactly its finite
 eigenbasis spectral energy integral. -/

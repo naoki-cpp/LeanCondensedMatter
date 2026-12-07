@@ -20,7 +20,7 @@ the canonical squared norm and its bounded-composition estimates, and the trace 
 
 namespace ContinuousLinearMap
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- `T` is Hilbert–Schmidt with respect to a given Hilbert basis `d`: the squared norms of its
 images on the basis vectors are summable. Its relation to the basis-independent predicate is
@@ -28,7 +28,6 @@ images on the basis vectors are summable. Its relation to the basis-independent 
 def IsHilbertSchmidtWrt {ι : Type*} (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) : Prop :=
   Summable (fun i => ‖T (d i)‖ ^ 2)
 
-omit [CompleteSpace H] in
 /-- The squared matrix coefficients over any two Hilbert bases sum to the
 square-norm sum of the operator images on the domain basis. -/
 theorem hasSum_norm_sq_matrix_coeff {ι κ : Type*} (d : HilbertBasis ι ℂ H)
@@ -46,6 +45,46 @@ theorem hasSum_norm_sq_matrix_coeff {ι κ : Type*} (d : HilbertBasis ι ℂ H)
       simpa only [fun i => (hrow i).tsum_eq] using hd.summable⟩
   rw [← (hg_summable.hasSum.prod_fiberwise hrow).unique hd]
   exact hg_summable.hasSum
+
+/-- **`T` is Hilbert–Schmidt**, independently of any particular choice of Hilbert basis. -/
+def IsHilbertSchmidt (T : H →L[ℂ] H) : Prop :=
+  ∃ (w : Set H) (d : HilbertBasis w ℂ H), IsHilbertSchmidtWrt d T
+
+namespace IsHilbertSchmidt
+
+/-- The basis-independent squared Hilbert--Schmidt norm. -/
+noncomputable def normSq {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) : ℝ :=
+  let w : Set H := Classical.choose hT
+  let hw : ∃ d : HilbertBasis w ℂ H, IsHilbertSchmidtWrt d T :=
+    Classical.choose_spec hT
+  let d : HilbertBasis w ℂ H := Classical.choose hw
+  ∑' i, ‖T (d i)‖ ^ 2
+
+/-- The squared Hilbert--Schmidt norm is nonnegative. -/
+theorem normSq_nonneg {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
+    0 ≤ hT.normSq := by
+  unfold normSq
+  exact tsum_nonneg fun _ => sq_nonneg _
+
+end IsHilbertSchmidt
+
+/-- Pointwise squared-norm bound used by membership and norm estimates. -/
+private theorem norm_sq_apply_le_opNorm_sq (B : H →L[ℂ] H) (x : H) :
+    ‖B x‖ ^ 2 ≤ ‖B‖ ^ 2 * ‖x‖ ^ 2 := by
+  rw [← mul_pow]
+  exact pow_le_pow_left₀ (norm_nonneg _) (B.le_opNorm x) 2
+
+/-- Left composition by a bounded operator preserves Hilbert–Schmidt membership, using
+the operator-norm bound on each vector in a witnessing Hilbert basis. -/
+theorem isHilbertSchmidt_comp_left (B : H →L[ℂ] H) {T : H →L[ℂ] H}
+    (hT : IsHilbertSchmidt T) : IsHilbertSchmidt (B * T) := by
+  obtain ⟨w, d, hd⟩ := hT
+  refine ⟨w, d, ?_⟩
+  exact Summable.of_nonneg_of_le (fun i => sq_nonneg _)
+    (fun i => by simpa only [mul_apply_eq_comp] using norm_sq_apply_le_opNorm_sq B (T (d i)))
+    (hd.mul_left (‖B‖ ^ 2))
+
+variable [CompleteSpace H]
 
 /-- **The core Fubini computation underlying basis-independence of `innerHS`.** For `S`, `T`
 Hilbert–Schmidt with respect to a basis `d`, and *any* other basis `f`, the double sum
@@ -109,10 +148,6 @@ private theorem hasSum_norm_sq_apply_of_hasSum {ι κ : Type*} (d : HilbertBasis
     hasSum_norm_sq_adjoint_apply f f (ContinuousLinearMap.adjoint T)
       (hasSum_norm_sq_adjoint_apply d f T hd)
 
-/-- **`T` is Hilbert–Schmidt**, independently of any particular choice of Hilbert basis. -/
-def IsHilbertSchmidt (T : H →L[ℂ] H) : Prop :=
-  ∃ (w : Set H) (d : HilbertBasis w ℂ H), IsHilbertSchmidtWrt d T
-
 theorem isHilbertSchmidt_iff_isHilbertSchmidtWrt {ι : Type*} (d : HilbertBasis ι ℂ H)
     (T : H →L[ℂ] H) : IsHilbertSchmidt T ↔ IsHilbertSchmidtWrt d T := by
   constructor
@@ -123,14 +158,6 @@ theorem isHilbertSchmidt_iff_isHilbertSchmidtWrt {ι : Type*} (d : HilbertBasis 
     exact ⟨w, e, (hasSum_norm_sq_apply_of_hasSum d e T hd.hasSum).summable⟩
 
 namespace IsHilbertSchmidt
-
-/-- The basis-independent squared Hilbert--Schmidt norm. -/
-noncomputable def normSq {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) : ℝ :=
-  let w : Set H := Classical.choose hT
-  let hw : ∃ d : HilbertBasis w ℂ H, IsHilbertSchmidtWrt d T :=
-    Classical.choose_spec hT
-  let d : HilbertBasis w ℂ H := Classical.choose hw
-  ∑' i, ‖T (d i)‖ ^ 2
 
 /-- The square-norm family in every Hilbert basis sums to the canonical Hilbert--Schmidt norm
 square. -/
@@ -150,24 +177,6 @@ theorem isHilbertSchmidt_adjoint {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
     IsHilbertSchmidt (ContinuousLinearMap.adjoint T) := by
   obtain ⟨w, d, hd⟩ := hT
   exact ⟨w, d, (hasSum_norm_sq_adjoint_apply d d T hd.hasSum).summable⟩
-
-omit [CompleteSpace H] in
-/-- Pointwise squared-norm bound used by membership and norm estimates. -/
-private theorem norm_sq_apply_le_opNorm_sq (B : H →L[ℂ] H) (x : H) :
-    ‖B x‖ ^ 2 ≤ ‖B‖ ^ 2 * ‖x‖ ^ 2 := by
-  rw [← mul_pow]
-  exact pow_le_pow_left₀ (norm_nonneg _) (B.le_opNorm x) 2
-
-omit [CompleteSpace H] in
-/-- Left composition by a bounded operator preserves Hilbert–Schmidt membership, using
-the operator-norm bound on each vector in a witnessing Hilbert basis. -/
-theorem isHilbertSchmidt_comp_left (B : H →L[ℂ] H) {T : H →L[ℂ] H}
-    (hT : IsHilbertSchmidt T) : IsHilbertSchmidt (B * T) := by
-  obtain ⟨w, d, hd⟩ := hT
-  refine ⟨w, d, ?_⟩
-  exact Summable.of_nonneg_of_le (fun i => sq_nonneg _)
-    (fun i => by simpa only [mul_apply_eq_comp] using norm_sq_apply_le_opNorm_sq B (T (d i)))
-    (hd.mul_left (‖B‖ ^ 2))
 
 /-- **Composing a Hilbert–Schmidt operator with a bounded operator on the right stays
 Hilbert–Schmidt.** Reduced to the left-composition case via the adjoint identity
@@ -249,13 +258,6 @@ namespace ContinuousLinearMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 namespace IsHilbertSchmidt
-
-omit [CompleteSpace H] in
-/-- The squared Hilbert--Schmidt norm is nonnegative. -/
-theorem normSq_nonneg {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
-    0 ≤ hT.normSq := by
-  unfold normSq
-  exact tsum_nonneg fun _ => sq_nonneg _
 
 /-- The squared Hilbert--Schmidt norm is strictly positive for a nonzero operator. -/
 theorem normSq_pos {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) (hne : T ≠ 0) :
