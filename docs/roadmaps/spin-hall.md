@@ -286,8 +286,8 @@ X_i = Σ_x r_i(x) |x><x|.
 ```
 
 The latter identity is proved by
-`LatticeGeometry.lie_directionalPosition_latticeKet` for any finite
-`LocallyFiniteOperator` model and direction. This fixes the algebraic
+`LatticeGeometry.lie_directionalPosition_latticeKet` for arbitrary one-particle
+endomorphisms and directions, including locally finite hopping operators. This fixes the algebraic
 real-space velocity as `(i/ℏ)[H,X_i]` with the same oriented displacement
 used by geometric bond currents. It does not assert equality with the
 momentum-derivative velocity of the previously sampled clean Rashba model.

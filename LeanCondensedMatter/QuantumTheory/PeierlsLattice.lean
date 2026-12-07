@@ -17,6 +17,8 @@ Bounded and second-quantized realizations are defined downstream.
 
 namespace LocallyFiniteOperator
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 open QuantumTheory.PeierlsPhase
 
 variable {Site : Type*} [DecidableEq Site]
@@ -122,5 +124,64 @@ theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
     (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
   unfold peierlsBondCurrentOperator oneParticleBondContact
   exact hforward.add hreverse
+
+
+/-- The mixed one-particle Peierls contact is the displacement-weighted bond sum.
+This identity is independent of the statistics and the many-body representation. -/
+theorem oneParticleMixedDirectionalContact_eq_bondSum
+    {E : Type*} [AddCommGroup E] [Module ℝ E] [Fintype Site]
+    (K : LocallyFiniteOperator ℂ Site) (geometry : LatticeGeometry Site E)
+    (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) :
+    (-(peierlsCoupling ℏ q) ^ 2) •
+        ⁅⁅K.operator, geometry.directionalPosition source⁆,
+          geometry.directionalPosition measured⁆ =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        ((geometry.bondCoordinate measured x y : ℂ) *
+          (geometry.bondCoordinate source x y : ℂ)) • K.oneParticleBondContact ℏ q x y := by
+  let X := geometry.directionalPosition measured
+  let Y := geometry.directionalPosition source
+  let w (x y : Site) := (geometry.bondCoordinate measured x y : ℂ)
+  let u (x y : Site) := (geometry.bondCoordinate source x y : ℂ)
+  let c := peierlsCoupling ℏ q
+  let A (x y : Site) : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
+    (w x y * u x y) • (K.amplitude x y • Finsupp.matrixUnit x y)
+  have hentry (x y : Site) :
+      ⁅⁅K.operator, Y⁆, X⁆ (Finsupp.single y 1) x =
+        w x y * (u x y * K.amplitude x y) := by
+    change ⁅⁅K.operator, geometry.directionalPosition source⁆,
+      geometry.directionalPosition measured⁆ (latticeKet y) x = _
+    rw [geometry.lie_directionalPosition_latticeKet,
+      geometry.lie_directionalPosition_latticeKet]
+    simp only [latticeKet, operator_single, one_smul, w, u]
+  have hcomm : ⁅⁅K.operator, Y⁆, X⁆ = ∑ x : Site, ∑ y : Site, A x y := by
+    rw [Finsupp.eq_sum_matrixUnit (⁅⁅K.operator, Y⁆, X⁆)]
+    simp only [hentry, A, smul_smul, mul_assoc]
+  have hpair (x y : Site) :
+      (w x y * u x y) • K.oneParticleBondContact ℏ q x y =
+        (-c ^ 2) • (A x y + A y x) := by
+    have hw : w y x = -w x y := by
+      simp [w, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
+        map_sub, Complex.ofReal_sub, neg_sub]
+    have hu : u y x = -u x y := by
+      simp [u, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
+        map_sub, Complex.ofReal_sub, neg_sub]
+    rw [K.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero,
+      K.peierlsBondHamiltonian_zero]
+    simp only [A, hw, hu, neg_mul_neg]
+    change (w x y * u x y) • ((-c ^ 2) •
+      (K.amplitude x y • Finsupp.matrixUnit x y +
+        K.amplitude y x • Finsupp.matrixUnit y x)) =
+      (-c ^ 2) • ((w x y * u x y) •
+        (K.amplitude x y • Finsupp.matrixUnit x y) +
+        (w x y * u x y) • (K.amplitude y x • Finsupp.matrixUnit y x))
+    module
+  change (-c ^ 2) • ⁅⁅K.operator, Y⁆, X⁆ =
+    (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+      (w x y * u x y) • K.oneParticleBondContact ℏ q x y
+  rw [hcomm]
+  simp only [hpair, ← Finset.smul_sum, Finset.sum_add_distrib]
+  rw [show (∑ x : Site, ∑ y : Site, A y x) =
+    ∑ x : Site, ∑ y : Site, A x y from Finset.sum_comm]
+  module
 
 end LocallyFiniteOperator
