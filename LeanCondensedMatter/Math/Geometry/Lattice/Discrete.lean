@@ -44,6 +44,17 @@ def bondCoordinate (geometry : LatticeGeometry Site E)
     (direction : E →ₗ[ℝ] ℝ) (x y : Site) : ℝ :=
   direction (geometry.bondDisplacement x y)
 
+/-- Under affine site relabeling the translation cancels from each displacement.
+The transformed directional functional is a pullback by the linear part. -/
+theorem bondCoordinate_comp_sitePermutation
+    (geometry : LatticeGeometry Site E) (e : Equiv.Perm Site)
+    (L : E →ₗ[ℝ] E) (a : E)
+    (hposition : ∀ x, geometry.position (e x) = L (geometry.position x) + a)
+    (direction : E →ₗ[ℝ] ℝ) (x y : Site) :
+    geometry.bondCoordinate (direction.comp L) x y =
+      geometry.bondCoordinate direction (e x) (e y) := by
+  simp [bondCoordinate, bondDisplacement, LinearMap.comp_apply, hposition, map_sub]
+
 /-- The actual diagonal real-space position operator, linear over the real
 measurement direction. No finiteness or particle statistics is required. -/
 noncomputable def directionalPosition (geometry : LatticeGeometry Site E) :
