@@ -47,9 +47,8 @@ theorem orbitalAngularMomentum_localizationCorrectionCurrentFlux_apply
     _root_.ConservationLaw.localizationCorrectionCurrentFlux velocity
         (orbitalAngularMomentum X P u v) N α =
       (1 / 4 : ℂ) • ⁅velocity, (X u).comp (c • Dv) - (X v).comp (c • Du)⁆ := by
-  rw [_root_.ConservationLaw.localizationCorrectionCurrentFlux_apply]
-  rw [lie_orbitalAngularMomentum_of_derivative_localizers
-    (N α) X P u v Du Dv c hXu hXv hPu hPv]
+  rw [_root_.ConservationLaw.localizationCorrectionCurrentFlux_apply,
+    lie_orbitalAngularMomentum_of_commutes_position (N α) X P u v hXu hXv, hPu, hPv]
 
 /-- Exact nonvanishing criterion for the *double* commutator. A
 localizer's noncommutation with orbital angular momentum alone is
