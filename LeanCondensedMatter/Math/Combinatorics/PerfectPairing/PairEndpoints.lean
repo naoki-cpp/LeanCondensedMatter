@@ -189,13 +189,10 @@ theorem PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_of_lt
     (horder : E (a, 0) < E (a, 1)) :
     (pairing.normalizedPairEquivOfEndpointEquiv E hpartner a).1 =
       (E (a, 0), E (a, 1)) := by
-  rcases pairing.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
-      E hpartner a with h | h
-  · exact h
-  · have hnormalized := pairing.pairs_normalized
-      (pairing.normalizedPairEquivOfEndpointEquiv E hpartner a).2
-    rw [h] at hnormalized
-    exact (lt_asymm horder hnormalized).elim
+  let pr : pairing.NormalizedPair :=
+    ⟨(E (a, 0), E (a, 1)), (pairing.mem_pairs_iff _ _).2 ⟨horder, hpartner a⟩⟩
+  exact congrArg (fun p : pairing.NormalizedPair × Fin 2 => p.1.1)
+    (pairing.pairEndpointEquiv.left_inv (pr, 0))
 
 /-- An order-preserving equivalence of paired positions transports each
 **normalized pair with its two endpoints in their original order**.
@@ -247,10 +244,7 @@ theorem PairingOn.exists_normalizedPairEmbedding_eq_of_firstEndpoint
   obtain ⟨a, ha⟩ := hfirst
   have hpr := (big.mem_pairs_iff pr.1.1 pr.1.2).mp pr.2
   have hb : e (small.partner a) = pr.1.2 := by
-    calc
-      e (small.partner a) = big.partner (e a) := (hpartner a).symm
-      _ = big.partner pr.1.1 := by rw [ha]
-      _ = pr.1.2 := hpr.2
+    rw [← hpartner, ha, hpr.2]
   have hab : a < small.partner a := e.lt_iff_lt.mp (by rw [ha, hb]; exact hpr.1)
   refine ⟨⟨(a, small.partner a), (small.mem_pairs_iff a (small.partner a)).mpr
     ⟨hab, rfl⟩⟩, ?_⟩
