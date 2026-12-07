@@ -742,7 +742,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
@@ -780,7 +780,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
@@ -2351,7 +2351,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap",
+        "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.QuantumTheory.ScatteringRate",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
@@ -2561,19 +2561,10 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/FermiSurface.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
-      ],
-      "externalImportCount": 5
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/FermiSurfaceOverlap.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
@@ -2642,7 +2633,6 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Berry",
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurfaceOverlap",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Occupation",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
@@ -3859,7 +3849,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
@@ -5082,6 +5072,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalComponents.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
       ],
       "externalImportCount": 1
@@ -5661,7 +5652,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/PairingWeight.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split",
@@ -6303,6 +6293,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/FreeGibbsWickExpansion.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DysonSeries",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
