@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -414,6 +415,24 @@ noncomputable section
 open Filter MeasureTheory
 open scoped Interval
 
+/-- The radial quadratic energy coordinate has Jacobian `2 v² p`.
+The substitution applies to any continuous vector-valued integrand and either
+orientation of the finite radial interval. -/
+theorem integral_radialQuadratic_smul_comp
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (v A pMax : ℝ) (g : ℝ → E) (hg : Continuous g) :
+    (∫ p in (0 : ℝ)..pMax, (2 * v ^ 2 * p) • g (v ^ 2 * p ^ 2 - A)) =
+      ∫ u in -A..(v ^ 2 * pMax ^ 2 - A), g u := by
+  have hderiv (p : ℝ) :
+      HasDerivAt (fun q : ℝ => v ^ 2 * q ^ 2 - A) (2 * v ^ 2 * p) p := by
+    simpa [mul_assoc, mul_left_comm, mul_comm] using
+      ((((hasDerivAt_id p).pow 2).const_mul (v ^ 2)).sub_const A)
+  simpa only [Function.comp_apply, zero_pow (by norm_num : 2 ≠ 0), mul_zero, zero_sub] using
+    (intervalIntegral.integral_deriv_smul_comp
+      (a := (0 : ℝ)) (b := pMax) (f := fun p : ℝ => v ^ 2 * p ^ 2 - A)
+      (f' := fun p : ℝ => 2 * v ^ 2 * p) (g := g)
+      (fun p _ => hderiv p) (by fun_prop) hg)
+
 /-- Exact finite-interval value of the radial quadratic Lorentzian integral. This is a
 quadratic change of variables followed by Mathlib's integral of `(B² + u²)⁻¹`. -/
 theorem integral_radialQuadraticLorentzian_eq_arctan
@@ -424,23 +443,15 @@ theorem integral_radialQuadraticLorentzian_eq_arctan
   have hv2 : v ^ 2 ≠ 0 := pow_ne_zero 2 hvelocity
   have hden (u : ℝ) : B ^ 2 + u ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero hB, sq_nonneg u]
-  have hderiv (p : ℝ) :
-      HasDerivAt (fun q : ℝ => v ^ 2 * q ^ 2 - A) (2 * v ^ 2 * p) p := by
-    simpa [mul_assoc, mul_left_comm, mul_comm] using
-      ((((hasDerivAt_id p).pow 2).const_mul (v ^ 2)).sub_const A)
   have hg : Continuous (fun u : ℝ => (B ^ 2 + u ^ 2)⁻¹) :=
     ((continuous_const.add (continuous_id.pow 2))).inv₀ hden
   have hsub :
       (∫ p in (0 : ℝ)..pMax,
         (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹ * (2 * v ^ 2 * p)) =
       ∫ u in -A..(v ^ 2 * pMax ^ 2 - A), (B ^ 2 + u ^ 2)⁻¹ := by
-    simpa using
-      (intervalIntegral.integral_comp_mul_deriv
-        (a := (0 : ℝ)) (b := pMax)
-        (f := fun p : ℝ => v ^ 2 * p ^ 2 - A)
-        (f' := fun p : ℝ => 2 * v ^ 2 * p)
-        (g := fun u : ℝ => (B ^ 2 + u ^ 2)⁻¹)
-        (fun p _ => hderiv p) (by fun_prop) hg)
+    simpa only [smul_eq_mul, mul_comm] using
+      (integral_radialQuadratic_smul_comp v A pMax
+        (fun u : ℝ => (B ^ 2 + u ^ 2)⁻¹) hg)
   calc
     (∫ p in (0 : ℝ)..pMax, p / ((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2)) =
         (2 * v ^ 2)⁻¹ *
