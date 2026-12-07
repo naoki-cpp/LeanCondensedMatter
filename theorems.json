@@ -28902,7 +28902,6 @@
     "directWrapperOf": null,
     "dependents": [
       "LatticeGeometry.lie_directionalPosition_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
@@ -28912,12 +28911,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "LatticeGeometry.lie_directionalPosition_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29986,7 +29984,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -29998,10 +29996,54 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "HasAlgebraicDerivAt.comp_const_mul_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "HasAlgebraicDerivAt.comp_const_mul_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} {V : Type u_2} [inst : NontriviallyNormedField 𝕜] [inst_1 : AddCommGroup V]\n  [inst_2 : _root_.Module 𝕜 V] {F : 𝕜 → V} {F' : V},\n  HasAlgebraicDerivAt F F' 0 → ∀ (c : 𝕜), HasAlgebraicDerivAt (fun z => F (c * z)) (c • F') 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "HasAlgebraicDerivAt.comp_const_mul_zero",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
+    "externalAxioms": [],
+    "docString": "Scaling the source of a family at zero multiplies its algebraic derivative. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "HasAlgebraicDerivAt.comp"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -39714,7 +39756,6 @@
     "dependents": [
       "LatticeGeometry.lie_directionalPosition_latticeKet",
       "LocallyFiniteOperator.lie_matrixUnit_self",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedHoppingHamiltonian"
     ],
@@ -39724,11 +39765,10 @@
     "compiledConsumers": [
       "LatticeGeometry.lie_directionalPosition_latticeKet",
       "LocallyFiniteOperator.lie_matrixUnit_self",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedHoppingHamiltonian"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53813,7 +53853,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ DMψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt (evaluate (M ψ)) DMψ x →\n      HasFDerivAt f Df x →\n        (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n          (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n            (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n              (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                  HasFDerivAt (evaluate χ) D x →\n                    evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                      evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n                evaluate\n                    ((LinearMap.symmetrizedProduct M (QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v))\n                      ψ)\n                    x =\n                  Complex.I * ↑ℏ *\n                    deriv\n                      (fun t =>\n                        ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                          evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x))\n                      0",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt f Df x →\n      (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n        (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n          (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n            (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                HasFDerivAt (evaluate χ) D x →\n                  evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                    evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n              evaluate\n                  ((LinearMap.symmetrizedProduct M (QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v)) ψ)\n                  x =\n                Complex.I * ↑ℏ *\n                  deriv\n                    (fun t =>\n                      ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                        evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x))\n                    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53828,7 +53868,7 @@
     "name": "QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
     "externalAxioms": [],
-    "docString": "The geometric local rotation generator is the existing symmetrically localized orbital\nobservable in any supplied Cartesian differential representation on a common domain.\nPosition, momentum, and multiplication actions are the representation assumptions;\nthe operator ordering itself follows from the Jacobian-weighted pullback derivative. ",
+    "docString": "The geometric local rotation generator is the existing symmetrically localized orbital\nobservable in any supplied Cartesian differential representation on a common domain.\nPosition, momentum, and multiplication actions are the representation assumptions;\nthe localized state's derivative follows from the product rule, and operator ordering\nfollows from the Jacobian-weighted pullback derivative. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -105761,7 +105801,7 @@
       "QuantumTheory.eigenbasisPartitionFunction_pos",
       "QuantumTheory.gibbsVariational_helmholtzFreeEnergy_le",
       "SecondQuantization.Fermionic.completedFreeModeTruncatedPartitionFunction_pos",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -105771,7 +105811,7 @@
       "QuantumTheory.eigenbasisPartitionFunction_pos",
       "QuantumTheory.gibbsVariational_helmholtzFreeEnergy_le",
       "SecondQuantization.Fermionic.completedFreeModeTruncatedPartitionFunction_pos",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -105813,7 +105853,7 @@
       "SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_of_mode",
       "SecondQuantization.Common.canonicalFullGibbsWeight_hasSum",
       "SecondQuantization.Common.grandCanonicalPartitionFunction_eq_tsum_sector",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability.0.SecondQuantization.Fermionic.summable_occupationWeightProduct"
     ],
     "dependencies": [],
@@ -105826,7 +105866,7 @@
       "SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_of_mode",
       "SecondQuantization.Common.canonicalFullGibbsWeight_hasSum",
       "SecondQuantization.Common.grandCanonicalPartitionFunction_eq_tsum_sector",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability.0.SecondQuantization.Fermionic.summable_occupationWeightProduct"
     ],
     "compiledConsumerCount": 8,
@@ -106406,7 +106446,7 @@
       "SecondQuantization.Common.grandCanonicalPartitionFunction_pos",
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsProbability",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy.0.QuantumTheory.negMulLog_eigenbasisGibbsProbability",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation.0.SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsProbability_eq_ratio_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation.0.SecondQuantization.Fermionic.tendsto_completedFreeModeTruncationNormalizationRatio"
@@ -106428,7 +106468,7 @@
       "SecondQuantization.Common.grandCanonicalPartitionFunction_pos",
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsProbability",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
       "_private.LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy.0.QuantumTheory.negMulLog_eigenbasisGibbsProbability",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation.0.SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsProbability_eq_ratio_mul",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation.0.SecondQuantization.Fermionic.tendsto_completedFreeModeTruncationNormalizationRatio"
@@ -106684,7 +106724,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
     "externalAxioms": [],
     "docString": "The Gibbs competitor attains the countable energy-level Helmholtz lower bound. ",
     "directWrapperTargetModule": null,
@@ -106728,7 +106768,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.gibbsEquilibriumDistribution_probability",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
     "externalAxioms": [],
     "docString": "The normalized Gibbs equilibrium competitor carries the energy-level Gibbs probability. ",
     "directWrapperTargetModule": null,
@@ -107343,7 +107383,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.gibbsVariational_helmholtzFreeEnergy_eq_iff_eq_equilibrium",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
     "externalAxioms": [],
     "docString": "The equilibrium Gibbs distribution is the unique equality case of the countable\nHelmholtz variational principle. ",
     "directWrapperTargetModule": null,
@@ -107384,7 +107424,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
     "externalAxioms": [],
     "docString": "Equality in the countable energy-level Helmholtz lower bound holds exactly when the competitor\nprobabilities are the normalized Gibbs probabilities. ",
     "directWrapperTargetModule": null,
@@ -107394,7 +107434,7 @@
       "QuantumTheory.gibbsVariational_helmholtzFreeEnergy_eq_iff_eq_equilibrium"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -110522,7 +110562,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
     ],
     "dependencies": [
       "Real.negMulLog_eq_iff_of_neg_log_le",
@@ -110534,7 +110574,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -115933,7 +115973,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (i : Mode),\n  SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ ∘ₗ SecondQuantization.Bosonic.annihilate i =\n    Complex.exp (-↑τ * ↑(ε i)) •\n      SecondQuantization.Bosonic.annihilate i ∘ₗ SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (i : Mode),\n  SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ * SecondQuantization.Bosonic.annihilate i =\n    Complex.exp (-↑τ * ↑(ε i)) •\n      (SecondQuantization.Bosonic.annihilate i * SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115978,7 +116018,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (i : Mode),\n  SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ ∘ₗ SecondQuantization.Bosonic.create i =\n    Complex.exp (↑τ * ↑(ε i)) •\n      SecondQuantization.Bosonic.create i ∘ₗ SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ",
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (i : Mode),\n  SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ * SecondQuantization.Bosonic.create i =\n    Complex.exp (↑τ * ↑(ε i)) •\n      (SecondQuantization.Bosonic.create i * SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131764,7 +131804,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ τ' : ℝ),\n  SecondQuantization.Common.diagonalEvolution energy τ ∘ₗ SecondQuantization.Common.diagonalEvolution energy τ' =\n    SecondQuantization.Common.diagonalEvolution energy (τ + τ')",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ τ' : ℝ),\n  SecondQuantization.Common.diagonalEvolution energy τ * SecondQuantization.Common.diagonalEvolution energy τ' =\n    SecondQuantization.Common.diagonalEvolution energy (τ + τ')",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131779,7 +131819,7 @@
     "name": "SecondQuantization.Common.diagonalEvolution_add",
     "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
     "externalAxioms": [],
-    "docString": "**The one-parameter semigroup law**, `e^{τH₀} ∘ e^{τ'H₀} = e^{(τ+τ')H₀}`. ",
+    "docString": "**The one-parameter semigroup law**, `e^{τH₀} e^{τ'H₀} = e^{(τ+τ')H₀}`. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -131860,7 +131900,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ q : ℝ)\n  (C : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy τ) C = Complex.exp ↑(q * τ) • C →\n    SecondQuantization.Common.diagonalEvolution energy τ ∘ₗ C =\n      Complex.exp ↑(q * τ) • C ∘ₗ SecondQuantization.Common.diagonalEvolution energy τ",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ q : ℝ)\n  (C : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy τ) C = Complex.exp ↑(q * τ) • C →\n    SecondQuantization.Common.diagonalEvolution energy τ * C =\n      Complex.exp ↑(q * τ) • (C * SecondQuantization.Common.diagonalEvolution energy τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131907,7 +131947,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.diagonalEvolution energy τ ∘ₗ SecondQuantization.Common.diagonalEvolution energy (-τ) =\n    LinearMap.id",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.diagonalEvolution energy τ * SecondQuantization.Common.diagonalEvolution energy (-τ) = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131948,7 +131988,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (q τ : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  Finsupp.CarriesShift energy A q →\n    SecondQuantization.Common.diagonalEvolution energy τ ∘ₗ A =\n      Complex.exp (↑τ * ↑q) • A ∘ₗ SecondQuantization.Common.diagonalEvolution energy τ",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (q τ : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  Finsupp.CarriesShift energy A q →\n    SecondQuantization.Common.diagonalEvolution energy τ * A =\n      Complex.exp (↑τ * ↑q) • (A * SecondQuantization.Common.diagonalEvolution energy τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131995,7 +132035,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.diagonalEvolution energy (-τ) ∘ₗ SecondQuantization.Common.diagonalEvolution energy τ =\n    LinearMap.id",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ),\n  SecondQuantization.Common.diagonalEvolution energy (-τ) * SecondQuantization.Common.diagonalEvolution energy τ = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132040,7 +132080,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ), SecondQuantization.Common.diagonalEvolution energy 0 = LinearMap.id",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ), SecondQuantization.Common.diagonalEvolution energy 0 = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132055,7 +132095,7 @@
     "name": "SecondQuantization.Common.diagonalEvolution_zero",
     "module": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
     "externalAxioms": [],
-    "docString": "**`e^{0·H₀} = id`.** ",
+    "docString": "**`e^{0·H₀} = 1`.** ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -137298,7 +137338,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy τ) A =\n    SecondQuantization.Common.diagonalEvolution energy τ ∘ₗ A ∘ₗ SecondQuantization.Common.diagonalEvolution energy (-τ)",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy τ) A =\n    SecondQuantization.Common.diagonalEvolution energy τ * (A * SecondQuantization.Common.diagonalEvolution energy (-τ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -138294,7 +138334,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (m n : Config),\n  SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy τ ∘ₗ A) m n =\n    Complex.exp ↑(τ * energy m) * SecondQuantization.Common.matrixCoeff A m n",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (τ : ℝ)\n  (A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (m n : Config),\n  SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy τ * A) m n =\n    Complex.exp ↑(τ * energy m) * SecondQuantization.Common.matrixCoeff A m n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146570,7 +146610,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =\n    SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =\n    SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146583,16 +146623,15 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
     "docString": "The zero-source geometric Peierls family is exactly the original hopping\nHamiltonian, including onsite contributions. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Finsupp.eq_sum_matrixUnit",
-      "LocallyFiniteOperator.operator_single",
-      "LocallyFiniteOperator.peierlsBondHamiltonian_zero"
+      "LocallyFiniteOperator.peierlsBondHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -146619,7 +146658,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -146631,6 +146670,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_siteCovariance"
     ],
     "dependencies": [
@@ -146640,9 +146680,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_siteCovariance"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146839,7 +146880,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) measured",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) measured",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146852,7 +146893,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
     "docString": "At zero source the measured current is independent of the source direction. ",
     "directWrapperTargetModule": null,
@@ -147144,7 +147185,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction, D⁆) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction, D⁆) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147157,7 +147198,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
     "docString": "The Heisenberg derivative of a source-independent bounded observable has\nan explicit Peierls-source variation given by the same commutator with the\nnegative charge-current source. This holds for spin displacement and any\nother fixed observable. ",
     "directWrapperTargetModule": null,
@@ -147185,7 +147226,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147198,7 +147239,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
     "docString": "The global geometric Peierls Hamiltonian differentiates to minus the directional current. ",
     "directWrapperTargetModule": null,
@@ -147207,7 +147248,7 @@
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero"
     ],
     "dependencies": [
-      "HasAlgebraicDerivAt.comp",
+      "HasAlgebraicDerivAt.comp_const_mul_zero",
       "HasAlgebraicDerivAt.const_smul",
       "HasAlgebraicDerivAt.sum",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
@@ -147233,7 +147274,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)\n    (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)\n    (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147246,14 +147287,14 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
     "docString": "Differentiating a measured current along an independent Peierls source gives the mixed contact. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "HasAlgebraicDerivAt.comp",
+      "HasAlgebraicDerivAt.comp_const_mul_zero",
       "HasAlgebraicDerivAt.const_smul",
       "HasAlgebraicDerivAt.sum",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
@@ -181023,8 +181064,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness",
+    "name": "_private.LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational.0.QuantumTheory.gibbsVariational_entropy_eq_iff",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,

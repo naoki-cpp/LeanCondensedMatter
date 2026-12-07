@@ -3862,15 +3862,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs/DistributionUniqueness.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs/DistributionVariational.lean",
       "imports": [
@@ -3963,7 +3954,6 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness",
         "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy",
@@ -6488,15 +6478,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/GeometricPeierls.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/PeierlsContact.lean",
       "imports": [
@@ -6512,7 +6493,6 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0
@@ -6643,7 +6623,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.PointGroup",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime"
       ],
