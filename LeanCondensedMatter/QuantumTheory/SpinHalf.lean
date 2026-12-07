@@ -46,39 +46,20 @@ private def pauliComponent (component : SpinSpace) (axis : InternalSpace.PauliAx
 The Cartesian coordinates are consumed only inside this representation map; callers supply the
 spin-space component vector itself. -/
 noncomputable def spinMatrix (ℏ : ℝ) :
-    SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix where
-  toFun := fun component =>
-    (((ℏ / 2 : ℝ) : ℂ)) •
-      InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
-  map_add' := by
-    intro u v
-    have hcoeff :
-        (fun axis => (pauliComponent (u + v) axis : ℂ)) =
-          (fun axis => (pauliComponent u axis : ℂ)) +
-            (fun axis => (pauliComponent v axis : ℂ)) := by
-      funext axis
-      cases axis <;> simp [pauliComponent]
-    rw [hcoeff, map_add, smul_add]
-  map_smul' := by
-    intro c u
-    have hcoeff :
-        (fun axis => (pauliComponent (c • u) axis : ℂ)) =
-          (c : ℂ) • (fun axis => (pauliComponent u axis : ℂ)) := by
-      funext axis
-      cases axis <;> simp [pauliComponent]
-    rw [hcoeff, map_smul]
-    ext i j
-    simp
-    ring
-
+    SpinSpace →ₗ[ℝ] InternalSpace.PauliMatrix :=
+  ((((ℏ / 2 : ℝ) : ℂ) • InternalSpace.pauliCombination).restrictScalars ℝ).comp
+    (LinearMap.pi fun axis =>
+      Complex.ofRealCLM.toLinearMap.comp (EuclideanSpace.projₗ (cartesianIndex axis)))
 
 /-- The standard Cartesian spin-space basis is represented by the corresponding Pauli matrix. -/
 theorem spinMatrix_cartesianBasisVector (ℏ : ℝ) (axis : InternalSpace.PauliAxis) :
     spinMatrix ℏ (cartesianBasisVector axis) =
       (((ℏ / 2 : ℝ) : ℂ)) • InternalSpace.pauliBasis axis := by
+  change (((ℏ / 2 : ℝ) : ℂ)) •
+      InternalSpace.pauliCombination (fun a => (pauliComponent (cartesianBasisVector axis) a : ℂ)) = _
   cases axis <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [spinMatrix, cartesianBasisVector, cartesianIndex, pauliComponent,
+    simp [cartesianBasisVector, cartesianIndex, pauliComponent,
       InternalSpace.pauliCombination_eq_components, InternalSpace.pauliBasis,
       InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
 
