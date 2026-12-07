@@ -160,10 +160,11 @@ theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero
       exact dvd_zero 2
   | inr vl =>
       rcases vl with ⟨v, l⟩
-      have hdiv := Fintype.dvd_sum_equiv_fst_of_dvd_card
-        (Equiv.refl (Fin S.card × Fin 4))
-        (fun w : Fin S.card => if (order w).1 < v.1 then (1 : ℕ) else 0)
-        (by decide : 2 ∣ Fintype.card (Fin 4))
+      have hdiv := Fintype.dvd_sum_equiv_sigma_of_dvd_card (d := 2)
+        (Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm
+        (fun x => if (order x.1).1 < v.1 then (1 : ℕ) else 0)
+        (fun _ _ h => congrArg (fun w => if (order w).1 < v.1 then (1 : ℕ) else 0) h)
+        (fun _ => by decide)
       convert hdiv using 1
       apply Finset.sum_congr rfl
       rintro ⟨w, k⟩ _

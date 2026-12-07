@@ -171,18 +171,18 @@ private theorem ExternalInsertionDiagram.two_dvd_componentLegInversionInner_inte
         _ = 2 * d.externalPairCount C := by simp
     rw [hext]
     exact dvd_mul_right 2 _
-  · have hdiv := Fintype.dvd_sum_equiv_fst_of_dvd_card
-      (Equiv.refl (↥(interactionSector
-        (C : Finset (ExternalInsertionVertex E S))) × Fin 4))
-      (fun w => if d.ambientInteractionVertex C w <
+  · have hdiv := Fintype.dvd_sum_equiv_sigma_of_dvd_card (d := 2)
+      (Equiv.sigmaEquivProd (↥(interactionSector
+        (C : Finset (ExternalInsertionVertex E S)))) (Fin 4)).symm
+      (fun x => if d.ambientInteractionVertex C x.1 <
         d.ambientInteractionVertex B v then (1 : ℕ) else 0)
-      (by decide : 2 ∣ Fintype.card (Fin 4))
+      (fun _ _ h => congrArg (fun w => if d.ambientInteractionVertex C w <
+        d.ambientInteractionVertex B v then (1 : ℕ) else 0) h)
+      (fun _ => by decide)
     convert hdiv using 1
     apply Finset.sum_congr rfl
     rintro ⟨w, k⟩ _
-    simp only [Equiv.refl_apply, d.componentInteractionLeg_lt_iff B C hBC v l w k]
-    by_cases hlt : d.ambientInteractionVertex C w < d.ambientInteractionVertex B v <;>
-      simp [hlt]
+    exact if_congr (d.componentInteractionLeg_lt_iff B C hBC v l w k) rfl rfl
 
 private theorem ExternalInsertionDiagram.componentLegShuffle_blockInversionCount_eq_sum
     {S : Finset (Fin N)}
