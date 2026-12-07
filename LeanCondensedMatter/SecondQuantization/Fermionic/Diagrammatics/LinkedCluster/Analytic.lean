@@ -23,20 +23,21 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 /-- Analytic fermionic Dyson linked-cluster theorem: derivatives of the local normalized log
 partition function are sums of connected field-vertex Wick-diagram amplitudes. -/
 theorem iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
-    {Label : Type*} [Fintype Label] (r : ℕ)
-    (legs : Label → Fin (2 * r) → Common.FieldLabel Mode)
+    {Label : Type*} [Fintype Label] {width : Label → ℕ}
+    (heven : ∀ a, 2 ∣ width a)
+    (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) {β : ℝ} (hβ : 0 ≤ β) (g : Label → ℂ)
     (n : ℕ) (hn : n ≠ 0) :
     iteratedDeriv n
         (Common.analyticNormalizedLogPartitionFunction
           (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)) 0 =
-      ∑ d : {d : Combinatorics.VertexDiagram (fun _ : Label => Fin (2 * r))
+      ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
-        wickDiagramAmplitude r legs ε β g d.1 := by
+        wickDiagramAmplitude legs ε β g d.1 := by
   rw [Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff
     (fermionEnergy ε) hβ (Common.fieldInteractionOn Finset.univ create annihilate legs g) n]
   exact factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude
-    r legs ε β g n hn
+    heven legs ε β g n hn
 
 end
 end Fermionic

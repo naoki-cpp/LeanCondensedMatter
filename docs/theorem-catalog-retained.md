@@ -178,9 +178,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Lorentzian.tendsto_spectralTailMass_zero` — model-independent analytic
   approximate-identity result for the vanishing difference of Lorentzian masses
   on any two fixed positive symmetric windows, without a nesting assumption.
-- `SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_orderedData`
-  — statistics-independent reindexing of the integrated four-leg diagram sum into ordered
-  label sequences and pairings, with the factorial multiplicity of vertex orders.
+- `SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData`
+  — statistics-independent reindexing into dependent ordered leg data, with the factorial
+  multiplicity of vertex orders.
 - `Combinatorics.smul_permutationConnectedCycleSeries_eq_neg_traceLog` — canonical
   division-free statistics-independent trace-log identity for a finite kernel at arbitrary exchange
   weight, including `ζ = 0`; the nonzero diagonal endpoint is derived from this reusable
@@ -396,7 +396,6 @@ using a zero-consumer signal as grounds for changing its retention.
   component amplitudes. Includes the two-external case without a strict-time assumption.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
-- `SecondQuantization.Fermionic.continuous_flatVertexLegPairingEvaluation` — continuity of the common flattened-leg evaluator at arbitrary chemical potential.
 - `SecondQuantization.Fermionic.fermionSign_toggleOccupation` — Toggling mode `k` flips the
   fermionic sign at `i` exactly when `k` lies before `i`.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.

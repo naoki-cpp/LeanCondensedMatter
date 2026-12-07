@@ -161,7 +161,7 @@ theorem externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSuppor
               (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E m
               (Finset.univ : Finset (Fin m)) //
               HasNoVacuumComponent ext.vertexGraph} ×
-              Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k,
+              Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k,
           let d : ExternalInsertionWickDiagram Mode E (m + k) :=
             ((ExternalInsertionDiagram.externalSupportFiberEquiv
               (Finset.subset_univ shuffle.leftSlots)).symm
@@ -271,17 +271,17 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
   rw [externalInsertionDysonCoefficient_powersetCard_eq_sum_standardizedSupportShuffle]
   let X := {d : ExternalInsertionWickDiagram Mode E m //
     HasNoVacuumComponent d.vertexGraph}
-  let Y := Combinatorics.VertexDiagram.FlatOrderedData 2 (QuarticVertexLabel Mode) k
+  let Y := Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k
   let vacuum : Y → ℂ := fun x =>
     (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
       intervalIntegral.orderedSimplexIntegral k β
-        (fun σ => flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2)
+        (fun σ => orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ)
   let shuffled : SlotShuffle m k → X → Y → ℂ := fun shuffle ext x =>
     intervalIntegral.orderedSimplexIntegral (m + k) β
       (shuffle.integrand
         (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
         (fun σ => (-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i)) *
-          flatVertexLegPairingEvaluation 2 Common.quarticLocalLeg ε β x.1 σ x.2))
+          orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ))
   calc
     (∑ shuffle : SlotShuffle m k,
       ∑ q : X × Y,
@@ -342,7 +342,7 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
           PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) from by
             exact
               (sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
-                2 Common.quarticLocalLeg ε β g k)]
+                (fun _ => dvd_mul_right 2 2) Common.quarticLocalLeg ε β g k)]
 
 open Classical in
 /-- The arbitrary-external Dyson coefficient is the Cauchy convolution of
