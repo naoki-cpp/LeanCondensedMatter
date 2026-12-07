@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions
-import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero
 
@@ -60,11 +59,9 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
     have hP0 : P.partner 0 = j.succ :=
       Q.insertFirstPair_partner_zero j.succ (Fin.succ_ne_zero j)
     have hweight : ζ ^ P.crossingCount = ζ ^ (j : ℕ) * ζ ^ Q.crossingCount := by
-      rw [P.crossingCount_eraseZeroPair, pow_add, hPe, mul_comm]
-      congr 1
-      rw [pow_eq_pow_of_modEq (n := 2) P.crossingsWithFirstPair_mod_two
-         (by simpa only [pow_two] using hζ)]
-      congr 1
+      rw [P.pow_crossingCount_eraseZeroPair ζ hζ, hPe,
+        Pairing.interveningPositionCount, hP0]
+      rfl
     have hpred : (P.partner 0).pred (P.partner_ne 0) = j := by
       apply Fin.succ_injective
       rw [Fin.succ_pred, hP0]

@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
 import Mathlib.Data.Finset.Prod
+import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
@@ -162,5 +163,16 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
   obtain ⟨k, hk⟩ := hD_even
   rw [← hIcard', hIcard, hCcard, hk]
   omega
+
+/-- A scalar squaring to one weights the first-pair deletion by the number of intervening
+positions. The identity needs only a multiplicative monoid. -/
+theorem Pairing.pow_crossingCount_eraseZeroPair {R : Type*} [Monoid R] {n : ℕ}
+    (pairing : Pairing (n + 1)) (ζ : R) (hζ : ζ * ζ = 1) :
+    ζ ^ pairing.crossingCount =
+      ζ ^ pairing.interveningPositionCount * ζ ^ pairing.eraseZeroPair.crossingCount := by
+  rw [pairing.crossingCount_eraseZeroPair,
+    Nat.add_comm pairing.eraseZeroPair.crossingCount, pow_add,
+    pow_eq_pow_of_modEq (n := 2) pairing.crossingsWithFirstPair_mod_two
+      (by simpa only [pow_two] using hζ)]
 
 end Combinatorics
