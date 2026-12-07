@@ -60,6 +60,7 @@ jobs:
               - 'lake-manifest.json'
               - 'scripts/CheckDuplicates.lean'
               - 'scripts/CheckNoSorry.lean'
+              - 'scripts/CheckOperatorNormalForms.lean'
               - '.github/scripts/enable_curl_retry.sh'
               - '.github/workflows/lean_action_ci.yml'
             advisory:
@@ -195,6 +196,11 @@ jobs:
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
         timeout-minutes: 15
         run: lake env lean scripts/CheckNoSorry.lean
+
+      - name: Report operator normal-form candidates (advisory)
+        if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
+        timeout-minutes: 15
+        run: lake env lean scripts/CheckOperatorNormalForms.lean
 
       - name: Lint public library
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' && needs.changes.outputs.lean == 'true' }}
