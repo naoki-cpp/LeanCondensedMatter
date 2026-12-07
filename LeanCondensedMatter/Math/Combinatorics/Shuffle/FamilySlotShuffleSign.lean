@@ -246,4 +246,31 @@ theorem sign_relative_binarySplittings_eq_inversionCounts
     binaryBlockShuffle_orderedBlockInversionCount mixed hmixedLeft hmixedRight] at hsign
   exact hsign
 
+/-- An even fixed shuffle has no residual sign after the mixed shuffle is
+corrected by its inter-sector inversions. The block sizes are arbitrary;
+the local reordering may act on either block. -/
+theorem sign_global_mul_binaryInversions_eq_local
+    {m n total : ℕ} (fixed mixed : Fin m ⊕ Fin n ≃ Fin total)
+    (localPerm : Equiv.Perm (Fin m ⊕ Fin n))
+    (globalPerm : Equiv.Perm (Fin total))
+    (hcomposition : mixed = localPerm.trans (fixed.trans globalPerm))
+    (hfixedLeft : StrictMono (fun i : Fin m => fixed (Sum.inl i)))
+    (hfixedRight : StrictMono (fun j : Fin n => fixed (Sum.inr j)))
+    (hmixedLeft : StrictMono (fun i : Fin m => mixed (Sum.inl i)))
+    (hmixedRight : StrictMono (fun j : Fin n => mixed (Sum.inr j)))
+    (hfixed : (∑ i : Fin m, ∑ j : Fin n,
+      if fixed (Sum.inr j) < fixed (Sum.inl i) then 1 else 0 : ℕ) % 2 = 0) :
+    Equiv.Perm.sign globalPerm *
+      (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j : Fin n,
+        if mixed (Sum.inr j) < mixed (Sum.inl i) then 1 else 0) =
+      Equiv.Perm.sign localPerm := by
+  have hcounts := sign_relative_binarySplittings_eq_inversionCounts
+    fixed mixed hfixedLeft hfixedRight hmixedLeft hmixedRight
+  have hrelative : Equiv.Perm.sign (fixed.symm.trans mixed) =
+      Equiv.Perm.sign globalPerm * Equiv.Perm.sign localPerm := by
+    rw [hcomposition, sign_relative_equiv_trans]
+  rw [hrelative, pow_add,
+    Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) _, hfixed, pow_zero, one_mul] at hcounts
+  rw [← hcounts, ← mul_assoc, Int.units_mul_self, one_mul]
+
 end Combinatorics
