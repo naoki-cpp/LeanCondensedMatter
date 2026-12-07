@@ -355,7 +355,7 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
     intro pr _
     simp only [grandCanonicalTimedFieldPairContraction_eq, Function.comp_apply,
       orderedExternalInsertionLegField]
-    split <;> split <;> fun_prop
+    split <;> split <;> dsimp only <;> fun_prop
   · intro σ
     symm
     apply d.dysonFixedTimeChamberRepresentative_eq_of_sameChamber
