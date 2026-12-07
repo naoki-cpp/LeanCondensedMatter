@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 
 set_option linter.style.header false
@@ -114,8 +113,7 @@ theorem twoSiteDimerHamiltonian_zero :
 @[simp]
 theorem twoSiteDimerCurrent_zero_hopping :
     twoSiteDimerCurrent 0 = 0 := by
-  rw [twoSiteDimerCurrent, boundedBondCurrent_eq_peierlsCoupling_smul]
-  rw [LocallyFiniteOperator.boundedBondOperator_eq]
+  rw [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit]
   simp [twoSiteDimerHopping, LocallyFiniteOperator.amplitude]
 
 /-- Turning off the hopping also removes the Peierls contact operator. -/
@@ -132,7 +130,7 @@ theorem twoSiteDimerContact_zero_hopping :
 @[simp]
 theorem twoSiteDimerBondCurrent_zero_charge (t : ℂ) :
     boundedBondCurrent (1 : ℂ) 0 (twoSiteDimerHopping t) 0 1 = 0 := by
-  rw [boundedBondCurrent_eq_peierlsCoupling_smul]
+  rw [boundedBondCurrent_eq_matrixUnit]
   simp [peierlsCoupling]
 
 /-- At zero charge, the source derivative of the Peierls current also vanishes. -/

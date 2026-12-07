@@ -1,11 +1,11 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 
 set_option linter.style.header false
 
 /-!
-# Geometric aggregation of finite-lattice currents
+# Geometric currents and Peierls families on finite lattices
 
 A bond current becomes a spatial current component only after assigning positions to lattice sites
 and selecting a measurement direction. For a real vector space `E`, site positions `rₓ : E`, and a
@@ -43,8 +43,6 @@ open scoped BigOperators
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 noncomputable section
-
-
 
 variable {Site E : Type*}
 variable [AddCommGroup E] [Module ℝ E]
@@ -275,6 +273,124 @@ theorem isSelfAdjoint_boundedDirectionalCurrent
         (geometry.bondCoordinate direction x y : ℂ) := by
     simp
   rw [hw]
+
+
+/-! ## Uniform geometric Peierls families
+
+Each oriented bond sees the scaled source `A_xy = w_xy A`. The zero-source
+Hamiltonian is the hopping operator, and the source derivatives are minus the
+measured current and the mixed contact, respectively.
+-/
+
+/-- Uniform-direction Peierls Hamiltonian. Each bond sees the scaled source
+`A_xy = w_xy A`; the factor `1/2` removes duplicate orientations. -/
+noncomputable def boundedDirectionalPeierlsHamiltonian
+    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (A : ℂ) :
+    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+  (2 : ℂ)⁻¹ •
+    ∑ x : Site, ∑ y : Site,
+      boundedPeierlsBondHamiltonian K ℏ q x y
+        ((geometry.bondCoordinate direction x y : ℂ) * A)
+
+/-- The zero-source geometric Peierls family is exactly the original hopping
+Hamiltonian, including onsite contributions. -/
+@[simp]
+theorem boundedDirectionalPeierlsHamiltonian_zero
+    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
+    boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =
+      boundedHoppingHamiltonian K := by
+  let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
+  let A := fun x y : Site => D (K.amplitude x y • Finsupp.matrixUnit x y)
+  have hswap : (∑ x : Site, ∑ y : Site, A y x) =
+      ∑ x : Site, ∑ y : Site, A x y := Finset.sum_comm
+  have hH : boundedHoppingHamiltonian K = ∑ x : Site, ∑ y : Site, A x y := by
+    rw [boundedHoppingHamiltonian_eq_sum_matrixUnit]
+    simp only [A, map_smul]
+    rfl
+  unfold boundedDirectionalPeierlsHamiltonian
+  simp only [mul_zero, boundedPeierlsBondHamiltonian, LocallyFiniteOperator.peierlsBondHamiltonian_zero,
+    map_add]
+  change (2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site, (A x y + A y x)) = _
+  rw [hH]
+  simp only [Finset.sum_add_distrib, hswap]
+  rw [← two_smul ℂ, smul_smul]
+  norm_num
+
+/-- Source-dependent current measured in one direction while the uniform Peierls
+source couples along another direction. -/
+noncomputable def boundedMixedDirectionalPeierlsCurrent
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (A : ℂ) :
+    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+  (2 : ℂ)⁻¹ •
+    ∑ x : Site, ∑ y : Site,
+      (geometry.bondCoordinate measured x y : ℂ) •
+        boundedPeierlsBondCurrent K ℏ q x y
+          ((geometry.bondCoordinate source x y : ℂ) * A)
+
+/-- At zero source the measured current is independent of the source direction. -/
+@[simp]
+theorem boundedMixedDirectionalPeierlsCurrent_zero
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
+    boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =
+      boundedDirectionalCurrent geometry ℏ q K measured := by
+  simp [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent_eq_bondSum]
+
+/-- The global geometric Peierls Hamiltonian differentiates to minus the directional current. -/
+theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
+    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
+    HasAlgebraicDerivAt
+      (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)
+      (-boundedDirectionalCurrent geometry ℏ q K direction) 0 := by
+  have hsum := HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
+    (fun x _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset Site) (fun y _ =>
+      (hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero K ℏ q x y).comp_const_mul_zero
+        (geometry.bondCoordinate direction x y : ℂ)))
+  have hscaled := hsum.const_smul ((2 : ℂ)⁻¹)
+  unfold boundedDirectionalPeierlsHamiltonian
+  rw [boundedDirectionalCurrent_eq_bondSum]
+  simpa [smul_neg, Finset.sum_neg_distrib] using hscaled
+
+/-- The Heisenberg derivative of a source-independent bounded observable has
+an explicit Peierls-source variation given by the same commutator with the
+negative charge-current source. This holds for spin displacement and any
+other fixed observable. -/
+theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
+    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (c : ℂ)
+    (D : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :
+    HasAlgebraicDerivAt
+      (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)
+      (c • ⁅-boundedDirectionalCurrent geometry ℏ q K direction, D⁆) 0 := by
+  let L : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
+      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
+    c • ((LinearMap.mul ℂ _).flip D - LinearMap.mul ℂ _ D)
+  change HasAlgebraicDerivAt
+    (fun A => L (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A))
+    (L (-boundedDirectionalCurrent geometry ℏ q K direction)) 0
+  exact (hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
+    geometry direction ℏ q K).map L
+
+/-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
+theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
+    (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) :
+    HasAlgebraicDerivAt
+      (boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)
+      (boundedMixedDirectionalContact geometry ℏ q K measured source) 0 := by
+  have hsum := HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
+    (fun x _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset Site) (fun y _ =>
+      ((hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero K ℏ q x y).comp_const_mul_zero
+        (geometry.bondCoordinate source x y : ℂ)).const_smul
+        (geometry.bondCoordinate measured x y : ℂ)))
+  have hscaled := hsum.const_smul ((2 : ℂ)⁻¹)
+  unfold boundedMixedDirectionalPeierlsCurrent
+  rw [boundedMixedDirectionalContact_eq_bondSum]
+  simpa only [smul_smul] using hscaled
 
 end
 end Lattice

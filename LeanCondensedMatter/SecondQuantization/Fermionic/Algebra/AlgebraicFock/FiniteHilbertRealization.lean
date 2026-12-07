@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.LinearMap
 import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
@@ -220,6 +221,108 @@ theorem finiteHilbertOneParticleEmbedding_apply (b : OrthonormalBasis Mode ℂ H
     (v : H) :
     finiteHilbertOneParticleEmbedding b v =
       finiteHilbertEquiv b.toBasis (oneParticle H v) := rfl
+
+/-! ## Continuous second quantization -/
+
+section ContinuousSecondQuantization
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+variable [FiniteDimensional ℂ H]
+
+/-- Continuous second quantization on all occupation sectors of a finite one-particle
+Hilbert space, in an arbitrary orthonormal basis. -/
+def finiteHilbertSecondQuantization (b : OrthonormalBasis Mode ℂ H) :
+    (H →L[ℂ] H) →L[ℂ] (Common.FiniteHilbertFock (Occupation Mode) →L[ℂ]
+      Common.FiniteHilbertFock (Occupation Mode)) :=
+  ((finiteHilbertOperatorAlgEquiv b.toBasis).toLinearMap.comp
+    ((dGammaLinear H).comp (Module.End.toContinuousLinearMap H).symm.toLinearMap)).toContinuousLinearMap
+
+/-- The bounded lift preserves commutators, not products. -/
+theorem finiteSecondQuantization_lie {b : OrthonormalBasis Mode ℂ H}
+    (A B : H →L[ℂ] H) :
+    finiteHilbertSecondQuantization b ⁅A, B⁆ =
+      ⁅finiteHilbertSecondQuantization b A, finiteHilbertSecondQuantization b B⁆ := by
+  let e : (H →ₗ[ℂ] H) ≃ₐ[ℂ] (H →L[ℂ] H) := Module.End.toContinuousLinearMap H
+  change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm (A * B - B * A))) =
+    ⁅finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm A)),
+      finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm B))⁆
+  rw [map_sub, map_mul, map_mul]
+  change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H ⁅e.symm A, e.symm B⁆) = _
+  rw [← dGamma_lie]
+  simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
+
+/-- The degree-one restriction is the original one-particle operator. -/
+theorem finiteSecondQuantization_apply_oneParticle {b : OrthonormalBasis Mode ℂ H}
+    (A : H →L[ℂ] H) (v : H) :
+    finiteHilbertSecondQuantization b A (finiteHilbertOneParticleEmbedding b v) =
+      finiteHilbertOneParticleEmbedding b (A v) := by
+  change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H A.toLinearMap)
+      (finiteHilbertEquiv b.toBasis (oneParticle H v)) = _
+  exact finiteHilbertOperator_dGamma_oneParticle b.toBasis A.toLinearMap v
+
+/-- Matrix elements on the isometric degree-one sector are the original ones. -/
+theorem inner_finiteSecondQuantization_oneParticle {b : OrthonormalBasis Mode ℂ H}
+    (A : H →L[ℂ] H) (v w : H) :
+    inner ℂ (finiteHilbertOneParticleEmbedding b v)
+      (finiteHilbertSecondQuantization b A (finiteHilbertOneParticleEmbedding b w)) =
+        inner ℂ v (A w) := by
+  rw [finiteSecondQuantization_apply_oneParticle]
+  exact (finiteHilbertOneParticleEmbedding b).inner_map_map v (A w)
+
+/-- Exponential conjugation is intertwined because the bounded lift preserves commutators. -/
+theorem finiteSecondQuantization_exp_conjugate {b : OrthonormalBasis Mode ℂ H}
+    (generator observable : H →L[ℂ] H) (t : ℝ) :
+    finiteHilbertSecondQuantization b
+        (NormedSpace.exp (t • generator) * observable * NormedSpace.exp (-(t • generator))) =
+      NormedSpace.exp (t • finiteHilbertSecondQuantization b generator) *
+        finiteHilbertSecondQuantization b observable *
+          NormedSpace.exp (-(t • finiteHilbertSecondQuantization b generator)) := by
+  letI : CompleteSpace H := FiniteDimensional.complete ℂ H
+  apply ContinuousLinearMap.map_exp_conjugate_of_commutator
+    ((finiteHilbertSecondQuantization b).restrictScalars ℝ) generator
+    (finiteHilbertSecondQuantization b generator) ?_ observable t
+  intro x
+  exact finiteSecondQuantization_lie generator x
+
+end ContinuousSecondQuantization
+
+/-- The canonical coordinate specialization on Euclidean one-particle space. -/
+abbrev finiteSecondQuantization :
+    (EuclideanSpace ℂ Mode →L[ℂ] EuclideanSpace ℂ Mode) →L[ℂ]
+      (Common.FiniteHilbertFock (Occupation Mode) →L[ℂ]
+        Common.FiniteHilbertFock (Occupation Mode)) :=
+  finiteHilbertSecondQuantization (Common.finiteHilbertOrthonormalBasis (Config := Mode))
+
+/-- Algebraic coordinate transport commutes with the canonical bounded second quantization. -/
+theorem finiteSecondQuantization_ofAlgebraic
+    (A : (Mode →₀ ℂ) →ₗ[ℂ] (Mode →₀ ℂ)) :
+    finiteSecondQuantization (Common.finiteHilbertOperatorAlgEquiv A) =
+      finiteHilbertOperatorAlgEquiv Finsupp.basisSingleOne (dGamma (Mode →₀ ℂ) A) := by
+  let b₀ : Module.Basis Mode ℂ (Mode →₀ ℂ) := Finsupp.basisSingleOne
+  let b := Common.finiteHilbertOrthonormalBasis (Config := Mode)
+  let j : (Mode →₀ ℂ) ≃ₗ[ℂ] EuclideanSpace ℂ Mode := Common.finiteHilbertFockEquiv
+  let T := (Common.finiteHilbertOperatorAlgEquiv A).toLinearMap
+  have hj (i : Mode) : j (b₀ i) = b.toBasis i :=
+    Common.finiteHilbertFockEquiv_basisState i
+  have hT (v : Mode →₀ ℂ) : j (A v) = T (j v) := by
+    change j (A v) = j (A (j.symm (j v)))
+    rw [j.symm_apply_apply]
+  change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma _ T) =
+    finiteHilbertOperatorAlgEquiv b₀ (dGamma _ A)
+  apply ContinuousLinearMap.ext
+  intro x
+  obtain ⟨v, rfl⟩ := (finiteHilbertEquiv b₀).surjective x
+  calc
+    _ = finiteHilbertOperatorAlgEquiv b.toBasis (dGamma _ T)
+        (finiteHilbertEquiv b.toBasis (ExteriorAlgebra.map j.toLinearMap v)) := by
+          rw [finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj v]
+    _ = finiteHilbertEquiv b.toBasis
+        (ExteriorAlgebra.map j.toLinearMap (dGamma _ A v)) := by
+          rw [finiteHilbertOperator_apply, map_dGamma j.toLinearMap A T hT]
+    _ = finiteHilbertEquiv b₀ (dGamma _ A v) :=
+      finiteHilbertEquiv_map_of_basis b₀ b.toBasis j.toLinearMap hj _
+    _ = _ := (finiteHilbertOperator_apply b₀ (dGamma _ A) v).symm
 
 variable {N : Type*} [LinearOrder N] [Fintype N]
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]

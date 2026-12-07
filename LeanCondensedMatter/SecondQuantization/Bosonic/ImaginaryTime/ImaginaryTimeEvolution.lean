@@ -177,20 +177,18 @@ theorem diagonalCoeff_evolve_annihilate_comp_create
 
 /-- Move an annihilation operator through the free diagonal evolution. -/
 theorem imaginaryTimeEvolveFree_comp_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    (imaginaryTimeEvolveFree ε τ).comp (annihilate i) =
+    imaginaryTimeEvolveFree ε τ * annihilate i =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) •
-        ((annihilate i).comp (imaginaryTimeEvolveFree ε τ)) := by
-  change (Common.diagonalEvolution (freeEigenvalue ε) τ).comp (annihilate i) = _
+        (annihilate i * imaginaryTimeEvolveFree ε τ) := by
   simpa [imaginaryTimeEvolveFree, mul_neg, neg_mul] using
     Common.diagonalEvolution_comp_of_carriesShift
       (freeEigenvalue ε) (-ε i) τ (annihilate i) (carriesEnergyShift_annihilate ε i)
 
 /-- Move a creation operator through the free diagonal evolution. -/
 theorem imaginaryTimeEvolveFree_comp_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    (imaginaryTimeEvolveFree ε τ).comp (create i) =
+    imaginaryTimeEvolveFree ε τ * create i =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) •
-        ((create i).comp (imaginaryTimeEvolveFree ε τ)) := by
-  change (Common.diagonalEvolution (freeEigenvalue ε) τ).comp (create i) = _
+        (create i * imaginaryTimeEvolveFree ε τ) := by
   simpa [imaginaryTimeEvolveFree] using
     Common.diagonalEvolution_comp_of_carriesShift
       (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)

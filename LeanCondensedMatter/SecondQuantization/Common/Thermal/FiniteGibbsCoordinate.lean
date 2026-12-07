@@ -76,7 +76,7 @@ theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
         LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) := by
   rw [finiteGibbsExpectation_eq_sum, traceFock_eq_sum_matrixCoeff,
     traceFock_diagonalEvolution_eq_weightSum]
-  simp_rw [matrixCoeff_diagonalEvolution_comp]
+  simp_rw [← Module.End.mul_eq_comp, matrixCoeff_diagonalEvolution_comp]
   change
     (∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n) =
       (∑ n : Config, boltzmannWeight energy β n * matrixCoeff A n n) /

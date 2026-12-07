@@ -66,6 +66,13 @@ theorem comp {F : 𝕜 → V} {F' : V} {g : 𝕜 → 𝕜} {g' A : 𝕜}
   simpa only [map_smul, smul_eq_mul, mul_comm, Function.comp_def] using
     (hF ℓ).comp A hg
 
+/-- Scaling the source of a family at zero multiplies its algebraic derivative. -/
+theorem comp_const_mul_zero {F : 𝕜 → V} {F' : V}
+    (hF : HasAlgebraicDerivAt F F' 0) (c : 𝕜) :
+    HasAlgebraicDerivAt (fun z => F (c * z)) (c • F') 0 := by
+  have h : HasAlgebraicDerivAt F F' (c * 0) := by simpa only [mul_zero] using hF
+  exact h.comp (hasDerivAt_const_mul (x := (0 : 𝕜)) c)
+
 /-- Finite sums preserve algebraic derivatives. -/
 theorem sum {ι : Type*} (s : Finset ι) {F : ι → 𝕜 → V} {F' : ι → V} {A : 𝕜}
     (hF : ∀ i ∈ s, HasAlgebraicDerivAt (F i) (F' i) A) :

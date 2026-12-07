@@ -2,7 +2,6 @@ import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four
 import Mathlib.Basic.Complex.Basic
 
@@ -178,15 +177,6 @@ theorem PairingOn.weight_eq_inter_mul_prod_of_crossingCount_eq (s : Statistics)
   simp only [PairingOn.weight]
   rw [hcrossing, pow_add, ← Finset.prod_pow_eq_pow_sum]
   ac_rfl
-
-/-- The exponent-recurrence version of `crossingsWithFirstPair_mod_two`: since the exchange sign
-`ζ` squares to `1`, matching parities give matching powers. -/
-theorem Pairing.weight_eraseZeroPair (s : Statistics) {n : ℕ} (pairing : Pairing (n + 1)) :
-    pairing.weight s =
-      (s.zetaInt : ℂ) ^ pairing.interveningPositionCount * pairing.eraseZeroPair.weight s := by
-  rw [PairingOn.weight, PairingOn.weight, pairing.crossingCount_eraseZeroPair, pow_add, mul_comm]
-  congr 1
-  exact zetaInt_pow_eq_of_mod_two_eq s pairing.crossingsWithFirstPair_mod_two
 
 /-- Four-position sanity check: the three structural pairings have weights `1`, `ζ`, and `1`.
 This is the combinatorial sign pattern used by the four-point Bloch--de Dominicis formula. -/

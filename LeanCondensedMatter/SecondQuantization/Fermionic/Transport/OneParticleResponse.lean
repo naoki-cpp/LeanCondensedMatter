@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 
 set_option linter.style.header false
@@ -18,6 +18,10 @@ namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
 open _root_.SecondQuantization.Fermionic.Lattice
+open _root_.SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
+  finiteSecondQuantization_ofAlgebraic finiteSecondQuantization_lie
+  finiteSecondQuantization_apply_oneParticle inner_finiteSecondQuantization_oneParticle
+  finiteSecondQuantization_exp_conjugate)
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -109,7 +113,8 @@ theorem finiteSecondQuantization_heisenbergEvolution
       (finiteSecondQuantization (schrodingerGenerator one))).symm
   rw [hone (-t), hone t, hmany (-t), hmany t]
   simpa only [neg_smul, neg_neg] using
-    finiteSecondQuantization_exp_conjugate (schrodingerGenerator one) A (-t)
+    finiteSecondQuantization_exp_conjugate (b := Common.finiteHilbertOrthonormalBasis (Config := Site))
+      (schrodingerGenerator one) A (-t)
 
 /-- The full-Fock susceptibility of any normalized one-particle state
 equals the original one-particle susceptibility. This is a pointwise
@@ -134,23 +139,23 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
   let ρone : NormalizedExpectation (EuclideanSpace ℂ Site) :=
     (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedExpectation
   change adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-    ρmany (finiteSecondQuantization (Site := Site) A) (finiteSecondQuantization (Site := Site) B) ω η =
+    ρmany (finiteSecondQuantization (Mode := Site) A) (finiteSecondQuantization (Mode := Site) B) ω η =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar ρone A B ω η
   have hexpect (C : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) :
-      ρmany (finiteSecondQuantization (Site := Site) C) = ρone C := by
+      ρmany (finiteSecondQuantization (Mode := Site) C) = ρone C := by
     change (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site) ψmany).expectation
-        (finiteSecondQuantization (Site := Site) C) =
+        (finiteSecondQuantization (Mode := Site) C) =
       (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation C
     rw [DensityOperator.expectation_pure ψmany, DensityOperator.expectation_pure ψ]
-    exact inner_finiteSecondQuantization_oneParticle (Site := Site) C ψ.1 ψ.1
+    exact inner_finiteSecondQuantization_oneParticle (b := Common.finiteHilbertOrthonormalBasis (Config := Site)) C ψ.1 ψ.1
   have hkernel (t : ℝ) :
       retardedTimeDifferenceKernel (freePropagatorGroup many) many.hbar
-        ρmany (finiteSecondQuantization (Site := Site) A) (finiteSecondQuantization (Site := Site) B) t =
+        ρmany (finiteSecondQuantization (Mode := Site) A) (finiteSecondQuantization (Mode := Site) B) t =
       retardedTimeDifferenceKernel (freePropagatorGroup one) one.hbar ρone A B t := by
     simp only [retardedTimeDifferenceKernel, retardedSusceptibility,
       commutatorSusceptibility, heisenbergEvolution_zero, hhbar]
     rw [← finiteSecondQuantization_heisenbergEvolution (Site := Site) one many hH hhbar A t,
-      ← finiteSecondQuantization_lie (Site := Site)]
+      ← finiteSecondQuantization_lie (b := Common.finiteHilbertOrthonormalBasis (Config := Site))]
     rw [hexpect]
   unfold adiabaticFrequencyDomainSusceptibility adiabaticFrequencySusceptibilityIntegrand
   simp_rw [hkernel]

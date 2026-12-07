@@ -57,8 +57,7 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
   | inl e =>
       simp [externalInsertionTimedEventAtomicOperators,
         externalInsertionTimedEventAtomicLegs, externalInsertionTimedEventOperator,
-        orderedExternalInsertionLegField, orderedExternalInsertionLegTime,
-        orderedExternalInsertionLegFieldLabel, timedFieldOperator,
+        orderedExternalInsertionLegField, timedFieldOperator,
         Module.End.mul_eq_comp, Module.End.one_eq_id]
   | inr v =>
       have hlegs :

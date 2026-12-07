@@ -186,7 +186,7 @@ theorem FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain
   intro n
   rw [show imaginaryTimeEvolveFree ξ (-β) =
       Common.diagonalEvolution (freeEigenvalue ξ) (-β) by rfl,
-    Common.matrixCoeff_diagonalEvolution_comp, norm_mul, Complex.norm_exp]
+    ← Module.End.mul_eq_comp, Common.matrixCoeff_diagonalEvolution_comp, norm_mul, Complex.norm_exp]
   change boltzmannWeight ξ β n *
       ‖Common.matrixCoeff (FreeThermalField.orderedProduct fields) n n‖ ≤ _
   have hcoeff := FreeThermalField.norm_matrixCoeff_orderedProduct_le fields n

@@ -235,24 +235,9 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     rfl
   have hpairing :
       d.pairingInMixedOrder externalTime σ =
-        PairingOn.ofSplit depSplit localPairing x.2 := by
-    rw [externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
-      T ext vac externalTime σ]
-    have htransport : (vac.pairingInOrder 2 order).transport e.symm = x.2 := by
-      change (x.2.transport e).transport e.symm = x.2
-      apply PairingOn.ext
-      apply Equiv.ext
-      intro j
-      simp only [PairingOn.transport_partner, Equiv.symm_symm, Equiv.apply_symm_apply]
-    have hlocal : localPairing.transport (Equiv.refl _) = localPairing := by
-      apply PairingOn.ext
-      apply Equiv.ext
-      intro j
-      rfl
-    have h := PairingOn.ofSplit_reindex mixedSplit localPairing (vac.pairingInOrder 2 order)
-      (Equiv.refl _) e.symm
-    rw [htransport, hlocal] at h
-    exact h.symm
+        PairingOn.ofSplit depSplit localPairing x.2 :=
+    externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
+      T ext vac externalTime σ
   rw [hpairing]
   have h := Common.BlochDeDominicis.PairingOn.evaluation_ofSplit_eq_positionInversions_mul
     Common.Statistics.fermion depSplit localPairing x.2 kernel leftKernel rightKernel
