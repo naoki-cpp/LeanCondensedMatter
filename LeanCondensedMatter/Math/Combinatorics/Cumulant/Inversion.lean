@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
 
 set_option linter.style.header false
@@ -65,34 +65,15 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
         rw [restrict_bind_eq π (fun B hB => Q ⟨B, hB⟩) B.2]
     _ = _ := Finset.prod_coe_sort π.parts (cumulantFromMoment m)
 
-/-- Reverse pointwise inversion, away from the empty finite set. -/
+/-- Reverse pointwise inversion, by triangular uniqueness of the unit-top Möbius-weighted
+transform. The empty-set value of the input moment is immaterial. -/
 theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     momentFromCumulant (cumulantFromMoment m) S = m S := by
-  classical
-  have hsum (π : Finpartition S) :
-      (∑ ρ ∈ Finset.Iic π, mu R ρ π * partitionProduct m ρ) =
-        ∑ ρ : Finpartition S, mu R ρ π * partitionProduct m ρ := by
-    apply Finset.sum_subset (Finset.subset_univ _)
-    intro ρ _ hρ
-    rw [apply_eq_zero_of_not_le (fun h => hρ (Finset.mem_Iic.mpr h))
-      (mu R : IncidenceAlgebra R (Finpartition S)), zero_mul]
-  have htele (ρ : Finpartition S) :
-      (∑ π : Finpartition S, mu R ρ π * partitionProduct m ρ) =
-        (if ρ = ⊤ then 1 else 0) * partitionProduct m ρ := by
-    rw [← Finset.sum_mul]
-    have hsupport : (∑ π : Finpartition S, mu R ρ π) =
-        ∑ π ∈ Finset.Icc ρ (⊤ : Finpartition S), mu R ρ π := by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ _)
-      intro π _ hπ
-      exact apply_eq_zero_of_not_le (fun h => hπ (Finset.mem_Icc.mpr ⟨h, le_top⟩))
-        (mu R : IncidenceAlgebra R (Finpartition S))
-    rw [hsupport, sum_Icc_mu_right]
-  rw [momentFromCumulant]
-  simp_rw [← sum_Iic_mu_partitionProduct_eq m, hsum]
-  rw [Finset.sum_comm]
-  simp_rw [htele]
-  simp [partitionProduct_top hS m]
+  refine eq_on_nonempty_of_weightedMomentFromCumulant_eq
+    (fun _ π => mu R π ⊤) (fun _ => by rw [mu_self])
+    (momentFromCumulant (cumulantFromMoment m)) m ?_ S hS
+  intro T hT
+  exact cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT
 
 end Finpartition

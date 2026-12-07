@@ -180,5 +180,7 @@ Möbius inversion.
 
 `Cumulant.Moment` owns sums over partitions and therefore requires a commutative semiring.
 Its distinguished-block product law is the adapter to the distinguished-block decomposition.
-`Cumulant.Inversion` adds the Möbius inverse over a commutative ring. Restriction and
-independence-specific product laws remain in `Cumulant.Independence`.
+`Cumulant.WeightedInversion` supplies triangular uniqueness on nonempty sets for any unit-top
+partition weight, together with the recursive inverse. `Cumulant.Inversion` adds the closed
+Möbius formula and proves its reverse inversion using that same uniqueness theorem. Restriction
+and independence-specific product laws remain in `Cumulant.Independence`.
