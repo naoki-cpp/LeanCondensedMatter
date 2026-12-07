@@ -9,7 +9,7 @@ import LeanCondensedMatter.Transport.Streda.InterbandPole
 set_option linter.style.header false
 
 /-!
-# Interband Bastin block antisymmetry for the massive Dirac model
+# Interband Bastin blocks and pole extraction for the massive Dirac model
 
 At a target-band Bastin pole, the source band is the opposite band. The two current orderings are
 coordinates of one direction-indexed interband block, so this module keeps them generic in
@@ -20,8 +20,9 @@ projector-first current blocks themselves are model-level spectral data owned by
 The imaginary part of the Hall antisymmetric block, normalized by the squared interband energy gap,
 is exactly minus `e²` times the clean Berry curvature away from the Dirac degeneracy.
 
-No energy integration, zero-broadening limit/integral interchange, or momentum integration is
-performed here.
+The fixed-window energy integral identifies the isolated interband pole and its zero-broadening
+Berry-curvature weight pointwise in momentum. No momentum integration or momentum-limit
+interchange is performed here.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -35,21 +36,6 @@ noncomputable def bastinInterbandBlockDifference
     (μ ν : Fin 2) (band : TwoBand) (e v m px py : ℝ) : ℂ :=
   currentBandBlockTrace μ ν (oppositeBand band) band e v m px py -
     currentBandBlockTrace ν μ (oppositeBand band) band e v m px py
-
-/-- Exchanging the two current directions reverses the sign of the interband Bastin block
-difference. -/
-theorem bastinInterbandBlockDifference_swap
-    (μ ν : Fin 2) (band : TwoBand) (e v m px py : ℝ) :
-    bastinInterbandBlockDifference ν μ band e v m px py =
-      -bastinInterbandBlockDifference μ ν band e v m px py := by
-  unfold bastinInterbandBlockDifference
-  ring
-
-/-- The antisymmetric interband Bastin block vanishes on equal current directions. -/
-theorem bastinInterbandBlockDifference_self
-    (μ : Fin 2) (band : TwoBand) (e v m px py : ℝ) :
-    bastinInterbandBlockDifference μ μ band e v m px py = 0 := by
-  simp [bastinInterbandBlockDifference]
 
 /-- The normalized Hall antisymmetric Bastin block is the negative of `e²` times the clean Berry
 curvature. -/
@@ -83,6 +69,68 @@ noncomputable def targetCenteredInterbandSpectatorCurrentFactor
     (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
     (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
     offsetBroadening
+
+/-! ## Fixed-window interband pole extraction -/
+
+open Filter
+
+/-- Fixed target-centered energy-window integral of the interband Bastin Hall pair whose source is
+the opposite band and whose target is `band`. -/
+noncomputable def targetCenteredInterbandBastinPairIntegral
+    (band : TwoBand) (e v m px py radius broadening : ℝ) : ℂ :=
+  ∫ offset in -radius..radius,
+    bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
+      (bandEnergy band v m px py + offset) broadening
+
+/-- At nonzero broadening, the concrete massive-Dirac pair integral is the generic isolated
+interband Bastin pole integral. -/
+theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
+    (band : TwoBand) (e v m px py radius broadening : ℝ)
+    (hbroadening : broadening ≠ 0) :
+    targetCenteredInterbandBastinPairIntegral
+        band e v m px py radius broadening =
+      interbandBastinPoleIntegral
+        (interbandEnergyGap band v m px py)
+        (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
+        (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+        radius broadening := by
+  simpa only [targetCenteredInterbandBastinPairIntegral, interbandBastinPoleIntegral,
+    interbandPoleRegularFactorIntegral, bastinBandPairContribution, interbandEnergyGap, one_mul] using
+    (integral_weighted_scalarBastinBandPairContribution_targetCentered
+      (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
+      radius broadening (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
+      (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+      (fun _ => 1) hbroadening)
+
+/-! ## Berry-curvature form of the extracted pole -/
+
+/-- The real part of the extracted interband Bastin pair converges pointwise to
+`-2π e² Ω_n(p)`. The analytic real-part pole limit is generic; this specialization supplies only
+the massive-Dirac Berry-curvature identification. -/
+theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
+    (band : TwoBand) (e v m px py radius : ℝ)
+    (hE : energy v m px py ≠ 0)
+    (hradiusPos : 0 < radius)
+    (hradius : radius < |interbandEnergyGap band v m px py|) :
+    Tendsto
+      (fun broadening : ℝ =>
+        (targetCenteredInterbandBastinPairIntegral
+          band e v m px py radius broadening).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py))) := by
+  apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
+    (interbandEnergyGap band v m px py)
+    (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
+    (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+    radius (e ^ 2 * berryCurvature band v m px py)
+    (fun broadening => targetCenteredInterbandBastinPairIntegral
+      band e v m px py radius broadening) hradiusPos hradius
+  · intro broadening hbroadening
+    exact targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
+      band e v m px py radius broadening hbroadening.ne'
+  · rw [interbandPoleRegularFactor_zero_im]
+    exact bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
+      band e v m px py hE
 
 end
 
