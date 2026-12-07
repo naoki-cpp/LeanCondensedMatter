@@ -30,30 +30,11 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_adj_same_block
         ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
     {v w : ExternalInsertionVertex E S}
     (h : (layout.assembleDiagram S F).vertexGraph.Adj v w) :
-    (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
-  obtain ⟨_, leg, hv, hw⟩ := h
-  have hsource := congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S leg)
-  rw [hv] at hsource
-  have htarget := congrArg Sigma.fst
-    (layout.vertexEquiv_vertexOfLeg S
-      ((layout.assembleDiagram S F).pairing.partner leg))
-  rw [hw] at htarget
-  exact hsource.trans ((PairingOn.sigmaCongrRight_transport_partner_fst
-    (fun B => (F B).pairing) (layout.legEquiv S) leg).symm.trans htarget.symm)
-
-/-- Undo the flattened-leg equivalence at one local leg while
-keeping its incident vertex. -/
-theorem ExternalInsertionBlockLayout.vertexOfLeg_legEquiv_symm
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (B : layout.partition.parts)
-    (leg : Fin (2 * (2 * (layout.interactionBlock S B).card +
-      ((B : Finset (Fin (2 * E))).card / 2)))) :
-    externalInsertionVertexOfLeg ((layout.legEquiv S).symm ⟨B, leg⟩) =
-      (layout.vertexEquiv S).symm ⟨B, externalInsertionVertexOfLeg leg⟩ := by
-  apply (layout.vertexEquiv S).injective
-  rw [layout.vertexEquiv_vertexOfLeg]
-  rw [(layout.legEquiv S).apply_symm_apply]
-  rw [(layout.vertexEquiv S).apply_symm_apply]
+    (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 :=
+  PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+    (fun B => (F B).pairing) (layout.legEquiv S) (layout.vertexEquiv S)
+    externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
+    (layout.vertexEquiv_vertexOfLeg S) h
 
 /-- Each local block graph embeds as an induced graph in the assembled diagram. -/
 noncomputable def ExternalInsertionBlockLayout.blockGraphEmbedding
@@ -63,52 +44,11 @@ noncomputable def ExternalInsertionBlockLayout.blockGraphEmbedding
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
     (B : layout.partition.parts) :
-    (F B).vertexGraph ↪g (layout.assembleDiagram S F).vertexGraph where
-  toFun u := (layout.vertexEquiv S).symm ⟨B, u⟩
-  inj' := by
-    intro u v h
-    exact eq_of_heq (Sigma.mk.inj_iff.mp ((layout.vertexEquiv S).symm.injective h)).2
-  map_rel_iff' := by
-    intro u v
-    constructor
-    · rintro ⟨hne, leg, hsrc, htar⟩
-      obtain ⟨⟨C, p⟩, rfl⟩ := (layout.legEquiv S).symm.surjective leg
-      have hSrc :
-          (layout.vertexEquiv S).symm ⟨C, externalInsertionVertexOfLeg p⟩ =
-            (layout.vertexEquiv S).symm ⟨B, u⟩ := by
-        rw [← layout.vertexOfLeg_legEquiv_symm]
-        exact hsrc
-      have hSig := (layout.vertexEquiv S).symm.injective hSrc
-      have hCB : C = B := congrArg Sigma.fst hSig
-      subst C
-      have hu : externalInsertionVertexOfLeg p = u :=
-        eq_of_heq (Sigma.mk.inj_iff.mp hSig).2
-      have hTar :
-          (layout.vertexEquiv S).symm
-              ⟨B, externalInsertionVertexOfLeg ((F B).pairing.partner p)⟩ =
-            (layout.vertexEquiv S).symm ⟨B, v⟩ := by
-        rw [← layout.vertexOfLeg_legEquiv_symm,
-          ← layout.assembleDiagram_partner S F B p]
-        exact htar
-      have hv : externalInsertionVertexOfLeg ((F B).pairing.partner p) = v :=
-        eq_of_heq (Sigma.mk.inj_iff.mp
-          ((layout.vertexEquiv S).symm.injective hTar)).2
-      refine ⟨?_, p, hu, hv⟩
-      intro huv
-      exact hne (congrArg
-        (fun w => (layout.vertexEquiv S).symm ⟨B, w⟩) huv)
-    · intro h
-      obtain ⟨hne, leg, hu, hv⟩ := h
-      refine ⟨?_, (layout.legEquiv S).symm ⟨B, leg⟩, ?_, ?_⟩
-      · intro hEq
-        apply hne
-        have hSigma := (layout.vertexEquiv S).symm.injective hEq
-        exact eq_of_heq (Sigma.mk.inj_iff.mp hSigma).2
-      · rw [layout.vertexOfLeg_legEquiv_symm, hu]
-        rfl
-      · rw [layout.assembleDiagram_partner,
-          layout.vertexOfLeg_legEquiv_symm, hv]
-        rfl
+    (F B).vertexGraph ↪g (layout.assembleDiagram S F).vertexGraph :=
+  PairingOn.vertexGraph_sigmaCongrRight_transportEmbedding
+    (fun B => (F B).pairing) (layout.legEquiv S) (layout.vertexEquiv S)
+    externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
+    (layout.vertexEquiv_vertexOfLeg S) B
 
 /-- For vertices within one prescribed external block, local
 reachability is equivalent to physical reachability after assembly.
