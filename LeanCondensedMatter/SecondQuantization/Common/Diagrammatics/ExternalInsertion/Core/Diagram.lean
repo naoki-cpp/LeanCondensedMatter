@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import Mathlib.Data.Finset.Sort
 
@@ -246,6 +246,119 @@ theorem ExternalInsertionDiagram.heq_of_fields
   cases hS
   exact heq_of_eq (ExternalInsertionDiagram.ext
     (eq_of_heq he) (eq_of_heq hv) (eq_of_heq hp))
+
+/-! ## Dependent vertex-diagram representation -/
+
+/-- A single label function on the full external/internal vertex set. The sum tag
+records the sector, rather than encoding its arity in a flattened index. -/
+def externalInsertionCombinedLabel {S : Finset (Fin N)}
+    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel) :
+    ↥(Finset.univ : Finset (ExternalInsertionVertex E S)) → ExternalLabel ⊕ InternalLabel :=
+  fun v => Sum.elim (Sum.inl ∘ a) (Sum.inr ∘ q) v.1
+
+/-- The mixed diagram's intrinsic legs, for any internal leg family. -/
+def externalInsertionCombinedLegEquiv {S : Finset (Fin N)}
+    (Leg : InternalLabel → Type*) (a : Fin (2 * E) → ExternalLabel)
+    (q : ↥S → InternalLabel) :
+    (Fin (2 * E) ⊕ (Σ v : ↥S, Leg (q v))) ≃
+      (Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
+        Sum.elim (fun _ : ExternalLabel => PUnit) Leg
+          (externalInsertionCombinedLabel a q v)) where
+  toFun
+    | .inl e => ⟨⟨.inl e, Finset.mem_univ _⟩, PUnit.unit⟩
+    | .inr ⟨v, l⟩ => ⟨⟨.inr v, Finset.mem_univ _⟩, l⟩
+  invFun
+    | ⟨⟨.inl e, _⟩, _⟩ => .inl e
+    | ⟨⟨.inr v, _⟩, l⟩ => .inr ⟨v, l⟩
+  left_inv := by
+    rintro (e | ⟨v, l⟩) <;> rfl
+  right_inv := by
+    rintro ⟨⟨e, h⟩, l⟩
+    cases e with
+    | inl e => cases l; rfl
+    | inr v => rfl
+
+/-- External-insertion diagrams with variable internal arity are ordinary vertex
+diagrams on the full external/internal vertex set, with sector-compatible labels.
+No additional diagram structure is required. -/
+abbrev ExternalVertexDiagram (ExternalLabel InternalLabel : Type*)
+    (Leg : InternalLabel → Type*) (E : ℕ) {N : ℕ} (S : Finset (Fin N)) :=
+  {d : VertexDiagram (Sum.elim (fun _ : ExternalLabel => PUnit) Leg)
+      (Finset.univ : Finset (ExternalInsertionVertex E S)) //
+    ∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
+      d.vertexLabel = externalInsertionCombinedLabel a q}
+
+/-- The sector-compatible vertex diagrams are exactly the dependent pairing
+data with separate external and interaction labels. This equivalence works
+also for zero-leg and nonuniform internal vertices. -/
+noncomputable def externalVertexDiagramEquiv {S : Finset (Fin N)}
+    (Leg : InternalLabel → Type*) :
+    (Σ q : (Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel),
+      PairingOn (Fin (2 * E) ⊕ (Σ v : ↥S, Leg (q.2 v)))) ≃
+      ExternalVertexDiagram ExternalLabel InternalLabel Leg E S := by
+  let make : (Σ q : (Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel),
+      PairingOn (Fin (2 * E) ⊕ (Σ v : ↥S, Leg (q.2 v)))) →
+      ExternalVertexDiagram ExternalLabel InternalLabel Leg E S := fun x =>
+    ⟨⟨externalInsertionCombinedLabel x.1.1 x.1.2,
+      x.2.transport (externalInsertionCombinedLegEquiv Leg x.1.1 x.1.2).symm⟩,
+      ⟨x.1.1, x.1.2, rfl⟩⟩
+  refine Equiv.ofBijective make ⟨?_, ?_⟩
+  · rintro ⟨⟨a, q⟩, P⟩ ⟨⟨b, r⟩, Q⟩ h
+    have hl : externalInsertionCombinedLabel a q = externalInsertionCombinedLabel b r :=
+      congrArg (fun x => x.1.vertexLabel) h
+    have ha : a = b := by
+      funext e
+      exact Sum.inl.inj (congrFun hl ⟨Sum.inl e, Finset.mem_univ _⟩)
+    have hq : q = r := by
+      funext v
+      exact Sum.inr.inj (congrFun hl ⟨Sum.inr v, Finset.mem_univ _⟩)
+    subst b
+    subst r
+    have hp : P.transport (externalInsertionCombinedLegEquiv Leg a q).symm =
+        Q.transport (externalInsertionCombinedLegEquiv Leg a q).symm := by
+      have hh := congrArg Subtype.val h
+      change (⟨externalInsertionCombinedLabel a q,
+        P.transport (externalInsertionCombinedLegEquiv Leg a q).symm⟩ :
+          VertexDiagram (Sum.elim (fun _ : ExternalLabel => PUnit) Leg) _) =
+        ⟨externalInsertionCombinedLabel a q,
+          Q.transport (externalInsertionCombinedLegEquiv Leg a q).symm⟩ at hh
+      simpa only [VertexDiagram.mk.injEq, heq_eq_eq, true_and] using hh
+    have he := (PairingOn.transportEquiv (externalInsertionCombinedLegEquiv Leg a q).symm).injective hp
+    subst Q
+    rfl
+  · rintro ⟨⟨l, P⟩, a, q, h⟩
+    change l = externalInsertionCombinedLabel a q at h
+    subst l
+    refine ⟨⟨(a, q), P.transport (externalInsertionCombinedLegEquiv Leg a q)⟩, ?_⟩
+    apply Subtype.ext
+    change (⟨externalInsertionCombinedLabel a q,
+      (P.transport (externalInsertionCombinedLegEquiv Leg a q)).transport
+        (externalInsertionCombinedLegEquiv Leg a q).symm⟩ :
+          VertexDiagram (Sum.elim (fun _ : ExternalLabel => PUnit) Leg) _) = ⟨_, P⟩
+    rw [PairingOn.transport_symm_transport]
+
+/-- The existing quartic syntax is a coordinate realization of the dependent
+vertex-diagram representation. -/
+noncomputable def ExternalInsertionDiagram.vertexDiagramEquiv {S : Finset (Fin N)} :
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N S ≃
+      ExternalVertexDiagram ExternalLabel InternalLabel (fun _ => Fin 4) E S := by
+  let e : Fin (2 * E) ⊕ (Σ _ : ↥S, Fin 4) ≃ Fin (2 * (2 * S.card + E)) :=
+    (Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
+      (Equiv.sigmaEquivProd ↥S (Fin 4))).trans (externalInsertionLegEquiv E S).symm
+  let f : ExternalInsertionDiagram ExternalLabel InternalLabel E N S ≃
+      (Σ q : (Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel),
+        PairingOn (Fin (2 * E) ⊕ (Σ _ : ↥S, Fin 4))) :=
+    { toFun d := ⟨(d.externalLabel, d.vertexLabel), d.pairing.transport e⟩
+      invFun x := ⟨x.1.1, x.1.2, x.2.transport e.symm⟩
+      left_inv d := ExternalInsertionDiagram.ext rfl rfl
+        (PairingOn.transport_symm_transport d.pairing e)
+      right_inv := by
+        rintro ⟨⟨a, q⟩, P⟩
+        change (⟨(a, q), (P.transport e.symm).transport e⟩ :
+          Σ _ : (Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel),
+            PairingOn (Fin (2 * E) ⊕ (Σ _ : ↥S, Fin 4))) = ⟨(a, q), P⟩
+        rw [PairingOn.transport_symm_transport] }
+  exact f.trans (externalVertexDiagramEquiv (fun _ => Fin 4))
 
 end Common
 end SecondQuantization
