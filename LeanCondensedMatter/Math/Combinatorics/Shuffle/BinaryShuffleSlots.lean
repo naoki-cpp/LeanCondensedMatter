@@ -23,12 +23,12 @@ namespace BinaryShuffle
 
 /-- Split off the new left head, retaining the old tagged slots as the optional tail. -/
 private def leftStep (m n : ℕ) : Fin (m + 1) ⊕ Fin n ≃ Option (Fin m ⊕ Fin n) :=
-  (Equiv.sumCongr ((finSuccEquiv m).trans (Equiv.optionEquivSumPUnit (Fin m)))
+  (Equiv.sumCongr ((finSuccEquiv m).trans (Equiv.optionEquivSumPUnit.{0, 0} (Fin m)))
     (Equiv.refl (Fin n))).trans
-    ((Equiv.sumAssoc (Fin m) PUnit (Fin n)).trans
-      ((Equiv.sumCongr (Equiv.refl (Fin m)) (Equiv.sumComm PUnit (Fin n))).trans
-        ((Equiv.sumAssoc (Fin m) (Fin n) PUnit).symm.trans
-          (Equiv.optionEquivSumPUnit (Fin m ⊕ Fin n)).symm)))
+    ((Equiv.sumAssoc (Fin m) (PUnit : Type) (Fin n)).trans
+      ((Equiv.sumCongr (Equiv.refl (Fin m)) (Equiv.sumComm (PUnit : Type) (Fin n))).trans
+        ((Equiv.sumAssoc (Fin m) (Fin n) (PUnit : Type)).symm.trans
+          (Equiv.optionEquivSumPUnit.{0, 0} (Fin m ⊕ Fin n)).symm)))
 
 /-- The tagged local slots are equivalent to all ambient slots. -/
 def slotEquiv : ∀ {m n : ℕ}, BinaryShuffle m n → Fin m ⊕ Fin n ≃ Fin (m + n)
