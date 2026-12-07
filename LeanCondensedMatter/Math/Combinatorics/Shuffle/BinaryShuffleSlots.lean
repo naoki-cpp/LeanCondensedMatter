@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Order.Fin.Tuple
 
 set_option linter.style.header false
 
@@ -68,24 +69,16 @@ theorem rightSlot_consRight_succ {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n
 theorem leftSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictMono (leftSlot σ)
   | 0, 0, .nil => fun i => Fin.elim0 i
   | m + 1, n, .consLeft σ => by
-      intro i j hij
-      induction i using Fin.cases with
-      | zero =>
-          induction j using Fin.cases with
-          | zero => simp at hij
-          | succ j =>
-              simp only [leftSlot_consLeft_zero, leftSlot_consLeft_succ]
-              change 0 < (leftSlot σ j).val + 1
-              lia
-      | succ i =>
-          induction j using Fin.cases with
-          | zero => simp at hij
-          | succ j =>
-              have hbase : i < j := by simpa using hij
-              have h := leftSlot_strictMono σ hbase
-              simp only [leftSlot_consLeft_succ]
-              change (leftSlot σ i).val + 1 < (leftSlot σ j).val + 1
-              lia
+      rw [leftSlot]
+      apply Fin.strictMono_cons.mpr
+      constructor
+      · intro j
+        change 0 < (leftSlot σ j).val + 1
+        lia
+      · intro i j hij
+        have h := leftSlot_strictMono σ hij
+        change (leftSlot σ i).val + 1 < (leftSlot σ j).val + 1
+        lia
   | m, n + 1, .consRight σ => by
       intro i j hij
       have h := leftSlot_strictMono σ hij
@@ -103,24 +96,16 @@ theorem rightSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictM
       change (rightSlot σ i).val + 1 < (rightSlot σ j).val + 1
       lia
   | m, n + 1, .consRight σ => by
-      intro i j hij
-      induction i using Fin.cases with
-      | zero =>
-          induction j using Fin.cases with
-          | zero => simp at hij
-          | succ j =>
-              simp only [rightSlot_consRight_zero, rightSlot_consRight_succ]
-              change 0 < (rightSlot σ j).val + 1
-              lia
-      | succ i =>
-          induction j using Fin.cases with
-          | zero => simp at hij
-          | succ j =>
-              have hbase : i < j := by simpa using hij
-              have h := rightSlot_strictMono σ hbase
-              simp only [rightSlot_consRight_succ]
-              change (rightSlot σ i).val + 1 < (rightSlot σ j).val + 1
-              lia
+      rw [rightSlot]
+      apply Fin.strictMono_cons.mpr
+      constructor
+      · intro j
+        change 0 < (rightSlot σ j).val + 1
+        lia
+      · intro i j hij
+        have h := rightSlot_strictMono σ hij
+        change (rightSlot σ i).val + 1 < (rightSlot σ j).val + 1
+        lia
 
 /-- A left and a right local slot never occupy the same ambient position. -/
 theorem leftSlot_ne_rightSlot : ∀ {m n : ℕ} (σ : BinaryShuffle m n)
@@ -158,34 +143,16 @@ theorem leftSlot_ne_rightSlot : ∀ {m n : ℕ} (σ : BinaryShuffle m n)
           lia
 
 /-- Ambient slot occupied by a tagged left or right local slot. -/
-def slot {m n : ℕ} (σ : BinaryShuffle m n) : Fin m ⊕ Fin n → Fin (m + n)
-  | Sum.inl i => leftSlot σ i
-  | Sum.inr j => rightSlot σ j
-
-/-- The tagged-slot map of a binary shuffle is injective. -/
-theorem slot_injective {m n : ℕ} (σ : BinaryShuffle m n) : Function.Injective (slot σ) := by
-  intro x y h
-  cases x with
-  | inl i =>
-      cases y with
-      | inl j =>
-          cases (leftSlot_strictMono σ).injective h
-          rfl
-      | inr j =>
-          exact (leftSlot_ne_rightSlot σ i j h).elim
-  | inr i =>
-      cases y with
-      | inl j =>
-          exact (leftSlot_ne_rightSlot σ j i h.symm).elim
-      | inr j =>
-          cases (rightSlot_strictMono σ).injective h
-          rfl
+abbrev slot {m n : ℕ} (σ : BinaryShuffle m n) : Fin m ⊕ Fin n → Fin (m + n) :=
+  Sum.elim (leftSlot σ) (rightSlot σ)
 
 /-- The tagged local slots are equivalent to all ambient slots. -/
 noncomputable def slotEquiv {m n : ℕ} (σ : BinaryShuffle m n) :
     Fin m ⊕ Fin n ≃ Fin (m + n) :=
   Equiv.ofBijective (slot σ)
-    ((Fintype.bijective_iff_injective_and_card (slot σ)).2 ⟨slot_injective σ, by simp⟩)
+    ((Fintype.bijective_iff_injective_and_card (slot σ)).2
+      ⟨Sum.elim_injective.mpr ⟨(leftSlot_strictMono σ).injective,
+        (rightSlot_strictMono σ).injective, leftSlot_ne_rightSlot σ⟩, by simp⟩)
 
 /-- Forget the recursive presentation and retain only the ambient slot equivalence. -/
 noncomputable def toSlotShuffle {m n : ℕ} (σ : BinaryShuffle m n) : SlotShuffle m n where
