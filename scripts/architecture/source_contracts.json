@@ -14,7 +14,7 @@
         "LeanCondensedMatter/Math/Analysis.lean",
         "LeanCondensedMatter/Math/Combinatorics.lean",
         "LeanCondensedMatter/Crystal.lean",
-        "LeanCondensedMatter/Math/Permutation.lean",
+        "LeanCondensedMatter/Math/Combinatorics/Permutation.lean",
         "LeanCondensedMatter/QuantumMechanics.lean",
         "LeanCondensedMatter/Models/KronigPenney.lean",
         "LeanCondensedMatter/SecondQuantization.lean"

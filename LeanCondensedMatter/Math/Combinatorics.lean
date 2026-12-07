@@ -16,5 +16,5 @@ set_option linter.style.header false
 # Combinatorics
 
 Finite-index operations, finite-set decompositions, shuffles and their signs, incidence algebra, set partitions, cumulants,
-and perfect pairings. Exchange-weighted permutation theory is exposed separately by `Permutation`.
+and perfect pairings. Exchange-weighted permutation theory is exposed separately by `Combinatorics.Permutation` to keep the core umbrella independent of weighted permutation sums and trace-log identities.
 -/
