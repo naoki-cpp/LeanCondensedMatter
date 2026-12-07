@@ -40901,6 +40901,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (weight : ℝ → ℂ) (offset : ℝ → ℝ) (a b width δ C : ℝ),\n  a ≤ b →\n    0 < δ →\n      (∀ p ∈ Set.Icc a b, ‖weight p‖ ≤ C) →\n        (∀ p ∈ Set.Icc a b, δ ≤ |offset p|) →\n          ‖↑width * ∫ (p : ℝ) in a..b, weight p * (↑(offset p ^ 2 + width ^ 2))⁻¹‖ ≤ (b - a) * (|width| * C / δ ^ 2)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.norm_width_mul_integral_offShell_le",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+    "externalAxioms": [],
+    "docString": "A bounded complex weight separated from the pole has a width-linear integral bound.\nThe offset may be any real function; no nonzero-width or integrability assumption is needed. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_norm_le"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (offset broadening : ℝ), 0 ≤ broadening → 0 ≤ Lorentzian.spectralKernel offset broadening",
     "standardAxioms": [
       "Classical.choice",
@@ -71691,6 +71733,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero"
     ],
     "dependencies": [
+      "Lorentzian.norm_width_mul_integral_offShell_le",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_norm_le"
     ],
     "crossModuleDirectWrapper": false,
