@@ -21,42 +21,39 @@ namespace Finpartition
 
 variable {α R : Type*} [DecidableEq α] [CommRing R]
 
-/-- A unit-top weighted moment transform is injective on connected
-set functions whose empty-set values agree. -/
-theorem weightedMomentFromCumulant_injective
+/-- Unit-top weighted moments determine all nonempty connected weights. The empty-set
+connected value is invisible to the transform because partition blocks are nonempty. -/
+theorem eq_on_nonempty_of_weightedMomentFromCumulant_eq
     (w : ∀ S : Finset α, Finpartition S → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
     (κ κ' : Finset α → R)
-    (hEmpty : κ ∅ = κ' ∅)
-    (hMoments : ∀ S : Finset α,
+    (hMoments : ∀ S : Finset α, S ≠ ∅ →
       weightedMomentFromCumulant w κ S =
         weightedMomentFromCumulant w κ' S) :
-    κ = κ' := by
+    ∀ S : Finset α, S ≠ ∅ → κ S = κ' S := by
   classical
-  funext S
+  intro S
   refine Finset.strongInductionOn S ?_
-  intro S ih
-  by_cases hS : S = ∅
-  · simpa only [hS] using hEmpty
-  · have hprod (π : Finpartition S) (hne : π ≠ ⊤) :
-        partitionProduct κ π = partitionProduct κ' π := by
-      unfold partitionProduct
-      apply Finset.prod_congr rfl
-      intro B hB
-      exact ih B (part_ssubset_of_ne_top π hne hB)
-    have hrest :
-        (∑ π : {π : Finpartition S // π ≠ ⊤},
-          w S π.1 * partitionProduct κ π.1) =
-        (∑ π : {π : Finpartition S // π ≠ ⊤},
-          w S π.1 * partitionProduct κ' π.1) := by
-      apply Finset.sum_congr rfl
-      intro π _
-      rw [hprod π.1 π.2]
-    have hsource := hMoments S
-    rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS (hTop S),
-      weightedMomentFromCumulant_eq_sum_proper_add_top w κ' S hS (hTop S)] at hsource
-    rw [hrest] at hsource
-    exact add_left_cancel hsource
+  intro S ih hS
+  have hprod (π : Finpartition S) (hne : π ≠ ⊤) :
+      partitionProduct κ π = partitionProduct κ' π := by
+    unfold partitionProduct
+    apply Finset.prod_congr rfl
+    intro B hB
+    exact ih B (part_ssubset_of_ne_top π hne hB) (π.ne_bot hB)
+  have hrest :
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ π.1) =
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ' π.1) := by
+    apply Finset.sum_congr rfl
+    intro π _
+    rw [hprod π.1 π.2]
+  have hsource := hMoments S hS
+  rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS (hTop S),
+    weightedMomentFromCumulant_eq_sum_proper_add_top w κ' S hS (hTop S),
+    hrest] at hsource
+  exact add_left_cancel hsource
 
 /-- Recursive inverse of a unit-top partition-weighted moment transform.
 The empty-set connected contribution is set to zero; the corresponding
@@ -139,11 +136,12 @@ theorem weightedCumulantFromMoment_eq_of_moment_eq
     (hMoments : ∀ S : Finset α, M S = weightedMomentFromCumulant w κ S) :
     weightedCumulantFromMoment w M = κ := by
   have hEmpty : M ∅ = 1 := by rw [hMoments ∅, weightedMomentFromCumulant_empty, hTop]
-  apply weightedMomentFromCumulant_injective w hTop
-  · rw [weightedCumulantFromMoment_empty, hκ]
-  · intro S
-    exact (weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop hEmpty S).trans
-      (hMoments S)
+  funext S
+  by_cases hS : S = ∅
+  · rw [hS, weightedCumulantFromMoment_empty, hκ]
+  · exact eq_on_nonempty_of_weightedMomentFromCumulant_eq w hTop _ _
+      (fun T _ => (weightedMomentFromCumulant_weightedCumulantFromMoment
+        w M hTop hEmpty T).trans (hMoments T)) S hS
 
 /-- The inverse weighted moment transform commutes with multiplication by element weights. -/
 theorem weightedCumulantFromMoment_mul_elementWeights
