@@ -106,12 +106,12 @@ theorem ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram
     HasNoVacuumComponent d.externalBearingDiagram.vertexGraph := by
   classical
   intro v
-  let T := d.externallySupportedInteractionPart
-  let h : T ⊆ S := d.externallySupportedInteractionPart_subset
+  let T := (externallySupportedInteractionPart d.vertexGraph)
+  let h : T ⊆ S := (externallySupportedInteractionPart_subset d.vertexGraph)
   let ext := d.externalBearingDiagram
   let vac := d.vacuumDiagram
   let vS : ↥S := ⟨v.1, h v.2⟩
-  obtain ⟨e, he⟩ := (d.mem_externallySupportedInteractionPart vS).1 v.2
+  obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart d.vertexGraph vS).1 v.2
   have hreach : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) :=
     (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).1 he
   refine ⟨e, ?_⟩
@@ -128,16 +128,16 @@ theorem ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (hext : HasNoVacuumComponent ext.vertexGraph) :
-    (ExternalInsertionDiagram.ofSlotSplit h ext vac).externallySupportedInteractionPart = T := by
+    externallySupportedInteractionPart (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph = T := by
   classical
   let d := ExternalInsertionDiagram.ofSlotSplit h ext vac
   apply Finset.Subset.antisymm
   · intro v hv
     by_contra hvT
-    have hvS : v ∈ S := d.externallySupportedInteractionPart_subset hv
+    have hvS : v ∈ S := (externallySupportedInteractionPart_subset d.vertexGraph) hv
     let vS : ↥S := ⟨v, hvS⟩
     let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨hvS, hvT⟩⟩
-    obtain ⟨e, he⟩ := (d.mem_externallySupportedInteractionPart vS).1 hv
+    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart d.vertexGraph vS).1 hv
     have hr : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) :=
       (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).1 he
     apply SimpleGraph.not_reachable_sum_inl_inr
@@ -156,7 +156,7 @@ theorem ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit
     have hr : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) := by
       simpa [d, supportSlotVertexEquiv] using
         (supportSlotVertex_reachable_iff h ext vac (Sum.inl e) (Sum.inr vT)).2 he
-    apply (d.mem_externallySupportedInteractionPart vS).2
+    apply (mem_externallySupportedInteractionPart d.vertexGraph vS).2
     exact ⟨e, (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).2 hr⟩
 
 /-- The inclusion of a quartic vacuum vertex into the ambient interaction sector. -/
@@ -341,10 +341,10 @@ noncomputable def slotSplitVacuumComponentEquiv
         have hwNot : (w : Fin N) ∉ T := by
           intro hwT
           let d := ExternalInsertionDiagram.ofSlotSplit h ext vac
-          have hm : w.1 ∈ d.externallySupportedInteractionPart := by
+          have hm : w.1 ∈ (externallySupportedInteractionPart d.vertexGraph) := by
             rw [ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit h ext vac hext]
             exact hwT
-          have hmeet := (d.mem_externallySupportedInteractionPart w).1 hm
+          have hmeet := (mem_externallySupportedInteractionPart d.vertexGraph w).1 hm
           have hBlocks : B.1.1 = d.vertexGraph.componentBlock (Sum.inr w) :=
             ((d.vertexGraph.componentBlock_eq_iff_mem B.1.2 _).2 hxB).symm
           exact ((mem_vacuumComponentParts d.vertexGraph B.1).1 B.2)
