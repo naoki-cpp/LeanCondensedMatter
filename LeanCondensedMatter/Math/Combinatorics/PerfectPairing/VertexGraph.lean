@@ -151,7 +151,7 @@ theorem PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
 
 /-- Each local pairing graph embeds as an induced graph in the assembly of
 independent fiber pairings. This needs only compatible incidence maps. -/
-noncomputable def PairingOn.vertexGraph_sigmaCongrRight_transportEmbedding
+noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
     {ι A U : Type*} {L V : ι → Type*}
     (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
     (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
