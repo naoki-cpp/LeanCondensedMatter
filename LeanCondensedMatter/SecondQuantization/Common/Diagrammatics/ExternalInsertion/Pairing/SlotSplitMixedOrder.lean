@@ -200,7 +200,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
     apply congrArg vac.pairing.transport
     apply Equiv.ext
     intro z
-    simp [right, e, FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv]
+    simp only [Nat.reduceMul, Equiv.trans_apply, Equiv.sigmaEquivProd_symm_apply]
     have hz := (FiniteIndex.evenBlockFinsetEquiv 2 S).apply_symm_apply
       (order (ofLex z).1, (ofLex z).2)
     exact ⟨congrArg Prod.fst hz, congrArg Prod.snd hz⟩
