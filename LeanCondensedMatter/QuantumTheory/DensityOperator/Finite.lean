@@ -1,8 +1,6 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Purity
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
