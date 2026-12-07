@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedEvolution
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 
 set_option linter.style.header false
 
@@ -92,7 +92,7 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
         (AlgebraicFock.occupationConjugate
           (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
           (AlgebraicFock.dGamma ((Mode →₀ ℂ)) (Finsupp.matrixUnit i j)))) = _
-    rw [occupationConjugate_dGamma_matrixUnit]
+    rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit]
     simpa [Common.gibbsExpectation, Common.finiteGibbsExpectation,
       Common.finiteGibbsExpectationLinearMap, ρ, ContinuousLinearMap.mul_def] using
       (Common.finiteGibbsExpectation_eq_completed_of_algebraicCore

@@ -111,7 +111,9 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     (AlgebraicFock.occupationConjugate
       (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
       (AlgebraicFock.dGamma ((Mode →₀ ℂ)) D)) = _ at h
-  rw [Lattice.occupationConjugate_dGamma_diagonalOperator,
+  rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator
+    Finsupp.basisSingleOne D (fun i => (ε i : ℂ))
+    (fun i => Finsupp.diagonalOperator_single _ i),
     Common.finiteGibbsExpectation_eq_sum] at h
   apply Complex.ofReal_injective
   rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
