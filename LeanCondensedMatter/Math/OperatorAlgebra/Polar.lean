@@ -26,10 +26,8 @@ private theorem norm_cfcAbs_apply_eq (T : H →L[ℂ] H) (x : H) :
     ‖CFC.abs T x‖ = ‖T x‖ := by
   have h : (ContinuousLinearMap.adjoint (CFC.abs T)).comp (CFC.abs T) =
       (ContinuousLinearMap.adjoint T).comp T := by
-    change ContinuousLinearMap.adjoint (CFC.abs T) * CFC.abs T =
-      ContinuousLinearMap.adjoint T * T
-    rw [(CFC.abs_nonneg T).isSelfAdjoint.adjoint_eq, CFC.abs_mul_abs,
-      ContinuousLinearMap.star_eq_adjoint]
+    change star (CFC.abs T) * CFC.abs T = star T * T
+    rw [(CFC.abs_nonneg T).isSelfAdjoint.star_eq, CFC.abs_mul_abs]
   rw [apply_norm_eq_sqrt_inner_adjoint_left (CFC.abs T),
     apply_norm_eq_sqrt_inner_adjoint_left T, h]
 
@@ -38,7 +36,7 @@ private theorem norm_cfcAbs_apply_eq (T : H →L[ℂ] H) (x : H) :
 theorem exists_leftPolarFactor (T : H →L[ℂ] H) :
     ∃ U : H →L[ℂ] H,
       U * CFC.abs T = T ∧
-      ContinuousLinearMap.adjoint U * T = CFC.abs T ∧
+      star U * T = CFC.abs T ∧
       ‖U‖ ≤ 1 := by
   let A : H →L[ℂ] H := CFC.abs T
   let R : Submodule ℂ H := LinearMap.range A.toLinearMap
@@ -79,7 +77,7 @@ theorem exists_leftPolarFactor (T : H →L[ℂ] H) :
     rw [LinearMap.extendOfIsometry_eq f.toLinearMap hj_dense hf_norm y]
     simpa [f, y] using
       LinearMap.compLeftInverse_apply_of_bdd T.toLinearMap A.toLinearMap hbound x (A x) rfl
-  have hUU : ContinuousLinearMap.adjoint U * U = C.starProjection := by
+  have hUU : star U * U = C.starProjection := by
     change
       (ContinuousLinearMap.adjoint (V.toContinuousLinearMap.comp C.orthogonalProjectionOnto)).comp
           (V.toContinuousLinearMap.comp C.orthogonalProjectionOnto) =
@@ -92,7 +90,7 @@ theorem exists_leftPolarFactor (T : H →L[ℂ] H) :
     apply ContinuousLinearMap.ext
     intro x
     rfl
-  have hright : ContinuousLinearMap.adjoint U * T = A := by
+  have hright : star U * T = A := by
     rw [← hleft, ← mul_assoc, hUU]
     apply ContinuousLinearMap.ext
     intro x
@@ -108,7 +106,7 @@ theorem exists_leftPolarFactor (T : H →L[ℂ] H) :
 /-- The diagonal of the operator absolute value is the absolute pairing with a left polar factor. -/
 theorem diagonalExpectationValue_abs_eq_norm_inner_left_of_polar
     {T : H →L[ℂ] H} (U : H →L[ℂ] H)
-    (hU : ContinuousLinearMap.adjoint U * T = CFC.abs T) (x : H) :
+    (hU : star U * T = CFC.abs T) (x : H) :
     diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint x =
       ‖inner ℂ (U x) (T x)‖ := by
   have hdiag :
