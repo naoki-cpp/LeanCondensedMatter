@@ -37,7 +37,7 @@ noncomputable def occupationEquiv (b : Module.Basis Mode ℂ 𝓗₁) :
 @[simp]
 theorem occupationEquiv_basisState (b : Module.Basis Mode ℂ 𝓗₁) (n : Occupation Mode) :
     occupationEquiv b (basisState n) = b.ExteriorAlgebra n := by
-  simpa [occupationEquiv, basisState, Common.basisState] using
+  simpa [occupationEquiv, basisState] using
     (b.ExteriorAlgebra.repr_symm_single_one n)
 
 /-- Exterior-algebra basis vectors return to the corresponding occupation basis vectors. -/

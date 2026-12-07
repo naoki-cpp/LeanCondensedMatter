@@ -199,17 +199,17 @@ theorem matrixCoeff_annihilate (i : Mode) (m n : Occupation Mode) :
 /-- **The vacuum cannot be annihilated at any mode.** -/
 @[simp]
 theorem annihilate_fockVacuum (i : Mode) :
-    annihilate i (fockVacuum : OccupationFock Mode) = 0 :=
+    annihilate i (basisState (vacuum : Occupation Mode)) = 0 :=
   annihilate_basisState_of_not_mem (Finset.notMem_empty i)
 
 /-- **Creating a particle in the vacuum** produces the single-particle basis state at mode `i`,
 with sign `1` (no modes precede an empty occupation). -/
 @[simp]
 theorem create_fockVacuum (i : Mode) :
-    create i (fockVacuum : OccupationFock Mode) =
+    create i (basisState (vacuum : Occupation Mode)) =
       basisState ({i} : Occupation Mode) := by
   have hnotmem : i ∉ (vacuum : Occupation Mode) := Finset.notMem_empty i
-  rw [fockVacuum, create_basisState_of_not_mem hnotmem, fermionSign_vacuum, Int.cast_one,
+  rw [create_basisState_of_not_mem hnotmem, fermionSign_vacuum, Int.cast_one,
     one_smul, insertOccupation, vacuum]
   congr 1
 

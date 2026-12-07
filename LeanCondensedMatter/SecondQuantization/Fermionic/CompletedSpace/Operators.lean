@@ -156,8 +156,8 @@ theorem completedCreate_comp_algebraicToCompleted (i : Mode) :
   rw [algebraicToCompleted_basisState' n]
   by_cases hi : i ∈ n
   · simp [create_basisState_of_mem hi, completedCreate_basisState_of_mem hi]
-  · simp [create_basisState_of_not_mem hi, completedCreate_basisState_of_not_mem hi,
-      fermionPhase, algebraicToCompleted_basisState']
+  · simp only [create_basisState_of_not_mem hi, completedCreate_basisState_of_not_mem hi,
+      map_smul, fermionPhase, algebraicToCompleted_basisState']
 
 /-- Completed annihilation agrees with algebraic annihilation on every finite-support vector. -/
 theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
@@ -169,8 +169,8 @@ theorem completedAnnihilate_comp_algebraicToCompleted (i : Mode) :
     algebraicToCompleted (annihilate i (basisState n))
   rw [algebraicToCompleted_basisState' n]
   by_cases hi : i ∈ n
-  · simp [annihilate_basisState_of_mem hi, completedAnnihilate_basisState_of_mem hi,
-      fermionPhase, algebraicToCompleted_basisState']
+  · simp only [annihilate_basisState_of_mem hi, completedAnnihilate_basisState_of_mem hi,
+      map_smul, fermionPhase, algebraicToCompleted_basisState']
   · simp [annihilate_basisState_of_not_mem hi, completedAnnihilate_basisState_of_not_mem hi]
 
 /-- Completed creation and annihilation are Hilbert adjoints for arbitrary mode types. -/

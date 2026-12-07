@@ -32,12 +32,7 @@ def vacuum : Occupation Mode := 0
 abbrev FockSpace (Mode : Type*) :=
   Common.AlgebraicFock (Occupation Mode)
 
-/-- The basis vector corresponding to occupation state `n`. -/
-noncomputable def basisState (n : Occupation Mode) : FockSpace Mode :=
-  Common.basisState n
-
-/-- The basis vector of the zero-occupation state. -/
-noncomputable def fockVacuum : FockSpace Mode := basisState vacuum
+export Common (basisState)
 
 /-- The shared occupation-basis interface for bosonic occupation states. -/
 instance occupationBasis : Common.OccupationBasis Mode (Occupation Mode) where

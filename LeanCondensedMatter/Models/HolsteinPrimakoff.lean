@@ -215,7 +215,7 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
   apply LinearMap.eqOn_span
     (s := (fun n : Occupation Mode => basisState n) '' {n | n i ≤ twiceSpin})
     ?_ (by simpa only [physicalSubspace, Finsupp.supported_eq_span_single,
-      basisState, Common.basisState] using hψ)
+      basisState] using hψ)
   rintro _ ⟨n, hn, rfl⟩
   simp only [ScalarExchange.zetaCommutator_apply,
     spinPlus_spinMinus_basisState hbar twiceSpin i n hn,
@@ -235,8 +235,9 @@ theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
     (spinPlus hbar twiceSpin i) (basisState n) =
       (hbar : ℂ) • spinPlus hbar twiceSpin i (basisState n)
   by_cases hz : n i = 0
-  · simp [ScalarExchange.zetaCommutator_apply, spinPlus_basisState_of_zero,
-      spinZ_basisState, hz]
+  · simp only [ScalarExchange.zetaCommutator_apply,
+      spinPlus_basisState_of_zero hbar twiceSpin i n hz, map_zero,
+      spinZ_basisState, map_smul, smul_zero, sub_zero]
   · simp only [ScalarExchange.zetaCommutator_apply, spinPlus_basisState,
       spinZ_basisState, map_smul, removeOccupation_apply_same,
       smul_smul]
