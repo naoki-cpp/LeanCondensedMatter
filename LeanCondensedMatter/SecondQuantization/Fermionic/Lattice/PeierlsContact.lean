@@ -4,7 +4,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 set_option linter.style.header false
 
 /-!
-# Bounded Peierls current variation and contact response
+# Bounded Peierls bond currents, contacts, and adjoints
 
 For one oriented link, the Peierls Hamiltonian satisfies
 
@@ -20,7 +20,8 @@ J(A) = -∂ₐ H(A) = J₀ + A J₁ + O(A²),
 
 where `J₁ = -∂ₐ² H(0)`. The one-particle operators and their algebraic derivatives are provided by
 `QuantumTheory.PeierlsLattice`. This module transports them through the canonical finite-lattice
-bounded one-body realization.
+bounded one-body realization. Hermitian hopping amplitudes and real physical parameters
+make the zero-source current self-adjoint.
 
 The source derivative remains complexified and algebraic. Observable-variation response
 theorems consuming the resulting current and contact operators live downstream in
@@ -28,8 +29,6 @@ theorems consuming the resulting current and contact operators live downstream i
 -/
 
 noncomputable section
-
-
 
 namespace SecondQuantization
 namespace Fermionic
@@ -114,6 +113,34 @@ theorem boundedBondContact_siteCovariance
     Φ (boundedBondContact K ℏ q x y) = boundedBondContact K ℏ q (e x) (e y) := by
   simp only [boundedBondContact, LocallyFiniteOperator.oneParticleBondContact,
     map_add, map_smul, hUnit, hK]
+
+/-- Expand the bounded bond current directly by linearity of second quantization. -/
+theorem boundedBondCurrent_eq_matrixUnit
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
+    boundedBondCurrent ℏ q K x y =
+      peierlsCoupling ℏ q •
+        (K.amplitude x y • boundedDgammaMatrixUnit x y -
+          K.amplitude y x • boundedDgammaMatrixUnit y x) := by
+  rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y]
+  change boundedOneBodyOperator
+    (peierlsCoupling ℏ q •
+      (K.amplitude x y • Finsupp.matrixUnit x y -
+        K.amplitude y x • Finsupp.matrixUnit y x)) = _
+  rw [map_smul, map_sub, map_smul, map_smul]
+  rfl
+
+/-- Physical real parameters automatically give a self-adjoint bounded bond current. -/
+theorem isSelfAdjoint_boundedBondCurrent_ofReal
+    (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes)
+    (ℏ q : ℝ) (x y : Site) :
+    IsSelfAdjoint (boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y) := by
+  rw [isSelfAdjoint_iff, boundedBondCurrent_eq_matrixUnit]
+  simp only [star_smul, star_sub, star_boundedDgammaMatrixUnit, hK x y, hK y x]
+  have hc : star (peierlsCoupling (ℏ : ℂ) (q : ℂ)) =
+      -peierlsCoupling (ℏ : ℂ) (q : ℂ) := by
+    simp [peierlsCoupling]
+    ring
+  rw [hc, neg_smul, ← smul_neg, neg_sub]
 
 end Bounded
 
