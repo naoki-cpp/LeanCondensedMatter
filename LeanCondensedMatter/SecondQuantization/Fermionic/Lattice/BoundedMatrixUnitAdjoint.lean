@@ -49,13 +49,13 @@ noncomputable def boundedDgammaMatrixUnit (x y : Site) :
 /-- The bounded matrix-unit realization is the finite-Hilbert creation-annihilation bilinear. -/
 theorem boundedDgammaMatrixUnit_eq_create_comp_annihilate (x y : Site) :
     boundedDgammaMatrixUnit x y =
-      (finiteHilbertCreate x).comp (finiteHilbertAnnihilate y) := by
+      finiteHilbertCreate x * finiteHilbertAnnihilate y := by
   change Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
         (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y))) = _
   rw [occupationConjugate_dGamma_matrixUnit,
     finiteHilbertCreate, finiteHilbertAnnihilate]
-  simpa only [← Module.End.mul_eq_comp, ← ContinuousLinearMap.mul_def] using
+  simpa only [← Module.End.mul_eq_comp] using
     map_mul (Common.finiteHilbertOperatorAlgEquiv (Config := Occupation Site))
       (create x) (annihilate y)
 
@@ -103,9 +103,6 @@ theorem star_boundedDgammaMatrixUnit (x y : Site) :
     star (boundedDgammaMatrixUnit x y) = boundedDgammaMatrixUnit y x := by
   rw [boundedDgammaMatrixUnit_eq_create_comp_annihilate,
     boundedDgammaMatrixUnit_eq_create_comp_annihilate]
-  change
-    star (finiteHilbertCreate x * finiteHilbertAnnihilate y) =
-      finiteHilbertCreate y * finiteHilbertAnnihilate x
   rw [star_mul, star_finiteHilbertAnnihilate, star_finiteHilbertCreate]
 
 /-- A Hermitian finite one-particle coefficient matrix lifts to a self-adjoint

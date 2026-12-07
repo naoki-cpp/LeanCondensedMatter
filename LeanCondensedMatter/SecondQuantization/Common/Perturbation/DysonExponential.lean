@@ -83,20 +83,7 @@ private theorem continuousInteractionPicture_mul_dysonExponentialCandidate
           NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))) := by
   rw [continuousInteractionPicture_eq_conj, dysonExponentialCandidate,
     ← continuousDiagonalEvolution_eq_exp energy τ]
-  change
-    (continuousDiagonalEvolution energy τ *
-      (finiteContinuousOperatorAlgEquiv V * continuousDiagonalEvolution energy (-τ))) *
-      (continuousDiagonalEvolution energy τ *
-        NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))) =
-    continuousDiagonalEvolution energy τ *
-      (finiteContinuousOperatorAlgEquiv V *
-        NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)))
-  have hinv :
-      continuousDiagonalEvolution energy (-τ) *
-        continuousDiagonalEvolution energy τ = 1 := by
-    change (continuousDiagonalEvolution energy (-τ)).comp
-      (continuousDiagonalEvolution energy τ) = 1
-    exact continuousDiagonalEvolution_neg_comp energy τ
+  have hinv := continuousDiagonalEvolution_neg_comp energy τ
   calc
     _ = continuousDiagonalEvolution energy τ * finiteContinuousOperatorAlgEquiv V *
         (continuousDiagonalEvolution energy (-τ) *
@@ -204,13 +191,7 @@ theorem continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp
       NormedSpace.exp ((-β) • continuousInteractingHamiltonian energy V lam) := by
   rw [dysonEvolution_eq_ordered_exp energy V hβ lam]
   rw [← continuousDiagonalEvolution_eq_exp energy β]
-  have hinv :
-      continuousDiagonalEvolution energy (-β) *
-        continuousDiagonalEvolution energy β = 1 := by
-    change (continuousDiagonalEvolution energy (-β)).comp
-      (continuousDiagonalEvolution energy β) = 1
-    exact continuousDiagonalEvolution_neg_comp energy β
-  rw [← mul_assoc, hinv, one_mul]
+  rw [← mul_assoc, continuousDiagonalEvolution_neg_comp, one_mul]
   congr 1
   simp [smul_neg, neg_smul]
 
