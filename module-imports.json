@@ -6485,7 +6485,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0
     },
@@ -6495,16 +6495,6 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/HermitianBondCurrent.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0
     },
@@ -6525,7 +6515,6 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricPeierls",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0
@@ -6723,7 +6712,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimer.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit"
       ],

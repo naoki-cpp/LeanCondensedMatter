@@ -39469,52 +39469,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : LocallyFiniteOperator ℂ Site) (x y : Site),\n  K.boundedBondOperator x y =\n    K.amplitude x y • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y -\n      K.amplitude y x • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit y x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LocallyFiniteOperator.boundedBondOperator_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
-    "externalAxioms": [],
-    "docString": "Expand the bounded oriented hopping difference into bounded matrix units. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LocallyFiniteOperator.star_boundedBondOperator",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_eq_matrixUnits",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_zero_hopping"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LocallyFiniteOperator.star_boundedBondOperator",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_eq_matrixUnits",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_zero_hopping"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Site : Type u_1} [inst : DecidableEq Site] (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site),\n  HasAlgebraicDerivAt (K.peierlsBondCurrentOperator ℏ q x y) (K.oneParticleBondContact ℏ q x y) 0",
     "standardAxioms": [
       "Classical.choice",
@@ -39871,51 +39825,6 @@
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
     ],
     "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : LocallyFiniteOperator ℂ Site),\n  K.HasHermitianAmplitudes → ∀ (x y : Site), star (K.boundedBondOperator x y) = -K.boundedBondOperator x y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LocallyFiniteOperator.star_boundedBondOperator",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
-    "externalAxioms": [],
-    "docString": "Under Hermitian hopping amplitudes, the oriented hopping difference is skew-adjoint. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal"
-    ],
-    "dependencies": [
-      "LocallyFiniteOperator.boundedBondOperator_eq",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146404,7 +146313,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ)\n  (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y =\n    QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • K.boundedBondOperator x y",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ)\n  (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y =\n    QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •\n      (K.amplitude x y • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y -\n        K.amplitude y x • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit y x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146416,10 +146325,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_peierlsCoupling_smul",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
+    "name": "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
     "externalAxioms": [],
-    "docString": "The bounded current is the pure-imaginary Peierls coefficient times the bounded oriented\nhopping difference. ",
+    "docString": "Expand the bounded bond current directly by linearity of second quantization. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -146428,7 +146337,9 @@
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_eq_matrixUnits",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_zero_hopping"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator_oneParticleBondCurrent"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -147117,6 +147028,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit",
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent_zero",
@@ -147128,12 +147040,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit",
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147559,7 +147472,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.HermitianBondCurrent",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact",
     "externalAxioms": [],
     "docString": "Physical real parameters automatically give a self-adjoint bounded bond current. ",
     "directWrapperTargetModule": null,
@@ -147569,8 +147482,8 @@
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_selfAdjoint"
     ],
     "dependencies": [
-      "LocallyFiniteOperator.star_boundedBondOperator",
-      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_peierlsCoupling_smul"
+      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit",
+      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -147744,7 +147657,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LocallyFiniteOperator.star_boundedBondOperator",
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_selfAdjoint"
     ],
@@ -147756,7 +147669,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LocallyFiniteOperator.star_boundedBondOperator",
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_selfAdjoint"
     ],
@@ -148752,7 +148665,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_peierlsCoupling_smul"
+      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -149164,8 +149077,7 @@
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero"
     ],
     "dependencies": [
-      "LocallyFiniteOperator.boundedBondOperator_eq",
-      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_peierlsCoupling_smul"
+      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -149289,8 +149201,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LocallyFiniteOperator.boundedBondOperator_eq",
-      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_peierlsCoupling_smul"
+      "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
