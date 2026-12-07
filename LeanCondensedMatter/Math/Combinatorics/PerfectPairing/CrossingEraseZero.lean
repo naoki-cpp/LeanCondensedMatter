@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
 import Mathlib.Data.Finset.Prod
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -159,61 +160,22 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
       obtain ⟨hpqmem, -, -, -⟩ := hpq
       have hpartner : pairing.partner pq.1 = pq.2 := ((pairing.mem_pairs_iff pq.1 pq.2).1 hpqmem).2
       exact Prod.ext rfl hpartner
-  set A : Finset (Fin (2 * (n + 1))) := D.filter (fun k => k < pairing.partner k) with hA
-  set B : Finset (Fin (2 * (n + 1))) := D.filter (fun k => pairing.partner k < k) with hB
-  have hsplitD : D = A ∪ B := by
-    ext k
-    simp only [hA, hB, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · intro hk
-      rcases lt_trichotomy k (pairing.partner k) with h | h | h
-      · exact Or.inl ⟨hk, h⟩
-      · exact absurd h.symm (pairing.partner_ne k)
-      · exact Or.inr ⟨hk, h⟩
-    · rintro (⟨hk, -⟩ | ⟨hk, -⟩) <;> exact hk
-  have hdisjAB : Disjoint A B := by
-    rw [Finset.disjoint_left]
-    intro k hkA hkB
-    exact absurd (Finset.mem_filter.mp hkA).2 (not_lt.mpr (Finset.mem_filter.mp hkB).2.le)
-  have hAB : A.card = B.card := by
-    apply Finset.card_bij' (fun k _ => pairing.partner k) (fun k _ => pairing.partner k)
-    · intro k hk
-      simp only [hA, Finset.mem_filter] at hk
-      obtain ⟨hkD, hklt⟩ := hk
-      simp only [hB, Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · simp only [hD, hI, Finset.mem_filter, Finset.mem_Ioo] at hkD ⊢
-        obtain ⟨⟨h1, h2⟩, h3⟩ := hkD
-        exact ⟨⟨h1.trans hklt, h3⟩, by rw [pairing.partner_partner]; exact h2⟩
-      · rw [pairing.partner_partner]
-        exact hklt
-    · intro k hk
-      simp only [hB, Finset.mem_filter] at hk
-      obtain ⟨hkD, hklt⟩ := hk
-      simp only [hA, Finset.mem_filter]
-      refine ⟨?_, ?_⟩
-      · simp only [hD, hI, Finset.mem_filter, Finset.mem_Ioo] at hkD ⊢
-        obtain ⟨⟨h1, h2⟩, h3⟩ := hkD
-        have hpos : (0 : Fin (2 * (n + 1))) < pairing.partner k :=
-          lt_of_le_of_ne (Fin.zero_le _)
-            (Ne.symm (hpartner_ne0 k (Finset.mem_Ioo.mpr ⟨h1, h2⟩)))
-        exact ⟨⟨hpos, h3⟩, by rw [pairing.partner_partner]; exact h2⟩
-      · rw [pairing.partner_partner]
-        exact hklt
-    · intro k _
-      exact pairing.partner_partner k
-    · intro k _
-      exact pairing.partner_partner k
-  have hDcard : D.card = 2 * A.card := by
-    rw [hsplitD, Finset.card_union_of_disjoint hdisjAB, hAB]
-    ring
+  have hD_even : Even D.card := by
+    apply pairing.even_card_of_partner_mem
+    intro k hk
+    have hkI : k ∈ I := (Finset.mem_filter.mp hk).1
+    have hpos : (0 : Fin (2 * (n + 1))) < pairing.partner k :=
+      lt_of_le_of_ne (Fin.zero_le _) (Ne.symm (hpartner_ne0 k hkI))
+    simp only [hD, hI, Finset.mem_filter, Finset.mem_Ioo] at hk ⊢
+    obtain ⟨⟨_, hkj⟩, hpj⟩ := hk
+    exact ⟨⟨hpos, hpj⟩, by rw [pairing.partner_partner]; exact hkj⟩
   have hIcard : I.card = D.card + C.card := by
     rw [hsplitI, Finset.card_union_of_disjoint hdisjDC]
   have hIcard' : I.card = pairing.interveningPositionCount := by
     rw [hI, Fin.card_Ioo, Pairing.interveningPositionCount, hj]
     simp
-  have hfinal : pairing.interveningPositionCount = 2 * A.card + pairing.crossingsWithFirstPair := by
-    rw [← hIcard', hIcard, hDcard, hCcard]
+  obtain ⟨k, hk⟩ := hD_even
+  rw [← hIcard', hIcard, hCcard, hk]
   omega
 
 end Combinatorics
