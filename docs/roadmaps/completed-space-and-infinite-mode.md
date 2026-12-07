@@ -157,7 +157,7 @@ An ordered number-conserving quartic vertex is also defined as the exact domain-
 `a† a† a a` of four completed ladder `LinearPMap` operators. A finite family of such vertices now
 has the canonical common intersection domain, which contains the algebraic finite-support core and
 is therefore dense. The corresponding finite completed quartic interaction is a `LinearPMap` sum on
-that domain and agrees there on the algebraic core with `Common.quarticInteractionOn`. These exact
+that domain and agrees there on the algebraic core with `Common.fieldInteractionOn` specialized to quartic legs. These exact
 domains have not yet been replaced by closed-form weighted `ℓ²` descriptions.
 
 ## Finite-mode fermionic compatibility

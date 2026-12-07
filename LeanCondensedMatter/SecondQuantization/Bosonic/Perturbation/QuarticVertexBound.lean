@@ -1,4 +1,5 @@
-import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.QuarticInteraction
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import Mathlib.Analysis.Complex.Norm
 
 set_option linter.style.header false
@@ -23,10 +24,10 @@ variable {Mode : Type*}
 /-- Explicit four-ladder composition, for coordinate calculations on a quartic vertex. -/
 private theorem quarticVertexOperator_eq_comp
     (q : QuarticVertexLabel Mode) :
-    quarticVertexOperator q =
+    fieldVertexOperator create annihilate quarticLocalLeg q =
       (create (q.creationModes 0)).comp
         ((create (q.creationModes 1)).comp ((annihilate (q.annihilationModes 1)).comp (annihilate (q.annihilationModes 0)))) := by
-  simp [quarticVertexOperator, fieldVertexOperator, orderedOperatorProduct, quarticLocalLeg,
+  simp [fieldVertexOperator, orderedOperatorProduct, quarticLocalLeg,
     NumberConservingVertexLabel.localLeg_two, List.ofFn_succ, Module.End.mul_eq_comp,
     Module.End.one_eq_id]
 
@@ -50,11 +51,12 @@ private theorem sqrt_four_mul_le_sq {a b c d R : ℝ}
 `(N + 2)^2`, where `N` is the total occupation of the input basis state. -/
 theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
     (n : Occupation Mode) :
-    ‖Common.matrixCoeff (quarticVertexOperator q) n n‖ ≤ ((particleNumber n : ℝ) + 2) ^ 2 := by
+    ‖Common.matrixCoeff (fieldVertexOperator create annihilate quarticLocalLeg q) n n‖ ≤
+      ((particleNumber n : ℝ) + 2) ^ 2 := by
   classical
   by_cases h1 : n (q.annihilationModes 0) = 0
   · rw [Common.matrixCoeff]
-    change ‖(quarticVertexOperator q (basisState n)) n‖ ≤ _
+    change ‖(fieldVertexOperator create annihilate quarticLocalLeg q (basisState n)) n‖ ≤ _
     simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
     rw [annihilate_basisState_of_zero h1]
     simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
@@ -64,7 +66,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
       simpa [n1] using particleNumber_removeOccupation_of_pos h1
     by_cases h2 : n1 (q.annihilationModes 1) = 0
     · rw [Common.matrixCoeff]
-      change ‖(quarticVertexOperator q (basisState n)) n‖ ≤ _
+      change ‖(fieldVertexOperator create annihilate quarticLocalLeg q (basisState n)) n‖ ≤ _
       simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
       rw [annihilate_basisState_of_pos h1, map_smul]
       change ‖(create (q.creationModes 0)
@@ -109,7 +111,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
                   (Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ) : ℂ))) = (r : ℂ) := by
         norm_cast
         simp [r]
-      have haction : quarticVertexOperator q (basisState n) =
+      have haction : fieldVertexOperator create annihilate quarticLocalLeg q (basisState n) =
           (r : ℂ) • basisState n4 := by
         simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
         rw [annihilate_basisState_of_pos h1, map_smul]
