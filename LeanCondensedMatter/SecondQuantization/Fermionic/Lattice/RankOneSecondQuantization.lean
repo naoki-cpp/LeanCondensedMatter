@@ -66,37 +66,6 @@ theorem occupationConjugate_dGamma_matrixUnit (x y : Site) :
   rw [← hx, ← hy, AlgebraicFock.occupationConjugate_create,
     AlgebraicFock.occupationConjugate_annihilateDual]
 
-/-- Second quantization of a diagonal one-particle operator sums its coefficients over the
-occupied modes. Real coefficients give the occupation-energy free Hamiltonian. -/
-theorem occupationConjugate_dGamma_diagonalOperator [Finite Site] (a : Site → ℂ) :
-    AlgebraicFock.occupationConjugate
-        (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
-        (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.diagonalOperator a)) =
-      Finsupp.diagonalOperator (fun n : Occupation Site => ∑ i ∈ n, a i) := by
-  classical
-  letI : Fintype Site := Fintype.ofFinite Site
-  rw [Finsupp.diagonalOperator_eq_sum_matrixUnit]
-  change AlgebraicFock.occupationConjugate _
-    (AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (∑ i, a i • Finsupp.matrixUnit i i)) = _
-  simp only [map_sum, map_smul, AlgebraicFock.dGammaLinear_apply,
-    occupationConjugate_dGamma_matrixUnit, create_comp_annihilate_eq_numberOperator]
-  apply Common.linearMap_ext_basisState
-  intro n
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.diagonalOperator_single]
-  change (∑ i, a i • numberOperator i (Common.basisState n)) =
-    (∑ i ∈ n, a i) • Common.basisState n
-  have hnumber : (∑ i, a i • numberOperator i (Common.basisState n)) =
-      ∑ i, if i ∈ n then a i • Common.basisState n else 0 := by
-    apply Finset.sum_congr rfl
-    intro i _
-    simpa only [SecondQuantization.Fermionic.basisState, smul_ite, smul_zero] using
-      congrArg (fun v => a i • v) (numberOperator_basisState i n)
-  rw [hnumber]
-  have hfilter : (Finset.univ : Finset Site).filter (fun i => i ∈ n) = n := by
-    ext i
-    simp
-  rw [← Finset.sum_filter, hfilter, Finset.sum_smul]
-
 end
 end Lattice
 end Fermionic
