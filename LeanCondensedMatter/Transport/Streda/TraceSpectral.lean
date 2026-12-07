@@ -27,8 +27,35 @@ open QuantumTheory.LinearResponse
 noncomputable section
 
 variable {H ι : Type*}
-variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 variable [Fintype ι]
+
+/-- Matrix elements of a product with two diagonal factors in any finite Hilbert basis. -/
+private theorem inner_mul_diagonal_mul_mul_diagonal
+    (b : HilbertBasis ι ℂ H)
+    (left middle right terminal : H →L[ℂ] H)
+    (middleFactor terminalFactor : ι → ℂ)
+    (hmiddle : ∀ n, middle (b n) = middleFactor n • b n)
+    (hterminal : ∀ n, terminal (b n) = terminalFactor n • b n)
+    (m k : ι) :
+    inner ℂ (b m) ((left * middle * right * terminal) (b k)) =
+      terminalFactor k * ∑ n : ι,
+        middleFactor n * inner ℂ (b m) (left (b n)) * inner ℂ (b n) (right (b k)) := by
+  change inner ℂ (b m) (left (middle (right (terminal (b k))))) = _
+  rw [hterminal]
+  simp only [map_smul, inner_smul_right]
+  congr 1
+  have hb : ∀ n : ι, b.toOrthonormalBasis n = b n :=
+    fun n => congrFun (HilbertBasis.coe_toOrthonormalBasis b) n
+  have hrepr := b.toOrthonormalBasis.sum_repr' (right (b k))
+  conv_lhs => rw [← hrepr]
+  simp only [map_sum, map_smul, inner_sum, inner_smul_right]
+  apply Finset.sum_congr rfl
+  intro n _
+  rw [hb n, hmiddle n, map_smul, inner_smul_right]
+  ring_nf
+
+variable [CompleteSpace H]
 
 variable
   (system : BoundedFreeSystem H)
@@ -38,53 +65,6 @@ variable
 noncomputable def stredaSpectralFactor
     (side : SpectralSide) (energy broadening : ℝ) (n : ι) : ℂ :=
   (spectralParameter side energy broadening - (data.energy n : ℂ))⁻¹
-
-/-- Matrix element of `left * diagonal * right` when the middle operator is diagonal in the
-supplied eigenbasis basis. -/
-private theorem inner_energyEigenbasis_mul_diagonal_mul
-    (left diagonal right : H →L[ℂ] H) (diagonalFactor : ι → ℂ)
-    (hdiagonal : ∀ n, diagonal (data.basis n) = diagonalFactor n • data.basis n)
-    (m : ι) :
-    inner ℂ (data.basis m) ((left * diagonal * right) (data.basis m)) =
-      ∑ n : ι,
-        diagonalFactor n *
-          inner ℂ (data.basis m) (left (data.basis n)) *
-          inner ℂ (data.basis n) (right (data.basis m)) := by
-  change inner ℂ (data.basis m)
-    (left (diagonal (right (data.basis m)))) = _
-  have hb : ∀ n : ι, data.basis.toOrthonormalBasis n = data.basis n :=
-    fun n => congrFun (HilbertBasis.coe_toOrthonormalBasis data.basis) n
-  have hrepr := data.basis.toOrthonormalBasis.sum_repr' (right (data.basis m))
-  conv_lhs => rw [← hrepr]
-  simp only [map_sum, map_smul, inner_sum, inner_smul_right]
-  apply Finset.sum_congr rfl
-  intro n _
-  rw [hb n, hdiagonal n, map_smul, inner_smul_right]
-  ring_nf
-
-/-- Matrix element of `left * middle * right * terminal` when both inserted operators are diagonal
-in the supplied eigenbasis basis. -/
-private theorem inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal
-    (left middle right terminal : H →L[ℂ] H)
-    (middleFactor terminalFactor : ι → ℂ)
-    (hmiddle : ∀ n, middle (data.basis n) = middleFactor n • data.basis n)
-    (hterminal : ∀ n, terminal (data.basis n) = terminalFactor n • data.basis n)
-    (m : ι) :
-    inner ℂ (data.basis m)
-        ((left * middle * right * terminal) (data.basis m)) =
-      terminalFactor m *
-        ∑ n : ι,
-          middleFactor n *
-            inner ℂ (data.basis m) (left (data.basis n)) *
-            inner ℂ (data.basis n) (right (data.basis m)) := by
-  change inner ℂ (data.basis m)
-    (left (middle (right (terminal (data.basis m))))) = _
-  rw [hterminal]
-  simp only [map_smul, inner_smul_right]
-  change terminalFactor m *
-      inner ℂ (data.basis m) ((left * middle * right) (data.basis m)) = _
-  rw [inner_energyEigenbasis_mul_diagonal_mul
-    system data left middle right middleFactor hmiddle m]
 
 /-- Nested finite eigenbasis sum for the canonical static Bastin trace integrand. -/
 noncomputable def regularizedBastinSpectralTraceSum
@@ -150,22 +130,18 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   rw [regularizedBastinOperatorIntegrand_eq_expanded
     system current₁ current₂ energy broadening]
   rw [sub_apply, inner_sub_right]
-  have hretardedMiddle : ∀ n : ι,
-      ((retardedResolvent system.hamiltonian.1 energy broadening) ^ 2) (data.basis n) =
-        (stredaSpectralFactor system data .retarded energy broadening n) ^ 2 • data.basis n := by
-    intro n
-    simpa only [retardedResolvent, spectralResolvent_retarded_ofRegulator,
-      stredaSpectralFactor, spectralParameter_retarded_ofRegulator] using
-      resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy
-        system data energy broadening (ne_of_gt hbroadening) n
-  have hadvancedMiddle : ∀ n : ι,
-      ((advancedResolvent system.hamiltonian.1 energy broadening) ^ 2) (data.basis n) =
-        (stredaSpectralFactor system data .advanced energy broadening n) ^ 2 • data.basis n := by
-    intro n
-    simpa only [advancedResolvent, spectralResolvent_advanced_ofRegulator,
-      stredaSpectralFactor, spectralParameter_advanced_ofRegulator] using
-      resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy
-        system data energy (-broadening) (neg_ne_zero.mpr (ne_of_gt hbroadening)) n
+  have hside (side : SpectralSide) (n : ι) :
+      spectralResolvent side system.hamiltonian.1 energy broadening (data.basis n) =
+        stredaSpectralFactor system data side energy broadening n • data.basis n := by
+    exact resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
+      system data energy (side.regulator broadening)
+      (side.regulator_ne_zero (ne_of_gt hbroadening)) n
+  have hmiddle (side : SpectralSide) (n : ι) :
+      ((spectralResolvent side system.hamiltonian.1 energy broadening) ^ 2) (data.basis n) =
+        (stredaSpectralFactor system data side energy broadening n) ^ 2 • data.basis n := by
+    exact resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy
+      system data energy (side.regulator broadening)
+      (side.regulator_ne_zero (ne_of_gt hbroadening)) n
   have hterminal : ∀ n : ι,
       retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening
           (data.basis n) =
@@ -174,40 +150,27 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
     intro n
     unfold retardedAdvancedResolventDifference
     rw [sub_apply]
-    have hretarded :
-        retardedResolvent system.hamiltonian.1 energy broadening (data.basis n) =
-          stredaSpectralFactor system data .retarded energy broadening n • data.basis n := by
-      simpa only [retardedResolvent, spectralResolvent_retarded_ofRegulator,
-        stredaSpectralFactor, spectralParameter_retarded_ofRegulator] using
-        resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
-          system data energy broadening (ne_of_gt hbroadening) n
-    have hadvanced :
-        advancedResolvent system.hamiltonian.1 energy broadening (data.basis n) =
-          stredaSpectralFactor system data .advanced energy broadening n • data.basis n := by
-      simpa only [advancedResolvent, spectralResolvent_advanced_ofRegulator,
-        stredaSpectralFactor, spectralParameter_advanced_ofRegulator] using
-        resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
-          system data energy (-broadening)
-          (neg_ne_zero.mpr (ne_of_gt hbroadening)) n
-    rw [hretarded, hadvanced, sub_smul]
-  rw [inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal
-    system data current₁
+    change spectralResolvent .retarded system.hamiltonian.1 energy broadening (data.basis n) -
+      spectralResolvent .advanced system.hamiltonian.1 energy broadening (data.basis n) = _
+    rw [hside .retarded n, hside .advanced n, sub_smul]
+  rw [inner_mul_diagonal_mul_mul_diagonal
+    data.basis current₁
       ((retardedResolvent system.hamiltonian.1 energy broadening) ^ 2)
       current₂
       (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
       (fun n => (stredaSpectralFactor system data .retarded energy broadening n) ^ 2)
       (fun n => stredaSpectralFactor system data .retarded energy broadening n -
         stredaSpectralFactor system data .advanced energy broadening n)
-      hretardedMiddle hterminal m]
-  rw [inner_energyEigenbasis_mul_diagonal_mul_mul_diagonal
-    system data current₂
+      (hmiddle .retarded) hterminal m m]
+  rw [inner_mul_diagonal_mul_mul_diagonal
+    data.basis current₂
       ((advancedResolvent system.hamiltonian.1 energy broadening) ^ 2)
       current₁
       (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
       (fun n => (stredaSpectralFactor system data .advanced energy broadening n) ^ 2)
       (fun n => stredaSpectralFactor system data .retarded energy broadening n -
         stredaSpectralFactor system data .advanced energy broadening n)
-      hadvancedMiddle hterminal m]
+      (hmiddle .advanced) hterminal m m]
   ring
 
 
