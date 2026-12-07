@@ -5,6 +5,7 @@ import Mathlib.Tactic.Ext
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
@@ -226,6 +227,79 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
   simp only [Complex.real_smul]
   ring
 
+/-- Directional derivatives of the two Cartesian components of a spatially varying
+inverse rotation. The angle is `t * f(x)`, not an independently supplied generator. -/
+private theorem localPlanarRotation_componentDerivatives
+    (f : (ℝ × ℝ) → ℝ) (x v : ℝ × ℝ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
+    (hf : HasFDerivAt f Df x) (t : ℝ) :
+    let c := Real.cos (t * f x)
+    let s := Real.sin (t * f x)
+    HasDerivAt (fun r : ℝ =>
+      (inversePlanarRotation (t * f (x + r • v)) (x + r • v)).1)
+      (c * v.1 + s * v.2 + (t * Df v) * (-s * x.1 + c * x.2)) 0 ∧
+    HasDerivAt (fun r : ℝ =>
+      (inversePlanarRotation (t * f (x + r • v)) (x + r • v)).2)
+      (c * v.2 - s * v.1 + (t * Df v) * (-s * x.2 - c * x.1)) 0 := by
+  dsimp only
+  have hx : HasDerivAt (fun r : ℝ => x + r • v) v 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
+  have hf' : HasDerivAt (fun r : ℝ => f (x + r • v)) (Df v) 0 := by
+    have h : HasFDerivAt f Df (x + (0 : ℝ) • v) := by simpa using hf
+    exact h.comp_hasDerivAt 0 hx
+  have ha := hf'.const_mul t
+  have hc := (Real.hasDerivAt_cos (t * f (x + (0 : ℝ) • v))).comp 0 ha
+  have hs := (Real.hasDerivAt_sin (t * f (x + (0 : ℝ) • v))).comp 0 ha
+  have h1 : HasDerivAt (fun r : ℝ => x.1 + r * v.1) v.1 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.1).const_add x.1
+  have h2 : HasDerivAt (fun r : ℝ => x.2 + r * v.2) v.2 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.2).const_add x.2
+  constructor
+  · convert (hc.mul h1).add (hs.mul h2) using 1
+    · funext r
+      simp [Function.comp_def, inversePlanarRotation, smul_eq_mul]
+    · simp [Function.comp_def]
+      ring
+  · convert (hc.mul h2).sub (hs.mul h1) using 1
+    · funext r
+      simp [Function.comp_def, inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
+      <;> ring
+    · simp [Function.comp_def]
+      ring
+
+/-- The signed Jacobian determinant of the local inverse rotation in Cartesian
+coordinates. Its columns are the derivatives along the two coordinate lines. -/
+noncomputable def localPlanarRotationJacobian (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
+    (t : ℝ) : ℝ :=
+  let a := fun r : ℝ => inversePlanarRotation
+    (t * f (x + r • ((1, 0) : ℝ × ℝ))) (x + r • ((1, 0) : ℝ × ℝ))
+  let b := fun r : ℝ => inversePlanarRotation
+    (t * f (x + r • ((0, 1) : ℝ × ℝ))) (x + r • ((0, 1) : ℝ × ℝ))
+  deriv (fun r => (a r).1) 0 * deriv (fun r => (b r).2) 0 -
+    deriv (fun r => (b r).1) 0 * deriv (fun r => (a r).2) 0
+
+/-- The local inverse rotation has exact Jacobian `1 + t * Df(Jx)`.
+Thus the first variation of the Jacobian is the divergence of the inverse
+rotation vector field, rather than an operator-ordering assumption. -/
+theorem localPlanarRotationJacobian_eq
+    (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
+    (hf : HasFDerivAt f Df x) (t : ℝ) :
+    localPlanarRotationJacobian f x t = 1 + t * Df (x.2, -x.1) := by
+  have h1 := localPlanarRotation_componentDerivatives f x (1, 0) Df hf t
+  have h2 := localPlanarRotation_componentDerivatives f x (0, 1) Df hf t
+  dsimp only at h1 h2
+  unfold localPlanarRotationJacobian
+  dsimp only
+  rw [h1.1.deriv, h1.2.deriv, h2.1.deriv, h2.2.deriv]
+  have hv : (x.2, -x.1) =
+      x.2 • ((1, 0) : ℝ × ℝ) - x.1 • ((0, 1) : ℝ × ℝ) := by
+    ext <;> simp
+  rw [hv, map_sub, map_smul, map_smul]
+  simp only [smul_eq_mul, mul_one, mul_zero, add_zero, zero_add, sub_zero, zero_sub]
+  calc
+    _ = (Real.sin (t * f x) ^ 2 + Real.cos (t * f x) ^ 2) *
+        (1 + t * (x.2 * Df (1, 0) - x.1 * Df (0, 1))) := by ring
+    _ = _ := by rw [Real.sin_sq_add_cos_sq, one_mul]
+
 /-- A half-density pullback with the geometric weight's value and derivative supplied.
 If the weight is the square root of the inverse map's Jacobian determinant, its first
 variation is half the divergence of the inverse rotation vector field. The resulting
@@ -256,6 +330,36 @@ theorem localPlanarRotationDerivative_eq_symmetrized
   rw [hlocal.deriv, hdψ.deriv, hproduct.deriv]
   simp [inversePlanarRotation, hw0, Complex.real_smul]
   ring
+
+/-- Local planar rotation acting on a wavefunction with its geometric half-density
+weight. The exact Jacobian computation supplies the weight derivative and hence
+the symmetric localization formula, without assuming it. The result is pointwise
+at zero angle; global invertibility and the unitary realization on a Hilbert
+space remain separate analytic questions. -/
+theorem halfDensityPlanarRotationDerivative_eq_symmetrized
+    (ψ : (ℝ × ℝ) → ℂ) (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
+    (Dψ : (ℝ × ℝ) →L[ℝ] ℂ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
+    (hψ : HasFDerivAt ψ Dψ x) (hf : HasFDerivAt f Df x) :
+    deriv (fun t : ℝ => (Real.sqrt (localPlanarRotationJacobian f x t) : ℂ) *
+      ψ (inversePlanarRotation (t * f x) x)) 0 =
+      (1 / 2 : ℂ) * ((f x : ℂ) *
+        deriv (fun t : ℝ => ψ (inversePlanarRotation t x)) 0 +
+        deriv (fun t : ℝ => (f (inversePlanarRotation t x) : ℂ) *
+          ψ (inversePlanarRotation t x)) 0) := by
+  have hlin : HasDerivAt (fun t : ℝ => 1 + t * Df (x.2, -x.1))
+      (Df (x.2, -x.1)) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (Df (x.2, -x.1))).const_add 1
+  have hweight : HasDerivAt (fun t : ℝ => Real.sqrt (localPlanarRotationJacobian f x t))
+      (Df (x.2, -x.1) / 2) 0 := by
+    simp only [localPlanarRotationJacobian_eq f x Df hf]
+    have h := (Real.hasDerivAt_sqrt (x := (1 : ℝ)) one_ne_zero).comp 0 hlin
+    convert h using 1
+    · simp [Function.comp_def]
+    · simp [Real.sqrt_one]
+      ring
+  exact localPlanarRotationDerivative_eq_symmetrized ψ f x Dψ Df hψ hf
+    (fun t => Real.sqrt (localPlanarRotationJacobian f x t))
+    (by simp [localPlanarRotationJacobian_eq f x Df hf]) hweight
 
 end SingleParticle
 end QuantumMechanics
