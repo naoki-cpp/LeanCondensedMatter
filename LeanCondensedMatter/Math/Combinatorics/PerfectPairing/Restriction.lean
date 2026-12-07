@@ -17,6 +17,12 @@ responsible only for the invariant predicate and their domain-specific reindexin
 
 namespace Combinatorics
 
+/-- For an involutive partner map, forward closure of a predicate is already invariance. -/
+theorem PairingOn.partner_invariant_of_closed {α : Type*} (P : PairingOn α)
+    (p : α → Prop) (h : ∀ x, p x → p (P.partner x)) (x : α) :
+    p x ↔ p (P.partner x) :=
+  ⟨h x, fun hx => by simpa only [P.partner_partner] using h (P.partner x) hx⟩
+
 /-- Restrict a pairing to a partner-invariant subtype. -/
 noncomputable def PairingOn.restrict {α : Type*} (pairing : PairingOn α)
     (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i)) :
@@ -86,7 +92,7 @@ private theorem range_partner_invariant {α γ : Type*} (P : PairingOn γ) (f : 
     rintro _ ⟨k, rfl⟩
     obtain ⟨l, hl⟩ := h k
     exact ⟨l, hl.symm⟩
-  exact ⟨hclosed i, fun hi => by simpa only [P.partner_partner] using hclosed (P.partner i) hi⟩
+  exact P.partner_invariant_of_closed (· ∈ Set.range f) hclosed i
 
 /-- Restrict a pairing to the invariant image of an injective map, in the coordinates of
 the map's domain. -/
@@ -149,11 +155,10 @@ theorem PairingOn.sigmaFiberPairing_partner
     (P : PairingOn (Σ i, β i))
     (h : ∀ x, (P.partner x).1 = x.1) (i : ι) (x : β i) :
     P.partner ⟨i, x⟩ = ⟨i, (P.sigmaFiberPairing h i).partner x⟩ := by
-  have hp := P.restrictAlongEquiv_partner_symm_val
+  exact (P.restrictAlongEquiv_partner_symm_val
     (fun z : Σ j, β j => z.1 = i)
     (fun z => by rw [h z])
-    (Equiv.sigmaSubtype i) x
-  exact hp.symm
+    (Equiv.sigmaSubtype i) x).symm
 
 /-- A pairing which preserves the indices of a dependent sum is precisely
 the disjoint union of its restrictions to the individual fibers. -/
