@@ -80,6 +80,24 @@ section Half
 
 variable [NeZero (2 : K)]
 
+/-- Symmetric localization of a generator is left multiplication plus the half-commutator
+correction (written with the localizer first in the bracket). For a first-order differential
+generator this is the half-density divergence correction; for commuting internal generators
+the correction vanishes. This is an algebraic identity, not an existence theorem for a flow. -/
+theorem symmetrizedProduct_eq_mul_sub_half_lie {A : Type*} [Ring A] [Algebra K A]
+    (a b : A) :
+    symmetrizedProduct (K := K) a b = a * b - (1 / 2 : K) • ⁅a, b⁆ := by
+  have hhalf : (1 / 2 : K) • (a * b + a * b) = a * b := by
+    rw [← two_smul K (a * b), smul_smul, one_div,
+      inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
+  calc
+    _ = (1 / 2 : K) • ((a * b + a * b) - (a * b - b * a)) := by
+      rw [symmetrizedProduct_eq]
+      congr 1
+      abel
+    _ = _ := by
+      rw [smul_sub, hhalf, LieRing.of_associative_ring_bracket]
+
 /-- Commuting algebra elements have symmetric product equal to their ordinary product. -/
 theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
     (a b : A) (hab : Commute a b) :
