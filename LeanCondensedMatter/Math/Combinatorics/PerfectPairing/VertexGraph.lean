@@ -189,7 +189,9 @@ noncomputable def PairingOn.vertexGraph_sigmaCongrRight_transportEmbedding
       refine ⟨fun h => hne (eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2),
         e.symm ⟨b, p⟩, ?_, ?_⟩
       · rw [hv, hsrc]
+        rfl
       · rw [hp, hv, htar]
+        rfl
 
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
