@@ -352,11 +352,10 @@ theorem halfDensityPlanarRotationDerivative_eq_symmetrized
   have hweight : HasDerivAt (fun t : ℝ => Real.sqrt (localPlanarRotationJacobian f x t))
       (Df (x.2, -x.1) / 2) 0 := by
     simp only [localPlanarRotationJacobian_eq f x Df hf]
-    have h := (Real.hasDerivAt_sqrt (x := (1 : ℝ)) one_ne_zero).comp 0 hlin
-    convert h using 1
-    · simp [Function.comp_def]
-    · simp [Real.sqrt_one]
-      ring
+    have hs : HasDerivAt Real.sqrt (1 / 2)
+        (1 + (0 : ℝ) * Df (x.2, -x.1)) := by
+      simpa using (Real.hasDerivAt_sqrt (x := (1 : ℝ)) one_ne_zero)
+    simpa [Function.comp_def, div_eq_mul_inv, mul_comm] using hs.comp 0 hlin
   exact localPlanarRotationDerivative_eq_symmetrized ψ f x Dψ Df hψ hf
     (fun t => Real.sqrt (localPlanarRotationJacobian f x t))
     (by simp [localPlanarRotationJacobian_eq f x Df hf]) hweight
