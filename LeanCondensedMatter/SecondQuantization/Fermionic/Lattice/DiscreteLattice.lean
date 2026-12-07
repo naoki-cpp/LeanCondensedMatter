@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
-import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
 
@@ -48,17 +47,10 @@ noncomputable def bondCurrent (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
 /-- Bond current is antisymmetric under orientation reversal. -/
 theorem bondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (x y : Site) :
     bondCurrent ℏ q K y x = -bondCurrent ℏ q K x y := by
-  unfold bondCurrent
-  rw [K.bondOperator_swap]
-  have hneg :
-      AlgebraicFock.dGamma ((Site →₀ ℂ)) (-K.bondOperator x y) =
-        -AlgebraicFock.dGamma ((Site →₀ ℂ)) (K.bondOperator x y) := by
-    change
-      AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (-K.bondOperator x y) =
-        -AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (K.bondOperator x y)
-    exact map_neg (AlgebraicFock.dGammaLinear ((Site →₀ ℂ))) (K.bondOperator x y)
-  rw [hneg]
-  exact smul_neg _ _
+  let D := AlgebraicFock.dGammaLieHom (Site →₀ ℂ)
+  change ((Complex.I * q) / ℏ) • D (K.bondOperator y x) =
+    -(((Complex.I * q) / ℏ) • D (K.bondOperator x y))
+  rw [K.bondOperator_swap, map_neg, smul_neg]
 
 /-- The algebraic discrete continuity equation on an arbitrary locally finite lattice. -/
 theorem discrete_continuity (ℏ q : ℂ)
@@ -66,33 +58,12 @@ theorem discrete_continuity (ℏ q : ℂ)
     (Complex.I / ℏ) •
           ⁅hoppingHamiltonian K, siteChargeDensity q x⁆ +
         ∑ y ∈ K.incident x, bondCurrent ℏ q K x y = 0 := by
-  have hheisenberg :
-      (Complex.I / ℏ) •
-          ⁅hoppingHamiltonian K, siteChargeDensity q x⁆ =
-        -∑ y ∈ K.incident x, bondCurrent ℏ q K x y := by
-    unfold hoppingHamiltonian siteChargeDensity
-    rw [lie_smul]
-    rw [AlgebraicFock.dGamma_lie]
-    rw [K.lie_matrixUnit_self]
-    have hdGamma :
-        AlgebraicFock.dGamma ((Site →₀ ℂ)) (-∑ y ∈ K.incident x, K.bondOperator x y) =
-          -∑ y ∈ K.incident x,
-            AlgebraicFock.dGamma ((Site →₀ ℂ)) (K.bondOperator x y) := by
-      change
-        AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (-∑ y ∈ K.incident x, K.bondOperator x y) =
-          -∑ y ∈ K.incident x,
-            AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (K.bondOperator x y)
-      rw [map_neg, map_sum]
-    rw [hdGamma]
-    unfold bondCurrent
-    simp only [smul_smul, smul_neg, Finset.smul_sum]
-    apply congrArg Neg.neg
-    apply Finset.sum_congr rfl
-    intro y _
-    congr 1
-    ring
-  rw [hheisenberg]
-  abel
+  let D := AlgebraicFock.dGammaLieHom (Site →₀ ℂ)
+  change (Complex.I / ℏ) • ⁅D K.operator, q • D (Finsupp.matrixUnit x x)⁆ +
+    ∑ y ∈ K.incident x, ((Complex.I * q) / ℏ) • D (K.bondOperator x y) = 0
+  rw [lie_smul, ← LieHom.map_lie D, K.lie_matrixUnit_self, map_neg, map_sum]
+  simp only [smul_neg, smul_smul, Finset.smul_sum]
+  rw [show (Complex.I / ℏ) * q = (Complex.I * q) / ℏ by ring, neg_add_cancel]
 
 end Lattice
 end Fermionic
