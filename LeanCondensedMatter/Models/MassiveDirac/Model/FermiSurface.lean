@@ -28,19 +28,22 @@ reduction. Downstream Fermi-surface statements restrict this coordinate to the n
 def radialBandEnergy (v m : ℝ) (band : TwoBand) (p : ℝ) : ℝ :=
   bandEnergy band v m p 0
 
-/-- The positive massive-Dirac radial energy is injective on nonnegative momentum when `v ≠ 0`. -/
-theorem energy_radial_eq_imp_eq_of_nonneg
-    (v m p q : ℝ) (hv : v ≠ 0) (hp : 0 ≤ p) (hq : 0 ≤ q)
-    (henergy : energy v m p 0 = energy v m q 0) :
-    p = q := by
-  have hsquare := congrArg (fun x : ℝ => x ^ 2) henergy
-  rw [energy_sq v m p 0, energy_sq v m q 0] at hsquare
-  unfold energySq at hsquare
-  norm_num at hsquare
-  have hpqSq : p ^ 2 = q ^ 2 := hsquare.resolve_right hv
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp hpqSq with hpq | hpq
-  · exact hpq
-  · nlinarith
+/-- Positive radial energy is strictly increasing on the nonnegative axis when `v ≠ 0`. -/
+theorem strictMonoOn_energy_radial (v m : ℝ) (hv : v ≠ 0) :
+    StrictMonoOn (fun p : ℝ => energy v m p 0) (Set.Ici 0) := by
+  intro p hp q _ hpq
+  change 0 ≤ p at hp
+  have hvSq : 0 < v ^ 2 := sq_pos_of_ne_zero hv
+  have hpSqLt : p ^ 2 < q ^ 2 := by
+    nlinarith
+  have henergySqLt : energy v m p 0 ^ 2 < energy v m q 0 ^ 2 := by
+    rw [energy_sq, energy_sq]
+    unfold energySq
+    norm_num
+    nlinarith
+  have hpEnergy : 0 ≤ energy v m p 0 := Real.sqrt_nonneg _
+  have hqEnergy : 0 ≤ energy v m q 0 := Real.sqrt_nonneg _
+  nlinarith
 
 /-- Metallic upper-band Fermi radius for the massive-Dirac dispersion,
 `p_F = sqrt(ε_F² - m²) / |v|`. -/
@@ -128,22 +131,6 @@ theorem radialEnergyDerivative_sq_metallicFermiRadius_pos
     exact (div_lt_one hfermiSq).2 hmSqLt
   positivity
 
-/-- Positive radial energy is strictly increasing on the nonnegative axis when `v ≠ 0`. -/
-theorem energy_radial_lt_of_lt_of_nonneg
-    (v m p q : ℝ) (hv : v ≠ 0) (hp : 0 ≤ p) (hpq : p < q) :
-    energy v m p 0 < energy v m q 0 := by
-  have hvSq : 0 < v ^ 2 := sq_pos_of_ne_zero hv
-  have hpSqLt : p ^ 2 < q ^ 2 := by
-    nlinarith
-  have henergySqLt : energy v m p 0 ^ 2 < energy v m q 0 ^ 2 := by
-    rw [energy_sq, energy_sq]
-    unfold energySq
-    norm_num
-    nlinarith
-  have hpEnergy : 0 ≤ energy v m p 0 := Real.sqrt_nonneg _
-  have hqEnergy : 0 ≤ energy v m q 0 := Real.sqrt_nonneg _
-  nlinarith
-
 /-- In the metallic-or-band-edge regime `|m| ≤ ε_F`, the upper band is occupied exactly below the
 explicit Fermi radius. At `ε_F = |m|`, this occupied region is empty and `p_F = 0`. -/
 theorem bandEnergy_upper_lt_fermi_iff_lt_metallicFermiRadius
@@ -152,24 +139,11 @@ theorem bandEnergy_upper_lt_fermi_iff_lt_metallicFermiRadius
     bandEnergy .upper v m p 0 < fermiEnergy ↔
       p < metallicFermiRadius v m fermiEnergy := by
   rw [bandEnergy_upper]
-  have hfermi := energy_metallicFermiRadius v m fermiEnergy hv hmF
-  constructor
-  · intro henergy
-    by_contra hpF
-    have hpFle : metallicFermiRadius v m fermiEnergy ≤ p := le_of_not_gt hpF
-    rcases hpFle.eq_or_lt with hpEq | hpLt
-    · have hfermi' := hfermi
-      rw [hpEq] at hfermi'
-      linarith
-    · have hmono := energy_radial_lt_of_lt_of_nonneg
-        v m (metallicFermiRadius v m fermiEnergy) p hv
-        (metallicFermiRadius_nonneg v m fermiEnergy) hpLt
-      linarith
-  · intro hpLt
-    have hmono := energy_radial_lt_of_lt_of_nonneg
-      v m p (metallicFermiRadius v m fermiEnergy) hv hp hpLt
-    rw [hfermi] at hmono
-    exact hmono
+  simpa only [energy_metallicFermiRadius v m fermiEnergy hv hmF] using
+    (strictMonoOn_energy_radial v m hv).lt_iff_lt
+      (show p ∈ Set.Ici 0 from hp)
+      (show metallicFermiRadius v m fermiEnergy ∈ Set.Ici 0 from
+        metallicFermiRadius_nonneg v m fermiEnergy)
 
 /-- Isotropic full-angle mean square of the `x` group-velocity component evaluated at the explicit
 upper-band Fermi radius. -/
