@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.SlotSplitMixedSign
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization
 
@@ -210,7 +210,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
       T ext vac externalTime σ
   rw [hpairing]
-  exact Common.BlochDeDominicis.Pairing.evaluation_ofSplit_eq_positionInversions_mul
+  exact Common.BlochDeDominicis.PairingOn.evaluation_ofSplit_eq_positionInversions_mul
     Common.Statistics.fermion mixedSplit localPairing (vac.pairingInOrder 2 order)
     kernel leftKernel rightKernel hleftMono hrightMono hleft hright
 
@@ -307,19 +307,27 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
       (T.orderIsoOfFin rfl).toEquiv.symm.trans
         (Equiv.subtypeUnivEquiv
           (fun i : Fin T.card => Finset.mem_univ i)).symm
-    let vacuumKernel := flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
-      (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)
-    let vacuumValue : ℂ :=
-      (vac.pairingInOrder 2 order).evaluation
-        ((vac.pairingInOrder 2 order).weight Statistics.fermion) vacuumKernel
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
     StrictAnti (σ ∘ f) →
       d.dysonFixedTimeAmplitude ε β g externalTime σ =
         ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
           (ext.slotCongr e) ε β g externalTime (σ ∘ fT) *
-        (((-1 : ℂ) ^ S.card * vac.vertexWeight g) * vacuumValue) := by
-  intro S order f fT e vacuumKernel vacuumValue d htime
+        (((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
+          orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
+            (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)) := by
+  intro S order f fT e d htime
+  let vacuumKernel := flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
+    (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) (σ ∘ f)
+  let vacuumValue : ℂ :=
+    (vac.pairingInOrder 2 order).evaluation
+      ((vac.pairingInOrder 2 order).weight Statistics.fermion) vacuumKernel
+  have hvac : orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
+      (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) = vacuumValue :=
+    Common.orderedVertexPairingEvaluation_eq_flat 2 .fermion
+      (fun q l t => (⟨t, Common.quarticLocalLeg q l⟩ : TimedField Mode))
+      (grandCanonicalTimedFieldPairContraction ε β 0) vac order (σ ∘ f)
+  rw [hvac]
   let localFixed :=
     (externalInsertionStandardToMixedAtomicPositionEquiv externalTime (σ ∘ fT)).symm
   let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
