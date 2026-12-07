@@ -125,6 +125,28 @@ theorem norm_width_mul_integral_offShell_le
       exact hpoint p (by simpa [Set.uIcc_of_le hab] using Set.uIoc_subset_uIcc hp))
   simpa only [abs_of_nonneg (sub_nonneg.mpr hab), mul_comm (|width| * C / δ ^ 2)] using hnorm
 
+/-- A uniformly bounded off-shell weight has vanishing width-scaled integral as the
+width tends to zero, even when the offset and weight depend on the limiting parameter. -/
+theorem tendsto_width_mul_integral_offShell_zero
+    {ι : Type*} {l : Filter ι}
+    (weight : ι → ℝ → ℂ) (offset : ι → ℝ → ℝ) (width : ι → ℝ)
+    (a b δ C : ℝ) (hab : a ≤ b) (hδ : 0 < δ)
+    (hwidth : Tendsto width l (nhds 0))
+    (hweight : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, ‖weight t p‖ ≤ C)
+    (hsep : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, δ ≤ |offset t p|) :
+    Tendsto (fun t => (width t : ℂ) * ∫ p in a..b,
+      weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹) l (nhds 0) := by
+  let tail : ι → ℂ := fun t => (width t : ℂ) * ∫ p in a..b,
+    weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹
+  have hupper : Tendsto (fun t => (b - a) * (|width t| * C / δ ^ 2)) l (nhds 0) := by
+    simpa using (((hwidth.abs.mul_const C).div_const (δ ^ 2)).const_mul (b - a))
+  apply (tendsto_zero_iff_norm_tendsto_zero).2
+  change Tendsto (fun t => ‖tail t‖) l (nhds 0)
+  refine squeeze_zero' (Filter.Eventually.of_forall fun t => norm_nonneg (tail t)) ?_ hupper
+  filter_upwards [hweight, hsep] with t hw hs
+  exact norm_width_mul_integral_offShell_le (weight t) (offset t) a b (width t) δ C
+    hab hδ hw hs
+
 private theorem complex_offset_add_I_ne_zero
     (offset broadening : ℝ) (hbroadening : broadening ≠ 0) :
     (offset : ℂ) + (broadening : ℂ) * Complex.I ≠ 0 := by
