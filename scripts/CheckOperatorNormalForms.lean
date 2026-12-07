@@ -1,5 +1,6 @@
 import Lean
 import LeanCondensedMatter
+import Lean.Util.FoldConsts
 
 open Lean Elab Command Meta
 
@@ -175,7 +176,7 @@ private def report : CommandElabM Unit := do
         findings := findings.push s!"{name} [definition]: {finding}"
   if scanned == 0 then
     throwError "operator normal-form audit did not scan any project declarations"
-  for finding in findings.qsort (fun a b => a < b) do
+  for finding in findings.qsort (fun a b => decide (a < b)) do
     logInfo m!"operator normal form candidate: {finding}"
   logInfo m!"Operator normal-form audit (advisory): {findings.size} findings across {scanned} source declarations."
 
