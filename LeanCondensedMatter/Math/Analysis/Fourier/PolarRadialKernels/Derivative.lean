@@ -199,6 +199,139 @@ theorem hasDerivAt_integral_polarFourierFirstCosineAngularKernel
     polarFourierFirstCosineAngularKernel_hasDerivAt (3 * Real.pi) hboundAngle
     pMax scale radius
 
+/-- The second radial derivative of a finite zeroth-harmonic integral with any continuous
+complex radial weight and constant prefactor. -/
+theorem hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel
+    (weight : ℝ → ℂ) (hweight : Continuous weight)
+    (prefactor : ℂ) (pMax scale radius : ℝ) :
+    HasDerivAt
+      (deriv (fun r : ℝ => prefactor * ∫ p in (0 : ℝ)..pMax,
+        weight p * polarFourierZerothAngularKernel (p * r / scale)))
+      (prefactor * ∫ p in (0 : ℝ)..pMax,
+        (weight p * (Complex.I * ((p / scale : ℝ) : ℂ))) *
+          (((p / scale : ℝ) : ℂ) *
+            ((Complex.I / 2) *
+              (polarFourierZerothAngularKernel (p * radius / scale) +
+                polarFourierSecondCosineAngularKernel (p * radius / scale)))))
+      radius := by
+  let w : ℝ → ℂ := fun p => weight p * (Complex.I * ((p / scale : ℝ) : ℂ))
+  have hw : Continuous w := hweight.mul
+    (continuous_const.mul (Complex.continuous_ofReal.comp (by fun_prop)))
+  have h := (hasDerivAt_integral_polarFourierFirstCosineAngularKernel
+    w hw pMax scale radius).const_mul prefactor
+  convert h using 1
+  funext r
+  rw [((hasDerivAt_integral_polarFourierZerothAngularKernel
+    weight hweight pMax scale r).const_mul prefactor).deriv]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp [w]
+  ring
+
+/-- The signed-radius traceless Hessian of a finite radial Fourier integral is its second
+cosine harmonic, for any continuous complex weight. No nonzero-radius assumption is needed. -/
+theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
+    (weight : ℝ → ℂ) (hweight : Continuous weight)
+    (prefactor : ℂ) (pMax scale radius : ℝ) (hscale : scale ≠ 0) :
+    (scale : ℂ) ^ 2 *
+      ((radius : ℂ) *
+          deriv (deriv (fun r : ℝ => prefactor * ∫ p in (0 : ℝ)..pMax,
+            weight p * polarFourierZerothAngularKernel (p * r / scale))) radius -
+        deriv (fun r : ℝ => prefactor * ∫ p in (0 : ℝ)..pMax,
+          weight p * polarFourierZerothAngularKernel (p * r / scale)) radius) =
+      -(radius : ℂ) * prefactor * ∫ p in (0 : ℝ)..pMax,
+        (p : ℂ) ^ 2 * polarFourierSecondCosineAngularKernel (p * radius / scale) * weight p := by
+  let ratio : ℝ → ℂ := fun p => ((p / scale : ℝ) : ℂ)
+  let k0 : ℝ → ℂ := fun p => polarFourierZerothAngularKernel (p * radius / scale)
+  let k1 : ℝ → ℂ := fun p => polarFourierFirstCosineAngularKernel (p * radius / scale)
+  let k2 : ℝ → ℂ := fun p => polarFourierSecondCosineAngularKernel (p * radius / scale)
+  let first : ℝ → ℂ := fun p => weight p * (Complex.I * ratio p * k1 p)
+  let second : ℝ → ℂ := fun p =>
+    (weight p * (Complex.I * ratio p)) *
+      (ratio p * ((Complex.I / 2) * (k0 p + k2 p)))
+  have hratio : Continuous ratio := Complex.continuous_ofReal.comp (by fun_prop)
+  have hk0 : Continuous k0 := continuous_polarFourierZerothAngularKernel.comp (by fun_prop)
+  have hk1 : Continuous k1 := continuous_polarFourierFirstCosineAngularKernel.comp (by fun_prop)
+  have hk2 : Continuous k2 := continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop)
+  have hfirst : Continuous first :=
+    hweight.mul ((continuous_const.mul hratio).mul hk1)
+  have hsecond : Continuous second :=
+    (hweight.mul (continuous_const.mul hratio)).mul
+      (hratio.mul (continuous_const.mul (hk0.add hk2)))
+  have h1 :
+      deriv (fun r : ℝ => prefactor * ∫ p in (0 : ℝ)..pMax,
+        weight p * polarFourierZerothAngularKernel (p * r / scale)) radius =
+        prefactor * ∫ p in (0 : ℝ)..pMax, first p :=
+    ((hasDerivAt_integral_polarFourierZerothAngularKernel
+      weight hweight pMax scale radius).const_mul prefactor).deriv
+  have h2 :
+      deriv (deriv (fun r : ℝ => prefactor * ∫ p in (0 : ℝ)..pMax,
+        weight p * polarFourierZerothAngularKernel (p * r / scale))) radius =
+        prefactor * ∫ p in (0 : ℝ)..pMax, second p :=
+    (hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel
+      weight hweight prefactor pMax scale radius).deriv
+  have hcombine :
+      (radius : ℂ) * (∫ p in (0 : ℝ)..pMax, second p) -
+          ∫ p in (0 : ℝ)..pMax, first p =
+        ∫ p in (0 : ℝ)..pMax, (radius : ℂ) * second p - first p := by
+    rw [← intervalIntegral.integral_const_mul]
+    exact (intervalIntegral.integral_sub
+      ((continuous_const.mul hsecond).intervalIntegrable 0 pMax)
+      (hfirst.intervalIntegrable 0 pMax)).symm
+  have hpoint (p : ℝ) :
+      (scale : ℂ) ^ 2 * ((radius : ℂ) * second p - first p) =
+        -(radius : ℂ) * (p : ℂ) ^ 2 * k2 p * weight p := by
+    have hrat : (scale : ℂ) * ratio p = (p : ℂ) := by
+      dsimp [ratio]
+      push_cast
+      field_simp [Complex.ofReal_ne_zero.mpr hscale]
+    have hz : ((p * radius / scale : ℝ) : ℂ) = (radius : ℂ) * ratio p := by
+      dsimp [ratio]
+      push_cast
+      ring
+    have hrec := polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second
+      (p * radius / scale)
+    rw [hz] at hrec
+    change 2 * k1 p = Complex.I * ((radius : ℂ) * ratio p) * (k0 p - k2 p) at hrec
+    have hk1val : k1 p =
+        (Complex.I * (radius : ℂ) * ratio p * (k0 p - k2 p)) / 2 := by
+      linear_combination (1 / 2 : ℂ) * hrec
+    have hrat2 : (scale : ℂ) ^ 2 * ratio p ^ 2 = (p : ℂ) ^ 2 := by
+      calc
+        _ = ((scale : ℂ) * ratio p) ^ 2 := by ring
+        _ = (p : ℂ) ^ 2 := by rw [hrat]
+    dsimp only [first, second]
+    rw [hk1val]
+    calc
+      _ = (scale : ℂ) ^ 2 * (-(radius : ℂ) * ratio p ^ 2 * k2 p * weight p) := by
+        ring_nf
+        simp only [Complex.I_sq]
+        ring
+      _ = -(radius : ℂ) * ((scale : ℂ) ^ 2 * ratio p ^ 2) * k2 p * weight p := by ring
+      _ = _ := by rw [hrat2]
+  rw [h1, h2]
+  calc
+    _ = prefactor * ((scale : ℂ) ^ 2 *
+        ((radius : ℂ) * (∫ p in (0 : ℝ)..pMax, second p) -
+          ∫ p in (0 : ℝ)..pMax, first p)) := by ring
+    _ = prefactor * ((scale : ℂ) ^ 2 *
+          ∫ p in (0 : ℝ)..pMax, (radius : ℂ) * second p - first p) := by rw [hcombine]
+    _ = prefactor * ∫ p in (0 : ℝ)..pMax,
+          (scale : ℂ) ^ 2 * ((radius : ℂ) * second p - first p) := by
+          rw [intervalIntegral.integral_const_mul]
+    _ = prefactor * ∫ p in (0 : ℝ)..pMax,
+          -(radius : ℂ) * (p : ℂ) ^ 2 * k2 p * weight p := by
+          congr 1
+          apply intervalIntegral.integral_congr
+          intro p _
+          exact hpoint p
+    _ = _ := by
+      simp only [mul_assoc]
+      rw [intervalIntegral.integral_const_mul]
+      dsimp [k2]
+      ring
+
 end
 
 end PolarRadialKernels
