@@ -266,8 +266,7 @@ theorem PairingOn.mem_pairs_map_iff {α β : Type*}
 theorem PairingOn.pairs_normalized {α : Type*} [Fintype α] [LinearOrder α]
     (pairing : PairingOn α) {pair : α × α} (hpair : pair ∈ pairing.pairs) :
     pair.1 < pair.2 := by
-  rcases Finset.mem_image.mp hpair with ⟨i, hi, rfl⟩
-  exact (Finset.mem_filter.mp hi).2
+  exact ((pairing.mem_pairs_iff pair.1 pair.2).1 hpair).1
 
 open scoped BigOperators
 
