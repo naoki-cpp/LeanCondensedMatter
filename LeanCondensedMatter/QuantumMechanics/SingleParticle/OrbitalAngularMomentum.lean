@@ -31,6 +31,11 @@ with `L(u,v)` depends only on the momentum-localizer commutators. Thus a
 continuum orbital quantity does not automatically satisfy the commutation
 hypothesis of the conventional localized-current theorem.
 
+Orbital currents use the generic `ConservationLaw.localizationCorrectionCurrentFlux`
+and `QuantumTheory.ConservationLaw.heisenbergTransportFunctional` and `properCurrent`
+with the orbital observable substituted for the transported quantity. A nonzero
+localization commutator alone does not imply a nonzero double-commutator correction.
+
 The operators are complex-linear endomorphisms on a shared invariant algebraic
 domain. No unbounded-operator or second-quantization structure is assumed.
 -/
