@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.NumberOperator
 
 set_option linter.style.header false
 
@@ -33,7 +32,6 @@ theorem dGamma_matrixUnit (x y : Site) :
       (Finsupp.lapply y : Module.Dual ℂ (Site →₀ ℂ)).smulRight (latticeKet x) := by
     apply LinearMap.ext
     intro ψ
-    rw [Finsupp.matrixUnit_apply]
     change Finsupp.single x (ψ y) = (ψ y) • Finsupp.single x 1
     exact (Finsupp.smul_single_one x (ψ y)).symm
   rw [h]
@@ -81,7 +79,7 @@ theorem occupationConjugate_dGamma_diagonalOperator [Finite Site] (a : Site → 
   change AlgebraicFock.occupationConjugate _
     (AlgebraicFock.dGammaLinear ((Site →₀ ℂ)) (∑ i, a i • Finsupp.matrixUnit i i)) = _
   simp only [map_sum, map_smul, AlgebraicFock.dGammaLinear_apply,
-    occupationConjugate_dGamma_matrixUnit]
+    occupationConjugate_dGamma_matrixUnit, create_comp_annihilate_eq_numberOperator]
   apply Common.linearMap_ext_basisState
   intro n
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.diagonalOperator_single]

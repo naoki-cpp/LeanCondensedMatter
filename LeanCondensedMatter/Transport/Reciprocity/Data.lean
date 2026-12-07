@@ -9,8 +9,8 @@ set_option linter.style.header false
 # Microscopic operator time-reversal data for transport
 
 The input is an operator-level, conjugate-linear time-reversal action on
-bounded observables. Hamiltonians, density operators, observables, and contact
-operators are transformed as physical operators. In particular there is
+bounded observables. Hamiltonians, density operators and observable families
+are transformed as physical operators. In particular there is
 no same-label pairing of energy eigenvectors. The induced action on
 observables can be involutive even if the antiunitary on state vectors
 has square minus the identity.
@@ -36,9 +36,9 @@ covariance and trace conjugation follow from separately proved theorems,
 not additional assumptions about the response or conductivity tensor.
 
 The equilibrium state commutes with the Hamiltonian. Each observable has
-its own real time-reversal sign. The contact operator transforms with the
-product of the two signs and exchanged measured/source indices. The index
-type may include different kinds of observables as well as directions. -/
+its own real time-reversal sign. The index type may include different kinds
+of observables as well as directions. Contact data are only needed for the
+response theorems that actually use independently supplied contacts. -/
 structure KuboTimeReversalData (M d H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [FiniteDimensional ℂ H] where
@@ -67,11 +67,6 @@ structure KuboTimeReversalData (M d H : Type*)
   observable_reverse : ∀ m i,
     timeReversal.conjugateOperator (observable m i).1 =
       (parity i : ℂ) • (observable (reverse m) i).1
-  /-- Explicit observable-variation/contact operator for each ordered pair. -/
-  contact : M → d → d → Observable H
-  contact_reverse : ∀ m i j,
-    timeReversal.conjugateOperator (contact m i j).1 =
-      ((parity i * parity j : ℝ) : ℂ) • (contact (reverse m) j i).1
 
 namespace KuboTimeReversalData
 

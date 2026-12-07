@@ -9,8 +9,8 @@ applies.
   Self-adjoint trace-class operators use the general membership predicate with self-adjointness as a separate hypothesis; compactness and absolute spectral summability are derived. The canonical trace on
   general trace-class bounded operators is `IsTraceClass.trace : ℂ`. For self-adjoint trace-class
   operators, `IsTraceClass.realTrace : ℝ` is the lossless real form of that same trace.
-  `spectralTrace` remains the eigenvalue sum with multiplicity and agrees, after coercion to `ℂ`,
-  with the canonical complex trace on the self-adjoint specialization.
+  `IsTraceClass.hasSum_eigenvalues_realTrace` gives its spectral sum with multiplicity directly,
+  without a second totalized trace definition.
 
 - **Hilbert-basis diagonal operators are not trace-class-specific.**
   `Math/OperatorTheory/Diagonal.lean` constructs the absolutely summable rank-one series and proves

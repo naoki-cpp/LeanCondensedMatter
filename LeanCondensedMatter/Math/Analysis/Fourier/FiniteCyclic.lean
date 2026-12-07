@@ -96,7 +96,7 @@ namespace ZMod
 open scoped BigOperators InnerProductSpace
 
 noncomputable section
-variable {N : ℕ} [NeZero N]
+variable {N : ℕ}
 
 /-- The real-weighted nearest-neighbor Laplacian on a finite cyclic group. -/
 def cyclicLaplacian (w : ℝ) : EuclideanSpace ℂ (ZMod N) →ₗ[ℂ]
@@ -105,7 +105,6 @@ def cyclicLaplacian (w : ℝ) : EuclideanSpace ℂ (ZMod N) →ₗ[ℂ]
   map_add' ψ φ := by ext i; simp; ring
   map_smul' a ψ := by ext i; simp; ring
 
-omit [NeZero N] in
 theorem cyclicLaplacian_single (w : ℝ) (k : ZMod N) :
     cyclicLaplacian w (EuclideanSpace.single k 1) =
       (w : ℂ) • ((EuclideanSpace.single k 1 - EuclideanSpace.single (k + 1) 1) +
@@ -119,6 +118,16 @@ theorem cyclicLaplacian_single (w : ℝ) (k : ZMod N) :
 /-- The eigenvalue of the weighted cyclic Laplacian at Fourier label q. -/
 def cyclicLaplacianEigenvalue (w : ℝ) (q : ZMod N) : ℝ :=
   2 * w * (1 - Real.cos (2 * Real.pi * (q.val / N)))
+
+theorem cyclicLaplacianEigenvalue_nonneg (w : ℝ) (hw : 0 ≤ w) (q : ZMod N) :
+    0 ≤ cyclicLaplacianEigenvalue w q := by
+  unfold cyclicLaplacianEigenvalue
+  exact mul_nonneg (mul_nonneg (by norm_num) hw) (sub_nonneg.mpr (Real.cos_le_one _))
+
+theorem cyclicLaplacianEigenvalue_zero (w : ℝ) : cyclicLaplacianEigenvalue (N := N) w 0 = 0 := by
+  simp [cyclicLaplacianEigenvalue]
+
+variable [NeZero N]
 
 private theorem phase_sum (q : ZMod N) :
     ZMod.stdAddChar q + ZMod.stdAddChar (-q) =
@@ -149,16 +158,6 @@ theorem cyclicLaplacian_fourierBasis (w : ℝ) (q : ZMod N) :
     cyclicLaplacian w (ZMod.fourierBasis q) =
       (cyclicLaplacianEigenvalue w q : ℂ) • ZMod.fourierBasis q := by
   simpa only [ZMod.fourierBasis_apply] using cyclicLaplacian_fourierMode w q
-
-omit [NeZero N] in
-theorem cyclicLaplacianEigenvalue_nonneg (w : ℝ) (hw : 0 ≤ w) (q : ZMod N) :
-    0 ≤ cyclicLaplacianEigenvalue w q := by
-  unfold cyclicLaplacianEigenvalue
-  exact mul_nonneg (mul_nonneg (by norm_num) hw) (sub_nonneg.mpr (Real.cos_le_one _))
-
-omit [NeZero N] in
-theorem cyclicLaplacianEigenvalue_zero (w : ℝ) : cyclicLaplacianEigenvalue (N := N) w 0 = 0 := by
-  simp [cyclicLaplacianEigenvalue]
 
 theorem cyclicLaplacianEigenvalue_pos (w : ℝ) (hw : 0 < w) (q : ZMod N) (hq : q ≠ 0) :
     0 < cyclicLaplacianEigenvalue w q := by

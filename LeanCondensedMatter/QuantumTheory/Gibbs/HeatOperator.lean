@@ -49,17 +49,17 @@ theorem inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
   push_cast
   rfl
 
-/-- In an energy eigenbasis, the bounded heat operator's spectral trace is the partition sum. -/
-theorem spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction [FiniteDimensional ℂ H]
+/-- In an energy eigenbasis, the bounded heat operator's real trace is the partition sum. -/
+theorem realTrace_gibbsOp_eq_eigenbasisPartitionFunction [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) (b : HilbertBasis ι ℂ H) (E : ι → ℝ)
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
-    spectralTrace (gibbsOp hamiltonian β) = eigenbasisPartitionFunction E β := by
+    (gibbsOp_isTraceClass hamiltonian β).realTrace
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint = eigenbasisPartitionFunction E β := by
   have htrace := gibbsOp_isTraceClass hamiltonian β
   have h := heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (gibbsOp hamiltonian β) htrace b E β (fun i => by
       simpa only [eigenbasisBoltzmannWeight] using gibbsOp_apply_eigenvector hamiltonian β (hE i))
-  rw [← htrace.coe_realTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint,
-    htrace.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint] at h
+  rw [← htrace.coe_realTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint] at h
   exact Complex.ofReal_injective h
 
 /-- The bounded-Hamiltonian Gibbs state and the energy-eigenbasis construction give the same
@@ -71,7 +71,7 @@ theorem gibbsState_eq_eigenbasisGibbsDensityOperator
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
     gibbsState hamiltonian β = eigenbasisGibbsDensityOperator b E β hsum := by
   apply DensityOperator.ext
-  rw [gibbsState_op, spectralTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β b E hE,
+  rw [gibbsState_op, realTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β b E hE,
     RCLike.real_smul_eq_coe_smul (K := ℂ)]
   simpa using inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
     (gibbsOp hamiltonian β) b E β hsum (fun i => by

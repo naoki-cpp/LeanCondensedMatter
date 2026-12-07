@@ -99,7 +99,7 @@ theorem twoSiteDimerCurrent_one_eq_matrixUnits :
   unfold twoSiteDimerCurrent
   rw [boundedBondCurrent_eq_peierlsCoupling_smul]
   rw [LocallyFiniteOperator.boundedBondOperator_eq]
-  norm_num [peierlsCoupling, LocallyFiniteOperator.amplitude_eq, twoSiteDimerHopping]
+  norm_num [peierlsCoupling, LocallyFiniteOperator.amplitude, twoSiteDimerHopping]
 
 /-- The oriented unit current sends `|0⟩` to `-i |1⟩`. -/
 @[simp]
@@ -152,7 +152,7 @@ theorem twoSiteDimerContact_one_eq_hamiltonian :
           AlgebraicFock.dGamma ((TwoSite →₀ ℂ)) T := by
     simpa only [AlgebraicFock.dGammaLinear_apply] using
       (AlgebraicFock.dGammaLinear ((TwoSite →₀ ℂ))).map_add S T
-  simp [LocallyFiniteOperator.amplitude_eq, twoSiteDimerHopping,
+  simp [LocallyFiniteOperator.amplitude, twoSiteDimerHopping,
     twoSiteDimerHamiltonian, Lattice.boundedOneBodyOperator_eq,
     hdGammaAdd, boundedDgammaMatrixUnit, boundedLatticeOperator, add_comm]
 

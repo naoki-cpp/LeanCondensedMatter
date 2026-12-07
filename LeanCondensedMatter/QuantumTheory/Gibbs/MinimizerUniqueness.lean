@@ -40,21 +40,21 @@ private theorem gibbsOp_inner_pos_of_norm_eq_one (hamiltonian : Observable H) (�
   rw [hdiag_zero] at hpb
   exact (not_le_of_gt (Real.exp_pos _)) (by simpa using hpb)
 
-/-- If an orthonormal family saturates the Gibbs spectral trace, its span has trivial orthogonal
+/-- If an orthonormal family saturates the Gibbs real trace, its span has trivial orthogonal
 complement. -/
-private theorem gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace
+private theorem gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace
     [FiniteDimensional ℂ H] (hamiltonian : Observable H) (β : ℝ)
     {ι : Type*} {d : ι → H} (hd : Orthonormal ℂ d)
     (heq : ∑' i, diagonalExpectationValue
         (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
-      spectralTrace (gibbsOp hamiltonian β)) :
+      (gibbsOp_isTraceClass hamiltonian β).realTrace
+        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) :
     (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
   let htrace := gibbsOp_isTraceClass hamiltonian β
   have heqNorm : ∑' i, diagonalExpectationValue
       (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
       htrace.traceNorm := by
-    rw [htrace.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β),
-      htrace.realTrace_eq_spectralTrace (gibbsOp_isPositive hamiltonian β).isSelfAdjoint]
+    rw [htrace.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)]
     exact heq
   apply htrace.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
     (gibbsOp_isPositive hamiltonian β) hd ?_ heqNorm
@@ -71,7 +71,8 @@ normalized Gibbs state. -/
 theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0) :
     hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
-        -(1 / β) * Real.log (spectralTrace (gibbsOp hamiltonian β)) ↔
+        -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
+          (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ↔
       ρ = gibbsState hamiltonian β := by
   constructor
   · intro hfree
@@ -82,7 +83,8 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
     set q : EigenvectorIndex ρ.op → ℝ := fun a =>
       diagonalExpectationValue (gibbsOp hamiltonian β)
         (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a) with hq_def
-    set Z : ℝ := spectralTrace (gibbsOp hamiltonian β) with hZ_def
+    set Z : ℝ := (gibbsOp_isTraceClass hamiltonian β).realTrace
+      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint with hZ_def
     obtain ⟨hqsum, hpq, hpeierls⟩ :=
       helmholtzFreeEnergy_eq_components ρ hamiltonian β hβ hfree
     have hd_orth : Orthonormal ℂ d :=
@@ -97,7 +99,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
       intro a
       simpa [d, h, q] using hpeierls a
     have hcomplete : (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
-      apply gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_spectralTrace
+      apply gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace
         hamiltonian β hd_orth
       simpa [q, Z] using hqsum'
     have henergyEigen : ∀ a,

@@ -751,7 +751,7 @@ noncomputable def oneParticleIrreducibleTwoPointDysonCoefficient (ε : Mode → 
     (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ := by
   classical
   exact ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
-    if TwoPointDiagram.IsOneParticleIrreducible d.1 then
+    if ExternalInsertionDiagram.IsOneParticleIrreducible d.1 then
       d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
 /-- The unamputated 1PI two-point series. -/

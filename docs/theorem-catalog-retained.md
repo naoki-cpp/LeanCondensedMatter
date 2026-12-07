@@ -51,6 +51,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.toggleOccupationEquiv_symm` — canonical `@[simp]` involution law for the occupation-toggle equivalence, providing a public normalization rule for reversed toggles.
 
 - `QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.totalProbability_eq_initial` — named conservation-of-Born-probability endpoint for the Schwartz representative of a unitary continuum evolution.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.properOrbitalCurrent_eq` — the explicit two-site orbital displacement derivative equals oriented orbital bond transport plus onsite crystal-field torque.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalChargeForceResponse_eq_neg_reverse` — the two-site Gibbs model gives the signed orbital/charge force-response exchange with actual coordinate-conjugation time reversal; not a transverse Hall or nonzero-coefficient claim.
+- `QuantumTheory.Transport.KuboTimeReversalData.displacementForceResponse_reverse` — signed fixed-positive-rate reciprocity of intensive current responses to conjugate displacement forces, including the derived contact without a separate covariance assumption.
 - `QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse` — signed exchange of finite-time mixed transport coefficients with independently chosen observable parities and matching contact covariance.
 - `QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal` — finite-time unsigned Onsager reciprocity as the all-odd specialization of the signed mixed-observable law, with stationary density and microscopic contact covariance.
 - `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` — explicit-chemical-potential free-boson Wick/Bloch–de Dominicis factorization for the named grand-canonical Gibbs expectation; retain the physically meaningful pairing endpoint.
@@ -182,9 +185,6 @@ using a zero-consumer signal as grounds for changing its retention.
   division-free statistics-independent trace-log identity for a finite kernel at arbitrary exchange
   weight, including `ζ = 0`; the nonzero diagonal endpoint is derived from this reusable
   formal-series boundary by scalar cancellation.
-- `QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D_apply` — deliberate `[simp]`
-  boundary for the continuum-domain multiplication-operator vocabulary. The proof delegates to the
-  analysis-level operator theorem, but the specialization is the normalization rule for this API.
 - `SecondQuantization.Bosonic.numberOperator_basisState` — canonical number-operator eigenvalue
   equation `N_i |n⟩ = n_i |n⟩`; this is a physical statement about the named number operator rather
   than proof-routing around `create_annihilate_basisState_same`.
@@ -406,10 +406,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData` — The complementary vacuum factor agrees with the ordered vacuum data of the support shuffle.
 - `LocallyFiniteOperator.operator_single` — canonical `[simp]` evaluation of a locally finite
   operator on a scaled coordinate basis vector.
-- `LocallyFiniteOperator.amplitude_eq` — canonical `[simp]`
-  normalization of the named hopping matrix element to the corresponding column coefficient.
-  Source-level validation proofs use this rule even when simplification erases the compiled
-  dependency edge.
 - `LocallyFiniteOperator.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
 - `LocallyFiniteOperator.lie_matrixUnit_self` —

@@ -44,13 +44,8 @@ theorem operator_single (K : LocallyFiniteOperator R Site) (x : Site) (c : R) :
   simp [operator, Finsupp.lift_apply]
 
 /-- Matrix entry, with `x` the target index and `y` the source index. -/
-noncomputable def amplitude (K : LocallyFiniteOperator R Site) (x y : Site) : R :=
+noncomputable abbrev amplitude (K : LocallyFiniteOperator R Site) (x y : Site) : R :=
   K.column y x
-
-@[simp]
-theorem amplitude_eq (K : LocallyFiniteOperator R Site) (x y : Site) :
-    K.amplitude x y = K.column y x :=
-  rfl
 
 /-- A finite matrix determines a locally finite operator with its nonzero incident support. -/
 noncomputable def ofFiniteAmplitudes [Fintype Site] (A : Site → Site → R) :

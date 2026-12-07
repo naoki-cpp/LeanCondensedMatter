@@ -24,16 +24,53 @@ open QuantumTheory
 
 noncomputable section
 
-variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
-
-/-- File-local classical decidable equality, kept out of public theorem signatures. -/
-local instance instDecidableEqFreeEntropy : DecidableEq Mode := Classical.decEq Mode
+variable {Mode : Type*}
 
 /-- The real Fermi–Dirac occupation of a single mode. -/
 noncomputable def fermiDiracOccupation (ε : Mode → ℝ) (β : ℝ) (i : Mode) : ℝ :=
   (Real.exp (β * ε i) + 1)⁻¹
 
-omit [LinearOrder Mode] in
+private theorem fermiDiracOccupation_eq_exp_neg_div
+    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
+    fermiDiracOccupation ε β i =
+      Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) := by
+  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
+  field_simp [Real.exp_ne_zero]
+
+private theorem one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg
+    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
+    1 - fermiDiracOccupation ε β i =
+      (1 + Real.exp (-β * ε i))⁻¹ := by
+  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
+  field_simp [Real.exp_ne_zero]
+  ring
+
+private theorem binaryEntropy_fermiDiracOccupation
+    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
+    Real.negMulLog (fermiDiracOccupation ε β i) +
+        Real.negMulLog (1 - fermiDiracOccupation ε β i) =
+      (β * ε i) * fermiDiracOccupation ε β i +
+        Real.log (1 + Real.exp (-β * ε i)) := by
+  have hqpos : 0 < Real.exp (-β * ε i) := Real.exp_pos _
+  have hdenpos : 0 < 1 + Real.exp (-β * ε i) := by positivity
+  have hlogf :
+      Real.log (fermiDiracOccupation ε β i) =
+        -β * ε i - Real.log (1 + Real.exp (-β * ε i)) := by
+    rw [fermiDiracOccupation_eq_exp_neg_div ε β i,
+      Real.log_div hqpos.ne' hdenpos.ne', Real.log_exp]
+  have hlog1mf :
+      Real.log (1 - fermiDiracOccupation ε β i) =
+        -Real.log (1 + Real.exp (-β * ε i)) := by
+    rw [one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg ε β i,
+      Real.log_inv]
+  rw [Real.negMulLog, Real.negMulLog, hlogf, hlog1mf]
+  ring
+
+variable [Fintype Mode]
+
+/-- File-local classical decidable equality, kept out of public theorem signatures. -/
+local instance instDecidableEqFreeEntropy : DecidableEq Mode := Classical.decEq Mode
+
 private theorem log_eigenbasisPartitionFunction_fermionEnergy_eq_sum
     (ε : Mode → ℝ) (β : ℝ) :
     Real.log (eigenbasisPartitionFunction (fermionEnergy ε) β) =
@@ -49,7 +86,6 @@ private theorem log_eigenbasisPartitionFunction_fermionEnergy_eq_sum
       (f := fun i => 1 + Real.exp (-β * ε i))
       (fun i _ => ne_of_gt (by positivity)))
 
-omit [LinearOrder Mode] in
 /-- The free-fermion Gibbs mean energy is the mode-energy sum weighted by Fermi–Dirac occupations. -/
 theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     (ε : Mode → ℝ) (β : ℝ) :
@@ -83,46 +119,6 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
   simpa [D, Common.matrixCoeff_diagonalOperator, Finsupp.diagonalOperator_apply,
     latticeKet, Finsupp.single_apply, fermionEnergy_eq_sum, div_eq_mul_inv] using h
 
-omit [LinearOrder Mode] [Fintype Mode] in
-private theorem fermiDiracOccupation_eq_exp_neg_div
-    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    fermiDiracOccupation ε β i =
-      Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) := by
-  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
-  field_simp [Real.exp_ne_zero]
-
-omit [LinearOrder Mode] [Fintype Mode] in
-private theorem one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg
-    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    1 - fermiDiracOccupation ε β i =
-      (1 + Real.exp (-β * ε i))⁻¹ := by
-  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
-  field_simp [Real.exp_ne_zero]
-  ring
-
-omit [LinearOrder Mode] [Fintype Mode] in
-private theorem binaryEntropy_fermiDiracOccupation
-    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    Real.negMulLog (fermiDiracOccupation ε β i) +
-        Real.negMulLog (1 - fermiDiracOccupation ε β i) =
-      (β * ε i) * fermiDiracOccupation ε β i +
-        Real.log (1 + Real.exp (-β * ε i)) := by
-  have hqpos : 0 < Real.exp (-β * ε i) := Real.exp_pos _
-  have hdenpos : 0 < 1 + Real.exp (-β * ε i) := by positivity
-  have hlogf :
-      Real.log (fermiDiracOccupation ε β i) =
-        -β * ε i - Real.log (1 + Real.exp (-β * ε i)) := by
-    rw [fermiDiracOccupation_eq_exp_neg_div ε β i,
-      Real.log_div hqpos.ne' hdenpos.ne', Real.log_exp]
-  have hlog1mf :
-      Real.log (1 - fermiDiracOccupation ε β i) =
-        -Real.log (1 + Real.exp (-β * ε i)) := by
-    rw [one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg ε β i,
-      Real.log_inv]
-  rw [Real.negMulLog, Real.negMulLog, hlogf, hlog1mf]
-  ring
-
-omit [LinearOrder Mode] in
 /-- The full-occupation-space finite fermionic grand-canonical Gibbs entropy is the
 sum of binary entropies for occupations at the effective energy `ε - μ`.
 This uses the generic pure-point Gibbs density state directly, without a second finite

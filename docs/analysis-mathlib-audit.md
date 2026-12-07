@@ -77,7 +77,7 @@ membership predicate. It is defined by Hilbert--Schmidt membership of
 `CFC.sqrt (CFC.abs T)` and is equivalent, in every Hilbert basis, to summability of the
 nonnegative diagonal of `|T|`.
 
-The spectral specialization uses `IsTraceClass T` with explicit self-adjointness. Compactness and absolute spectral summability are derived, and `spectralTrace` is the real eigenvalue sum.
+The spectral specialization uses `IsTraceClass T` with explicit self-adjointness. Compactness and absolute spectral summability are derived.
 
 `Math/OperatorAlgebra/TraceClass/General.lean` owns general membership, the Hilbert-basis criterion,
 the canonical trace norm, and its diagonal and polar-factor formulas.
@@ -97,10 +97,9 @@ the absolutely summable rank-one series, basis action, and compactness.
 
 The basis-independent general complex trace is `IsTraceClass.trace`. For self-adjoint
 trace-class operators, `IsTraceClass.realTrace` transports that proved-real scalar losslessly to
-`ℝ` through `Complex.selfAdjointEquiv`. The real-valued `spectralTrace` remains the
-eigenvalue-sum representation for compact self-adjoint operators rather than the canonical trace API.
-On the overlap, `IsTraceClass.realTrace_eq_spectralTrace` and `IsTraceClass.coe_realTrace`
-identify the general complex trace with the coercion of the spectral sum to `ℂ`.
+`ℝ` through `Complex.selfAdjointEquiv`.
+`IsTraceClass.hasSum_eigenvalues_realTrace` identifies this value with the eigenvalue series;
+`IsTraceClass.coe_realTrace` recovers the canonical complex trace.
 
 ## Hilbert–Schmidt API
 

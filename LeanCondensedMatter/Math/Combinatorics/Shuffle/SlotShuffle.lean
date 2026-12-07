@@ -46,25 +46,10 @@ noncomputable instance SlotShuffle.instFintype (m n : ℕ) : Fintype (SlotShuffl
 def SlotShuffle.leftSlots {m n : ℕ} (σ : SlotShuffle m n) : Finset (Fin (m + n)) :=
   SumEquiv.leftImage σ.slotEquiv
 
-/-- Ambient positions occupied by the right local slots. -/
-def SlotShuffle.rightSlots {m n : ℕ} (σ : SlotShuffle m n) : Finset (Fin (m + n)) :=
-  SumEquiv.rightImage σ.slotEquiv
-
 @[simp]
 theorem SlotShuffle.card_leftSlots {m n : ℕ} (σ : SlotShuffle m n) :
     σ.leftSlots.card = m := by
   simpa [SlotShuffle.leftSlots] using (SumEquiv.card_leftImage σ.slotEquiv)
-
-@[simp]
-theorem SlotShuffle.card_rightSlots {m n : ℕ} (σ : SlotShuffle m n) :
-    σ.rightSlots.card = n := by
-  simpa [SlotShuffle.rightSlots] using (SumEquiv.card_rightImage σ.slotEquiv)
-
-@[simp]
-theorem SlotShuffle.mem_leftSlots_iff {m n : ℕ} (σ : SlotShuffle m n)
-    (x : Fin (m + n)) :
-    x ∈ σ.leftSlots ↔ ∃ i : Fin m, σ.slotEquiv (Sum.inl i) = x := by
-  simpa [SlotShuffle.leftSlots] using (SumEquiv.mem_leftImage_iff σ.slotEquiv x)
 
 /-- The increasing enumeration of the left slots is the left shuffle slot map. -/
 theorem SlotShuffle.leftSlots_orderEmbOfFin {m n : ℕ}
@@ -74,32 +59,17 @@ theorem SlotShuffle.leftSlots_orderEmbOfFin {m n : ℕ}
   have h := Finset.orderEmbOfFin_unique
     (s := σ.leftSlots) (h := σ.card_leftSlots)
     (f := fun q => σ.slotEquiv (Sum.inl q))
-    (fun q => (σ.mem_leftSlots_iff _).2 ⟨q, rfl⟩)
+    (fun q => (SumEquiv.mem_leftImage_iff σ.slotEquiv _).2 ⟨q, rfl⟩)
     σ.strictMonoLeft
   exact congrFun h.symm i
-
-@[simp]
-theorem SlotShuffle.mem_rightSlots_iff {m n : ℕ} (σ : SlotShuffle m n)
-    (x : Fin (m + n)) :
-    x ∈ σ.rightSlots ↔ ∃ j : Fin n, σ.slotEquiv (Sum.inr j) = x := by
-  simpa [SlotShuffle.rightSlots] using (SumEquiv.mem_rightImage_iff σ.slotEquiv x)
-
-/-- The right slots are precisely the complement of the left slots. -/
-theorem SlotShuffle.mem_rightSlots_iff_not_mem_leftSlots {m n : ℕ}
-    (σ : SlotShuffle m n) (x : Fin (m + n)) :
-    x ∈ σ.rightSlots ↔ x ∉ σ.leftSlots := by
-  simpa [SlotShuffle.leftSlots, SlotShuffle.rightSlots] using
-    (SumEquiv.mem_rightImage_iff_not_mem_leftImage σ.slotEquiv x)
 
 /-- The complement of the left slots has the right perturbation order. -/
 @[simp]
 theorem SlotShuffle.card_sdiff_leftSlots {m n : ℕ} (σ : SlotShuffle m n) :
     ((Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots).card = n := by
-  have hright :
-      (Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots = σ.rightSlots := by
-    simpa [SlotShuffle.leftSlots, SlotShuffle.rightSlots] using
-      (SumEquiv.rightImage_eq_sdiff_leftImage σ.slotEquiv).symm
-  rw [hright, σ.card_rightSlots]
+  change ((Finset.univ : Finset (Fin (m + n))) \ SumEquiv.leftImage σ.slotEquiv).card = n
+  rw [← SumEquiv.rightImage_eq_sdiff_leftImage]
+  simpa only [SumEquiv.card_rightImage, Fintype.card_fin]
 
 /-- The increasing enumeration of the complement of the left slots is the right slot map. -/
 theorem SlotShuffle.sdiffLeftSlots_orderEmbOfFin {m n : ℕ}
@@ -113,8 +83,8 @@ theorem SlotShuffle.sdiffLeftSlots_orderEmbOfFin {m n : ℕ}
     (f := fun q => σ.slotEquiv (Sum.inr q))
     (fun q => by
       simp only [Finset.mem_sdiff, Finset.mem_univ, true_and]
-      exact (σ.mem_rightSlots_iff_not_mem_leftSlots _).1
-        ((σ.mem_rightSlots_iff _).2 ⟨q, rfl⟩))
+      exact (SumEquiv.mem_rightImage_iff_not_mem_leftImage σ.slotEquiv _).1
+        ((SumEquiv.mem_rightImage_iff σ.slotEquiv _).2 ⟨q, rfl⟩))
     σ.strictMonoRight
   exact congrFun h.symm j
 
@@ -135,15 +105,16 @@ theorem SlotShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : SlotShuffle m n}
   cases x with
   | inl i =>
       exact congrFun (σ.strictMonoLeft.eq_of_fin_range_subset τ.strictMonoLeft
-        (fun k => (σ.mem_leftSlots_iff _).1 (by
-          rw [hslots]
-          exact (τ.mem_leftSlots_iff _).2 ⟨k, rfl⟩))) i
+        (fun k => (SumEquiv.mem_leftImage_iff σ.slotEquiv _).1 (by
+          rw [show SumEquiv.leftImage σ.slotEquiv = SumEquiv.leftImage τ.slotEquiv from hslots]
+          exact (SumEquiv.mem_leftImage_iff τ.slotEquiv _).2 ⟨k, rfl⟩))) i
   | inr j =>
       exact congrFun (σ.strictMonoRight.eq_of_fin_range_subset τ.strictMonoRight
-        (fun k => (σ.mem_rightSlots_iff _).1 (by
-          rw [σ.mem_rightSlots_iff_not_mem_leftSlots, hslots,
-            ← τ.mem_rightSlots_iff_not_mem_leftSlots]
-          exact (τ.mem_rightSlots_iff _).2 ⟨k, rfl⟩))) j
+        (fun k => (SumEquiv.mem_rightImage_iff σ.slotEquiv _).1 (by
+          rw [SumEquiv.mem_rightImage_iff_not_mem_leftImage,
+            show SumEquiv.leftImage σ.slotEquiv = SumEquiv.leftImage τ.slotEquiv from hslots,
+            ← SumEquiv.mem_rightImage_iff_not_mem_leftImage τ.slotEquiv]
+          exact (SumEquiv.mem_rightImage_iff τ.slotEquiv _).2 ⟨k, rfl⟩))) j
 
 /-- Record only the ambient set occupied by the left family. -/
 def SlotShuffle.toLeftSlotSet {m n : ℕ} (σ : SlotShuffle m n) : Set.powersetCard (Fin (m + n)) m :=
@@ -173,7 +144,8 @@ private noncomputable def SlotShuffle.ofLeftSlotSet {m n : ℕ} (s : Set.powerse
 private theorem SlotShuffle.ofLeftSlotSet_leftSlots {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
     (SlotShuffle.ofLeftSlotSet s).leftSlots = s.1 := by
   ext x
-  rw [(SlotShuffle.ofLeftSlotSet s).mem_leftSlots_iff]
+  change x ∈ SumEquiv.leftImage (SlotShuffle.ofLeftSlotSet s).slotEquiv ↔ x ∈ s.1
+  rw [SumEquiv.mem_leftImage_iff]
   constructor
   · rintro ⟨i, rfl⟩
     exact (s.1.orderIsoOfFin s.2 i).2

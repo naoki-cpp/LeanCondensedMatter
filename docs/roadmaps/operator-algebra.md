@@ -47,7 +47,7 @@ Basis independence is reduced to the existing Hilbert--Schmidt layer: the diagon
 chosen Hilbert basis. Basis choices remain witnesses rather than mathematical data stored in the
 operator property.
 
-The self-adjoint spectral formulas use `IsTraceClass T` and explicit self-adjointness. The real-valued `spectralTrace` supplies eigenvalue-sum formulas, not a second bundled trace value. The neutral Hilbert-basis diagonal operator construction is owned by
+The self-adjoint spectral formulas use `IsTraceClass T` and explicit self-adjointness. `IsTraceClass.hasSum_eigenvalues_realTrace` supplies the eigenvalue-sum formula directly. The neutral Hilbert-basis diagonal operator construction is owned by
 `Math/OperatorTheory/Diagonal.lean`.
 
 For `hT : IsTraceClass T`, `hT.traceNorm` is the basis-independent trace norm, defined from the

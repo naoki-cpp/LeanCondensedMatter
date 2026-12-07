@@ -1,3 +1,5 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.CutComponents
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.SeparatingPaths
 
@@ -23,20 +25,20 @@ variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
 /-- Vertices between two cuts: the source component of the later cut minus
 the source component of the earlier cut. When the cuts are not ordered this
 difference still makes sense, but it need not be a nonempty interval. -/
-noncomputable def TwoPointDiagram.verticesBetweenCuts
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.verticesBetweenCuts
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1))) :
-    Finset (TwoPointVertex S) := by
+    Finset (ExternalInsertionVertex 1 S) := by
   classical
   exact (d.vertexGraphWithoutPropagator later).componentBlock (Sum.inl (0 : Fin 2)) \
     (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2))
 
 /-- Membership in the intermediate region is characterized by the two
 canonical source-side component blocks. -/
-theorem TwoPointDiagram.mem_verticesBetweenCuts_iff
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.mem_verticesBetweenCuts_iff
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
-    (v : TwoPointVertex S) :
+    (v : ExternalInsertionVertex 1 S) :
     v ∈ d.verticesBetweenCuts earlier later ↔
       v ∈ (d.vertexGraphWithoutPropagator later).componentBlock (Sum.inl (0 : Fin 2)) ∧
       v ∉ (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) := by
@@ -47,9 +49,9 @@ theorem TwoPointDiagram.mem_verticesBetweenCuts_iff
 component and the earlier cut's target component. The latter equality uses
 external connectivity: after deleting a separating propagator, there are
 only the two external components. -/
-theorem TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.verticesBetweenCuts_eq_source_inter_target
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepEarlier : ¬ (d.vertexGraphWithoutPropagator earlier).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))) :
@@ -81,13 +83,13 @@ theorem TwoPointDiagram.verticesBetweenCuts_eq_source_inter_target
 /-- Two vertices within a cut interval are connected when either
 boundary propagator is individually removed. The stronger claim of a
 single path that avoids *both* boundary cuts is separate. -/
-theorem TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.verticesBetweenCuts_reachable_without_each_cut
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepEarlier : ¬ (d.vertexGraphWithoutPropagator earlier).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
-    (u v : TwoPointVertex S)
+    (u v : ExternalInsertionVertex 1 S)
     (hu : u ∈ d.verticesBetweenCuts earlier later)
     (hv : v ∈ d.verticesBetweenCuts earlier later) :
     (d.vertexGraphWithoutPropagator earlier).Reachable u v ∧
@@ -112,10 +114,10 @@ theorem TwoPointDiagram.verticesBetweenCuts_reachable_without_each_cut
 membership. Thus a walk in the double-cut graph cannot leave the interval
 once it starts there. No ordering or separation hypothesis is needed:
 the statement follows from the two source-side component tests. -/
-theorem TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
-    (u v : TwoPointVertex S)
+    (u v : ExternalInsertionVertex 1 S)
     (h : (d.vertexGraphWithoutPropagator earlier ⊓
       d.vertexGraphWithoutPropagator later).Reachable u v) :
     u ∈ d.verticesBetweenCuts earlier later ↔
@@ -134,34 +136,34 @@ theorem TwoPointDiagram.mem_verticesBetweenCuts_iff_of_doubleCut_reachable
 propagators are deleted. A simple path avoiding the earlier cut cannot
 cross the later separating bridge: both endpoints lie on its source side.
 Mathlib's trail lemma eliminates that second boundary edge. -/
-theorem TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.verticesBetweenCuts_reachable_without_both_cuts
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepEarlier : ¬ (d.vertexGraphWithoutPropagator earlier).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
-    (u v : TwoPointVertex S)
+    (u v : ExternalInsertionVertex 1 S)
     (hu : u ∈ d.verticesBetweenCuts earlier later)
     (hv : v ∈ d.verticesBetweenCuts earlier later) :
     (d.vertexGraphWithoutPropagator earlier ⊓
       d.vertexGraphWithoutPropagator later).Reachable u v := by
   let H := d.vertexGraphWithoutPropagator later
-  let a := twoPointVertexOfLeg later
-  let b := twoPointVertexOfLeg (d.pairing.partner later)
+  let a := (externalInsertionVertexOfLeg (E := 1)) later
+  let b := (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner later)
   have hdel : d.vertexGraph.deleteEdges {s(a, b)} = H :=
     d.deleteEdges_eq_vertexGraphWithoutPropagator_of_separatingCut
       hconnected later hsepLater
   have hle : d.vertexGraphWithoutPropagator earlier ≤ d.vertexGraph :=
-    d.pairing.vertexGraphWithoutPair_le_vertexGraph twoPointVertexOfLeg earlier
+    d.pairing.vertexGraphWithoutPair_le_vertexGraph (externalInsertionVertexOfLeg (E := 1)) earlier
   have hr := (d.verticesBetweenCuts_reachable_without_each_cut
     hconnected earlier later hsepEarlier u v hu hv).1
-  have hsrc (z : TwoPointVertex S) (hz : z ∈ d.verticesBetweenCuts earlier later) :
+  have hsrc (z : ExternalInsertionVertex 1 S) (hz : z ∈ d.verticesBetweenCuts earlier later) :
       H.Reachable (Sum.inl (0 : Fin 2)) z :=
     ((H.mem_componentBlock _ z).1
       ((d.mem_verticesBetweenCuts_iff earlier later z).1 hz).1).symm
-  have hnot (z w : TwoPointVertex S) (hz : z ∈ d.verticesBetweenCuts earlier later)
+  have hnot (z w : ExternalInsertionVertex 1 S) (hz : z ∈ d.verticesBetweenCuts earlier later)
       (hw : H.Reachable (Sum.inl (1 : Fin 2)) w) :
       ¬ H.Reachable z w :=
     fun h => hsepLater ((hsrc z hz).trans (h.trans hw.symm))
@@ -182,15 +184,15 @@ theorem TwoPointDiagram.verticesBetweenCuts_reachable_without_both_cuts
 component after deleting both boundary propagators. This combines the
 interval's double-cut reachability with invariance of interval membership
 under double-cut paths. -/
-theorem TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsepEarlier : ¬ (d.vertexGraphWithoutPropagator earlier).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
     (hsepLater : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
-    (u : TwoPointVertex S)
+    (u : ExternalInsertionVertex 1 S)
     (hu : u ∈ d.verticesBetweenCuts earlier later) :
     (d.vertexGraphWithoutPropagator earlier ⊓
       d.vertexGraphWithoutPropagator later).componentBlock u =
@@ -212,8 +214,8 @@ theorem TwoPointDiagram.doubleCut_componentBlock_eq_verticesBetweenCuts
 
 /-- A strictly ordered pair of separating cuts leaves at least one vertex
 between them. No arbitrary external path is involved. -/
-theorem TwoPointDiagram.verticesBetweenCuts_ne_empty_of_ssubset
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.verticesBetweenCuts_ne_empty_of_ssubset
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hstrict :
       (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ⊂
@@ -235,30 +237,30 @@ theorem TwoPointDiagram.verticesBetweenCuts_ne_empty_of_ssubset
 /-- A paired propagator surviving a cut preserves source-side membership.
 This is local proof infrastructure, rather than a second public component API. -/
 private theorem sourceSide_mem_partner_iff
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (cut leg : Fin (2 * (2 * S.card + 1)))
     (hleg : leg ≠ cut) (hpartner : d.pairing.partner leg ≠ cut) :
-    twoPointVertexOfLeg leg ∈
+    (externalInsertionVertexOfLeg (E := 1)) leg ∈
         (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl (0 : Fin 2)) ↔
-      twoPointVertexOfLeg (d.pairing.partner leg) ∈
+      (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner leg) ∈
         (d.vertexGraphWithoutPropagator cut).componentBlock (Sum.inl (0 : Fin 2)) := by
   exact (d.vertexGraphWithoutPropagator cut).mem_componentBlock_iff_of_reachable _
-    (d.pairing.reachable_partner_withoutPair twoPointVertexOfLeg cut leg hleg hpartner)
+    (d.pairing.reachable_partner_withoutPair (externalInsertionVertexOfLeg (E := 1)) cut leg hleg hpartner)
 
 /-- Except for either boundary propagator, both endpoints of a paired line
 lie in the intermediate region together or outside it together.
 
 This is the pairing-closure statement required for extracting a two-point
 block from the interval: no uncut pairing crosses its vertex boundary. -/
-theorem TwoPointDiagram.verticesBetweenCuts_partner_iff
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.verticesBetweenCuts_partner_iff
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later leg : Fin (2 * (2 * S.card + 1)))
     (hEarlier : leg ≠ earlier)
     (hpEarlier : d.pairing.partner leg ≠ earlier)
     (hLater : leg ≠ later)
     (hpLater : d.pairing.partner leg ≠ later) :
-    twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later ↔
-      twoPointVertexOfLeg (d.pairing.partner leg) ∈
+    (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later ↔
+      (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner leg) ∈
         d.verticesBetweenCuts earlier later := by
   classical
   have hearlier := sourceSide_mem_partner_iff d earlier leg hEarlier hpEarlier
@@ -267,10 +269,10 @@ theorem TwoPointDiagram.verticesBetweenCuts_partner_iff
 
 
 /-- The source external vertex lies outside every intermediate region. -/
-theorem TwoPointDiagram.externalZero_not_mem_verticesBetweenCuts
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.externalZero_not_mem_verticesBetweenCuts
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1))) :
-    (Sum.inl (0 : Fin 2) : TwoPointVertex S) ∉
+    (Sum.inl (0 : Fin 2) : ExternalInsertionVertex 1 S) ∉
       d.verticesBetweenCuts earlier later := by
   intro h
   exact ((d.mem_verticesBetweenCuts_iff earlier later _).1 h).2
@@ -278,12 +280,12 @@ theorem TwoPointDiagram.externalZero_not_mem_verticesBetweenCuts
 
 /-- If the later cut separates the external vertices, the target external
 vertex is outside the intermediate region as well. -/
-theorem TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.externalOne_not_mem_verticesBetweenCuts
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hsep : ¬ (d.vertexGraphWithoutPropagator later).Reachable
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))) :
-    (Sum.inl (1 : Fin 2) : TwoPointVertex S) ∉
+    (Sum.inl (1 : Fin 2) : ExternalInsertionVertex 1 S) ∉
       d.verticesBetweenCuts earlier later := by
   intro h
   have hmem := ((d.mem_verticesBetweenCuts_iff earlier later _).1 h).1
@@ -293,8 +295,8 @@ theorem TwoPointDiagram.externalOne_not_mem_verticesBetweenCuts
 /-- Between two strictly nested external-separating cuts there is at least
 one interaction vertex. This is the nontriviality requirement for an eventual
 proper 1PI two-point block. -/
-theorem TwoPointDiagram.interactionSector_verticesBetweenCuts_nonempty
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.interactionSector_verticesBetweenCuts_nonempty
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hstrict :
       (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ⊂
@@ -317,16 +319,16 @@ theorem TwoPointDiagram.interactionSector_verticesBetweenCuts_nonempty
 /-- A leg strictly inside the interval, excluding both paired boundary
 propagators. Each excluded cut is removed together with its partner, not
 merely its chosen representative leg. -/
-def TwoPointDiagram.IsInteriorLeg
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+def ExternalInsertionDiagram.IsInteriorLeg
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later leg : Fin (2 * (2 * S.card + 1))) : Prop :=
-  twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later ∧
+  (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later ∧
     leg ≠ earlier ∧ d.pairing.partner leg ≠ earlier ∧
     leg ≠ later ∧ d.pairing.partner leg ≠ later
 
 /-- The uncut interior legs form a partner-invariant subtype. -/
-theorem TwoPointDiagram.isInteriorLeg_partner_iff
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.isInteriorLeg_partner_iff
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later leg : Fin (2 * (2 * S.card + 1))) :
     d.IsInteriorLeg earlier later leg ↔
       d.IsInteriorLeg earlier later (d.pairing.partner leg) := by
@@ -344,8 +346,8 @@ theorem TwoPointDiagram.isInteriorLeg_partner_iff
 The two boundary lines are deliberately excluded. Their interior endpoints
 will be paired with newly inserted external legs when a standalone two-point
 block is constructed. -/
-noncomputable def TwoPointDiagram.interiorPairing
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable def ExternalInsertionDiagram.interiorPairing
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1))) :
     Combinatorics.PairingOn
       {leg : Fin (2 * (2 * S.card + 1)) // d.IsInteriorLeg earlier later leg} :=
@@ -355,9 +357,9 @@ noncomputable def TwoPointDiagram.interiorPairing
 /-- For the later of two nested cuts, exactly one paired endpoint lies inside
 the interval: the endpoint on its source-external side. The cut is represented
 by either of its paired legs, with no choice of an external walk. -/
-theorem TwoPointDiagram.laterCut_endpoints_opposite_interval_sides
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.laterCut_endpoints_opposite_interval_sides
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hnested :
       (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ⊆
@@ -366,19 +368,19 @@ theorem TwoPointDiagram.laterCut_endpoints_opposite_interval_sides
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
     (hne : later ≠ earlier)
     (hpne : d.pairing.partner later ≠ earlier) :
-    (twoPointVertexOfLeg later ∈ d.verticesBetweenCuts earlier later ∧
-        twoPointVertexOfLeg (d.pairing.partner later) ∉
+    ((externalInsertionVertexOfLeg (E := 1)) later ∈ d.verticesBetweenCuts earlier later ∧
+        (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner later) ∉
           d.verticesBetweenCuts earlier later) ∨
-      (twoPointVertexOfLeg (d.pairing.partner later) ∈
+      ((externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner later) ∈
           d.verticesBetweenCuts earlier later ∧
-        twoPointVertexOfLeg later ∉ d.verticesBetweenCuts earlier later) := by
+        (externalInsertionVertexOfLeg (E := 1)) later ∉ d.verticesBetweenCuts earlier later) := by
   let H := d.vertexGraphWithoutPropagator later
-  let s₀ : TwoPointVertex S := Sum.inl (0 : Fin 2)
-  let t₁ : TwoPointVertex S := Sum.inl (1 : Fin 2)
-  let a := twoPointVertexOfLeg later
-  let b := twoPointVertexOfLeg (d.pairing.partner later)
+  let s₀ : ExternalInsertionVertex 1 S := Sum.inl (0 : Fin 2)
+  let t₁ : ExternalInsertionVertex 1 S := Sum.inl (1 : Fin 2)
+  let a := (externalInsertionVertexOfLeg (E := 1)) later
+  let b := (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner later)
   have hinvariant := sourceSide_mem_partner_iff d earlier later hne hpne
-  have hnotTarget {v : TwoPointVertex S}
+  have hnotTarget {v : ExternalInsertionVertex 1 S}
       (hv : H.Reachable t₁ v) :
       v ∉ H.componentBlock s₀ := by
     intro hmem
@@ -415,9 +417,9 @@ the endpoint on the target-external side of that cut.
 
 The nesting condition makes the earlier propagator survive the later cut and
 therefore keeps its two endpoints on the same later source side. -/
-theorem TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
-    (hconnected : d.IsExternallyConnected)
+theorem ExternalInsertionDiagram.earlierCut_endpoints_opposite_interval_sides
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
+    (hconnected : d.vertexGraph.Preconnected)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hnested :
       (d.vertexGraphWithoutPropagator earlier).componentBlock (Sum.inl (0 : Fin 2)) ⊆
@@ -426,20 +428,20 @@ theorem TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides
       (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2)))
     (hne : earlier ≠ later)
     (hpne : d.pairing.partner earlier ≠ later) :
-    (twoPointVertexOfLeg earlier ∈ d.verticesBetweenCuts earlier later ∧
-        twoPointVertexOfLeg (d.pairing.partner earlier) ∉
+    ((externalInsertionVertexOfLeg (E := 1)) earlier ∈ d.verticesBetweenCuts earlier later ∧
+        (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner earlier) ∉
           d.verticesBetweenCuts earlier later) ∨
-      (twoPointVertexOfLeg (d.pairing.partner earlier) ∈
+      ((externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner earlier) ∈
           d.verticesBetweenCuts earlier later ∧
-        twoPointVertexOfLeg earlier ∉ d.verticesBetweenCuts earlier later) := by
+        (externalInsertionVertexOfLeg (E := 1)) earlier ∉ d.verticesBetweenCuts earlier later) := by
   let H := d.vertexGraphWithoutPropagator earlier
   let K := d.vertexGraphWithoutPropagator later
-  let s₀ : TwoPointVertex S := Sum.inl (0 : Fin 2)
-  let t₁ : TwoPointVertex S := Sum.inl (1 : Fin 2)
-  let a := twoPointVertexOfLeg earlier
-  let b := twoPointVertexOfLeg (d.pairing.partner earlier)
+  let s₀ : ExternalInsertionVertex 1 S := Sum.inl (0 : Fin 2)
+  let t₁ : ExternalInsertionVertex 1 S := Sum.inl (1 : Fin 2)
+  let a := (externalInsertionVertexOfLeg (E := 1)) earlier
+  let b := (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner earlier)
   have hinvariant := sourceSide_mem_partner_iff d later earlier hne hpne
-  have hnotTarget {v : TwoPointVertex S}
+  have hnotTarget {v : ExternalInsertionVertex 1 S}
       (hv : H.Reachable t₁ v) :
       v ∉ H.componentBlock s₀ := by
     intro hmem
@@ -470,41 +472,41 @@ theorem TwoPointDiagram.earlierCut_endpoints_opposite_interval_sides
 /-- Choose the interval-facing leg of a paired cut by membership in the
 canonical intermediate vertex region, rather than by a path orientation.
 For a boundary cut, the interval-facing leg is unique. -/
-noncomputable abbrev TwoPointDiagram.intervalFacingLeg
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+noncomputable abbrev ExternalInsertionDiagram.intervalFacingLeg
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later cut : Fin (2 * (2 * S.card + 1))) :
     Fin (2 * (2 * S.card + 1)) :=
-  d.pairing.facingLeg (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) cut
+  d.pairing.facingLeg (fun leg => (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later) cut
 
 /-- Exactly one of the two endpoints of a cut lies in the interval if and only
 if the selected interval-facing leg is inside and its partner is outside. -/
-theorem TwoPointDiagram.intervalFacingLeg_mem_and_partner_not_mem
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalFacingLeg_mem_and_partner_not_mem
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later cut : Fin (2 * (2 * S.card + 1)))
     (hends :
-      (twoPointVertexOfLeg cut ∈ d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg (d.pairing.partner cut) ∉
+      ((externalInsertionVertexOfLeg (E := 1)) cut ∈ d.verticesBetweenCuts earlier later ∧
+          (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner cut) ∉
             d.verticesBetweenCuts earlier later) ∨
-        (twoPointVertexOfLeg (d.pairing.partner cut) ∈
+        ((externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner cut) ∈
             d.verticesBetweenCuts earlier later ∧
-          twoPointVertexOfLeg cut ∉ d.verticesBetweenCuts earlier later)) :
-    twoPointVertexOfLeg (d.intervalFacingLeg earlier later cut) ∈
+          (externalInsertionVertexOfLeg (E := 1)) cut ∉ d.verticesBetweenCuts earlier later)) :
+    (externalInsertionVertexOfLeg (E := 1)) (d.intervalFacingLeg earlier later cut) ∈
         d.verticesBetweenCuts earlier later ∧
-      twoPointVertexOfLeg (d.pairing.partner (d.intervalFacingLeg earlier later cut)) ∉
+      (externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner (d.intervalFacingLeg earlier later cut)) ∉
         d.verticesBetweenCuts earlier later :=
-  d.pairing.facingLeg_mem_and_partner_not_mem (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) cut hends
+  d.pairing.facingLeg_mem_and_partner_not_mem (fun leg => (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later) cut hends
 
 /-- Facing legs for different paired boundary propagators are different.
 Unlike comparing raw cut legs, this also covers either representative of
 each cut. -/
-theorem TwoPointDiagram.intervalFacingLeg_ne_of_pair_ne
-    (d : TwoPointDiagram ExternalLabel InternalLabel N S)
+theorem ExternalInsertionDiagram.intervalFacingLeg_ne_of_pair_ne
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
     (earlier later : Fin (2 * (2 * S.card + 1)))
     (hne : earlier ≠ later)
     (hpne : d.pairing.partner earlier ≠ later) :
     d.intervalFacingLeg earlier later earlier ≠
       d.intervalFacingLeg earlier later later :=
-  d.pairing.facingLeg_ne_of_pair_ne (fun leg => twoPointVertexOfLeg leg ∈ d.verticesBetweenCuts earlier later) earlier later hne hpne
+  d.pairing.facingLeg_ne_of_pair_ne (fun leg => (externalInsertionVertexOfLeg (E := 1)) leg ∈ d.verticesBetweenCuts earlier later) earlier later hne hpne
 
 
 end Common
