@@ -43,21 +43,16 @@ noncomputable instance SlotShuffle.instFintype (m n : ℕ) : Fintype (SlotShuffl
     (fun _ _ h => SlotShuffle.ext h)
 
 /-- Ambient positions occupied by the left local slots. -/
-def SlotShuffle.leftSlots {m n : ℕ} (σ : SlotShuffle m n) : Finset (Fin (m + n)) :=
+abbrev SlotShuffle.leftSlots {m n : ℕ} (σ : SlotShuffle m n) : Finset (Fin (m + n)) :=
   SumEquiv.leftImage σ.slotEquiv
-
-@[simp]
-theorem SlotShuffle.card_leftSlots {m n : ℕ} (σ : SlotShuffle m n) :
-    σ.leftSlots.card = m := by
-  simpa [SlotShuffle.leftSlots] using (SumEquiv.card_leftImage σ.slotEquiv)
 
 /-- The increasing enumeration of the left slots is the left shuffle slot map. -/
 theorem SlotShuffle.leftSlots_orderEmbOfFin {m n : ℕ}
     (σ : SlotShuffle m n) (i : Fin m) :
-    σ.leftSlots.orderEmbOfFin σ.card_leftSlots i =
+    σ.leftSlots.orderEmbOfFin (show σ.leftSlots.card = m by simp) i =
       σ.slotEquiv (Sum.inl i) := by
   have h := Finset.orderEmbOfFin_unique
-    (s := σ.leftSlots) (h := σ.card_leftSlots)
+    (s := σ.leftSlots) (h := (show σ.leftSlots.card = m by simp))
     (f := fun q => σ.slotEquiv (Sum.inl q))
     (fun q => (SumEquiv.mem_leftImage_iff σ.slotEquiv _).2 ⟨q, rfl⟩)
     σ.strictMonoLeft
@@ -67,9 +62,7 @@ theorem SlotShuffle.leftSlots_orderEmbOfFin {m n : ℕ}
 @[simp]
 theorem SlotShuffle.card_sdiff_leftSlots {m n : ℕ} (σ : SlotShuffle m n) :
     ((Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots).card = n := by
-  change ((Finset.univ : Finset (Fin (m + n))) \ SumEquiv.leftImage σ.slotEquiv).card = n
-  rw [← SumEquiv.rightImage_eq_sdiff_leftImage]
-  simpa only [SumEquiv.card_rightImage, Fintype.card_fin]
+  simp [Finset.card_sdiff]
 
 /-- The increasing enumeration of the complement of the left slots is the right slot map. -/
 theorem SlotShuffle.sdiffLeftSlots_orderEmbOfFin {m n : ℕ}
@@ -118,7 +111,7 @@ theorem SlotShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : SlotShuffle m n}
 
 /-- Record only the ambient set occupied by the left family. -/
 def SlotShuffle.toLeftSlotSet {m n : ℕ} (σ : SlotShuffle m n) : Set.powersetCard (Fin (m + n)) m :=
-  ⟨σ.leftSlots, σ.card_leftSlots⟩
+  ⟨σ.leftSlots, by simp⟩
 
 private theorem card_leftSlotSet_complement {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
     ((Finset.univ : Finset (Fin (m + n))) \ s.1).card = n := by
