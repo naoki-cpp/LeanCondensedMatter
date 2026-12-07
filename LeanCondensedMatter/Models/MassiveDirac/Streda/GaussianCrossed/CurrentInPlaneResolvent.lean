@@ -602,11 +602,16 @@ private theorem gaussianCrossed_K2_radialLorentzian_eq_energyShell
       polarFourierSecondCosineAngularKernel
         (Real.sqrt ((A + offset) / v ^ 2) * radius / hbar)
   have hg : Continuous g := by
-    simpa only [g, Function.comp_apply, mul_assoc] using
+    have h : Continuous (fun offset : ℝ =>
+        (Lorentzian.spectralKernel offset B : ℂ) *
+          (((A + offset : ℝ) : ℂ) *
+            polarFourierSecondCosineAngularKernel
+              (Real.sqrt ((A + offset) / v ^ 2) * radius / hbar))) :=
       (Complex.continuous_ofReal.comp
         (Lorentzian.continuous_spectralKernel_fixed_broadening B hB)).mul
         ((continuous_gaussianCrossed_K2_energyFactor v hbar radius).comp
           (continuous_const.add continuous_id))
+    simpa only [g, mul_assoc] using h
   have hpoint (p : ℝ) (hp : 0 ≤ p) :
       (2 * v ^ 2 * p) • g (v ^ 2 * p ^ 2 - A) =
         (((2 * v ^ 4 : ℝ) : ℂ)) * (B : ℂ) *
