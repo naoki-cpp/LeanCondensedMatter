@@ -245,6 +245,7 @@ theorem PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
               e (fun D => (localPairing D).pairEndpointEquiv) position
               (fun D pr => Or.inl (by simpa using hpair D pr))
               B C hBC (fiber C) (huniform B C hBC) (hcard C)))
-  simpa using (Nat.ModEq.refl (n := 2) (∑ B, (localPairing B).crossingCount)).add hoff
+  simpa only [Nat.add_zero] using
+    (Nat.ModEq.refl (n := 2) (∑ B, (localPairing B).crossingCount)).add hoff
 
 end Combinatorics
