@@ -22,15 +22,6 @@ variable {Mode : Type*}
 
 variable [LinearOrder Mode] [Fintype Mode]
 
-/-- The μ = 0 contraction at the flat mixed-time atomic boundary.
-Vacuum Dyson data itself uses dependent ordered legs. -/
-noncomputable def flatVertexLegPairValue {Label : Type*} (r : ℕ)
-    (legs : Label → Fin (2 * r) → Common.FieldLabel Mode) {n : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (q : Fin n → Label)
-    (τ : Fin n → ℝ) : Fin (2 * (r * n)) → Fin (2 * (r * n)) → ℂ :=
-  let fields := FiniteIndex.evenBlockFamily r (fun i l => (⟨τ i, legs (q i) l⟩ : TimedField Mode))
-  fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b)
-
 /-- The Wick expansion of an interaction-picture vertex sequence in its dependent ordered
 leg coordinates. Only the total number of legs needs to be even for this pointwise identity. -/
 theorem finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
