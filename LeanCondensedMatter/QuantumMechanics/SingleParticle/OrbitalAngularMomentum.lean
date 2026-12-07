@@ -296,14 +296,14 @@ theorem halfDensityPlanarRotationDerivative_eq_symmetrized
 /-- The geometric local rotation generator is the existing symmetrically localized orbital
 observable in any supplied Cartesian differential representation on a common domain.
 Position, momentum, and multiplication actions are the representation assumptions;
-the operator ordering itself follows from the Jacobian-weighted pullback derivative. -/
+the localized state's derivative follows from the product rule, and operator ordering
+follows from the Jacobian-weighted pullback derivative. -/
 theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
     (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
     (evaluate : V →ₗ[ℂ] ((ℝ × ℝ) → ℂ)) (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ)
-    (f : (ℝ × ℝ) → ℝ) (Dψ DMψ : (ℝ × ℝ) →L[ℝ] ℂ)
+    (f : (ℝ × ℝ) → ℝ) (Dψ : (ℝ × ℝ) →L[ℝ] ℂ)
     (Df : (ℝ × ℝ) →L[ℝ] ℝ)
     (hψ : HasFDerivAt (evaluate ψ) Dψ x)
-    (hMψ : HasFDerivAt (evaluate (M ψ)) DMψ x)
     (hf : HasFDerivAt f Df x)
     (hM : ∀ χ : V, ∀ y, evaluate (M χ) y = (f y : ℂ) * evaluate χ y)
     (hXu : ∀ χ : V, evaluate (X u χ) x = (x.1 : ℂ) * evaluate χ x)
@@ -316,18 +316,19 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
       Complex.I * (ℏ : ℂ) * deriv (fun t : ℝ =>
         (Real.sqrt (localPlanarRotationJacobian f x t) : ℂ) *
           evaluate ψ (inversePlanarRotation (t * f x) x)) 0 := by
+  have hmul : evaluate (M ψ) = f • evaluate ψ := by
+    funext y
+    change evaluate (M ψ) y = f y • evaluate ψ y
+    rw [Complex.real_smul, hM]
+  have hMψ := hf.smul hψ
+  rw [← hmul] at hMψ
   have hp := hP ψ Dψ hψ
-  have hmp := hP (M ψ) DMψ hMψ
+  have hmp := hP (M ψ) _ hMψ
   have hL := orbitalAngularMomentum_eq_rotationDerivative
     X P u v evaluate ψ x Dψ ℏ hψ hXu hXv hp.1 hp.2
   have hLM := orbitalAngularMomentum_eq_rotationDerivative
-    X P u v evaluate (M ψ) x DMψ ℏ hMψ hXu hXv hmp.1 hmp.2
-  have hfun : (fun t : ℝ => evaluate (M ψ) (inversePlanarRotation t x)) =
-      (fun t : ℝ => (f (inversePlanarRotation t x) : ℂ) *
-        evaluate ψ (inversePlanarRotation t x)) := by
-    funext t
-    exact hM ψ _
-  rw [hfun] at hLM
+    X P u v evaluate (M ψ) x _ ℏ hMψ hXu hXv hmp.1 hmp.2
+  simp_rw [hM ψ] at hLM
   rw [halfDensityPlanarRotationDerivative_eq_symmetrized (evaluate ψ) f x Dψ Df hψ hf]
   simp only [LinearMap.symmetrizedProduct_apply, map_smul, map_add, Pi.smul_apply,
     Pi.add_apply, smul_eq_mul, hM, hL, hLM]
