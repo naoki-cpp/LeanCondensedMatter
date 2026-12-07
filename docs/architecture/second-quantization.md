@@ -289,9 +289,9 @@ Full-slot label and leg-partner coordinates live in `Core.Ordered`; mixed-time p
 lives in `Pairing.MixedOrder`. The Fermionic `Amplitude` module supplies the concrete
 `ExternalInsertionWickDiagram` label specialization, while thermal kernels, amplitudes, and exchange
 signs remain Fermionic consumers.
-The generic `PairingOn.interComponentCrossingCount_mod_two_eq_orderedBlockInversionCount`
-identifies residual crossing parity with the ordered block-inversion parity for both fixed and
-mixed component shuffles. Fermionic `ComponentSign` defines the fixed external regrouping
+The generic `PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions`
+identifies residual crossing parity with ordered position inversions, which become block inversions
+for a compatible family shuffle. Fermionic `ComponentSign` defines the fixed external regrouping
 exchange sign; `ComponentAmplitude` applies the generic crossing-parity identity directly for
 the mixed pairing coordinates. Fermionic pairing evaluation applies
 `PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` for the exact crossing decomposition,

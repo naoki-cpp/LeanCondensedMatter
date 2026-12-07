@@ -3,7 +3,6 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentShuffleParity
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
