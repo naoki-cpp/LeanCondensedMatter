@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.RankOneSecondQuantization
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation
 import Mathlib.Analysis.Matrix.Hermitian
 
@@ -53,7 +53,7 @@ theorem boundedDgammaMatrixUnit_eq_create_comp_annihilate (x y : Site) :
   change Common.finiteHilbertOperatorAlgEquiv
       (AlgebraicFock.occupationConjugate (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
         (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y))) = _
-  rw [occupationConjugate_dGamma_matrixUnit,
+  rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit,
     finiteHilbertCreate, finiteHilbertAnnihilate]
   simpa only [← Module.End.mul_eq_comp] using
     map_mul (Common.finiteHilbertOperatorAlgEquiv (Config := Occupation Site))
