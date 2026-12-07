@@ -27,17 +27,8 @@ open QuantumTheory.LinearResponse
 noncomputable section
 
 variable {H ι : Type*}
-variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 variable [Fintype ι]
-
-variable
-  (system : BoundedFreeSystem H)
-  (data : EnergyEigenbasisLehmannData system ι)
-
-/-- Side-indexed scalar resolvent factor on the `n`th energy eigenvector. -/
-noncomputable def stredaSpectralFactor
-    (side : SpectralSide) (energy broadening : ℝ) (n : ι) : ℂ :=
-  (spectralParameter side energy broadening - (data.energy n : ℂ))⁻¹
 
 /-- Matrix elements of a product with two diagonal factors in any finite Hilbert basis. -/
 private theorem inner_mul_diagonal_mul_mul_diagonal
@@ -63,6 +54,17 @@ private theorem inner_mul_diagonal_mul_mul_diagonal
   intro n _
   rw [hb n, hmiddle n, map_smul, inner_smul_right]
   ring_nf
+
+variable [CompleteSpace H]
+
+variable
+  (system : BoundedFreeSystem H)
+  (data : EnergyEigenbasisLehmannData system ι)
+
+/-- Side-indexed scalar resolvent factor on the `n`th energy eigenvector. -/
+noncomputable def stredaSpectralFactor
+    (side : SpectralSide) (energy broadening : ℝ) (n : ι) : ℂ :=
+  (spectralParameter side energy broadening - (data.energy n : ℂ))⁻¹
 
 /-- Nested finite eigenbasis sum for the canonical static Bastin trace integrand. -/
 noncomputable def regularizedBastinSpectralTraceSum
