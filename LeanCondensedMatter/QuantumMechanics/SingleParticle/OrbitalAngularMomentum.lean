@@ -171,6 +171,16 @@ position or momentum operator. Wavefunctions transform by pullback along this ma
 noncomputable def inversePlanarRotation (angle : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   Real.cos angle • x + Real.sin angle • (x.2, -x.1)
 
+/-- Inverse planar rotations compose by addition of angles. -/
+theorem inversePlanarRotation_add (t s : ℝ) (x : ℝ × ℝ) :
+    inversePlanarRotation (t + s) x =
+      inversePlanarRotation t (inversePlanarRotation s x) := by
+  apply Prod.ext
+  · simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul]
+    ring
+  · simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul]
+    ring
+
 /-- Infinitesimal inverse rotation of a point, allowing arbitrary real angular speed. -/
 private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : ℝ) :
     HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x)
