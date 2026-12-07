@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.BoundedMatrixUnitAdjoint
+import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 
 set_option linter.style.header false
