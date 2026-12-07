@@ -113,14 +113,15 @@ local evaluations and the right-before-left ambient position-shuffle sign.
 Both local position embeddings must preserve order, so kernel locality can be
 stated directly on the embedded endpoints of each normalized local pair.
 No symmetry of pair kernels under endpoint exchange is used. -/
-theorem Pairing.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
-    {a b n : ℕ} (e : PositionSplitting a b n)
-    (left : Pairing a) (right : Pairing b)
-    (value : Fin (2 * n) → Fin (2 * n) → ℂ)
-    (leftValue : Fin (2 * a) → Fin (2 * a) → ℂ)
-    (rightValue : Fin (2 * b) → Fin (2 * b) → ℂ)
-    (hleftMono : StrictMono (fun i : Fin (2 * a) => e (Sum.inl i)))
-    (hrightMono : StrictMono (fun j : Fin (2 * b) => e (Sum.inr j)))
+theorem PairingOn.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
+    {α β γ : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
+    [Fintype γ] [LinearOrder γ] (e : α ⊕ β ≃ γ)
+    (left : PairingOn α) (right : PairingOn β)
+    (value : γ → γ → ℂ)
+    (leftValue : α → α → ℂ)
+    (rightValue : β → β → ℂ)
+    (hleftMono : StrictMono (fun i : α => e (Sum.inl i)))
+    (hrightMono : StrictMono (fun j : β => e (Sum.inr j)))
     (hleft : ∀ pr : left.NormalizedPair,
       value (e (Sum.inl pr.1.1)) (e (Sum.inl pr.1.2)) =
       leftValue pr.1.1 pr.1.2)
@@ -130,7 +131,7 @@ theorem Pairing.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
     (PairingOn.ofSplit e left right).evaluation
         (PairingOn.weight s (PairingOn.ofSplit e left right)) value =
       (s.zetaInt : ℂ) ^
-        (∑ i : Fin (2 * a), ∑ j : Fin (2 * b),
+        (∑ i : α, ∑ j : β,
           if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *
         (left.evaluation (left.weight s) leftValue *
           right.evaluation (right.weight s) rightValue) := by
