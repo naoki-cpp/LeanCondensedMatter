@@ -763,15 +763,10 @@ private theorem externalInsertionFixedEventSlotEquiv_inr_val {E n : ℕ}
   rw [externalInsertionInteractionLeg_val]
   rw [Combinatorics.univ_orderIsoOfFin_symm_val]
 
-/-- Both fixed and mixed event orders have singleton external blocks. Only the
-quartic-block local monotonicity requires an order-specific proof. -/
-private noncomputable def externalInsertionEventShuffle {E n : ℕ}
-    (slot : (Σ e : ExternalInsertionTimedEvent E n,
-      Fin (externalInsertionEventBlockSize E n e)) ≃ Fin (2 * (2 * n + E)))
-    (h : ∀ v : Fin n, StrictMono (fun p : Fin 4 => slot ⟨.inr v, p⟩)) :
+private noncomputable def externalInsertionFixedEventShuffle (E n : ℕ) :
     Combinatorics.FamilySlotShuffleTo (externalInsertionEventBlockSize E n)
       (2 * (2 * n + E)) where
-  slotEquiv := slot
+  slotEquiv := externalInsertionFixedEventSlotEquiv E n
   strictMono := by
     intro e p q hpq
     cases e with
@@ -779,19 +774,13 @@ private noncomputable def externalInsertionEventShuffle {E n : ℕ}
         have heq : q = p := Subsingleton.elim _ _
         subst q
         exact (lt_irrefl _ hpq).elim
-    | inr v => exact h v hpq
-
-private noncomputable def externalInsertionFixedEventShuffle (E n : ℕ) :
-    Combinatorics.FamilySlotShuffleTo (externalInsertionEventBlockSize E n)
-      (2 * (2 * n + E)) :=
-  externalInsertionEventShuffle (externalInsertionFixedEventSlotEquiv E n) (by
-    intro v p q hpq
-    change (externalInsertionFixedEventSlotEquiv E n ⟨.inr v, p⟩).val <
-      (externalInsertionFixedEventSlotEquiv E n ⟨.inr v, q⟩).val
-    rw [externalInsertionFixedEventSlotEquiv_inr_val,
-      externalInsertionFixedEventSlotEquiv_inr_val]
-    have h : p.val < q.val := hpq
-    omega)
+    | inr v =>
+        change (externalInsertionFixedEventSlotEquiv E n ⟨.inr v, p⟩).val <
+          (externalInsertionFixedEventSlotEquiv E n ⟨.inr v, q⟩).val
+        rw [externalInsertionFixedEventSlotEquiv_inr_val,
+          externalInsertionFixedEventSlotEquiv_inr_val]
+        have h : p.val < q.val := hpq
+        omega
 
 private theorem externalInsertionFixedEventShuffle_lt_iff {E n : ℕ}
     (a b : ExternalInsertionTimedEvent E n) (hab : a ≠ b)
@@ -919,7 +908,7 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
     rw [show m.slotEquiv = _ from externalInsertionMixedEventShuffle_slotEquiv externalTime σ]
     apply Equiv.ext
     intro i
-    simp [f, externalInsertionFixedEventShuffle, externalInsertionEventShuffle,
+    simp [f, externalInsertionFixedEventShuffle,
       externalInsertionFixedEventSlotEquiv, externalInsertionStandardToMixedAtomicPositionEquiv,
       Equiv.trans_apply]
     rfl
