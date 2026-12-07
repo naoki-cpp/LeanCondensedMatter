@@ -43,30 +43,6 @@ def FamilySlotShuffle.headTailLocalSlotEquiv (size : Fin (k + 1) → ℕ) :
   right_inv := by
     rintro (j | ⟨i, j⟩) <;> rfl
 
-@[simp]
-theorem FamilySlotShuffle.headTailLocalSlotEquiv_zero (size : Fin (k + 1) → ℕ)
-    (j : Fin (size 0)) :
-    FamilySlotShuffle.headTailLocalSlotEquiv size ⟨0, j⟩ = Sum.inl j :=
-  rfl
-
-@[simp]
-theorem FamilySlotShuffle.headTailLocalSlotEquiv_succ (size : Fin (k + 1) → ℕ)
-    (i : Fin k) (j : Fin (size i.succ)) :
-    FamilySlotShuffle.headTailLocalSlotEquiv size ⟨i.succ, j⟩ = Sum.inr ⟨i, j⟩ :=
-  rfl
-
-@[simp]
-theorem FamilySlotShuffle.headTailLocalSlotEquiv_symm_inl (size : Fin (k + 1) → ℕ)
-    (j : Fin (size 0)) :
-    (FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inl j) = ⟨0, j⟩ :=
-  rfl
-
-@[simp]
-theorem FamilySlotShuffle.headTailLocalSlotEquiv_symm_inr (size : Fin (k + 1) → ℕ)
-    (x : Σ i : Fin k, Fin (size i.succ)) :
-    (FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr x) = ⟨x.1.succ, x.2⟩ :=
-  rfl
-
 /-- View a family shuffle as an equivalence from the head/tail sum decomposition to ambient slots. -/
 def FamilySlotShuffle.headTailSlotEquiv {size : Fin (k + 1) → ℕ}
     (shuffle : FamilySlotShuffle size) :
@@ -156,7 +132,7 @@ noncomputable def FamilySlotShuffle.tailShuffle {size : Fin (k + 1) → ℕ}
         ((FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr ⟨i, a⟩)) <
       shuffle.slotEquiv
         ((FamilySlotShuffle.headTailLocalSlotEquiv size).symm (Sum.inr ⟨i, b⟩))
-    simpa using shuffle.strictMono i.succ hab
+    exact shuffle.strictMono i.succ hab
 
 /-- The head-versus-tail ambient slot equivalence, assembled from the head subset, its complement,
 and the canonical finite order on tail slots. -/
