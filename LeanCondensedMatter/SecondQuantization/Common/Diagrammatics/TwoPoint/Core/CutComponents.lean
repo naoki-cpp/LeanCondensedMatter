@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.TwoPoint.Core.OneParticleIrreducible
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.OneParticleIrreducible
 import Mathlib.Combinatorics.SimpleGraph.Operations
 
 set_option linter.style.header false
@@ -20,16 +20,6 @@ namespace SecondQuantization
 namespace Common
 
 variable {ExternalLabel InternalLabel : Type*} {N : ℕ} {S : Finset (Fin N)}
-
-/-- Recover the original vertex graph by restoring the edge of the cut pair. -/
-theorem ExternalInsertionDiagram.vertexGraph_eq_withoutPropagator_sup_edge
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel 1 N S)
-    (cut : Fin (2 * (2 * S.card + 1))) :
-    d.vertexGraph =
-      d.vertexGraphWithoutPropagator cut ⊔
-        SimpleGraph.edge ((externalInsertionVertexOfLeg (E := 1)) cut)
-          ((externalInsertionVertexOfLeg (E := 1)) (d.pairing.partner cut)) :=
-  d.pairing.vertexGraph_eq_withoutPair_sup_edge (externalInsertionVertexOfLeg (E := 1)) cut
 
 /-- If cutting one propagator separates the external vertices of a connected diagram, then
 its two endpoints also become disconnected. In particular, no parallel propagator survives
