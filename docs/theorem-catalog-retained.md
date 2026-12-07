@@ -34,6 +34,11 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `LinearMap.symmetrizedProduct_eq_mul_sub_half_lie` — the symmetric localization equals left multiplication with the half-commutator correction; shared by orbital and internal spin realizations.
+- `QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq` — the continuum orbital generator's algebraic half-density localization under supplied product-rule commutators; not a finite-flow existence theorem.
+- `QuantumMechanics.SingleParticle.lie_position_orbitalAngularMomentum_of_canonical` — the infinitesimal orbital action on position for canonical position-momentum commutators.
+- `QuantumMechanics.SingleParticle.Continuum.schwartzSpin_symmetrizedLocalization_eq` — the local internal spin action has no half-density correction on the Schwartz spinor model.
+
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction` — corrected-current retarded-response decomposition on exact differentials for any linear observable realization.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — physical commuting-localizer limit of the corrected-current response.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — scalar transported quantity has no localization-correction contribution to the retarded response.
