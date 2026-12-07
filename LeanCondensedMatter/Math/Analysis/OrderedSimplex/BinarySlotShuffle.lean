@@ -284,11 +284,11 @@ private theorem orderedSimplexContribution_eq_orderedSimplexIntegral_integrand :
       · apply congrArg f
         funext i
         induction i using Fin.cases with
-        | zero => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
-        | succ i => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+        | zero => simp [toSlotShuffle]
+        | succ i => simp [toSlotShuffle]
       · apply congrArg g
         funext j
-        simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+        simp [toSlotShuffle]
   | m, n + 1, .consRight σ, β, f, g => by
       rw [orderedSimplexContribution]
       rw [intervalIntegral.orderedSimplexIntegral_cast
@@ -305,12 +305,12 @@ private theorem orderedSimplexContribution_eq_orderedSimplexIntegral_integrand :
       apply congrArg₂ (· * ·)
       · apply congrArg f
         funext i
-        simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+        simp [toSlotShuffle]
       · apply congrArg g
         funext j
         induction j using Fin.cases with
-        | zero => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
-        | succ j => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+        | zero => simp [toSlotShuffle]
+        | succ j => simp [toSlotShuffle]
 
 /-- The inner integrand exposed by a left outer shuffle step is the ordered-simplex boundary of the
 fixed ambient shuffled product. -/
@@ -331,11 +331,11 @@ private theorem orderedSimplexContribution_consLeft_boundary {m n : ℕ}
   · apply congrArg f
     funext i
     induction i using Fin.cases with
-    | zero => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
-    | succ i => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+    | zero => simp [toSlotShuffle]
+    | succ i => simp [toSlotShuffle]
   · apply congrArg g
     funext j
-    simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+    simp [toSlotShuffle]
 
 /-- The inner integrand exposed by a right outer shuffle step is the ordered-simplex boundary of the
 fixed ambient shuffled product. -/
@@ -355,12 +355,12 @@ private theorem orderedSimplexContribution_consRight_boundary {m n : ℕ}
   apply congrArg₂ (· * ·)
   · apply congrArg f
     funext i
-    simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+    simp [toSlotShuffle]
   · apply congrArg g
     funext j
     induction j using Fin.cases with
-    | zero => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
-    | succ j => simp [toSlotShuffle, BinaryShuffle.slotEquiv, BinaryShuffle.slot]
+    | zero => simp [toSlotShuffle]
+    | succ j => simp [toSlotShuffle]
 
 /-- The inner contribution at a left recursive shuffle step is interval integrable under measurable
 local boundedness. -/

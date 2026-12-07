@@ -8,10 +8,9 @@ set_option linter.style.header false
 /-!
 # Recursive binary shuffles and ambient slot shuffles
 
-A `BinaryShuffle m n` records only the recursive left/right choices. This module extracts the
-corresponding ambient positions of every left and right local slot, proves that both embeddings are
-strictly increasing and have disjoint ranges, and packages their union as an equivalence
-`Fin m ⊕ Fin n ≃ Fin (m + n)`.
+A `BinaryShuffle m n` records only the recursive left/right choices. The tagged-slot equivalence
+`Fin m ⊕ Fin n ≃ Fin (m + n)` is constructed recursively by adjoining the new head to the old
+slots. Its two restrictions are strictly increasing; disjointness follows from the equivalence.
 
 Injectivity of the recursive presentation and the independent cardinality of ambient left-slot
 sets complete the equivalence with `SlotShuffle m n`. Finite sums transport along that equivalence.
@@ -22,61 +21,88 @@ open scoped BigOperators
 namespace Combinatorics
 namespace BinaryShuffle
 
+/-- Split off the new left head, retaining the old tagged slots as the optional tail. -/
+private def leftStep (m n : ℕ) : Fin (m + 1) ⊕ Fin n ≃ Option (Fin m ⊕ Fin n) where
+  toFun
+    | .inl i => Fin.cases none (fun j => some (.inl j)) i
+    | .inr j => some (.inr j)
+  invFun
+    | none => .inl 0
+    | some (.inl i) => .inl i.succ
+    | some (.inr j) => .inr j
+  left_inv := by
+    rintro (i | j)
+    · cases i using Fin.cases <;> rfl
+    · rfl
+  right_inv := by
+    intro x
+    cases x with
+    | none => rfl
+    | some x => cases x <;> rfl
+
+/-- The tagged local slots are equivalent to all ambient slots. -/
+def slotEquiv : ∀ {m n : ℕ}, BinaryShuffle m n → Fin m ⊕ Fin n ≃ Fin (m + n)
+  | 0, 0, .nil => finSumFinEquiv
+  | m + 1, n, .consLeft σ =>
+      (leftStep m n).trans
+        ((Equiv.optionCongr (slotEquiv σ)).trans
+          ((finSuccEquiv (m + n)).symm.trans (finCongr (by omega))))
+  | m, n + 1, .consRight σ =>
+      ((Equiv.sumComm (Fin m) (Fin (n + 1))).trans (leftStep n m)).trans
+        ((Equiv.optionCongr ((Equiv.sumComm (Fin n) (Fin m)).trans (slotEquiv σ))).trans
+          ((finSuccEquiv (m + n)).symm.trans (finCongr (by omega))))
+
 /-- Ambient position of a left local slot. -/
-def leftSlot : {m n : ℕ} → BinaryShuffle m n → Fin m → Fin (m + n)
-  | 0, 0, .nil => Fin.elim0
-  | m + 1, n, .consLeft σ => fun i =>
-      Fin.cases 0 (fun j => Fin.cast (by lia) (leftSlot σ j).succ) i
-  | m, n + 1, .consRight σ => fun i =>
-      Fin.cast (by lia) (leftSlot σ i).succ
+abbrev leftSlot {m n : ℕ} (σ : BinaryShuffle m n) (i : Fin m) : Fin (m + n) :=
+  slotEquiv σ (.inl i)
 
 /-- Ambient position of a right local slot. -/
-def rightSlot : {m n : ℕ} → BinaryShuffle m n → Fin n → Fin (m + n)
-  | 0, 0, .nil => Fin.elim0
-  | m + 1, n, .consLeft σ => fun j =>
-      Fin.cast (by lia) (rightSlot σ j).succ
-  | m, n + 1, .consRight σ => fun j =>
-      Fin.cases 0 (fun k => Fin.cast (by lia) (rightSlot σ k).succ) j
+abbrev rightSlot {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n) : Fin (m + n) :=
+  slotEquiv σ (.inr j)
 
 @[simp]
 theorem leftSlot_consLeft_zero {m n : ℕ} (σ : BinaryShuffle m n) :
-    leftSlot (.consLeft σ) 0 = 0 := rfl
+    slotEquiv (.consLeft σ) (.inl 0) = 0 := by
+  simp [slotEquiv, leftStep]
 
 @[simp]
 theorem leftSlot_consLeft_succ {m n : ℕ} (σ : BinaryShuffle m n) (i : Fin m) :
-    leftSlot (.consLeft σ) i.succ = Fin.cast (by lia) (leftSlot σ i).succ := rfl
+    slotEquiv (.consLeft σ) (.inl i.succ) = Fin.cast (by lia) (leftSlot σ i).succ := by
+  simp [slotEquiv, leftStep]
 
 @[simp]
 theorem rightSlot_consLeft {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n) :
-    rightSlot (.consLeft σ) j = Fin.cast (by lia) (rightSlot σ j).succ := rfl
+    slotEquiv (.consLeft σ) (.inr j) = Fin.cast (by lia) (rightSlot σ j).succ := by
+  simp [slotEquiv, leftStep]
 
 @[simp]
 theorem leftSlot_consRight {m n : ℕ} (σ : BinaryShuffle m n) (i : Fin m) :
-    leftSlot (.consRight σ) i = Fin.cast (by lia) (leftSlot σ i).succ := by
-  simp [leftSlot]
+    slotEquiv (.consRight σ) (.inl i) = Fin.cast (by lia) (leftSlot σ i).succ := by
+  simp [slotEquiv, leftStep]
 
 @[simp]
 theorem rightSlot_consRight_zero {m n : ℕ} (σ : BinaryShuffle m n) :
-    rightSlot (.consRight σ) 0 = 0 := by
-  simp [rightSlot]
+    slotEquiv (.consRight σ) (.inr 0) = 0 := by
+  simp [slotEquiv, leftStep]
 
 @[simp]
 theorem rightSlot_consRight_succ {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n) :
-    rightSlot (.consRight σ) j.succ = Fin.cast (by lia) (rightSlot σ j).succ := by
-  simp [rightSlot]
+    slotEquiv (.consRight σ) (.inr j.succ) = Fin.cast (by lia) (rightSlot σ j).succ := by
+  simp [slotEquiv, leftStep]
 
 /-- Left local slots retain their internal order in ambient coordinates. -/
 theorem leftSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictMono (leftSlot σ)
   | 0, 0, .nil => fun i => Fin.elim0 i
   | m + 1, n, .consLeft σ => by
-      rw [leftSlot]
-      apply Fin.strictMono_cons.mpr
+      rw [← Fin.cons_self_tail (leftSlot (.consLeft σ)), Fin.strictMono_cons]
       constructor
       · intro j
+        simp only [Fin.tail, leftSlot_consLeft_zero, leftSlot_consLeft_succ]
         change 0 < (leftSlot σ j).val + 1
         lia
       · intro i j hij
         have h := leftSlot_strictMono σ hij
+        simp only [Fin.tail, leftSlot_consLeft_succ]
         change (leftSlot σ i).val + 1 < (leftSlot σ j).val + 1
         lia
   | m, n + 1, .consRight σ => by
@@ -96,66 +122,20 @@ theorem rightSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictM
       change (rightSlot σ i).val + 1 < (rightSlot σ j).val + 1
       lia
   | m, n + 1, .consRight σ => by
-      rw [rightSlot]
-      apply Fin.strictMono_cons.mpr
+      rw [← Fin.cons_self_tail (rightSlot (.consRight σ)), Fin.strictMono_cons]
       constructor
       · intro j
+        simp only [Fin.tail, rightSlot_consRight_zero, rightSlot_consRight_succ]
         change 0 < (rightSlot σ j).val + 1
         lia
       · intro i j hij
         have h := rightSlot_strictMono σ hij
+        simp only [Fin.tail, rightSlot_consRight_succ]
         change (rightSlot σ i).val + 1 < (rightSlot σ j).val + 1
         lia
 
-/-- A left and a right local slot never occupy the same ambient position. -/
-theorem leftSlot_ne_rightSlot : ∀ {m n : ℕ} (σ : BinaryShuffle m n)
-    (i : Fin m) (j : Fin n), leftSlot σ i ≠ rightSlot σ j
-  | 0, 0, .nil, i, _j => Fin.elim0 i
-  | m + 1, n, .consLeft σ, i, j => by
-      induction i using Fin.cases with
-      | zero =>
-          intro h
-          have hv := congrArg Fin.val h
-          simp only [leftSlot_consLeft_zero, rightSlot_consLeft, Fin.val_cast, Fin.val_succ,
-            Fin.val_zero] at hv
-          lia
-      | succ i =>
-          intro h
-          apply leftSlot_ne_rightSlot σ i j
-          apply Fin.ext
-          have hv := congrArg Fin.val h
-          simp only [leftSlot_consLeft_succ, rightSlot_consLeft, Fin.val_cast, Fin.val_succ] at hv
-          lia
-  | m, n + 1, .consRight σ, i, j => by
-      induction j using Fin.cases with
-      | zero =>
-          intro h
-          have hv := congrArg Fin.val h
-          simp only [leftSlot_consRight, rightSlot_consRight_zero, Fin.val_cast, Fin.val_succ,
-            Fin.val_zero] at hv
-          lia
-      | succ j =>
-          intro h
-          apply leftSlot_ne_rightSlot σ i j
-          apply Fin.ext
-          have hv := congrArg Fin.val h
-          simp only [leftSlot_consRight, rightSlot_consRight_succ, Fin.val_cast, Fin.val_succ] at hv
-          lia
-
-/-- Ambient slot occupied by a tagged left or right local slot. -/
-abbrev slot {m n : ℕ} (σ : BinaryShuffle m n) : Fin m ⊕ Fin n → Fin (m + n) :=
-  Sum.elim (leftSlot σ) (rightSlot σ)
-
-/-- The tagged local slots are equivalent to all ambient slots. -/
-noncomputable def slotEquiv {m n : ℕ} (σ : BinaryShuffle m n) :
-    Fin m ⊕ Fin n ≃ Fin (m + n) :=
-  Equiv.ofBijective (slot σ)
-    ((Fintype.bijective_iff_injective_and_card (slot σ)).2
-      ⟨Sum.elim_injective.mpr ⟨(leftSlot_strictMono σ).injective,
-        (rightSlot_strictMono σ).injective, leftSlot_ne_rightSlot σ⟩, by simp⟩)
-
 /-- Forget the recursive presentation and retain only the ambient slot equivalence. -/
-noncomputable def toSlotShuffle {m n : ℕ} (σ : BinaryShuffle m n) : SlotShuffle m n where
+def toSlotShuffle {m n : ℕ} (σ : BinaryShuffle m n) : SlotShuffle m n where
   slotEquiv := slotEquiv σ
   strictMonoLeft := leftSlot_strictMono σ
   strictMonoRight := rightSlot_strictMono σ
