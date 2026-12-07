@@ -203,7 +203,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
     simp only [Nat.reduceMul, Equiv.trans_apply, Equiv.sigmaEquivProd_symm_apply]
     have hz := (FiniteIndex.evenBlockFinsetEquiv 2 S).apply_symm_apply
       (order (ofLex z).1, (ofLex z).2)
-    exact ⟨congrArg Prod.fst hz, congrArg Prod.snd hz⟩
+    exact congrArg (Equiv.sigmaEquivProd ↥S (Fin 4)).symm hz
   change (PairingOn.ofSplit slot ext.pairing (vac.flatPairing 2)).transport fixed = _
   calc
     _ = PairingOn.ofSplit ambient ext.pairing (vac.flatPairing 2) := by
