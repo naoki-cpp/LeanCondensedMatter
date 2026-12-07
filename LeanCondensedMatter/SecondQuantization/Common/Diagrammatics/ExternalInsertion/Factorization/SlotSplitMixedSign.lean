@@ -46,16 +46,6 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
       Equiv.Perm.sign
         (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))) := by
   intro S order f localFixed split mixedSplit htime
-  let localSign : ℤˣ :=
-    Equiv.Perm.sign
-      (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card)))))
-  let globalSign : ℤˣ :=
-    Equiv.Perm.sign
-      (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ)
-  let inversions : ℕ :=
-    ∑ i : Fin (2 * (2 * T.card + E)),
-      ∑ j : Fin (2 * (2 * S.card)),
-        if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0
   let fixedSplit :
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) ≃
         Fin (2 * (2 * n + E)) :=
@@ -88,10 +78,6 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
       (fun j : Fin (2 * (2 * S.card)) => mixedSplit (Sum.inr j)) := by
     simpa only [mixedSplit, split, Equiv.trans_apply, Equiv.sumCongr_apply,
       Sum.map_inr, Equiv.refl_apply] using hright0
-  have hcounts : Equiv.Perm.sign (fixedSplit.symm.trans mixedSplit) =
-      (-1 : ℤˣ) ^ (fixedCount + inversions) :=
-    sign_relative_binarySplittings_eq_inversionCounts
-      fixedSplit mixedSplit hfixedLeft hfixedRight hmixedLeft hmixedRight
   let localPerm : Equiv.Perm
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) :=
     Equiv.sumCongr localFixed (Equiv.refl _)
@@ -101,16 +87,8 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
     apply Equiv.ext
     intro p
     rfl
-  have hrelative : Equiv.Perm.sign (fixedSplit.symm.trans mixedSplit) =
-      localSign * globalSign := by
-    rw [hcomposition, sign_relative_equiv_trans]
-    exact mul_comm _ _
-  have hsign : localSign * globalSign = (-1 : ℤˣ) ^ inversions := by
-    rw [← hrelative, hcounts, pow_add,
-      Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) fixedCount, hfixed]
-    simp
-  change globalSign * (-1 : ℤˣ) ^ inversions = localSign
-  rw [← hsign, mul_left_comm globalSign localSign globalSign, Int.units_mul_self, mul_one]
+  exact sign_global_mul_binaryInversions_eq_local fixedSplit mixedSplit localPerm globalPerm
+    hcomposition hfixedLeft hfixedRight hmixedLeft hmixedRight hfixed
 
 
 end Common

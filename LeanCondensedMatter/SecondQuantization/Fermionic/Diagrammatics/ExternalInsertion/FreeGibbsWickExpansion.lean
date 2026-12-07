@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DysonSeries
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Pairing
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 
@@ -43,6 +44,32 @@ open Combinatorics
 open Common
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
+
+/-- Fixed-time Wick expansion for a stable mixed sequence of one-legged external
+events and arbitrary interaction leg families. The parity witness concerns the
+total number of atomic legs, not a uniform interaction width. The global
+ordering sign can be supplied by the relative event shuffle. -/
+theorem finiteGibbsExpectation_mixedEventSequence_eq_sum_pairingOn
+    {E n m : ℕ} (size : ExternalInsertionTimedEvent E n → ℕ)
+    (legs : ∀ e, Fin (size e) → Common.FieldLabel Mode)
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (h : (∑ e, size e) = 2 * m) :
+    let order := externalInsertionMixedEventOrder externalTime σ
+    let t := externalInsertionTimedEventTime externalTime σ ∘ order
+    Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
+      (Common.sequenceInteractionPicture (fermionEnergy ε)
+        (Common.fieldVertexOperator create annihilate legs) order t) =
+      ∑ p : PairingOn (Lex (Σ i : Fin (2 * E + n), Fin (size (order i)))),
+        p.evaluation (p.weight .fermion)
+          (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
+            ⟨t (ofLex a).1, legs (order (ofLex a).1) (ofLex a).2⟩
+            ⟨t (ofLex b).1, legs (order (ofLex b).1) (ofLex b).2⟩) := by
+  intro order t
+  exact finiteGibbsExpectation_sequenceInteractionPicture_eq_sum_pairingOn
+    legs ε β μ order
+    (FiniteIndex.dependentBlockOrderIso (fun i => size (order i))
+      ((Equiv.sum_comp order size).trans h)) t
 
 /-- Reindex a fixed-external diagram by its interaction-label sequence and its
 pairing in the actual mixed-time atomic field order. -/

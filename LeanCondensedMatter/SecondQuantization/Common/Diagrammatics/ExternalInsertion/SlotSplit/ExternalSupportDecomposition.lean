@@ -26,8 +26,8 @@ noncomputable def ExternalInsertionDiagram.externalBearingDiagram
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N
-      d.externallySupportedInteractionPart :=
-  d.slotSplitExternal d.externallySupportedInteractionPart_subset
+      (externallySupportedInteractionPart d.vertexGraph) :=
+  d.slotSplitExternal (externallySupportedInteractionPart_subset d.vertexGraph)
     d.pairing_isSplit_externallySupportedInteractionPart
 
 /-- The canonical external-bearing restriction retains all external labels. -/
@@ -43,15 +43,15 @@ intertwines its partner map with the ambient pairing partner. -/
 theorem ExternalInsertionDiagram.externalBearingDiagram_partner
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (i : Fin (2 * (2 * d.externallySupportedInteractionPart.card + E))) :
+    (i : Fin (2 * (2 * (externallySupportedInteractionPart d.vertexGraph).card + E))) :
     d.pairing.partner
         (externalInsertionSlotLegSplitting (E := E)
-          d.externallySupportedInteractionPart_subset (Sum.inl i)) =
+          (externallySupportedInteractionPart_subset d.vertexGraph) (Sum.inl i)) =
       externalInsertionSlotLegSplitting (E := E)
-        d.externallySupportedInteractionPart_subset
+        (externallySupportedInteractionPart_subset d.vertexGraph)
         (Sum.inl (d.externalBearingDiagram.pairing.partner i)) :=
   Combinatorics.PairingOn.partner_splitLeft
-    (externalInsertionSlotLegSplitting (E := E) d.externallySupportedInteractionPart_subset)
+    (externalInsertionSlotLegSplitting (E := E) (externallySupportedInteractionPart_subset d.vertexGraph))
     d.pairing_isSplit_externallySupportedInteractionPart i
 
 /-- The ordinary quartic diagram formed by the vacuum components of an external-insertion
@@ -59,8 +59,8 @@ diagram. -/
 noncomputable def ExternalInsertionDiagram.vacuumDiagram
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ d.externallySupportedInteractionPart) :=
-  d.slotSplitVacuum d.externallySupportedInteractionPart_subset
+    Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ (externallySupportedInteractionPart d.vertexGraph)) :=
+  d.slotSplitVacuum (externallySupportedInteractionPart_subset d.vertexGraph)
     d.pairing_isSplit_externallySupportedInteractionPart
 
 /-- The canonical external-bearing and vacuum diagrams reconstruct the original diagram. -/
@@ -68,9 +68,9 @@ theorem ExternalInsertionDiagram.externalBearing_vacuum_reconstruction
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
     ExternalInsertionDiagram.ofSlotSplit
-        d.externallySupportedInteractionPart_subset
+        (externallySupportedInteractionPart_subset d.vertexGraph)
         d.externalBearingDiagram d.vacuumDiagram = d :=
-  d.ofSlotSplit_slotSplit d.externallySupportedInteractionPart_subset
+  d.ofSlotSplit_slotSplit (externallySupportedInteractionPart_subset d.vertexGraph)
     d.pairing_isSplit_externallySupportedInteractionPart
 
 end Common

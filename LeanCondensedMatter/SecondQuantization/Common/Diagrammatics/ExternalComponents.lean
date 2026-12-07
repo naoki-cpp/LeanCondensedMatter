@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import Mathlib.Data.Finset.Sum
 
 set_option linter.style.header false
@@ -112,6 +113,107 @@ theorem allExternalVerticesConnected_iff_reachable_anchor
     exact h anchor e
   · intro h a b
     exact (h a).symm.trans (h b)
+
+/-- A split whose left legs are precisely those incident to externally
+supported components is respected by the pairing. No local leg count enters
+the argument: partners always lie in the same graph component. -/
+theorem pairing_isSplit_of_externalComponent
+    {L R A : Type*} [Fintype External] [DecidableEq External]
+    [Fintype Internal] [DecidableEq Internal]
+    (P : Combinatorics.PairingOn A) (vertex : A → External ⊕ Internal)
+    (split : L ⊕ R ≃ A)
+    (hleft : ∀ leg : A, (∃ i : L, split (Sum.inl i) = leg) ↔
+      ComponentMeetsExternal ((P.vertexGraph vertex).componentBlock (vertex leg))) :
+    P.IsSplit split := by
+  intro i
+  let leg := split (Sum.inl i)
+  have hmeet := (hleft leg).1 ⟨i, rfl⟩
+  have hblock :
+      (P.vertexGraph vertex).componentBlock (vertex leg) =
+        (P.vertexGraph vertex).componentBlock (vertex (P.partner leg)) :=
+    P.vertexGraph_componentBlock_partner vertex leg
+  have hpartner : ComponentMeetsExternal
+      ((P.vertexGraph vertex).componentBlock (vertex (P.partner leg))) := by
+    rw [← hblock]
+    exact hmeet
+  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2 hpartner
+  exact ⟨j, hj.symm⟩
+
+section SupportedInteraction
+
+variable {Vertex : Type*} [Fintype External] [DecidableEq External] [DecidableEq Vertex]
+
+open Classical in
+/-- The interaction vertices whose connected components meet at least one external insertion. -/
+noncomputable def externallySupportedInteractionPart
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S)) :
+    Finset Vertex :=
+  S.filter fun v =>
+    ∃ hv : v ∈ S,
+      ComponentMeetsExternal
+        (G.componentBlock
+          (Sum.inr (⟨v, hv⟩ : ↥S)))
+
+/-- The externally supported interaction slots are ambient interaction slots. -/
+theorem externallySupportedInteractionPart_subset
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S)) :
+    externallySupportedInteractionPart G ⊆ S := by
+  classical
+  intro v hv
+  exact (Finset.mem_filter.1 hv).1
+
+/-- An interaction vertex belongs to the canonical external-support slot set exactly when its
+connected component meets the external sector. -/
+@[simp]
+theorem mem_externallySupportedInteractionPart
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S))
+    (v : ↥S) :
+    v.1 ∈ externallySupportedInteractionPart G ↔
+      ComponentMeetsExternal
+        (G.componentBlock (Sum.inr v)) := by
+  classical
+  constructor
+  · intro hv
+    obtain ⟨-, ⟨hS, hmeet⟩⟩ :=
+      Finset.mem_filter.1 hv
+    have hsub : (⟨v.1, hS⟩ : ↥S) = v := by
+      apply Subtype.ext
+      rfl
+    simpa only [hsub] using hmeet
+  · intro hmeet
+    refine Finset.mem_filter.2 ⟨v.2, ?_⟩
+    exact ⟨v.2, hmeet⟩
+
+/-- Vacuum-freeness means precisely that every ambient interaction slot belongs to the canonical
+externally supported slot set. -/
+theorem hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq
+    {S : Finset Vertex}
+    (G : SimpleGraph (External ⊕ ↥S)) :
+    HasNoVacuumComponent G ↔
+      externallySupportedInteractionPart G = S := by
+  classical
+  constructor
+  · intro h
+    apply Finset.Subset.antisymm (externallySupportedInteractionPart_subset G)
+    intro v hv
+    let vS : ↥S := ⟨v, hv⟩
+    obtain ⟨e, he⟩ := h vS
+    apply (mem_externallySupportedInteractionPart G vS).2
+    refine ⟨e, ?_⟩
+    exact (G.mem_componentBlock (Sum.inr vS) (Sum.inl e)).2 he
+  · intro h v
+    have hv :
+        v.1 ∈ externallySupportedInteractionPart G := by
+      rw [h]
+      exact v.2
+    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart G v).1 hv
+    refine ⟨e, ?_⟩
+    exact (G.mem_componentBlock (Sum.inr v) (Sum.inl e)).1 he
+
+end SupportedInteraction
 
 section ExternalPartition
 
