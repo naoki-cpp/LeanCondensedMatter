@@ -22,23 +22,13 @@ namespace Combinatorics
 namespace BinaryShuffle
 
 /-- Split off the new left head, retaining the old tagged slots as the optional tail. -/
-private def leftStep (m n : ℕ) : Fin (m + 1) ⊕ Fin n ≃ Option (Fin m ⊕ Fin n) where
-  toFun
-    | .inl i => Fin.cases none (fun j => some (.inl j)) i
-    | .inr j => some (.inr j)
-  invFun
-    | none => .inl 0
-    | some (.inl i) => .inl i.succ
-    | some (.inr j) => .inr j
-  left_inv := by
-    rintro (i | j)
-    · cases i using Fin.cases <;> rfl
-    · rfl
-  right_inv := by
-    intro x
-    cases x with
-    | none => rfl
-    | some x => cases x <;> rfl
+private def leftStep (m n : ℕ) : Fin (m + 1) ⊕ Fin n ≃ Option (Fin m ⊕ Fin n) :=
+  (Equiv.sumCongr ((finSuccEquiv m).trans (Equiv.optionEquivSumPUnit (Fin m)))
+    (Equiv.refl (Fin n))).trans
+    ((Equiv.sumAssoc (Fin m) PUnit (Fin n)).trans
+      ((Equiv.sumCongr (Equiv.refl (Fin m)) (Equiv.sumComm PUnit (Fin n))).trans
+        ((Equiv.sumAssoc (Fin m) (Fin n) PUnit).symm.trans
+          (Equiv.optionEquivSumPUnit (Fin m ⊕ Fin n)).symm)))
 
 /-- The tagged local slots are equivalent to all ambient slots. -/
 def slotEquiv : ∀ {m n : ℕ}, BinaryShuffle m n → Fin m ⊕ Fin n ≃ Fin (m + n)
@@ -63,32 +53,32 @@ abbrev rightSlot {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n) : Fin (m + n) 
 @[simp]
 theorem leftSlot_consLeft_zero {m n : ℕ} (σ : BinaryShuffle m n) :
     slotEquiv (.consLeft σ) (.inl 0) = 0 := by
-  simp [slotEquiv, leftStep]
+  simp [slotEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem leftSlot_consLeft_succ {m n : ℕ} (σ : BinaryShuffle m n) (i : Fin m) :
     slotEquiv (.consLeft σ) (.inl i.succ) = Fin.cast (by lia) (leftSlot σ i).succ := by
-  simp [slotEquiv, leftStep]
+  simp [slotEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem rightSlot_consLeft {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n) :
     slotEquiv (.consLeft σ) (.inr j) = Fin.cast (by lia) (rightSlot σ j).succ := by
-  simp [slotEquiv, leftStep]
+  simp [slotEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem leftSlot_consRight {m n : ℕ} (σ : BinaryShuffle m n) (i : Fin m) :
     slotEquiv (.consRight σ) (.inl i) = Fin.cast (by lia) (leftSlot σ i).succ := by
-  simp [slotEquiv, leftStep]
+  simp [slotEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem rightSlot_consRight_zero {m n : ℕ} (σ : BinaryShuffle m n) :
     slotEquiv (.consRight σ) (.inr 0) = 0 := by
-  simp [slotEquiv, leftStep]
+  simp [slotEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem rightSlot_consRight_succ {m n : ℕ} (σ : BinaryShuffle m n) (j : Fin n) :
     slotEquiv (.consRight σ) (.inr j.succ) = Fin.cast (by lia) (rightSlot σ j).succ := by
-  simp [slotEquiv, leftStep]
+  simp [slotEquiv, leftStep, Equiv.sumCongr_apply]
 
 /-- Left local slots retain their internal order in ambient coordinates. -/
 theorem leftSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictMono (leftSlot σ)
