@@ -109,8 +109,10 @@ section Tests
 variable {H K : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
+omit [CompleteSpace H] in
 private theorem selfComp (A B : H →L[ℂ] H) : A.comp B = A * B := rfl
 
+omit [CompleteSpace H] [CompleteSpace K] in
 private theorem mixedComp (A : H →L[ℂ] K) (B : K →L[ℂ] H) :
     A.comp B = A.comp B := rfl
 
@@ -118,9 +120,11 @@ private theorem selfAdjoint (A : H →L[ℂ] H) : A.adjoint = star A := rfl
 
 private theorem mixedAdjoint (A : H →L[ℂ] K) : A.adjoint = A.adjoint := rfl
 
+omit [CompleteSpace H] in
 private theorem algebraicIdentity (A : H →L[ℂ] H) :
     A * ContinuousLinearMap.id ℂ H = A * 1 := rfl
 
+omit [CompleteSpace H] in
 private theorem morphismIdentity :
     ContinuousLinearMap.id ℂ H = ContinuousLinearMap.id ℂ H := rfl
 
@@ -155,7 +159,7 @@ private def report : CommandElabM Unit := do
   let projectModules := env.allImportedModuleNames.map fun name =>
     name.getRoot == Name.mkSimple "LeanCondensedMatter"
   let owners := env.const2ModIdx
-  let mut scanned := 0
+  let mut scanned : Nat := 0
   let mut findings : Array String := #[]
   for (name, info) in env.constants.toList do
     let some idx := owners.get? name | continue
