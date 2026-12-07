@@ -125,9 +125,11 @@ theorem boundedBondCurrent_eq_matrixUnit
   change boundedOneBodyOperator
     (peierlsCoupling ℏ q •
       (K.amplitude x y • Finsupp.matrixUnit x y -
-        K.amplitude y x • Finsupp.matrixUnit y x)) = _
+        K.amplitude y x • Finsupp.matrixUnit y x)) =
+      peierlsCoupling ℏ q •
+        (K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
+          K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x))
   rw [map_smul, map_sub, map_smul, map_smul]
-  rfl
 
 /-- Physical real parameters automatically give a self-adjoint bounded bond current. -/
 theorem isSelfAdjoint_boundedBondCurrent_ofReal
