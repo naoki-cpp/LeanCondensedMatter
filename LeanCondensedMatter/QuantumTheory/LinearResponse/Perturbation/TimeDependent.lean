@@ -127,53 +127,39 @@ theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_bound
     (Dyson.evolution_eq_one_sub_integral_of_bound
       hDyson ht (timeDependentPhysicalDysonCoupling hbar lam))
 
-/-- The exact first weighted Dyson term for `H₀ + λ V(t)`. -/
-private theorem timeDependentDysonTerm_one
-    (V : ℝ → (H →L[ℂ] H)) (lam t : ℝ) :
-    Dyson.term (timeDependentInteractionPerturbation U V)
-        (timeDependentPhysicalDysonCoupling hbar lam) t 1 =
-      ((lam : ℂ) * (-(Complex.I / (hbar : ℂ)))) •
-        ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s := by
-  rw [Dyson.term_one]
-  congr 1
-  simp [timeDependentPhysicalDysonCoupling]
-
-/-- After subtracting the identity and exact first term, the propagator remainder starts at order
-`λ²`. -/
-theorem norm_timeDependentInteractionPropagator_sub_firstOrder_le_of_bound
+/-- The physical interaction-picture propagator has the generic Dyson remainder bound
+after retaining degrees less than `p`. -/
+theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) :
+    (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) (p : ℕ) :
     ‖timeDependentInteractionPropagator U hbar V lam t -
-        (1 + ((lam : ℂ) * (-(Complex.I / (hbar : ℂ)))) •
-          ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s)‖ ≤
-      ∑' n : ℕ, Dyson.majorant ((|lam| / |hbar|) * M) t (n + 2) := by
-  have h := Dyson.norm_evolution_sub_one_add_term_one_le_of_bound
-    (timeDependentDysonBoundedInteraction U hM hV)
-    (timeDependentPhysicalDysonCoupling hbar lam) ht
-  simpa only [timeDependentInteractionPropagator, timeDependentDysonTerm_one,
-    norm_timeDependentPhysicalDysonCoupling] using h
+        ∑ n ∈ Finset.range p, Dyson.term (timeDependentInteractionPerturbation U V)
+          (timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤
+      ∑' n : ℕ, Dyson.majorant ((|lam| / |hbar|) * M) t (n + p) := by
+  simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
+    Dyson.norm_evolution_sub_partialSum_le_of_bound
+      (timeDependentDysonBoundedInteraction U hM hV)
+      (timeDependentPhysicalDysonCoupling hbar lam) ht p
 
-/-- On `|λ| / |ℏ| ≤ 1`, the general time-dependent propagator remainder has an explicit quadratic
-bound. -/
-theorem norm_timeDependentInteractionPropagator_sub_firstOrder_le_sq_mul_of_bound
+/-- On `|λ| / |ℏ| ≤ 1`, the physical remainder beyond degrees less than `p` is of order
+`(|λ| / |ℏ|)^p`, with an explicit coupling-independent tail. -/
+theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bound
     {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ} (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ)
-    (hlam : |lam| / |hbar| ≤ 1) :
+    (hlam : |lam| / |hbar| ≤ 1) (p : ℕ) :
     ‖timeDependentInteractionPropagator U hbar V lam t -
-        (1 + ((lam : ℂ) * (-(Complex.I / (hbar : ℂ)))) •
-          ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s)‖ ≤
-      (|lam| / |hbar|) ^ 2 *
-        ∑' n : ℕ, Dyson.majorant M t (n + 2) := by
-  have h := Dyson.norm_evolution_sub_one_add_term_one_le_sq_mul_of_bound
-    (timeDependentDysonBoundedInteraction U hM hV)
-    (timeDependentPhysicalDysonCoupling hbar lam)
-    (by simpa [norm_timeDependentPhysicalDysonCoupling] using hlam) ht
-  simpa only [timeDependentInteractionPropagator, timeDependentDysonTerm_one,
-    norm_timeDependentPhysicalDysonCoupling] using h
+        ∑ n ∈ Finset.range p, Dyson.term (timeDependentInteractionPerturbation U V)
+          (timeDependentPhysicalDysonCoupling hbar lam) t n‖ ≤
+      (|lam| / |hbar|) ^ p * ∑' n : ℕ, Dyson.majorant M t (n + p) := by
+  simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
+    Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound
+      (timeDependentDysonBoundedInteraction U hM hV)
+      (timeDependentPhysicalDysonCoupling hbar lam)
+      (by simpa only [norm_timeDependentPhysicalDysonCoupling] using hlam) ht p
 
 /-- The general interaction-picture propagator is differentiable at zero physical coupling. -/
 theorem hasDerivAt_timeDependentInteractionPropagator_zero_of_bound

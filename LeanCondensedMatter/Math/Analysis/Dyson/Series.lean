@@ -359,71 +359,51 @@ noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
-/-- The part of the bounded Dyson evolution beyond first order is controlled by the corresponding
-shifted factorial-majorant series. -/
-theorem norm_evolution_sub_one_add_term_one_le_of_bound
+/-- The remainder after retaining all Dyson terms of degree less than `p` is bounded by the
+corresponding tail of the factorial majorant. -/
+theorem norm_evolution_sub_partialSum_le_of_bound
     {V : ℝ → A} {β M : ℝ} (h : BoundedInteraction V β M)
-    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖evolution V lam τ - (1 + term V lam τ 1)‖ ≤
-      ∑' n : ℕ, majorant (‖lam‖ * M) τ (n + 2) := by
-  have htail :
-      HasSum (fun n : ℕ => term V lam τ (n + 2))
-        (evolution V lam τ - ∑ n ∈ Finset.range 2, term V lam τ n) :=
-    (hasSum_nat_add_iff' 2).2
-      (hasSum_evolution_of_bound h lam hτ)
-  have hmajorant :
-      Summable (fun n : ℕ => majorant (‖lam‖ * M) τ (n + 2)) :=
-    (summable_nat_add_iff 2).2 (summable_majorant (‖lam‖ * M) τ)
-  have hbound := htail.norm_le_of_bounded hmajorant.hasSum fun n =>
-    norm_term_le_of_bound h lam (n + 2) hτ
-  simpa [Finset.sum_range_succ] using hbound
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
+    ‖evolution V lam τ - ∑ n ∈ Finset.range p, term V lam τ n‖ ≤
+      ∑' n : ℕ, majorant (‖lam‖ * M) τ (n + p) := by
+  have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound h lam hτ)
+  have hmajorant := (summable_nat_add_iff p).2 (summable_majorant (‖lam‖ * M) τ)
+  exact htail.norm_le_of_bounded hmajorant.hasSum fun n =>
+    norm_term_le_of_bound h lam (n + p) hτ
 
-/-- On the unit coupling ball, each shifted majorant term factors out two powers of the coupling
-norm. -/
-theorem majorant_norm_mul_le_sq_mul_majorant
+/-- On the unit coupling ball, a majorant term of degree `n + p` admits a factor of
+the coupling norm to power `p`. -/
+theorem majorant_norm_mul_le_pow_mul_majorant
     {r M τ : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
-    (hM : 0 ≤ M) (hτ : 0 ≤ τ) (n : ℕ) :
-    majorant (r * M) τ (n + 2) ≤ r ^ 2 * majorant M τ (n + 2) := by
+    (hM : 0 ≤ M) (hτ : 0 ≤ τ) (n p : ℕ) :
+    majorant (r * M) τ (n + p) ≤ r ^ p * majorant M τ (n + p) := by
   have hrn : r ^ n ≤ 1 := pow_le_one₀ hr0 hr1
-  have hscale :
-      0 ≤ (Nat.factorial (n + 2) : ℝ)⁻¹ * (M * τ) ^ (n + 2) := by
-    positivity
-  unfold majorant
+  have hscale : 0 ≤ majorant M τ (n + p) := majorant_nonneg hM hτ _
   calc
-    (Nat.factorial (n + 2) : ℝ)⁻¹ * ((r * M) * τ) ^ (n + 2) =
-        (r ^ n * r ^ 2) *
-          ((Nat.factorial (n + 2) : ℝ)⁻¹ * (M * τ) ^ (n + 2)) := by
-      rw [show (r * M) * τ = r * (M * τ) by ring, mul_pow, pow_add]
+    majorant (r * M) τ (n + p) =
+        r ^ n * (r ^ p * majorant M τ (n + p)) := by
+      unfold majorant
+      rw [show (r * M) * τ = r * (M * τ) by ring, mul_pow, pow_add r]
       ring
-    _ ≤ (1 * r ^ 2) *
-          ((Nat.factorial (n + 2) : ℝ)⁻¹ * (M * τ) ^ (n + 2)) := by
-      gcongr
-    _ = r ^ 2 *
-          ((Nat.factorial (n + 2) : ℝ)⁻¹ * (M * τ) ^ (n + 2)) := by ring
+    _ ≤ 1 * (r ^ p * majorant M τ (n + p)) :=
+      mul_le_mul_of_nonneg_right hrn (mul_nonneg (pow_nonneg hr0 _) hscale)
+    _ = _ := one_mul _
 
-/-- On the unit coupling ball, the complete Dyson remainder beyond first order is quadratic in the
-coupling norm, with an explicit coupling-independent factorial tail. -/
-theorem norm_evolution_sub_one_add_term_one_le_sq_mul_of_bound
+/-- On the unit coupling ball, the remainder after degrees less than `p` is bounded
+by the coupling norm to power `p` times a coupling-independent factorial tail. -/
+theorem norm_evolution_sub_partialSum_le_pow_mul_of_bound
     {V : ℝ → A} {β M : ℝ} (h : BoundedInteraction V β M)
-    (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    ‖evolution V lam τ - (1 + term V lam τ 1)‖ ≤
-      ‖lam‖ ^ 2 * ∑' n : ℕ, majorant M τ (n + 2) := by
-  refine (norm_evolution_sub_one_add_term_one_le_of_bound h lam hτ).trans ?_
-  have hleft : Summable (fun n : ℕ => majorant (‖lam‖ * M) τ (n + 2)) :=
-    (summable_nat_add_iff 2).2 (summable_majorant (‖lam‖ * M) τ)
-  have hbase : Summable (fun n : ℕ => majorant M τ (n + 2)) :=
-    (summable_nat_add_iff 2).2 (summable_majorant M τ)
-  have hright : Summable (fun n : ℕ => ‖lam‖ ^ 2 * majorant M τ (n + 2)) :=
-    hbase.mul_left _
-  calc
-    (∑' n : ℕ, majorant (‖lam‖ * M) τ (n + 2)) ≤
-        ∑' n : ℕ, ‖lam‖ ^ 2 * majorant M τ (n + 2) :=
-      hleft.tsum_le_tsum
-        (fun n => majorant_norm_mul_le_sq_mul_majorant
-          (norm_nonneg lam) hlam h.bound_nonneg hτ.1 n)
-        hright
-    _ = ‖lam‖ ^ 2 * ∑' n : ℕ, majorant M τ (n + 2) := by
-      rw [tsum_mul_left]
+    (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
+    ‖evolution V lam τ - ∑ n ∈ Finset.range p, term V lam τ n‖ ≤
+      ‖lam‖ ^ p * ∑' n : ℕ, majorant M τ (n + p) := by
+  refine (norm_evolution_sub_partialSum_le_of_bound h lam hτ p).trans ?_
+  have hleft := (summable_nat_add_iff p).2 (summable_majorant (‖lam‖ * M) τ)
+  have hbase := (summable_nat_add_iff p).2 (summable_majorant M τ)
+  rw [← tsum_mul_left]
+  exact hleft.tsum_le_tsum
+    (fun n => majorant_norm_mul_le_pow_mul_majorant
+      (norm_nonneg lam) hlam h.bound_nonneg hτ.1 n p)
+    (hbase.mul_left _)
 
 /-- A Dyson evolution whose complex scalar coupling depends linearly on a real parameter is
 differentiable at zero. The derivative is the exact first Dyson coefficient multiplied by the
@@ -453,8 +433,8 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
   · filter_upwards [hsmall] with lam hlam
     have hlam' : ‖((lam : ℂ) * κ)‖ ≤ 1 := by
       simpa using hlam
-    have hrem := norm_evolution_sub_one_add_term_one_le_sq_mul_of_bound
-      h ((lam : ℂ) * κ) hlam' hτ
+    have hrem := norm_evolution_sub_partialSum_le_pow_mul_of_bound
+      h ((lam : ℂ) * κ) hlam' hτ 2
     have hscalar : lam • (-κ) = -((lam : ℂ) * κ) := by
       simpa [Algebra.smul_def] using (mul_neg (lam : ℂ) κ)
     have hlin :
@@ -474,7 +454,8 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
             lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)‖ ≤
           (|lam| * ‖κ‖) ^ 2 * C := by
       rw [hlin]
-      simpa [C, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using hrem
+      simpa [C, Finset.sum_range_succ, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
+        using hrem
     by_cases hlam0 : lam = 0
     · subst lam
       simp
