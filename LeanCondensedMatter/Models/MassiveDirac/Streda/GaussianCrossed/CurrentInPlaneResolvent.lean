@@ -788,9 +788,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_width_eq_energySh
   dsimp only
   let D0 := finiteCutoffContinuumBornDysonDenominator
     .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax
-  let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-    v m probeEnergy broadening disorderStrength hbar pMax
-  let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hj := finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax
