@@ -34,8 +34,7 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
-- `LinearMap.symmetrizedProduct_eq_mul_sub_half_lie` — the symmetric localization equals left multiplication with the half-commutator correction; shared by orbital and internal spin realizations.
-- `QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq` — the continuum orbital generator's algebraic half-density localization under supplied product-rule commutators; not a finite-flow existence theorem.
+- `LinearMap.symmetrizedProduct_eq_mul_sub_half_lie` — the symmetric localization equals left multiplication with the half-commutator correction; also yields ordinary multiplication for commuting factors.
 - `QuantumMechanics.SingleParticle.lie_position_orbitalAngularMomentum_of_canonical` — the infinitesimal orbital action on position for canonical position-momentum commutators.
 
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction` — corrected-current retarded-response decomposition on exact differentials for any linear observable realization.
@@ -212,9 +211,6 @@ using a zero-consumer signal as grounds for changing its retention.
   physics-facing representation theorem `J = J_sym + J_corr + K` with `K` invisible on exact
   differentials; it is the explicit extension-ambiguity endpoint of the corrected-current API,
   following from the kernel of precomposition with the differential.
-- `QuantumMechanics.SingleParticle.lie_orbitalAngularMomentum_continuum_sign` — physics-facing
-  directional continuum specialization fixing the derivative-localizer coefficient to `iℏ`;
-  it records the orbital-localization commutator in an arbitrary oriented plane.
 - `QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isClosed`
   — physical real-scalar-potential closedness theorem for the named continuum Hamiltonian; the
   generic complex-multiplier proof does not make the real-potential endpoint redundant.
