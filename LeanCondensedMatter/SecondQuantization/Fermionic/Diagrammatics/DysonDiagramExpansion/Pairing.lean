@@ -20,30 +20,16 @@ open Common
 
 variable {Mode : Type*}
 
-/-- The time-labelled fermionic field at a flattened leg position for an arbitrary vertex-label
-sequence and time assignment. -/
-noncomputable def legFieldForSequence {Label : Type*} (r : ℕ) (legs : Label → Fin (2 * r) → Common.FieldLabel Mode) {n : ℕ}
-    (q : Fin n → Label) (τ : Fin n → ℝ) (p : Fin (2 * (r * n))) :
-    TimedField Mode :=
-  let slotLeg := FiniteIndex.evenBlockEquiv r n p
-  ⟨τ slotLeg.1, legs (q slotLeg.1) slotLeg.2⟩
-
-section PairEvaluation
-
 variable [LinearOrder Mode] [Fintype Mode]
 
-/-- μ = 0 grand-canonical contraction of two flattened field-vertex legs. -/
-noncomputable def flatVertexLegPairValue {Label : Type*} (r : ℕ) (legs : Label → Fin (2 * r) → Common.FieldLabel Mode) {n : ℕ}
+/-- The μ = 0 contraction at the flat mixed-time atomic boundary.
+Vacuum Dyson data itself uses dependent ordered legs. -/
+noncomputable def flatVertexLegPairValue {Label : Type*} (r : ℕ)
+    (legs : Label → Fin (2 * r) → Common.FieldLabel Mode) {n : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (q : Fin n → Label)
     (τ : Fin n → ℝ) : Fin (2 * (r * n)) → Fin (2 * (r * n)) → ℂ :=
-  fun a b => grandCanonicalTimedFieldPairContraction ε β 0
-    (legFieldForSequence r legs q τ a) (legFieldForSequence r legs q τ b)
-
-end PairEvaluation
-
-variable [LinearOrder Mode]
-
-variable [Fintype Mode]
+  let fields := FiniteIndex.evenBlockFamily r (fun i l => (⟨τ i, legs (q i) l⟩ : TimedField Mode))
+  fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b)
 
 /-- The Wick expansion of an interaction-picture vertex sequence in its dependent ordered
 leg coordinates. Only the total number of legs needs to be even for this pointwise identity. -/
