@@ -44,6 +44,7 @@ private theorem quarticVacuumDysonFactor_orderIsoOfFin
   cases h
   dsimp only
   rw [vac.vertexWeight_eq_prod_vertexLabel_order g (S.orderIsoOfFin rfl).toEquiv]
+  rfl
 
 /-- The vacuum Dyson factor of a split diagram is the ordered-quartic factor
 evaluated on the right coordinates of the ambient binary slot shuffle.
