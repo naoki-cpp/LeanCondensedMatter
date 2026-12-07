@@ -358,7 +358,7 @@ theorem occupationConjugate_dGamma_eq_diagonalOperator [Finite Mode]
       have hs : (Finset.univ : Finset Mode).filter (fun i => i ∈ n) = n := by
         ext i
         simp
-      rw [hs, ← Finset.sum_smul] <;> rfl
+      rw [hs, ← Finset.sum_smul]
 
 
 /-- An eigenbasis of the one-particle Hamiltonian identifies its second
@@ -372,7 +372,7 @@ theorem occupationConjugate_dGamma_eq_freeHamiltonian [Finite Mode]
   congr 1
   funext n
   rw [fermionEnergy_eq_sum]
-  push_cast <;> rfl
+  push_cast
 
 end
 end AlgebraicFock
