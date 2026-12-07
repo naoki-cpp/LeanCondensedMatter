@@ -130,12 +130,10 @@ private theorem hasDerivAt_spinRotation_entry_zero
   have ht : HasDerivAt (fun t : ℝ => t * speed / 2) (speed / 2) 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const speed).div_const 2
   have hc : HasDerivAt (fun t : ℝ => (Real.cos (t * speed / 2) : ℂ)) 0 0 := by
-    simpa [Function.comp_def] using
-      (((Real.hasDerivAt_cos (0 * speed / 2)).comp 0 ht).ofReal_comp)
+    simpa using ht.cos.ofReal_comp
   have hs : HasDerivAt (fun t : ℝ => (Real.sin (t * speed / 2) : ℂ))
       ((speed / 2 : ℝ) : ℂ) 0 := by
-    simpa [Function.comp_def] using
-      (((Real.hasDerivAt_sin (0 * speed / 2)).comp 0 ht).ofReal_comp)
+    simpa using ht.sin.ofReal_comp
   have h := (hc.mul_const ((1 : InternalSpace.PauliMatrix) i j)).add
     ((hs.const_mul (-Complex.I)).mul_const
       (InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j))
