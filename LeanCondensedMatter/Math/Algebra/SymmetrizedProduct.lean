@@ -102,8 +102,8 @@ theorem symmetrizedProduct_eq_mul_sub_half_lie {A : Type*} [Ring A] [Algebra K A
 theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]
     (a b : A) (hab : Commute a b) :
     symmetrizedProduct (K := K) a b = a * b := by
-  rw [symmetrizedProduct_eq, ← hab.eq, ← two_smul K (a * b), smul_smul]
-  rw [one_div, inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
+  rw [symmetrizedProduct_eq_mul_sub_half_lie,
+    LieRing.of_associative_ring_bracket, hab.eq, sub_self, smul_zero, sub_zero]
 
 /-- Symmetrization with the algebra unit leaves the other factor unchanged. -/
 @[simp]
