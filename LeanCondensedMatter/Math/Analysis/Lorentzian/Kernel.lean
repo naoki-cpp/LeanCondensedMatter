@@ -88,6 +88,43 @@ theorem norm_integral_le_mul_integral_spectralKernel
     exact hbound offset
   · exact (intervalIntegrable_spectralKernel lower upper broadening hbroadening).const_mul C
 
+/-- A bounded complex weight separated from the pole has a width-linear integral bound.
+The offset may be any real function; no nonzero-width or integrability assumption is needed. -/
+theorem norm_width_mul_integral_offShell_le
+    (weight : ℝ → ℂ) (offset : ℝ → ℝ) (a b width δ C : ℝ)
+    (hab : a ≤ b) (hδ : 0 < δ)
+    (hweight : ∀ p ∈ Set.Icc a b, ‖weight p‖ ≤ C)
+    (hsep : ∀ p ∈ Set.Icc a b, δ ≤ |offset p|) :
+    ‖(width : ℂ) * ∫ p in a..b,
+      weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹‖ ≤
+      (b - a) * (|width| * C / δ ^ 2) := by
+  rw [← intervalIntegral.integral_const_mul]
+  have hpoint (p : ℝ) (hp : p ∈ Set.Icc a b) :
+      ‖(width : ℂ) * (weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹)‖ ≤
+        |width| * C / δ ^ 2 := by
+    have hsquared : δ ^ 2 ≤ offset p ^ 2 :=
+      (pow_le_pow_left₀ hδ.le (hsep p hp) 2).trans_eq (sq_abs _)
+    have hd : δ ^ 2 ≤ offset p ^ 2 + width ^ 2 :=
+      hsquared.trans (le_add_of_nonneg_right (sq_nonneg width))
+    have hdPos : 0 < offset p ^ 2 + width ^ 2 :=
+      (sq_pos_of_pos hδ).trans_le hd
+    have hinv := (inv_le_inv₀ hdPos (sq_pos_of_pos hδ)).2 hd
+    simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_inv, abs_of_pos hdPos]
+    calc
+      _ ≤ |width| * (C * (δ ^ 2)⁻¹) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul (hweight p hp) hinv (inv_nonneg.mpr hdPos.le)
+            ((norm_nonneg (weight p)).trans (hweight p hp))) (abs_nonneg width)
+      _ = _ := by ring
+  have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const
+    (a := a) (b := b) (C := |width| * C / δ ^ 2)
+    (f := fun p => (width : ℂ) *
+      (weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹))
+    (by
+      intro p hp
+      exact hpoint p (by simpa [Set.uIcc_of_le hab] using Set.uIoc_subset_uIcc hp))
+  simpa only [abs_of_nonneg (sub_nonneg.mpr hab), mul_comm (|width| * C / δ ^ 2)] using hnorm
+
 private theorem complex_offset_add_I_ne_zero
     (offset broadening : ℝ) (hbroadening : broadening ≠ 0) :
     (offset : ℂ) + (broadening : ℂ) * Complex.I ≠ 0 := by
