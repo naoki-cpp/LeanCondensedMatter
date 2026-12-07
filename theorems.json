@@ -7714,46 +7714,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n), Fintype.card (Combinatorics.PairingOn.NormalizedPair pairing) = n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.Pairing.card_normalizedPair",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
-    "externalAxioms": [],
-    "docString": "Counting the `2 * n` ambient positions two at a time: a perfect pairing of `Fin (2 * n)` has\nexactly `n` normalized pairs. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.card_eq_two_mul_card_normalizedPair"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {m n : ℕ} (h : m = n) (pairing : Combinatorics.Pairing m),\n  Combinatorics.PairingOn.crossingCount ((Equiv.cast ⋯) pairing) = Combinatorics.PairingOn.crossingCount pairing",
     "standardAxioms": [
@@ -7942,8 +7902,8 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -7955,6 +7915,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.eraseZeroPair_mem_pairs_iff"
     ],
     "dependencies": [
@@ -7964,9 +7925,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.eraseZeroPair_mem_pairs_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8047,7 +8009,7 @@
     "dependents": [
       "Combinatorics.Pairing.crossingCount_eraseZeroPair",
       "Combinatorics.Pairing.prod_pairs_eq_firstPair_mul",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.mem_pairs_iff"
@@ -8057,7 +8019,7 @@
     "compiledConsumers": [
       "Combinatorics.Pairing.crossingCount_eraseZeroPair",
       "Combinatorics.Pairing.prod_pairs_eq_firstPair_mul",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -8230,8 +8192,10 @@
       "Combinatorics.Pairing.prod_pairs_eq_firstPair_mul"
     ],
     "dependencies": [
+      "Combinatorics.Pairing.eraseZeroOrderIso_partner",
+      "Combinatorics.PairingOn.exists_normalizedPairEmbedding_eq_of_firstEndpoint",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.eraseZeroPair_mem_pairs_iff",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -8512,7 +8476,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α),\n  Fintype.card α = 2 * Fintype.card pairing.NormalizedPair",
     "standardAxioms": [
       "Classical.choice",
@@ -8520,7 +8484,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -8531,16 +8495,12 @@
     "docString": "The normalized endpoint equivalence counts each pair exactly twice. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.Pairing.card_normalizedPair"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.Pairing.card_normalizedPair"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9234,7 +9194,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (small : Combinatorics.PairingOn α) (big : Combinatorics.PairingOn β) (e : α ↪o β)\n  (hpartner : ∀ (i : α), big.partner (e i) = e (small.partner i)) (pr : big.NormalizedPair),\n  (∃ i, e i = (↑pr).1) → ∃ q, (small.normalizedPairEmbedding big e hpartner) q = pr",
     "standardAxioms": [
       "Classical.choice",
@@ -9242,7 +9202,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -9253,14 +9213,19 @@
     "docString": "A normalized pair whose first endpoint lies in the range of a partner-preserving\norder embedding comes from a unique local normalized pair. This is the image\ncharacterization of the pairing restriction, without a cardinality argument. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+    ],
     "dependencies": [
-      "Combinatorics.PairingOn.mem_pairs_iff"
+      "Combinatorics.PairingOn.mem_pairs_iff",
+      "Combinatorics.PairingOn.mem_pairs_map_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9695,10 +9660,10 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.mem_pairs_map_iff",
@@ -9708,6 +9673,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.PairingOn.exists_normalizedPairEmbedding_eq_of_firstEndpoint",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.eraseZeroPair_mem_pairs_iff"
     ],
     "dependencies": [
@@ -9716,9 +9682,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.exists_normalizedPairEmbedding_eq_of_firstEndpoint",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.eraseZeroPair_mem_pairs_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10305,14 +10272,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -14921,7 +14888,7 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -14931,7 +14898,7 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -14968,7 +14935,7 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -14978,7 +14945,7 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -167397,7 +167364,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)) {p : Fin (2 * (n + 1)) × Fin (2 * (n + 1))},\n  p ∈ Combinatorics.PairingOn.pairs pairing →\n    p ≠ pairing.firstPair →\n      p.1 ∈ Combinatorics.FiniteIndex.deletedPositions (2 * n) (pairing.partner 0) ∧\n        p.2 ∈ Combinatorics.FiniteIndex.deletedPositions (2 * n) (pairing.partner 0)",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)) {p : Fin (2 * (n + 1)) × Fin (2 * (n + 1))},\n  p ∈ Combinatorics.PairingOn.pairs pairing →\n    p ≠ pairing.firstPair → p.1 ∈ Combinatorics.FiniteIndex.deletedPositions (2 * n) (pairing.partner 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167409,10 +167376,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_endpoints_mem_deletedPositions",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
     "externalAxioms": [],
-    "docString": "Every normalized pair other than `firstPair` has both endpoints away from `0` and its\npartner. ",
+    "docString": "The first endpoint of a normalized pair other than `firstPair` is a remaining position. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
