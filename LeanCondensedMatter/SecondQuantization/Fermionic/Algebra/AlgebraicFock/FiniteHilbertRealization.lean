@@ -84,6 +84,40 @@ theorem finiteHilbertOperator_dGamma_oneParticle
       finiteHilbertEquiv b (oneParticle V (T v)) := by
   rw [finiteHilbertOperator_apply, dGamma_oneParticle]
 
+/-- Conjugate-transpose one-particle matrices give adjoint full-Fock realizations.
+The coordinate space itself need not carry an inner product. -/
+theorem star_finiteHilbertOperator_dGamma_of_matrix
+    (b : Module.Basis Mode ℂ V) (A B : V →ₗ[ℂ] V)
+    (h : ∀ i j, star (b.repr (A (b j)) i) = b.repr (B (b i)) j) :
+    star (finiteHilbertOperatorAlgEquiv b (dGamma V A)) =
+      finiteHilbertOperatorAlgEquiv b (dGamma V B) := by
+  change star (Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b (dGamma V A))) =
+    Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b (dGamma V B))
+  simp only [occupationConjugate_dGamma_eq_sum, map_sum, map_smul,
+    ← Module.End.mul_eq_comp, map_mul]
+  change star (∑ i : Mode, ∑ j : Mode, b.repr (A (b j)) i •
+      (finiteHilbertCreate i * finiteHilbertAnnihilate j)) =
+    ∑ i : Mode, ∑ j : Mode, b.repr (B (b j)) i •
+      (finiteHilbertCreate i * finiteHilbertAnnihilate j)
+  simp only [star_sum, star_smul, star_mul, star_finiteHilbertAnnihilate,
+    star_finiteHilbertCreate]
+  rw [Finset.sum_comm]
+  simp_rw [h]
+
+/-- In orthonormal coordinates, finite-Hilbert second quantization preserves the
+Hilbert-space adjoint of a one-particle operator. -/
+theorem star_finiteHilbertOperator_dGamma
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (b : OrthonormalBasis Mode ℂ H) (A : H →L[ℂ] H) :
+    star (finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H A.toLinearMap)) =
+      finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (star A).toLinearMap) := by
+  apply star_finiteHilbertOperator_dGamma_of_matrix
+  intro i j
+  simp only [OrthonormalBasis.coe_toBasis, b.coe_toBasis_repr_apply,
+    b.repr_apply_apply, ContinuousLinearMap.coe_coe, ContinuousLinearMap.star_eq_adjoint]
+  rw [ContinuousLinearMap.adjoint_inner_right]
+  exact inner_conj_symm _ _
+
 /-- An orthonormal one-particle basis makes the finite-Hilbert realizations of smeared
 creation and annihilation mutual adjoints. -/
 theorem star_finiteHilbertOperator_create

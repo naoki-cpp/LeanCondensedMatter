@@ -77,8 +77,9 @@ theorem boundedFiniteMomentumBlockOneBody_selfAdjoint
     (hblocks : ∀ k, (blocks k).IsHermitian) :
     IsSelfAdjoint (boundedOneBodyOperator (finiteMomentumBlockOneBody blocks)) := by
   rw [boundedFiniteMomentumBlockOneBody_eq_sum]
-  exact isSelfAdjoint_sum_boundedDgammaMatrixUnit_blocks
-    (fun k a => spinfulSite k a) blocks hblocks
+  apply isSelfAdjoint_sum
+  intro k _
+  exact isSelfAdjoint_sum_boundedDgammaMatrixUnit (spinfulSite k) (blocks k) (hblocks k)
 
 /-- The full-Fock Rashba Hamiltonian is the direct second quantization of
 its sampled one-body Hamiltonian; no artificial hopping representation is needed. -/

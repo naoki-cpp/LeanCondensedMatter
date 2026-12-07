@@ -48,25 +48,11 @@ theorem boundedBondOperator_eq (K : LocallyFiniteOperator ℂ Site) (x y : Site)
     K.boundedBondOperator x y =
       K.amplitude x y • boundedDgammaMatrixUnit x y -
         K.amplitude y x • boundedDgammaMatrixUnit y x := by
-  unfold boundedBondOperator LocallyFiniteOperator.bondOperator
-  have hdGamma :
-      AlgebraicFock.dGamma ((Site →₀ ℂ))
-          (K.amplitude x y • Finsupp.matrixUnit x y -
-            K.amplitude y x • Finsupp.matrixUnit y x) =
-        K.amplitude x y •
-            AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y) -
-          K.amplitude y x •
-            AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit y x) := by
-    change
-      AlgebraicFock.dGammaLinear ((Site →₀ ℂ))
-          (K.amplitude x y • Finsupp.matrixUnit x y -
-            K.amplitude y x • Finsupp.matrixUnit y x) = _
-    rw [map_sub, map_smul, map_smul]
-    rfl
-  rw [hdGamma]
-  change (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne) (_ - _) = _
+  change boundedOneBodyOperator (K.amplitude x y • Finsupp.matrixUnit x y -
+    K.amplitude y x • Finsupp.matrixUnit y x) =
+      K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
+        K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x)
   rw [map_sub, map_smul, map_smul]
-  rfl
 
 /-- Under Hermitian hopping amplitudes, the oriented hopping difference is skew-adjoint. -/
 theorem star_boundedBondOperator
