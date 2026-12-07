@@ -722,15 +722,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentShuffleParity",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/ComponentShuffleParity.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Core.lean",
       "imports": [],
@@ -865,7 +856,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentShuffleParity",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero",
@@ -6261,8 +6251,9 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentAmplitude",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ComponentAmplitude.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentShuffleParity",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.ComponentShuffleParity",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.MixedComponentShuffle",
