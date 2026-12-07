@@ -3,6 +3,10 @@ import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Ext
 import Mathlib.Tactic.Module
+import Mathlib.Tactic.Ring
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
 set_option linter.style.header false
 
@@ -160,6 +164,98 @@ theorem lie_position_orbitalAngularMomentum_of_canonical
     hPu, hPv]
   ext z
   simp
+
+/-- Inverse rotation in the oriented Cartesian plane, specified independently of any
+position or momentum operator. Wavefunctions transform by pullback along this map. -/
+noncomputable def inversePlanarRotation (angle : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
+  Real.cos angle • x + Real.sin angle • (x.2, -x.1)
+
+/-- Infinitesimal inverse rotation of a point, allowing arbitrary real angular speed. -/
+private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : ℝ) :
+    HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x)
+      (speed • (x.2, -x.1)) 0 := by
+  have ht : HasDerivAt (fun t : ℝ => t * speed) speed 0 := by
+    simpa using (hasDerivAt_id (0 : ℝ)).mul_const speed
+  have hc : HasDerivAt (fun t : ℝ => Real.cos (t * speed)) 0 0 := by
+    simpa [Function.comp_def] using (Real.hasDerivAt_cos (0 * speed)).comp 0 ht
+  have hs : HasDerivAt (fun t : ℝ => Real.sin (t * speed)) speed 0 := by
+    simpa [Function.comp_def] using (Real.hasDerivAt_sin (0 * speed)).comp 0 ht
+  simpa [inversePlanarRotation] using
+    (hc.smul_const x).add (hs.smul_const (x.2, -x.1))
+
+/-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
+The angular speed can depend on position; this theorem concerns a fixed position. -/
+theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
+    [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (ψ : (ℝ × ℝ) → W) (x : ℝ × ℝ) (D : (ℝ × ℝ) →L[ℝ] W)
+    (hψ : HasFDerivAt ψ D x) (speed : ℝ) :
+    HasDerivAt (fun t : ℝ => ψ (inversePlanarRotation (t * speed) x))
+      (speed • D (x.2, -x.1)) 0 := by
+  have hbase : inversePlanarRotation (0 * speed) x = x := by
+    simp [inversePlanarRotation]
+  have h := hψ
+  rw [← hbase] at h
+  simpa [Function.comp_def, map_smul] using
+    h.comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
+
+/-- The physical angular momentum obtained from the pullback derivative is the Cartesian
+position-momentum expression. The representation assumptions concern only the individual
+position and momentum actions, not angular momentum or its rotation law. -/
+theorem orbitalAngularMomentum_eq_rotationDerivative
+    (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
+    (evaluate : V →ₗ[ℂ] ((ℝ × ℝ) → ℂ)) (ψ : V) (x : ℝ × ℝ)
+    (D : (ℝ × ℝ) →L[ℝ] ℂ) (ℏ : ℝ)
+    (hψ : HasFDerivAt (evaluate ψ) D x)
+    (hXu : ∀ χ : V, evaluate (X u χ) x = (x.1 : ℂ) * evaluate χ x)
+    (hXv : ∀ χ : V, evaluate (X v χ) x = (x.2 : ℂ) * evaluate χ x)
+    (hPu : evaluate (P u ψ) x = -Complex.I * (ℏ : ℂ) * D (1, 0))
+    (hPv : evaluate (P v ψ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
+    evaluate (orbitalAngularMomentum X P u v ψ) x =
+      Complex.I * (ℏ : ℂ) *
+        deriv (fun t : ℝ => evaluate ψ (inversePlanarRotation t x)) 0 := by
+  have hd : HasDerivAt (fun t : ℝ => evaluate ψ (inversePlanarRotation t x))
+      (D (x.2, -x.1)) 0 := by
+    simpa using hasDerivAt_planarRotationPullback_zero (evaluate ψ) x D hψ 1
+  have hv : (x.2, -x.1) =
+      x.2 • ((1, 0) : ℝ × ℝ) - x.1 • ((0, 1) : ℝ × ℝ) := by
+    ext <;> simp
+  rw [hd.deriv]
+  simp only [orbitalAngularMomentum, LinearMap.sub_apply, LinearMap.comp_apply,
+    map_sub, Pi.sub_apply, hXu, hXv, hPu, hPv]
+  rw [hv, map_sub, map_smul, map_smul]
+  simp only [Complex.real_smul]
+  ring
+
+/-- A half-density pullback with the geometric weight's value and derivative supplied.
+If the weight is the square root of the inverse map's Jacobian determinant, its first
+variation is half the divergence of the inverse rotation vector field. The resulting
+generator is precisely the symmetric localization of the global rotation generator.
+This is a pointwise chain/product-rule theorem; the Jacobian and flow existence are
+separate geometric obligations. -/
+theorem localPlanarRotationDerivative_eq_symmetrized
+    (ψ : (ℝ × ℝ) → ℂ) (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
+    (Dψ : (ℝ × ℝ) →L[ℝ] ℂ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
+    (hψ : HasFDerivAt ψ Dψ x) (hf : HasFDerivAt f Df x)
+    (weight : ℝ → ℝ) (hw0 : weight 0 = 1)
+    (hw : HasDerivAt weight (Df (x.2, -x.1) / 2) 0) :
+    deriv (fun t : ℝ => (weight t : ℂ) *
+      ψ (inversePlanarRotation (t * f x) x)) 0 =
+      (1 / 2 : ℂ) * ((f x : ℂ) *
+        deriv (fun t : ℝ => ψ (inversePlanarRotation t x)) 0 +
+        deriv (fun t : ℝ => (f (inversePlanarRotation t x) : ℂ) *
+          ψ (inversePlanarRotation t x)) 0) := by
+  have hdψ : HasDerivAt (fun t : ℝ => ψ (inversePlanarRotation t x))
+      (Dψ (x.2, -x.1)) 0 := by
+    simpa using hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ 1
+  have hdf : HasDerivAt (fun t : ℝ => f (inversePlanarRotation t x))
+      (Df (x.2, -x.1)) 0 := by
+    simpa using hasDerivAt_planarRotationPullback_zero f x Df hf 1
+  have hlocal := hw.ofReal_comp.mul
+    (hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ (f x))
+  have hproduct := hdf.ofReal_comp.mul hdψ
+  rw [hlocal.deriv, hdψ.deriv, hproduct.deriv]
+  simp [inversePlanarRotation, hw0, Complex.real_smul]
+  ring
 
 end SingleParticle
 end QuantumMechanics
