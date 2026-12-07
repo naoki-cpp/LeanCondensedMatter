@@ -360,5 +360,29 @@ noncomputable def ExternalInsertionDiagram.vertexDiagramEquiv {S : Finset (Fin N
         rw [PairingOn.transport_symm_transport] }
   exact f.trans (externalVertexDiagramEquiv (fun _ => Fin 4))
 
+/-- The dependent representation preserves the incidence graph, including all
+external vertices. This is a coordinate change, not a change of connectivity. -/
+noncomputable def ExternalInsertionDiagram.vertexDiagramGraphIso {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    d.vertexGraph ≃g ((ExternalInsertionDiagram.vertexDiagramEquiv d).1).vertexGraph := by
+  let e : Fin (2 * E) ⊕ (Σ _ : ↥S, Fin 4) ≃ Fin (2 * (2 * S.card + E)) :=
+    (Equiv.sumCongr (Equiv.refl (Fin (2 * E)))
+      (Equiv.sigmaEquivProd ↥S (Fin 4))).trans (externalInsertionLegEquiv E S).symm
+  let f := externalInsertionCombinedLegEquiv (fun _ => Fin 4) d.externalLabel d.vertexLabel
+  let v : ExternalInsertionVertex E S ≃ ↥(Finset.univ : Finset (ExternalInsertionVertex E S)) :=
+    (Equiv.subtypeUnivEquiv fun x : ExternalInsertionVertex E S => Finset.mem_univ x).symm
+  change d.vertexGraph ≃g PairingOn.vertexGraph
+    ((d.pairing.transport e).transport f.symm) Sigma.fst
+  rw [PairingOn.transport_trans]
+  exact d.pairing.vertexGraphTransportIso (e.symm.trans f)
+    (externalInsertionVertexOfLeg (E := E)) Sigma.fst v (by
+      intro i
+      obtain ⟨l, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective i
+      rcases l with a | ⟨w, k⟩
+      · change (f (e.symm ((externalInsertionLegEquiv E S).symm (Sum.inl a)))).1 = _
+        simp [e, f, v, externalInsertionCombinedLegEquiv, externalInsertionVertexOfLeg]
+      · change (f (e.symm ((externalInsertionLegEquiv E S).symm (Sum.inr (w, k))))).1 = _
+        simp [e, f, v, externalInsertionCombinedLegEquiv, externalInsertionVertexOfLeg])
+
 end Common
 end SecondQuantization
