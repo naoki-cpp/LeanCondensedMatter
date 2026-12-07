@@ -36,22 +36,15 @@ private theorem quarticVacuumDysonFactor_orderIsoOfFin
     let x : Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k :=
       Combinatorics.VertexDiagram.orderedDataEquiv (S.orderIsoOfFin h).toEquiv vac
     ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-      (vac.pairingInOrder 2 order).evaluation
-        ((vac.pairingInOrder 2 order).weight Statistics.fermion)
-        (flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
-          (fun i => vac.vertexLabel (S.orderIsoOfFin rfl i)) (σ ∘ f)) =
+      orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
+        (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) =
       ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
         orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x
           (fun i => σ ((S.orderIsoOfFin h i).1)) := by
   cases h
   dsimp only
   rw [vac.vertexWeight_eq_prod_vertexLabel_order g (S.orderIsoOfFin rfl).toEquiv]
-  have hv := Common.orderedVertexPairingEvaluation_eq_flat 2 .fermion
-    (fun q l t => (⟨t, Common.quarticLocalLeg q l⟩ : TimedField Mode))
-    (grandCanonicalTimedFieldPairContraction ε β 0) vac
-    (S.orderIsoOfFin rfl).toEquiv (fun i => σ ((S.orderIsoOfFin rfl i).1))
-  exact congrArg (fun z : ℂ => ((-1 : ℂ) ^ S.card *
-    (∏ i : Fin S.card, g (vac.vertexLabel (S.orderIsoOfFin rfl i)))) * z) hv.symm
+  rfl
 
 /-- The vacuum Dyson factor of a split diagram is the ordered-quartic factor
 evaluated on the right coordinates of the ambient binary slot shuffle.
@@ -68,10 +61,8 @@ theorem externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
     let x : Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k :=
       Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv vac
     ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-      (vac.pairingInOrder 2 order).evaluation
-        ((vac.pairingInOrder 2 order).weight Statistics.fermion)
-        (flatVertexLegPairValue 2 Common.quarticLocalLeg ε β
-          (fun i => vac.vertexLabel (S.orderIsoOfFin rfl i)) (σ ∘ f)) =
+      orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
+        (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) =
       ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
         orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x
           (fun i => σ (shuffle.slotEquiv (Sum.inr i))) := by
