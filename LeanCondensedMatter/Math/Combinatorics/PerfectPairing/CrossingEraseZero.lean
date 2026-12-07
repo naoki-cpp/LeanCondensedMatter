@@ -62,18 +62,14 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     let mapPair := pairing.eraseZeroPairEmbedding
     have hAimage : A = pairing.eraseZeroPair.pairs.image mapPair :=
       pairing.pairs_erase_firstPair_eq_image
-    simp_rw [hcount, Finset.card_filter]
-    rw [hAimage, Finset.sum_image]
-    · refine Finset.sum_congr rfl fun P _ => ?_
-      rw [Finset.sum_image]
-      · refine Finset.sum_congr rfl fun Q _ => ?_
-        exact if_congr (crosses_map_iff
-          (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
-          pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).symm rfl rfl
-      · intro p _ q _ h
-        exact mapPair.injective h
-    · intro p _ q _ h
-      exact mapPair.injective h
+    have hmap : A = pairing.eraseZeroPair.pairs.map mapPair := by
+      rw [Finset.map_eq_image]
+      exact hAimage
+    simp_rw [hcount, Finset.card_filter, hmap, Finset.sum_map]
+    refine Finset.sum_congr rfl fun P _ => Finset.sum_congr rfl fun Q _ => ?_
+    exact if_congr (crosses_map_iff
+      (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
+      pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).symm rfl rfl
   rw [hsum', ← hAcross, PairingOn.crossingCount, hbij]
   omega
 
