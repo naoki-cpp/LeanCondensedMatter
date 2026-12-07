@@ -427,7 +427,7 @@ private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
 noncomputable def reassembleComponentHom (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) (B : π.parts) :
     (F B).vertexGraph →g (reassemble π F).vertexGraph :=
-  (PairingOn.vertexGraph_sigmaCongrRight_transportEmbedding
+  (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
     (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
     Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) B).toHom
 
