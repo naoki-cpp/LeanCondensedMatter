@@ -15,7 +15,7 @@ closure of the Hilbert–Schmidt property under adjoints and composition with bo
 
 The basis-independent square-summability condition supports the Hilbert–Schmidt inner product,
 the canonical squared norm and its bounded-composition estimates, and the trace pairing
-`Tr[S† ∘ T]` for Hilbert–Schmidt `S` and `T`, including non-self-adjoint products.
+`Tr[S† T]` for Hilbert–Schmidt `S` and `T`, including non-self-adjoint products.
 -/
 
 namespace ContinuousLinearMap
@@ -125,7 +125,7 @@ Hilbert–Schmidt pairing identity, transported from complex to real sums. -/
 theorem hasSum_norm_sq_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) {a : ℝ}
     (hd : HasSum (fun i => ‖T (d i)‖ ^ 2) a) :
-    HasSum (fun j => ‖(ContinuousLinearMap.adjoint T) (f j)‖ ^ 2) a := by
+    HasSum (fun j => ‖(star T) (f j)‖ ^ 2) a := by
   have hself (x : H) : (inner ℂ x x : ℂ) = ((‖x‖ ^ 2 : ℝ) : ℂ) := by
     exact (inner_self_eq_norm_sq_to_K x).trans (Complex.ofReal_pow _ _).symm
   have hdiag : HasSum (fun i => (inner ℂ (T (d i)) (T (d i)) : ℂ)) (a : ℂ) := by
@@ -144,8 +144,8 @@ private theorem hasSum_norm_sq_apply_of_hasSum {ι κ : Type*} (d : HilbertBasis
     (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) {a : ℝ}
     (hd : HasSum (fun i => ‖T (d i)‖ ^ 2) a) :
     HasSum (fun j => ‖T (f j)‖ ^ 2) a := by
-  simpa only [ContinuousLinearMap.adjoint_adjoint] using
-    hasSum_norm_sq_adjoint_apply f f (ContinuousLinearMap.adjoint T)
+  simpa only [star_star] using
+    hasSum_norm_sq_adjoint_apply f f (star T)
       (hasSum_norm_sq_adjoint_apply d f T hd)
 
 theorem isHilbertSchmidt_iff_isHilbertSchmidtWrt {ι : Type*} (d : HilbertBasis ι ℂ H)
@@ -174,7 +174,7 @@ basis-independence computation: `T` being Hilbert–Schmidt with respect to `d` 
 `T†` is Hilbert–Schmidt with respect to that *same* `d` (no basis change needed for this
 direction). -/
 theorem isHilbertSchmidt_adjoint {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :
-    IsHilbertSchmidt (ContinuousLinearMap.adjoint T) := by
+    IsHilbertSchmidt (star T) := by
   obtain ⟨w, d, hd⟩ := hT
   exact ⟨w, d, (hasSum_norm_sq_adjoint_apply d d T hd.hasSum).summable⟩
 
@@ -185,10 +185,8 @@ Hilbert–Schmidt (`isHilbertSchmidt_comp_left`), so its adjoint `T * B` is Hilb
 (`isHilbertSchmidt_adjoint` again, using `T†† = T`). -/
 theorem isHilbertSchmidt_comp_right {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T)
     (B : H →L[ℂ] H) : IsHilbertSchmidt (T * B) := by
-  simpa only [← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star] using
-    (isHilbertSchmidt_adjoint
-      (isHilbertSchmidt_comp_left (ContinuousLinearMap.adjoint B)
-        (isHilbertSchmidt_adjoint hT)))
+  simpa only [star_mul, star_star] using
+    (isHilbertSchmidt_adjoint (isHilbertSchmidt_comp_left (star B) (isHilbertSchmidt_adjoint hT)))
 
 end ContinuousLinearMap
 
@@ -224,27 +222,25 @@ theorem innerHS_comp_right {ι : Type*} (d : HilbertBasis ι ℂ H)
     {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S) (hT : IsHilbertSchmidt T)
     (W : H →L[ℂ] H) :
     innerHS d S (T * W) =
-      innerHS d (S * ContinuousLinearMap.adjoint W) T := by
+      innerHS d (S * star W) T := by
   have hleft := hasSum_inner_adjoint_apply d d
     ((hS.hasSum_norm_sq_apply d).summable)
     (((isHilbertSchmidt_comp_right hT W).hasSum_norm_sq_apply d).summable)
   have hright := hasSum_inner_adjoint_apply d d
-    (((isHilbertSchmidt_comp_right hS (ContinuousLinearMap.adjoint W)).hasSum_norm_sq_apply d).summable)
+    (((isHilbertSchmidt_comp_right hS (star W)).hasSum_norm_sq_apply d).summable)
     ((hT.hasSum_norm_sq_apply d).summable)
   unfold innerHS
   calc
     (∑' i, (inner ℂ (S (d i)) ((T * W) (d i)) : ℂ)) =
-        ∑' i, (inner ℂ (ContinuousLinearMap.adjoint (T * W) (d i))
-          (ContinuousLinearMap.adjoint S (d i)) : ℂ) := hleft.tsum_eq.symm
-    _ = ∑' i, (inner ℂ (ContinuousLinearMap.adjoint T (d i))
-          (ContinuousLinearMap.adjoint (S * ContinuousLinearMap.adjoint W) (d i)) : ℂ) := by
+        ∑' i, (inner ℂ (star (T * W) (d i)) (star S (d i)) : ℂ) := hleft.tsum_eq.symm
+    _ = ∑' i, (inner ℂ (star T (d i)) (star (S * star W) (d i)) : ℂ) := by
       apply tsum_congr
       intro i
-      simpa only [ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,
-        ContinuousLinearMap.adjoint_adjoint, ContinuousLinearMap.comp_apply] using
+      simpa only [← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star,
+        mul_apply_eq_comp] using
         (ContinuousLinearMap.adjoint_inner_left W
           (ContinuousLinearMap.adjoint S (d i)) (ContinuousLinearMap.adjoint T (d i)))
-    _ = ∑' i, (inner ℂ ((S * ContinuousLinearMap.adjoint W) (d i)) (T (d i)) : ℂ) :=
+    _ = ∑' i, (inner ℂ ((S * star W) (d i)) (T (d i)) : ℂ) :=
       hright.tsum_eq
 
 end ContinuousLinearMap
@@ -297,14 +293,12 @@ the square of the operator norm. -/
 theorem normSq_comp_right_le (hT : IsHilbertSchmidt T) (B : H →L[ℂ] H) :
     (isHilbertSchmidt_comp_right hT B).normSq ≤ ‖B‖ ^ 2 * hT.normSq := by
   have hnorm :
-      (isHilbertSchmidt_comp_left (ContinuousLinearMap.adjoint B)
-        (isHilbertSchmidt_adjoint hT)).normSq =
+      (isHilbertSchmidt_comp_left (star B) (isHilbertSchmidt_adjoint hT)).normSq =
         (isHilbertSchmidt_comp_right hT B).normSq := by
-    simpa only [← ContinuousLinearMap.star_eq_adjoint, star_mul] using
+    simpa only [star_mul] using
       (isHilbertSchmidt_comp_right hT B).normSq_adjoint
-  have h := (isHilbertSchmidt_adjoint hT).normSq_comp_left_le
-    (ContinuousLinearMap.adjoint B)
-  rw [hnorm, hT.normSq_adjoint, ← ContinuousLinearMap.star_eq_adjoint, norm_star] at h
+  have h := (isHilbertSchmidt_adjoint hT).normSq_comp_left_le (star B)
+  rw [hnorm, hT.normSq_adjoint, norm_star] at h
   exact h
 
 /-- Right composition by a contraction does not increase the squared Hilbert--Schmidt norm. -/
