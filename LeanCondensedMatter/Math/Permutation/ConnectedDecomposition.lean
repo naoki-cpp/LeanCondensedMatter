@@ -26,7 +26,102 @@ namespace Combinatorics
 
 open Equiv Equiv.Perm Finset
 
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type*}
+
+private theorem sameCycle_permCongr_iff {β : Type*} (e : α ≃ β) (σ : Equiv.Perm α)
+    (x y : α) :
+    (e.permCongr σ).SameCycle (e x) (e y) ↔ σ.SameCycle x y := by
+  constructor
+  · rintro ⟨z, hz⟩
+    refine ⟨z, ?_⟩
+    have hpow : e.permCongr (σ ^ z) = (e.permCongr σ) ^ z := by
+      simpa using map_zpow e.permCongrHom σ z
+    have hz' := hz
+    rw [← hpow] at hz'
+    exact e.injective (by simpa [Equiv.permCongr_apply] using hz')
+  · rintro ⟨z, hz⟩
+    refine ⟨z, ?_⟩
+    have hpow : e.permCongr (σ ^ z) = (e.permCongr σ) ^ z := by
+      simpa using map_zpow e.permCongrHom σ z
+    rw [← hpow]
+    simpa [Equiv.permCongr_apply, hz]
+
+private theorem sigmaCongrRight_zpow_fst {ι : Type*} {β : ι → Type*}
+    (c : ∀ i, Equiv.Perm (β i)) (z : ℤ) (x : Σ i, β i) :
+    (((Equiv.Perm.sigmaCongrRight c) ^ z) x).1 = x.1 := by
+  have hpow :
+      Equiv.Perm.sigmaCongrRight (c ^ z) = (Equiv.Perm.sigmaCongrRight c) ^ z := by
+    simpa using map_zpow (Equiv.Perm.sigmaCongrRightHom β) c z
+  rw [← hpow]
+  rfl
+
+private theorem sameCycle_sigmaCongrRight_iff_fst_eq {ι : Type*} {β : ι → Type*}
+    (c : ∀ i, {σ : Equiv.Perm (β i) // σ.IsCycleOn Set.univ})
+    (x y : Σ i, β i) :
+    (Equiv.Perm.sigmaCongrRight (fun i => (c i).1)).SameCycle x y ↔ x.1 = y.1 := by
+  constructor
+  · rintro ⟨z, hz⟩
+    calc
+      x.1 = (((Equiv.Perm.sigmaCongrRight (fun i => (c i).1)) ^ z) x).1 :=
+        (sigmaCongrRight_zpow_fst (fun i => (c i).1) z x).symm
+      _ = y.1 := congrArg Sigma.fst hz
+  · rcases x with ⟨i, x⟩
+    rcases y with ⟨j, y⟩
+    intro hij
+    cases hij
+    have hsame : (c i).1.SameCycle x y := (c i).2.2 (by simp) (by simp)
+    rcases hsame with ⟨z, hz⟩
+    refine ⟨z, ?_⟩
+    have hpow :
+        Equiv.Perm.sigmaCongrRight ((fun i => (c i).1) ^ z) =
+          (Equiv.Perm.sigmaCongrRight fun i => (c i).1) ^ z := by
+      simpa using map_zpow (Equiv.Perm.sigmaCongrRightHom β) (fun i => (c i).1) z
+    rw [← hpow]
+    change (⟨i, ((c i).1 ^ z) x⟩ : Σ i, β i) = ⟨i, y⟩
+    simpa [hz]
+
+variable [DecidableEq α]
+
+private noncomputable def extendBlockPerm (B : Finset α) (τ : Equiv.Perm B) : Equiv.Perm α :=
+  τ.extendDomain (Equiv.refl B)
+
+private theorem extendBlockPerm_apply_mem (B : Finset α) (τ : Equiv.Perm B)
+    {x : α} (hx : x ∈ B) :
+    extendBlockPerm B τ x = (τ ⟨x, hx⟩ : B) := by
+  exact Equiv.Perm.extendDomain_apply_subtype τ (Equiv.refl B) hx
+
+private theorem extendBlockPerm_apply_not_mem (B : Finset α) (τ : Equiv.Perm B)
+    {x : α} (hx : x ∉ B) : extendBlockPerm B τ x = x := by
+  exact Equiv.Perm.extendDomain_apply_not_subtype τ (Equiv.refl B) hx
+
+private theorem extendBlockPerm_isCycleOn (B : Finset α) (τ : Equiv.Perm B)
+    (hτ : τ.IsCycleOn Set.univ) :
+    (extendBlockPerm B τ).IsCycleOn (B : Set α) := by
+  constructor
+  · refine Set.BijOn.mk ?_ (extendBlockPerm B τ).injective.injOn ?_
+    · intro x hx
+      have hxB : x ∈ B := by simpa using hx
+      rw [extendBlockPerm_apply_mem B τ hxB]
+      exact (τ ⟨x, hxB⟩).2
+    · intro y hy
+      have hyB : y ∈ B := by simpa using hy
+      let yB : B := ⟨y, hyB⟩
+      let xB : B := τ.symm yB
+      refine ⟨(xB : α), ?_, ?_⟩
+      · simpa using xB.2
+      · rw [extendBlockPerm_apply_mem B τ xB.2]
+        simp [xB, yB]
+  · intro x hx y hy
+    have hxB : x ∈ B := by simpa using hx
+    have hyB : y ∈ B := by simpa using hy
+    let xB : B := ⟨x, hxB⟩
+    let yB : B := ⟨y, hyB⟩
+    have hsub : τ.SameCycle xB yB := hτ.2 (by simp) (by simp)
+    have hext := (Equiv.Perm.sameCycle_extendDomain
+      (g := τ) (f := Equiv.refl B) (x := xB) (y := yB)).2 hsub
+    simpa [extendBlockPerm, xB, yB] using hext
+
+variable [Fintype α]
 
 private abbrev SupportedPerm (S : Finset α) :=
   {σ : Equiv.Perm α // σ.support ⊆ S}
@@ -114,53 +209,11 @@ private theorem restrictOrbitBlockSubtype_isCycleOn {S : Finset α} (σ : Suppor
       (mem_part_orbitFinpartitionOn_iff S σ.1 x y).1 hyPart |>.2.2
     simpa [restrictOrbitBlockSubtype, Equiv.Perm.subtypePermOfFintype] using hsame
 
-private noncomputable def extendBlockPerm (B : Finset α) (τ : Equiv.Perm B) : Equiv.Perm α :=
-  τ.extendDomain (Equiv.refl B)
-
-omit [Fintype α] in
-private theorem extendBlockPerm_apply_mem (B : Finset α) (τ : Equiv.Perm B)
-    {x : α} (hx : x ∈ B) :
-    extendBlockPerm B τ x = (τ ⟨x, hx⟩ : B) := by
-  exact Equiv.Perm.extendDomain_apply_subtype τ (Equiv.refl B) hx
-
-omit [Fintype α] in
-private theorem extendBlockPerm_apply_not_mem (B : Finset α) (τ : Equiv.Perm B)
-    {x : α} (hx : x ∉ B) : extendBlockPerm B τ x = x := by
-  exact Equiv.Perm.extendDomain_apply_not_subtype τ (Equiv.refl B) hx
-
 private theorem extendBlockPerm_support_subset (B : Finset α) (τ : Equiv.Perm B) :
     (extendBlockPerm B τ).support ⊆ B := by
   intro x hx
   by_contra hxB
   exact (Equiv.Perm.mem_support.mp hx) (extendBlockPerm_apply_not_mem B τ hxB)
-
-omit [Fintype α] in
-private theorem extendBlockPerm_isCycleOn (B : Finset α) (τ : Equiv.Perm B)
-    (hτ : τ.IsCycleOn Set.univ) :
-    (extendBlockPerm B τ).IsCycleOn (B : Set α) := by
-  constructor
-  · refine Set.BijOn.mk ?_ (extendBlockPerm B τ).injective.injOn ?_
-    · intro x hx
-      have hxB : x ∈ B := by simpa using hx
-      rw [extendBlockPerm_apply_mem B τ hxB]
-      exact (τ ⟨x, hxB⟩).2
-    · intro y hy
-      have hyB : y ∈ B := by simpa using hy
-      let yB : B := ⟨y, hyB⟩
-      let xB : B := τ.symm yB
-      refine ⟨(xB : α), ?_, ?_⟩
-      · simpa using xB.2
-      · rw [extendBlockPerm_apply_mem B τ xB.2]
-        simp [xB, yB]
-  · intro x hx y hy
-    have hxB : x ∈ B := by simpa using hx
-    have hyB : y ∈ B := by simpa using hy
-    let xB : B := ⟨x, hxB⟩
-    let yB : B := ⟨y, hyB⟩
-    have hsub : τ.SameCycle xB yB := hτ.2 (by simp) (by simp)
-    have hext := (Equiv.Perm.sameCycle_extendDomain
-      (g := τ) (f := Equiv.refl B) (x := xB) (y := yB)).2 hsub
-    simpa [extendBlockPerm, xB, yB] using hext
 
 private noncomputable def restrictOrbitBlockConnected {S : Finset α} (σ : SupportedPerm S)
     (B : (orbitFinpartitionOn S σ.1).parts) : SingleOrbitPerm B.1 :=
@@ -214,59 +267,6 @@ private noncomputable def assemblePermutation {S : Finset α} (π : Finpartition
   have hfix : τS.extendDomain (Equiv.refl S) x = x :=
     Equiv.Perm.extendDomain_apply_not_subtype _ _ hxS
   exact (Equiv.Perm.mem_support.mp hx) hfix
-
-omit [DecidableEq α] [Fintype α] in
-private theorem sameCycle_permCongr_iff {β : Type*} (e : α ≃ β) (σ : Equiv.Perm α)
-    (x y : α) :
-    (e.permCongr σ).SameCycle (e x) (e y) ↔ σ.SameCycle x y := by
-  constructor
-  · rintro ⟨z, hz⟩
-    refine ⟨z, ?_⟩
-    have hpow : e.permCongr (σ ^ z) = (e.permCongr σ) ^ z := by
-      simpa using map_zpow e.permCongrHom σ z
-    have hz' := hz
-    rw [← hpow] at hz'
-    exact e.injective (by simpa [Equiv.permCongr_apply] using hz')
-  · rintro ⟨z, hz⟩
-    refine ⟨z, ?_⟩
-    have hpow : e.permCongr (σ ^ z) = (e.permCongr σ) ^ z := by
-      simpa using map_zpow e.permCongrHom σ z
-    rw [← hpow]
-    simpa [Equiv.permCongr_apply, hz]
-
-private theorem sigmaCongrRight_zpow_fst {ι : Type*} {β : ι → Type*}
-    (c : ∀ i, Equiv.Perm (β i)) (z : ℤ) (x : Σ i, β i) :
-    (((Equiv.Perm.sigmaCongrRight c) ^ z) x).1 = x.1 := by
-  have hpow :
-      Equiv.Perm.sigmaCongrRight (c ^ z) = (Equiv.Perm.sigmaCongrRight c) ^ z := by
-    simpa using map_zpow (Equiv.Perm.sigmaCongrRightHom β) c z
-  rw [← hpow]
-  rfl
-
-private theorem sameCycle_sigmaCongrRight_iff_fst_eq {ι : Type*} {β : ι → Type*}
-    (c : ∀ i, {σ : Equiv.Perm (β i) // σ.IsCycleOn Set.univ})
-    (x y : Σ i, β i) :
-    (Equiv.Perm.sigmaCongrRight (fun i => (c i).1)).SameCycle x y ↔ x.1 = y.1 := by
-  constructor
-  · rintro ⟨z, hz⟩
-    calc
-      x.1 = (((Equiv.Perm.sigmaCongrRight (fun i => (c i).1)) ^ z) x).1 :=
-        (sigmaCongrRight_zpow_fst (fun i => (c i).1) z x).symm
-      _ = y.1 := congrArg Sigma.fst hz
-  · rcases x with ⟨i, x⟩
-    rcases y with ⟨j, y⟩
-    intro hij
-    cases hij
-    have hsame : (c i).1.SameCycle x y := (c i).2.2 (by simp) (by simp)
-    rcases hsame with ⟨z, hz⟩
-    refine ⟨z, ?_⟩
-    have hpow :
-        Equiv.Perm.sigmaCongrRight ((fun i => (c i).1) ^ z) =
-          (Equiv.Perm.sigmaCongrRight fun i => (c i).1) ^ z := by
-      simpa using map_zpow (Equiv.Perm.sigmaCongrRightHom β) (fun i => (c i).1) z
-    rw [← hpow]
-    change (⟨i, ((c i).1 ^ z) x⟩ : Σ i, β i) = ⟨i, y⟩
-    simpa [hz]
 
 private theorem assembleSubtype_sameCycle_iff {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) (x y : S) :
