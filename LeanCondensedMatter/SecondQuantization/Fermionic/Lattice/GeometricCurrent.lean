@@ -308,6 +308,7 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
   have hH : boundedHoppingHamiltonian K = ∑ x : Site, ∑ y : Site, A x y := by
     rw [boundedHoppingHamiltonian_eq_sum_matrixUnit]
     simp only [A, map_smul]
+    rfl
   unfold boundedDirectionalPeierlsHamiltonian
   simp only [mul_zero, boundedPeierlsBondHamiltonian, LocallyFiniteOperator.peierlsBondHamiltonian_zero,
     map_add]
