@@ -1,5 +1,4 @@
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.FrobeniusWronskian
-import LeanCondensedMatter.Math.RingTheory.Derivation.FrobeniusWronskian
+import LeanCondensedMatter.Math.RingTheory.FrobeniusWronskian
 import Mathlib.Tactic.LinearCombination
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Tactic.FieldSimp
