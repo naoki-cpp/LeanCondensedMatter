@@ -5,7 +5,6 @@ import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 import LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational
-import LeanCondensedMatter.QuantumTheory.Gibbs.DistributionUniqueness
 import LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy
 import LeanCondensedMatter.QuantumTheory.Gibbs.Variational
 import LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness
