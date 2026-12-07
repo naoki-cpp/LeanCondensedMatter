@@ -84,22 +84,20 @@ theorem configurationGreenOfRegulator_isSelfEnergy
       (ensemble.configurationHamiltonian ω).1
   refine IsSelfEnergy.of_shift (freeShift := shift₀) (dressedShift := shiftω)
     ?_ ?_ ?_ ?_ ?_
-  · simpa [freeGreenOfRegulator, shift₀] using
-      (resolvent_spectralParameterOfRegulator_mul_spectralShift
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator)
-  · simpa [freeGreenOfRegulator, shift₀] using
-      (spectralShift_mul_resolvent_spectralParameterOfRegulator
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator)
-  · simpa [configurationGreenOfRegulator, shiftω] using
-      (spectralShift_mul_resolvent_spectralParameterOfRegulator
-        (ensemble.configurationHamiltonian ω).1
-        (ensemble.configurationHamiltonian ω).2 energy regulator hregulator)
-  · simpa [configurationGreenOfRegulator, shiftω] using
-      (resolvent_spectralParameterOfRegulator_mul_spectralShift
-        (ensemble.configurationHamiltonian ω).1
-        (ensemble.configurationHamiltonian ω).2 energy regulator hregulator)
-  · dsimp [shift₀, shiftω, FiniteDisorderEnsemble.configurationHamiltonian]
-    noncomm_ring
+  · exact resolvent_spectralParameterOfRegulator_mul_spectralShift
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
+  · exact spectralShift_mul_resolvent_spectralParameterOfRegulator
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
+  · exact spectralShift_mul_resolvent_spectralParameterOfRegulator
+      (ensemble.configurationHamiltonian ω).1
+      (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
+  · exact resolvent_spectralParameterOfRegulator_mul_spectralShift
+      (ensemble.configurationHamiltonian ω).1
+      (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
+  · change _ - ensemble.baseHamiltonian.1 =
+      _ - (ensemble.baseHamiltonian.1 + (ensemble.impurityPotential ω).1) +
+        (ensemble.impurityPotential ω).1
+    rw [sub_add_eq_sub_sub, sub_add_cancel]
 
 /-- Exact left-oriented configuration Dyson identity at an arbitrary nonzero signed regulator,
 `Gω = G₀ + G₀ Vω Gω`. -/
