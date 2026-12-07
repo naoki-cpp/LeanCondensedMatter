@@ -12,7 +12,7 @@ set_option linter.style.header false
 /-!
 # Finite sum congruences
 
-Modular congruence lemmas for sums indexed by finite sets. These statements depend only on finite
+Exact diagonal decomposition and modular congruence lemmas for sums indexed by finite sets. These statements depend only on finite
 sets, functions, and (where needed) an order that selects one representative from each unordered
 pair; they do not depend on perfect pairings.
 -/
@@ -91,34 +91,18 @@ theorem finset_sum_offDiag_modEq_of_pair_add_modEq_of_order {α β : Type*}
       · exact h
     simpa [hlt, hrev, add_comm] using hpair b hb a ha hab.symm
 
-/-- If every symmetric off-diagonal pair is zero modulo `n`, a finite double sum is congruent to its
-diagonal modulo `n`. -/
-private theorem finset_sum_sum_modEq_diag_of_pair_add_modEq_zero {α : Type*}
-    (n : ℕ) (s : Finset α) (f : α → α → ℕ)
-    (hpair : ∀ a ∈ s, ∀ b ∈ s, a ≠ b → Nat.ModEq n (f a b + f b a) 0) :
-    Nat.ModEq n (∑ a ∈ s, ∑ b ∈ s, f a b) (∑ a ∈ s, f a a) := by
+/-- A finite double sum splits exactly into its diagonal and ordered off-diagonal contributions. -/
+theorem finset_sum_sum_eq_sum_diag_add_sum_offDiag {α M : Type*} [AddCommMonoid M]
+    (s : Finset α) (f : α → α → M) :
+    (∑ a ∈ s, ∑ b ∈ s, f a b) =
+      (∑ a ∈ s, f a a) + ∑ p ∈ s.offDiag, f p.1 p.2 := by
   classical
-  have hoff :
-      Nat.ModEq n (∑ p ∈ s.offDiag, f p.1 p.2) 0 := by
-    simpa using
-      finset_sum_offDiag_modEq_of_pair_add_modEq n s f (fun _ _ => 0)
-        (fun a ha b hb hab => by simpa using hpair a ha b hb hab)
-  have hsplit :
-      (∑ a ∈ s, ∑ b ∈ s, f a b) =
+  calc
+    (∑ a ∈ s, ∑ b ∈ s, f a b) =
         (∑ p ∈ s.diag, f p.1 p.2) + ∑ p ∈ s.offDiag, f p.1 p.2 := by
-    rw [← Finset.sum_product' s s f]
-    rw [← Finset.sum_union (Finset.disjoint_diag_offDiag s)]
-    rw [Finset.diag_union_offDiag]
-  rw [hsplit, Finset.sum_diag]
-  simpa using
-    (Nat.ModEq.refl (n := n) (∑ a ∈ s, f a a)).add hoff
-
-/-- Finite-type form of `finset_sum_sum_modEq_diag_of_pair_add_modEq_zero`. -/
-theorem fintype_sum_sum_modEq_diag_of_pair_add_modEq_zero {α : Type*}
-    [Fintype α] (n : ℕ) (f : α → α → ℕ)
-    (hpair : ∀ a b, a ≠ b → Nat.ModEq n (f a b + f b a) 0) :
-    Nat.ModEq n (∑ a, ∑ b, f a b) (∑ a, f a a) := by
-  exact finset_sum_sum_modEq_diag_of_pair_add_modEq_zero
-    n (Finset.univ : Finset α) f (fun a _ b _ hab => hpair a b hab)
+      rw [← Finset.sum_product' s s f]
+      rw [← Finset.sum_union (Finset.disjoint_diag_offDiag s)]
+      rw [Finset.diag_union_offDiag]
+    _ = _ := by rw [Finset.sum_diag]
 
 end Combinatorics
