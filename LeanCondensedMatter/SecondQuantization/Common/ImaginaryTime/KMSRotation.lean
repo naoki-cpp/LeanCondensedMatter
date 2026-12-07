@@ -43,6 +43,7 @@ theorem tsumTrace_diagonalEvolution_comp_rotate
       Complex.exp ((q * β : ℝ) : ℂ) •
         Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (C.comp A)) := by
   have hKMS := diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy (-β) q C hC
+  simp only [Module.End.mul_eq_comp] at hKMS
   have hKMS' : C.comp (diagonalEvolution energy (-β)) =
       Complex.exp ((q * β : ℝ) : ℂ) • ((diagonalEvolution energy (-β)).comp C) := by
     rw [show ((q * β : ℝ) : ℂ) = -((q * -β : ℝ) : ℂ) by push_cast; ring,

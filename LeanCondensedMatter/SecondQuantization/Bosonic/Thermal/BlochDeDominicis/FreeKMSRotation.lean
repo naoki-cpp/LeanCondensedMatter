@@ -44,10 +44,10 @@ theorem FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate
     cases C with
     | annihilation i =>
         simpa only [FreeThermalField.operator, Common.FieldLabel.ladderOperator, FieldLabel.kmsFactor,
-          Complex.ofReal_neg, neg_neg] using imaginaryTimeEvolveFree_comp_annihilate (fun i => ε i - μ) (-β) i
+          Complex.ofReal_neg, neg_neg, Module.End.mul_eq_comp] using imaginaryTimeEvolveFree_comp_annihilate (fun i => ε i - μ) (-β) i
     | creation i =>
         simpa only [FreeThermalField.operator, Common.FieldLabel.ladderOperator, FieldLabel.kmsFactor,
-          Complex.ofReal_neg] using imaginaryTimeEvolveFree_comp_create (fun i => ε i - μ) (-β) i
+          Complex.ofReal_neg, Module.End.mul_eq_comp] using imaginaryTimeEvolveFree_comp_create (fun i => ε i - μ) (-β) i
   have hcyclic :
       Finsupp.tsumTrace (C.operator.comp ((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A)) =
         Finsupp.tsumTrace (((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A).comp C.operator) := by

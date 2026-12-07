@@ -59,19 +59,19 @@ theorem diagonalEvolution_basisState (energy : Config → ℝ) (τ : ℝ) (c : C
       Complex.exp ((τ * energy c : ℝ) : ℂ) • basisState c :=
   Finsupp.diagonalOperator_single _ c
 
-/-- **`e^{0·H₀} = id`.** -/
+/-- **`e^{0·H₀} = 1`.** -/
 @[simp]
 theorem diagonalEvolution_zero (energy : Config → ℝ) :
-    diagonalEvolution energy 0 = LinearMap.id := by
+    diagonalEvolution energy 0 = 1 := by
   apply linearMap_ext_basisState
   intro c
-  simp [diagonalEvolution_basisState]
+  simp [diagonalEvolution_basisState, Module.End.one_eq_id]
 
-/-- **The one-parameter semigroup law**, `e^{τH₀} ∘ e^{τ'H₀} = e^{(τ+τ')H₀}`. -/
+/-- **The one-parameter semigroup law**, `e^{τH₀} e^{τ'H₀} = e^{(τ+τ')H₀}`. -/
 theorem diagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
-    (diagonalEvolution energy τ).comp (diagonalEvolution energy τ') =
+    diagonalEvolution energy τ * diagonalEvolution energy τ' =
       diagonalEvolution energy (τ + τ') := by
-  rw [diagonalEvolution, diagonalEvolution, diagonalEvolution, ← Module.End.mul_eq_comp, ← map_mul]
+  rw [diagonalEvolution, diagonalEvolution, diagonalEvolution, ← map_mul]
   congr 1
   funext c
   rw [Pi.mul_apply, ← Complex.exp_add]
@@ -82,13 +82,13 @@ theorem diagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
 /-- **`e^{τH₀}` and `e^{-τH₀}` are mutually inverse.** -/
 @[simp]
 theorem diagonalEvolution_comp_neg (energy : Config → ℝ) (τ : ℝ) :
-    (diagonalEvolution energy τ).comp (diagonalEvolution energy (-τ)) = LinearMap.id := by
+    diagonalEvolution energy τ * diagonalEvolution energy (-τ) = 1 := by
   rw [diagonalEvolution_add]
   simp
 
 @[simp]
 theorem diagonalEvolution_neg_comp (energy : Config → ℝ) (τ : ℝ) :
-    (diagonalEvolution energy (-τ)).comp (diagonalEvolution energy τ) = LinearMap.id := by
+    diagonalEvolution energy (-τ) * diagonalEvolution energy τ = 1 := by
   rw [diagonalEvolution_add]
   simp
 
@@ -98,11 +98,11 @@ noncomputable def diagonalEvolutionEquiv (energy : Config → ℝ) (τ : ℝ) :
   __ := diagonalEvolution energy τ
   invFun := diagonalEvolution energy (-τ)
   left_inv x := by
-    change ((diagonalEvolution energy (-τ)).comp (diagonalEvolution energy τ)) x = x
+    change (diagonalEvolution energy (-τ) * diagonalEvolution energy τ) x = x
     rw [diagonalEvolution_neg_comp]
     rfl
   right_inv x := by
-    change ((diagonalEvolution energy τ).comp (diagonalEvolution energy (-τ))) x = x
+    change (diagonalEvolution energy τ * diagonalEvolution energy (-τ)) x = x
     rw [diagonalEvolution_comp_neg]
     rfl
 
@@ -121,7 +121,7 @@ noncomputable def heisenbergEvolve (energy : Config → ℝ) (τ : ℝ) :
 theorem heisenbergEvolve_eq_comp (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     heisenbergEvolve energy τ A =
-      (diagonalEvolution energy τ).comp (A.comp (diagonalEvolution energy (-τ))) := by
+      diagonalEvolution energy τ * (A * diagonalEvolution energy (-τ)) := by
   apply LinearMap.ext
   intro x
   rfl
@@ -159,9 +159,9 @@ theorem matrixCoeff_diagonalEvolution_comp
     (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (m n : Config) :
-    matrixCoeff ((diagonalEvolution energy τ).comp A) m n =
+    matrixCoeff (diagonalEvolution energy τ * A) m n =
       Complex.exp ((τ * energy m : ℝ) : ℂ) * matrixCoeff A m n := by
-  rw [matrixCoeff, LinearMap.comp_apply, diagonalEvolution, Finsupp.diagonalOperator_apply]
+  rw [matrixCoeff, Module.End.mul_eq_comp, LinearMap.comp_apply, diagonalEvolution, Finsupp.diagonalOperator_apply]
   rfl
 
 /-- **`heisenbergEvolve`'s matrix coefficients**: `A(τ)`'s `(m, n)` entry is `A`'s own `(m, n)`
@@ -171,7 +171,8 @@ theorem matrixCoeff_heisenbergEvolve (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
     matrixCoeff (heisenbergEvolve energy τ A) m n =
       Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * matrixCoeff A m n := by
-  rw [heisenbergEvolve_eq_comp, matrixCoeff, LinearMap.comp_apply,
+  rw [heisenbergEvolve_eq_comp, matrixCoeff, Module.End.mul_eq_comp, LinearMap.comp_apply,
+    Module.End.mul_eq_comp,
     LinearMap.comp_apply, diagonalEvolution_basisState, map_smul, diagonalEvolution,
     Finsupp.diagonalOperator_apply]
   simp only [Finsupp.smul_apply, smul_eq_mul]
@@ -206,12 +207,11 @@ Both `Fermionic.imaginaryTimeEvolve_annihilate`/`_create` and
 theorem diagonalEvolution_comp_eq_smul_comp_diagonalEvolution
     (energy : Config → ℝ) (τ q : ℝ) (C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (hC : heisenbergEvolve energy τ C = Complex.exp ((q * τ : ℝ) : ℂ) • C) :
-    (diagonalEvolution energy τ).comp C =
-      Complex.exp ((q * τ : ℝ) : ℂ) • (C.comp (diagonalEvolution energy τ)) := by
-  have h := congrArg (fun f => f.comp (diagonalEvolution energy τ)) hC
-  rw [heisenbergEvolve_eq_comp, LinearMap.comp_assoc, LinearMap.comp_assoc,
-    diagonalEvolution_neg_comp, LinearMap.comp_id, LinearMap.smul_comp] at h
-  exact h
+    diagonalEvolution energy τ * C =
+      Complex.exp ((q * τ : ℝ) : ℂ) • (C * diagonalEvolution energy τ) := by
+  have h := congrArg (fun f => f * diagonalEvolution energy τ) hC
+  simpa only [heisenbergEvolve_eq_comp, mul_assoc, diagonalEvolution_neg_comp,
+    mul_one, smul_mul_assoc] using h
 
 
 /-! ## Interaction-picture operators -/
@@ -296,8 +296,8 @@ theorem diagonalEvolution_comp_of_carriesShift
     (energy : Config → ℝ) (q τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (hA : Finsupp.CarriesShift energy A q) :
-    (diagonalEvolution energy τ).comp A =
-      Complex.exp ((τ : ℂ) * (q : ℂ)) • (A.comp (diagonalEvolution energy τ)) := by
+    diagonalEvolution energy τ * A =
+      Complex.exp ((τ : ℂ) * (q : ℂ)) • (A * diagonalEvolution energy τ) := by
   have hevol :
       heisenbergEvolve energy τ A = Complex.exp ((q * τ : ℝ) : ℂ) • A := by
     have h := heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA

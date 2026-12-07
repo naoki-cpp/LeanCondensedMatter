@@ -59,13 +59,13 @@ theorem continuousDiagonalEvolution_basis_apply (energy : Config → ℝ) (τ : 
 @[simp]
 theorem continuousDiagonalEvolution_zero (energy : Config → ℝ) :
     continuousDiagonalEvolution energy 0 = 1 := by
-  rw [continuousDiagonalEvolution, diagonalEvolution_zero, ← Module.End.one_eq_id, map_one]
+  rw [continuousDiagonalEvolution, diagonalEvolution_zero, map_one]
 
 theorem continuousDiagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
     continuousDiagonalEvolution energy τ * continuousDiagonalEvolution energy τ' =
       continuousDiagonalEvolution energy (τ + τ') := by
   simp only [continuousDiagonalEvolution]
-  rw [← map_mul, Module.End.mul_eq_comp, diagonalEvolution_add]
+  rw [← map_mul, diagonalEvolution_add]
 
 @[simp]
 theorem continuousDiagonalEvolution_comp_neg (energy : Config → ℝ) (τ : ℝ) :
@@ -99,7 +99,7 @@ theorem continuousInteractionPicture_eq_conj (energy : Config → ℝ)
       continuousDiagonalEvolution energy τ *
         (finiteContinuousOperatorAlgEquiv V * continuousDiagonalEvolution energy (-τ)) := by
   simp only [continuousInteractionPicture, interactionPicture, heisenbergEvolve_eq_comp,
-    continuousDiagonalEvolution, ← Module.End.mul_eq_comp, map_mul]
+    continuousDiagonalEvolution, map_mul]
 
 /-! ## Finite-configuration Dyson coefficient bridge -/
 
