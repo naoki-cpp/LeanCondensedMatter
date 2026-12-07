@@ -136,10 +136,11 @@ private theorem hasDerivAt_spinRotation_entry_zero
       ((speed / 2 : ℝ) : ℂ) 0 := by
     simpa [Function.comp_def] using
       (((Real.hasDerivAt_sin (0 * speed / 2)).comp 0 ht).ofReal_comp)
-  simpa [spinRotation, Matrix.smul_apply, smul_eq_mul, Pi.add_apply] using
-    (hc.mul_const ((1 : InternalSpace.PauliMatrix) i j)).add
-      ((hs.const_mul (-Complex.I)).mul_const
-        (InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j))
+  have h := (hc.mul_const ((1 : InternalSpace.PauliMatrix) i j)).add
+    ((hs.const_mul (-Complex.I)).mul_const
+      (InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j))
+  change HasDerivAt (fun t : ℝ => spinRotation component (t * speed) i j) _ 0 at h
+  simpa only [zero_mul, zero_add] using h
 
 /-- The existing spin observable is the physical generator of the half-angle spinor
 rotation, including an arbitrary local angular speed. This is an entrywise derivative,
