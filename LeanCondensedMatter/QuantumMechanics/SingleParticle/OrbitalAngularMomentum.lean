@@ -97,60 +97,6 @@ theorem lie_orbitalAngularMomentum_of_commutes_position
   rw [lie_orbitalAngularMomentum, hXu, hXv]
   simp
 
-/-- Supplied directional derivative-localizers `Du` and `Dv`
-represent the momentum-localization commutators with a common coefficient `c`. -/
-theorem lie_orbitalAngularMomentum_of_derivative_localizers
-    (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
-    (Du Dv : V →ₗ[ℂ] V) (c : ℂ)
-    (hXu : ⁅M, X u⁆ = 0) (hXv : ⁅M, X v⁆ = 0)
-    (hPu : ⁅M, P u⁆ = c • Du) (hPv : ⁅M, P v⁆ = c • Dv) :
-    ⁅M, orbitalAngularMomentum X P u v⁆ =
-      (X u).comp (c • Dv) - (X v).comp (c • Du) := by
-  rw [lie_orbitalAngularMomentum_of_commutes_position M X P u v hXu hXv,
-    hPu, hPv]
-
-/-- Exact obstruction to localizer commutation in an arbitrary oriented plane. -/
-theorem lie_orbitalAngularMomentum_ne_zero_iff
-    (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
-    (hXu : ⁅M, X u⁆ = 0) (hXv : ⁅M, X v⁆ = 0) :
-    ⁅M, orbitalAngularMomentum X P u v⁆ ≠ 0 ↔
-      (X u).comp (⁅M, P v⁆) - (X v).comp (⁅M, P u⁆) ≠ 0 := by
-  rw [lie_orbitalAngularMomentum_of_commutes_position M X P u v hXu hXv]
-
-/-- Continuum-sign specialization `P(w) = -i ℏ ∂_w`. The assumptions
-identify the supplied directional localizer derivatives with the
-momentum-localization commutators; no analytic domain result is asserted. -/
-theorem lie_orbitalAngularMomentum_continuum_sign
-    (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
-    (Du Dv : V →ₗ[ℂ] V) (ℏ : ℝ)
-    (hXu : ⁅M, X u⁆ = 0) (hXv : ⁅M, X v⁆ = 0)
-    (hPu : ⁅M, P u⁆ = (Complex.I * (ℏ : ℂ)) • Du)
-    (hPv : ⁅M, P v⁆ = (Complex.I * (ℏ : ℂ)) • Dv) :
-    ⁅M, orbitalAngularMomentum X P u v⁆ =
-      (X u).comp ((Complex.I * (ℏ : ℂ)) • Dv) -
-        (X v).comp ((Complex.I * (ℏ : ℂ)) • Du) := by
-  exact lie_orbitalAngularMomentum_of_derivative_localizers
-    M X P u v Du Dv (Complex.I * (ℏ : ℂ)) hXu hXv hPu hPv
-
-/-- Localizing the continuum orbital generator by a multiplication operator gives its
-left-localized action with the half-density correction. The supplied derivative-localizers
-represent the directional product rule; no existence or differentiability of the underlying
-diffeomorphism flow is assumed. -/
-theorem orbitalAngularMomentum_symmetrizedLocalization_eq
-    (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
-    (Du Dv : V →ₗ[ℂ] V) (ℏ : ℝ)
-    (hXu : ⁅M, X u⁆ = 0) (hXv : ⁅M, X v⁆ = 0)
-    (hPu : ⁅M, P u⁆ = (Complex.I * (ℏ : ℂ)) • Du)
-    (hPv : ⁅M, P v⁆ = (Complex.I * (ℏ : ℂ)) • Dv) :
-    LinearMap.symmetrizedProduct (K := ℂ) M (orbitalAngularMomentum X P u v) =
-      M.comp (orbitalAngularMomentum X P u v) -
-        (1 / 2 : ℂ) •
-          ((X u).comp ((Complex.I * (ℏ : ℂ)) • Dv) -
-            (X v).comp ((Complex.I * (ℏ : ℂ)) • Du)) := by
-  rw [LinearMap.symmetrizedProduct_eq_mul_sub_half_lie,
-    lie_orbitalAngularMomentum_continuum_sign M X P u v Du Dv ℏ hXu hXv hPu hPv,
-    Module.End.mul_eq_comp]
-
 /-- Canonical position-momentum commutators identify the orbital generator's infinitesimal
 action on a position component. In orthonormal Cartesian directions the scalars are the
 corresponding metric components times `iℏ`. This is a commutator identity on the algebraic
@@ -310,37 +256,6 @@ theorem localPlanarRotationJacobian_eq
         (1 + t * (x.2 * Df (1, 0) - x.1 * Df (0, 1))) := by ring
     _ = _ := by rw [Real.sin_sq_add_cos_sq, one_mul]
 
-/-- A half-density pullback with the geometric weight's value and derivative supplied.
-If the weight is the square root of the inverse map's Jacobian determinant, its first
-variation is half the divergence of the inverse rotation vector field. The resulting
-generator is precisely the symmetric localization of the global rotation generator.
-This is a pointwise chain/product-rule theorem; the Jacobian and flow existence are
-separate geometric obligations. -/
-private theorem localPlanarRotationDerivative_eq_symmetrized
-    (ψ : (ℝ × ℝ) → ℂ) (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ)
-    (Dψ : (ℝ × ℝ) →L[ℝ] ℂ) (Df : (ℝ × ℝ) →L[ℝ] ℝ)
-    (hψ : HasFDerivAt ψ Dψ x) (hf : HasFDerivAt f Df x)
-    (weight : ℝ → ℝ) (hw0 : weight 0 = 1)
-    (hw : HasDerivAt weight (Df (x.2, -x.1) / 2) 0) :
-    deriv (fun t : ℝ => (weight t : ℂ) *
-      ψ (inversePlanarRotation (t * f x) x)) 0 =
-      (1 / 2 : ℂ) * ((f x : ℂ) *
-        deriv (fun t : ℝ => ψ (inversePlanarRotation t x)) 0 +
-        deriv (fun t : ℝ => (f (inversePlanarRotation t x) : ℂ) *
-          ψ (inversePlanarRotation t x)) 0) := by
-  have hdψ : HasDerivAt (fun t : ℝ => ψ (inversePlanarRotation t x))
-      (Dψ (x.2, -x.1)) 0 := by
-    simpa using hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ 1
-  have hdf : HasDerivAt (fun t : ℝ => f (inversePlanarRotation t x))
-      (Df (x.2, -x.1)) 0 := by
-    simpa using hasDerivAt_planarRotationPullback_zero f x Df hf 1
-  have hlocal := hw.ofReal_comp.mul
-    (hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ (f x))
-  have hproduct := hdf.ofReal_comp.mul hdψ
-  rw [hlocal.deriv, hdψ.deriv, hproduct.deriv]
-  simp [inversePlanarRotation, hw0, Complex.real_smul]
-  ring
-
 /-- Local planar rotation acting on a wavefunction with its geometric half-density
 weight. The exact Jacobian computation supplies the weight derivative and hence
 the symmetric localization formula, without assuming it. The result is pointwise
@@ -366,9 +281,18 @@ theorem halfDensityPlanarRotationDerivative_eq_symmetrized
         (1 + (0 : ℝ) * Df (x.2, -x.1)) := by
       simpa using (Real.hasDerivAt_sqrt (x := (1 : ℝ)) one_ne_zero)
     simpa [Function.comp_def, div_eq_mul_inv, mul_comm] using hs.comp 0 hlin
-  exact localPlanarRotationDerivative_eq_symmetrized ψ f x Dψ Df hψ hf
-    (fun t => Real.sqrt (localPlanarRotationJacobian f x t))
-    (by simp [localPlanarRotationJacobian_eq f x Df hf]) hweight
+  have hdψ : HasDerivAt (fun t : ℝ => ψ (inversePlanarRotation t x))
+      (Dψ (x.2, -x.1)) 0 := by
+    simpa using hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ 1
+  have hdf : HasDerivAt (fun t : ℝ => f (inversePlanarRotation t x))
+      (Df (x.2, -x.1)) 0 := by
+    simpa using hasDerivAt_planarRotationPullback_zero f x Df hf 1
+  have hlocal := hweight.ofReal_comp.mul
+    (hasDerivAt_planarRotationPullback_zero ψ x Dψ hψ (f x))
+  have hproduct := hdf.ofReal_comp.mul hdψ
+  rw [hlocal.deriv, hdψ.deriv, hproduct.deriv]
+  simp [inversePlanarRotation, localPlanarRotationJacobian_eq f x Df hf, Complex.real_smul]
+  ring
 
 /-- The geometric local rotation generator is the existing symmetrically localized orbital
 observable in any supplied Cartesian differential representation on a common domain.
