@@ -590,8 +590,6 @@ private theorem gaussianCrossed_K2_radialLorentzian_eq_energyShell
           ((A + offset : ℝ) : ℂ) *
           polarFourierSecondCosineAngularKernel
             (Real.sqrt ((A + offset) / v ^ 2) * radius / hbar) := by
-  let f : ℝ → ℝ := fun p => v ^ 2 * p ^ 2 - A
-  let df : ℝ → ℝ := fun p => 2 * v ^ 2 * p
   let g : ℝ → ℂ := fun offset =>
     (Lorentzian.spectralKernel offset B : ℂ) * ((A + offset : ℝ) : ℂ) *
       polarFourierSecondCosineAngularKernel
@@ -604,20 +602,8 @@ private theorem gaussianCrossed_K2_radialLorentzian_eq_energyShell
       (Lorentzian.continuous_spectralKernel_fixed_broadening B hB)).mul
         (Complex.continuous_ofReal.comp (continuous_const.add continuous_id))).mul
       (continuous_polarFourierSecondCosineAngularKernel.comp harg)
-  have hdf : Continuous df := by
-    dsimp [df]
-    fun_prop
-  have hderiv (p : ℝ) : HasDerivAt f (df p) p := by
-    convert ((((hasDerivAt_id p).pow 2).const_mul (v ^ 2)).sub_const A) using 1
-    · funext t
-      simp [f, Pi.pow_apply]
-    · dsimp [df]
-      ring
-  have hsub := intervalIntegral.integral_deriv_smul_comp
-    (a := (0 : ℝ)) (b := pMax) (f := f) (f' := df) (g := g)
-    (fun p _ => hderiv p) hdf.continuousOn hg
   have hpoint (p : ℝ) (hp : 0 ≤ p) :
-      df p • g (f p) =
+      (2 * v ^ 2 * p) • g (v ^ 2 * p ^ 2 - A) =
         (((2 * v ^ 4 : ℝ) : ℂ)) * (B : ℂ) *
           ((p : ℂ) ^ 3 * polarFourierSecondCosineAngularKernel (p * radius / hbar) *
             ((((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 : ℝ) : ℂ))⁻¹) := by
@@ -630,23 +616,19 @@ private theorem gaussianCrossed_K2_radialLorentzian_eq_energyShell
     have hden :
         B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2 =
           (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 := by ring
-    dsimp [f, df, g, Lorentzian.spectralKernel]
+    dsimp [g, Lorentzian.spectralKernel]
     rw [hsqrt, hden]
     push_cast
     ring
   rw [← intervalIntegral.integral_const_mul]
   calc
-    _ = ∫ p in (0 : ℝ)..pMax, df p • g (f p) := by
+    _ = ∫ p in (0 : ℝ)..pMax, (2 * v ^ 2 * p) • g (v ^ 2 * p ^ 2 - A) := by
       apply intervalIntegral.integral_congr
       intro p hp
       have hi : p ∈ Set.Icc (0 : ℝ) pMax := by
         simpa only [Set.uIcc_of_le hpMax] using hp
       exact (hpoint p hi.1).symm
-    _ = ∫ offset in f 0..f pMax, g offset := by
-      simpa only [Function.comp_apply] using hsub
-    _ = _ := by
-      dsimp [f, g]
-      simp only [mul_zero, zero_pow (by norm_num : 2 ≠ 0), zero_sub]
+    _ = _ := Real.integral_radialQuadratic_smul_comp v A pMax g hg
 
 
 /-- The **actual finite-cutoff dressed crossed K2 current**, multiplied by
