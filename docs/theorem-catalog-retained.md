@@ -569,8 +569,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.BinaryShuffle.slotEquiv_injective` — injectivity of the recursive shuffle representation as an ambient slot equivalence; distinct recursive insertion histories cannot describe the same ordered interleaving.
 - `Combinatorics.BinaryShuffle.sum_slotShuffle` — canonical equivalence-based finite-sum reindexing between recursive binary shuffles and order-preserving ambient slot shuffles, used across ordered-simplex and diagrammatic integrations.
 - `Combinatorics.SlotShuffle.eq_of_leftSlots_eq` — uniqueness of an order-preserving slot shuffle from the set of its left positions; a substantial reconstruction principle reused by the family-shuffle decomposition.
-- `Combinatorics.FamilySlotShuffle.outerSlotEquiv_apply_inl` — simp evaluation of the binary head/tail outer equivalence on the head component, connecting the extracted and original shuffle coordinates.
-- `Combinatorics.FamilySlotShuffle.outerSlotEquiv_apply_inr` — simp evaluation of the same outer equivalence on the tail component through its increasing finite-set enumeration.
 - `Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap` — pairwise inversion-complement identity: the two block orientations together count every cross-block slot pair exactly once.
 - `Finpartition.bind_le` — independently refining every block always yields a refinement of the starting partition; this defines the inverse of the refinement-fiber equivalence.
 
