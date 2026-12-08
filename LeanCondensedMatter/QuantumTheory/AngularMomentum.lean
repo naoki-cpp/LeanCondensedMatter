@@ -118,8 +118,8 @@ theorem cartesianRotationGenerator_transpose {R : Type*} [Ring R] (axis : Fin 3)
 
 /-- The cyclic basis bracket of the three-dimensional rotation algebra.
 Antisymmetry supplies the reversed brackets. -/
-theorem cartesianRotationGenerator_commutator (axis : Fin 3) :
-    let G := cartesianRotationGenerator (R := ℝ)
+theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : Fin 3) :
+    let G := cartesianRotationGenerator (R := R)
     G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2) := by
   dsimp
   fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
@@ -154,6 +154,55 @@ theorem cartesianRotation_eq_generator (ℏ : ℝ) (axis i j : Fin 3) :
       (cartesianRotationGenerator (R := ℂ) axis i j) 0 := by
     simpa [cartesianRotation] using h
   simp [rotationGenerator, hd.deriv, smul_eq_mul]
+
+
+/-- The Cartesian rotations are a fixed-axis one-parameter matrix action. -/
+theorem cartesianRotation_add (axis : Fin 3) (t s : ℝ) :
+    cartesianRotation axis (t + s) = cartesianRotation axis t * cartesianRotation axis s := by
+  fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [cartesianRotation, cartesianRotationGenerator, Matrix.mul_apply,
+      Fin.sum_univ_three, Matrix.one_apply, Real.cos_add, Real.sin_add] <;> ring
+
+/-- A radial envelope times a linear coordinate function. On real spatial
+points this is the Cartesian p-orbital ansatz, without assuming any particular
+atomic radial equation or normalization. -/
+def cartesianOrbitalFunction (radial : (Fin 3 → ℂ) → ℂ) (c x : Fin 3 → ℂ) : ℂ :=
+  radial x * ∑ i, c i * x i
+
+/-- Inverse spatial pullback acts on the coefficient vector by the forward
+rotation whenever the envelope is invariant. Thus the vector rotation is
+the action on this orbital subspace, rather than an assigned internal label. -/
+theorem cartesianOrbitalFunction_rotation (radial : (Fin 3 → ℂ) → ℂ)
+    (axis : Fin 3) (t : ℝ) (c x : Fin 3 → ℂ)
+    (hradial : radial ((cartesianRotation axis (-t)).mulVec x) = radial x) :
+    cartesianOrbitalFunction radial c ((cartesianRotation axis (-t)).mulVec x) =
+      cartesianOrbitalFunction radial ((cartesianRotation axis t).mulVec c) x := by
+  unfold cartesianOrbitalFunction
+  rw [hradial]
+  congr 1
+  fin_cases axis <;>
+    simp [cartesianRotation, cartesianRotationGenerator, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_three, Matrix.one_apply] <;> ring
+
+/-- Dimensionful angular momentum on the Cartesian vector representation. -/
+noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
+    Matrix (Fin 3) (Fin 3) ℂ :=
+  (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis
+
+/-- The physical Cartesian components inherit the cyclic rotation bracket. -/
+theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
+    cartesianAngularMomentum ℏ axis * cartesianAngularMomentum ℏ (axis + 1) -
+      cartesianAngularMomentum ℏ (axis + 1) * cartesianAngularMomentum ℏ axis =
+        (Complex.I * (ℏ : ℂ)) • cartesianAngularMomentum ℏ (axis + 2) := by
+  simp only [cartesianAngularMomentum, smul_mul_assoc, mul_smul_comm, ← smul_sub]
+  rw [cartesianRotationGenerator_commutator]
+
+/-- The full-angle rotation generates the dimensionful matrix observable. -/
+theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
+    cartesianAngularMomentum ℏ axis i j =
+      rotationGenerator ℏ (fun t => cartesianRotation axis t i j) := by
+  rw [cartesianRotation_eq_generator]
+  rfl
 
 /-- The dimensionless orbital observable on the real p_x,p_y plane is
 the restriction of the full-angle vector rotation, not the spinor generator
