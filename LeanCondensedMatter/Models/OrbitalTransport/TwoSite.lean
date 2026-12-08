@@ -188,10 +188,10 @@ theorem orbitalDisplacement_eq :
   fin_cases i <;> fin_cases j <;>
     simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, orbitalZZero, orbitalZOne] <;> ring
 
-/-- For the chosen site coordinate, the proper orbital current contains
+/-- For the chosen site coordinate, the orbital dipole derivative contains
 the onsite crystal-field torque in addition to the oriented bond transport.
 For nonzero splitting the extra term is nonzero by `localTorque_zero_ne_zero`. -/
-theorem properOrbitalCurrent_eq :
+theorem orbitalDipoleDerivative_eq :
     ∀ Δ t : ℝ,
       QuantumTheory.ConservationLaw.dipoleDerivative 1 (hamiltonian Δ t)
         chargeProjectorZero (orbitalZZero + orbitalZOne) =
