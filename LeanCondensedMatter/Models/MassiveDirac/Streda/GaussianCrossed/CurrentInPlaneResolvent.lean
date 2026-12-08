@@ -68,9 +68,13 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
     (fun p : ℝ => (p : ℂ) * polarFourierZerothAngularKernel (p * radius / hbar))
     (Complex.continuous_ofReal.mul
       (continuous_polarFourierZerothAngularKernel.comp (by fun_prop)))]
-  apply intervalIntegral.integral_congr
-  intro p _
-  ring
+  apply congrArg₂ (fun a b : ℂ => a - b)
+  · apply intervalIntegral.integral_congr
+    intro p _
+    ring
+  · apply intervalIntegral.integral_congr
+    intro p _
+    ring
 
 /-- General K0 spectral-gap bridge. This reduces an *actual finite*
 current integral to the physical scalar Green difference, assuming
