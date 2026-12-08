@@ -366,10 +366,17 @@ theorem ExternalInsertionDiagram.vertexDiagramLegEquiv_vertex {S : Finset (Fin N
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (i : Fin (2 * (2 * S.card + E))) :
     (d.vertexDiagramLegEquiv i).1.1 = externalInsertionVertexOfLeg i := by
-  obtain ⟨l, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective i
-  rcases l with a | ⟨v, k⟩ <;>
-    simp only [vertexDiagramLegEquiv, Equiv.trans_apply, Equiv.apply_symm_apply,
-      externalInsertionVertexOfLeg] <;> rfl
+  let e := externalInsertionLegEquiv E S
+  let g := Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (Equiv.sigmaEquivProd ↥S (Fin 4)).symm
+  let f := externalInsertionCombinedLegEquiv (fun _ => Fin 4) d.externalLabel d.vertexLabel
+  obtain ⟨l, rfl⟩ := e.symm.surjective i
+  rcases l with a | ⟨v, k⟩
+  · change (f (g (e (e.symm (Sum.inl a))))).1.1 = externalInsertionVertexOfLeg (e.symm (Sum.inl a))
+    rw [show externalInsertionVertexOfLeg (e.symm (Sum.inl a)) = Sum.inl a from
+      externalInsertionVertexOfLeg_externalLeg E S a, e.apply_symm_apply] <;> rfl
+  · change (f (g (e (e.symm (Sum.inr (v, k)))))).1.1 = externalInsertionVertexOfLeg (e.symm (Sum.inr (v, k)))
+    rw [show externalInsertionVertexOfLeg (e.symm (Sum.inr (v, k))) = Sum.inr v from
+      externalInsertionVertexOfLeg_interactionLeg (E := E) v k, e.apply_symm_apply] <;> rfl
 
 /-- The pairing of the vertex diagram is exactly the transported quartic pairing. -/
 theorem ExternalInsertionDiagram.vertexDiagram_pairing {S : Finset (Fin N)}
