@@ -36,7 +36,9 @@ theorem upperBand_radialOccupiedRegion_inter_nonneg
     occupiedRegion (radialBandEnergy v m) fermiEnergy .upper ∩ Set.Ici 0 =
       Set.Iio (metallicFermiRadius v m fermiEnergy) ∩ Set.Ici 0 := by
   apply occupiedRegion_inter_eq_Iio_inter_of_strictMonoOn
-  · simpa only [radialBandEnergy, bandEnergy_upper] using strictMonoOn_energy_radial v m hv
+  · intro p hp q hq hpq
+    change bandEnergy .upper v m p 0 < bandEnergy .upper v m q 0
+    simpa only [bandEnergy_upper] using (strictMonoOn_energy_radial v m hv) hp hq hpq
   · exact metallicFermiRadius_nonneg v m fermiEnergy
   · simpa only [radialBandEnergy, bandEnergy_upper] using
       energy_metallicFermiRadius v m fermiEnergy hv hmF
@@ -48,8 +50,10 @@ theorem upperBand_radialFermiSurface_inter_nonneg
     fermiSurface (radialBandEnergy v m) fermiEnergy .upper ∩ Set.Ici 0 =
       {metallicFermiRadius v m fermiEnergy} := by
   apply fermiSurface_inter_eq_singleton_of_injOn
-  · simpa only [radialBandEnergy, bandEnergy_upper] using
-      (strictMonoOn_energy_radial v m hv).injOn
+  · intro p hp q hq heq
+    apply (strictMonoOn_energy_radial v m hv).injOn hp hq
+    change bandEnergy .upper v m p 0 = bandEnergy .upper v m q 0 at heq
+    simpa only [bandEnergy_upper] using heq
   · exact metallicFermiRadius_nonneg v m fermiEnergy
   · simpa only [radialBandEnergy, bandEnergy_upper] using
       energy_metallicFermiRadius v m fermiEnergy hv hmF
