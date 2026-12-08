@@ -151,12 +151,14 @@ noncomputable def externalSubsetConnectedDiagramSeries
 /-- A nonempty even external subset can be evaluated using any increasing
 enumeration of its slots. This is reindexing of fields and times, not
 permutation invariance of Dyson integrals. -/
-theorem externalSubsetConnectedDiagramSeries_eq_of_enumeration
+theorem externalSubsetSeries_eq_of_enumeration
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} {K : ℕ} (hc : S.card = 2 * K) (hK : 0 < K)
     (f : Fin (2 * K) → Fin (2 * E)) (hf : StrictMono f)
     (hm : ∀ i, f i ∈ S) :
+    externalSubsetMomentSeries ε β g labels times S =
+      vacuumFreeExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧
     externalSubsetConnectedDiagramSeries ε β g labels times S =
       connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) := by
   classical
@@ -169,8 +171,11 @@ theorem externalSubsetConnectedDiagramSeries_eq_of_enumeration
   subst K
   have hf' : f = fun i => (S.evenOrderIso he i).1 :=
     Finset.orderEmbOfFin_unique hc hm hf
-  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
-  rw [hf']; rfl
+  constructor
+  · simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left he]
+    rw [hf']; rfl
+  · simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
+    rw [hf']; rfl
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
@@ -212,7 +217,7 @@ private theorem externalSubsetConnectedSeries_comp
   change connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =
     externalSubsetConnectedDiagramSeries ε β g labels times T
   symm
-  apply externalSubsetConnectedDiagramSeries_eq_of_enumeration ε β g labels times hc hp f
+  refine (externalSubsetSeries_eq_of_enumeration ε β g labels times hc hp f ?_ ?_).2
   · intro i j hij
     exact e.strictMono ((Finset.evenOrderIso B.1 (hEven B)).strictMono hij)
   · intro i
@@ -568,9 +573,9 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
   rw [← map_prod, ← externalFieldFamilyChemicalPotentialFactor]
   apply congrArg (fun z : PowerSeries ℂ =>
     PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) * z)
-  exact externalSubsetConnectedDiagramSeries_eq_of_enumeration (E := E)
+  exact (externalSubsetSeries_eq_of_enumeration (E := E)
     (fun k => ε k - μ) β g labels times (S := Finset.univ) (K := E)
-    (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)
+    (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)).2
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The finite subset product of external factors agrees with the product in
