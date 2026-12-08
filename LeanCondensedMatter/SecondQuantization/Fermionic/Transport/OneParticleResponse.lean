@@ -82,7 +82,8 @@ theorem isStationary_oneParticleFockState
     (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) (energy : ℝ)
     (hψ : one.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
     IsStationary (freePropagatorGroup many)
-      (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation := by
+      (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+        (oneParticleFockState (Site := Site) ψ)).toNormalizedExpectation := by
   apply isStationary_pure_of_eigenvector many _ energy
   let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
     (Common.finiteHilbertOrthonormalBasis (Config := Site))
@@ -129,10 +130,11 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
     (ω η : ℝ) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-      (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
+      (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+        (oneParticleFockState (Site := Site) ψ)).toNormalizedExpectation
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
-        (QuantumTheory.pure ψ).toNormalizedExpectation A B ω η := by
+        (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedExpectation A B ω η := by
   let ψmany := oneParticleFockState (Site := Site) ψ
   let ρmany : NormalizedExpectation (FiniteLatticeHilbertFock Site) :=
     (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site) ψmany).toNormalizedExpectation
@@ -179,15 +181,11 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-      (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
+      (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+        (oneParticleFockState (Site := Site) ψ)).toNormalizedExpectation
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data A B) := by
-  let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
-    ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
-        data.basis.orthonormal.1 occupied⟩
-  change adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-    (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
-    (finiteSecondQuantization A) (finiteSecondQuantization B) ω η = _
+  intro ψ
   rw [adiabaticFrequencyDomainSusceptibility_oneParticleFock one many hH hhbar,
     ← eigenbasisNormalizedExpectation_eq_pure_of_single one data occupied hoccupied,
     finiteLehmannTableResponse_ofEigenbasis]
@@ -217,7 +215,8 @@ theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
         (ResponseChannel.ofDisplacement many.hbar many.hamiltonian.1
           (finiteSecondQuantization D) (finiteSecondQuantization B) 1)
         (freePropagatorGroup many) many.hbar
-        (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation ω η) =
+        (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+          (oneParticleFockState (Site := Site) ψ)).toNormalizedExpectation ω η) =
       -finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
         (volume.volume : ℂ) := by
   intro ψ
