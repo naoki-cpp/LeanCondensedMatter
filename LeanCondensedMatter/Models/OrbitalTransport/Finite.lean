@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import Mathlib.Tactic.FinCases
@@ -30,8 +31,8 @@ noncomputable def crystalFieldHamiltonian (Δ : ℝ) : InternalSpace.PauliMatrix
   (Δ : ℂ) • InternalSpace.pauliZ
 
 /-- The two-orbital angular momentum `L_z` in units `ℏ = 1`. -/
-def orbitalZ : InternalSpace.PauliMatrix :=
-  InternalSpace.pauliY
+abbrev orbitalZ : InternalSpace.PauliMatrix :=
+  QuantumTheory.planarOrbitalMatrix
 
 /-- The local Heisenberg torque `i[H_cf,L_z]` in units `ℏ = 1`. -/
 noncomputable def crystalFieldOrbitalTorque (Δ : ℝ) : InternalSpace.PauliMatrix :=
