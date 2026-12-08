@@ -1,7 +1,7 @@
-# Analysis inventory against Mathlib 4.35
+# Analysis inventory against Mathlib 4.36
 
 Current mapping between project analysis infrastructure and the repository-pinned Mathlib revision
-`v4.35.0`. This document describes the present API, not the sequence of refactors that produced it.
+`v4.36.0`. This document describes the present API, not the sequence of refactors that produced it.
 
 ## Classification
 
@@ -228,6 +228,31 @@ Verified matches continue to populate the existing `mathlibDefinitionallyEquival
 **Limitations:** the syntactic index is intentionally incomplete, and the per-target cap makes
 it a bounded candidate finder, not an exhaustive redundancy proof. Candidates still require
 manual review of abstraction boundaries, downstream use, and total code reduction before removal.
+
+## Mathlib release-delta audit
+
+The separate **Mathlib upgrade audit** workflow accepts a previous release tag (default
+`v4.35.0`). It checks out that release and runs `scripts/MathlibTheoremInventory.lean`
+with its own pinned Lean toolchain and Mathlib cache. This records public theorem names and
+structural type hashes from `import Mathlib`.
+
+Setting `MATHLIB_AUDIT_BASELINE` to the inventory TSV makes
+`scripts/TheoremReplacementAudit.lean` index only imported Mathlib theorems whose names
+are absent from the baseline or whose type hashes differ. Existing direct dependencies
+are checked only if they are upgrade candidates; structural discovery retains the
+usual three-probe cap. Project-to-project replacement probes are skipped in this mode.
+All proposed matches still pass the existing definitional-equality or direct-specialization
+checks. The ordinary audit runs unchanged when the variable is unset.
+
+The focused report is written to `docs/generated/mathlib-upgrade-replacements.json`,
+separate from the normal theorem catalog. The workflow attaches the inventory, baseline
+revision, current dependency lockfile, audit log and focused report as an artifact, with
+verified matches summarized as new names or changed type hashes.
+
+Structural hashes are a screening heuristic, not a semantic diff: compiler-version changes,
+renamings, hash collisions and differences in imported module coverage can affect the
+classification. Only currently imported public Mathlib theorems are candidates, and the
+bounded syntactic search is incomplete. No declaration is automatically removed.
 
 ## Remaining technical debt
 
