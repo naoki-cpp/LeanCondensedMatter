@@ -223,7 +223,7 @@ distinct blocks' remaining vertices depend only on vertex rank. -/
 theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
     [Fintype ι] {size ext : ι → ℕ} {total totalExt : ℕ}
     {V : ι → Type*} {L : ∀ i, V i → Type*}
-    [∀ i, Fintype (V i)] [∀ i v, Fintype (L i v)]
+    [∀ i, Finite (V i)] [∀ i v, Fintype (L i v)]
     {κ : Type*} [LinearOrder κ]
     (σ : FamilySlotShuffleTo size total) (τ : FamilySlotShuffleTo ext totalExt)
     (order : ι ≃ Fin (Fintype.card ι))
@@ -240,6 +240,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
         σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔ rank j w < rank i v) :
     Nat.ModEq 2 (σ.orderedBlockInversionCount order) (τ.orderedBlockInversionCount order) := by
   classical
+  letI : ∀ i, Fintype (V i) := fun i => Fintype.ofFinite (V i)
   apply σ.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq τ order
   intro i j hij
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
@@ -265,7 +266,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
     have hz : (∑ q : Σ w : V j, L j w, f (.inl p) (.inr q)) = 0 := by
       apply Finset.sum_eq_zero
       rintro ⟨w, q⟩ _
-      exact if_neg (not_lt_of_ge (le_of_lt (hprefix i j p w q)))
+      exact ite_eq_right (not_lt_of_ge (le_of_lt (hprefix i j p w q)))
     rw [hz, add_zero]
     exact Finset.sum_congr rfl fun q _ => if_congr (hext i j hij p q) rfl rfl
   have hremaining : 2 ∣ ∑ p : Σ v : V i, L i v, ∑ q, f (.inr p) q := by
@@ -276,7 +277,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
     apply Finset.sum_congr rfl
     intro q _
     rcases q with q | ⟨w, q⟩
-    · simp only [f, hprefix j i q v p, hprefix j i q v r, if_true]
+    · simp only [f, hprefix j i q v p, hprefix j i q v r, ite_true]
     · simp only [f, hint i j hij v w p q, hint i j hij v w r q]
   rw [hselected]
   unfold Nat.ModEq
