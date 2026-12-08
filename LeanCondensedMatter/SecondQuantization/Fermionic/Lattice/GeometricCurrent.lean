@@ -118,10 +118,12 @@ theorem boundedMixedDirectionalContact_eq_bondSum
         ((geometry.bondCoordinate measured x y : ℂ) *
           (geometry.bondCoordinate source x y : ℂ)) • boundedBondContact K ℏ q x y := by
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  have h := congrArg D (K.oneParticleMixedDirectionalContact_eq_bondSum
-    geometry measured source ℏ q)
-  simp only [map_smul, map_sum] at h
-  exact h
+  have h := congrArg D (K.oneParticleMixedTestContact_eq_bondSum
+    (fun x => (measured (geometry.position x) : ℂ))
+    (fun x => (source (geometry.position x) : ℂ)) ℏ q)
+  simp only [map_smul, map_sum, ← Complex.ofReal_sub] at h
+  simpa only [LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
+    map_sub] using h
 
 /-- Mixed Peierls contacts are symmetric in their geometric directions. -/
 theorem boundedMixedDirectionalContact_swap
