@@ -175,6 +175,7 @@ theorem tendsto_finiteBroadeningSameSideRadialEndpoint_broadening_zero
     (hconst.mul hA).mul ((hDMax.inv₀ hdenMax).sub (hD0.inv₀ hden0))
 
 set_option maxHeartbeats 800000 in
+-- Elaboration of the boundary denominator continuity proof exceeds the default budget in Lean 4.36.
 private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
     (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ)
     (hmetal : |m| < probeEnergy)
