@@ -77,12 +77,6 @@ variable {ι : Type*}
 @[expose] noncomputable def multiplicationOperator (f : Spatial) : State ι →ₗ[ℂ] State ι :=
   (SchwartzKinetic1D.multiplicationOperator f).compLeft ι
 
-@[simp]
-theorem multiplicationOperator_apply
-    (f : Spatial) (ψ : State ι) (a : ι) (x : ℝ) :
-    multiplicationOperator f ψ a x = f x * ψ a x :=
-  rfl
-
 /-- Multiplication localizers depend complex-linearly on the scalar Schwartz test function. -/
 @[expose] noncomputable def multiplicationLinear : Spatial →ₗ[ℂ] (State ι →ₗ[ℂ] State ι) :=
   (FiniteComponents.componentwiseLinear ι).comp SchwartzKinetic1D.multiplicationLinear
