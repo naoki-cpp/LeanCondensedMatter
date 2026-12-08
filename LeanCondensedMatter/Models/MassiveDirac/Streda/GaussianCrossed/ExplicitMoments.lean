@@ -271,7 +271,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
         .psi v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2 =
       finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
         v m probeEnergy broadening disorderStrength hbar pMax radius := by
-
   let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
     v m probeEnergy broadening disorderStrength hbar pMax radius
   let S := fun source => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
