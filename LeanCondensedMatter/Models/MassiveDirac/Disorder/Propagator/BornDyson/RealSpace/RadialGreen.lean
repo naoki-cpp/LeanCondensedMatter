@@ -125,6 +125,7 @@ theorem continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
   fin_cases i <;> fin_cases j <;>
     unfold finiteCutoffContinuumBornDysonRadialGreenEntryKernel <;>
     dsimp <;>
+    simp only [finiteCutoffContinuumBornDysonRadialPauliData] <;>
     fun_prop
 
 /-- In the finite-broadening finite-cutoff regime, every radial Green entry kernel is interval
@@ -239,7 +240,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoeffici
   cases axis <;>
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialGreenPauliKernel]
-  all_goals ring
+  try ring
 
 /-- Each entry of the radial Born-Dyson Green matrix is the physical momentum-measure prefactor
 times the integral of its scalar radial kernel. -/
