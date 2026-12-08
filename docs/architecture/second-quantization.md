@@ -245,13 +245,15 @@ condition and the parity of the two one-legged external vertices proves that the
 always coincide.
 
 
-`ExternalInsertion.Core.OneParticleIrreducible` owns the statistics-independent 1PI predicate.
-It removes a selected *paired propagator* before checking connectivity. Cutting an edge of the
-simple vertex graph would be incorrect when several propagators connect the same vertices.
-The definition excludes cuts of external propagators and the zero-interaction bare line.
-For two external vertices, the general parity argument identifies the full connectivity criterion
-with reachability of the two external vertices. General cut geometry belongs to
-`PairingOn.vertexGraphWithoutPair` and Mathlib's `SimpleGraph` bridge and component APIs.
+`PairingOn.IsIrreducibleOn` owns the mathematical cut-connectivity predicate for any vertex
+domain. It removes a selected *pair*, not the simple-graph edge representing potentially parallel
+pairs. `ExternalInsertionDiagram.IsOneParticleIrreducible` in `ExternalInsertion.Core.Diagram`
+specializes this predicate to the interaction sector and excludes the zero-interaction bare line.
+The generic `PairingOn.preconnected_withoutPair_iff_marked_connected` theorem only requires even
+leg counts at unmarked vertices, not quartic interactions or a fixed external arity. Marking the
+external vertices yields the external-connectivity criterion, including two-point reachability.
+General cut geometry belongs to `PairingOn.vertexGraphWithoutPair` and Mathlib's `SimpleGraph`
+bridge and component APIs.
 The fermionic integrated 1PI coefficients and formal series reuse the existing Wick-Dyson
 amplitudes; these objects still carry their unamputated external propagators. Their identification
 with the proper Dyson self-energy requires an amplitude-preserving decomposition into 1PI
