@@ -6748,6 +6748,15 @@
       "externalImportCount": 2
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/Dynamics.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.Transport.Disorder.Moments"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.Finite",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Finite.lean",
       "imports": [
@@ -6895,6 +6904,7 @@
         "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
         "LeanCondensedMatter.Transport.Disorder.ConnectedLadderNormBound",
         "LeanCondensedMatter.Transport.Disorder.DressedTraceNormBound",
+        "LeanCondensedMatter.Transport.Disorder.Dynamics",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.FirstRungNormBound",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
