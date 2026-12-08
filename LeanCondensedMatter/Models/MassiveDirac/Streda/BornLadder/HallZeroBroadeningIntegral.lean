@@ -95,8 +95,8 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
         v m p probeEnergy broadening disorderStrength hbar pMax
         hbroadening hdisorder.le hpMax
     field_simp [hpref, hdenp]
-    all_goals push_cast
-    all_goals ring_nf
+    push_cast
+    ring_nf
   have hRadialRung (output : Fin 2) :
       IntervalIntegrable (fun p => radialRung p output) volume 0 pMax :=
     (continuous_finiteBroadeningBornCurrentRungRadialIntegrand
