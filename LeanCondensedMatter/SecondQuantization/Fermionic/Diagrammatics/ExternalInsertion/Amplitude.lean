@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
@@ -116,10 +116,36 @@ noncomputable def ExternalInsertionWickDiagram.mixedPairingValue {E n : ℕ}
     (d : ExternalInsertionWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
-  let pairing := d.pairingInMixedOrder externalTime σ
-  pairing.evaluation (pairing.weight Common.Statistics.fermion)
-    (externalInsertionMixedTimeOrderedAtomicPairValue ε β
+  vertexPairingEvaluation Common.Statistics.fermion
+    (grandCanonicalTimedFieldPairContraction ε β 0)
+    (ExternalInsertionDiagram.vertexDiagramEquiv d).1
+    ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans d.vertexDiagramLegEquiv)
+    (externalInsertionMixedTimeOrderedAtomicFieldFamily
       d.externalLabel externalTime d.vertexLabelSequence σ)
+
+/-- The generic intrinsic-vertex evaluation agrees with the existing flattened mixed-order
+pairing calculation. Both use the same ordered atomic coordinates and oriented contraction. -/
+theorem ExternalInsertionWickDiagram.mixedPairingValue_eq_flat {E n : ℕ}
+    (d : ExternalInsertionWickDiagram Mode E n)
+    (ε : Mode → ℝ) (β : ℝ)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    d.mixedPairingValue ε β externalTime σ =
+      (d.pairingInMixedOrder externalTime σ).evaluation
+        ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
+        (externalInsertionMixedTimeOrderedAtomicPairValue ε β
+          d.externalLabel externalTime d.vertexLabelSequence σ) := by
+  unfold ExternalInsertionWickDiagram.mixedPairingValue vertexPairingEvaluation
+  dsimp only
+  rw [d.vertexDiagram_pairing, PairingOn.transport_trans]
+  have h :
+      ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans
+        d.vertexDiagramLegEquiv).trans d.vertexDiagramLegEquiv.symm =
+        externalInsertionMixedTimeAmbientPositionEquiv externalTime σ := by
+    apply Equiv.ext
+    intro i
+    simp only [Equiv.trans_apply, Equiv.symm_apply_apply]
+  rw [h]
+  rfl
 
 
 
@@ -170,7 +196,7 @@ theorem ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injectiv
     externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime
       (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) σ,
     d.slotCongr_vertexWeight e g]
-  unfold ExternalInsertionWickDiagram.mixedPairingValue
+  simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq_flat]
   rw [d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
   have hkernel :
       externalInsertionMixedTimeOrderedAtomicPairValue ε β
@@ -233,10 +259,10 @@ private theorem ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative
     externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons
       externalTime σ₀ σ
       ((externalInsertionOrderSignature_eq_iff externalTime σ₀ σ).mp hSignature)
-  dsimp [ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative,
-    ExternalInsertionWickDiagram.dysonFixedTimeAmplitude,
-    ExternalInsertionWickDiagram.fixedTimeAmplitude,
-    ExternalInsertionWickDiagram.mixedPairingValue, PairingOn.evaluation,
+  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
+    ExternalInsertionWickDiagram.fixedTimeAmplitude
+  rw [d.mixedPairingValue_eq_flat]
+  dsimp [ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative, PairingOn.evaluation,
     externalInsertionMixedTimeOrderedAtomicPairValue,
     externalInsertionMixedTimeOrderedAtomicFieldFamily,
     externalInsertionMixedAtomicOrderSign,

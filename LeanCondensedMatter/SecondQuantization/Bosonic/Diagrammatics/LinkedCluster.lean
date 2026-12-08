@@ -47,7 +47,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     .boson (fun q l (_ : ℝ) => legs q l)
     (freeThermalPairValue (fun i => ε i - μ) β)
     (fun {_} d order => by
-      unfold Common.orderedVertexPairingEvaluation
+      unfold Common.orderedVertexPairingEvaluation Common.vertexPairingEvaluation
       exact continuous_const) β
   have hZ :
       PowerSeries.constantCoeff

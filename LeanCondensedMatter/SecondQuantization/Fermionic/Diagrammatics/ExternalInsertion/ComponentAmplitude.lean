@@ -109,6 +109,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       Int.cast_neg, Int.cast_one]
   rw [hsign, mul_assoc]
   apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
+  simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq_flat]
   let pairing := d.pairingInMixedOrder externalTime σ
   let localPairing := fun B : d.vertexGraph.componentPartition.parts =>
     (d.componentOrderedDiagram B).pairingInMixedOrder
