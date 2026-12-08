@@ -455,7 +455,6 @@ theorem pauliShiftMatrix_mul_closedInverse
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [A, pauliX, pauliY, pauliZ, smul_eq_mul]
-    all_goals ring
   have hdet : A.det = a ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 := by
     simp [A, Matrix.det_fin_two, pauliX, pauliY, pauliZ, smul_eq_mul]
     ring_nf
