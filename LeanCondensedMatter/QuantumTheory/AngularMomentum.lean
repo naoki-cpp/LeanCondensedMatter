@@ -201,21 +201,27 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       rotationGenerator ℏ (fun t => cartesianRotation axis t i j) := by
-  rw [cartesianRotation_eq_generator]
-  rfl
+  simpa only [cartesianAngularMomentum, Matrix.smul_apply, smul_eq_mul] using
+    (cartesianRotation_eq_generator ℏ axis i j).symm
 
 /-- The dimensionless orbital observable on the real p_x,p_y plane is
 the restriction of the full-angle vector rotation, not the spinor generator
 of a half-angle rotation. -/
-abbrev planarOrbitalMatrix : InternalSpace.PauliMatrix :=
-  InternalSpace.pauliY
+def planarOrbitalMatrix : InternalSpace.PauliMatrix :=
+  fun i j => Complex.I * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc
+
+/-- The full-angle restriction has the familiar Pauli-y matrix entries. -/
+theorem planarOrbitalMatrix_eq_pauliY :
+    planarOrbitalMatrix = InternalSpace.pauliY := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [planarOrbitalMatrix, InternalSpace.pauliY, cartesianRotationGenerator]
 
 theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
     planarOrbitalMatrix i j =
       rotationGenerator 1 (fun t => cartesianRotation 2 t i.castSucc j.castSucc) := by
   rw [cartesianRotation_eq_generator]
-  fin_cases i <;> fin_cases j <;>
-    simp [planarOrbitalMatrix, InternalSpace.pauliY, cartesianRotationGenerator]
+  simp [planarOrbitalMatrix]
 
 end Cartesian
 
