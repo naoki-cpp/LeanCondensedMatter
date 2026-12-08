@@ -88,12 +88,15 @@ theorem rotationGenerator_exp {A : Type*} [NormedRing A]
     (e : A →L[ℂ] ℂ) :
     rotationGenerator ℏ (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) =
       (Complex.I * (ℏ : ℂ)) * e G := by
-  have hc := (hasDerivAt_exp_smul_const' G (0 : ℂ)).hasFDerivAt
-  have he := e.hasFDerivAt.comp (0 : ℂ) hc
-  have hr := (he.restrictScalars ℝ).comp (0 : ℝ) Complex.ofRealCLM.hasFDerivAt
-  have hd : HasDerivAt (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) (e G) 0 := by
-    simpa [Function.comp_def] using hr.hasDerivAt
-  simp only [rotationGenerator, hd.deriv, smul_eq_mul]
+  let +nondep : NormedAlgebra ℝ A := .restrictScalars ℝ ℂ A
+  have h : HasDerivAt (fun t : ℝ => NormedSpace.exp (t • G)) G 0 := by
+    simpa only [zero_smul, NormedSpace.exp_zero, mul_one] using
+      (hasDerivAt_exp_smul_const' G (0 : ℝ))
+  have hd := (e.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h
+  have he : HasDerivAt (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) (e G) 0 := by
+    simpa only [Function.comp_def, ContinuousLinearMap.restrictScalars_apply,
+      RCLike.real_smul_eq_coe_smul (K := ℂ)] using hd
+  simp only [rotationGenerator, he.deriv, smul_eq_mul]
 
 section Cartesian
 
@@ -126,7 +129,7 @@ theorem crossProduct_matrix_transpose {R : Type*} [CommRing R] (a : Fin 3 → R)
       -LinearMap.toMatrix' (crossProduct a) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.toMatrix'_apply, cross_apply, Pi.single_apply, Matrix.transpose_apply]
+    simp [LinearMap.toMatrix'_apply, cross_apply, Matrix.transpose_apply]
 
 /-- The cyclic basis bracket follows from the arbitrary-axis cross-product action. -/
 theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : Fin 3) :
@@ -134,8 +137,10 @@ theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : F
     G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2) := by
   dsimp only [cartesianRotationGenerator]
   rw [crossProduct_matrix_commutator]
-  congr 1
-  fin_cases axis <;> ext i <;> fin_cases i <;> simp [cross_apply, Pi.single_apply]
+  have h : crossProduct (Pi.single axis (1 : R)) (Pi.single (axis + 1) 1) =
+      Pi.single (axis + 2) 1 := by
+    fin_cases axis <;> funext i <;> fin_cases i <;> simp [cross_apply, Pi.single_apply]
+  rw [h]
 
 /-- The cross-product action of a unit axis satisfies the cubic relation.
 This follows from the vector triple product, not matrix entry multiplication. -/
@@ -175,8 +180,12 @@ theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
     crossProduct_matrix_cube (Pi.single axis 1) (by rw [single_one_dotProduct]; simp)
   let +nondep : NormedAlgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) :=
     .restrictScalars ℝ ℂ _
-  simpa [cartesianRotation, G, RCLike.real_smul_eq_coe_smul (K := ℂ)] using
-    (NormedSpace.exp_smul_of_mul_cube_eq_neg G hcube t).symm
+  have h := NormedSpace.exp_smul_of_mul_cube_eq_neg G hcube t
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ) t G,
+    RCLike.real_smul_eq_coe_smul (K := ℂ) (Real.sin t) G,
+    RCLike.real_smul_eq_coe_smul (K := ℂ) (1 - Real.cos t) (G * G),
+    Complex.ofReal_sub, Complex.ofReal_one] at h
+  exact h.symm
 
 open scoped Matrix.Norms.L2Operator in
 /-- The physical generator of the Cartesian exponential action. -/
@@ -254,7 +263,7 @@ theorem planarOrbitalMatrix_eq_pauliY :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [planarOrbitalMatrix, InternalSpace.pauliY, cartesianRotationGenerator,
-      LinearMap.toMatrix'_apply, cross_apply, Pi.single_apply]
+      LinearMap.toMatrix'_apply, cross_apply]
 
 theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
     planarOrbitalMatrix i j =
