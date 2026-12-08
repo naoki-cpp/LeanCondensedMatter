@@ -60,11 +60,11 @@ theorem annihilateDual_create_apply (d : Module.Dual ℂ 𝓗₁) (g : 𝓗₁)
 
 /-- Two algebraic annihilation contractions anticommute. -/
 theorem annihilateDual_comp_add_swap (d e : Module.Dual ℂ 𝓗₁) :
-    (annihilateDual 𝓗₁ d).comp (annihilateDual 𝓗₁ e) +
-      (annihilateDual 𝓗₁ e).comp (annihilateDual 𝓗₁ d) = 0 := by
+    annihilateDual 𝓗₁ d * annihilateDual 𝓗₁ e +
+      annihilateDual 𝓗₁ e * annihilateDual 𝓗₁ d = 0 := by
   apply LinearMap.ext
   intro Ψ
-  simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.zero_apply]
+  simp only [Module.End.mul_eq_comp, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.zero_apply]
   change CliffordAlgebra.contractLeft d (CliffordAlgebra.contractLeft e Ψ) +
       CliffordAlgebra.contractLeft e (CliffordAlgebra.contractLeft d Ψ) = 0
   exact eq_neg_iff_add_eq_zero.mp (CliffordAlgebra.contractLeft_comm d e Ψ)
@@ -72,21 +72,21 @@ theorem annihilateDual_comp_add_swap (d e : Module.Dual ℂ 𝓗₁) :
 /-- Contracting twice by the same dual vector is zero. -/
 @[simp]
 theorem annihilateDual_comp_self (d : Module.Dual ℂ 𝓗₁) :
-    (annihilateDual 𝓗₁ d).comp (annihilateDual 𝓗₁ d) = 0 := by
+    annihilateDual 𝓗₁ d * annihilateDual 𝓗₁ d = 0 := by
   apply LinearMap.ext
   intro Ψ
-  simp only [LinearMap.comp_apply, LinearMap.zero_apply]
+  simp only [Module.End.mul_eq_comp, LinearMap.comp_apply, LinearMap.zero_apply]
   exact CliffordAlgebra.contractLeft_contractLeft d Ψ
 
 /-- Algebraic mixed CAR between contraction and exterior multiplication. -/
 theorem annihilateDual_comp_create_add_swap (d : Module.Dual ℂ 𝓗₁) (g : 𝓗₁) :
-    (annihilateDual 𝓗₁ d).comp (create 𝓗₁ g) +
-      (create 𝓗₁ g).comp (annihilateDual 𝓗₁ d) =
-        d g • (LinearMap.id : AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) := by
+    annihilateDual 𝓗₁ d * create 𝓗₁ g +
+      create 𝓗₁ g * annihilateDual 𝓗₁ d =
+        d g • (1 : AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) := by
   apply LinearMap.ext
   intro Ψ
-  simp only [LinearMap.add_apply, LinearMap.comp_apply, LinearMap.smul_apply,
-    LinearMap.id_apply]
+  simp only [Module.End.mul_eq_comp, Module.End.one_eq_id, LinearMap.add_apply,
+    LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.id_apply]
   rw [annihilateDual_create_apply]
   exact sub_add_cancel _ _
 
@@ -228,23 +228,23 @@ theorem annihilate_oneParticle (f g : 𝓗₁) :
 
 /-- The annihilation-annihilation smeared CAR. -/
 theorem annihilate_comp_add_swap (f g : 𝓗₁) :
-    (annihilate 𝓗₁ f).comp (annihilate 𝓗₁ g) +
-      (annihilate 𝓗₁ g).comp (annihilate 𝓗₁ f) = 0 := by
+    annihilate 𝓗₁ f * annihilate 𝓗₁ g +
+      annihilate 𝓗₁ g * annihilate 𝓗₁ f = 0 := by
   simpa [annihilate] using
     annihilateDual_comp_add_swap 𝓗₁ (innerDual 𝓗₁ f) (innerDual 𝓗₁ g)
 
 /-- Applying the same smeared annihilation operator twice gives zero. -/
 @[simp]
 theorem annihilate_comp_self (f : 𝓗₁) :
-    (annihilate 𝓗₁ f).comp (annihilate 𝓗₁ f) = 0 := by
+    annihilate 𝓗₁ f * annihilate 𝓗₁ f = 0 := by
   simpa [annihilate] using annihilateDual_comp_self 𝓗₁ (innerDual 𝓗₁ f)
 
 /-- The mixed smeared CAR `{a(f), a†(g)} = inner ℂ f g • I`. -/
 theorem annihilate_comp_create_add_swap (f g : 𝓗₁) :
-    (annihilate 𝓗₁ f).comp (create 𝓗₁ g) +
-      (create 𝓗₁ g).comp (annihilate 𝓗₁ f) =
+    annihilate 𝓗₁ f * create 𝓗₁ g +
+      create 𝓗₁ g * annihilate 𝓗₁ f =
         inner ℂ f g •
-          (LinearMap.id : AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) := by
+          (1 : AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) := by
   simpa [annihilate] using
     annihilateDual_comp_create_add_swap 𝓗₁ (innerDual 𝓗₁ f) g
 

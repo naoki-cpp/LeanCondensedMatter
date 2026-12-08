@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Combinatorics.SimpleGraph.Operations
@@ -133,6 +134,65 @@ noncomputable def PairingOn.vertexGraphOfSplitIso
                 exact hne (Sum.inr.inj (vertexEquiv.injective heq))
               · rw [hright, hi]
               · rw [PairingOn.ofSplit_partner_inr, hright, hj]
+
+/-- Independent fiber pairings have no adjacency between different vertex fibers. -/
+theorem PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+    {ι A U : Type*} {L V : ι → Type*}
+    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
+    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
+    (hvertex : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
+    {u v : U} (h : (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Adj u v) :
+    (f u).1 = (f v).1 := by
+  obtain ⟨_, p, hp, hq⟩ := h
+  have hsrc := congrArg Sigma.fst (hvertex p)
+  have htar := congrArg Sigma.fst (hvertex (((PairingOn.sigmaCongrRight P).transport e).partner p))
+  rw [hp] at hsrc
+  rw [hq] at htar
+  exact hsrc.trans ((PairingOn.sigmaCongrRight_transport_partner_fst P e p).symm.trans htar.symm)
+
+/-- Each local pairing graph embeds as an induced graph in the assembly of
+independent fiber pairings. This needs only compatible incidence maps. -/
+noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
+    {ι A U : Type*} {L V : ι → Type*}
+    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
+    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
+    (hvertex : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
+    (b : ι) :
+    (P b).vertexGraph (localVertex b) ↪g
+      ((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex where
+  toFun u := f.symm ⟨b, u⟩
+  inj' := by
+    intro u v h
+    exact eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2
+  map_rel_iff' := by
+    intro u v
+    have hv (c : ι) (p : L c) :
+        vertex (e.symm ⟨c, p⟩) = f.symm ⟨c, localVertex c p⟩ := by
+      apply f.injective
+      rw [hvertex, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    have hp (c : ι) (p : L c) :
+        ((PairingOn.sigmaCongrRight P).transport e).partner (e.symm ⟨c, p⟩) =
+          e.symm ⟨c, (P c).partner p⟩ := by
+      rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
+        PairingOn.sigmaCongrRight_partner]
+    constructor
+    · rintro ⟨hne, leg, hsrc, htar⟩
+      obtain ⟨⟨c, p⟩, rfl⟩ := e.symm.surjective leg
+      rw [hv] at hsrc
+      have hs := f.symm.injective hsrc
+      have hcb : c = b := congrArg Sigma.fst hs
+      subst c
+      rw [hp, hv] at htar
+      exact ⟨fun h => hne (congrArg (fun w => f.symm ⟨b, w⟩) h), p,
+        eq_of_heq (Sigma.mk.inj_iff.mp hs).2,
+        eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective htar)).2⟩
+    · rintro ⟨hne, p, hsrc, htar⟩
+      refine ⟨fun h => hne (eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2),
+        e.symm ⟨b, p⟩, ?_, ?_⟩
+      · rw [hv, hsrc]
+        rfl
+      · rw [hp, hv, htar]
+        rfl
 
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
@@ -318,5 +378,136 @@ noncomputable def PairingOn.vertexGraphInduceHom
     · exact (hvertex ⟨i, hi'⟩).trans (congrArg f (Subtype.ext hi))
     · rw [hpartner ⟨i, hi'⟩ hj']
       exact (hvertex ⟨P.partner i, hj'⟩).trans (congrArg f (Subtype.ext hj))
+
+/-- A preconnected pairing graph is irreducible on a vertex domain when removing
+any pair with both endpoints in that domain preserves preconnectedness.
+The pair, rather than its underlying simple-graph edge, is removed. -/
+def PairingOn.IsIrreducibleOn {Leg Vertex : Type*} (P : PairingOn Leg)
+    (vertex : Leg → Vertex) (internal : Vertex → Prop) : Prop :=
+  (P.vertexGraph vertex).Preconnected ∧
+    ∀ cut : Leg, (internal (vertex cut) ∧ internal (vertex (P.partner cut))) →
+      (P.vertexGraphWithoutPair vertex cut).Preconnected
+
+open Classical in
+/-- A component incident to precisely one end of a removed pair contains an odd
+number of original legs. No restriction on the local vertex arities is needed. -/
+theorem PairingOn.odd_card_legs_componentBlock_withoutPair
+    {Leg Vertex : Type*} [Fintype Leg] [Fintype Vertex]
+    (P : PairingOn Leg) (vertex : Leg → Vertex) (cut : Leg) (root : Vertex)
+    (hends :
+      let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
+      (vertex cut ∈ B ∧ vertex (P.partner cut) ∉ B) ∨
+        (vertex (P.partner cut) ∈ B ∧ vertex cut ∉ B)) :
+    Odd (Fintype.card {leg : Leg //
+      vertex leg ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root}) := by
+  classical
+  let G := P.vertexGraphWithoutPair vertex cut
+  let B := G.componentBlock root
+  let p : Leg → Prop := fun leg => vertex leg ∈ B
+  let q : Leg → Prop := fun leg => p leg ∧ leg ≠ cut ∧ P.partner leg ≠ cut
+  have hm (leg : Leg) (hl : leg ≠ cut) (hp : P.partner leg ≠ cut) :
+      p leg ↔ p (P.partner leg) := by
+    have hr := P.reachable_partner_withoutPair vertex cut leg hl hp
+    simp only [p, B, G.mem_componentBlock]
+    exact ⟨fun h => hr.symm.trans h, fun h => hr.trans h⟩
+  have hq (leg : Leg) : q leg ↔ q (P.partner leg) := by
+    change (p leg ∧ leg ≠ cut ∧ P.partner leg ≠ cut) ↔
+      (p (P.partner leg) ∧ P.partner leg ≠ cut ∧
+        P.partner (P.partner leg) ≠ cut)
+    rw [P.partner_partner]
+    exact ⟨fun h => ⟨(hm leg h.2.1 h.2.2).1 h.1, h.2.2, h.2.1⟩,
+      fun h => ⟨(hm leg h.2.2 h.2.1).2 h.1, h.2.2, h.2.1⟩⟩
+  let e : (Unit ⊕ {leg // q leg}) ≃ {leg // p leg} :=
+    P.boundaryInteriorEquiv p q (fun _ : Unit => cut)
+      (by intro leg; simp [q]) (fun _ => hends)
+      (fun _ _ _ => Subsingleton.elim _ _)
+  have hcard := Fintype.card_congr e
+  simp only [Fintype.card_sum, Fintype.card_unit] at hcard
+  obtain ⟨k, hk⟩ := (P.restrict q hq).even_card
+  change Odd (Fintype.card {leg // p leg})
+  exact ⟨k, by omega⟩
+
+open Classical in
+/-- If every unmarked vertex has an even number of incident legs, a component
+incident to one end of a removed pair must contain a marked vertex. -/
+theorem PairingOn.exists_marked_vertex_of_cut
+    {Leg Vertex : Type*} [Fintype Leg] [Fintype Vertex]
+    (P : PairingOn Leg) (vertex : Leg → Vertex) (marked : Vertex → Prop)
+    (heven : ∀ v, ¬ marked v → Even (Fintype.card {leg : Leg // vertex leg = v}))
+    (cut : Leg) (root : Vertex)
+    (hends :
+      let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
+      (vertex cut ∈ B ∧ vertex (P.partner cut) ∉ B) ∨
+        (vertex (P.partner cut) ∈ B ∧ vertex cut ∉ B)) :
+    ∃ v ∈ (P.vertexGraphWithoutPair vertex cut).componentBlock root, marked v := by
+  classical
+  let B := (P.vertexGraphWithoutPair vertex cut).componentBlock root
+  have hodd := P.odd_card_legs_componentBlock_withoutPair vertex cut root hends
+  change Odd (Fintype.card {leg : Leg // vertex leg ∈ B}) at hodd
+  by_contra h
+  have hnot (v : ↥B) : ¬ marked v.1 := fun hv => h ⟨v.1, v.2, hv⟩
+  let e : {leg : Leg // vertex leg ∈ B} ≃
+      (Σ v : ↥B, {leg : Leg // vertex leg = v.1}) :=
+    { toFun := fun l => ⟨⟨vertex l.1, l.2⟩, ⟨l.1, rfl⟩⟩
+      invFun := fun v => ⟨v.2.1, v.2.2.symm ▸ v.1.2⟩
+      left_inv := by intro l; rfl
+      right_inv := by
+        rintro ⟨⟨v, hv⟩, ⟨l, hl⟩⟩
+        change vertex l = v at hl
+        subst v
+        rfl }
+  have hsum (T : Finset ↥B) :
+      Even (∑ v ∈ T, Fintype.card {leg : Leg // vertex leg = v.1}) := by
+    induction T using Finset.induction_on with
+    | empty => simp
+    | @insert v T hv ih =>
+      rw [Finset.sum_insert hv]
+      exact (heven v.1 (hnot v)).add ih
+  have hcard := Fintype.card_congr e
+  rw [Fintype.card_sigma] at hcard
+  have he := hsum Finset.univ
+  rw [← hcard] at he
+  obtain ⟨k, hk⟩ := hodd
+  obtain ⟨j, hj⟩ := he
+  omega
+
+open Classical in
+/-- In a preconnected pairing graph whose unmarked vertices have even leg
+counts, a single-pair cut preserves preconnectedness exactly when all marked
+vertices remain mutually reachable. Marking the external vertices recovers
+the external-connectivity criterion for arbitrary even internal arities. -/
+theorem PairingOn.preconnected_withoutPair_iff_marked_connected
+    {Leg Vertex : Type*} [Fintype Leg] [Finite Vertex]
+    (P : PairingOn Leg) (vertex : Leg → Vertex) (marked : Vertex → Prop)
+    (heven : ∀ v, ¬ marked v → Even (Fintype.card {leg : Leg // vertex leg = v}))
+    (hconnected : (P.vertexGraph vertex).Preconnected) (cut : Leg) :
+    (P.vertexGraphWithoutPair vertex cut).Preconnected ↔
+      ∀ u v, marked u → marked v → (P.vertexGraphWithoutPair vertex cut).Reachable u v := by
+  classical
+  letI := Fintype.ofFinite Vertex
+  constructor
+  · intro h u v _ _
+    exact h u v
+  · intro h
+    by_contra hn
+    let G := P.vertexGraphWithoutPair vertex cut
+    let a := vertex cut
+    let b := vertex (P.partner cut)
+    have hsep : ¬ G.Reachable a b := by
+      intro hab
+      apply hn
+      intro u v
+      apply SimpleGraph.reachable_sup_edge_of_reachable G a b hab
+      have huv := hconnected u v
+      rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at huv
+      exact huv
+    obtain ⟨u, hu, hmu⟩ := P.exists_marked_vertex_of_cut vertex marked heven cut a
+      (Or.inl ⟨G.self_mem_componentBlock a,
+        fun hm => hsep ((G.mem_componentBlock a b).1 hm).symm⟩)
+    obtain ⟨v, hv, hmv⟩ := P.exists_marked_vertex_of_cut vertex marked heven cut b
+      (Or.inr ⟨G.self_mem_componentBlock b,
+        fun hm => hsep ((G.mem_componentBlock b a).1 hm)⟩)
+    exact hsep (((G.mem_componentBlock a u).1 hu).symm.trans
+      ((h u v hmu hmv).trans ((G.mem_componentBlock b v).1 hv)))
 
 end Combinatorics

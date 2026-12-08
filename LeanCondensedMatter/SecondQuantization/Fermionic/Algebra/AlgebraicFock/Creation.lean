@@ -44,8 +44,8 @@ theorem map_create_apply
 
 /-- Two smeared creation operators satisfy the creation-creation CAR. -/
 theorem create_comp_add_swap (f g : 𝓗₁) :
-    (create 𝓗₁ f).comp (create 𝓗₁ g) +
-      (create 𝓗₁ g).comp (create 𝓗₁ f) = 0 := by
+    create 𝓗₁ f * create 𝓗₁ g +
+      create 𝓗₁ g * create 𝓗₁ f = 0 := by
   change
     (Algebra.lmul ℂ (AlgebraicFock 𝓗₁) (oneParticle 𝓗₁ f)).comp (Algebra.lmul ℂ (AlgebraicFock 𝓗₁) (oneParticle 𝓗₁ g)) +
       (Algebra.lmul ℂ (AlgebraicFock 𝓗₁) (oneParticle 𝓗₁ g)).comp (Algebra.lmul ℂ (AlgebraicFock 𝓗₁) (oneParticle 𝓗₁ f)) = 0
@@ -56,10 +56,9 @@ theorem create_comp_add_swap (f g : 𝓗₁) :
 /-- Creating twice in the same one-particle state gives zero. -/
 @[simp]
 theorem create_comp_self (f : 𝓗₁) :
-    (create 𝓗₁ f).comp (create 𝓗₁ f) = 0 := by
-  simpa only [create, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
-    Module.End.mul_eq_comp] using
-      ExteriorAlgebra.comp_ι_sq_zero (Algebra.lmul ℂ (AlgebraicFock 𝓗₁)) f
+    create 𝓗₁ f * create 𝓗₁ f = 0 := by
+  simpa only [create, LinearMap.comp_apply, AlgHom.toLinearMap_apply] using
+    ExteriorAlgebra.comp_ι_sq_zero (Algebra.lmul ℂ (AlgebraicFock 𝓗₁)) f
 
 end AlgebraicFock
 end Fermionic
