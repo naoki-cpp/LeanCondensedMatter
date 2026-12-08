@@ -3,6 +3,7 @@ import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
 import Mathlib.Data.Finsupp.Pointwise
+import Mathlib.Data.Matrix.Basic
 
 set_option linter.style.header false
 
@@ -21,6 +22,23 @@ variable {R ι : Type*} [CommSemiring R]
 /-- Send the coordinate at `j` to the coordinate at `i`, annihilating the others. -/
 noncomputable abbrev matrixUnit (i j : ι) : (ι →₀ R) →ₗ[R] (ι →₀ R) :=
   (Finsupp.lsingle i).comp (Finsupp.lapply j)
+
+/-- Assemble site-dependent internal matrices using the canonical matrix units.
+The labels are supplied by the caller (for a block-diagonal representation,
+distinct site/internal labels must denote distinct modes). This linear construction
+does not select spin, orbital, or any particular internal dimension. -/
+noncomputable def siteMatrixLinear
+    {Site Internal : Type*} [Fintype Site] [Fintype Internal]
+    (label : Site → Internal → ι) :
+    (Site → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) where
+  toFun S := ∑ x : Site, ∑ a : Internal, ∑ b : Internal,
+    S x a b • matrixUnit (label x a) (label x b)
+  map_add' := by
+    intro S T
+    simp [add_smul, Finset.sum_add_distrib]
+  map_smul' := by
+    intro c S
+    simp [Finset.smul_sum, smul_smul, smul_eq_mul]
 
 /-- Every endomorphism of a finite free module is the sum of its matrix units
 weighted by its coordinate entries. -/
