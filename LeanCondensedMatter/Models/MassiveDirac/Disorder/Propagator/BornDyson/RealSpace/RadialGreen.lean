@@ -240,7 +240,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoeffici
   cases axis <;>
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialGreenPauliKernel]
-  try ring
+  ring
 
 /-- Each entry of the radial Born-Dyson Green matrix is the physical momentum-measure prefactor
 times the integral of its scalar radial kernel. -/
