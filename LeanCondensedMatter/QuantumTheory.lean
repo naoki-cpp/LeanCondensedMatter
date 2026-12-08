@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.ScatteringRate
+import LeanCondensedMatter.QuantumTheory.GroupVelocity
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.QuantumTheory.Postulates
@@ -25,5 +26,5 @@ set_option linter.style.header false
 
 Particle-statistics-independent quantum theory: postulates, quantum states, measurements,
 entropy, Gibbs states, spectral occupations, spins and two-band spectra, Peierls lattice
-coupling, conservation laws, scattering rates, and linear response.
+coupling, conservation laws, scattering rates, dispersion-based group velocities, and linear response.
 -/
