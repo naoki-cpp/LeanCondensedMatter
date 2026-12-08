@@ -50,14 +50,6 @@ section FiniteLattice
 
 variable [Fintype Site]
 
-/-- The bounded finite-lattice realization of an exterior-Fock algebraic endomorphism. -/
-noncomputable def boundedLatticeOperator
-    (A : AlgebraicFock ((Site →₀ ℂ)) →ₗ[ℂ]
-      AlgebraicFock ((Site →₀ ℂ))) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne A
-
-
 /-- Finite-lattice second quantization as a complex-linear Lie algebra homomorphism.
 It preserves commutators, not products, on the full finite Hilbert Fock space. -/
 noncomputable def boundedOneBodyOperator :
@@ -67,21 +59,14 @@ noncomputable def boundedOneBodyOperator :
     (AlgebraicFock.dGammaLieHom ((Site →₀ ℂ))).toLinearMap
   map_lie' := by
     intro S T
-    change boundedLatticeOperator (AlgebraicFock.dGamma ((Site →₀ ℂ)) ⁅S, T⁆) =
-      ⁅boundedLatticeOperator (AlgebraicFock.dGamma ((Site →₀ ℂ)) S),
-        boundedLatticeOperator (AlgebraicFock.dGamma ((Site →₀ ℂ)) T)⁆
+    let F := AlgebraicFock.finiteHilbertOperatorAlgEquiv
+      (Mode := Site) (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
+    change F (AlgebraicFock.dGamma (Site →₀ ℂ) ⁅S, T⁆) =
+      ⁅F (AlgebraicFock.dGamma (Site →₀ ℂ) S),
+        F (AlgebraicFock.dGamma (Site →₀ ℂ) T)⁆
     rw [← AlgebraicFock.dGamma_lie]
-    simp only [boundedLatticeOperator, LieRing.of_associative_ring_bracket, map_sub, map_mul]
+    simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
 
-
-/-- Canonical computation rule for the bounded realization of a one-body operator. -/
-@[simp]
-theorem boundedOneBodyOperator_eq
-    (operator : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-    boundedOneBodyOperator operator =
-      boundedLatticeOperator
-        (AlgebraicFock.dGamma ((Site →₀ ℂ)) operator) :=
-  rfl
 
 /-- Bounded many-particle hopping Hamiltonian on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedHoppingHamiltonian (K : LocallyFiniteOperator ℂ Site) :
