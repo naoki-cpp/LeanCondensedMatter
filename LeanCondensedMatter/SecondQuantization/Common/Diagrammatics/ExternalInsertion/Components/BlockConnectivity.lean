@@ -799,7 +799,7 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
     let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
         Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2)) :=
       finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-    have aux {α β : Type*} (P : PairingOn α) (Q : PairingOn β) (e : α ≃ β)
+    have aux {α β : Type} (P : PairingOn α) (Q : PairingOn β) (e : α ≃ β)
         (h : ∀ i, P.partner (e.symm i) = e.symm (Q.partner i)) :
         P.transport e.symm = Q := by
       apply PairingOn.ext
