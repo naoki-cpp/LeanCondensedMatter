@@ -172,6 +172,7 @@ private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : 
   have hd := h.1.prodMk h.2
   simpa [smul_eq_mul] using hd
 
+set_option maxHeartbeats 800000 in
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
 theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
