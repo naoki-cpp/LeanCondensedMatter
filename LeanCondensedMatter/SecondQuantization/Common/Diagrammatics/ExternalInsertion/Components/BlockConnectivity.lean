@@ -301,7 +301,7 @@ theorem ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local
       (F B).pairing
   have htransport : (d.restrictComponent C).pairing.transport
       ((d.componentBlockLegEquiv C).symm.trans T).symm = P := by
-    simpa [ExternalInsertionDiagram.restrictComponent, P] using
+    simpa [d.restrictComponent_pairing, P] using
       (d.pairing.restrictAlongEquiv_change_coordinates
         (d.legInComponent C.1) (d.legInComponent_partner_iff C.1)
         (d.componentBlockLegEquiv C) T)
