@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Tactic.Abel
 
@@ -20,7 +21,8 @@ No continuum, kinetic closure, or long-time limit is taken.
 
 namespace QuantumTheory.Transport.FiniteDisorderEnsemble
 
-open QuantumTheory.LinearResponse
+open QuantumTheory.LinearResponse MeasureTheory
+open scoped Interval
 open scoped BigOperators
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -116,6 +118,48 @@ theorem hasDerivAt_fluctuation_of_vonNeumann
   simp only [LieRing.of_associative_ring_bracket, mul_add, add_mul, mul_sub, sub_mul]
   congr 1
   abel
+
+/-- Exact finite-time interaction-picture fluctuation equation. The source
+retains the entire impurity commutator minus its ensemble mean; the initial
+fluctuation is not assumed to vanish. This is prior to the Born truncation
+in Culcer, Sekine and MacDonald (2017), Sec. IV.
+
+The transformed source is required to be interval-integrable. No infinite-time
+integral or time-local approximation is asserted. -/
+theorem fluctuation_interactionPicture_eq_initial_add_integral
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (ω : Ω) (t₀ t : ℝ) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let g := fun s => X ω s - ensemble.average (fun ξ => X ξ s)
+    let F := fun s => (-(Complex.I / (hbar : ℂ))) •
+      (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1,
+          X ξ s - ensemble.average (fun ζ => X ζ s)⁆))
+    IntervalIntegrable (fun s => heisenbergEvolution (freePropagatorGroup system) s (F s))
+      MeasureTheory.volume t₀ t →
+    heisenbergEvolution (freePropagatorGroup system) t (g t) =
+      heisenbergEvolution (freePropagatorGroup system) t₀ (g t₀) +
+        ∫ s in t₀..t, heisenbergEvolution (freePropagatorGroup system) s (F s) := by
+  intro system g F hF
+  let a := schrodingerGenerator system
+  have hg (s : ℝ) : HasDerivAt g (a * g s - g s * a + F s) s := by
+    have hd := ensemble.hasDerivAt_fluctuation_of_vonNeumann hcentered hbar X s (hX s) ω
+    convert hd using 1
+    dsimp only [a, schrodingerGenerator, system, g, F]
+    simp only [LieRing.of_associative_ring_bracket, smul_mul_assoc, mul_smul_comm,
+      smul_sub, smul_add]
+    abel
+  have hevol (s : ℝ) (Y : Op) :
+      heisenbergEvolution (freePropagatorGroup system) s Y =
+        NormedSpace.exp (s • (-a)) * Y * NormedSpace.exp (s • a) := by
+    simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+      a, Complex.coe_smul, neg_smul, smul_neg]
+  simp_rw [hevol] at hF ⊢
+  exact exp_conjugate_eq_initial_add_integral_of_forced_commutator a g F t₀ t hg hF
 
 /-- The mean equation holds for the actual configuration-wise bounded
 density evolution, with arbitrary initial density operators. -/
