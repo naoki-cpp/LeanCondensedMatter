@@ -2,6 +2,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.FinCases
@@ -56,6 +57,64 @@ theorem angularCollision_of_gain (kernel : Ω → Ω → ℝ) (f : Ω → ℝ)
   rw [angularCollision_eq, htotal, hgain]
   ring
 
+/-- A coordinate-linear gain moment identifies the transport-weighted loss
+rate in any finite dimension. The kernel includes any angular quadrature
+weights; no second moment or positivity hypothesis is needed for this identity. -/
+theorem transport_weight_sum_eq {ι : Type*} [Fintype ι]
+    (direction : Ω → ι → ℝ) (kernel : Ω → Ω → ℝ) (p : Ω)
+    (total gain : ℝ)
+    (hunit : ∑ i, direction p i ^ 2 = 1)
+    (htotal : ∑ q, kernel p q = total)
+    (hfirst : ∀ i, ∑ q, kernel p q * direction q i = gain * direction p i) :
+    (∑ q, kernel p q * (1 - ∑ i, direction p i * direction q i)) =
+      total - gain := by
+  have hdot :
+      (∑ q, kernel p q * (∑ i, direction p i * direction q i)) = gain := by
+    calc
+      _ = ∑ q, ∑ i, direction p i * (kernel p q * direction q i) := by
+        apply Finset.sum_congr rfl
+        intro q _
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+      _ = ∑ i, ∑ q, direction p i * (kernel p q * direction q i) :=
+        Finset.sum_comm
+      _ = ∑ i, gain * direction p i ^ 2 := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [← Finset.mul_sum, hfirst i]
+        ring
+      _ = gain := by rw [← Finset.mul_sum, hunit, mul_one]
+  simp only [mul_sub, mul_one, Finset.sum_sub_distrib, htotal, hdot]
+
+/-- For unit directions and nonnegative scattering weights, the transport
+rate is nonnegative. Forward scattering contributes zero to this sum. -/
+theorem transport_weight_sum_nonneg {ι : Type*} [Fintype ι]
+    (direction : Ω → ι → ℝ) (kernel : Ω → Ω → ℝ) (p : Ω)
+    (hunit : ∀ q, ∑ i, direction q i ^ 2 = 1)
+    (hkernel : ∀ q, 0 ≤ kernel p q) :
+    0 ≤ ∑ q, kernel p q * (1 - ∑ i, direction p i * direction q i) := by
+  apply Finset.sum_nonneg
+  intro q _
+  apply mul_nonneg (hkernel q)
+  have hs : 0 ≤ ∑ i, (direction p i - direction q i) ^ 2 :=
+    Finset.sum_nonneg (fun i _ => sq_nonneg _)
+  have he : (∑ i, (direction p i - direction q i) ^ 2) =
+      2 - 2 * (∑ i, direction p i * direction q i) := by
+    calc
+      _ = ∑ i, (direction p i ^ 2 + direction q i ^ 2 -
+          2 * (direction p i * direction q i)) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+      _ = _ := by
+        rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+          hunit p, hunit q]
+        ring
+  rw [he] at hs
+  linarith
+
 /-- Traceless coordinate-quadratic mode, the finite analogue of degree two. -/
 noncomputable def quadrupoleMode
     (direction : Ω → Fin 3 → ℝ) (i j : Fin 3) (p : Ω) : ℝ :=
@@ -93,6 +152,21 @@ variable (data : AngularKernelMoments Ω)
 
 /-- Loss rate of the coordinate mode. -/
 def momentumRate : ℝ := data.totalRate - data.firstCoefficient
+
+/-- The coordinate collision eigenvalue is the transport-weighted scattering
+rate, rather than the total outgoing rate. -/
+theorem momentumRate_eq_transport (p : Ω) :
+    data.momentumRate =
+      ∑ q, data.kernel p q * (1 - ∑ i, data.direction p i * data.direction q i) :=
+  (transport_weight_sum_eq data.direction data.kernel p data.totalRate data.firstCoefficient
+    (data.unit_direction p) (data.total_moment p) (data.first_moment p)).symm
+
+/-- The momentum loss rate is nonnegative for a nonempty angular grid. -/
+theorem momentumRate_nonneg [Nonempty Ω] : 0 ≤ data.momentumRate := by
+  obtain ⟨p⟩ := ‹Nonempty Ω›
+  rw [data.momentumRate_eq_transport p]
+  exact transport_weight_sum_nonneg data.direction data.kernel p
+    data.unit_direction (data.kernel_nonneg p)
 
 /-- Loss rate of the traceless quadratic mode. -/
 def degreeTwoRate : ℝ := data.totalRate - data.secondCoefficient
