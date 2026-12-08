@@ -145,7 +145,7 @@ for anisotropic hopping; the Aase formulation is a separate representation to co
 not a second definition silently identified with the first.
 
 Finally, the proper current is `δ(sym(X,A))`, not the conventional bond transport.
-The existing `properCurrent_eq_transport_add_sourceMoment` separates its velocity
+The existing `dipoleDerivative_eq_transport_add_sourceMoment` separates its velocity
 and torque-dipole terms, following
 [Shi et al., Phys. Rev. Lett. 96, 076604 (2006)](https://doi.org/10.1103/PhysRevLett.96.076604)
 and [Go et al., arXiv:2407.00517](https://arxiv.org/abs/2407.00517).
