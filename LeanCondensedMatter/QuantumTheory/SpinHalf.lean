@@ -71,18 +71,26 @@ theorem spinMatrix_isHermitian (ℏ : ℝ) (component : SpinSpace) :
     (InternalSpace.pauliCombination_ofReal_isHermitian
       (pauliComponent component)).smul hscale
 
+open scoped Matrix.Norms.L2Operator
+
 /-- Spinor rotations are the exponential of the spin-1/2 infinitesimal
 action, independently of the dimensionful spin observable. For a unit axis
 the angle is the physical rotation angle; for a nonunit vector its norm
 rescales that angle. The full spinor phase is retained. -/
 noncomputable def spinRotation (component : SpinSpace) (angle : ℝ) : InternalSpace.PauliMatrix :=
-  exponentialRotation ((-Complex.I / 2 : ℂ) •
-    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))) angle
+  NormedSpace.exp ((angle : ℂ) • ((-Complex.I / 2 : ℂ) •
+    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))))
 
 /-- The spinor action is a one-parameter group for every spin-space vector. -/
 theorem spinRotation_add (component : SpinSpace) (t s : ℝ) :
-    spinRotation component (t + s) = spinRotation component t * spinRotation component s :=
-  exponentialRotation_add _ _ _
+    spinRotation component (t + s) = spinRotation component t * spinRotation component s := by
+  let +nondep : NormedAlgebra ℚ InternalSpace.PauliMatrix := .restrictScalars ℚ ℂ _
+  let G : InternalSpace.PauliMatrix := (-Complex.I / 2 : ℂ) •
+    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
+  change NormedSpace.exp (((t + s : ℝ) : ℂ) • G) =
+    NormedSpace.exp ((t : ℂ) • G) * NormedSpace.exp ((s : ℂ) • G)
+  rw [Complex.ofReal_add, add_smul, NormedSpace.exp_add_of_commute
+    (((Commute.refl G).smul_left (t : ℂ)).smul_right (s : ℂ))]
 
 /-- The spin observable is the physical generator of the spinor action,
 including arbitrary real angular speed. -/
@@ -93,9 +101,13 @@ theorem spinMatrix_eq_rotationDerivative
   let G : InternalSpace.PauliMatrix := (-Complex.I / 2 : ℂ) •
     InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
   have h (t : ℝ) : spinRotation component (t * speed) =
-      exponentialRotation ((speed : ℂ) • G) t := by
-    simp only [spinRotation, exponentialRotation, G, Complex.ofReal_mul, smul_smul, mul_assoc]
-  simp only [h, rotationGenerator_exponentialEntry]
+      NormedSpace.exp ((t : ℂ) • ((speed : ℂ) • G)) := by
+    simp only [spinRotation, G, Complex.ofReal_mul, smul_smul, mul_assoc]
+  simp only [h]
+  rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • ((speed : ℂ) • G))) i j) =
+    (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
+      (NormedSpace.exp ((t : ℂ) • ((speed : ℂ) • G)))) from rfl,
+    rotationGenerator_exp]
   change (speed : ℂ) * (((ℏ / 2 : ℝ) : ℂ) *
     InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j) =
       (Complex.I * (ℏ : ℂ)) *
