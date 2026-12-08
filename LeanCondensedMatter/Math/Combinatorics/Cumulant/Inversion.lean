@@ -142,9 +142,35 @@ theorem sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected
             rw [ite_eq_right hj, ite_eq_right hc, zero_mul]
 
 open Classical in
-/-- The ordinary grouped moment-cumulant formula: Möbius inversion of products
-of moments over coarsenings of the grouping retains the jointly connected
-fine partitions. -/
+/-- Grouped cumulants for a weighted moment transform. Only the coarsenings
+of the observable grouping require blockwise factorization. This is an explicit
+hypothesis on the full weighted contributions, so vanishing terms and
+statistics-dependent signs are allowed. -/
+theorem sum_mu_coarsenings_weightedMoment_eq_sum_jointlyConnected
+    {S : Finset α} (ρ : Finpartition S)
+    (w : ∀ T : Finset α, Finpartition T → R) (κ : Finset α → R)
+    (hfactor : ∀ (σ : Finpartition S), ρ ≤ σ →
+      ∀ Q : ∀ B : σ.parts, Finpartition (B : Finset α),
+        w S (σ.bind fun B hB => Q ⟨B, hB⟩) *
+            partitionProduct κ (σ.bind fun B hB => Q ⟨B, hB⟩) =
+          ∏ B : σ.parts, w B.1 (Q B) * partitionProduct κ (Q B)) :
+    (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
+      mu R σ ⊤ * partitionProduct (weightedMomentFromCumulant w κ) σ) =
+      ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
+        w S π * partitionProduct κ π := by
+  classical
+  rw [← sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected ρ
+    (fun π => w S π * partitionProduct κ π)]
+  apply Finset.sum_congr rfl
+  intro σ hσ
+  congr 1
+  rw [sum_Iic_eq_prod_sum_of_bind σ
+    (fun π => w S π * partitionProduct κ π)
+    (fun B q => w B.1 q * partitionProduct κ q) (hfactor σ (Finset.mem_filter.mp hσ).2)]
+  exact (Finset.prod_coe_sort σ.parts (weightedMomentFromCumulant w κ)).symm
+
+open Classical in
+/-- The ordinary grouped moment-cumulant formula is the unit-weight case. -/
 theorem sum_mu_coarsenings_partitionProduct_moment_eq_sum_jointlyConnected
     {S : Finset α} (ρ : Finpartition S) (κ : Finset α → R) :
     (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
@@ -152,7 +178,11 @@ theorem sum_mu_coarsenings_partitionProduct_moment_eq_sum_jointlyConnected
       ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
         partitionProduct κ π := by
   classical
-  simp_rw [← sum_Iic_partitionProduct_eq κ]
-  exact sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected ρ (partitionProduct κ)
+  simpa only [weightedMomentFromCumulant_one, one_mul] using
+    (sum_mu_coarsenings_weightedMoment_eq_sum_jointlyConnected ρ
+      (fun _ _ => 1) κ (by
+        intro σ _ Q
+        simp only [one_mul]
+        rw [partitionProduct_bind, ← Finset.univ_eq_attach]))
 
 end Finpartition

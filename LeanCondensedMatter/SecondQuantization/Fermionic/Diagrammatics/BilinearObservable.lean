@@ -448,7 +448,8 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l := by
     change PowerSeries.C (externalPartitionSourceSign (E := 2) observablePairPartition) *
       Finpartition.partitionProduct κ observablePairPartition = _
-    rw [externalPartitionSourceSign_eq_one_of_separated (E := 2) observablePairPartition
+    rw [externalPartitionSourceSign_eq_one_of_separated_refinement (E := 2)
+      observablePairPartition observablePairPartition le_rfl
       (by decide) (by decide), map_one, one_mul]
     change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
     rw [Finset.prod_insert (by decide :
