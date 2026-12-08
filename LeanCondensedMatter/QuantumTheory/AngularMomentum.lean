@@ -11,9 +11,11 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Angular momentum from highest-weight representations
+# Angular momentum from rotational covariance and highest-weight representations
 
-Use Mathlib's `IsSl2Triple` and `HasPrimitiveVectorWith` directly, with the
+Differentiating the finite-rotation covariance of transverse generators gives the
+cyclic Lie brackets. The same physical rotation derivative is used in the
+fixed-axis spinor and orbital pullback realizations. Then use Mathlib's `IsSl2Triple` and `HasPrimitiveVectorWith` directly, with the
 dimensionless conventions `h = 2 J_z/ℏ, e = J₊ / ℏ, f = J₋ / ℏ`.
 The highest weight n = 2j is a natural number in a finite-dimensional
 highest-weight representation by Mathlib's
@@ -102,6 +104,34 @@ theorem isSl2Triple_of_rotationBrackets
     module
 
 end RotationLieAlgebra
+
+section RotationRepresentation
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [NormedAlgebra ℂ A]
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- Three cyclic rotation-covariance identities suffice to recover the
+highest-weight algebra directly from differentiable rotation curves.
+They express the finite-rotation covariance of the infinitesimal axes.
+For a full rotation group representation they are to be obtained from the
+group conjugation law; this theorem isolates the analytic differentiation
+step without constructing that group representation. -/
+theorem isSl2Triple_of_rotationCovariance
+    (Ux Uy Uz : ℝ → A) (Dx Dy Dz : A)
+    (hx₀ : Ux 0 = 1) (hy₀ : Uy 0 = 1) (hz₀ : Uz 0 = 1)
+    (hx : HasDerivAt Ux Dx 0) (hy : HasDerivAt Uy Dy 0) (hz : HasDerivAt Uz Dz 0)
+    (hxy : ∀ s : ℝ, Ux s * Dy * Ux (-s) = Real.cos s • Dy + Real.sin s • Dz)
+    (hyz : ∀ s : ℝ, Uy s * Dz * Uy (-s) = Real.cos s • Dz + Real.sin s • Dx)
+    (hzx : ∀ s : ℝ, Uz s * Dx * Uz (-s) = Real.cos s • Dx + Real.sin s • Dy)
+    (hnz : Dz ≠ 0) :
+    IsSl2Triple ((2 * Complex.I) • Dz) (Complex.I • Dx - Dy) (Complex.I • Dx + Dy) :=
+  isSl2Triple_of_rotationBrackets Dx Dy Dz
+    (lie_deriv_of_rotationCovariance Ux Dx Dy Dz hx₀ hx hxy)
+    (lie_deriv_of_rotationCovariance Uy Dy Dz Dx hy₀ hy hyz)
+    (lie_deriv_of_rotationCovariance Uz Dz Dx Dy hz₀ hz hzx) hnz
+
+end RotationRepresentation
 
 open LieModule
 
