@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import Mathlib.Order.Sigma
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
