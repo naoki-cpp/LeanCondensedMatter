@@ -102,11 +102,11 @@ theorem PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions
     (hright : ∀ q, (right q).1 =
         (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1))) ∨
       (right q).1 = (rightPos (rightEquiv (q, 1)), rightPos (rightEquiv (q, 0)))) :
-    (∑ x : A × B, if Crosses (left x.1).1 (right x.2).1 ∨
-        Crosses (right x.2).1 (left x.1).1 then 1 else 0) % 2 =
+    ((∑ p : A, ∑ q : B, if Crosses (left p).1 (right q).1 then 1 else 0) +
+      (∑ q : B, ∑ p : A, if Crosses (right q).1 (left p).1 then 1 else 0)) % 2 =
       (∑ p : L, ∑ q : R, if rightPos q < leftPos p then 1 else 0) % 2 := by
   classical
-  rw [← Fintype.sum_prod_type']
+  rw [sum_sum_crosses_oriented_add, ← Fintype.sum_prod_type']
   rw [← Equiv.sum_comp
     ((Equiv.prodProdProdComm A B (Fin 2) (Fin 2)).trans
       (Equiv.prodCongr leftEquiv rightEquiv))
@@ -124,8 +124,8 @@ theorem PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions
     (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1)))
     (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1)))
     (hleft p) (hright q)]
-  simp only [Fin.sum_univ_two, pairEndpointInversionCount]
-  ac_rfl
+  simp only [pairEndpointInversionCount_eq_sum, Fin.sum_univ_two,
+    pairEndpointAt_zero, pairEndpointAt_one]
 
 /-- For two families of local normalized pairs presenting an ambient pairing, strictly increasing
 position maps identify the local crossing counts, while the residual crossing parity is the
@@ -156,9 +156,6 @@ theorem PairingOn.crossingCount_mod_two_eq_local_add_positionInversions
       (fun q => Or.inl (by
         simpa only [PairingOn.pairEndpointEquiv_apply, pairEndpointAt_zero, pairEndpointAt_one] using
           hrightPair q))
-  rw [← sum_sum_crosses_oriented_add
-    (fun p : P.NormalizedPair => (emb (Sum.inl p)).1)
-    (fun q : Q.NormalizedPair => (emb (Sum.inr q)).1)] at hpar
   rw [pairing.crossingCount_eq_sum_sum_crosses_of_equiv emb, Fintype.sum_sum_type]
   simp_rw [Fintype.sum_sum_type, Finset.sum_add_distrib]
   rw [P.sum_sum_crosses_map_eq_crossingCount leftPos hleft
