@@ -40,6 +40,7 @@ def dispersion (J a k : ℝ) : ℝ := 2 * J * (1 - Real.cos (a * k))
 The mode label is modulo N; representatives differing by 2 pi/a have the same energy. -/
 def wavevector (a : ℝ) (q : ZMod N) : ℝ := 2 * Real.pi * q.val / (N * a)
 
+omit [NeZero N] in
 theorem dispersion_wavevector (J a : ℝ) (ha : a ≠ 0) (q : ZMod N) :
     dispersion J a (wavevector a q) = ZMod.cyclicLaplacianEigenvalue J q := by
   have harg : a * wavevector a q = 2 * Real.pi * (q.val / N) := by
