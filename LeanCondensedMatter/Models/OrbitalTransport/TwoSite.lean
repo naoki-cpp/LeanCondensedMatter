@@ -101,7 +101,7 @@ theorem localOrbitalRotation_generator (site : Fin 2) :
     localOrbitalMoment site i j
   rw [localOrbitalMoment_apply]
   by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
-  · simp only [localOrbitalRotation, if_pos h]
+  · simp only [localOrbitalRotation, ite_eq_left h]
     exact (QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator _ _).symm
   · simp [localOrbitalRotation, h, QuantumTheory.physicalGenerator]
 
@@ -147,7 +147,8 @@ private theorem localOrbitalMoment_entries (site : Fin 2) :
 theorem hopping_commutes_totalOrbital (t : ℝ) :
     hopping t * (localOrbitalMoment 0 + localOrbitalMoment 1) =
       (localOrbitalMoment 0 + localOrbitalMoment 1) * hopping t := by
-  simp only [localOrbitalMoment_entries, if_pos rfl, Fin.one_ne_zero, if_false]
+  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false,
+    ite_eq_left rfl]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [hopping, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
@@ -197,7 +198,7 @@ theorem localTorque_zero_eq (Δ : ℝ) :
          2 * (Δ : ℂ), 0, 0, 0;
          0, 0, 0, 0;
          0, 0, 0, 0] := by
-  simp only [localOrbitalMoment_entries, if_pos rfl]
+  simp only [localOrbitalMoment_entries, ite_eq_left rfl]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [localTorque, crystalField] <;> ring_nf <;> simp
@@ -238,7 +239,8 @@ at site zero, not a product of two many-body operators. -/
 theorem orbitalDisplacement_eq :
     LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
       (localOrbitalMoment 0) := by
-  simp only [localOrbitalMoment_entries, if_pos rfl, Fin.one_ne_zero, if_false]
+  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false,
+    ite_eq_left rfl]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero] <;> ring
