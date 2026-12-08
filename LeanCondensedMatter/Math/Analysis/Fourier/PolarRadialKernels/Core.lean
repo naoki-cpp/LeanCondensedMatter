@@ -396,6 +396,7 @@ theorem integral_polarFourierRadialPhase_mul_cos_mul_sin_zero (z : ℝ) :
   push_cast
   ring
 
+set_option maxHeartbeats 800000 in
 /-- Phase-weighted full-angle integration of the canonical constant/first/second harmonic
 decomposition. The first-sine and mixed-second channels vanish on the radial axis. -/
 theorem integral_polarFourierRadialPhase_harmonicCoefficients
