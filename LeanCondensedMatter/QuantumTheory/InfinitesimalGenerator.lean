@@ -76,6 +76,39 @@ theorem physicalGenerator_of_hasDerivAt {W : Type*} [NormedAddCommGroup W]
     physicalGenerator ℏ orbit = (Complex.I * (ℏ : ℂ)) • d := by
   rw [physicalGenerator, h.deriv]
 
+/-- Recover a physical observable from a derivative normalized by Planck's
+constant. The derivative hypothesis can concern only a vector in an operator
+domain; boundedness of the generator is not required. -/
+theorem physicalGenerator_eq_of_schrodingerDerivative {W : Type*} [NormedAddCommGroup W]
+    [NormedSpace ℝ W] [NormedSpace ℂ W] (ℏ : ℝ) (hℏ : ℏ ≠ 0)
+    {orbit : ℝ → W} {q : W}
+    (h : HasDerivAt orbit ((-(Complex.I / (ℏ : ℂ))) • q) 0) :
+    physicalGenerator ℏ orbit = q := by
+  rw [physicalGenerator_of_hasDerivAt ℏ h, smul_smul]
+  have hn : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
+  have hc : (Complex.I * (ℏ : ℂ)) * (-(Complex.I / (ℏ : ℂ))) = 1 := by
+    field_simp
+    simp [Complex.I_sq]
+  rw [hc, one_smul]
+
+/-- Translation by a displacement acts on a wavefunction by inverse pullback.
+Its physical generator is the usual directional momentum, in any real
+normed configuration space. This is a pointwise identity, not a claim of
+self-adjointness of an unbounded momentum operator. -/
+theorem physicalGenerator_translation {E W : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
+    (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W)
+    (hψ : HasFDerivAt ψ D x) :
+    physicalGenerator ℏ (fun t : ℝ => ψ (x - t • v)) =
+      (-Complex.I * (ℏ : ℂ)) • D v := by
+  have hpath : HasDerivAt (fun t : ℝ => x - t • v) (-v) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_sub x
+  have hbase : x - (0 : ℝ) • v = x := by simp
+  have hd : HasDerivAt (fun t : ℝ => ψ (x - t • v)) (D (-v)) 0 :=
+    (hbase.symm ▸ hψ).comp_hasDerivAt 0 hpath
+  rw [physicalGenerator_of_hasDerivAt ℏ hd, map_neg, smul_neg, ← neg_smul, neg_mul]
+
 /-- An exponential orbit can be realized in any complex normed vector space
 by a continuous linear map, including evaluation of an operator on a vector. -/
 theorem physicalGenerator_exp {A W : Type*} [NormedRing A]

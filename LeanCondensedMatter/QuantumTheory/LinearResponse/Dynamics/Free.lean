@@ -75,21 +75,11 @@ on every vector, with the same definition as other continuous transformations. -
 theorem hamiltonian_eq_physicalGenerator (x : H) :
     system.hamiltonian.1 x =
       physicalGenerator system.hbar (fun t : ℝ => freePropagator system t x) := by
-  simp only [freePropagator_eq_exp]
-  rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • schrodingerGenerator system)) x) =
-    (fun t : ℝ => (ContinuousLinearMap.apply ℂ H x)
-      (NormedSpace.exp ((t : ℂ) • schrodingerGenerator system))) from rfl,
-    physicalGenerator_exp]
-  change system.hamiltonian.1 x =
-    (Complex.I * (system.hbar : ℂ)) •
-      ((-(Complex.I / (system.hbar : ℂ))) • system.hamiltonian.1 x)
-  rw [smul_smul]
-  have hn : (system.hbar : ℂ) ≠ 0 := by exact_mod_cast system.hbar_pos.ne'
-  have hcoeff : (Complex.I * (system.hbar : ℂ)) *
-      (-(Complex.I / (system.hbar : ℂ))) = 1 := by
-    field_simp
-    simp [Complex.I_sq]
-  rw [hcoeff, one_smul]
+  symm
+  apply physicalGenerator_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
+  have hd := LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt
+    (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x
+  simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using hd
 
 @[simp]
 theorem freePropagator_zero : freePropagator system 0 = 1 := by

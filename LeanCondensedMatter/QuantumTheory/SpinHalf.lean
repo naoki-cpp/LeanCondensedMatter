@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.CStarAlgebra.Matrix
 
 set_option linter.style.header false
 
