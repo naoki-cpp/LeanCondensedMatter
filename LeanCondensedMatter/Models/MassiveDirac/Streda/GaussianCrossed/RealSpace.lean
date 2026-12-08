@@ -89,6 +89,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
       polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.firstCosine +
       polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.secondCosine)
 
+set_option maxHeartbeats 1200000 in
+-- Continuity of the expanded Pauli harmonics exceeds the default Lean 4.36 budget.
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current
 entry kernel is continuous in radial momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
@@ -331,8 +333,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
   fin_cases source <;> cases axis <;>
     simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
       gaussianCrossedCurrentCoefficientVector]
-  all_goals ring_nf
-  all_goals simp
+  ring_nf
+  simp
 
 /-- Each entry of the Gaussian-crossed radial current block is the physical momentum-measure
 prefactor times the integral of its scalar radial kernel. -/
@@ -530,7 +532,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
             source v m probeEnergy broadening disorderStrength hbar pMax
             radius p i j)
-  congr 1
+  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
