@@ -6,6 +6,51 @@ This note records the stable ownership and dependency boundaries of
 
 ## Ownership
 
+### Current linear-response interface
+
+The shared theory in `QuantumTheory.LinearResponse` takes a one-parameter unitary group,
+a normalized expectation functional, and bounded measured/source operators. It imposes
+neither H = dΓ(h) nor an equilibrium state. An interacting reference system can use this
+interface when it supplies the required dynamics, state realization, and analytic hypotheses;
+this is not a construction of arbitrary interacting Fock dynamics.
+
+`Dynamics.Free` constructs the group from a bounded self-adjoint Hamiltonian and positive ℏ.
+The generic group interface also accepts the existing Stone evolution for an unbounded
+self-adjoint generator. It still acts on bounded observables: allowing an unbounded reference
+generator does not make the measured observable, current, or perturbation unbounded.
+The Stone generator must incorporate the chosen physical time scaling explicitly.
+
+`Expectation.Basic` defines `NormalizedExpectation` as a continuous complex-linear functional
+on bounded operators with value one on the identity; positivity is not a field of this minimal
+interface. `DensityOperator` realizations provide physical expectations separately.
+`Response.Channel` stores bounded measured, source, and explicit observable-variation operators,
+so contact contributions are part of the response data rather than silently omitted.
+`Perturbation.TimeDependent` derives the interaction-picture response from bounded perturbations;
+continuity, interval integrability, and norm bounds are explicit where required. In particular,
+strong continuity of a reference group alone is not a proof of operator-norm continuity for
+observable orbits, or of all scalar response integrability conditions.
+
+Fermionic and bosonic layers supply their representations and statistics-specific results;
+`Models` supplies concrete Hamiltonians, states, and currents. A many-body-to-one-particle
+reduction is a separate result with its own hypotheses. For example,
+`Fermionic.Transport.OneParticleResponse` proves a finite-Fock, one-electron stationary-state
+reduction under a noninteracting second-quantized Hamiltonian; it is not a reduction theorem
+for every interacting state or general thermal state.
+
+Unbounded measured observables, currents, and perturbations remain outside this bounded-operator
+Dyson interface. For an unbounded physical reference Hamiltonian, identifying the full perturbed
+Schrödinger evolution with H₀ + λV(t) also needs domain and evolution arguments beyond the
+interaction-picture construction. See the [quantum-theory foundations roadmap](../roadmaps/quantum-theory-foundations.md#bounded-one-particle-dynamics)
+for the current group-based response scope and its remaining conditions.
+
+Implementation anchors:
+
+- [reference group and bounded Hamiltonian realization](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean);
+- [minimal expectation functional](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Expectation/Basic.lean);
+- [bounded response channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean);
+- [bounded time-dependent perturbation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean);
+- [finite-Fock one-electron reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean).
+
 Second-quantization declarations are owned by exactly one of three statistics layers:
 
 ```text
@@ -24,10 +69,10 @@ Hamiltonians, convergence assumptions, physical specializations, and final physi
 A declaration should not remain in a statistics-specific layer merely because that is where its proof
 was first developed.
 
-Ordinary finite-dimensional operator trace is owned by `OperatorAlgebra.FiniteTrace`
+Ordinary finite-dimensional operator trace is owned by `Math.OperatorAlgebra.FiniteTrace`
 for normed spaces; its adjoint law retains the inner-product-space assumption. Common's
 finite analytic Fock adapter owns the occupation-basis formula and algebraic-trace transport,
-while the analytic Dyson partition function uses the Analysis trace directly.
+while the analytic Dyson partition function uses this mathematical trace directly.
 
 Statistics-independent complex Peierls phase kernels and their scalar derivatives are owned by
 `QuantumTheory.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
@@ -35,15 +80,15 @@ with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLatti
 fermionic bounded/Fock transports remain downstream.
 
 The algebraic one-particle space, matrix units, locally finite hopping model, bond operators,
-and local continuity identity are owned by `Geometry.Lattice.Discrete`. The paired site/internal
+and local continuity identity are owned by `Math.Geometry.Lattice.Discrete`. The paired site/internal
 index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 
-Particle-statistics-independent site geometry and bond coordinates are owned by `Geometry.Lattice.Discrete`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
+Particle-statistics-independent site geometry and bond coordinates are owned by `Math.Geometry.Lattice.Discrete`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
 
 Particle-statistics-independent one-body current semantics are not second-quantization declarations.
-They live upstream under `Analysis` and `QuantumTheory.ConservationLaw`; second-quantized layers only
+They live upstream under `Math` and `QuantumTheory.ConservationLaw`; second-quantized layers only
 supply `dGamma`, bounded-realization, lattice, and response adapters where those are genuinely needed.
 
 ## Repository-level dependency direction
@@ -51,7 +96,7 @@ supply `dGamma`, bounded-realization, lattice, and response adapters where those
 The stable repository-level direction is
 
 ```text
-Analysis, Combinatorics, QuantumTheory
+Math, QuantumTheory
           ↓
 SecondQuantization.Common
           ↓
@@ -60,7 +105,7 @@ SecondQuantization.Fermionic, SecondQuantization.Bosonic
 
 The durable CI rules are current-state dependency rules:
 
-- `Analysis`, `Combinatorics`, and `QuantumTheory` do not import `SecondQuantization`;
+- `Math` and `QuantumTheory` do not import `SecondQuantization`;
 - `SecondQuantization.Common` does not import `Fermionic` or `Bosonic`;
 - statistics-specific layers may consume Common and upstream reusable mathematics/quantum theory.
 
@@ -142,7 +187,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Transport
 ```
 
 Public consumers can choose the existing narrower
-`Combinatorics.VertexDiagram`,
+`Math.Combinatorics.PerfectPairing.VertexDiagram`,
 `SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion`, or
 `SecondQuantization.Fermionic.Diagrammatics.LinkedCluster` package instead of
 the complete `Fermionic.Diagrammatics` tree. These existing branches are
@@ -182,7 +227,7 @@ A future genuinely narrower public thermal package should be driven by
 a documented consumer need, not by an import-count target.
 
 One-body generalized current work that does not use second quantization should instead import the
-appropriate `Analysis` leaf or `QuantumTheory.ConservationLaw` module.
+appropriate `Math` leaf or `QuantumTheory.ConservationLaw` module.
 
 Leaf implementation files are not a compatibility surface. A routing module without reusable
 semantics should be removed in favor of the canonical declaration owner.
@@ -193,7 +238,7 @@ The current diagrammatic architecture separates reusable combinatorics from stat
 amplitudes.
 
 ```text
-Combinatorics
+Math.Combinatorics
   finite partitions / pairings / cumulants
           ↓
 SecondQuantization.Common.Diagrammatics
@@ -207,10 +252,10 @@ physics-facing connected theorems
 
 Common owns component and shuffle structure when no fermionic sign or energy data is required.
 Canonical increasing enumeration of finite slot sets belongs to
-`Combinatorics.Shuffle.SlotShuffle`. Two-point and external-insertion standardization both
+`Math.Combinatorics.Shuffle.SlotShuffle`. Two-point and external-insertion standardization both
 use these equivalences while retaining their separate leg and pairing representations.
 Finite-partition sums of ordered-simplex integrals are owned by
-`Analysis.OrderedSimplex.FamilyShuffle`. Its factorization theorem requires local
+`Math.Analysis.OrderedSimplex.FamilyShuffle`. Its factorization theorem requires local
 measurable boundedness and equality of assembled integrands with shuffled local products.
 Fermionic and Bosonic quartic amplitude proofs supply their own integrands and consume that theorem;
 local-order-fixed external-insertion shuffle sums use `FamilyShuffle` directly.
@@ -368,7 +413,7 @@ hypotheses, and analytic limitations are documented in the
 
 ## Normalized moment and connected-decomposition boundary
 
-The statistics-independent algebraic boundary is owned by `Combinatorics`.
+The statistics-independent algebraic boundary is owned by `Math.Combinatorics`.
 `NormalizedSetFunction` is the canonical normalized finite-set representation,
 `powerSeriesMomentSetFunction` packages factorial-normalized coefficients of a unit-constant formal
 power series into that representation, and `MultiplicativeWeight` expresses factorization over
@@ -389,7 +434,7 @@ The basis-independent algebraic field architecture is documented separately in
 ```text
 Mathlib.Algebra.Lie.OfAssociative (`⁅A,B⁆`)
         ↓
-Analysis.ConservationLaw.FluxBalanceLaw
+Math.Analysis.ConservationLaw.FluxBalanceLaw
         ↓
 QuantumTheory.ConservationLaw
         ↓
@@ -473,7 +518,7 @@ they are finite-dimensional.
 For finite-mode bosonic thermodynamics, the one-particle Boltzmann kernel is represented directly
 using Mathlib's `Matrix.diagonal` on the exponential mode weights. The partition-function
 determinant identity is owned by `SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable`.
-The abstract exchange-weighted connected-cycle combinatorics stays in `Combinatorics.Permutation.TraceLog`.
+The abstract exchange-weighted connected-cycle combinatorics stays in `Math.Combinatorics.Permutation.TraceLog`.
 
 Particle-number ensembles and Bose/Fermi partition functions belong to `SecondQuantization`.
 The fermionic finite-mode product and the bosonic convergent occupation-space partition function
