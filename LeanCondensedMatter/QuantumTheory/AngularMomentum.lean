@@ -66,18 +66,6 @@ theorem rotationGenerator_eq_angularMomentumMap {𝔤 A W : Type*}
     realize ((Complex.I * (ℏ : ℂ)) • ρ a)
   rw [h.deriv, map_smul]
 
-
-/-- The product rule for physical rotation generators. Matrix entries of a
-tensor-product action are a special case, so no separate entry API is needed. -/
-theorem rotationGenerator_mul (ℏ : ℝ) {u v : ℝ → ℂ} {du dv : ℂ}
-    (hu : HasDerivAt u du 0) (hv : HasDerivAt v dv 0) :
-    rotationGenerator ℏ (fun t => u t * v t) =
-      rotationGenerator ℏ u * v 0 + u 0 * rotationGenerator ℏ v := by
-  have h := hu.mul hv
-  change HasDerivAt (fun t => u t * v t) _ 0 at h
-  simp only [rotationGenerator, smul_eq_mul, h.deriv, hu.deriv, hv.deriv]
-  ring
-
 /-- Commuting differential actions combine to a single Lie representation.
 Its angular momentum and commutator are supplied by the general map API. -/
 def commutingLieHomSum {𝔤 A : Type*}
@@ -139,12 +127,6 @@ theorem crossProduct_matrix_transpose {R : Type*} [CommRing R] (a : Fin 3 → R)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [LinearMap.toMatrix'_apply, cross_apply, Pi.single_apply, Matrix.transpose_apply]
-
-/-- Spatial rotation generators are skew with respect to the Cartesian metric. -/
-theorem cartesianRotationGenerator_transpose {R : Type*} [CommRing R] (axis : Fin 3) :
-    (cartesianRotationGenerator (R := R) axis).transpose =
-      -cartesianRotationGenerator axis :=
-  crossProduct_matrix_transpose _
 
 /-- The cyclic basis bracket follows from the arbitrary-axis cross-product action. -/
 theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : Fin 3) :
@@ -219,8 +201,8 @@ theorem cartesianRotation_add (axis : Fin 3) (t s : ℝ) :
 /-- Inverse rotations are transposes, by skewness of the generator. -/
 theorem cartesianRotation_transpose (axis : Fin 3) (t : ℝ) :
     (cartesianRotation axis t).transpose = cartesianRotation axis (-t) := by
-  simp [cartesianRotation, Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_mul,
-    cartesianRotationGenerator_transpose, Real.sin_neg, Real.cos_neg, smul_neg, neg_smul]
+  simp [cartesianRotation, cartesianRotationGenerator, Matrix.transpose_add, Matrix.transpose_smul,
+    Matrix.transpose_mul, crossProduct_matrix_transpose, Real.sin_neg, Real.cos_neg, smul_neg, neg_smul]
 
 /-- A radial envelope times a linear coordinate function, in any finite dimension. -/
 def cartesianOrbitalFunction {n : Type*} [Fintype n]
@@ -235,7 +217,7 @@ theorem cartesianOrbitalFunction_pullback {n : Type*} [Fintype n]
     cartesianOrbitalFunction radial c (A.mulVec x) =
       cartesianOrbitalFunction radial (A.transpose.mulVec c) x := by
   unfold cartesianOrbitalFunction
-  rw [hradial, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+  rw [hradial, dotProduct_comm (A.transpose.mulVec c) x, Matrix.dotProduct_transpose_mulVec]
 
 /-- The vector rotation acts on the coefficients of the p-orbital subspace. -/
 theorem cartesianOrbitalFunction_rotation (radial : (Fin 3 → ℂ) → ℂ)
