@@ -108,7 +108,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  congr 1
+  apply congrArg (fun z : ℂ =>
+    (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
+      (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) * z)
   apply intervalIntegral.integral_congr
   intro radius _
   dsimp only
@@ -142,7 +144,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  congr 1
+  apply congrArg (fun z : ℂ =>
+    (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
+      (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) * z)
   apply intervalIntegral.integral_congr
   intro radius _
   dsimp only
