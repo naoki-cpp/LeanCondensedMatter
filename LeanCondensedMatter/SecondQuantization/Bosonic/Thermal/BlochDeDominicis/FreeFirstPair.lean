@@ -111,7 +111,9 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
       _ = P + R := by
         dsimp [P, R]
         unfold grandCanonicalGibbsExpectation
-        rw [LinearMap.comp_add, Finsupp.tsumTrace_add hPmem hRmem, add_div]
+        have htrace := Finsupp.tsumTrace_add hPmem hRmem
+        simp only [Module.End.mul_eq_comp] at htrace
+        rw [LinearMap.comp_add, htrace, add_div]
   have hkms : E = C.kmsFactor (fun i => ε i - μ) β * R := by
     change grandCanonicalGibbsExpectation ε β μ (C.operator.comp (orderedProduct l)) =
       C.kmsFactor (fun i => ε i - μ) β *
