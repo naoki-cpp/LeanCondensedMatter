@@ -365,7 +365,9 @@ spacing and ℏ, though Hermiticity itself requires no positivity.
 
 The common `QuantumTheory.ConservationLaw.dipoleDerivative` is the Heisenberg
 derivative of a symmetrized position–observable dipole, with its decomposition
-obtained from the existing symmetric-product commutator rule.
+obtained from the existing symmetric-product commutator rule. A source-free flux
+requires the source to factor through differential tests; only a representation
+of the full evolution gives the corresponding coordinate current.
 `QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct` lifts it through
 any linear observable realization (including the bounded one-body lift), forming the
 symmetric products **before** second quantization. The earlier momentum
