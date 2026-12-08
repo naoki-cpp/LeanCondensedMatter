@@ -43,7 +43,8 @@ def spinfulGeometry {Site E : Type*} (geometry : LatticeGeometry Site E) :
 noncomputable def internalOneBodyLinear
     {Site : Type*} [Fintype Site] :
     InternalSpace.PauliMatrix →ₗ[ℂ]
-      ((SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ)) := (Finsupp.siteMatrixLinear spinfulSite).comp (LinearMap.pi fun _ : Site => LinearMap.id)
+      ((SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ)) :=
+  (Finsupp.siteMatrixLinear spinfulSite).comp (LinearMap.pi fun _ : Site => LinearMap.id)
 
 variable {Site : Type*} [Fintype Site]
 
