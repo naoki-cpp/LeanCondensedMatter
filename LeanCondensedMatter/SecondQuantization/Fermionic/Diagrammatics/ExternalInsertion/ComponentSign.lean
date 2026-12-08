@@ -163,10 +163,8 @@ theorem externalPartitionSourceSign_eq_one_of_separated
       (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
     externalPartitionSourceSign π = 1 := by
   classical
-  let shuffle := π.shuffleOfIncreasingOrder
   have hInv (B C : π.parts) (hne : B ≠ C) :
-      Even (shuffle.blockInversionCount B C) := by
-    change Even (π.shuffleOfIncreasingOrder.blockInversionCount B C)
+      Even (π.shuffleOfIncreasingOrder.blockInversionCount B C) := by
     rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
     apply Finset.even_sum
     intro x hx
@@ -180,7 +178,8 @@ theorem externalPartitionSourceSign_eq_one_of_separated
           _ = _ := by simp
       rw [hc]
       exact heven C
-  have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
+  have hEven : Even (π.shuffleOfIncreasingOrder.orderedBlockInversionCount
+      (Fintype.equivFin π.parts)) := by
     unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
     apply Finset.even_sum
     intro BC hBC
@@ -190,8 +189,6 @@ theorem externalPartitionSourceSign_eq_one_of_separated
     · rw [ite_eq_right h]
       decide
   unfold externalPartitionSourceSign externalPartitionOrderSign
-  change (Common.Statistics.fermion.zetaInt : ℂ) ^
-    shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
   rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
     neg_one_pow_eq_ite, ite_eq_left hEven]
 

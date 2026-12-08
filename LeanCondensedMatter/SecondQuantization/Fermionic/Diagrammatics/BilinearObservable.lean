@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
@@ -369,28 +368,6 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
-/-- Vacuum normalization with four external slots, expressed in the ambient
-subset-moment API. -/
-private theorem observableFullSubsetMoment_eq_vacuumFree
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ) :
-    externalSubsetMomentSeries (E := 2) ε β g labels times Finset.univ =
-      vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g labels times := by
-  have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
-  have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
-  simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
-  let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
-    Finset.evenOrderIso (α := Fin 4) Finset.univ heven
-  have hidx (e : Fin 4) : (o e).1 = e :=
-    Combinatorics.evenOrderIso_univ_apply heven (by decide) e
-  have hl : Finset.restrictEvenOrder labels Finset.univ heven = labels := by
-    funext e
-    exact congrArg labels (hidx e)
-  have ht : Finset.restrictEvenOrder times Finset.univ heven = times := by
-    funext e
-    exact congrArg times (hidx e)
-  exact congrArg₂ (vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g) hl ht
-
 /-- Fixed-index normalized single-observable moment, in the effective-dispersion
 two-external-leg diagram series. For two external legs, vacuum-free and
 fully externally connected diagrams coincide. -/
@@ -408,9 +385,9 @@ private theorem observableSubsetConnected_pair
       connectedExternalInsertionDysonSeries (K := 1) ε β g
         (fun e => labels (if e = 0 then a else b))
         (fun e => times (if e = 0 then a else b)) := by
-  refine externalSubsetConnectedDiagramSeries_eq_of_enumeration (E := 2)
+  refine (externalSubsetSeries_eq_of_enumeration (E := 2)
     ε β g labels times (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
-    (fun e => if e = 0 then a else b) ?_ ?_
+    (fun e => if e = 0 then a else b) ?_ ?_).2
   · intro x y h
     fin_cases x <;> fin_cases y <;> simp_all
   · intro e
@@ -437,8 +414,11 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
   let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
     PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
-  rw [← observableFullSubsetMoment_eq_vacuumFree,
-    externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
+  have hm := (externalSubsetSeries_eq_of_enumeration (E := 2) ε β g
+    (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
+    (S := Finset.univ) (K := 2) (by decide) (by decide) id strictMono_id
+    (fun _ => Finset.mem_univ _)).1
+  rw [← hm, externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
     externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
   change (∑ π, F π) - _ = ∑ π ∈ Finset.univ.erase observablePairPartition, F π
   have hsplit : F observablePairPartition =
