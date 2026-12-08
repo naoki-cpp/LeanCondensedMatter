@@ -288,7 +288,9 @@ private theorem ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg
   let iso : Fin (2 * (2 * (interactionSector C.1).card + d.externalPairCount C)) ≃o
       Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2)) :=
     { toEquiv := c
-      map_rel_iff' := fun {a b} => hc.le_iff_le }
+      map_rel_iff' := by
+        intro a b
+        exact hc.le_iff_le }
   have hp : c p = finCongr h p := Fin.ext (Fin.coe_orderIso_apply iso p)
   rw [← hp]
   exact (hbridge p).symm
