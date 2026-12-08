@@ -42,7 +42,6 @@ theorem zetaCommutator_eq {A : Type*} [Ring A] [Algebra R A]
   rfl
 
 /-- Evaluation of the generic fixed-sign bracket on R-linear endomorphisms. -/
-@[simp]
 theorem zetaCommutator_apply {V : Type*} [AddCommGroup V] [Module R V]
     (ζ : R) (A B : V →ₗ[R] V) (v : V) :
     zetaCommutator ζ A B v = A (B v) - ζ • B (A v) := by

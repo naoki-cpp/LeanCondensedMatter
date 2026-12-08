@@ -35,7 +35,6 @@ theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
     symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) :=
   rfl
 
-@[simp]
 theorem symmetrizedProduct_apply {W : Type*} [AddCommGroup W] [Module K W]
     (A B : W →ₗ[K] W) (v : W) :
     symmetrizedProduct (K := K) A B v = (1 / 2 : K) • (A (B v) + B (A v)) :=
