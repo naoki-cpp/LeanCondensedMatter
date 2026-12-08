@@ -78,7 +78,7 @@ theorem orbitalDoubleCommutator_eq_polynomial (axis : Fin 3) (c₁ c₂ : ℝ)
     orbitalDoubleCommutator axis c₁ c₂ k = orbitalPolynomial axis c₁ c₂ k := by
   fin_cases axis <;>
     simp [orbitalDoubleCommutator, orbitalHamiltonian,
-      QuantumTheory.cartesianRotationGenerator,
+      QuantumTheory.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply, Pi.single_apply,
       orbitalPolynomial, Matrix.trace, Fin.sum_univ_three] <;> ring
 
 /-- Exact fourth-moment cubature for coordinate-even homogeneous quartics.
