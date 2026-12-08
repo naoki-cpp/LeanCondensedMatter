@@ -367,9 +367,9 @@ theorem ExternalInsertionDiagram.vertexDiagramLegEquiv_vertex {S : Finset (Fin N
     (i : Fin (2 * (2 * S.card + E))) :
     (d.vertexDiagramLegEquiv i).1.1 = externalInsertionVertexOfLeg i := by
   obtain ⟨l, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective i
-  rcases l with a | ⟨v, k⟩
-  · simp [vertexDiagramLegEquiv, externalInsertionCombinedLegEquiv, externalInsertionVertexOfLeg]
-  · simp [vertexDiagramLegEquiv, externalInsertionCombinedLegEquiv, externalInsertionVertexOfLeg]
+  rcases l with a | ⟨v, k⟩ <;>
+    simp only [vertexDiagramLegEquiv, Equiv.trans_apply, Equiv.apply_symm_apply,
+      externalInsertionVertexOfLeg] <;> rfl
 
 /-- The pairing of the vertex diagram is exactly the transported quartic pairing. -/
 theorem ExternalInsertionDiagram.vertexDiagram_pairing {S : Finset (Fin N)}
@@ -415,9 +415,9 @@ theorem ExternalInsertionDiagram.vertexDiagram_componentPartition {S : Finset (F
   rw [D.vertexGraph.mem_componentBlockOn, d.vertexGraph.mem_componentBlock]
   constructor
   · rintro ⟨hx, hreach⟩
-    exact (SimpleGraph.Iso.reachable_iff (φ := φ) (u := x) (v := v)).mpr hreach
+    exact (SimpleGraph.Iso.reachable_iff (φ := φ) (u := x) (v := v)).mp hreach
   · intro hreach
-    exact ⟨Finset.mem_univ _, (SimpleGraph.Iso.reachable_iff (φ := φ)).mp hreach⟩
+    exact ⟨Finset.mem_univ _, (SimpleGraph.Iso.reachable_iff (φ := φ) (u := x) (v := v)).mpr hreach⟩
 
 /-- The component decomposition of an external-insertion diagram is the
 ordinary vertex-diagram decomposition with the sector-label constraint.
