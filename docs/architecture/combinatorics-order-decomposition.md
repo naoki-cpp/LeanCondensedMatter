@@ -124,7 +124,7 @@ an aggregate entry point rather than a dependency of these foundational consumer
 
 `PerfectPairing.Core` owns normalized pairs of `PairingOn` on finite linear orders, including
 membership preservation and reflection under partner-intertwining order embeddings.
-`PerfectPairing.PairEndpoints` owns the induced embeddings of normalized pairs and their image
+`PerfectPairing.Core` owns the induced embeddings of normalized pairs and their image
 characterization. `PerfectPairing.Crossing` owns preservation and reflection of crossings under
 these embeddings.
 
@@ -141,7 +141,7 @@ arbitrary position equivalences, as well as the first pair containing position z
 pair structure. `eraseZeroPairEmbedding` maps both endpoints back to ambient positions;
 `pairs_erase_firstPair_eq_image` identifies all ambient pairs other than the first pair with the
 image of the smaller pairing's pairs. Its membership proofs reuse the core order-embedding law
-and endpoint separation from `PerfectPairing.PairEndpoints`. Inverse-coordinate proofs remain
+and endpoint separation from `PerfectPairing.Core`. Inverse-coordinate proofs remain
 private to that owner.
 
 `FiniteIndex.DeletedPositions` also supplies the sum equivalence separating the two removed
