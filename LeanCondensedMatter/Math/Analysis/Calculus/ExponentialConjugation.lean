@@ -15,13 +15,15 @@ open scoped Topology
 
 noncomputable section
 
-variable {A B : Type*}
-variable [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
-variable [NormedRing B] [NormedAlgebra ℝ B] [CompleteSpace B]
+section ScalarField
 
-/-- Exponential conjugation solves the commutator evolution equation. -/
-theorem hasDerivAt_exp_conjugate (a b : A) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => exp (s • a) * b * exp (-(s • a)))
+variable {𝕜 A : Type*} [RCLike 𝕜]
+variable [NormedRing A] [NormedAlgebra 𝕜 A] [CompleteSpace A]
+
+/-- Exponential conjugation solves the commutator evolution equation for real or complex
+source parameters, without a coordinate basis. -/
+theorem hasDerivAt_exp_conjugate (a b : A) (t : 𝕜) :
+    HasDerivAt (fun s : 𝕜 => exp (s • a) * b * exp (-(s • a)))
       (a * (exp (t • a) * b * exp (-(t • a))) -
         (exp (t • a) * b * exp (-(t • a))) * a) t := by
   have hc : Commute a (exp (-(t • a))) :=
@@ -32,6 +34,12 @@ theorem hasDerivAt_exp_conjugate (a b : A) (t : ℝ) :
   convert h using 1
   rw [neg_mul, hc.eq]
   noncomm_ring
+
+end ScalarField
+
+variable {A B : Type*}
+variable [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+variable [NormedRing B] [NormedAlgebra ℝ B] [CompleteSpace B]
 
 /-- Intertwining commutators with fixed generators implies intertwining their exponential
 conjugations. This applies to continuous realizations of Lie algebra homomorphisms. -/
