@@ -2,7 +2,7 @@ import Mathlib.Algebra.Lie.Sl2
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
-import Mathlib.Tactic.Omega
+import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -13,7 +13,7 @@ set_option linter.style.header false
 Use Mathlib's `IsSl2Triple` and `HasPrimitiveVectorWith` directly, with the
 dimensionless conventions h = 2 J_z/ℏ, e = J_+/ℏ, f = J_-/ℏ.
 The highest weight n = 2j is a natural number in a finite-dimensional
-nontrivial highest-weight representation by Mathlib's
+highest-weight representation by Mathlib's
 `HasPrimitiveVectorWith.exists_nat`. Its lowering chain has n+1 distinct
 weights; Mathlib's `pow_toEnd_f_eq_zero_of_eq_nat` gives the endpoint under
 the finite-dimensional hypothesis.
@@ -86,9 +86,7 @@ theorem casimir_apply_highestWeight {n : ℕ}
           (((k : ℂ) + 1) * ((n : ℂ) - (k : ℂ))) • ((F ^ k) v) := by
         simpa only [Nat.cast_add, Nat.cast_one] using P.lie_e_pow_succ_toEnd_f k
       rw [he, map_smul, ← Module.End.mul_apply, ← pow_succ']
-      push_cast
-      congr 1
-      ring
+      congr 1 <;> push_cast <;> ring
   change ((1 / 4 : ℂ) • H ^ 2 + (1 / 2 : ℂ) • H + F * E) ((F ^ k) v) = _
   simp only [LinearMap.add_apply, LinearMap.smul_apply, pow_two, Module.End.mul_apply,
     hfe, hh, map_smul, smul_smul]
