@@ -177,13 +177,18 @@ theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
   let G := cartesianRotationGenerator (R := ℂ) axis
   have hcube : G * (G * G) = -G :=
     crossProduct_matrix_cube (Pi.single axis 1) (by rw [single_one_dotProduct]; simp)
-  let +nondep : NormedAlgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) :=
-    .restrictScalars ℝ ℂ _
-  have h := NormedSpace.exp_smul_of_mul_cube_eq_neg G hcube t
-  change NormedSpace.exp ((t : ℂ) • G) =
-    1 + (Real.sin t : ℂ) • G + ((1 - Real.cos t : ℝ) : ℂ) • (G * G) at h
-  rw [Complex.ofReal_sub, Complex.ofReal_one] at h
-  exact h.symm
+  let A := Matrix (Fin 3) (Fin 3) ℂ
+  let B := RestrictScalars ℝ ℂ A
+  let e : B ≃+* A := RestrictScalars.ringEquiv ℝ ℂ A
+  have h := NormedSpace.exp_smul_of_mul_cube_eq_neg (A := B) (e.symm G)
+    (by apply e.injective; simpa only [map_mul, map_neg, e.apply_symm_apply] using hcube) t
+  have he : ∀ (r : ℝ) (x : B), e (r • x) = (r : ℂ) • e x :=
+    fun r x => RestrictScalars.ringEquiv_map_smul r x
+  have hexp (x : B) : e (NormedSpace.exp x) = NormedSpace.exp (e x) := rfl
+  have h' := congrArg e h
+  simp only [hexp, map_add, map_one, he, map_mul, e.apply_symm_apply,
+    Complex.ofReal_sub, Complex.ofReal_one] at h'
+  exact h'.symm
 
 open scoped Matrix.Norms.L2Operator in
 /-- The physical generator of the Cartesian exponential action. -/
