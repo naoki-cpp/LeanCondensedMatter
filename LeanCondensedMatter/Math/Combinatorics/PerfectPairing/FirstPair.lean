@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions
 import Mathlib.Logic.Equiv.Fin.Basic
