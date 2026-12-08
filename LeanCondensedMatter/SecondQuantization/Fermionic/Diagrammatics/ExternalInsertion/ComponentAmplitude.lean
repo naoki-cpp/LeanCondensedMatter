@@ -109,7 +109,6 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       Int.cast_neg, Int.cast_one]
   rw [hsign, mul_assoc]
   apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
-  simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq_flat]
   let pairing := d.pairingInMixedOrder externalTime σ
   let localPairing := fun B : d.vertexGraph.componentPartition.parts =>
     (d.componentOrderedDiagram B).pairingInMixedOrder
@@ -201,12 +200,6 @@ private theorem ExternalInsertionWickDiagram.mixedAtomicOrderSign_mul_mixedPairi
     externalInsertionMixedAtomicOrderSign
       (d.componentExternalTime externalTime B)
       (d.componentInteractionTime σ B)
-  let localValue : d.vertexGraph.componentPartition.parts → ℂ := fun B =>
-    ExternalInsertionWickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
-      (d.componentExternalTime externalTime B)
-      (d.componentInteractionTime σ B)
-  let relativeSign : ℂ :=
-    ((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)
   have hglobalUnits :
       Equiv.Perm.sign
           (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) =
@@ -220,26 +213,18 @@ private theorem ExternalInsertionWickDiagram.mixedAtomicOrderSign_mul_mixedPairi
       mul_assoc, Int.units_mul_self, mul_one]
   have hglobal :
       externalInsertionMixedAtomicOrderSign externalTime σ =
-        relativeSign * ∏ B, localSign B := by
-    have h := congrArg (fun u : ℤˣ => (((u : ℤ) : ℂ))) hglobalUnits
-    simpa only [externalInsertionMixedAtomicOrderSign, relativeSign, localSign,
-      Units.val_mul, Units.coe_prod, Int.cast_mul, Int.cast_prod] using h
-  have hlocal :
-      relativeSign * d.mixedPairingValue ε β externalTime σ =
-        componentExternalOrderSign d blockOrder * ∏ B, localValue B :=
-    d.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components
-      ε β externalTime σ blockOrder
-  change externalInsertionMixedAtomicOrderSign externalTime σ *
-      d.mixedPairingValue ε β externalTime σ =
-    componentExternalOrderSign d blockOrder *
-      ∏ B, localSign B * localValue B
+        (((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)) *
+          ∏ B, localSign B := by
+    simpa only [externalInsertionMixedAtomicOrderSign, localSign,
+      Units.val_mul, Units.coe_prod, Int.cast_mul, Int.cast_prod] using
+      congrArg (fun u : ℤˣ => (((u : ℤ) : ℂ))) hglobalUnits
   calc
     _ = (∏ B, localSign B) *
-        (relativeSign * d.mixedPairingValue ε β externalTime σ) := by
-      rw [hglobal]
-      ring
+        ((((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)) *
+          d.mixedPairingValue ε β externalTime σ) := by rw [hglobal]; ring
     _ = _ := by
-      rw [hlocal, Finset.prod_mul_distrib]
+      rw [d.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components
+        ε β externalTime σ blockOrder, Finset.prod_mul_distrib]
       ring
 
 /-- The Dyson-signed fixed-time amplitude factors into the fixed external regrouping sign and the

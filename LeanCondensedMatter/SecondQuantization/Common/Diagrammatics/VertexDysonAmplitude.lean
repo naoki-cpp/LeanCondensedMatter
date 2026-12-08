@@ -9,8 +9,8 @@ set_option linter.style.header false
 # Ordered vertex evaluations and Dyson amplitudes
 
 The scalar vertex evolution and local field contraction are independent inputs.
-Ordered evaluations factor with a residual crossing-parity weight for arbitrary local leg types.
-Even local legs give the unsigned factorization used by the integrated Dyson amplitude.
+Ordered evaluations factor with a residual crossing-parity weight; even leg types
+allow the unsigned integrated factorization.
 -/
 
 namespace SecondQuantization
@@ -18,32 +18,17 @@ namespace Common
 
 open Combinatorics
 
-/-- Evaluate a vertex diagram in any linearly ordered coordinate system for its intrinsic legs.
-The chosen order controls crossings and the orientation of the pair kernel, independently of
-the representation of the vertices or the local leg types. -/
-noncomputable def vertexPairingEvaluation
-    {α Label Field Position : Type*} {Leg : Label → Type*}
-    [Fintype Position] [LinearOrder Position]
-    (s : Statistics) (kernel : Field → Field → ℂ)
-    {S : Finset α} (d : VertexDiagram Leg S)
-    (order : Position ≃ (Σ v : ↥S, Leg (d.vertexLabel v)))
-    (field : Position → Field) : ℂ :=
-  let p := d.pairing.transport order
-  p.evaluation (p.weight s) (fun a b => kernel (field a) (field b))
-
 /-- Evaluate an ordered vertex diagram using fields attached to each local leg and vertex time. -/
 noncomputable def orderedVertexPairingEvaluation {α Label Field : Type*} {Leg : Label → Type*}
     [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
     (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
     {S : Finset α} (d : VertexDiagram Leg S) {k : ℕ} (order : Fin k ≃ ↥S)
     (τ : Fin k → ℝ) : ℂ :=
-  vertexPairingEvaluation s kernel d (VertexDiagram.orderedLegEquiv d.vertexLabel order)
-    (fun a => field _ a.2 (τ a.1))
+  let p := ((VertexDiagram.orderedDataEquiv order) d).2
+  p.evaluation (p.weight s) (fun a b =>
+    kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
 
-/-- Ordered pairing evaluations factor after cancellation of the residual exchange weight.
-The residual exponent may be any representative of the inter-component crossing parity.
-In particular, the actual inter-component crossing count always works by
-`VertexDiagram.orderedData_crossingCount_eq_sum_components_add_inter`. -/
+/-- Ordered evaluations factor after cancellation of a residual crossing-parity weight. -/
 theorem pow_mul_orderedVertexPairingEvaluation_eq_prod_components
     {α Label Field : Type*} [DecidableEq α] {Leg : Label → Type*}
     [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
@@ -63,7 +48,7 @@ theorem pow_mul_orderedVertexPairingEvaluation_eq_prod_components
         orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2)
           (orders B) (fun i => τ (shuffle.slotEquiv ⟨B, i⟩)) := by
   classical
-  unfold orderedVertexPairingEvaluation vertexPairingEvaluation
+  unfold orderedVertexPairingEvaluation
   have hcast {a b : Label} (h : a = b) (l : Leg a) (t : ℝ) :
       field b (Equiv.cast (congrArg Leg h) l) t = field a l t := by
     subst b
