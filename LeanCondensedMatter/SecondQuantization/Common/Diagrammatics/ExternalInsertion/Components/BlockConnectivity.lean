@@ -294,23 +294,25 @@ theorem ExternalInsertionBlockLayout.physicalComponentCanonicalPairing_eq_local
     ⟨d.vertexGraph.componentBlock (Sum.inl e),
       d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
   let T := layout.physicalComponentLegEquiv S F hconnected e
-  let P := d.pairing.restrictAlongEquiv (d.legInComponent C.1)
-    (d.legInComponent_partner_iff C.1) T
   change (d.restrictComponent C).pairing.transport
       ((d.componentBlockLegEquiv C).symm.trans T).symm =
       (F B).pairing
-  have htransport : (d.restrictComponent C).pairing.transport
-      ((d.componentBlockLegEquiv C).symm.trans T).symm = P := by
-    simpa [d.restrictComponent_pairing, P] using
-      (d.pairing.restrictAlongEquiv_change_coordinates
-        (d.legInComponent C.1) (d.legInComponent_partner_iff C.1)
-        (d.componentBlockLegEquiv C) T)
-  rw [htransport]
-  dsimp only [P]
-  apply PairingOn.restrictAlongEquiv_eq
+  apply PairingOn.ext
+  apply Equiv.ext
   intro i
-  simpa only [T, layout.physicalComponentLegEquiv_symm_val] using
-    (layout.assembleDiagram_partner S F B i)
+  apply T.symm.injective
+  apply Subtype.ext
+  rw [PairingOn.transport_partner]
+  change (T.symm (T ((d.componentBlockLegEquiv C).symm
+    ((d.restrictComponent C).pairing.partner ((d.componentBlockLegEquiv C) (T.symm i)))))).1 =
+      (T.symm ((F B).pairing.partner i)).1
+  rw [Equiv.symm_apply_apply]
+  change d.componentDiagramLeg C
+    ((d.restrictComponent C).pairing.partner ((d.componentBlockLegEquiv C) (T.symm i))) = _
+  rw [d.componentDiagramLeg_restrictComponent_pairing_partner]
+  simpa only [ExternalInsertionDiagram.componentDiagramLeg, Equiv.symm_apply_apply,
+    T, layout.physicalComponentLegEquiv_symm_val] using
+      layout.assembleDiagram_partner S F B i
 
 /-- The local external-pair parameter of an actual assembled graph component
 is the half-cardinality of its assigned source-partition block. This closes
