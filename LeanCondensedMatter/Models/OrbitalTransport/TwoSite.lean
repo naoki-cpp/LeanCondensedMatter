@@ -1,11 +1,13 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum
+import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.Transport.Reciprocity.Kubo
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
@@ -59,64 +61,49 @@ noncomputable def hopping (t : ℝ) : OrbitalMatrix :=
 noncomputable def hamiltonian (Δ t : ℝ) : OrbitalMatrix :=
   crystalField Δ + hopping t
 
-/-- Local `L_z` at site zero in units `ℏ = 1`. -/
-def orbitalZZero : OrbitalMatrix :=
-  !![0, -Complex.I, 0, 0;
-     Complex.I, 0, 0, 0;
-     0, 0, 0, 0;
-     0, 0, 0, 0]
+private abbrev siteOrbitalBasis : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
 
-/-- Local `L_z` at site one in units `ℏ = 1`. -/
-def orbitalZOne : OrbitalMatrix :=
-  !![0, 0, 0, 0;
-     0, 0, 0, 0;
-     0, 0, 0, -Complex.I;
-     0, 0, Complex.I, 0]
+/-- Site-local angular momentum is the site projector tensor the shared
+full-angle planar orbital observable, in the existing four-state basis. -/
+def localOrbitalMoment (site : Fin 2) : OrbitalMatrix :=
+  Matrix.reindex siteOrbitalBasis siteOrbitalBasis
+    (Matrix.kronecker
+      (fun i j : Fin 2 => if i = site ∧ j = site then (1 : ℂ) else 0)
+      QuantumTheory.planarOrbitalMatrix)
 
-/-- Rotate the real orbital basis at one site while leaving the other site unchanged.
-The columns are the coefficients of the pulled-back coordinate functions
-`p_x(R_{-θ} x)` and `p_y(R_{-θ} x)`; hence this is the full-angle orbital
-representation, not the half-angle spin representation. -/
+private theorem localOrbitalMoment_apply (site : Fin 2) (i j : Fin 4) :
+    localOrbitalMoment site i j =
+      if (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site then
+        QuantumTheory.planarOrbitalMatrix (siteOrbitalBasis.symm i).2 (siteOrbitalBasis.symm j).2
+      else 0 := by
+  change (if (siteOrbitalBasis.symm i).1 = site ∧
+      (siteOrbitalBasis.symm j).1 = site then (1 : ℂ) else 0) *
+    QuantumTheory.planarOrbitalMatrix (siteOrbitalBasis.symm i).2 (siteOrbitalBasis.symm j).2 = _
+  split <;> simp
+
+/-- Rotate the selected site by the common full-angle spatial rotation, acting
+as the identity on the other site. -/
 noncomputable def localOrbitalRotation (site : Fin 2) (θ : ℝ) : OrbitalMatrix :=
-  let a := QuantumMechanics.SingleParticle.inversePlanarRotation θ (1, 0)
-  let b := QuantumMechanics.SingleParticle.inversePlanarRotation θ (0, 1)
-  if site = 0 then
-    !![(a.1 : ℂ), (a.2 : ℂ), 0, 0;
-       (b.1 : ℂ), (b.2 : ℂ), 0, 0;
-       0, 0, 1, 0;
-       0, 0, 0, 1]
-  else
-    !![1, 0, 0, 0;
-       0, 1, 0, 0;
-       0, 0, (a.1 : ℂ), (a.2 : ℂ);
-       0, 0, (b.1 : ℂ), (b.2 : ℂ)]
+  fun i j =>
+    if (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site then
+      QuantumTheory.cartesianRotation 2 θ (siteOrbitalBasis.symm i).2.castSucc
+        (siteOrbitalBasis.symm j).2.castSucc
+    else (1 : OrbitalMatrix) i j
 
-/-- The local orbital moments used in the continuity and reciprocity model are
-the infinitesimal generators of rotations of its real orbital basis (`ℏ = 1`).
-This is an internal orbital representation, not a claim about the full spatial
-angular momentum of a hopping electron. -/
+/-- The generator of the local orbital rotation is the site-local moment.
+The derivative of the inactive block vanishes, and the active block is
+identified by the shared Cartesian rotation theorem. -/
 theorem localOrbitalRotation_generator (site : Fin 2) :
-    (fun i j => Complex.I * deriv (fun θ : ℝ => localOrbitalRotation site θ i j) 0)
-      = (if site = 0 then orbitalZZero else orbitalZOne) := by
-  let D₁ := Complex.ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ)
-  let D₂ := Complex.ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)
-  have h₁ (x : ℝ × ℝ) :
-      deriv (fun θ : ℝ =>
-        ((QuantumMechanics.SingleParticle.inversePlanarRotation θ x).1 : ℂ)) 0 =
-        (x.2 : ℂ) := by
-    have h := QuantumMechanics.SingleParticle.hasDerivAt_planarRotationPullback_zero
-      D₁ x D₁ D₁.hasFDerivAt 1
-    simpa [D₁] using h.deriv
-  have h₂ (x : ℝ × ℝ) :
-      deriv (fun θ : ℝ =>
-        ((QuantumMechanics.SingleParticle.inversePlanarRotation θ x).2 : ℂ)) 0 =
-        -(x.1 : ℂ) := by
-    have h := QuantumMechanics.SingleParticle.hasDerivAt_planarRotationPullback_zero
-      D₂ x D₂ D₂.hasFDerivAt 1
-    simpa [D₂] using h.deriv
-  fin_cases site <;>
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [localOrbitalRotation, orbitalZZero, orbitalZOne, h₁, h₂]
+    (fun i j => QuantumTheory.rotationGenerator 1 (fun θ => localOrbitalRotation site θ i j))
+      = localOrbitalMoment site := by
+  ext i j
+  change QuantumTheory.rotationGenerator 1 (fun θ => localOrbitalRotation site θ i j) =
+    localOrbitalMoment site i j
+  rw [localOrbitalMoment_apply]
+  by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
+  · simp only [localOrbitalRotation, if_pos h]
+    exact (QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator _ _).symm
+  · simp [localOrbitalRotation, h, QuantumTheory.rotationGenerator]
 
 /-- Charge within the left two-orbital site, with q=1. -/
 def chargeProjectorZero : OrbitalMatrix :=
@@ -131,36 +118,37 @@ noncomputable def localTorque (Δ : ℝ) (L : OrbitalMatrix) : OrbitalMatrix :=
 
 /-- Outgoing orbital bond flux from site zero to site one. -/
 noncomputable def bondFluxZeroToOne (t : ℝ) : OrbitalMatrix :=
-  -Complex.I • (hopping t * orbitalZZero - orbitalZZero * hopping t)
+  -Complex.I • (hopping t * (localOrbitalMoment 0) - (localOrbitalMoment 0) * hopping t)
 
 /-- Outgoing orbital bond flux from site one to site zero. -/
 noncomputable def bondFluxOneToZero (t : ℝ) : OrbitalMatrix :=
-  -Complex.I • (hopping t * orbitalZOne - orbitalZOne * hopping t)
+  -Complex.I • (hopping t * (localOrbitalMoment 1) - (localOrbitalMoment 1) * hopping t)
 
 /-- The hopping does not change the total internal orbital moment. -/
 theorem hopping_commutes_totalOrbital (t : ℝ) :
-    hopping t * (orbitalZZero + orbitalZOne) =
-      (orbitalZZero + orbitalZOne) * hopping t := by
+    hopping t * ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
+      ((localOrbitalMoment 0) + (localOrbitalMoment 1)) * hopping t := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [hopping, orbitalZZero, orbitalZOne, Matrix.mul_apply,
+    simp [hopping, localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
+      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY, Matrix.mul_apply,
       Fin.sum_univ_four] <;> ring
 
 /-- The two oriented bond fluxes are antisymmetric. -/
 theorem bondFluxOneToZero_eq_neg (t : ℝ) :
     bondFluxOneToZero t = -bondFluxZeroToOne t := by
   have hsum :
-      (hopping t * orbitalZZero - orbitalZZero * hopping t) +
-        (hopping t * orbitalZOne - orbitalZOne * hopping t) = 0 := by
+      (hopping t * (localOrbitalMoment 0) - (localOrbitalMoment 0) * hopping t) +
+        (hopping t * (localOrbitalMoment 1) - (localOrbitalMoment 1) * hopping t) = 0 := by
     calc
-      _ = hopping t * (orbitalZZero + orbitalZOne) -
-            (orbitalZZero + orbitalZOne) * hopping t := by
+      _ = hopping t * ((localOrbitalMoment 0) + (localOrbitalMoment 1)) -
+            ((localOrbitalMoment 0) + (localOrbitalMoment 1)) * hopping t := by
               rw [mul_add, add_mul]
               abel
       _ = 0 := sub_eq_zero.mpr (hopping_commutes_totalOrbital t)
   have hcomm :
-      hopping t * orbitalZOne - orbitalZOne * hopping t =
-        -(hopping t * orbitalZZero - orbitalZZero * hopping t) :=
+      hopping t * (localOrbitalMoment 1) - (localOrbitalMoment 1) * hopping t =
+        -(hopping t * (localOrbitalMoment 0) - (localOrbitalMoment 0) * hopping t) :=
     eq_neg_of_add_eq_zero_right hsum
   unfold bondFluxOneToZero bondFluxZeroToOne
   rw [hcomm]
@@ -168,36 +156,37 @@ theorem bondFluxOneToZero_eq_neg (t : ℝ) :
 
 /-- Site-zero local orbital balance: derivative + outgoing flux = local torque. -/
 theorem continuity_zero (Δ t : ℝ) :
-    Complex.I • (hamiltonian Δ t * orbitalZZero -
-        orbitalZZero * hamiltonian Δ t) +
-      bondFluxZeroToOne t = localTorque Δ orbitalZZero := by
+    Complex.I • (hamiltonian Δ t * (localOrbitalMoment 0) -
+        (localOrbitalMoment 0) * hamiltonian Δ t) +
+      bondFluxZeroToOne t = localTorque Δ (localOrbitalMoment 0) := by
   unfold hamiltonian bondFluxZeroToOne localTorque
   simp only [add_mul, mul_add]
   module
 
 /-- Site-one local orbital balance: derivative + outgoing flux = local torque. -/
 theorem continuity_one (Δ t : ℝ) :
-    Complex.I • (hamiltonian Δ t * orbitalZOne -
-        orbitalZOne * hamiltonian Δ t) +
-      bondFluxOneToZero t = localTorque Δ orbitalZOne := by
+    Complex.I • (hamiltonian Δ t * (localOrbitalMoment 1) -
+        (localOrbitalMoment 1) * hamiltonian Δ t) +
+      bondFluxOneToZero t = localTorque Δ (localOrbitalMoment 1) := by
   unfold hamiltonian bondFluxOneToZero localTorque
   simp only [add_mul, mul_add]
   module
 
 /-- Explicit crystal-field torque on site zero, with no spin-orbit coupling. -/
 theorem localTorque_zero_eq (Δ : ℝ) :
-    localTorque Δ orbitalZZero =
+    localTorque Δ (localOrbitalMoment 0) =
       !![0, 2 * (Δ : ℂ), 0, 0;
          2 * (Δ : ℂ), 0, 0, 0;
          0, 0, 0, 0;
          0, 0, 0, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [localTorque, crystalField, orbitalZZero] <;> ring_nf <;> simp
+    simp [localTorque, crystalField, localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
+      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY] <;> ring_nf <;> simp
 
 /-- In particular the site-zero torque is nonzero for nonzero splitting. -/
 theorem localTorque_zero_ne_zero (Δ : ℝ) (hΔ : Δ ≠ 0) :
-    localTorque Δ orbitalZZero ≠ 0 := by
+    localTorque Δ (localOrbitalMoment 0) ≠ 0 := by
   intro h
   rw [localTorque_zero_eq] at h
   have h01 := congrArg (fun M : OrbitalMatrix => M 0 1) h
@@ -209,9 +198,9 @@ theorem localTorque_zero_ne_zero (Δ : ℝ) (hΔ : Δ ≠ 0) :
 /-- Total orbital angular momentum changes only through the crystal-field
 torques; the bond flux cancels between the two sites. -/
 theorem totalOrbitalEvolution (Δ t : ℝ) :
-    Complex.I • (hamiltonian Δ t * (orbitalZZero + orbitalZOne) -
-      (orbitalZZero + orbitalZOne) * hamiltonian Δ t) =
-        localTorque Δ orbitalZZero + localTorque Δ orbitalZOne := by
+    Complex.I • (hamiltonian Δ t * ((localOrbitalMoment 0) + (localOrbitalMoment 1)) -
+      ((localOrbitalMoment 0) + (localOrbitalMoment 1)) * hamiltonian Δ t) =
+        localTorque Δ (localOrbitalMoment 0) + localTorque Δ (localOrbitalMoment 1) := by
   unfold hamiltonian localTorque
   rw [add_mul, mul_add, hopping_commutes_totalOrbital t]
   simp only [mul_add, add_mul, smul_add, smul_sub]
@@ -229,11 +218,12 @@ open scoped BigOperators
 separation). The orbital displacement is exactly the local orbital moment
 at site zero, not a product of two many-body operators. -/
 theorem orbitalDisplacement_eq :
-    LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero (orbitalZZero + orbitalZOne) =
-      orbitalZZero := by
+    LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
+      (localOrbitalMoment 0) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, orbitalZZero, orbitalZOne] <;> ring
+    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
+      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY] <;> ring
 
 /-- For the chosen site coordinate, the proper orbital current contains
 the onsite crystal-field torque in addition to the oriented bond transport.
@@ -241,8 +231,8 @@ For nonzero splitting the extra term is nonzero by `localTorque_zero_ne_zero`. -
 theorem properOrbitalCurrent_eq :
     ∀ Δ t : ℝ,
       QuantumTheory.ConservationLaw.properCurrent 1 (hamiltonian Δ t)
-        chargeProjectorZero (orbitalZZero + orbitalZOne) =
-      localTorque Δ orbitalZZero - bondFluxZeroToOne t := by
+        chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
+      localTorque Δ (localOrbitalMoment 0) - bondFluxZeroToOne t := by
   intro Δ t
   rw [QuantumTheory.ConservationLaw.properCurrent, orbitalDisplacement_eq]
   simp only [QuantumTheory.ConservationLaw.heisenbergEvolution_apply,
@@ -331,12 +321,13 @@ private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace
       intro a b
       fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]⟩
   else
-    ⟨matrixOperator orbitalZZero, by
+    ⟨matrixOperator (localOrbitalMoment 0), by
       apply IsSelfAdjoint.map matrixOperator
       apply Matrix.IsHermitian.isSelfAdjoint
       apply Matrix.IsHermitian.ext
       intro a b
-      fin_cases a <;> fin_cases b <;> simp [orbitalZZero]⟩
+      fin_cases a <;> fin_cases b <;> simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
+      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY]⟩
 
 private theorem displacement_reverse (i : Fin 2) :
     timeReversal.conjugateOperator (displacement i).1 =
@@ -348,11 +339,12 @@ private theorem displacement_reverse (i : Fin 2) :
       intro a b
       fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]
     simpa [displacement] using h
-  · have h : timeReversal.conjugateOperator (matrixOperator orbitalZZero) =
-        matrixOperator (-orbitalZZero) := by
+  · have h : timeReversal.conjugateOperator (matrixOperator (localOrbitalMoment 0)) =
+        matrixOperator (-(localOrbitalMoment 0)) := by
       apply conjugate_matrixOperator
       intro a b
-      fin_cases a <;> fin_cases b <;> simp [orbitalZZero]
+      fin_cases a <;> fin_cases b <;> simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
+      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY]
     simpa [displacement] using h
 
 /-- Stationarity and antiunitary invariance of the finite Gibbs density
