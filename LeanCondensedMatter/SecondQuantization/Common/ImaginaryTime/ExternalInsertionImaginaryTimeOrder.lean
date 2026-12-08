@@ -1242,10 +1242,18 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
         fin_cases e
         · change x ∈ [Sum.inl 0, Sum.inl 1] at hx
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-          rcases hx with rfl | rfl <;> decide
+          rcases hx with rfl | rfl
+          · change 0 ≤ 0 ∧ 0 < 2
+            decide
+          · change 0 ≤ 1 ∧ 1 < 2
+            decide
         · change x ∈ [Sum.inl 2, Sum.inl 3] at hx
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-          rcases hx with rfl | rfl <;> decide
+          rcases hx with rfl | rfl
+          · change 2 ≤ 2 ∧ 2 < 4
+            decide
+          · change 2 ≤ 3 ∧ 3 < 4
+            decide
     | inr v =>
         have hx' : x = Sum.inr v := by simpa [block, pairedExternalEventBlock] using hx
         subst x
