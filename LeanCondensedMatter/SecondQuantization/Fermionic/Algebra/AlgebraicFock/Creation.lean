@@ -57,8 +57,8 @@ theorem create_comp_add_swap (f g : 𝓗₁) :
 @[simp]
 theorem create_comp_self (f : 𝓗₁) :
     create 𝓗₁ f * create 𝓗₁ f = 0 := by
-  simpa only [create, AlgHom.toLinearMap_apply] using
-      ExteriorAlgebra.comp_ι_sq_zero (Algebra.lmul ℂ (AlgebraicFock 𝓗₁)) f
+  simpa only [create, LinearMap.comp_apply, AlgHom.toLinearMap_apply] using
+    ExteriorAlgebra.comp_ι_sq_zero (Algebra.lmul ℂ (AlgebraicFock 𝓗₁)) f
 
 end AlgebraicFock
 end Fermionic
