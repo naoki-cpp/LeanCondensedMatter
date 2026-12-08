@@ -239,8 +239,8 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
       T ext vac externalTime σ
   rw [hpairing]
-  have h := Common.BlochDeDominicis.PairingOn.evaluation_ofSplit_eq_positionInversions_mul
-    Common.Statistics.fermion depSplit localPairing x.2 kernel leftKernel rightKernel
+  have h := PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
+    (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num) depSplit localPairing x.2 kernel leftKernel rightKernel
     hleftMono hmono hleft hright
   have hinversions (i : Fin (2 * (2 * T.card + E))) :
       (∑ j : R, if depSplit (Sum.inr j) < depSplit (Sum.inl i) then 1 else 0 : ℕ) =

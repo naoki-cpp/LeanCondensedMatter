@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
-import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Analysis.FermiSurface
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -53,9 +53,8 @@ closed form below use the strict metallic regime, where the Fermi circle and rad
 nonzero. -/
 def upperBandFermiSurfaceDensityOfStates
     (hbar v m fermiEnergy : ℝ) : ℝ :=
-  momentumMeasurePrefactor hbar *
-    (2 * Real.pi * metallicFermiRadius v m fermiEnergy /
-      |radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy)|)
+  radialDensityOfStates2D hbar (metallicFermiRadius v m fermiEnergy)
+    (radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy))
 
 /-- In the strict metallic regime `|m| < ε_F`, the Fermi-circle Jacobian gives the single-cone
 upper-band DOS
@@ -91,7 +90,9 @@ theorem upperBandFermiSurfaceDensityOfStates_eq
     exact div_pos (mul_pos (sq_pos_of_ne_zero hv) hpFpos) hfermiPos
   have hfermiNe : fermiEnergy ≠ 0 := ne_of_gt hfermiPos
   have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-  unfold upperBandFermiSurfaceDensityOfStates momentumMeasurePrefactor
+  unfold upperBandFermiSurfaceDensityOfStates
+  rw [radialDensityOfStates2D_eq]
+  unfold momentumMeasurePrefactor
   rw [abs_of_pos hderivpos]
   unfold radialEnergyDerivative
   rw [energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
@@ -107,9 +108,9 @@ broadening. -/
 def zeroTemperatureRelaxationTimeLongitudinalConductivity
     (e hbar v m fermiEnergy : ℝ)
     (transportLifetime : PositiveTransportLifetime) : ℝ :=
-  e ^ 2 * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy *
-    isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy *
-      transportLifetime.lifetime
+  fermiSurfaceRelaxationTimeConductivity e
+    (upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy)
+    (isotropicFermiSurfaceMeanSquareVelocityX v m fermiEnergy) transportLifetime
 
 /-- Closed single-cone zero-temperature massive-Dirac relaxation-time benchmark
 
@@ -126,7 +127,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
         (4 * Real.pi * hbar ^ 2 * fermiEnergy) := by
   have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
   have hfermiNe : fermiEnergy ≠ 0 := ne_of_gt hfermiPos
-  unfold zeroTemperatureRelaxationTimeLongitudinalConductivity
+  unfold zeroTemperatureRelaxationTimeLongitudinalConductivity fermiSurfaceRelaxationTimeConductivity
   rw [upperBandFermiSurfaceDensityOfStates_eq hbar v m fermiEnergy hhbar hv hmF,
     isotropicFermiSurfaceMeanSquareVelocityX_eq v m fermiEnergy hv hmF.le hfermiNe]
   have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
@@ -142,22 +143,14 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_pos
     (hmF : |m| < fermiEnergy) :
     0 < zeroTemperatureRelaxationTimeLongitudinalConductivity
       e hbar v m fermiEnergy transportLifetime := by
-  rw [zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
-    e hbar v m fermiEnergy transportLifetime hhbar hv hmF]
-  have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
-  have hplus : 0 < fermiEnergy + |m| :=
-    add_pos_of_pos_of_nonneg hfermiPos (abs_nonneg m)
-  have hprod : 0 < (fermiEnergy - |m|) * (fermiEnergy + |m|) :=
-    mul_pos (sub_pos.mpr hmF) hplus
-  have hgap : 0 < fermiEnergy ^ 2 - m ^ 2 := by
-    rw [← sq_abs m]
-    nlinarith
-  have hden : 0 < 4 * Real.pi * hbar ^ 2 * fermiEnergy := by
-    have hhbarSq : 0 < hbar ^ 2 := sq_pos_of_ne_zero hhbar
-    positivity
-  exact div_pos
-    (mul_pos (mul_pos (sq_pos_of_ne_zero he) transportLifetime.lifetime_pos) hgap)
-    hden
+  apply fermiSurfaceRelaxationTimeConductivity_pos
+  · exact he
+  · rw [upperBandFermiSurfaceDensityOfStates_eq hbar v m fermiEnergy hhbar hv hmF]
+    have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
+    exact div_pos hfermiPos
+      (mul_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
+        (sq_pos_of_ne_zero hhbar)) (sq_pos_of_ne_zero hv))
+  · exact isotropicFermiSurfaceMeanSquareVelocityX_pos v m fermiEnergy hv hmF
 
 end
 

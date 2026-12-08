@@ -1,5 +1,5 @@
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Order.Partition.Finpartition
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Data.Finset.Sum
@@ -9,39 +9,10 @@ set_option linter.style.header false
 /-!
 # Connected-component partitions of finite simple graphs
 
-This module exposes a supportwise extensionality criterion for finite partitions and the finite
-partition determined by graph reachability. It provides both the
+This module exposes the finite partition determined by graph reachability. It provides both the
 ordinary partition of a finite vertex type and an ambient-finset view for graphs whose vertex type
 is a subtype `↥s`. It also provides graph-sum reachability lemmas.
 -/
-
-namespace Finpartition
-
-/-- A finite partition is determined by the part containing each element of its support. -/
-theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
-    (π σ : Finpartition s) (h : ∀ x ∈ s, π.part x = σ.part x) : π = σ := by
-  classical
-  apply Finpartition.ext
-  apply Finset.Subset.antisymm
-  · intro B hB
-    obtain ⟨x, hx, he⟩ := π.part_surjOn hB
-    rw [← he, h x hx]
-    exact σ.part_mem.2 hx
-  · intro B hB
-    obtain ⟨x, hx, he⟩ := σ.part_surjOn hB
-    rw [← he, ← h x hx]
-    exact π.part_mem.2 hx
-
-/-- Families indexed by the parts of equal partitions agree heterogeneously
-when their values agree at every common part. -/
-theorem partFamily_heq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
-    {T : Finset α → Type*} (π σ : Finpartition s) (h : π = σ)
-    (F : ∀ B : π.parts, T B.1) (G : ∀ B : σ.parts, T B.1)
-    (hFG : ∀ B hB hB', F ⟨B, hB⟩ = G ⟨B, hB'⟩) : HEq F G := by
-  subst σ
-  exact heq_of_eq (funext fun B => hFG B.1 B.2 B.2)
-
-end Finpartition
 
 namespace SimpleGraph
 

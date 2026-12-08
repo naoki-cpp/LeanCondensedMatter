@@ -88,7 +88,6 @@ theorem mem_continuumSchrodingerHamiltonian1D_graph_iff
     rw [← hx, ← hy, map_sub, hH]
     abel
   · intro hz
-    simp only [L2Multiplication.multiplicationOperator_apply] at hz
     have hκc : (κ : ℂ) ≠ 0 := by exact_mod_cast hκ
     let φ : ContinuumL2Wavefunction1D :=
       -((κ : ℂ)⁻¹) • (z.2 - l2MultiplicationOperator1D potential z.1)
@@ -113,7 +112,7 @@ theorem mem_continuumSchrodingerHamiltonian1D_graph_iff
     rw [l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D]
     rw [map_sub] at hz
     rw [← hz]
-    simp only [ψ, L2Multiplication.multiplicationOperator_apply, sub_add_cancel]
+    simp only [ψ, sub_add_cancel]
 
 /-- The one-dimensional Schrödinger Hamiltonian with an essentially bounded potential is closed on
 `H²(ℝ)` whenever the kinetic coefficient is nonzero. -/
