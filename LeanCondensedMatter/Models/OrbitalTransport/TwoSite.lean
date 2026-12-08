@@ -348,7 +348,7 @@ private theorem gibbsState_invariant
     rw [← ContinuousLinearMap.coe_inj]
     apply b.toBasis.ext
     intro i
-    change Θ.conjugateOperator ρ.op (b i) = ρ.op (b i)
+    change Θ (ρ.op (Θ.symm (b i))) = ρ.op (b i)
     have hH := congrArg (fun A : K →L[ℂ] K => A (b i)) hT
     change Θ (H.1 (Θ.symm (b i))) = H.1 (b i) at hH
     have he : H.1 (Θ.symm (b i)) = (E i : ℂ) • Θ.symm (b i) := by
@@ -357,7 +357,7 @@ private theorem gibbsState_invariant
       rw [show (starRingEnd ℂ) (E i : ℂ) = (E i : ℂ) from Complex.conj_ofReal _]
     have hp : ρ.op (Θ.symm (b i)) = c i • Θ.symm (b i) :=
       gibbsState_apply_eigenvector H β he
-    rw [LinearIsometryEquiv.conjugateOperator_apply, hp, map_smulₛₗ,
+    rw [hp, map_smulₛₗ,
       Θ.apply_symm_apply, hc i, hρ i]
 
 /-- Microscopic Onsager data of the explicit two-site orbital Hamiltonian
