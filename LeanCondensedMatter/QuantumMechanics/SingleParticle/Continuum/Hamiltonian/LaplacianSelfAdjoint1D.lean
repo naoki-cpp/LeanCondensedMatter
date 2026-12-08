@@ -74,8 +74,7 @@ private theorem distributionalLaplacian_eq_of_schwartz_inner
   simp only [l2ToTemperedDistribution1D,
     MeasureTheory.Lp.toTemperedDistributionCLM_apply,
     MeasureTheory.Lp.toTemperedDistribution_apply,
-    TemperedDistribution.laplacian_apply_apply]
-  change (∫ x, g x * w x) = ∫ x, (Δ g) x * u x
+    TemperedDistribution.laplacian_apply_apply, smul_eq_mul]
   calc
     (∫ x, g x * w x) =
         inner ℂ ((schwartzConj1D g).toLp 2 (volume : Measure ℝ)) w :=
@@ -84,7 +83,6 @@ private theorem distributionalLaplacian_eq_of_schwartz_inner
     _ = inner ℂ ((schwartzConj1D (Δ g)).toLp 2 (volume : Measure ℝ)) u := by
       rw [laplacian_schwartzConj1D]
     _ = ∫ x, (Δ g) x * u x := (integral_mul_eq_inner_schwartzConj1D (Δ g) u).symm
-  rfl
 
 set_option maxHeartbeats 800000 in
 -- Elaborating the specialized partial-operator adjoint requires extra budget in Lean 4.36.
