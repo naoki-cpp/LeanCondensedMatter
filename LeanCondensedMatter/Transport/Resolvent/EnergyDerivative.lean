@@ -28,8 +28,6 @@ noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-set_option maxHeartbeats 800000 in
--- Elaboration of the real-to-complex resolvent chain rule exceeds the default budget in Lean 4.36.
 /-- A resolvent at fixed nonzero signed regulator differentiates to minus its square along the real
 energy axis. -/
 theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
@@ -53,14 +51,15 @@ theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
   have hparameter :
       HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator)
         (1 : ℂ) energy := by
-    simpa [spectralParameterOfRegulator] using
+    simpa only [spectralParameterOfRegulator] using
       (Complex.ofRealCLM.hasDerivAt.add_const ((regulator : ℂ) * Complex.I))
-  have hcomp := hresolvent.scomp energy hparameter
-  change HasDerivAt
-    (resolvent hamiltonian ∘ fun x : ℝ => spectralParameterOfRegulator x regulator)
-    (-(resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) ^ 2)
-    energy
-  simpa only [one_smul] using hcomp
+  have hcomp : HasDerivAt
+      (fun x : ℝ => resolvent hamiltonian (spectralParameterOfRegulator x regulator))
+      ((1 : ℂ) • (-(resolvent hamiltonian
+        (spectralParameterOfRegulator energy regulator)) ^ 2)) energy :=
+    hresolvent.scomp energy hparameter
+  rw [one_smul] at hcomp
+  exact hcomp
 
 /-- At fixed nonzero signed regulator, the resolvent is continuous along the real-energy axis. -/
 theorem continuous_resolvent_spectralParameterOfRegulator_energy
