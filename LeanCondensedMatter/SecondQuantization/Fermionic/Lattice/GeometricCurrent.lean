@@ -290,26 +290,6 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
   rw [boundedDirectionalCurrent_eq_bondSum]
   simpa [smul_neg, Finset.sum_neg_distrib] using hscaled
 
-/-- The Heisenberg derivative of a source-independent bounded observable has
-an explicit Peierls-source variation given by the same commutator with the
-negative charge-current source. This holds for spin displacement and any
-other fixed observable. -/
-theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site) (c : ℂ)
-    (D : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :
-    HasAlgebraicDerivAt
-      (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)
-      (c • ⁅-boundedDirectionalCurrent geometry ℏ q K direction, D⁆) 0 := by
-  let L : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
-    c • ((LinearMap.mul ℂ _).flip D - LinearMap.mul ℂ _ D)
-  change HasAlgebraicDerivAt
-    (fun A => L (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A))
-    (L (-boundedDirectionalCurrent geometry ℏ q K direction)) 0
-  exact (hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
-    geometry direction ℏ q K).map L
-
 /-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
 theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
     (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)
