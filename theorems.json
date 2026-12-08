@@ -10459,6 +10459,7 @@
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
       "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
       "Combinatorics.PairingOn.partner_invariant_of_closed",
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.cutComponent_external_card_odd",
       "SecondQuantization.Common.ExternalInsertionDiagram.isInteriorLeg_partner_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
@@ -10474,12 +10475,13 @@
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
       "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
       "Combinatorics.PairingOn.partner_invariant_of_closed",
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.cutComponent_external_card_odd",
       "SecondQuantization.Common.ExternalInsertionDiagram.isInteriorLeg_partner_iff",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.exists_mem_pairs_inl_inl_of_not_isBipartite"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Quot.sound"
     ],
@@ -11747,6 +11749,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
+      "Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge",
       "SecondQuantization.Common.ExternalInsertionDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
     "dependencies": [],
@@ -11754,9 +11757,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary",
+      "Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge",
       "SecondQuantization.Common.ExternalInsertionDiagram.verticesBetweenCuts_reachable_without_both_cuts"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound"
     ],
@@ -11789,7 +11793,9 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.strictCuts_boundaryData"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.PairingOn.partner_partner"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -11922,7 +11928,9 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph_eq_withoutPropagator_sup_edge"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.PairingOn.vertexGraphWithoutPair_le_vertexGraph"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
