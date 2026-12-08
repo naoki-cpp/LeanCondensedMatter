@@ -76,4 +76,81 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
   intro T hT
   exact cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT
 
+open Classical in
+/-- Möbius inversion on coarsenings of a fixed grouping selects precisely the
+fine partitions jointly connected with that grouping. The input is an arbitrary
+weight on full fine partitions; it need not factor or be unsigned.
+
+To interpret the refinement sums as products of grouped moments one must
+separately prove that factorization, including any statistics-dependent sign. -/
+theorem sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected
+    {S : Finset α} (ρ : Finpartition S) (w : Finpartition S → R) :
+    (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
+      mu R σ ⊤ * ∑ π ∈ Finset.Iic σ, w π) =
+      ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ), w π := by
+  classical
+  calc
+    _ = ∑ σ : Finpartition S, ∑ π : Finpartition S,
+        if ρ ≤ σ ∧ π ≤ σ then mu R σ ⊤ * w π else 0 := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro σ _
+      by_cases hσ : ρ ≤ σ
+      · simp only [hσ, if_true, true_and, Finset.mul_sum]
+        have he : Finset.Iic σ = Finset.univ.filter (fun π => π ≤ σ) := by
+          ext π
+          simp
+        rw [he, Finset.sum_filter]
+      · simp [hσ]
+    _ = ∑ π : Finpartition S, ∑ σ : Finpartition S,
+        if ρ ≤ σ ∧ π ≤ σ then mu R σ ⊤ * w π else 0 := Finset.sum_comm
+    _ = _ := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro π _
+      let U := Finset.univ.filter (fun σ : Finpartition S => ρ ≤ σ ∧ π ≤ σ)
+      let j : Finpartition S := U.inf id
+      have hρ : ρ ≤ j := Finset.le_inf fun σ hσ => (Finset.mem_filter.mp hσ).2.1
+      have hπ : π ≤ j := Finset.le_inf fun σ hσ => (Finset.mem_filter.mp hσ).2.2
+      have hU : U = Finset.Icc j ⊤ := by
+        ext σ
+        constructor
+        · intro hσ
+          exact Finset.mem_Icc.mpr ⟨Finset.inf_le (f := id) hσ, le_top⟩
+        · intro hσ
+          have hjσ := (Finset.mem_Icc.mp hσ).1
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hρ.trans hjσ, hπ.trans hjσ⟩
+      have hconn : j = ⊤ ↔ π.JointlyConnected ρ := by
+        constructor
+        · intro hj σ hp hr
+          have hmem : σ ∈ U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hr, hp⟩
+          have hle : j ≤ σ := Finset.inf_le (f := id) hmem
+          rw [hj] at hle
+          exact le_antisymm le_top hle
+        · intro h
+          exact h j hπ hρ
+      calc
+        _ = (∑ σ ∈ U, mu R σ ⊤) * w π := by
+          rw [Finset.sum_mul]
+          exact (Finset.sum_filter).symm
+        _ = _ := by
+          rw [hU, sum_Icc_mu_left]
+          by_cases hj : j = ⊤
+          · simp [hj, hconn.mp hj]
+          · simp [hj, fun hc => hj (hconn.mpr hc)]
+
+open Classical in
+/-- The ordinary grouped moment-cumulant formula: Möbius inversion of products
+of moments over coarsenings of the grouping retains the jointly connected
+fine partitions. -/
+theorem sum_mu_coarsenings_partitionProduct_moment_eq_sum_jointlyConnected
+    {S : Finset α} (ρ : Finpartition S) (κ : Finset α → R) :
+    (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
+      mu R σ ⊤ * partitionProduct (momentFromCumulant κ) σ) =
+      ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
+        partitionProduct κ π := by
+  classical
+  simp_rw [← sum_Iic_partitionProduct_eq κ]
+  exact sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected ρ (partitionProduct κ)
+
 end Finpartition

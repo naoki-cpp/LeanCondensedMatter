@@ -198,4 +198,62 @@ def coarseningsOrderIsoBlockPartitions (π : Finpartition a) :
     · exact quotientByCoarsening_mono σ.2 τ.2
 
 
+/-- Two partitions jointly connect their support if their only common coarsening
+is the indiscrete partition. This is the join-equals-top criterion without
+choosing a join operation on finite partitions. -/
+def JointlyConnected (π ρ : Finpartition a) : Prop :=
+  ∀ σ : Finpartition a, π ≤ σ → ρ ≤ σ → σ = ⊤
+
+/-- For a grouping with exactly two distinct blocks, joint connectivity means
+that the fine partition does not refine the grouping. -/
+theorem jointlyConnected_iff_not_le_of_two_parts
+    (π ρ : Finpartition a) {A B : Finset α} (hAB : A ≠ B)
+    (hparts : ρ.parts = {A, B}) :
+    π.JointlyConnected ρ ↔ ¬ π ≤ ρ := by
+  classical
+  have hA : A ∈ ρ.parts := by simp [hparts]
+  have hB : B ∈ ρ.parts := by simp [hparts]
+  have hnt : ρ ≠ ⊤ := by
+    intro h
+    rw [h] at hA hB
+    exact hAB ((Finset.mem_singleton.mp (parts_top_subset a hA)).trans
+      (Finset.mem_singleton.mp (parts_top_subset a hB)).symm)
+  constructor
+  · intro h hle
+    exact hnt (h ρ hle le_rfl)
+  · intro h σ hπ hρ
+    by_contra hn
+    obtain ⟨C, hC, hAC⟩ := hρ hA
+    obtain ⟨D, hD, hBD⟩ := hρ hB
+    have hcover (x : α) (hx : x ∈ a) : x ∈ A ∨ x ∈ B := by
+      rw [← ρ.biUnion_parts, hparts] at hx
+      simpa [Finset.mem_biUnion] using hx
+    have hCD : C ≠ D := by
+      intro he
+      have hsub : a ⊆ C := by
+        intro x hx
+        rcases hcover x hx with hx | hx
+        · exact hAC hx
+        · exact he.symm ▸ hBD hx
+      exact (part_ssubset_of_ne_top σ hn hC).ne
+        (Finset.Subset.antisymm (σ.le hC) hsub)
+    have hCA : C ⊆ A := by
+      intro x hx
+      rcases hcover x (σ.le hC hx) with hxA | hxB
+      · exact hxA
+      · exact (hCD (σ.eq_of_mem_parts hC hD hx (hBD hxB))).elim
+    have hDB : D ⊆ B := by
+      intro x hx
+      rcases hcover x (σ.le hD hx) with hxA | hxB
+      · exact (hCD (σ.eq_of_mem_parts hC hD (hAC hxA) hx)).elim
+      · exact hxB
+    apply h (hπ.trans ?_)
+    intro T hT
+    obtain ⟨x, hx⟩ := σ.nonempty_of_mem_parts hT
+    rcases hcover x (σ.le hT hx) with hxA | hxB
+    · have he := σ.eq_of_mem_parts hT hC hx (hAC hxA)
+      exact ⟨A, hA, he.symm ▸ hCA⟩
+    · have he := σ.eq_of_mem_parts hT hD hx (hBD hxB)
+      exact ⟨B, hB, he.symm ▸ hDB⟩
+
 end Finpartition
