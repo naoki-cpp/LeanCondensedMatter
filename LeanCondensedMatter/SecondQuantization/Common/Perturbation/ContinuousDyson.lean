@@ -115,8 +115,7 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
       rw [dysonCoeff_zero, ← Module.End.one_eq_id, map_one, Dyson.coeff_zero]
   | succ n ih =>
       have hcoeff : ∀ m n' : Config, Continuous (fun σ : ℝ =>
-          matrixCoeff ((interactionPicture energy V σ).comp
-            (dysonCoeff energy V n σ)) m n') := by
+          matrixCoeff (interactionPicture energy V σ * dysonCoeff energy V n σ) m n') := by
         intro m n'
         simp only [matrixCoeff_comp]
         exact continuous_finsetSum _ fun k _ =>
@@ -124,13 +123,13 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
             (continuous_matrixCoeff_dysonCoeff energy V n k n')
       have hrec : dysonCoeff energy V (n + 1) τ =
           - operatorIntervalIntegral
-              (fun σ => (interactionPicture energy V σ).comp (dysonCoeff energy V n σ)) 0 τ := by
+              (fun σ => interactionPicture energy V σ * dysonCoeff energy V n σ) 0 τ := by
         apply matrixCoeff_ext
         intro m n'
         change dysonCoeff energy V (n + 1) τ (basisState n') m =
           matrixCoeff
             (- operatorIntervalIntegral
-              (fun σ => (interactionPicture energy V σ).comp (dysonCoeff energy V n σ)) 0 τ) m n'
+              (fun σ => interactionPicture energy V σ * dysonCoeff energy V n σ) 0 τ) m n'
         rw [dysonCoeff_succ_basisState_apply]
         simp only [← matrixCoeffLinear_apply, map_neg]
         rw [matrixCoeffLinear_apply, matrixCoeff_operatorIntervalIntegral]
@@ -142,7 +141,7 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
       intro σ _
       change
         finiteContinuousOperatorAlgEquiv
-            ((interactionPicture energy V σ).comp (dysonCoeff energy V n σ)) =
+            (interactionPicture energy V σ * dysonCoeff energy V n σ) =
           continuousInteractionPicture energy V σ *
             Dyson.coeff (continuousInteractionPicture energy V) n σ
       rw [← ih σ]

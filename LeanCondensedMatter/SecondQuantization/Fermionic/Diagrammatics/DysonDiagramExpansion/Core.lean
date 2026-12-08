@@ -27,7 +27,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- **Continuity in `σ`, at fixed `k n'`, of a matrix coefficient of
-`(Common.interactionPicture (fermionEnergy ε) V σ).comp (Common.dysonCoeff (fermionEnergy ε) V n σ)`.**
+`Common.interactionPicture (fermionEnergy ε) V σ * Common.dysonCoeff (fermionEnergy ε) V n σ`.**
 This is the general finite-mode continuity interface obtained from
 `Common.continuous_matrixCoeff_interactionPicture`,
 `Common.continuous_matrixCoeff_dysonCoeff`, and `Common.matrixCoeff_comp`; it is retained
@@ -37,7 +37,7 @@ theorem continuous_matrixCoeff_interactionPicture_comp_dysonCoeff [Finite Mode] 
     (V : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (n : ℕ)
     (k n' : Occupation Mode) :
     Continuous (fun σ : ℝ => Common.matrixCoeff
-      ((Common.interactionPicture (fermionEnergy ε) V σ).comp (Common.dysonCoeff (fermionEnergy ε) V n σ)) k n') := by
+      (Common.interactionPicture (fermionEnergy ε) V σ * Common.dysonCoeff (fermionEnergy ε) V n σ) k n') := by
   letI := Fintype.ofFinite Mode
   simp_rw [Common.matrixCoeff_comp]
   exact continuous_finsetSum _ fun j _ =>
