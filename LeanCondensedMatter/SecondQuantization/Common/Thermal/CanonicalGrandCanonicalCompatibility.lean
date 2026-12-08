@@ -36,11 +36,9 @@ theorem grandCanonicalGibbsDensityOperator_compress_sector
     [Nonempty (ParticleNumberSector Mode Config N)]
     (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
-    (completedCoordinateProjection
-        (fun c : Config => particleNumber (Mode := Mode) c = N)).comp
-      ((grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).op.comp
-        (completedCoordinateProjection
-          (fun c : Config => particleNumber (Mode := Mode) c = N))) =
+    completedCoordinateProjection (fun c : Config => particleNumber (Mode := Mode) c = N) *
+      ((grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).op *
+        completedCoordinateProjection (fun c : Config => particleNumber (Mode := Mode) c = N)) =
       (grandCanonicalSectorProbability (Config := Config) ε β μ N : ℂ) •
         (canonicalFullGibbsDensityOperator (Config := Config) ε β N
           (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).op := by
@@ -49,7 +47,7 @@ theorem grandCanonicalGibbsDensityOperator_compress_sector
   intro c
   by_cases hc : particleNumber (Mode := Mode) c = N
   · let n : ParticleNumberSector Mode Config N := ⟨c, hc⟩
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+    simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
       completedCoordinateProjection_basisState]
     simp only [hc, ↓reduceIte]
     rw [grandCanonicalGibbsDensityOperator_apply_basis, map_smul,
@@ -67,7 +65,8 @@ theorem grandCanonicalGibbsDensityOperator_compress_sector
     simpa only [Complex.ofReal_mul] using
       congrArg (fun z : ℝ => (z : ℂ) • completedBasisState n.val)
         (grandCanonicalGibbsProbability_of_sector ε β μ N hsum n)
-  · simp only [ContinuousLinearMap.comp_apply, completedCoordinateProjection_basisState,
+  · simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
+      completedCoordinateProjection_basisState,
       hc, ↓reduceIte, map_zero, smul_apply,
       canonicalFullGibbsDensityOperator_apply_basis_of_ne ε β N
         (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum) c hc, smul_zero]
