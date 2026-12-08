@@ -410,13 +410,11 @@ theorem grandCanonicalGibbsDensityOperator_expectation_completedNumberOperator
         (1 + Complex.exp (-(β : ℂ) * ((ε i - μ : ℝ) : ℂ))) := by
   have hpair := grandCanonicalGibbsDensityOperator_expectation_pair
     ε β μ hsum (Common.FieldLabel.creation i) (Common.FieldLabel.annihilation i)
-  have hnumber : completedCreate i * completedAnnihilate i = completedNumberOperator i :=
-    completedCreate_comp_completedAnnihilate_eq_numberOperator i
   simpa only [CompletedThermalLadder.operator_create,
     CompletedThermalLadder.operator_annihilate,
     Common.FieldLabel.kmsFactor,
     Common.FieldLabel.exchangeValue,
-    hnumber, ↓reduceIte, mul_one] using hpair
+    completedCreate_comp_completedAnnihilate_eq_numberOperator, ↓reduceIte, mul_one] using hpair
 
 end
 end Fermionic
