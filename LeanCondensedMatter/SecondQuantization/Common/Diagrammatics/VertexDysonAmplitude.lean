@@ -72,8 +72,9 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
     (by
       simpa only [pow_zero] using
         (PairingOn.pow_crossingCount_eq_inter_mul_prod_of_mod_two_eq
-          (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq) _ _ 0 (by simpa only [Nat.add_zero] using
-            d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven)))
+          (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq) _ _ 0 (by
+            rw [Nat.add_zero]
+            exact d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven)))
     (fun B pr => by
       rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
       exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
