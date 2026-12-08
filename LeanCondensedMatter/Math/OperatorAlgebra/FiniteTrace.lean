@@ -78,7 +78,7 @@ section InnerProduct
 
 variable [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
-local instance : CompleteSpace H := FiniteDimensional.complete ℂ H
+local instance : CompleteSpace H := FiniteDimensional.completeSpace ℂ H
 
 /-- The ordinary finite trace is bounded by the Hilbert-space dimension times the
 operator norm. The dimension factor is explicit (as opposed to an opaque trace-functional
