@@ -102,7 +102,7 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
           (AlgebraicFock.dGamma ((Mode →₀ ℂ)) (Finsupp.matrixUnit i j)))) = _
     rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit]
     simpa [Common.gibbsExpectation, Common.finiteGibbsExpectation,
-      Common.finiteGibbsExpectationLinearMap, ρ, Module.End.mul_eq_comp] using
+      Common.finiteGibbsExpectationLinearMap, ρ] using
       (Common.finiteGibbsExpectation_eq_completed_of_algebraicCore
         (Config := Occupation Mode) E β
         (create i * annihilate j) (completedCreate i * completedAnnihilate j)
