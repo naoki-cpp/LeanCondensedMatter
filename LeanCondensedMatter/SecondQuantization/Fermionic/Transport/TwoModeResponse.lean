@@ -250,7 +250,8 @@ theorem twoModeFockHallKuboResponse_re
     norm_num
     have hDC' : (hbar : ℂ) ^ 2 * (eta : ℂ) ^ 2 + (gap : ℂ) ^ 2 ≠ 0 := by
       simpa only [mul_pow, add_comm] using hDC
-    field_simp [hDC'] <;> ring
+    field_simp [hDC']
+    ring
   rw [hcomplex, Complex.div_ofReal_re]
   simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im,
     Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
