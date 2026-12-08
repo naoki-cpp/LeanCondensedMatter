@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 
 set_option linter.style.header false
 
@@ -177,8 +178,7 @@ private theorem SupportedPerm.apply_eq_self_of_not_mem {S : Finset α} (σ : Sup
 
 private theorem SingleOrbitPerm.apply_eq_self_of_not_mem {S : Finset α} (σ : SingleOrbitPerm S)
     {x : α} (hx : x ∉ S) : σ.1 x = x := by
-  by_contra h
-  exact hx (σ.2.1 (Equiv.Perm.mem_support.mpr h))
+  exact SupportedPerm.apply_eq_self_of_not_mem ⟨σ.1, σ.2.1⟩ hx
 
 private theorem apply_mem_orbitBlock {S : Finset α} (σ : SupportedPerm S)
     (B : (orbitFinpartitionOn S σ.1).parts) {_x : α} (hx : _x ∈ B.1) :
@@ -310,27 +310,7 @@ private theorem assemble_part_eq {S : Finset α} (π : Finpartition S)
 private theorem orbitFinpartitionOn_assemble {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) :
     orbitFinpartitionOn S (assemblePermutation π c).1 = π := by
-  let P := orbitFinpartitionOn S (assemblePermutation π c).1
-  apply Finpartition.ext
-  apply Finset.ext
-  intro B
-  constructor
-  · intro hB
-    obtain ⟨x, hxB⟩ := P.nonempty_of_mem_parts hB
-    have hx : x ∈ S := P.subset hB hxB
-    have hPB : P.part x = B := P.part_eq_of_mem hB hxB
-    have hp := assemble_part_eq π c hx
-    have hEq : B = π.part x := by rw [← hp, hPB]
-    rw [hEq]
-    exact π.part_mem.2 hx
-  · intro hB
-    obtain ⟨x, hxB⟩ := π.nonempty_of_mem_parts hB
-    have hx : x ∈ S := π.subset hB hxB
-    have hπB : π.part x = B := π.part_eq_of_mem hB hxB
-    have hp := assemble_part_eq π c hx
-    have hEq : B = P.part x := by rw [← hπB, ← hp]
-    rw [hEq]
-    exact P.part_mem.2 hx
+  exact Finpartition.eq_of_part_eq_on _ _ (fun _ hx => assemble_part_eq π c hx)
 
 private theorem assemblePermutation_apply_mem {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) {x : α} (hx : x ∈ S) :
@@ -360,33 +340,26 @@ private theorem decompose_assemble {S : Finset α} (π : Finpartition S)
   have hπ : P = π := orbitFinpartitionOn_assemble π c
   unfold decomposePermutation
   apply Sigma.ext hπ
-  have hparts : (P.parts : Type _) = (π.parts : Type _) :=
-    congrArg (fun q : Finpartition S => (q.parts : Type _)) hπ
-  apply Function.hfunext hparts
-  intro B B' hBB
-  have hBval : (B : Finset α) = (B' : Finset α) :=
-    (Subtype.heq_iff_coe_eq (fun s : Finset α => by rw [hπ])).1 hBB
-  refine (Subtype.heq_iff_coe_eq (fun τ : Equiv.Perm α => ?_)).2 ?_
-  · simpa [hBval]
-  · apply Equiv.ext
-    intro x
-    by_cases hx : x ∈ B'.1
-    · have hxB : x ∈ B.1 := by simpa [hBval] using hx
-      change extendBlockPerm B.1 (restrictOrbitBlockSubtype (assemblePermutation π c) B) x =
-        (c B').1 x
-      rw [extendBlockPerm_apply_mem B.1 _ hxB]
-      change (assemblePermutation π c).1 x = (c B').1 x
-      have hxS : x ∈ S := π.subset B'.2 hx
-      rw [assemblePermutation_apply_mem π c hxS]
-      have hpart : ⟨π.part x, π.part_mem.2 hxS⟩ = B' :=
-        Subtype.ext (π.part_eq_of_mem B'.2 hx)
-      cases hpart
-      rfl
-    · have hxB : x ∉ B.1 := by simpa [hBval] using hx
-      change extendBlockPerm B.1 (restrictOrbitBlockSubtype (assemblePermutation π c) B) x =
-        (c B').1 x
-      rw [extendBlockPerm_apply_not_mem B.1 _ hxB,
-        SingleOrbitPerm.apply_eq_self_of_not_mem (c B') hx]
+  apply Finpartition.partFamily_heq_of_eq P π hπ
+  intro B hB hB'
+  apply Subtype.ext
+  apply Equiv.ext
+  intro x
+  by_cases hx : x ∈ B
+  · change extendBlockPerm B (restrictOrbitBlockSubtype (assemblePermutation π c) ⟨B, hB⟩) x =
+      (c ⟨B, hB'⟩).1 x
+    rw [extendBlockPerm_apply_mem B _ hx]
+    change (assemblePermutation π c).1 x = (c ⟨B, hB'⟩).1 x
+    have hxS : x ∈ S := π.subset hB' hx
+    rw [assemblePermutation_apply_mem π c hxS]
+    have hpart : ⟨π.part x, π.part_mem.2 hxS⟩ = (⟨B, hB'⟩ : π.parts) :=
+      Subtype.ext (π.part_eq_of_mem hB' hx)
+    cases hpart
+    rfl
+  · change extendBlockPerm B (restrictOrbitBlockSubtype (assemblePermutation π c) ⟨B, hB⟩) x =
+      (c ⟨B, hB'⟩).1 x
+    rw [extendBlockPerm_apply_not_mem B _ hx,
+      SingleOrbitPerm.apply_eq_self_of_not_mem (c ⟨B, hB'⟩) hx]
 
 private noncomputable def permutationConnectedDecomposition
     (α : Type*) [DecidableEq α] [Fintype α] : ConnectedDecomposition α where
