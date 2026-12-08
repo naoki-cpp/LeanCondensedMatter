@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
+import LeanCondensedMatter.QuantumTheory.PeierlsLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
 
 set_option linter.style.header false
@@ -58,12 +58,7 @@ theorem discrete_continuity (ℏ q : ℂ)
     (Complex.I / ℏ) •
           ⁅hoppingHamiltonian K, siteChargeDensity q x⁆ +
         ∑ y ∈ K.incident x, bondCurrent ℏ q K x y = 0 := by
-  let D := AlgebraicFock.dGammaLieHom (Site →₀ ℂ)
-  change (Complex.I / ℏ) • ⁅D K.operator, q • D (Finsupp.matrixUnit x x)⁆ +
-    ∑ y ∈ K.incident x, ((Complex.I * q) / ℏ) • D (K.bondOperator x y) = 0
-  rw [lie_smul, ← LieHom.map_lie D, K.lie_matrixUnit_self, map_neg, map_sum]
-  simp only [smul_neg, smul_smul, Finset.smul_sum]
-  rw [show (Complex.I / ℏ) * q = (Complex.I * q) / ℏ by ring, neg_add_cancel]
+  exact K.map_chargeContinuity (AlgebraicFock.dGammaLieHom (Site →₀ ℂ)) ℏ q x
 
 end Lattice
 end Fermionic
