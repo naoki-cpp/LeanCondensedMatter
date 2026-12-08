@@ -146,7 +146,7 @@ theorem twoSiteDimerContact_one_eq_hamiltonian :
   unfold Lattice.boundedPeierlsBondHamiltonian
   rw [LocallyFiniteOperator.peierlsBondHamiltonian_zero]
   simp only [map_add, map_smul, LocallyFiniteOperator.amplitude, twoSiteDimerHopping,
-    LocallyFiniteOperator.ofFiniteAmplitudes_column_apply, twoSiteDimerHamiltonian]
+    twoSiteDimerHamiltonian]
   norm_num [add_comm]
 
 /-- The unit Peierls contact therefore has eigenvalue `-1` on the lower dimer state. -/
