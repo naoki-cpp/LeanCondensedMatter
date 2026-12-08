@@ -241,50 +241,6 @@ private theorem ExternalInsertionWickDiagram.mixedAtomicOrderSign_mul_mixedPairi
       rw [hlocal, Finset.prod_mul_distrib]
       ring
 
-/-- A fixed-time external-insertion amplitude is the fixed external regrouping sign times the
-product of the standalone fixed-time amplitudes of all full connected components. -/
-theorem ExternalInsertionWickDiagram.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-    {E n : ℕ}
-    (d : ExternalInsertionWickDiagram Mode E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (blockOrder : d.vertexGraph.componentPartition.parts ≃
-      Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    d.fixedTimeAmplitude ε β g externalTime σ =
-      componentExternalOrderSign d blockOrder *
-        ∏ B : d.vertexGraph.componentPartition.parts,
-          ExternalInsertionWickDiagram.fixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
-            (d.componentExternalTime externalTime B)
-            (d.componentInteractionTime σ B) := by
-  classical
-  have horderPairing :=
-    d.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components
-      ε β externalTime σ blockOrder
-  unfold ExternalInsertionWickDiagram.fixedTimeAmplitude
-  calc
-    _ = d.vertexWeight g *
-          (externalInsertionMixedAtomicOrderSign externalTime σ *
-            d.mixedPairingValue ε β externalTime σ) := by
-      ring
-    _ = componentExternalOrderSign d blockOrder *
-          ((∏ B : d.vertexGraph.componentPartition.parts,
-              (d.componentOrderedDiagram B).vertexWeight g) *
-            ∏ B : d.vertexGraph.componentPartition.parts,
-              externalInsertionMixedAtomicOrderSign
-                  (d.componentExternalTime externalTime B)
-                  (d.componentInteractionTime σ B) *
-                ExternalInsertionWickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
-                  (d.componentExternalTime externalTime B)
-                  (d.componentInteractionTime σ B)) := by
-      rw [d.vertexWeight_eq_prod_componentOrderedDiagram g, horderPairing]
-      ring
-    _ = _ := by
-      rw [← Finset.prod_mul_distrib]
-      apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
-      apply Finset.prod_congr rfl
-      intro B _
-      ring
-
 /-- The Dyson-signed fixed-time amplitude factors into the fixed external regrouping sign and the
 product of the standalone Dyson-signed component amplitudes. -/
 theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
@@ -301,23 +257,27 @@ theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_componentExterna
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
   classical
-  have hdyson :
-      (-1 : ℂ) ^ n =
-        ∏ B : d.vertexGraph.componentPartition.parts,
-          (-1 : ℂ) ^ (interactionSector
-            (B : Finset (ExternalInsertionVertex E
-              (Finset.univ : Finset (Fin n))))).card := by
-    have hcount :
-        (∑ B : d.vertexGraph.componentPartition.parts,
-          (interactionSector
-            (B : Finset (ExternalInsertionVertex E
-              (Finset.univ : Finset (Fin n))))).card) = n := by
-      simpa using (sum_interactionSector_card_eq d.vertexGraph)
-    rw [Finset.prod_pow_eq_pow_sum, hcount]
+  have horderPairing :=
+    d.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components ε β externalTime σ blockOrder
+  have hweight : (-1 : ℂ) ^ n * d.vertexWeight g =
+      ∏ B : d.vertexGraph.componentPartition.parts,
+        (-1 : ℂ) ^ (interactionSector B.1).card * (d.componentOrderedDiagram B).vertexWeight g := by
+    simpa only [ExternalInsertionDiagram.vertexWeight, Finset.prod_mul_distrib,
+      Finset.prod_const, Finset.card_univ, Fintype.card_coe, Fintype.card_fin] using
+      d.vertexWeight_eq_prod_componentOrderedDiagram (fun q => (-1 : ℂ) * g q)
   unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-  rw [d.fixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-    ε β g externalTime σ blockOrder, hdyson, Finset.prod_mul_distrib]
-  ring
+    ExternalInsertionWickDiagram.fixedTimeAmplitude
+  calc
+    _ = ((-1 : ℂ) ^ n * d.vertexWeight g) *
+          (externalInsertionMixedAtomicOrderSign externalTime σ *
+            d.mixedPairingValue ε β externalTime σ) := by ring
+    _ = _ := by
+      rw [hweight, horderPairing, ← mul_assoc,
+        mul_comm _ (componentExternalOrderSign d blockOrder), mul_assoc, ← Finset.prod_mul_distrib]
+      apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
+      apply Finset.prod_congr rfl
+      intro B _
+      ring
 
 /-- If all external vertices belong to a single component, the full Dyson
 amplitude is its standalone amplitude times the standalone amplitudes of
