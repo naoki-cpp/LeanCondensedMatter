@@ -52,6 +52,21 @@ noncomputable def oneParticleBondCurrent (K : LocallyFiniteOperator ℂ Site)
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   peierlsCoupling ℏ q • K.bondOperator x y
 
+/-- Local charge continuity transported through any complex-linear Lie realization.
+The incident set is finite even if the index type is infinite. No coordinate geometry,
+bounded realization or particle statistics is required of the target. -/
+theorem map_chargeContinuity {B : Type*} [LieRing B] [LieAlgebra ℂ B]
+    (K : LocallyFiniteOperator ℂ Site)
+    (D : ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ⁅ℂ⁆ B)
+    (ℏ q : ℂ) (x : Site) :
+    (Complex.I / ℏ) • ⁅D K.operator, q • D (Finsupp.matrixUnit x x)⁆ +
+      ∑ y ∈ K.incident x, peierlsCoupling ℏ q • D (K.bondOperator x y) = 0 := by
+  rw [lie_smul, ← LieHom.map_lie D, K.lie_matrixUnit_self, map_neg, map_sum]
+  simp only [smul_neg, smul_smul, Finset.smul_sum]
+  rw [show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
+    unfold peierlsCoupling
+    ring, neg_add_cancel]
+
 /-- The charge flux on exact finite-site differences is the full Heisenberg
 evolution of the charge localizer. The tests are arbitrary complex-valued functions;
 no spatial embedding, position coordinate, or statistics is needed. -/
