@@ -65,8 +65,10 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
   classical
-  let pairing := d.pairingInMixedOrder externalTime σ
-  let localPairing := fun B : d.vertexGraph.componentPartition.parts =>
+  let pairing : PairingOn (Fin (2 * (2 * n + E))) :=
+    d.pairingInMixedOrder externalTime σ
+  let localPairing (B : d.vertexGraph.componentPartition.parts) :
+      PairingOn (Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :=
     (d.componentOrderedDiagram B).pairingInMixedOrder
       (d.componentExternalTime externalTime B)
       (d.componentInteractionTime σ B)
@@ -83,8 +85,13 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
     (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
     (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle
   let mixedShuffle := d.componentMixedPositionShuffle externalTime σ
-  let pairEquiv := d.componentMixedPairEquiv externalTime σ
-  let position := fun B => d.componentMixedPosition externalTime σ B
+  let pairEquiv : (Σ B : d.vertexGraph.componentPartition.parts,
+      (localPairing B).NormalizedPair) ≃ pairing.NormalizedPair :=
+    d.componentMixedPairEquiv externalTime σ
+  let position (B : d.vertexGraph.componentPartition.parts) :
+      Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) →
+        Fin (2 * (2 * n + E)) :=
+    d.componentMixedPosition externalTime σ B
   have hpair (B : d.vertexGraph.componentPartition.parts) (pr : (localPairing B).NormalizedPair) :
       (pairEquiv ⟨B, pr⟩).1 = (position B pr.1.1, position B pr.1.2) :=
     d.componentMixedPairEquiv_apply externalTime σ B pr
@@ -126,8 +133,8 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
     (ι := ↥d.vertexGraph.componentPartition.parts) (α := Fin (2 * (2 * n + E)))
     (δ := fun B => Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)))
     Common.Statistics.fermion pairing localPairing pairEquiv position
-    hmono hpair
-    blockOrder blockOrder.injective pairValue localPairValue hvalue
+    hmono (fun B pr => hpair B pr)
+    blockOrder blockOrder.injective pairValue localPairValue (fun B pr => hvalue B pr)
   have hinv :
       (∑ BC ∈ (Finset.univ : Finset d.vertexGraph.componentPartition.parts).offDiag,
         if blockOrder BC.1 < blockOrder BC.2 then
