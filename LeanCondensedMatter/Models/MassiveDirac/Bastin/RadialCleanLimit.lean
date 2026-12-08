@@ -239,7 +239,9 @@ private theorem continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image
   unfold cleanInterbandBastinPairRadialEnergyDensity radialBerryEnergyDensity
   apply ContinuousOn.mul continuousOn_const
   apply ContinuousOn.mul continuousOn_const
-  exact continuousOn_id.zpow₀ (-2) (fun x hx => Or.inl <| by
+  have hId : ContinuousOn (fun x : ℝ => x)
+      ((fun p : ℝ => energy v m p 0) '' [[(0 : ℝ), pMax]]) := continuousOn_id
+  exact hId.zpow₀ (-2) (fun x hx => Or.inl <| by
     rcases hx with ⟨p, _, rfl⟩
     exact ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm))
 
