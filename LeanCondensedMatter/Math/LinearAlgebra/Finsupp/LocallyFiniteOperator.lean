@@ -125,4 +125,29 @@ theorem lie_matrixUnit_self (K : LocallyFiniteOperator R Site) (x : Site) :
 
 end Ring
 
+
+/-- A diagonal test commutator is the bond flux evaluated on differences of the test
+values. No geometric positions or physical parameters occur in this identity. -/
+theorem lie_diagonalOperator_eq_bondSum {R Site : Type*}
+    [Field R] [NeZero (2 : R)] [DecidableEq Site] [Fintype Site]
+    (K : LocallyFiniteOperator R Site) (f : Site → R) :
+    ⁅K.operator, Finsupp.diagonalOperator f⁆ =
+      (2 : R)⁻¹ • ∑ x : Site, ∑ y : Site, (f y - f x) • K.bondOperator x y := by
+  let A (x y : Site) : (Site →₀ R) →ₗ[R] (Site →₀ R) :=
+    (f y - f x) • (K.amplitude x y • Finsupp.matrixUnit x y)
+  have hcomm : ⁅K.operator, Finsupp.diagonalOperator f⁆ =
+      ∑ x : Site, ∑ y : Site, A x y := by
+    rw [Finsupp.eq_sum_matrixUnit ⁅K.operator, Finsupp.diagonalOperator f⁆]
+    simp only [Finsupp.lie_diagonalOperator_single_apply, operator_single, one_smul,
+      A, smul_smul]
+  have hbond (x y : Site) :
+      (f y - f x) • K.bondOperator x y = A x y + A y x := by
+    have hswap : f x - f y = -(f y - f x) := (neg_sub _ _).symm
+    simp only [A, bondOperator, hswap, neg_smul, sub_eq_add_neg, smul_add, smul_neg]
+  rw [hcomm]
+  simp only [hbond, Finset.sum_add_distrib]
+  rw [show (∑ x : Site, ∑ y : Site, A y x) = ∑ x : Site, ∑ y : Site, A x y
+    from Finset.sum_comm, ← two_smul R, smul_smul,
+    inv_mul_cancel₀ (NeZero.ne (2 : R)), one_smul]
+
 end LocallyFiniteOperator
