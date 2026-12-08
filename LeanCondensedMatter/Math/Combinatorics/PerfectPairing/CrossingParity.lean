@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
