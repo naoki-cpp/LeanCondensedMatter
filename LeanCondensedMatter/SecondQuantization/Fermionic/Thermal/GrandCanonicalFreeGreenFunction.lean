@@ -45,7 +45,7 @@ theorem grandCanonicalFreeGreenFunction_of_gt_self (ε : Mode → ℝ) (β μ : 
   simp only [Common.finiteGibbsExpectation] at hAC
   rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
     externalFieldOperator_creation, Common.timeOrderedProduct_of_gt _ _ _ h,
-    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, LinearMap.smul_comp,
+    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, Module.End.mul_eq_comp, LinearMap.smul_comp,
     LinearMap.comp_smul, smul_smul,
     map_smul, smul_eq_mul,
     hAC, ite_true]
@@ -71,7 +71,7 @@ theorem grandCanonicalFreeGreenFunction_of_lt_self (ε : Mode → ℝ) (β μ : 
     externalFieldOperator_creation, Common.timeOrderedProduct_of_lt _ _ _ h, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one, neg_one_smul,
     map_neg, neg_neg,
-    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, LinearMap.smul_comp,
+    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, Module.End.mul_eq_comp, LinearMap.smul_comp,
     LinearMap.comp_smul, smul_smul,
     map_smul, smul_eq_mul,
     hCA, ite_true]
@@ -95,7 +95,7 @@ theorem grandCanonicalFreeGreenFunction_self_time_self (ε : Mode → ℝ) (β �
     externalFieldOperator_creation, Common.timeOrderedProduct_self_time, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
-  simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, ← Complex.exp_add,
+  simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, ← Complex.exp_add,
     show -(τ : ℂ) * (ε i : ℂ) + (τ : ℂ) * (ε i : ℂ) = 0 by ring,
     show (τ : ℂ) * (ε i : ℂ) + -(τ : ℂ) * (ε i : ℂ) = 0 by ring, Complex.exp_zero, one_smul]
   simp only [map_smul, map_add]

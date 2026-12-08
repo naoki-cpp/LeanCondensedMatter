@@ -93,7 +93,7 @@ theorem matrixCoeff_ext {Config : Type*}
 configuration type: `(AB)_{mn} = Σₖ A_{mk} B_{kn}`. -/
 theorem matrixCoeff_comp {Config : Type*} [Fintype Config]
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
-    matrixCoeff (A.comp B) m n = ∑ k : Config, matrixCoeff A m k * matrixCoeff B k n := by
+    matrixCoeff (A * B) m n = ∑ k : Config, matrixCoeff A m k * matrixCoeff B k n := by
   exact Finsupp.linearMap_apply_eq_finsetSum_of_support_subset A (B (basisState n))
     Finset.univ (Finset.subset_univ _) m
 

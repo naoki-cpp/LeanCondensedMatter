@@ -115,8 +115,7 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
       rw [dysonCoeff_zero, ← Module.End.one_eq_id, map_one, Dyson.coeff_zero]
   | succ n ih =>
       have hcoeff : ∀ m n' : Config, Continuous (fun σ : ℝ =>
-          matrixCoeff ((interactionPicture energy V σ).comp
-            (dysonCoeff energy V n σ)) m n') := by
+          matrixCoeff (interactionPicture energy V σ * dysonCoeff energy V n σ) m n') := by
         intro m n'
         simp only [matrixCoeff_comp]
         exact continuous_finsetSum _ fun k _ =>
