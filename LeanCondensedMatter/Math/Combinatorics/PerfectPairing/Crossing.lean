@@ -142,6 +142,27 @@ theorem PairingOn.crossingCount_eq_of_partnerEquiv_strictMono
   exact (source.sum_sum_crosses_map_eq_crossingCount e hmono
     (fun p => (pairEquiv p).1) (Equiv.refl _) hpair).symm
 
+/-- An order-preserving equivalence intertwining partners preserves a crossing-weighted
+evaluation with the target kernel pulled back to the source. No condition on the weight base
+is needed. -/
+theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
+    {R : Type*} [CommMonoid R] (ζ : R) {α β : Type*} [Fintype α] [LinearOrder α]
+    [Fintype β] [LinearOrder β]
+    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
+    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
+    (hmono : StrictMono e) (value : β → β → R) :
+    source.evaluation (ζ ^ source.crossingCount) (fun a b => value (e a) (e b)) =
+      target.evaluation (ζ ^ target.crossingCount) value := by
+  classical
+  have hprod := target.prod_pairs_eq_prod_of_equiv
+    (source.normalizedPairEquivOfPartnerEquiv target e hpartner)
+    value (fun pr : source.NormalizedPair => value (e pr.1.1) (e pr.1.2))
+    (fun pr => by
+      rw [source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono target e hpartner hmono pr])
+  rw [source.prod_normalizedPair_eq_prod_pairs] at hprod
+  simp only [PairingOn.evaluation]
+  rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono, hprod]
+
 /-- The number of pairs crossing `firstPair`. -/
 def Pairing.crossingsWithFirstPair {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
   (pairing.pairs.filter fun p => Crosses pairing.firstPair p).card
