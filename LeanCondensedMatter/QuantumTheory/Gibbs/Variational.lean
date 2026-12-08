@@ -41,10 +41,10 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     realTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
     (by exact Summable.of_finite)
-  have hmean := ((eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum).
-    hasSum_real_expectation_common_eigenbasis hamiltonian bE.toHilbertBasis
-      (eigenbasisGibbsProbability E β) E
-      (eigenbasisGibbsDensityOperator_apply_basis bE.toHilbertBasis E β hsum) hEbE).tsum_eq
+  have hmean := (DensityOperator.hasSum_real_expectation_common_eigenbasis
+    (eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum) hamiltonian bE.toHilbertBasis
+    (eigenbasisGibbsProbability E β) E
+    (eigenbasisGibbsDensityOperator_apply_basis bE.toHilbertBasis E β hsum) hEbE).tsum_eq
   change eigenbasisGibbsEnergyExpectation E β = _ at hmean
   rw [hmean] at h
   simpa only [Observable.measurementExpectation_eq_real_expectation] using h
