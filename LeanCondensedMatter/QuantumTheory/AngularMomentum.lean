@@ -61,38 +61,29 @@ theorem rotationGenerator_eq_angularMomentumMap {𝔤 A W : Type*}
   rw [h.deriv, map_smul]
 
 
-/-- In a tensor-product representation, every matrix entry is the product of
-the corresponding entries of the two factors. Differentiating the product
-at the identity gives the entry of the sum of the two angular momenta,
-each acting trivially on the other factor. -/
-theorem rotationGenerator_tensorEntry {ι κ : Type*}
-    (ℏ : ℝ) (U : ℝ → Matrix ι ι ℂ) (V : ℝ → Matrix κ κ ℂ)
-    (i j : ι) (k l : κ) (du dv : ℂ)
-    (hU : HasDerivAt (fun t => U t i j) du 0)
-    (hV : HasDerivAt (fun t => V t k l) dv 0) :
-    rotationGenerator ℏ (fun t => U t i j * V t k l) =
-      rotationGenerator ℏ (fun t => U t i j) * V 0 k l +
-        U 0 i j * rotationGenerator ℏ (fun t => V t k l) := by
-  simp only [rotationGenerator, smul_eq_mul, (hU.mul hV).deriv, hU.deriv, hV.deriv]
+/-- The product rule for physical rotation generators. Matrix entries of a
+tensor-product action are a special case, so no separate entry API is needed. -/
+theorem rotationGenerator_mul (ℏ : ℝ) {u v : ℝ → ℂ} {du dv : ℂ}
+    (hu : HasDerivAt u du 0) (hv : HasDerivAt v dv 0) :
+    rotationGenerator ℏ (fun t => u t * v t) =
+      rotationGenerator ℏ u * v 0 + u 0 * rotationGenerator ℏ v := by
+  have h := hu.mul hv
+  change HasDerivAt (fun t => u t * v t) _ 0 at h
+  simp only [rotationGenerator, smul_eq_mul, h.deriv, hu.deriv, hv.deriv]
   ring
 
-/-- Angular momenta belonging to commuting differential actions add, and their
-sum obeys the same Lie algebra commutator. In particular this applies to the
-two tensor-factor actions once their commutation has been established. -/
-theorem angularMomentumMap_add_lie {𝔤 A : Type*}
+/-- Commuting differential actions combine to a single Lie representation.
+Its angular momentum and commutator are supplied by the general map API. -/
+def commutingLieHomSum {𝔤 A : Type*}
     [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    (ℏ : ℝ) (ρ τ : 𝔤 →ₗ⁅ℂ⁆ A) (a b : 𝔤)
-    (hρτ : ⁅ρ a, τ b⁆ = 0) (hτρ : ⁅τ a, ρ b⁆ = 0) :
-    ⁅angularMomentumMap ℏ ρ a + angularMomentumMap ℏ τ a,
-      angularMomentumMap ℏ ρ b + angularMomentumMap ℏ τ b⁆ =
-      (Complex.I * (ℏ : ℂ)) •
-        (angularMomentumMap ℏ ρ ⁅a, b⁆ + angularMomentumMap ℏ τ ⁅a, b⁆) := by
-  have h₁ : ⁅angularMomentumMap ℏ ρ a, angularMomentumMap ℏ τ b⁆ = 0 := by
-    simp [angularMomentumMap, smul_lie, lie_smul, hρτ]
-  have h₂ : ⁅angularMomentumMap ℏ τ a, angularMomentumMap ℏ ρ b⁆ = 0 := by
-    simp [angularMomentumMap, smul_lie, lie_smul, hτρ]
-  simp only [add_lie, lie_add, h₁, h₂, add_zero, zero_add,
-    angularMomentumMap_lie, smul_add]
+    (ρ τ : 𝔤 →ₗ⁅ℂ⁆ A) (h : ∀ a b, ⁅ρ a, τ b⁆ = 0) : 𝔤 →ₗ⁅ℂ⁆ A where
+  toLinearMap := ρ.toLinearMap + τ.toLinearMap
+  map_lie' := by
+    intro a b
+    change ρ ⁅a, b⁆ + τ ⁅a, b⁆ = ⁅ρ a + τ a, ρ b + τ b⁆
+    have hz : ⁅τ a, ρ b⁆ = 0 := by
+      rw [← lie_skew, h, neg_zero]
+    simp only [ρ.map_lie, τ.map_lie, add_lie, lie_add, h, hz, add_zero, zero_add]
 
 section Cartesian
 
@@ -136,24 +127,32 @@ noncomputable def cartesianRotation (axis : Fin 3) (t : ℝ) :
     (Real.sin t : ℂ) * cartesianRotationGenerator (R := ℂ) axis i j +
     (1 - (Real.cos t : ℂ)) * (if i = axis ∧ j = axis then 1 else 0)
 
+/-- Dimensionful angular momentum on the Cartesian vector representation. -/
+noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
+    Matrix (Fin 3) (Fin 3) ℂ :=
+  (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis
+
 /-- The physical generator of the full-angle Cartesian rotation, acting in
 the vector (l = 1) representation. -/
-theorem cartesianRotation_eq_generator (ℏ : ℝ) (axis i j : Fin 3) :
-    rotationGenerator ℏ (fun t => cartesianRotation axis t i j) =
-      (Complex.I * (ℏ : ℂ)) * cartesianRotationGenerator (R := ℂ) axis i j := by
+theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
+    cartesianAngularMomentum ℏ axis i j =
+      rotationGenerator ℏ (fun t => cartesianRotation axis t i j) := by
   have hc : HasDerivAt (fun t : ℝ => (Real.cos t : ℂ)) 0 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).cos.ofReal_comp
   have hs : HasDerivAt (fun t : ℝ => (Real.sin t : ℂ)) 1 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).sin.ofReal_comp
   have hp : HasDerivAt (fun t : ℝ => 1 - (Real.cos t : ℂ)) 0 0 := by
-    simpa using (hasDerivAt_const (0 : ℝ) (1 : ℂ)).sub hc
+    have h := (hasDerivAt_const (0 : ℝ) (1 : ℂ)).sub hc
+    change HasDerivAt (fun t : ℝ => 1 - (Real.cos t : ℂ)) _ 0 at h
+    simpa only [sub_zero] using h
   have h := ((hc.mul_const ((1 : Matrix (Fin 3) (Fin 3) ℂ) i j)).add
     (hs.mul_const (cartesianRotationGenerator (R := ℂ) axis i j))).add
     (hp.mul_const (if i = axis ∧ j = axis then 1 else 0))
   have hd : HasDerivAt (fun t => cartesianRotation axis t i j)
       (cartesianRotationGenerator (R := ℂ) axis i j) 0 := by
-    simpa [cartesianRotation] using h
-  simp [rotationGenerator, hd.deriv, smul_eq_mul]
+    change HasDerivAt (fun t => cartesianRotation axis t i j) _ 0 at h
+    simpa only [zero_mul, one_mul, zero_add, add_zero] using h
+  simp only [cartesianAngularMomentum, Matrix.smul_apply, rotationGenerator, hd.deriv, smul_eq_mul]
 
 
 /-- The Cartesian rotations are a fixed-axis one-parameter matrix action. -/
@@ -184,11 +183,6 @@ theorem cartesianOrbitalFunction_rotation (radial : (Fin 3 → ℂ) → ℂ)
     simp [cartesianRotation, cartesianRotationGenerator, Matrix.mulVec, dotProduct,
       Fin.sum_univ_three, Matrix.one_apply] <;> ring
 
-/-- Dimensionful angular momentum on the Cartesian vector representation. -/
-noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
-    Matrix (Fin 3) (Fin 3) ℂ :=
-  (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis
-
 /-- The physical Cartesian components inherit the cyclic rotation bracket. -/
 theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
     cartesianAngularMomentum ℏ axis * cartesianAngularMomentum ℏ (axis + 1) -
@@ -196,13 +190,6 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
         (Complex.I * (ℏ : ℂ)) • cartesianAngularMomentum ℏ (axis + 2) := by
   simp only [cartesianAngularMomentum, smul_mul_assoc, mul_smul_comm, ← smul_sub]
   rw [cartesianRotationGenerator_commutator]
-
-/-- The full-angle rotation generates the dimensionful matrix observable. -/
-theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
-    cartesianAngularMomentum ℏ axis i j =
-      rotationGenerator ℏ (fun t => cartesianRotation axis t i j) := by
-  simpa only [cartesianAngularMomentum, Matrix.smul_apply, smul_eq_mul] using
-    (cartesianRotation_eq_generator ℏ axis i j).symm
 
 /-- The dimensionless orbital observable on the real p_x,p_y plane is
 the restriction of the full-angle vector rotation, not the spinor generator
@@ -220,8 +207,8 @@ theorem planarOrbitalMatrix_eq_pauliY :
 theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
     planarOrbitalMatrix i j =
       rotationGenerator 1 (fun t => cartesianRotation 2 t i.castSucc j.castSucc) := by
-  rw [cartesianRotation_eq_generator]
-  simp [planarOrbitalMatrix]
+  rw [← cartesianAngularMomentum_eq_rotationGenerator]
+  simp [planarOrbitalMatrix, cartesianAngularMomentum, Matrix.smul_apply, smul_eq_mul]
 
 end Cartesian
 
