@@ -72,8 +72,7 @@ theorem boundedPeierlsBondCurrent_zero (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     boundedPeierlsBondCurrent K ℏ q x y 0 =
       boundedBondCurrent ℏ q K x y := by
-  rw [boundedPeierlsBondCurrent, K.peierlsBondCurrentOperator_zero]
-  rfl
+  simp only [boundedPeierlsBondCurrent, K.peierlsBondCurrentOperator_zero, boundedBondCurrent]
 
 /-- The bounded transport preserves the weak algebraic derivative of the Peierls current family. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero
