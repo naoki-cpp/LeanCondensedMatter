@@ -143,7 +143,7 @@ theorem lie_diagonalOperator_eq_bondSum {R Site : Type*}
   have hbond (x y : Site) :
       (f y - f x) • K.bondOperator x y = A x y + A y x := by
     have hswap : f x - f y = -(f y - f x) := (neg_sub _ _).symm
-    simp only [A, bondOperator, hswap, neg_smul, sub_eq_add_neg, smul_add, smul_neg]
+    simp only [A, bondOperator, hswap, neg_smul, smul_sub, sub_eq_add_neg]
   rw [hcomm]
   simp only [hbond, Finset.sum_add_distrib]
   rw [show (∑ x : Site, ∑ y : Site, A y x) = ∑ x : Site, ∑ y : Site, A x y
