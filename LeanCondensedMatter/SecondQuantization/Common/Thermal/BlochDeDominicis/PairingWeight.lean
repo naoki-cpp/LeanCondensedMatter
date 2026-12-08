@@ -1,7 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four
 import Mathlib.Basic.Complex.Basic
 
@@ -177,6 +178,44 @@ theorem PairingOn.weight_eq_inter_mul_prod_of_crossingCount_eq (s : Statistics)
   simp only [PairingOn.weight]
   rw [hcrossing, pow_add, ← Finset.prod_pow_eq_pow_sum]
   ac_rfl
+
+/-- Inter-component position inversions cancel the exchange weight of a
+component-local pairing evaluation. The ordered leg types may depend on the
+component; no flattened position enumeration or uniform vertex arity is needed. -/
+theorem PairingOn.evaluation_mul_positionInversions_eq_prod_components
+    (s : Statistics) {ι α κ : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
+    [LinearOrder κ] {δ : ι → Type*} [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
+    (pairing : PairingOn α) (localPairing : ∀ B, PairingOn (δ B))
+    (e : (Σ B, (localPairing B).NormalizedPair) ≃ pairing.NormalizedPair)
+    (position : ∀ B, δ B → α) (hmono : ∀ B, StrictMono (position B))
+    (hpair : ∀ B (pr : (localPairing B).NormalizedPair),
+      (e ⟨B, pr⟩).1 = (position B pr.1.1, position B pr.1.2))
+    (order : ι → κ) (horder : Function.Injective order)
+    (value : α → α → ℂ) (localValue : ∀ B, δ B → δ B → ℂ)
+    (hvalue : ∀ B pr, value (e ⟨B, pr⟩).1.1 (e ⟨B, pr⟩).1.2 =
+      localValue B pr.1.1 pr.1.2) :
+    (s.zetaInt : ℂ) ^
+        (∑ BC ∈ (Finset.univ : Finset ι).offDiag,
+          if order BC.1 < order BC.2 then
+            ∑ p : δ BC.1, ∑ q : δ BC.2, if position BC.2 q < position BC.1 p then 1 else 0
+          else 0) *
+      pairing.evaluation (pairing.weight s) value =
+        ∏ B, (localPairing B).evaluation ((localPairing B).weight s) (localValue B) := by
+  classical
+  have hpar := pairing.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
+    e (fun B => (localPairing B).pairEndpointEquiv) position
+    (fun B pr => Or.inl (by simpa using hpair B pr)) order horder
+  have heval := pairing.evaluation_eq_mul_prod_components localPairing e (pairing.weight s)
+    ((s.zetaInt : ℂ) ^ pairing.interComponentCrossingCount e)
+    (fun B => (localPairing B).weight s) value localValue
+    (PairingOn.weight_eq_inter_mul_prod_of_crossingCount_eq s pairing localPairing _
+      (pairing.crossingCount_eq_sum_localCrossingCount_add_inter localPairing e position hmono hpair))
+    hvalue
+  rw [zetaInt_pow_eq_of_mod_two_eq s hpar] at heval
+  rw [heval, ← mul_assoc, ← mul_pow]
+  have hs : (s.zetaInt : ℂ) * (s.zetaInt : ℂ) = 1 := by
+    exact_mod_cast s.zeta_sq
+  rw [hs, one_pow, one_mul]
 
 /-- Four-position sanity check: the three structural pairings have weights `1`, `ζ`, and `1`.
 This is the combinatorial sign pattern used by the four-point Bloch--de Dominicis formula. -/
