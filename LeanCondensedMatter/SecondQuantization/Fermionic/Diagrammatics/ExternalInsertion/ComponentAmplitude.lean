@@ -120,11 +120,13 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       simp only [externalInsertionMixedTimeOrderedAtomicLegPosition,
         Equiv.symm_apply_apply] at h
       exact h
+  have hmono (B : d.vertexGraph.componentPartition.parts) : StrictMono (position B) :=
+    d.componentMixedPosition_strictMono externalTime σ B
   have heval := BlochDeDominicis.PairingOn.evaluation_mul_positionInversions_eq_prod_components
     (ι := ↥d.vertexGraph.componentPartition.parts) (α := Fin (2 * (2 * n + E)))
     (δ := fun B => Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)))
     Common.Statistics.fermion pairing localPairing pairEquiv position
-    (fun B => d.componentMixedPosition_strictMono externalTime σ B) hpair
+    hmono hpair
     blockOrder blockOrder.injective pairValue localPairValue hvalue
   have hinv :
       (∑ BC ∈ (Finset.univ : Finset d.vertexGraph.componentPartition.parts).offDiag,
