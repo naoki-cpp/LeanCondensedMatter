@@ -225,7 +225,8 @@ private theorem fullCycle_card_one :
       apply Fin.ext
       omega⟩
   letI : Unique {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} :=
-    ⟨defaultCycle, fun σ => Subsingleton.elim σ defaultCycle⟩
+    { default := defaultCycle
+      uniq := fun σ => Subsingleton.elim σ defaultCycle }
   exact Fintype.card_unique
 
 private theorem assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum [CommSemiring R]
