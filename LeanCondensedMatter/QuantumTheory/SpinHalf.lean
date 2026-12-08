@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
+import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Complex.RealDeriv
@@ -127,7 +128,8 @@ not a construction of a global group representation or a Hilbert-space domain th
 theorem spinMatrix_eq_rotationDerivative
     (ℏ : ℝ) (component : SpinSpace) (speed : ℝ) (i j : Fin 2) :
     ((speed : ℂ) • spinMatrix ℏ component) i j =
-      Complex.I * (ℏ : ℂ) * deriv (fun t : ℝ => spinRotation component (t * speed) i j) 0 := by
+      rotationGenerator ℏ (fun t : ℝ => spinRotation component (t * speed) i j) := by
+  unfold rotationGenerator
   rw [(hasDerivAt_spinRotation_entry_zero component speed i j).deriv]
   change (speed : ℂ) * (((ℏ / 2 : ℝ) : ℂ) *
     InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j) = _
