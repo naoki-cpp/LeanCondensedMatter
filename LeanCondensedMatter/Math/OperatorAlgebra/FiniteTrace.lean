@@ -44,7 +44,6 @@ noncomputable def finiteDimensionalOperatorTrace :
     (H →L[ℂ] H) →L[ℂ] ℂ :=
   ((LinearMap.trace ℂ H).comp (ContinuousLinearMap.coeLM ℂ)).toContinuousLinearMap
 
-@[simp]
 theorem finiteDimensionalOperatorTrace_apply (operator : H →L[ℂ] H) :
     finiteDimensionalOperatorTrace (H := H) operator =
       LinearMap.trace ℂ H (operator : H →ₗ[ℂ] H) :=
