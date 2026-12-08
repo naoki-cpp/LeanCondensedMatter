@@ -49,9 +49,8 @@ noncomputable def boundedOrbitalMatrix (A : OrbitalMatrix) :
 the canonical one-body second quantization. -/
 theorem boundedOrbitalMatrix_eq_sum (A : OrbitalMatrix) :
     boundedOrbitalMatrix A =
-      ∑ i : Fin 4, ∑ j : Fin 4, A i j • boundedDgammaMatrixUnit i j := by
-  simp only [boundedOrbitalMatrix, map_sum, map_smul,
-    boundedOneBodyOperator_eq, boundedDgammaMatrixUnit]
+      ∑ i : Fin 4, ∑ j : Fin 4, A i j • boundedOneBodyOperator (Finsupp.matrixUnit i j) := by
+  simp only [boundedOrbitalMatrix, map_sum, map_smul]
 
 /-- Orbital matrix realization preserves sign reversal. -/
 theorem boundedOrbitalMatrix_neg (A : OrbitalMatrix) :
@@ -65,7 +64,7 @@ theorem boundedOrbitalMatrix_selfAdjoint (A : OrbitalMatrix)
     (hA : A.IsHermitian) :
     IsSelfAdjoint (boundedOrbitalMatrix A) := by
   rw [boundedOrbitalMatrix_eq_sum]
-  exact isSelfAdjoint_sum_boundedDgammaMatrixUnit id A hA
+  exact isSelfAdjoint_sum_boundedOneBodyOperator (Finsupp.matrixUnit id A) hA
 
 /-- Explicit two-site Hamiltonian is Hermitian for real hopping and splitting. -/
 theorem orbitalHamiltonian_isHermitian (Δ hoppingStrength : ℝ) :
