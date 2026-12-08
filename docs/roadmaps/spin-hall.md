@@ -303,8 +303,10 @@ The existing `Geometry.Lattice.Discrete` and
 commutator to the already-defined geometric Peierls current, rather than
 introducing another velocity/current implementation.
 
-`LatticeGeometry.lie_directionalPosition_eq_bondSum` uses local continuity,
-finite support and orientation reversal to identify
+`LocallyFiniteOperator.lie_diagonalOperator_eq_bondSum` identifies the commutator
+for arbitrary diagonal tests with the pair flux. `oneParticleChargeFluxBalance`
+constructs the intrinsic source-free balance before choosing spatial positions.
+Evaluating its balance at a position test gives
 
 ```text
 [H,X_i] = (1/2) Σ_xy (r_i(y) - r_i(x)) bondOperator(x,y).
