@@ -67,6 +67,7 @@ noncomputable def oneParticleChargeFluxBalance [Fintype Site]
     (ConservationLaw.pairFlux (K.oneParticleBondCurrent ℏ q)) h
   source := 0
   balance := by
+    rw [add_zero]
     apply LinearMap.ext
     intro f
     change (Complex.I / ℏ) • ⁅K.operator, q • Finsupp.diagonalOperator f⁆ =
@@ -75,7 +76,13 @@ noncomputable def oneParticleChargeFluxBalance [Fintype Site]
     rw [lie_smul, smul_smul, show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
       unfold peierlsCoupling
       ring, K.lie_diagonalOperator_eq_bondSum]
-    simp only [oneParticleBondCurrent, ← smul_smul, ← Finset.smul_sum]
+    rw [smul_comm (peierlsCoupling ℏ q) ((2 : ℂ)⁻¹)]
+    congr 1
+    simp only [oneParticleBondCurrent, Finset.smul_sum]
+    apply Finset.sum_congr rfl
+    intro x _
+    apply Finset.sum_congr rfl
+    intro y _
     exact smul_comm _ _ _
 
 /-- The Peierls link Hamiltonian has derivative equal to minus the one-particle bond current. -/
