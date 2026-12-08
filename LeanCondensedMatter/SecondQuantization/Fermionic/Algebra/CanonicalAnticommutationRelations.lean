@@ -104,11 +104,11 @@ theorem anticomm_create_create (i j : Mode) :
   rw [anticomm_create_create_basisState, LinearMap.zero_apply]
 
 /-- **`cᵢ† cᵢ† = 0`**: the same-mode consequence of `{cᵢ†, cᵢ†} = 0`. -/
-theorem create_comp_self (i : Mode) : (create i).comp (create i) = 0 := by
+theorem create_comp_self (i : Mode) : create i * create i = 0 := by
   have h := anticomm_create_create (Mode := Mode) i i
   simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ] at h
   norm_num at h
-  simpa [Module.End.mul_eq_comp] using h
+  exact h
 
 /-! ## `{aᵢ, aⱼ} = 0` -/
 
@@ -141,11 +141,11 @@ theorem anticomm_annihilate_annihilate (i j : Mode) :
   rw [anticomm_annihilate_annihilate_basisState, LinearMap.zero_apply]
 
 /-- **`cᵢ cᵢ = 0`**: the same-mode consequence of `{cᵢ, cᵢ} = 0`. -/
-theorem annihilate_comp_self (i : Mode) : (annihilate i).comp (annihilate i) = 0 := by
+theorem annihilate_comp_self (i : Mode) : annihilate i * annihilate i = 0 := by
   have h := anticomm_annihilate_annihilate (Mode := Mode) i i
   simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ] at h
   norm_num at h
-  simpa [Module.End.mul_eq_comp] using h
+  exact h
 
 /-! ## `{aᵢ, aⱼ†} = δᵢⱼ` -/
 
