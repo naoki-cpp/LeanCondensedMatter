@@ -448,8 +448,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
       mul_one, hx, hy, hz, inPlaneSpinRotation_mul_inverse]
   all_goals match_scalars
   all_goals ring_nf
-  all_goals simp only [show c ^ 2 = 1 - s ^ 2 from hcosSq]
-  all_goals ring
+  all_goals (try rw [show c ^ 2 = 1 - s ^ 2 from hcosSq]) <;> ring
 
 /-- Arbitrary-angle polar Fourier representation of the model's crossed-current
 matrix. The underlying advanced-current-retarded Pauli sandwich is the same
