@@ -198,7 +198,7 @@ hypothesis described in R4; it is not inferred from the grid.
 
 ## Spin displacement and torque-dipole specialization (partial R4)
 
-`QuantumTheory.ConservationLaw.properCurrent` and its generic
+`QuantumTheory.ConservationLaw.dipoleDerivative` and its generic
 conventional-current/torque-dipole decomposition give, for the finite momentum-grid
 Rashba Hamiltonian and physical spin operator `S(n)`, the exact Heisenberg identity for a **supplied** one-body position-like observable
 `X_i`:
@@ -228,7 +228,7 @@ correction and must not be identified with `{X_i,τ}/2` without proof.
 
 For a supplied position, replace the measured observable of the existing
 finite-grid Rashba spin/charge `ResponseChannel` by the bounded one-body lift of
-`properCurrent`, keeping the charge source and independently supplied contact.
+`dipoleDerivative`, keeping the charge source and independently supplied contact.
 The generic `retardedSusceptibility_properCurrent_eq_add`, specialized to the bounded
 one-body lift and rewritten using `δ_H(X_i) = v_i`, gives the exact finite-Fock
 *retarded* identity
@@ -363,7 +363,7 @@ spacing and ℏ, though Hermiticity itself requires no positivity.
 
 ## Unconditional finite real-space spin-displacement identity (partial R4)
 
-The common `QuantumTheory.ConservationLaw.properCurrent` is the Heisenberg
+The common `QuantumTheory.ConservationLaw.dipoleDerivative` is the Heisenberg
 derivative of a symmetrized position–observable dipole, with its decomposition
 obtained from the existing symmetric-product commutator rule.
 `QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct` lifts it through
