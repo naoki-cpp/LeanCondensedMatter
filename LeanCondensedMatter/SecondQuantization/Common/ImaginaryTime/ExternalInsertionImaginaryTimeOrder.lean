@@ -1171,8 +1171,13 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
           externalInsertionTimedEventTime (E := 1) times σ c := by
       cases c with
       | inl e =>
-          fin_cases e <;> simp [block, pairedExternalEventBlock] at hz
-          all_goals
+          fin_cases e
+          · change z ∈ [Sum.inl 0, Sum.inl 1] at hz
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
+            rcases hz with rfl | rfl <;>
+              simp [externalInsertionTimedEventTime, pairedExternalTimes, times]
+          · change z ∈ [Sum.inl 2, Sum.inl 3] at hz
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
             rcases hz with rfl | rfl <;>
               simp [externalInsertionTimedEventTime, pairedExternalTimes, times]
       | inr v =>
@@ -1196,7 +1201,17 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
       case' inl.inl a b => fin_cases a <;> fin_cases b
       case' inl.inr a b => fin_cases a
       case' inr.inl a b => fin_cases b
-      all_goals simp [block, pairedExternalEventBlock] at hx hy
+      all_goals
+        first
+        | change x ∈ [Sum.inl 0, Sum.inl 1] at hx
+        | change x ∈ [Sum.inl 2, Sum.inl 3] at hx
+        | change x ∈ [Sum.inr _] at hx
+      all_goals
+        first
+        | change y ∈ [Sum.inl 0, Sum.inl 1] at hy
+        | change y ∈ [Sum.inl 2, Sum.inl 3] at hy
+        | change y ∈ [Sum.inr _] at hy
+      all_goals simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hy
       all_goals
         first | subst x | (rcases hx with hx | hx) <;> subst x
       all_goals
