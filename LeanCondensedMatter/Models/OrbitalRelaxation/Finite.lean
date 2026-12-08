@@ -34,11 +34,6 @@ open scoped Matrix
 /-- Real matrices in the Cartesian three-orbital basis. -/
 abbrev OrbitalMatrix := Matrix (Fin 3) (Fin 3) ℝ
 
-/-- The shared Cartesian spatial-rotation generator in the real orbital basis.
-The corresponding dimensionless Hermitian observable is `i G`. -/
-abbrev orbitalGenerator (axis : Fin 3) : OrbitalMatrix :=
-  QuantumTheory.cartesianRotationGenerator axis
-
 /-- Orbital-momentum part of the centrosymmetric spin-1 Hamiltonian.
 The scalar kinetic term is omitted because it drops out of commutators.
 The off-diagonal entries encode one anticommutator per unordered pair. -/
@@ -71,18 +66,18 @@ def orbitalPolynomial (axis : Fin 3) (c₁ c₂ : ℝ) (k : Fin 3 → ℝ) : ℝ
 
 /-- Exact matrix double-commutator coefficient for any Cartesian
 polarization axis. The minus sign accounts for the physical generator
-being `i G`, whereas `orbitalGenerator` is real and skew. -/
+being `i G`, whereas `cartesianRotationGenerator` is real and skew. -/
 noncomputable def orbitalDoubleCommutator (axis : Fin 3) (c₁ c₂ : ℝ)
     (k : Fin 3 → ℝ) : ℝ :=
   let H := orbitalHamiltonian c₁ c₂ k
-  let G := orbitalGenerator axis
+  let G := QuantumTheory.cartesianRotationGenerator (R := ℝ) axis
   (-Matrix.trace ((H * (H * G - G * H) - (H * G - G * H) * H) * G)) / 2
 
 theorem orbitalDoubleCommutator_eq_polynomial (axis : Fin 3) (c₁ c₂ : ℝ)
     (k : Fin 3 → ℝ) :
     orbitalDoubleCommutator axis c₁ c₂ k = orbitalPolynomial axis c₁ c₂ k := by
   fin_cases axis <;>
-    simp [orbitalDoubleCommutator, orbitalHamiltonian, orbitalGenerator,
+    simp [orbitalDoubleCommutator, orbitalHamiltonian,
       QuantumTheory.cartesianRotationGenerator,
       orbitalPolynomial, Matrix.trace, Fin.sum_univ_three] <;> ring
 
