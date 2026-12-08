@@ -1,0 +1,120 @@
+name: Mathlib upgrade audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Previous Mathlib release tag (e.g. v4.35.0)"
+        type: string
+        required: true
+        default: v4.35.0
+  pull_request:
+    paths:
+      - '.github/workflows/mathlib_upgrade_audit.yml'
+      - 'scripts/MathlibTheoremInventory.lean'
+      - 'scripts/TheoremReplacementAudit.lean'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mathlib-upgrade-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BASELINE_TAG: ${{ inputs.baseline || 'v4.35.0' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Restore project build cache
+        id: project-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/build
+          key: project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            project-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+
+      - name: Enable resilient elan downloads
+        run: bash .github/scripts/enable_curl_retry.sh
+
+      - name: Set up current Lean and Mathlib
+        uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
+        with:
+          build: true
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: auto
+
+      - name: Record baseline theorem inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BASELINE_TAG" =~ ^v4\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]
+          baseline_dir="$(mktemp -d)"
+          git clone --depth 1 --branch "$BASELINE_TAG" https://github.com/leanprover-community/mathlib4.git "$baseline_dir"
+          mkdir -p upgrade-audit
+          git -C "$baseline_dir" rev-parse HEAD > upgrade-audit/baseline-revision.txt
+          cp scripts/MathlibTheoremInventory.lean "$baseline_dir/MathlibTheoremInventory.lean"
+          (
+            cd "$baseline_dir"
+            lake exe cache get
+            MATHLIB_INVENTORY_OUTPUT="$GITHUB_WORKSPACE/upgrade-audit/baseline.tsv" \
+              lake env lean MathlibTheoremInventory.lean
+          )
+          rm -rf "$baseline_dir"
+
+      - name: Verify upgrade replacement candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          MATHLIB_AUDIT_BASELINE="$GITHUB_WORKSPACE/upgrade-audit/baseline.tsv" \
+            lake env lean scripts/TheoremReplacementAudit.lean 2>&1 | tee upgrade-audit/audit.log
+          cp docs/generated/mathlib-upgrade-replacements.json upgrade-audit/
+          cp lean-toolchain lake-manifest.json upgrade-audit/
+
+      - name: Summarize verified replacements
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("upgrade-audit")
+          baseline = {line.split("\t", 1)[0] for line in (root / "baseline.tsv").read_text().splitlines()}
+          entries = json.loads((root / "mathlib-upgrade-replacements.json").read_text())
+          rows = []
+          for entry in entries:
+              names = set(entry["mathlibDefinitionallyEquivalentTo"])
+              names.update(candidate["name"] for candidate in entry["mathlibReplacementCandidates"])
+              rows.extend((entry["target"], name, "type-hash change" if name in baseline else "new name")
+                          for name in sorted(names))
+          probes = sum(entry["mathlibProbedCandidateCount"] for entry in entries)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Mathlib upgrade replacement audit\n\n")
+              summary.write(f"Baseline: {os.environ['BASELINE_TAG']} "
+                            f"({(root / 'baseline-revision.txt').read_text().strip()})\n\n")
+              summary.write(f"Probed {probes} candidate pairs; {len(rows)} verified matches.\n\n")
+              summary.write("Candidates only: hashes and bounded structural search are not semantic equivalence or deletion tests.\n\n")
+              for target, name, kind in rows[:50]:
+                  summary.write(f"- `{target}` → `{name}` ({kind})\n")
+              if len(rows) > 50:
+                  summary.write("\nSee the artifact for the complete report.\n")
+          PY
+
+      - name: Upload upgrade audit
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mathlib-upgrade-audit
+          path: upgrade-audit/
+          if-no-files-found: warn
+          retention-days: 14
