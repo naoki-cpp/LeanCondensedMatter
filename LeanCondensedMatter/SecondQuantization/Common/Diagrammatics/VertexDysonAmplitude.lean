@@ -123,8 +123,8 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
           apply Fintype.prod_congr
           intro x
           obtain ⟨B, i⟩ := x
-          simp only [FamilySlotShuffleTo.timeAssignment_apply]
-          rw [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
+          simp only [FamilySlotShuffleTo.timeAssignment,
+            ← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
         rw [orderedVertexPairingEvaluation_eq_prod_components heven s field kernel d orders shuffle τ, htime]
         simp only [FamilySlotShuffleTo.ambientIntegrand, Finset.prod_mul_distrib]
         rfl)
