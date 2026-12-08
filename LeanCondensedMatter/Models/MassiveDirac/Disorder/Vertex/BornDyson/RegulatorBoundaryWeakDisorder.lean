@@ -96,6 +96,8 @@ private theorem boundaryRAProduct_eq
   push_cast
   ring
 
+set_option maxHeartbeats 800000 in
+-- The real-to-complex integral coercion exceeds the default Lean 4.36 budget.
 private theorem currentRungBoundary_eq_lorentzianIntegral
     (output : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ)
@@ -112,7 +114,9 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
   let B := boundaryRAWidth v m probeEnergy disorderStrength hbar pMax
   let scale := 2 * Real.pi * weightedMomentumMeasurePrefactor disorderStrength hbar
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral]
-  congr 1
+  apply congrArg (fun z : ℂ =>
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
+      output 0 v m probeEnergy disorderStrength hbar pMax * z)
   have hintegrand (p : ℝ) :
       (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
           ((2 * Real.pi : ℝ) : ℂ) *
@@ -187,7 +191,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
       unfold finiteCutoffContinuumBornBoundaryRealRenormalization
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    all_goals simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
+    try simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
   have hwidth0 : Tendsto width l (nhds 0) := by
     have hcont : ContinuousAt width 0 := by
       dsimp [width]
@@ -195,7 +199,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
         continuumBornDampingScale
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    all_goals simp [width, boundaryRAWidth, finiteCutoffContinuumBornBoundaryRealRenormalization,
+    try simp [width, boundaryRAWidth, finiteCutoffContinuumBornBoundaryRealRenormalization,
       continuumBornDampingScale]
   have hwidthPos : ∀ᶠ disorderStrength : ℝ in l, 0 < width disorderStrength := by
     filter_upwards [self_mem_nhdsWithin,
@@ -217,7 +221,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
         finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    all_goals simp [center, boundaryRACenter,
+    try simp [center, boundaryRACenter,
       finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary,
@@ -285,7 +289,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       unfold finiteCutoffContinuumBornBoundaryRealRenormalization
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    all_goals simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
+    try simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
   have hshell := tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
     v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   dsimp only at hshell
@@ -343,7 +347,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    all_goals simp [finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary]
+    try simp [finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary]
   have hM (side : SpectralSide) :
       Tendsto
         (fun disorderStrength : ℝ =>
@@ -357,7 +361,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       unfold finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    all_goals simp [finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary]
+    try simp [finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary]
   have hX := (hE .retarded).mul (hE .advanced) |>.sub ((hM .retarded).mul (hM .advanced))
   have hY := (((hE .advanced).mul (hM .retarded)).sub
     ((hE .retarded).mul (hM .advanced))).const_mul Complex.I
