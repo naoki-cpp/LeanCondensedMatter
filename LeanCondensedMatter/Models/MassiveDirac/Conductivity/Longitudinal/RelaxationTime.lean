@@ -90,7 +90,9 @@ theorem upperBandFermiSurfaceDensityOfStates_eq
     exact div_pos (mul_pos (sq_pos_of_ne_zero hv) hpFpos) hfermiPos
   have hfermiNe : fermiEnergy ≠ 0 := ne_of_gt hfermiPos
   have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-  unfold upperBandFermiSurfaceDensityOfStates radialDensityOfStates2D momentumMeasurePrefactor
+  unfold upperBandFermiSurfaceDensityOfStates
+  rw [radialDensityOfStates2D_eq]
+  unfold momentumMeasurePrefactor
   rw [abs_of_pos hderivpos]
   unfold radialEnergyDerivative
   rw [energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
