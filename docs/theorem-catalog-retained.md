@@ -396,11 +396,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LocallyFiniteOperator.lie_matrixUnit_self` —
   one-particle local continuity identity expressing the hopping/projector commutator as the finite
   outgoing bond-operator sum.
-- `SecondQuantization.Fermionic.Lattice.bondCurrent_swap` — physical orientation-reversal law for
-  the many-particle bond current; the bounded finite-lattice current transports this algebraic fact.
-- `SecondQuantization.Fermionic.Lattice.discrete_continuity` — canonical algebraic local continuity
-  equation on an arbitrary locally finite lattice and the source theorem for the bounded
-  finite-lattice continuity equation.
+- `LocallyFiniteOperator.map_chargeContinuity` — local continuity in any complex-linear Lie realization, including algebraic and bounded second quantization, without a finite site type.
 - `SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac` — canonical
   finite free-fermion mean-energy identity `⟨E⟩ = ∑ᵢ εᵢ fᵢ`; its current single consumer is the
   entropy endpoint, but the thermodynamic statement is independently meaningful.
