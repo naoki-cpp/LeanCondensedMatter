@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Module.LinearMap.Defs
-import Mathlib.Algebra.BigOperators.Module
+import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Algebra.Module.Pi
 import Mathlib.Logic.Function.Basic
 import Mathlib.Tactic.Abel
