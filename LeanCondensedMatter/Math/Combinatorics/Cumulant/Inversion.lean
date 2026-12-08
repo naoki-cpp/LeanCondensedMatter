@@ -96,7 +96,7 @@ theorem sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected
       apply Finset.sum_congr rfl
       intro σ _
       by_cases hσ : ρ ≤ σ
-      · simp only [hσ, if_true, true_and, Finset.mul_sum]
+      · simp only [hσ, ite_true, true_and, Finset.mul_sum]
         have he : Finset.Iic σ = Finset.univ.filter (fun π => π ≤ σ) := by
           ext π
           simp
@@ -132,12 +132,11 @@ theorem sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected
       calc
         _ = (∑ σ ∈ U, mu R σ ⊤) * w π := by
           rw [Finset.sum_mul]
-          exact (Finset.sum_filter).symm
+          exact (Finset.sum_filter (fun σ : Finpartition S => ρ ≤ σ ∧ π ≤ σ)
+            (fun σ => mu R σ ⊤ * w π)).symm
         _ = _ := by
-          rw [hU, sum_Icc_mu_left]
-          by_cases hj : j = ⊤
-          · simp [hj, hconn.mp hj]
-          · simp [hj, fun hc => hj (hconn.mpr hc)]
+          rw [hU, sum_Icc_mu_left, hconn]
+          by_cases hc : π.JointlyConnected ρ <;> simp [hc]
 
 open Classical in
 /-- The ordinary grouped moment-cumulant formula: Möbius inversion of products

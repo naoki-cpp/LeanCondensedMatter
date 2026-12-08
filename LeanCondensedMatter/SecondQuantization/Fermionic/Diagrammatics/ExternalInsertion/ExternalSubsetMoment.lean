@@ -161,6 +161,35 @@ private theorem connectedExternalInsertionDysonSeries_eq_of_index_cast
   have hf : f = q := funext (fun i => by simpa using h i)
   rw [hf]
 
+/-- A nonempty even external subset can be evaluated using any increasing
+enumeration of its slots. This is reindexing of fields and times, not
+permutation invariance of Dyson integrals. -/
+theorem externalSubsetConnectedDiagramSeries_eq_of_enumeration
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    {S : Finset (Fin (2 * E))} {K : ℕ} (hc : S.card = 2 * K) (hK : 0 < K)
+    (f : Fin (2 * K) → Fin (2 * E)) (hf : StrictMono f)
+    (hm : ∀ i, f i ∈ S) :
+    externalSubsetConnectedDiagramSeries ε β g labels times S =
+      connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) := by
+  classical
+  have hS : S ≠ ∅ := by
+    intro h
+    have hz : S.card = 0 := by simp [h]
+    omega
+  have he : Even S.card := ⟨K, by omega⟩
+  have hk : S.card / 2 = K := by omega
+  have hf' := Finset.orderEmbOfFin_unique hc hm hf
+  have horder : S.evenOrderIso he =
+      (Fin.castOrderIso (congrArg (2 * ·) hk)).trans (S.orderIsoOfFin hc) :=
+    Subsingleton.elim _ _
+  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
+  apply connectedExternalInsertionDysonSeries_eq_of_index_cast hk ε β g labels times
+    (fun i => (S.evenOrderIso he i).1) f
+  intro i
+  rw [hf', horder]
+  rfl
+
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
 external block agrees with the connected series of that block in the

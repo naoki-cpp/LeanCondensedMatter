@@ -440,68 +440,21 @@ noncomputable def singleObservableDiagramSeries
   connectedExternalInsertionDysonSeries (K := 1) ε β g
     (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
 
-/-- An increasing enumeration of two distinct slots must send its two
-indices to the lower and upper slots respectively. -/
-private theorem observablePairOrderIso_endpoints {a b : Fin 4} (hab : a < b)
-    (e : Fin 2 ≃o ↥({a, b} : Finset (Fin 4))) :
-    (e 0).1 = a ∧ (e 1).1 = b := by
-  have hlt : (e 0).1 < (e 1).1 := e.strictMono (by decide : (0 : Fin 2) < 1)
-  have h0 : (e 0).1 = a ∨ (e 0).1 = b := by
-    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 0).2
-  have h1 : (e 1).1 = a ∨ (e 1).1 = b := by
-    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 1).2
-  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
-  · rw [h0, h1] at hlt
-    exact (lt_irrefl _ hlt).elim
-  · exact ⟨h0, h1⟩
-  · rw [h0, h1] at hlt
-    exact (not_lt_of_ge hab.le hlt).elim
-  · rw [h0, h1] at hlt
-    exact (lt_irrefl _ hlt).elim
-
-private theorem observableSubsetConnected_left
+private theorem observableSubsetConnected_pair
     (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (τ τ' : ℝ) (i j k l : Mode) :
-    externalSubsetConnectedDiagramSeries (E := 2) ε β g
-      (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') {0, 1} =
-      singleObservableDiagramSeries ε β g τ i j := by
-  have hn : ({0, 1} : Finset (Fin 4)) ≠ ∅ := by decide
-  have he : Even ({0, 1} : Finset (Fin 4)).card := by decide
-  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
-    singleObservableDiagramSeries]
-  have hidx := observablePairOrderIso_endpoints (by decide : (0 : Fin 4) < 1)
-    (Finset.evenOrderIso (α := Fin 4) {0, 1} he)
-  congr 1
-  · funext e
-    fin_cases e
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.1
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.2
-  · funext e
-    fin_cases e
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
-
-private theorem observableSubsetConnected_right
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (τ τ' : ℝ) (i j k l : Mode) :
-    externalSubsetConnectedDiagramSeries (E := 2) ε β g
-      (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') {2, 3} =
-      singleObservableDiagramSeries ε β g τ' k l := by
-  have hn : ({2, 3} : Finset (Fin 4)) ≠ ∅ := by decide
-  have he : Even ({2, 3} : Finset (Fin 4)).card := by decide
-  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
-    singleObservableDiagramSeries]
-  have hidx := observablePairOrderIso_endpoints (by decide : (2 : Fin 4) < 3)
-    (Finset.evenOrderIso (α := Fin 4) {2, 3} he)
-  congr 1
-  · funext e
-    fin_cases e
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.1
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.2
-  · funext e
-    fin_cases e
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
+    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ)
+    (a b : Fin 4) (hab : a < b) :
+    externalSubsetConnectedDiagramSeries (E := 2) ε β g labels times {a, b} =
+      connectedExternalInsertionDysonSeries (K := 1) ε β g
+        (fun e => labels (if e = 0 then a else b))
+        (fun e => times (if e = 0 then a else b)) := by
+  apply externalSubsetConnectedDiagramSeries_eq_of_enumeration ε β g labels times
+    (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
+    (fun e => if e = 0 then a else b)
+  · intro x y h
+    fin_cases x <;> fin_cases y <;> simp_all
+  · intro e
+    by_cases h : e = 0 <;> simp [h]
 
 open Classical in
 /-- For fixed observable indices, subtracting the product of the two
@@ -539,8 +492,10 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     rw [Finset.prod_insert (by decide :
       ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
     simp only [Finset.prod_singleton, κ]
-    rw [observableSubsetConnected_left ε β g τ τ' i j k l,
-      observableSubsetConnected_right ε β g τ τ' i j k l]
+    rw [observableSubsetConnected_pair ε β g _ _ 0 1 (by decide),
+      observableSubsetConnected_pair ε β g _ _ 2 3 (by decide)]
+    simp only [singleObservableDiagramSeries]
+    congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
   rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ observablePairPartition),
     hsplit, add_sub_cancel_right]
   have hconn (π : Finpartition (Finset.univ : Finset (Fin 4))) :
@@ -628,6 +583,7 @@ noncomputable def connectedBilinearObservableDysonSeries
     normalizedSingleObservableDysonSeries ε β μ τ g leftKernel *
       normalizedSingleObservableDysonSeries ε β μ τ' g rightKernel
 
+open Classical in
 /-- The connected composite-observable series is the weighted sum of the
 vacuum-free four-field series restricted to partitions jointly connected with the observable grouping. -/
 theorem connectedBilinearObservableDysonSeries_eq_partitionSum
