@@ -1,4 +1,6 @@
 import Mathlib.Algebra.Module.LinearMap.Defs
+import Mathlib.Algebra.BigOperators.Module
+import Mathlib.Algebra.Module.Pi
 import Mathlib.Logic.Function.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
@@ -197,5 +199,37 @@ theorem localCurrentDensity_unique_of_separates
   hsep (R₁.property.symm.trans R₂.property)
 
 end CurrentRepresentation
+
+
+section FinitePairFlux
+
+variable {R I V : Type*} [Field R] [AddCommGroup V] [Module R V]
+
+/-- Exact differential on ordered pairs of labels, independent of any embedding. -/
+def pairDifference : (I → R) →ₗ[R] (I → I → R) where
+  toFun f x y := f y - f x
+  map_add' f g := by
+    funext x y
+    change f y + g y - (f x + g x) = (f y - f x) + (g y - g x)
+    abel
+  map_smul' c f := by
+    funext x y
+    change c * f y - c * f x = c * (f y - f x)
+    rw [mul_sub]
+
+/-- A finite oriented-pair flux evaluated on arbitrary pair data.
+The half factor accounts for the two orientations of antisymmetric fluxes. -/
+noncomputable def pairFlux [Fintype I] (B : I → I → V) :
+    (I → I → R) →ₗ[R] V where
+  toFun a := (2 : R)⁻¹ • ∑ x : I, ∑ y : I, a x y • B x y
+  map_add' a b := by
+    simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib, smul_add]
+  map_smul' c a := by
+    change (2 : R)⁻¹ • ∑ x : I, ∑ y : I, (c * a x y) • B x y =
+      c • ((2 : R)⁻¹ • ∑ x : I, ∑ y : I, a x y • B x y)
+    simp only [← smul_smul, ← Finset.smul_sum]
+    exact smul_comm _ _ _
+
+end FinitePairFlux
 
 end ConservationLaw
