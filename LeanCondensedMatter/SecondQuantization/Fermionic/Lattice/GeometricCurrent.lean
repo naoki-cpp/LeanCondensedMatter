@@ -130,6 +130,7 @@ theorem boundedMixedDirectionalContact_swap
   rw [mul_comm]
 
 
+set_option maxHeartbeats 800000 in
 /-- A hopping-preserving affine permutation transports the physical directional
 current by the pullback of the measurement direction. The only operator-level
 assumption is the implementation of site relabeling on bounded matrix units. -/
@@ -154,6 +155,7 @@ theorem boundedDirectionalCurrent_siteCovariance
   intro y
   rw [bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y]
 
+set_option maxHeartbeats 800000 in
 /-- The mixed Peierls contact transforms by the pullback in both directions.
 Both geometric weights are transported by the same site permutation, while
 the bond contact covariance follows from the hopping amplitudes and matrix units. -/
