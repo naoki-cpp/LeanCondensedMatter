@@ -268,24 +268,17 @@ theorem PairingOn.vertexGraphWithoutPair_partner
   apply SimpleGraph.ext
   funext v w
   apply propext
+  have h (leg : Leg) : leg ≠ pairing.partner cut ↔ pairing.partner leg ≠ cut := by
+    constructor
+    · intro hn he
+      exact hn (pairing.partner.injective (he.trans (pairing.partner_partner cut).symm))
+    · intro hn he
+      exact hn (by rw [he, pairing.partner_partner])
   constructor
-  · rintro ⟨hvw, leg, hleg, hpartner, hv, hw⟩
-    refine ⟨hvw, leg, ?_, ?_, hv, hw⟩
-    · intro heq
-      exact hpartner (congrArg pairing.partner heq)
-    · intro heq
-      apply hleg
-      calc
-        leg = pairing.partner (pairing.partner leg) :=
-          (pairing.partner_involutive leg).symm
-        _ = pairing.partner cut := by rw [heq]
-  · rintro ⟨hvw, leg, hleg, hpartner, hv, hw⟩
-    refine ⟨hvw, leg, ?_, ?_, hv, hw⟩
-    · intro heq
-      apply hpartner
-      rw [heq, pairing.partner_involutive cut]
-    · intro heq
-      exact hleg (pairing.partner.injective heq)
+  · rintro ⟨hne, leg, hl, hp, hv, hw⟩
+    exact ⟨hne, leg, fun he => hp (congrArg pairing.partner he), (h leg).mp hl, hv, hw⟩
+  · rintro ⟨hne, leg, hl, hp, hv, hw⟩
+    exact ⟨hne, leg, (h leg).mpr hp, fun he => hl (pairing.partner.injective he), hv, hw⟩
 
 /-- The original vertex graph is recovered by adjoining the edge underlying the removed
 pair. This equality retains any parallel pairs in the cut graph and lets
@@ -321,8 +314,7 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
       · left
         exact ⟨hne, leg, hleg, hpartner, hv, hw⟩
   · rintro (hremaining | hedge)
-    · rcases hremaining with ⟨hne, leg, _, _, hv, hw⟩
-      exact ⟨hne, leg, hv, hw⟩
+    · exact pairing.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut hremaining
     · obtain ⟨hh, hne⟩ := (SimpleGraph.edge_adj _ _ _ _).1 hedge
       rcases hh with ⟨hv, hw⟩ | ⟨hv, hw⟩
       · exact ⟨hne, cut, hv.symm, hw.symm⟩

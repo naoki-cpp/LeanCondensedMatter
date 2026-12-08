@@ -86,7 +86,8 @@ def conductivityYX : ℂ :=
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
-      (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
+      (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
+      (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
 
 /-- The same physical benchmark splits into the one-body conventional spin
 current and torque dipole, each with its own source-induced contact.
@@ -110,7 +111,8 @@ theorem conductivityYX_eq_conventional_add_torque :
       QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
         ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
-          (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
+          (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
+            (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
     conductivityYX =
       σ { measured := J hopping.operator, source := F B, observableVariation := J (-B) } +
       σ { measured := P hopping.operator, source := F B, observableVariation := P (-B) } := by
@@ -120,7 +122,8 @@ theorem conductivityYX_eq_conventional_add_torque :
     F.map_smul _ _
   have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
     ⟨6, by norm_num⟩ many
-    (QuantumTheory.pure (oneParticleFockState ψ)).toNormalizedExpectation
+    (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
+        (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation
     F hopping.operator X m B rfl (7 / 10) (1 / 5) (by norm_num)
   change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
       (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =

@@ -1248,23 +1248,59 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
   have hcross (a b : ExternalInsertionTimedEvent 1 n) (hne : a ≠ b)
       (hab : r₁ a b) (x y : ExternalInsertionTimedEvent 2 n)
       (hx : x ∈ block a) (hy : y ∈ block b) : r₂ x y := by
-    cases a <;> cases b
-    case' inl.inl a b => fin_cases a <;> fin_cases b
-    case' inl.inr a b => fin_cases a
-    case' inr.inl a b => fin_cases b
-    all_goals
-      simp_all [block, pairedExternalEventBlock, r₁, r₂, times,
-        externalInsertionTimedEventBeforeOrEqual, Combinatorics.stableTimedEventBeforeOrEqual_iff,
-        externalInsertionTimedEventTime, externalInsertionTimedEventRank,
-        pairedExternalTimes]
-    all_goals
-      aesop (add safe tactic (by
-          first
-          | omega
-          | exact (Fin.strictMono_castAdd n).monotone (show (0 : Fin 4) ≤ 2 by decide)
-          | exact (Fin.strictMono_castAdd n).monotone (show (0 : Fin 4) ≤ 3 by decide)
-          | exact (Fin.strictMono_castAdd n).monotone (show (1 : Fin 4) ≤ 2 by decide)
-          | exact (Fin.strictMono_castAdd n).monotone (show (1 : Fin 4) ≤ 3 by decide)))
+    have htime (c : ExternalInsertionTimedEvent 1 n)
+        (z : ExternalInsertionTimedEvent 2 n) (hz : z ∈ block c) :
+        externalInsertionTimedEventTime (E := 2) (pairedExternalTimes τ τ') σ z =
+          externalInsertionTimedEventTime (E := 1) times σ c := by
+      cases c with
+      | inl e =>
+          fin_cases e
+          · change z ∈ [Sum.inl 0, Sum.inl 1] at hz
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
+            rcases hz with rfl | rfl <;>
+              simp [externalInsertionTimedEventTime, pairedExternalTimes, times]
+          · change z ∈ [Sum.inl 2, Sum.inl 3] at hz
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
+            rcases hz with rfl | rfl <;>
+              simp [externalInsertionTimedEventTime, pairedExternalTimes, times]
+      | inr v =>
+          have hz' : z = Sum.inr v := by
+            simpa [block, pairedExternalEventBlock] using hz
+          subst z
+          rfl
+    change Combinatorics.stableTimedEventBeforeOrEqual
+      (externalInsertionTimedEventTime (E := 1) times σ)
+      externalInsertionTimedEventRank a b at hab
+    change Combinatorics.stableTimedEventBeforeOrEqual
+      (externalInsertionTimedEventTime (E := 2) (pairedExternalTimes τ τ') σ)
+      externalInsertionTimedEventRank x y
+    rw [Combinatorics.stableTimedEventBeforeOrEqual_iff] at hab ⊢
+    rw [htime a x hx, htime b y hy]
+    rcases hab with hlt | ⟨heq, hrank⟩
+    · exact Or.inl hlt
+    · refine Or.inr ⟨heq, ?_⟩
+      clear heq htime
+      cases a <;> cases b
+      case' inl.inl a b => fin_cases a <;> fin_cases b
+      case' inl.inr a b => fin_cases a
+      case' inr.inl a b => fin_cases b
+      all_goals
+        first
+        | change x ∈ [Sum.inl 0, Sum.inl 1] at hx
+        | change x ∈ [Sum.inl 2, Sum.inl 3] at hx
+        | change x ∈ [Sum.inr _] at hx
+      all_goals
+        first
+        | change y ∈ [Sum.inl 0, Sum.inl 1] at hy
+        | change y ∈ [Sum.inl 2, Sum.inl 3] at hy
+        | change y ∈ [Sum.inr _] at hy
+      all_goals simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hy
+      all_goals
+        first | subst x | (rcases hx with hx | hx) <;> subst x
+      all_goals
+        first | subst y | (rcases hy with hy | hy) <;> subst y
+      all_goals simp_all [externalInsertionTimedEventRank, -Fin.val_fin_le]
+      all_goals omega
   have hsorted : (source.flatMap block).Pairwise r₂ :=
     List.pairwise_flatMap.mpr
       ⟨fun a _ => hwithin a,

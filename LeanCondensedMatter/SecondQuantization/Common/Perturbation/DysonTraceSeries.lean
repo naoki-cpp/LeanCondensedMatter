@@ -12,7 +12,7 @@ For a finite configuration type, a basis-diagonal free energy, and an arbitrary 
 operator, this file packages the algebraic Dyson coefficients into the statistics-independent
 trace coefficients
 
-`Tr[diagonalEvolution energy (-β) ∘ Dₙ(β)]`
+`Tr[diagonalEvolution energy (-β) Dₙ(β)]`
 
 and the corresponding formal power series. The trace can equivalently be written as the finite
 Boltzmann-weighted diagonal functional of `Dₙ(β)`. The normalized series coefficients identify
@@ -28,10 +28,10 @@ open PowerSeries
 variable {Config : Type*} [Fintype Config]
 
 /-- The `n`-th finite Dyson trace coefficient,
-`Tr[diagonalEvolution energy (-β) ∘ Dₙ(β)]`. -/
+`Tr[diagonalEvolution energy (-β) Dₙ(β)]`. -/
 noncomputable def dysonTraceCoeff (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (n : ℕ) : ℂ :=
-  LinearMap.trace ℂ (AlgebraicFock Config) ((diagonalEvolution energy (-β)).comp (dysonCoeff energy V n β))
+  LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * dysonCoeff energy V n β)
 
 
 /-- The formal power series whose coefficients are the finite Dyson trace coefficients. -/
@@ -45,7 +45,7 @@ theorem constantCoeff_dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
     PowerSeries.constantCoeff (dysonTraceSeries energy β V) =
       ∑ n : Config, boltzmannWeight energy β n := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, dysonTraceSeries, PowerSeries.coeff_mk,
-    dysonTraceCoeff, dysonCoeff_zero, LinearMap.comp_id,
+    dysonTraceCoeff, dysonCoeff_zero, ← Module.End.one_eq_id, mul_one,
     traceFock_diagonalEvolution_eq_weightSum]
 
 variable [Nonempty Config]

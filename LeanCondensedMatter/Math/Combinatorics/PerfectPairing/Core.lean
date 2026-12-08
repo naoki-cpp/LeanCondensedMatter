@@ -250,17 +250,8 @@ theorem PairingOn.mem_pairs_map_iff {α β : Type*}
     (hpartner : ∀ i, big.partner (e i) = e (small.partner i))
     (a b : α) :
     (e a, e b) ∈ big.pairs ↔ (a, b) ∈ small.pairs := by
-  rw [PairingOn.mem_pairs_iff, PairingOn.mem_pairs_iff]
-  constructor
-  · rintro ⟨hab, hp⟩
-    refine ⟨e.lt_iff_lt.mp hab, ?_⟩
-    apply e.injective
-    calc
-      e (small.partner a) = big.partner (e a) := (hpartner a).symm
-      _ = e b := hp
-  · rintro ⟨hab, hp⟩
-    refine ⟨e.lt_iff_lt.mpr hab, ?_⟩
-    rw [hpartner a, hp]
+  rw [PairingOn.mem_pairs_iff, PairingOn.mem_pairs_iff, e.lt_iff_lt, hpartner,
+    e.injective.eq_iff]
 
 /-- Every pair emitted by `PairingOn.pairs` is normalized. -/
 theorem PairingOn.pairs_normalized {α : Type*} [Fintype α] [LinearOrder α]
