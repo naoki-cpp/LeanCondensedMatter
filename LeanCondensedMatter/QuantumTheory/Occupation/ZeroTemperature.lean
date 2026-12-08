@@ -94,6 +94,38 @@ def IsPartiallyFilledBand
     k ∈ fermiSurface energy fermiEnergy band ↔ energy band k = fermiEnergy :=
   Iff.rfl
 
+/-- On a region where a band dispersion is injective, a known Fermi-level state
+is the entire Fermi surface restricted to that region. -/
+theorem fermiSurface_inter_eq_singleton_of_injOn
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band)
+    (s : Set K) (kF : K) (hinj : Set.InjOn (energy band) s)
+    (hkF : kF ∈ s) (hF : energy band kF = fermiEnergy) :
+    fermiSurface energy fermiEnergy band ∩ s = {kF} := by
+  ext k
+  simp only [Set.mem_inter_iff, mem_fermiSurface_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨h, hk⟩
+    exact hinj hk hkF (h.trans hF.symm)
+  · intro h
+    subst k
+    exact ⟨hF, hkF⟩
+
+/-- On an ordered region with strictly increasing dispersion, the occupied region
+is the lower interval cut off at any known Fermi-level state. -/
+theorem occupiedRegion_inter_eq_Iio_inter_of_strictMonoOn
+    {K : Type*} [LinearOrder K]
+    (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band)
+    (s : Set K) (kF : K) (hmono : StrictMonoOn (energy band) s)
+    (hkF : kF ∈ s) (hF : energy band kF = fermiEnergy) :
+    occupiedRegion energy fermiEnergy band ∩ s = Set.Iio kF ∩ s := by
+  ext k
+  simp only [Set.mem_inter_iff, mem_occupiedRegion_iff, Set.mem_Iio]
+  constructor
+  · rintro ⟨h, hk⟩
+    exact ⟨(hmono.lt_iff_lt hk hkF).1 (h.trans_eq hF.symm), hk⟩
+  · rintro ⟨h, hk⟩
+    exact ⟨(hmono hk hkF h).trans_eq hF, hk⟩
+
 /-- Every state of a filled band has unit occupation under the strict zero-temperature Fermi step. -/
 theorem zeroTemperatureOccupation_eq_one_of_isFilledBand
     (energy : Band → K → ℝ) (fermiEnergy : ℝ) (band : Band)
