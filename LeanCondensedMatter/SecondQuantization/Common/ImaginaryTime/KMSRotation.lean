@@ -38,20 +38,19 @@ theorem tsumTrace_diagonalEvolution_comp_rotate
     (energy : Config → ℝ) (β q : ℝ) (A C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (hC : heisenbergEvolve energy (-β) C = Complex.exp ((q * (-β) : ℝ) : ℂ) • C)
     (h : Summable (Function.uncurry (fun n k =>
-      matrixCoeff ((diagonalEvolution energy (-β)).comp A) n k * matrixCoeff C k n))) :
-    Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (A.comp C)) =
+      matrixCoeff (diagonalEvolution energy (-β) * A) n k * matrixCoeff C k n))) :
+    Finsupp.tsumTrace (diagonalEvolution energy (-β) * (A * C)) =
       Complex.exp ((q * β : ℝ) : ℂ) •
-        Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (C.comp A)) := by
+        Finsupp.tsumTrace (diagonalEvolution energy (-β) * (C * A)) := by
   have hKMS := diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy (-β) q C hC
-  simp only [Module.End.mul_eq_comp] at hKMS
-  have hKMS' : C.comp (diagonalEvolution energy (-β)) =
-      Complex.exp ((q * β : ℝ) : ℂ) • ((diagonalEvolution energy (-β)).comp C) := by
+  have hKMS' : C * diagonalEvolution energy (-β) =
+      Complex.exp ((q * β : ℝ) : ℂ) • (diagonalEvolution energy (-β) * C) := by
     rw [show ((q * β : ℝ) : ℂ) = -((q * -β : ℝ) : ℂ) by push_cast; ring,
       Complex.exp_neg]
     exact (eq_inv_smul_iff₀ (Complex.exp_ne_zero _)).2 hKMS.symm
-  rw [← LinearMap.comp_assoc, Finsupp.tsum_diagonal_comp_comm _ _ h,
-    ← LinearMap.comp_assoc, hKMS', LinearMap.smul_comp,
-    Finsupp.tsumTrace_smul, LinearMap.comp_assoc, smul_eq_mul]
+  rw [← mul_assoc, Finsupp.tsum_diagonal_comp_comm _ _ h,
+    ← mul_assoc, hKMS', smul_mul_assoc,
+    Finsupp.tsumTrace_smul, mul_assoc, smul_eq_mul]
 
 end Common
 end SecondQuantization
