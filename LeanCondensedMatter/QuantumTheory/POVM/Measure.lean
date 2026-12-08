@@ -33,7 +33,7 @@ instance bornMeasure_isProbabilityMeasure (P : POVM H Ω) (ρ : DensityOperator 
     IsProbabilityMeasure (bornMeasure P ρ) where
   measure_univ := by
     rw [bornMeasure, Measure.sum_apply _ MeasurableSet.univ]
-    simp only [Measure.smul_apply, smul_eq_mul, P.vectorMeasure_univ,
+    simp only [smul_apply, smul_eq_mul, P.vectorMeasure_univ,
       (orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric).1, one_pow, ENNReal.ofReal_one, mul_one]
     rw [← ENNReal.ofReal_tsum_of_nonneg (eigenvalue_nonneg_of_isPositive ρ.pos)
       ρ.hasSum_eigenvalues_eq_one.summable, ρ.hasSum_eigenvalues_eq_one.tsum_eq]
