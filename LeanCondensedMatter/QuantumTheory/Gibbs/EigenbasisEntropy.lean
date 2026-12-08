@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Entropy.Diagonal
-import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation
+import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 
 /-!
 # Entropy and free energy in an energy eigenbasis

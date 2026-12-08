@@ -2,7 +2,6 @@ import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
-import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 import LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational
 import LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy

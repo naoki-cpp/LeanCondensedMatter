@@ -225,7 +225,7 @@ are the statistics-independent `Common.GrandCanonicalParticleNumberIntegrable` a
 `Common.grandCanonicalParticleNumberExpectation`; the fermionic
 `Thermal.Completed.TotalNumberExpectation` module connects this mean to diagonal matrix elements
 of the completed density and unbounded number operators. Potentially unbounded energy expectation
-remains generic in `QuantumTheory.Gibbs.EigenbasisExpectation`; there is no public
+remains generic in `QuantumTheory.Gibbs.Boltzmann`; there is no public
 arbitrary-diagonal thermal expectation API.
 
 Bosonic two-field occupation-diagonal coefficients are algebraic imaginary-time facts, owned by
