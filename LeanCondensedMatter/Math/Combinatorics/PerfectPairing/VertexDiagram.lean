@@ -281,6 +281,26 @@ theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
     (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
     (d.componentOrderedLegEquiv_strictMono orders shuffle) B pr
 
+/-- The ordered crossing count splits exactly into the local crossing counts and the
+inter-component crossings, for arbitrary dependent leg types. -/
+theorem orderedData_crossingCount_eq_sum_components_add_inter
+    [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
+    (d : VertexDiagram Leg S)
+    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
+    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
+    ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.crossingCount =
+      (∑ B : d.vertexGraph.componentPartitionOn.parts,
+        ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount) +
+      ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.interComponentCrossingCount
+        (d.componentOrderedPairEquiv orders shuffle) :=
+  PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
+    ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2
+    (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
+    (d.componentOrderedPairEquiv orders shuffle)
+    (fun B p => d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩)
+    (d.componentOrderedLegEquiv_strictMono orders shuffle)
+    (d.componentOrderedPairEquiv_apply orders shuffle)
+
 /-- Across distinct components, the order of legs is determined by the shuffled vertex slots. -/
 private theorem componentOrderedLegEquiv_lt_iff_slot_lt_of_ne
     [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
