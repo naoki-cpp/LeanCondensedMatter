@@ -78,7 +78,7 @@ theorem boundedFiniteMomentumBlockOneBody_selfAdjoint
   rw [boundedFiniteMomentumBlockOneBody_eq_sum]
   apply isSelfAdjoint_sum
   intro k _
-  exact isSelfAdjoint_sum_boundedOneBodyOperator (Finsupp.matrixUnit (spinfulSite k) (blocks k)) (hblocks k)
+  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit (spinfulSite k) (blocks k) (hblocks k)
 
 /-- The full-Fock Rashba Hamiltonian is the direct second quantization of
 its sampled one-body Hamiltonian; no artificial hopping representation is needed. -/
