@@ -343,6 +343,7 @@ private theorem inner_finiteRangeApprox_apply {ι : Type*} [DecidableEq ι]
     orthonormal_iff_ite.mp d.orthonormal, ContinuousLinearMap.adjoint_inner_left]
 
 set_option maxHeartbeats 800000 in
+-- The operator-norm estimate and summable tail comparison exceed the default budget in Lean 4.36.
 private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι ℂ H)
     {T : H →L[ℂ] H} (hd : Summable (fun i => ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2))
     (s : Finset ι) :
