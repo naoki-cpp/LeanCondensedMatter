@@ -134,6 +134,65 @@ noncomputable def PairingOn.vertexGraphOfSplitIso
               · rw [hright, hi]
               · rw [PairingOn.ofSplit_partner_inr, hright, hj]
 
+/-- Independent fiber pairings have no adjacency between different vertex fibers. -/
+theorem PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+    {ι A U : Type*} {L V : ι → Type*}
+    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
+    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
+    (hvertex : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
+    {u v : U} (h : (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Adj u v) :
+    (f u).1 = (f v).1 := by
+  obtain ⟨_, p, hp, hq⟩ := h
+  have hsrc := congrArg Sigma.fst (hvertex p)
+  have htar := congrArg Sigma.fst (hvertex (((PairingOn.sigmaCongrRight P).transport e).partner p))
+  rw [hp] at hsrc
+  rw [hq] at htar
+  exact hsrc.trans ((PairingOn.sigmaCongrRight_transport_partner_fst P e p).symm.trans htar.symm)
+
+/-- Each local pairing graph embeds as an induced graph in the assembly of
+independent fiber pairings. This needs only compatible incidence maps. -/
+noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
+    {ι A U : Type*} {L V : ι → Type*}
+    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
+    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
+    (hvertex : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
+    (b : ι) :
+    (P b).vertexGraph (localVertex b) ↪g
+      ((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex where
+  toFun u := f.symm ⟨b, u⟩
+  inj' := by
+    intro u v h
+    exact eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2
+  map_rel_iff' := by
+    intro u v
+    have hv (c : ι) (p : L c) :
+        vertex (e.symm ⟨c, p⟩) = f.symm ⟨c, localVertex c p⟩ := by
+      apply f.injective
+      rw [hvertex, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    have hp (c : ι) (p : L c) :
+        ((PairingOn.sigmaCongrRight P).transport e).partner (e.symm ⟨c, p⟩) =
+          e.symm ⟨c, (P c).partner p⟩ := by
+      rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
+        PairingOn.sigmaCongrRight_partner]
+    constructor
+    · rintro ⟨hne, leg, hsrc, htar⟩
+      obtain ⟨⟨c, p⟩, rfl⟩ := e.symm.surjective leg
+      rw [hv] at hsrc
+      have hs := f.symm.injective hsrc
+      have hcb : c = b := congrArg Sigma.fst hs
+      subst c
+      rw [hp, hv] at htar
+      exact ⟨fun h => hne (congrArg (fun w => f.symm ⟨b, w⟩) h), p,
+        eq_of_heq (Sigma.mk.inj_iff.mp hs).2,
+        eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective htar)).2⟩
+    · rintro ⟨hne, p, hsrc, htar⟩
+      refine ⟨fun h => hne (eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2),
+        e.symm ⟨b, p⟩, ?_, ?_⟩
+      · rw [hv, hsrc]
+        rfl
+      · rw [hp, hv, htar]
+        rfl
+
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
 theorem PairingOn.vertexGraph_reachable_partner {Leg Vertex : Type*}

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
-import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import Mathlib.Algebra.BigOperators.ModEq
 
 set_option linter.style.header false
@@ -95,129 +95,6 @@ private theorem ExternalInsertionDiagram.componentInteractionLeg_lt_iff
   rw [externalInsertionInteractionLeg_lt_iff]
   simp [hvw.symm]
 
-private noncomputable def ExternalInsertionDiagram.componentLegInversionInner
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts)
-    (p : ExternalInsertionLeg (d.externalPairCount B)
-      (interactionSector (B : Finset (ExternalInsertionVertex E S)))) : ℕ :=
-  ∑ q : ExternalInsertionLeg (d.externalPairCount C)
-      (interactionSector (C : Finset (ExternalInsertionVertex E S))),
-    if d.componentLegPosition C q < d.componentLegPosition B p then 1 else 0
-
-private noncomputable def ExternalInsertionDiagram.componentExternalInversionInner
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts)
-    (e : Fin (2 * d.externalPairCount B)) : ℕ :=
-  ∑ f : Fin (2 * d.externalPairCount C),
-    if (d.externalSectorOrderIso C f).1 < (d.externalSectorOrderIso B e).1 then 1 else 0
-
-private theorem ExternalInsertionDiagram.componentLegInversionInner_external
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts)
-    (e : Fin (2 * d.externalPairCount B)) :
-    d.componentLegInversionInner B C (Sum.inl e) =
-      d.componentExternalInversionInner B C e := by
-  classical
-  unfold ExternalInsertionDiagram.componentLegInversionInner
-    ExternalInsertionDiagram.componentExternalInversionInner
-  rw [Fintype.sum_sum_type]
-  have hext :
-      (∑ f : Fin (2 * d.externalPairCount C),
-        if d.componentLegPosition C (Sum.inl f) <
-          d.componentLegPosition B (Sum.inl e) then 1 else 0) =
-        ∑ f : Fin (2 * d.externalPairCount C),
-          if (d.externalSectorOrderIso C f).1 <
-            (d.externalSectorOrderIso B e).1 then 1 else 0 := by
-    simp only [d.componentLegPosition_external, Fin.lt_def, externalInsertionExternalLeg_val]
-  have hzero :
-      (∑ q : ↥(interactionSector
-          (C : Finset (ExternalInsertionVertex E S))) × Fin 4,
-        if d.componentLegPosition C (Sum.inr q) <
-          d.componentLegPosition B (Sum.inl e) then 1 else 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro q _
-    rw [d.componentLegPosition_interaction, d.componentLegPosition_external,
-      ite_eq_right (not_lt_of_ge (le_of_lt
-        (externalInsertionExternalLeg_lt_interactionLeg
-          (d.externalSectorOrderIso B e).1 (d.ambientInteractionVertex C q.1) q.2)))]
-  rw [hext, hzero, add_zero]
-
-private theorem ExternalInsertionDiagram.two_dvd_componentLegInversionInner_interaction
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts) (hBC : B ≠ C)
-    (v : ↥(interactionSector
-      (B : Finset (ExternalInsertionVertex E S)))) (l : Fin 4) :
-    2 ∣ d.componentLegInversionInner B C (Sum.inr (v, l)) := by
-  classical
-  unfold ExternalInsertionDiagram.componentLegInversionInner
-  rw [Fintype.sum_sum_type]
-  apply dvd_add
-  · have hext :
-        (∑ e : Fin (2 * d.externalPairCount C),
-          if d.componentLegPosition C (Sum.inl e) <
-            d.componentLegPosition B (Sum.inr (v, l)) then 1 else 0) =
-          2 * d.externalPairCount C := by
-      calc
-        _ = ∑ _e : Fin (2 * d.externalPairCount C), 1 := by
-          apply Finset.sum_congr rfl
-          intro e _
-          rw [d.componentLegPosition_external, d.componentLegPosition_interaction,
-            ite_eq_left (externalInsertionExternalLeg_lt_interactionLeg
-              (d.externalSectorOrderIso C e).1 (d.ambientInteractionVertex B v) l)]
-        _ = 2 * d.externalPairCount C := by simp
-    rw [hext]
-    exact dvd_mul_right 2 _
-  · have hdiv := Fintype.dvd_sum_equiv_sigma_of_dvd_card (d := 2)
-      (Equiv.sigmaEquivProd (↥(interactionSector
-        (C : Finset (ExternalInsertionVertex E S)))) (Fin 4)).symm
-      (fun x => if d.ambientInteractionVertex C x.1 <
-        d.ambientInteractionVertex B v then (1 : ℕ) else 0)
-      (fun _ _ h => congrArg (fun w => if d.ambientInteractionVertex C w <
-        d.ambientInteractionVertex B v then (1 : ℕ) else 0) h)
-      (fun _ => by decide)
-    convert hdiv using 1
-    apply Finset.sum_congr rfl
-    rintro ⟨w, k⟩ _
-    exact if_congr (d.componentInteractionLeg_lt_iff B C hBC v l w k) rfl rfl
-
-private theorem ExternalInsertionDiagram.componentLegShuffle_blockInversionCount_eq_sum
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts) (hBC : B ≠ C) :
-    d.componentLegShuffle.blockInversionCount B C =
-      ∑ p : ExternalInsertionLeg (d.externalPairCount B)
-          (interactionSector (B : Finset (ExternalInsertionVertex E S))),
-        d.componentLegInversionInner B C p := by
-  classical
-  rw [d.componentLegShuffle.blockInversionCount_of_ne hBC]
-  simp only [ExternalInsertionDiagram.componentLegShuffle_slotEquiv_apply]
-  rw [← Equiv.sum_comp
-    (externalInsertionLegEquiv (d.externalPairCount B)
-      (interactionSector (B : Finset (ExternalInsertionVertex E S)))).symm]
-  apply Finset.sum_congr rfl
-  intro p _
-  unfold ExternalInsertionDiagram.componentLegInversionInner
-  rw [← Equiv.sum_comp
-    (externalInsertionLegEquiv (d.externalPairCount C)
-      (interactionSector (C : Finset (ExternalInsertionVertex E S)))).symm]
-  rfl
-
-private theorem ExternalInsertionDiagram.componentExternalShuffle_blockInversionCount_eq_sum
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B C : d.vertexGraph.componentPartition.parts) (hBC : B ≠ C) :
-    d.componentExternalShuffle.blockInversionCount B C =
-      ∑ e : Fin (2 * d.externalPairCount B),
-        d.componentExternalInversionInner B C e := by
-  classical
-  rw [d.componentExternalShuffle.blockInversionCount_of_ne hBC]
-  simp only [ExternalInsertionDiagram.componentExternalShuffle_slotEquiv_apply]
-  rfl
-
 /-- The total ordered inter-component inversion parity of the full component-leg shuffle is exactly
 the parity of the external-only component shuffle. -/
 theorem ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
@@ -228,23 +105,33 @@ theorem ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     d.componentLegShuffle.orderedBlockInversionCount blockOrder % 2 =
       d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 := by
-  have h :=
-    d.componentLegShuffle.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq
-      d.componentExternalShuffle blockOrder (fun B C hBC => by
-          classical
-          rw [d.componentLegShuffle_blockInversionCount_eq_sum B C hBC,
-            d.componentExternalShuffle_blockInversionCount_eq_sum B C hBC]
-          rw [Fintype.sum_sum_type]
-          simp only [d.componentLegInversionInner_external]
-          have hint :
-              2 ∣ ∑ p : ↥(interactionSector
-                  (B : Finset (ExternalInsertionVertex E S))) × Fin 4,
-                d.componentLegInversionInner B C (Sum.inr p) :=
-            Finset.dvd_sum fun p _ =>
-              d.two_dvd_componentLegInversionInner_interaction B C hBC p.1 p.2
-          unfold Nat.ModEq
-          rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hint, add_zero, Nat.mod_mod])
-  simpa [Nat.ModEq] using h
+  classical
+  let e (B : d.vertexGraph.componentPartition.parts) :
+      (Fin (2 * d.externalPairCount B) ⊕ (Σ _ : ↥(interactionSector B.1), Fin 4)) ≃
+        Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) :=
+    (Equiv.sumCongr (Equiv.refl (Fin (2 * d.externalPairCount B)))
+      (Equiv.sigmaEquivProd (↥(interactionSector B.1)) (Fin 4))).trans
+      (externalInsertionLegEquiv (d.externalPairCount B) (interactionSector B.1)).symm
+  have heven : 2 ∣ Fintype.card (Fin 4) := by decide
+  refine FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
+    (ι := ↥d.vertexGraph.componentPartition.parts)
+    (size := fun B => 2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
+    (ext := fun B => 2 * d.externalPairCount B)
+    (V := fun B => ↥(interactionSector B.1)) (L := fun _ _ => Fin 4)
+    (κ := ↥S) d.componentLegShuffle d.componentExternalShuffle blockOrder e
+    (fun _ _ => heven) (fun B v => d.ambientInteractionVertex B v) ?_ ?_ ?_
+  · intro B C _ p q
+    change d.componentLegPosition C (.inl q) < d.componentLegPosition B (.inl p) ↔ _
+    simp only [d.componentLegPosition_external, d.componentExternalShuffle_slotEquiv_apply,
+      Fin.lt_def, externalInsertionExternalLeg_val]
+  · intro B C p v q
+    change d.componentLegPosition B (.inl p) < d.componentLegPosition C (.inr (v, q))
+    rw [d.componentLegPosition_external, d.componentLegPosition_interaction]
+    exact externalInsertionExternalLeg_lt_interactionLeg
+      (d.externalSectorOrderIso B p).1 (d.ambientInteractionVertex C v) q
+  · intro B C hBC v w p q
+    exact d.componentInteractionLeg_lt_iff B C hBC v p w q
+
 
 end Common
 end SecondQuantization

@@ -179,24 +179,12 @@ theorem ExternalInsertionDiagram.slotCongr_externalComponentPartition
 /-- The transport is an equivalence of diagram types. -/
 noncomputable def ExternalInsertionDiagram.slotCongrEquiv (e : ↥T ≃ ↥U) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N T ≃
-      ExternalInsertionDiagram ExternalLabel InternalLabel E M U where
-  toFun d := d.slotCongr e
-  invFun d := d.slotCongr e.symm
-  left_inv d := by
-    refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
-    · simp [ExternalInsertionDiagram.slotCongr]
-    · change (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
-        (externalInsertionLegCongr (E := E) e.symm).symm = d.pairing
-      rw [externalInsertionLegCongr_symm]
-      exact (PairingOn.transportEquiv
-        (externalInsertionLegCongr (E := E) e)).apply_symm_apply d.pairing
-  right_inv d := by
-    refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
-    · simp [ExternalInsertionDiagram.slotCongr]
-    · change (d.pairing.transport (externalInsertionLegCongr (E := E) e.symm).symm).transport
-        (externalInsertionLegCongr (E := E) e).symm = d.pairing
-      rw [externalInsertionLegCongr_symm]
-      simp
+      ExternalInsertionDiagram ExternalLabel InternalLabel E M U :=
+  ExternalInsertionDiagram.equivData.trans
+    ((Equiv.prodCongr
+      (Equiv.prodCongr (Equiv.refl _) (Equiv.arrowCongr e (Equiv.refl InternalLabel)))
+      (PairingOn.transportEquiv (externalInsertionLegCongr (E := E) e).symm)).trans
+        ExternalInsertionDiagram.equivData.symm)
 
 /-- A concrete equivalence between the preconnected local Wick-diagram
 fibers under an arbitrary bijective interaction-slot relabeling. This is
