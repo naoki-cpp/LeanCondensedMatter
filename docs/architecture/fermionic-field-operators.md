@@ -144,7 +144,10 @@ and the torque convention must also be matched. No such full equivalence is clai
 for anisotropic hopping; the Aase formulation is a separate representation to compare,
 not a second definition silently identified with the first.
 
-Finally, the proper current is `δ(sym(X,A))`, not the conventional bond transport.
+Finally, `FluxBalanceLaw.absorbSource` constructs the source-free flux if the source
+factors through differential tests. The dipole derivative `δ(sym(X,A))` agrees with
+its coordinate evaluation when a differential representation exists; it is not
+a definition of a source-free flux for arbitrary observables.
 The existing `dipoleDerivative_eq_transport_add_sourceMoment` separates its velocity
 and torque-dipole terms, following
 [Shi et al., Phys. Rev. Lett. 96, 076604 (2006)](https://doi.org/10.1103/PhysRevLett.96.076604)
