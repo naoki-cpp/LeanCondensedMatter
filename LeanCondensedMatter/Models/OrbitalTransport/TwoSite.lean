@@ -193,11 +193,11 @@ the onsite crystal-field torque in addition to the oriented bond transport.
 For nonzero splitting the extra term is nonzero by `localTorque_zero_ne_zero`. -/
 theorem properOrbitalCurrent_eq :
     ∀ Δ t : ℝ,
-      QuantumTheory.ConservationLaw.properCurrent 1 (hamiltonian Δ t)
+      QuantumTheory.ConservationLaw.dipoleDerivative 1 (hamiltonian Δ t)
         chargeProjectorZero (orbitalZZero + orbitalZOne) =
       localTorque Δ orbitalZZero - bondFluxZeroToOne t := by
   intro Δ t
-  rw [QuantumTheory.ConservationLaw.properCurrent, orbitalDisplacement_eq]
+  rw [QuantumTheory.ConservationLaw.dipoleDerivative, orbitalDisplacement_eq]
   simp only [QuantumTheory.ConservationLaw.heisenbergEvolution_apply,
     QuantumTheory.ConservationLaw.heisenbergScale, Complex.ofReal_one, div_one,
     LieRing.of_associative_ring_bracket]
