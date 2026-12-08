@@ -70,7 +70,7 @@ private theorem effectMeasure_apply (s : Set M) (hs : MeasurableSet s) (x : H) :
     Measure.sum_apply _ hs, tsum_subtype s (fun m : M => ENNReal.ofReal (d m))]
   apply tsum_congr
   intro m
-  rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hs]
+  rw [smul_apply, smul_eq_mul, Measure.dirac_apply' _ hs]
   by_cases hm : m ∈ s <;> simp [hm]
 
 /-- Build a general POVM from a strongly normalized family of positive effects. -/

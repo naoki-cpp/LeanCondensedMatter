@@ -95,15 +95,15 @@ remain in generic combinatorics; time ordering and physical exchange weights rem
 
 ## Binary pairing splits
 
-`PerfectPairing.Split` also owns the bipartite side-matching interface for equal finite sides:
+`PerfectPairing.Restriction` also owns the bipartite side-matching interface for equal finite sides:
 all partners cross the side boundary, in contrast to a split pairing's invariant sides.
 The permutation-weighted reduction remains in `Combinatorics.Permutation.PairingBridge`.
 
 `PerfectPairing.Restriction` owns restriction along an injective position map with partner-invariant
-image, including its partner compatibility and uniqueness. `PerfectPairing.Split` applies these
-laws to the two summand injections; assembly and the binary split equivalence remain there.
+image, including its partner compatibility and uniqueness. The same module applies these laws to
+the two summand injections, assembly and the binary split equivalence.
 
-`PerfectPairing.Split` also owns the normalized-pair equivalence for arbitrary binary
+`PerfectPairing.Restriction` also owns the normalized-pair equivalence for arbitrary binary
 position splittings and the endpoint-order law for increasing transported endpoints. It does not
 import crossing geometry. Products use `PairingOn.prod_pairs_eq_prod_of_equiv` directly.
 `PerfectPairing.CrossingParity` expresses global crossing parity as the sum of local crossing
@@ -124,7 +124,7 @@ an aggregate entry point rather than a dependency of these foundational consumer
 
 `PerfectPairing.Core` owns normalized pairs of `PairingOn` on finite linear orders, including
 membership preservation and reflection under partner-intertwining order embeddings.
-`PerfectPairing.PairEndpoints` owns the induced embeddings of normalized pairs and their image
+`PerfectPairing.Core` owns the induced embeddings of normalized pairs and their image
 characterization. `PerfectPairing.Crossing` owns preservation and reflection of crossings under
 these embeddings.
 
@@ -141,7 +141,7 @@ arbitrary position equivalences, as well as the first pair containing position z
 pair structure. `eraseZeroPairEmbedding` maps both endpoints back to ambient positions;
 `pairs_erase_firstPair_eq_image` identifies all ambient pairs other than the first pair with the
 image of the smaller pairing's pairs. Its membership proofs reuse the core order-embedding law
-and endpoint separation from `PerfectPairing.PairEndpoints`. Inverse-coordinate proofs remain
+and endpoint separation from `PerfectPairing.Core`. Inverse-coordinate proofs remain
 private to that owner.
 
 `FiniteIndex.DeletedPositions` also supplies the sum equivalence separating the two removed

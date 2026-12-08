@@ -73,10 +73,10 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
   let hsum := QuantumTheory.eigenbasisGibbsSummable_of_finite E β
   let ρ := QuantumTheory.eigenbasisGibbsDensityOperator
     (Common.finiteHilbertBasis (Config := Occupation Mode)) E β hsum
-  change ρ.expectation (finiteSecondQuantization A) =
-    ∑ i, ((Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i *
+  let B := (Common.finiteHilbertOperatorAlgEquiv (Config := Mode)).symm A
+  change ρ.expectation (finiteSecondQuantization (Mode := Mode) A) =
+    ∑ i, (B (Finsupp.single i 1)) i *
       (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1))
-  let B := Common.finiteHilbertOperatorAlgEquiv.symm A
   let D := (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Mode)
     (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))).toLinearMap.comp
       (AlgebraicFock.dGammaLinear (Mode →₀ ℂ))
@@ -86,9 +86,6 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
         (AlgebraicFock.dGamma (Mode →₀ ℂ) B)
     rw [← finiteSecondQuantization_ofAlgebraic, AlgEquiv.apply_symm_apply]
   rw [hquant]
-  change ρ.expectation (D B) =
-    ∑ i, (B (Finsupp.single i 1)) i *
-      (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1))
   have hB : B = ∑ i, ∑ j, (B (Finsupp.single j 1)) i • Finsupp.matrixUnit i j :=
     Finsupp.eq_sum_matrixUnit B
   have hunit (i j : Mode) :
@@ -101,15 +98,14 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
           (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
           (AlgebraicFock.dGamma ((Mode →₀ ℂ)) (Finsupp.matrixUnit i j)))) = _
     rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit]
-    simpa [Common.gibbsExpectation, Common.finiteGibbsExpectation,
-      Common.finiteGibbsExpectationLinearMap, ρ] using
-      (Common.finiteGibbsExpectation_eq_completed_of_algebraicCore
-        (Config := Occupation Mode) E β
-        (create i * annihilate j) (completedCreate i * completedAnnihilate j)
-        (Common.completedProduct_comp_algebraicToCompleted_of_core
-          (create i) (annihilate j) (completedCreate i) (completedAnnihilate j)
-          (completedCreate_comp_algebraicToCompleted i)
-          (completedAnnihilate_comp_algebraicToCompleted j)))
+    change Common.finiteGibbsExpectation E β (create i * annihilate j) = _
+    exact Common.finiteGibbsExpectation_eq_completed_of_algebraicCore
+      (Config := Occupation Mode) E β
+      (create i * annihilate j) (completedCreate i * completedAnnihilate j)
+      (Common.completedProduct_comp_algebraicToCompleted_of_core
+        (create i) (annihilate j) (completedCreate i) (completedAnnihilate j)
+        (completedCreate_comp_algebraicToCompleted i)
+        (completedAnnihilate_comp_algebraicToCompleted j))
   conv_lhs => rw [hB]
   simp only [map_sum, map_smul, hunit]
   simpa only [map_sum, map_smul] using

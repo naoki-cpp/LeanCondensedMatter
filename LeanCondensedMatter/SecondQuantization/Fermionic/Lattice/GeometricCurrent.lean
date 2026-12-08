@@ -130,6 +130,8 @@ theorem boundedMixedDirectionalContact_swap
   rw [mul_comm]
 
 
+set_option maxHeartbeats 800000 in
+-- The operator-valued double sum requires extra elaboration budget in Lean 4.36.
 /-- A hopping-preserving affine permutation transports the physical directional
 current by the pullback of the measurement direction. The only operator-level
 assumption is the implementation of site relabeling on bounded matrix units. -/
@@ -147,13 +149,16 @@ theorem boundedDirectionalCurrent_siteCovariance
       boundedDirectionalCurrent geometry ℏ q K direction := by
   simp only [boundedDirectionalCurrent_eq_bondSum]
   simp only [map_smul, map_sum, boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit]
-  congr 1
+  apply congrArg (fun A : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site =>
+    (2 : ℂ)⁻¹ • A)
   refine Fintype.sum_equiv e _ _ ?_
   intro x
   refine Fintype.sum_equiv e _ _ ?_
   intro y
   rw [bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y]
 
+set_option maxHeartbeats 800000 in
+-- The operator-valued double sum requires extra elaboration budget in Lean 4.36.
 /-- The mixed Peierls contact transforms by the pullback in both directions.
 Both geometric weights are transported by the same site permutation, while
 the bond contact covariance follows from the hopping amplitudes and matrix units. -/
@@ -171,7 +176,8 @@ theorem boundedMixedDirectionalContact_siteCovariance
       boundedMixedDirectionalContact geometry ℏ q K measured source := by
   simp only [boundedMixedDirectionalContact_eq_bondSum]
   simp only [map_smul, map_sum, boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit]
-  congr 1
+  apply congrArg (fun A : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site =>
+    (2 : ℂ)⁻¹ • A)
   refine Fintype.sum_equiv e _ _ ?_
   intro x
   refine Fintype.sum_equiv e _ _ ?_

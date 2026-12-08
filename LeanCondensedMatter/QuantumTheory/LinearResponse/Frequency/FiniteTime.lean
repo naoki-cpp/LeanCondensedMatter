@@ -186,7 +186,7 @@ theorem finiteTimeAdiabaticResponse_eq_stationaryLag
         expectation channel.observableVariation := by
   rw [finiteTimeAdiabaticResponse, contactExpectation,
     hstationary T channel.observableVariation]
-  congr 1
+  apply congrArg (fun z : ℂ => z + expectation channel.observableVariation)
   let g : ℝ → ℂ := fun τ => adiabaticFrequencyPhase ω η τ *
     commutatorSusceptibility U hbar
       expectation channel.measured channel.source τ 0

@@ -251,7 +251,7 @@ theorem twoModeFockHallKuboResponse_re
     have hDC' : (hbar : ℂ) ^ 2 * (eta : ℂ) ^ 2 + (gap : ℂ) ^ 2 ≠ 0 := by
       simpa only [mul_pow, add_comm] using hDC
     field_simp [hDC']
-    all_goals ring
+    ring
   rw [hcomplex, Complex.div_ofReal_re]
   simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im,
     Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im,
@@ -273,10 +273,13 @@ theorem tendsto_twoModeFockHallKuboResponse_re
   let F := fun eta : ℝ => hbar * (probability {0} - probability {1}) *
     (A 0 1 * B 1 0 - B 0 1 * A 1 0).im /
       ((energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2)
-  have hcont : ContinuousAt F 0 := by
-    apply ContinuousAt.div continuousAt_const
-    · fun_prop
-    · simpa using pow_ne_zero 2 hgap
+  have hden : ContinuousAt (fun eta : ℝ =>
+      (energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2) 0 := by
+    fun_prop
+  have hden0 : (energy 0 - energy 1) ^ 2 + (hbar * (0 : ℝ)) ^ 2 ≠ 0 := by
+    simpa only [mul_zero, zero_pow (by decide : 2 ≠ 0), add_zero] using pow_ne_zero 2 hgap
+  have hcont : ContinuousAt F 0 :=
+    continuousAt_const.div hden hden0
   have hlimit : Filter.Tendsto F (nhdsWithin 0 (Set.Ioi 0))
       (nhds (twoModeFockHallCleanResponse energy probability A B hbar)) := by
     simpa [F, twoModeFockHallCleanResponse] using hcont.tendsto.mono_left nhdsWithin_le_nhds

@@ -125,7 +125,7 @@ theorem externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
   have hpositive : 0 < 2 * (S.card / 2) := by
     rw [Nat.two_mul_div_two_of_even heven]
     exact Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
-  simp only [externalSubsetMomentSeries, hS, heven, dite_eq_left]
+  simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
   exact vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
     (anchor := (⟨0, hpositive⟩ : Fin (2 * (S.card / 2))))
     ε β hβ g (Finset.restrictEvenOrder labels S heven)
@@ -444,7 +444,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected_two
   calc
     _ = externalSubsetConnectedDiagramSeries (E := 1) ε β g labels times S := by
       simp only [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries,
-        hEmpty, hEven, dite_eq_left]
+        dite_eq_right hEmpty, dite_eq_left hEven]
       have hK : S.card / 2 = 1 := by omega
       have htwo : ∀ (ls : Fin (2 * (S.card / 2)) → Common.FieldLabel Mode)
           (ts : Fin (2 * (S.card / 2)) → ℝ),
@@ -581,10 +581,11 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
         (Finset.restrictEvenOrder times S heven) := by
   unfold grandCanonicalExternalSubsetMomentSeries
   rw [externalSubsetChemicalPotentialFactor_eq_family μ labels times S heven]
-  simp only [externalSubsetMomentSeries, hS, heven, dite_eq_left]
-  exact (externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-    ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
-      (Finset.restrictEvenOrder times S heven)).symm
+  simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
+  symm
+  exact externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+    (E := S.card / 2) ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
+    (Finset.restrictEvenOrder times S heven)
 
 /-- The signed physical moment identity at arbitrary real chemical potential.
 Only the pre-existing nonnegative inverse-temperature hypothesis is needed. -/

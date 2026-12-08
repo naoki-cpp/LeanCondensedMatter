@@ -28,6 +28,8 @@ noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
+set_option maxHeartbeats 800000 in
+-- Elaboration of the real-to-complex resolvent chain rule exceeds the default budget in Lean 4.36.
 /-- A resolvent at fixed nonzero signed regulator differentiates to minus its square along the real
 energy axis. -/
 theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy

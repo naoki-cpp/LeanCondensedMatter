@@ -1,10 +1,10 @@
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
 import Mathlib.GroupTheory.OrderOfElement
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 
 set_option linter.style.header false
 

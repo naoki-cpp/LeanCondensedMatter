@@ -40,6 +40,8 @@ def dispersion (J a k : ℝ) : ℝ := 2 * J * (1 - Real.cos (a * k))
 The mode label is modulo N; representatives differing by 2 pi/a have the same energy. -/
 def wavevector (a : ℝ) (q : ZMod N) : ℝ := 2 * Real.pi * q.val / (N * a)
 
+set_option maxHeartbeats 800000 in
+-- The field simplification of the periodic wavevector exceeds the default budget in Lean 4.36.
 theorem dispersion_wavevector (J a : ℝ) (ha : a ≠ 0) (q : ZMod N) :
     dispersion J a (wavevector a q) = ZMod.cyclicLaplacianEigenvalue J q := by
   have hN : (N : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne N
