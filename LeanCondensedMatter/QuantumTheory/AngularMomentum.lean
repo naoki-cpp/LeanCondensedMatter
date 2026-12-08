@@ -1,4 +1,7 @@
 import Mathlib.Algebra.Lie.Sl2
+import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -11,7 +14,7 @@ set_option linter.style.header false
 # Angular momentum from highest-weight representations
 
 Use Mathlib's `IsSl2Triple` and `HasPrimitiveVectorWith` directly, with the
-dimensionless conventions h = 2 J_z/ℏ, e = J_+/ℏ, f = J_-/ℏ.
+dimensionless conventions `h = 2 J_z/ℏ, e = J_+/ℏ, f = J_-/ℏ`.
 The highest weight n = 2j is a natural number in a finite-dimensional
 highest-weight representation by Mathlib's
 `HasPrimitiveVectorWith.exists_nat`. Its lowering chain has n+1 distinct
@@ -29,6 +32,74 @@ already formalized in Mathlib.Algebra.Lie.Sl2.
 -/
 
 namespace QuantumTheory.AngularMomentum
+
+/-- Physical infinitesimal generator of a rotation curve, also after evaluating the
+curve on a vector or taking a matrix entry. Differentiability at zero is required
+for a physical interpretation; as with Mathlib's deriv, the definition is total. -/
+noncomputable def rotationGenerator {W : Type*} [NormedAddCommGroup W]
+    [NormedSpace ℝ W] [NormedSpace ℂ W] (ℏ : ℝ) (U : ℝ → W) : W :=
+  (Complex.I * (ℏ : ℂ)) • deriv U 0
+
+section RotationCovariance
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- Differentiate rotational covariance of a transverse operator:
+U(t) B U(-t) = cos(t) B + sin(t) C implies [U'(0),B] = C.
+This uses the rotation law, not the angular-momentum commutator as a hypothesis.
+For a representation, the conjugation identity comes from rotating the axis.
+Only the stated differentiable curves are used here, not a global group integration. -/
+theorem lie_deriv_of_rotationCovariance
+    (U : ℝ → A) (D B C : A) (hzero : U 0 = 1)
+    (hU : HasDerivAt U D 0)
+    (hcov : ∀ s : ℝ, U s * B * U (-s) = Real.cos s • B + Real.sin s • C) :
+    ⁅D, B⁆ = C := by
+  have hneg : HasDerivAt (fun s : ℝ => U (-s)) (-D) 0 := by
+    have h := hU.comp_of_eq 0 ((hasDerivAt_id (0 : ℝ)).neg) (by simp)
+    simpa [Function.comp_def] using h
+  have hleft := (hU.mul_const B).mul hneg
+  have hr : HasDerivAt (fun s : ℝ => Real.cos s • B + Real.sin s • C) C 0 := by
+    simpa using ((Real.hasDerivAt_cos 0).smul_const B).add
+      ((Real.hasDerivAt_sin 0).smul_const C)
+  have hl : HasDerivAt (fun s : ℝ => U s * B * U (-s)) (D * B - B * D) 0 := by
+    simpa [hzero, sub_eq_add_neg] using hleft
+  have heq : (fun s : ℝ => U s * B * U (-s)) =
+      (fun s : ℝ => Real.cos s • B + Real.sin s • C) := funext hcov
+  rw [heq] at hl
+  simpa only [LieRing.of_associative_ring_bracket] using hl.unique hr
+
+end RotationCovariance
+
+section RotationLieAlgebra
+
+variable {L : Type*} [LieRing L] [LieAlgebra ℂ L]
+
+/-- The complexified Cartesian infinitesimal rotation generators give Mathlib's
+sl₂ triple. D_a = U_a'(0) are the dimensionless skew generators, so J_a/ℏ = i D_a.
+Use the cyclic instances of rotational covariance to supply the three brackets.
+The nonzero hypothesis is needed by Mathlib's IsSl2Triple; zero actions are allowed
+in representations of the ambient triple. -/
+theorem isSl2Triple_of_rotationBrackets
+    (Dx Dy Dz : L)
+    (hxy : ⁅Dx, Dy⁆ = Dz) (hyz : ⁅Dy, Dz⁆ = Dx) (hzx : ⁅Dz, Dx⁆ = Dy)
+    (hz : Dz ≠ 0) :
+    IsSl2Triple ((2 * Complex.I) • Dz) (Complex.I • Dx - Dy) (Complex.I • Dx + Dy) := by
+  have hyx : ⁅Dy, Dx⁆ = -Dz := by rw [← hxy, lie_skew]
+  have hzy : ⁅Dz, Dy⁆ = -Dx := by rw [← hyz, lie_skew]
+  refine ⟨smul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero) hz, ?_, ?_, ?_⟩
+  · simp only [sub_lie, add_lie, lie_add, lie_smul, smul_lie, lie_self, smul_zero,
+      hxy, hyx, sub_neg_eq_add, zero_add, sub_zero, add_zero]
+    module
+  · simp only [lie_sub, smul_lie, lie_smul, hzx, hzy, smul_sub, smul_neg,
+      smul_smul, two_smul, Complex.I_sq]
+    module
+  · simp only [lie_add, smul_lie, lie_smul, hzx, hzy, smul_add, smul_neg,
+      smul_smul, two_smul, Complex.I_sq]
+    module
+
+end RotationLieAlgebra
 
 open LieModule
 
@@ -84,7 +155,8 @@ theorem casimir_apply_highestWeight {n : ℕ}
     | succ k =>
       have he : E ((F ^ (k + 1)) v) =
           (((k : ℂ) + 1) * ((n : ℂ) - (k : ℂ))) • ((F ^ k) v) := by
-        simpa only [Nat.cast_add, Nat.cast_one] using P.lie_e_pow_succ_toEnd_f k
+        simpa only [Nat.cast_add, Nat.cast_one, toEnd_apply_apply, E, F] using
+          P.lie_e_pow_succ_toEnd_f k
       rw [he, map_smul, ← Module.End.mul_apply, ← pow_succ']
       congr 1 <;> push_cast <;> ring
   change ((1 / 4 : ℂ) • H ^ 2 + (1 / 2 : ℂ) • H + F * E) ((F ^ k) v) = _
