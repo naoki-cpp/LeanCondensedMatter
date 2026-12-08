@@ -226,7 +226,7 @@ noncomputable instance exchangeAlgebra :
 /-- The signed fermionic ladder representation recovers the order-independent occupation
 projector: `cᵢ† cᵢ = Nᵢ`. -/
 theorem create_comp_annihilate_eq_numberOperator (i : Mode) :
-    (create i).comp (annihilate i) = numberOperator i := by
+    create i * annihilate i = numberOperator i := by
   apply Common.linearMap_ext_basisState
   intro n
   change create i (annihilate i (basisState n)) = numberOperator i (basisState n)

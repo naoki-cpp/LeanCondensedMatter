@@ -295,17 +295,15 @@ corresponding occupation creation-annihilation bilinear, without finite-dimensio
 theorem occupationConjugate_dGamma_dualRankOne
     (b : Module.Basis Mode ℂ 𝓗₁) (i j : Mode) :
     occupationConjugate b (dGamma 𝓗₁ ((b.coord j).smulRight (b i))) =
-      (SecondQuantization.Fermionic.create i).comp
-        (SecondQuantization.Fermionic.annihilate j) := by
-  simp only [dGamma_dualRankOne, ← Module.End.mul_eq_comp, map_mul,
+      (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j) := by
+  simp only [dGamma_dualRankOne, map_mul,
     occupationConjugate_create, occupationConjugate_annihilateDual]
 
 /-- The canonical free-module matrix unit is the coordinate rank-one map. -/
 theorem occupationConjugate_dGamma_matrixUnit (i j : Mode) :
     occupationConjugate (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
       (dGamma (Mode →₀ ℂ) (Finsupp.matrixUnit i j)) =
-      (SecondQuantization.Fermionic.create i).comp
-        (SecondQuantization.Fermionic.annihilate j) := by
+      (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j) := by
   have h : Finsupp.matrixUnit (R := ℂ) i j =
       ((Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ)).coord j).smulRight
         ((Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ)) i) := by
@@ -322,8 +320,7 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
     (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
     occupationConjugate b (dGamma 𝓗₁ A) =
       ∑ i : Mode, ∑ j : Mode, b.repr (A (b j)) i •
-        (SecondQuantization.Fermionic.create i).comp
-          (SecondQuantization.Fermionic.annihilate j) := by
+        (SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j) := by
   classical
   have hA : A = ∑ i : Mode, ∑ j : Mode,
       b.repr (A (b j)) i • (b.coord j).smulRight (b i) := by
