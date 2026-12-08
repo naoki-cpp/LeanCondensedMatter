@@ -448,9 +448,9 @@ private theorem observableSubsetConnected_pair
       connectedExternalInsertionDysonSeries (K := 1) ε β g
         (fun e => labels (if e = 0 then a else b))
         (fun e => times (if e = 0 then a else b)) := by
-  apply externalSubsetConnectedDiagramSeries_eq_of_enumeration ε β g labels times
-    (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
-    (fun e => if e = 0 then a else b)
+  refine externalSubsetConnectedDiagramSeries_eq_of_enumeration (E := 2)
+    ε β g labels times (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
+    (fun e => if e = 0 then a else b) ?_ ?_
   · intro x y h
     fin_cases x <;> fin_cases y <;> simp_all
   · intro e
