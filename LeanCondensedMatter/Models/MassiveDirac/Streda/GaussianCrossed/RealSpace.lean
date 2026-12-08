@@ -418,20 +418,36 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     .advanced v m p probeEnergy broadening disorderStrength hbar pMax = advanced
   generalize finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax = retarded
-  ext i j
-  fin_cases source <;> fin_cases i <;> fin_cases j
-  all_goals first
-    | rw [inPlaneSpinRotation_conjugate_diagonal]
-    | rw [inPlaneSpinRotation_conjugate_apply]
-  all_goals
-    simp [gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
-      inPlaneSpinRotation,
-      sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
-      InternalSpace.pauliZ, Matrix.smul_apply, Matrix.add_apply,
-      smul_eq_mul]
-  all_goals simp only [← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  let H (s : Fin 2) := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z
+    retarded.scalar retarded.x retarded.z (gaussianCrossedCurrentCoefficientVector s factor)
+  let k0 := polarFourierZerothAngularKernel (p * radius / hbar)
+  let k1 := polarFourierFirstCosineAngularKernel (p * radius / hbar)
+  let k2 := polarFourierSecondCosineAngularKernel (p * radius / hbar)
+  let c : ℂ := Real.cos angle
+  let s : ℂ := Real.sin angle
+  let radial (a : Fin 2) : Matrix2 :=
+    (p : ℂ) • (k0 • (H a).constant + k1 • (H a).firstCosine + k2 • (H a).secondCosine)
+  change (p : ℂ) •
+      (k0 • (H source).constant + k1 • (c • (H source).firstCosine + s • (H source).firstSine) +
+        k2 • ((c ^ 2 - s ^ 2) • (H source).secondCosine + (c * s) • (H source).secondMixed)) =
+    inPlaneSpinRotation angle *
+      (if source = 0 then c • radial 0 - s • radial 1 else s • radial 0 + c • radial 1) *
+      inPlaneSpinRotation (-angle)
+  have hx : inPlaneSpinRotation angle * sigmaX * inPlaneSpinRotation (-angle) =
+      c • sigmaX + s • sigmaY :=
+    inPlaneSpinRotation_pauliBasis .x angle
+  have hy : inPlaneSpinRotation angle * sigmaY * inPlaneSpinRotation (-angle) =
+      (-s) • sigmaX + c • sigmaY :=
+    inPlaneSpinRotation_pauliBasis .y angle
+  have hz : inPlaneSpinRotation angle * sigmaZ * inPlaneSpinRotation (-angle) = sigmaZ :=
+    inPlaneSpinRotation_pauliBasis .z angle
+  fin_cases source <;>
+    simp [radial, H, gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
+      mul_add, add_mul, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, hx, hy, hz,
+      inPlaneSpinRotation_mul_inverse]
+  all_goals match_scalars
   all_goals ring_nf
-  all_goals simp only [Complex.I_sq, Complex.I_pow_three, hcosSq]
+  all_goals simp only [show c ^ 2 = 1 - s ^ 2 from hcosSq]
   all_goals ring
 
 /-- Arbitrary-angle polar Fourier representation of the model's crossed-current
