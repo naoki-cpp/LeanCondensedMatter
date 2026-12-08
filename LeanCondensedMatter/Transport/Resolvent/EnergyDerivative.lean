@@ -51,15 +51,13 @@ theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
   have hparameter :
       HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator)
         (1 : ℂ) energy := by
-    simpa only [spectralParameterOfRegulator] using
-      (Complex.ofRealCLM.hasDerivAt.add_const ((regulator : ℂ) * Complex.I))
-  have hcomp : HasDerivAt
-      (fun x : ℝ => resolvent hamiltonian (spectralParameterOfRegulator x regulator))
-      ((1 : ℂ) • (-(resolvent hamiltonian
-        (spectralParameterOfRegulator energy regulator)) ^ 2)) energy :=
-    hresolvent.scomp energy hparameter
-  rw [one_smul] at hcomp
-  exact hcomp
+    simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
+      (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
+  generalize resolvent hamiltonian = G at hresolvent ⊢
+  generalize -(G (spectralParameterOfRegulator energy regulator)) ^ 2 = D at hresolvent ⊢
+  simpa only [one_smul, Function.comp_apply] using
+    (HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := H →L[ℂ] H)
+      energy hresolvent hparameter)
 
 /-- At fixed nonzero signed regulator, the resolvent is continuous along the real-energy axis. -/
 theorem continuous_resolvent_spectralParameterOfRegulator_energy
