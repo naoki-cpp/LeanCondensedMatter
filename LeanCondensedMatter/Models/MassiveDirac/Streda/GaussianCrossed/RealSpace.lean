@@ -443,7 +443,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     inPlaneSpinRotation_pauliBasis .z angle
   fin_cases source <;>
     simp only [radial, H, gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
-      Fin.zero_eta, Fin.mk_one, Fin.isValue, one_ne_zero, ↓reduceIte,
+      Fin.zero_eta, Fin.mk_one, Fin.isValue, zero_ne_one, one_ne_zero, ↓reduceIte,
       mul_add, add_mul, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc,
       mul_one, hx, hy, hz, inPlaneSpinRotation_mul_inverse]
   all_goals match_scalars
