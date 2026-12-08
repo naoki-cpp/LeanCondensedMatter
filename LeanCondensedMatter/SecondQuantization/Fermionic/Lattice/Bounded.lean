@@ -105,7 +105,10 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
     (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (boundedPeierlsBondHamiltonian K ℏ q x y)
       (-boundedBondCurrent ℏ q K x y) 0 := by
-  simpa only [LieHom.coe_toLinearMap, map_neg, boundedBondCurrent] using
+  change HasAlgebraicDerivAt
+    (fun A => boundedOneBodyOperator (Site := Site) (K.peierlsBondHamiltonian ℏ q x y A))
+    (-boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)) 0
+  simpa only [LieHom.coe_toLinearMap, map_neg] using
     (K.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero ℏ q x y).map
       (boundedOneBodyOperator (Site := Site)).toLinearMap
 
@@ -113,8 +116,9 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
 theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
     (x y : Site) :
     boundedBondCurrent ℏ q K y x = -boundedBondCurrent ℏ q K x y := by
-  simp only [boundedBondCurrent, LocallyFiniteOperator.oneParticleBondCurrent,
-    K.bondOperator_swap, map_neg, smul_neg]
+  change boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator y x) =
+    -boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator x y)
+  rw [K.bondOperator_swap x y, smul_neg, map_neg]
 
 /-! ## Matrix units and adjoints -/
 
