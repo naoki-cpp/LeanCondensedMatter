@@ -507,7 +507,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
   all_goals match_scalars
   all_goals ring_nf
   all_goals
-    try rw [show c ^ 2 = 1 - s ^ 2 from hcosSq]
+    rw [show c ^ 2 = 1 - s ^ 2 from hcosSq]
     ring
 
 /-- Arbitrary-angle polar Fourier representation of the model's crossed-current
