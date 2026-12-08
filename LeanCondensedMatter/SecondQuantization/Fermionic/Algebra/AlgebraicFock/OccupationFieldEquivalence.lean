@@ -98,7 +98,7 @@ private theorem create_exteriorBasis
       · subst i
         rw [ite_eq_left (Finset.mem_insert_self a s)]
         change
-          ((create 𝓗₁ (b a)).comp (create 𝓗₁ (b a)))
+          (create 𝓗₁ (b a) * create 𝓗₁ (b a))
               (b.ExteriorAlgebra s) = 0
         rw [create_comp_self, LinearMap.zero_apply]
       by_cases his : i ∈ s
@@ -107,7 +107,7 @@ private theorem create_exteriorBasis
           (create_comp_add_swap 𝓗₁ (b i) (b a)) (b.ExteriorAlgebra s)
         have hiZero := ih i
         rw [ite_eq_left his] at hiZero
-        simp only [LinearMap.add_apply, LinearMap.comp_apply,
+        simp only [Module.End.mul_eq_comp, LinearMap.add_apply, LinearMap.comp_apply,
           LinearMap.zero_apply] at hcar
         rw [hiZero, map_zero, add_zero] at hcar
         exact hcar
