@@ -115,9 +115,8 @@ theorem sum_pairingEvaluation_orderIso
         intro i
         change (p.transport e.toEquiv.symm).partner (e.toEquiv i) = _
         simp only [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
-      have h := PairingOn.evaluation_eq_of_partnerEquiv_strictMono s p (E p)
-        e.toEquiv hp e.strictMono (fun a b => K (e.toEquiv a) (e.toEquiv b))
-      simpa only [Equiv.apply_symm_apply] using h
+      exact PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
+        (s.zetaInt : ℂ) p (E p) e.toEquiv hp e.strictMono K
     _ = _ := Equiv.sum_comp E
       (fun p : PairingOn α => p.evaluation (p.weight s) K)
 
