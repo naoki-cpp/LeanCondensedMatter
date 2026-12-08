@@ -123,13 +123,13 @@ theorem grandCanonicalFreeGreenFunction_of_ne (ε : Mode → ℝ) (β μ : ℝ) 
   rw [externalFieldOperator_annihilation, externalFieldOperator_creation,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
   split_ifs with hτ hτ'
-  · simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
+  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
     rw [hAC, ite_eq_right hij]
     simp
-  · simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
+  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
     rw [hCA, ite_eq_right hij]
     simp
-  · simp only [LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul, map_add]
+  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul, map_add]
     rw [hAC, hCA]
     simp [hij]
 end Fermionic
