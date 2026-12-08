@@ -86276,7 +86276,8 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.energy_metallicFermiRadius",
       "QuantumTheory.Models.MassiveDirac.metallicFermiRadius_nonneg",
-      "QuantumTheory.Models.MassiveDirac.metallicFermiRadius_sq"
+      "QuantumTheory.Models.MassiveDirac.metallicFermiRadius_sq",
+      "QuantumTheory.Transport.radialDensityOfStates2D_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -100141,15 +100142,59 @@
     "name": "QuantumTheory.Transport.hasDerivAt_radialStateCount2D_of_inverseSlope",
     "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
     "externalAxioms": [],
-    "docString": "For an increasing radial branch, the DOS is the energy derivative of the\ndisk state count when the local inverse radius has the reciprocal slope.\nThe inverse-branch differentiability is an explicit hypothesis. ",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
+    "docString": "The disk state-count derivative is the dimension-two specialization. ",
+    "directWrapperTargetModule": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "directWrapperOf": "QuantumTheory.Transport.hasDerivAt_radialStateCount_of_inverseSlope",
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.Transport.hasDerivAt_radialStateCount_of_inverseSlope"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (d : ℕ) (coefficient μ slope : ℝ) (radius : ℝ → ℝ),\n  0 < slope →\n    HasDerivAt radius slope⁻¹ μ →\n      HasDerivAt (fun E => QuantumTheory.Transport.radialStateCount d coefficient (radius E))\n        (QuantumTheory.Transport.radialDensityOfStates d coefficient (radius μ) slope) μ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.hasDerivAt_radialStateCount_of_inverseSlope",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "externalAxioms": [],
+    "docString": "On an increasing inverse branch the DOS is the energy derivative of the\nnormalized radial state count, in arbitrary natural dimension. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.hasDerivAt_radialStateCount2D_of_inverseSlope"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.hasDerivAt_radialStateCount2D_of_inverseSlope"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101877,6 +101922,48 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ (hbar radius slope : ℝ),\n  QuantumTheory.Transport.radialDensityOfStates2D hbar radius slope =\n    QuantumTheory.Transport.momentumMeasurePrefactor hbar * (2 * Real.pi * radius / |slope|)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.radialDensityOfStates2D_eq",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "externalAxioms": [],
+    "docString": "Explicit Fermi-circle Jacobian in the physical-momentum convention. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.upperBandFermiSurfaceDensityOfStates_eq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.upperBandFermiSurfaceDensityOfStates_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ (hbar radius slope : ℝ),\n  hbar ≠ 0 → 0 < radius → slope ≠ 0 → 0 < QuantumTheory.Transport.radialDensityOfStates2D hbar radius slope",
     "standardAxioms": [
@@ -101898,12 +101985,55 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
+      "QuantumTheory.Transport.momentumMeasurePrefactor_pos",
+      "QuantumTheory.Transport.radialDensityOfStates_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (d : ℕ) (coefficient radius slope : ℝ),\n  0 < d →\n    0 < coefficient →\n      0 < radius → slope ≠ 0 → 0 < QuantumTheory.Transport.radialDensityOfStates d coefficient radius slope",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.radialDensityOfStates_pos",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "externalAxioms": [],
+    "docString": "The radial DOS is positive for positive geometric factors and nonzero slope. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.radialDensityOfStates2D_pos"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.radialDensityOfStates2D_pos"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -105040,6 +105170,127 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Band : Type u_1} {K : Type u_2} [inst : MeasurableSpace K] (energy : Band → K → ℝ) (states : MeasureTheory.Measure K)\n  (band : Band),\n  Measurable (energy band) →\n    ∀ (μ : ℝ),\n      (QuantumTheory.bandEnergyMeasure energy states band) (Set.Iio μ) =\n        states (QuantumTheory.occupiedRegion energy μ band)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.bandEnergyMeasure_Iio",
+    "module": "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
+    "externalAxioms": [],
+    "docString": "The cumulative state count below an energy uses the same strict threshold\nas the occupied-region convention. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Band : Type u_1} {K : Type u_3} [inst : MeasurableSpace K] [inst_1 : LinearOrder K] (energy : Band → K → ℝ)\n  (states : MeasureTheory.Measure K) (band : Band),\n  Measurable (energy band) →\n    ∀ (μ : ℝ) (s : Set K) (kF : K),\n      StrictMonoOn (energy band) s →\n        kF ∈ s →\n          energy band kF = μ →\n            (QuantumTheory.bandEnergyMeasure energy (states.restrict s) band) (Set.Iio μ) = states (Set.Iio kF ∩ s)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn",
+    "module": "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
+    "externalAxioms": [],
+    "docString": "On an increasing dispersion branch the cumulative energy count is the\nstate measure of the lower interval on that branch. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.bandEnergyMeasure_Iio",
+      "QuantumTheory.occupiedRegion_inter_eq_Iio_inter_of_strictMonoOn"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Band : Type u_1} {K : Type u_2} [inst : MeasurableSpace K] (energy : Band → K → ℝ) (states : MeasureTheory.Measure K)\n  (band : Band),\n  Measurable (energy band) →\n    ∀ (μ : ℝ),\n      (QuantumTheory.bandEnergyMeasure energy states band) {μ} = states (QuantumTheory.fermiSurface energy μ band)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.bandEnergyMeasure_singleton",
+    "module": "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
+    "externalAxioms": [],
+    "docString": "An energy atom counts states on the corresponding Fermi-level locus. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {Ω : Type u_2} [inst_3 : MeasurableSpace Ω] (P : POVM H Ω) (ρ : QuantumTheory.DensityOperator H) (s : Set Ω)\n  (hs : MeasurableSet s), (QuantumTheory.bornMeasure P ρ) s = ↑(QuantumTheory.bornProbability P ρ s hs)",
     "standardAxioms": [
       "Classical.choice",
@@ -107983,6 +108234,44 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {Band : Type u_1} {K : Type u_2} [inst : MeasurableSpace K] (energy : Band → K → ℝ) (states : MeasureTheory.Measure K)\n  (band : Band),\n  Measurable (energy band) →\n    ∀ (f : ℝ → ℝ),\n      MeasureTheory.AEStronglyMeasurable f (QuantumTheory.bandEnergyMeasure energy states band) →\n        ∫ (x : ℝ), f x ∂QuantumTheory.bandEnergyMeasure energy states band = ∫ (k : K), f (energy band k) ∂states",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.integral_bandEnergyMeasure",
+    "module": "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
+    "externalAxioms": [],
+    "docString": "Energy-space test functions integrate against the original state measure\nafter composition with the band dispersion. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {ι : Type u_1} {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Nonempty ι] (K : H →L[ℂ] H) (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)\n  (hsum : QuantumTheory.EigenbasisGibbsSummable E β),\n  (∀ (i : ι), K (b i) = ↑(QuantumTheory.eigenbasisBoltzmannWeight E β i) • b i) →\n    (↑(QuantumTheory.eigenbasisPartitionFunction E β))⁻¹ • K =\n      (QuantumTheory.eigenbasisGibbsDensityOperator b E β hsum).op",
     "standardAxioms": [
@@ -108599,7 +108888,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -108611,15 +108900,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg"
+      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg",
+      "QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg"
+      "QuantumTheory.Models.MassiveDirac.upperBand_radialOccupiedRegion_inter_nonneg",
+      "QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

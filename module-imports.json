@@ -4335,6 +4335,14 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Occupation/StateMeasure.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Occupation/ZeroTemperature.lean",
       "imports": [],
@@ -4344,6 +4352,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.Occupation",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Occupation.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Occupation.StateMeasure",
         "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature"
       ],
       "externalImportCount": 0
