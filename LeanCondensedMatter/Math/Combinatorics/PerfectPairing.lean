@@ -7,7 +7,6 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
 
 set_option linter.style.header false
 
