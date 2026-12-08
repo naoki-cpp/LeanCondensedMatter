@@ -60,7 +60,7 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
     obtain ⟨i, l⟩ := p
     exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
   simpa only [PairingOn.weight, pow_zero, one_mul] using
-    PairingOn.evaluation_pow_crossingCount_eq_mul_prod_components
+    PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
       (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq)
       (((VertexDiagram.orderedDataEquiv
         (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)

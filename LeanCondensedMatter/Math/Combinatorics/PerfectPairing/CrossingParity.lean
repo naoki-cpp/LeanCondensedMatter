@@ -459,10 +459,10 @@ theorem PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
       (right.prod_normalizedPair_eq_prod_pairs rightValue))]
   ac_rfl
 
-/-- A component-pair equivalence and locality of the pair kernel factor the crossing-weighted
-evaluation whenever crossing counts add modulo two up to a residual exponent.
-The residual may be zero; exact crossing-count decomposition is not needed. -/
-theorem PairingOn.evaluation_pow_crossingCount_eq_mul_prod_components
+/-- A residual exchange weight cancels in the component factorization of a crossing-weighted
+pairing evaluation. The exponent is determined only modulo two, and the local leg types may
+vary across components. No symmetry of the pair kernel is required. -/
+theorem PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
     {R : Type*} [CommMonoid R] (ζ : R) (hζ : ζ ^ 2 = 1)
     {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
     {δ : ι → Type*} [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
@@ -474,13 +474,16 @@ theorem PairingOn.evaluation_pow_crossingCount_eq_mul_prod_components
     (hvalue : ∀ B pr,
       pairValue (e ⟨B, pr⟩).1.1 (e ⟨B, pr⟩).1.2 =
         localPairValue B pr.1.1 pr.1.2) :
-    pairing.evaluation (ζ ^ pairing.crossingCount) pairValue =
-      ζ ^ inter * ∏ B, (localPairing B).evaluation
+    ζ ^ inter * pairing.evaluation (ζ ^ pairing.crossingCount) pairValue =
+      ∏ B, (localPairing B).evaluation
         (ζ ^ (localPairing B).crossingCount) (localPairValue B) := by
   classical
-  refine pairing.evaluation_eq_mul_prod_components localPairing e
-    _ _ _ pairValue localPairValue ?_ hvalue
-  rw [pow_eq_pow_of_modEq (n := 2) hcrossing hζ, pow_add, ← Finset.prod_pow_eq_pow_sum]
-  ac_rfl
+  have h := pairing.evaluation_eq_mul_prod_components localPairing e
+    (ζ ^ pairing.crossingCount) (ζ ^ inter)
+    (fun B => ζ ^ (localPairing B).crossingCount) pairValue localPairValue
+    (by
+      rw [pow_eq_pow_of_modEq (n := 2) hcrossing hζ, pow_add, ← Finset.prod_pow_eq_pow_sum]
+      ac_rfl) hvalue
+  rw [h, ← mul_assoc, ← mul_pow, ← pow_two, hζ, one_pow, one_mul]
 
 end Combinatorics
