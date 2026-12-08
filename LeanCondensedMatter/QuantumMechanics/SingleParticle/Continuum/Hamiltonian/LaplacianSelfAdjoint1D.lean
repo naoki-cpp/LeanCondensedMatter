@@ -101,7 +101,7 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
     _ = inner ℂ ((schwartzConj1D (Δ g)).toLp 2 (volume : Measure ℝ)) u := by
       rw [laplacian_schwartzConj1D]
     _ = ∫ x, (Δ g) x * u x := (integral_mul_eq_inner_schwartzConj1D (Δ g) u).symm
-  
+  rfl
 
 /-- The free distributional Laplacian on `H²(ℝ)` is self-adjoint on physical `L²(ℝ, ℂ)`. -/
 theorem continuumH2LaplacianPMap1D_isSelfAdjoint :
