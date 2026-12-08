@@ -116,6 +116,21 @@ variable [AddCommMonoid F] [Module R F]
 variable [AddCommGroup O] [Module R O]
 variable {δ : O →ₗ[R] O} {Q : T →ₗ[R] O} {d : T →ₗ[R] F}
 
+/-- The source can be absorbed into intrinsic flux exactly when the total evolution
+depends only on differential tests. This does not imply existence of a local density. -/
+theorem source_factorsThrough_iff_evolution
+    (B : FluxBalanceLaw δ Q d) :
+    Function.FactorsThrough B.source d ↔ Function.FactorsThrough (δ.comp Q) d := by
+  constructor
+  · intro hs
+    exact (B.absorbSource hs).transport_depends
+  · intro he f g hfg
+    have h := he hfg
+    rw [B.balance] at h
+    change B.transport f + B.source f = B.transport g + B.source g at h
+    rw [B.transport_depends hfg] at h
+    exact add_left_cancel h
+
 /-- Redistribute a differential-dependent functional from source to transport without changing
 the localized evolution. A shift of a full current by `J` is the special case
 `K = J.comp d`; no full current extension is required. Subtraction in the observable
