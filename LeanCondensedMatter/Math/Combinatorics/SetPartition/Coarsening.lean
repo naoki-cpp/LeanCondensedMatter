@@ -204,23 +204,19 @@ choosing a join operation on finite partitions. -/
 def JointlyConnected (π ρ : Finpartition a) : Prop :=
   ∀ σ : Finpartition a, π ≤ σ → ρ ≤ σ → σ = ⊤
 
-/-- For a grouping with exactly two distinct blocks, joint connectivity means
-that the fine partition does not refine the grouping. -/
-theorem jointlyConnected_iff_not_le_of_two_parts
-    (π ρ : Finpartition a) (hcard : ρ.parts.card = 2) :
-    π.JointlyConnected ρ ↔ ¬ π ≤ ρ := by
+/-- A two-block partition has just two coarsenings. -/
+theorem coarsenings_eq_pair_of_two_parts
+    (ρ : Finpartition a) (hcard : ρ.parts.card = 2) :
+    Finset.Icc ρ ⊤ = {ρ, ⊤} := by
   classical
-  have hnt : ρ ≠ ⊤ := by
-    intro h
-    have hle := Finset.card_le_card (parts_top_subset a)
-    rw [← h, hcard, Finset.card_singleton] at hle
-    omega
+  ext σ
+  simp only [Finset.mem_Icc, le_top, and_true, Finset.mem_insert, Finset.mem_singleton]
   constructor
-  · intro h hle
-    exact hnt (h ρ hle le_rfl)
-  · intro h σ hπ hρ
-    by_contra hn
-    apply h (hπ.trans ?_)
+  · intro hρ
+    by_cases hn : σ = ⊤
+    · exact Or.inr hn
+    left
+    apply le_antisymm ?_ hρ
     intro C hC
     have hflat := flatten_blockFiber_eq hρ hC
     have hsub : blockFiber ρ C ⊆ ρ.parts := Finset.filter_subset _ _
@@ -237,5 +233,8 @@ theorem jointlyConnected_iff_not_le_of_two_parts
       (show (blockFiber ρ C).card = 1 by omega)
     have hm : D ∈ ρ.parts := hsub (by simp [hD])
     exact ⟨D, hm, by simpa [flattenBlock, hD] using hflat.symm.le⟩
+  · rintro (rfl | rfl)
+    · exact le_rfl
+    · exact le_top
 
 end Finpartition

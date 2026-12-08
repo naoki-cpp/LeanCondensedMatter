@@ -153,6 +153,20 @@ noncomputable def externalPartitionSourceSign
     {S : Finset (Fin (2 * E))} (π : Finpartition S) : ℂ :=
   externalPartitionOrderSign π (Fintype.equivFin π.parts)
 
+/-- The sign of an even-block refinement is the coarse sign times its
+block-local signs, by the statistics-independent shuffle factorization. -/
+theorem externalPartitionSourceSign_bind
+    {S : Finset (Fin (2 * E))} (σ : Finpartition S)
+    (Q : ∀ B : σ.parts, Finpartition B.1)
+    (heven : ∀ C : (σ.bind fun B hB => Q ⟨B, hB⟩).parts, Even C.1.card) :
+    externalPartitionSourceSign (σ.bind fun B hB => Q ⟨B, hB⟩) =
+      externalPartitionSourceSign σ * ∏ B : σ.parts, externalPartitionSourceSign (Q B) := by
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  exact Finpartition.pow_orderedBlockInversionCount_bind
+    (Common.Statistics.fermion.zetaInt : ℂ)
+    (by norm_num [Common.Statistics.zetaInt_fermion])
+    (by norm_num [Common.Statistics.zetaInt_fermion]) σ Q heven
+
 /-- Any coarsening of pairwise order-separated even observable blocks has
 trivial fermionic source sign. The coarser blocks themselves may interleave:
 for each fixed leg, its inversions with a constituent observable block have

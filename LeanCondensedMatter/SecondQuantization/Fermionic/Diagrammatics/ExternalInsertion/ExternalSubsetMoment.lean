@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
 
@@ -389,6 +390,53 @@ theorem externalSubsetMomentSeries_eq_signedConnected
         externalSubsetSignedConnectedMomentSeries ε β g labels times S :=
   externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even ε β g labels times
     (externalSubsetMomentSeries_eq_signedConnected_nonempty_even ε β hβ g labels times)
+
+open Classical in
+/-- The connected cumulant of any ordered family of even observables is the
+sum of elementary connected partitions joined by the observable grouping.
+Moments are vacuum-normalized at the fixed configuration before any averaging. -/
+theorem externalSubsetMomentSeries_groupedCumulant_eq_sum
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    {S : Finset (Fin (2 * E))} (ρ : Finpartition S)
+    (heven : ∀ B : ρ.parts, Even B.1.card)
+    (hsep : ∀ B C : ρ.parts, B ≠ C →
+      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
+      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
+    (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
+      IncidenceAlgebra.mu (PowerSeries ℂ) σ ⊤ *
+        Finpartition.partitionProduct (externalSubsetMomentSeries ε β g labels times) σ) =
+      ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
+        PowerSeries.C (externalPartitionSourceSign π) *
+          Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π := by
+  classical
+  have hm : externalSubsetMomentSeries ε β g labels times =
+      externalSubsetSignedConnectedMomentSeries ε β g labels times :=
+    funext (externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times)
+  rw [hm]
+  unfold externalSubsetSignedConnectedMomentSeries
+  apply Finpartition.sum_mu_coarsenings_weightedMoment_eq_sum_jointlyConnected
+  intro σ hρσ Q
+  let π := σ.bind fun B hB => Q ⟨B, hB⟩
+  let κ := externalSubsetConnectedDiagramSeries ε β g labels times
+  change PowerSeries.C (externalPartitionSourceSign π) * Finpartition.partitionProduct κ π =
+    ∏ B : σ.parts, PowerSeries.C (externalPartitionSourceSign (Q B)) *
+      Finpartition.partitionProduct κ (Q B)
+  by_cases hEven : ∀ C : π.parts, Even C.1.card
+  · rw [externalPartitionSourceSign_bind σ Q hEven,
+      externalPartitionSourceSign_eq_one_of_separated_refinement ρ σ hρσ heven hsep,
+      one_mul, map_prod, Finpartition.partitionProduct_bind, ← Finset.univ_eq_attach,
+      Finset.prod_mul_distrib]
+  · obtain ⟨C, hC⟩ := not_forall.mp hEven
+    have hz : κ C.1 = 0 :=
+      (externalSubsetSeries_eq_zero_of_odd ε β g labels times C.1 hC).2
+    obtain ⟨B, hB, hCB⟩ := Finpartition.mem_bind.mp C.2
+    have hprod : Finpartition.partitionProduct κ π = 0 := Finset.prod_eq_zero C.2 hz
+    have hlocal : Finpartition.partitionProduct κ (Q ⟨B, hB⟩) = 0 :=
+      Finset.prod_eq_zero hCB hz
+    rw [hprod, mul_zero, Finset.prod_eq_zero (Finset.mem_univ ⟨B, hB⟩)
+      (by rw [hlocal, mul_zero])]
 
 /-- The *physical* signed external-source moment identity holds
 unconditionally for two external fermion insertions. A nonempty even

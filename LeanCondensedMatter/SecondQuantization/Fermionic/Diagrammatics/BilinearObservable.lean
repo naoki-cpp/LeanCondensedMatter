@@ -435,63 +435,60 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
             (externalSubsetConnectedDiagramSeries (E := 2) ε β g
               (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π := by
   classical
+  let S : Finset (Fin 4) := Finset.univ
+  let ρ := observablePairPartition
+  let M := externalSubsetMomentSeries (E := 2) ε β g
+    (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
   let κ := externalSubsetConnectedDiagramSeries (E := 2) ε β g
     (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
-  let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
-    PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
-  rw [← observableFullSubsetMoment_eq_vacuumFree,
-    externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
-    externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
-  change (∑ π, F π) - _ =
-    ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected observablePairPartition), F π
-  have hsplit : F observablePairPartition =
+  have h := externalSubsetMomentSeries_groupedCumulant_eq_sum (E := 2)
+    ε β hβ g _ _ ρ (by decide) (by decide)
+  change (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
+      IncidenceAlgebra.mu (PowerSeries ℂ) σ ⊤ * Finpartition.partitionProduct M σ) =
+      ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
+        PowerSeries.C (externalPartitionSourceSign π) * Finpartition.partitionProduct κ π at h
+  have hI : Finset.univ.filter (fun σ => ρ ≤ σ) = Finset.Icc ρ ⊤ := by
+    ext σ
+    simp
+  have hp := Finpartition.coarsenings_eq_pair_of_two_parts ρ (by decide)
+  have hn : ρ ≠ ⊤ := by decide
+  have hmu := IncidenceAlgebra.sum_Icc_mu_left (PowerSeries ℂ) ρ ⊤
+  rw [hp, Finset.sum_insert (by simpa using hn), Finset.sum_singleton,
+    IncidenceAlgebra.mu_self, ite_eq_right hn] at hmu
+  have hm : IncidenceAlgebra.mu (PowerSeries ℂ) ρ ⊤ = -1 := by
+    exact eq_neg_of_add_eq_zero_left hmu
+  rw [hI, hp, Finset.sum_insert (by simpa using hn), Finset.sum_singleton,
+    IncidenceAlgebra.mu_self, one_mul, hm, neg_one_mul,
+    Finpartition.partitionProduct_top (by decide : S ≠ ∅)] at h
+  rw [add_comm (-(Finpartition.partitionProduct M ρ)), ← sub_eq_add_neg] at h
+  have hs : Finpartition.partitionProduct M ρ =
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l := by
-    change PowerSeries.C (externalPartitionSourceSign (E := 2) observablePairPartition) *
-      Finpartition.partitionProduct κ observablePairPartition = _
-    rw [externalPartitionSourceSign_eq_one_of_separated_refinement (E := 2)
-      observablePairPartition observablePairPartition le_rfl
-      (by decide) (by decide), map_one, one_mul]
-    change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
-    rw [Finset.prod_insert (by decide :
-      ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
-    simp only [Finset.prod_singleton, κ]
+    have hpair (a b : Fin 4) (hab : a < b) : M {a,b} = κ {a,b} := by
+      have hn' : ({a,b} : Finset (Fin 4)) ≠ ∅ := by simp
+      have he : Even ({a,b} : Finset (Fin 4)).card := by simp [hab.ne]
+      simp only [M, κ, externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries,
+        dite_eq_right hn', dite_eq_left he]
+      have hK : ({a,b} : Finset (Fin 4)).card / 2 = 1 := by simp [hab.ne]
+      have htwo : ∀ (ls : Fin (2 * (({a,b} : Finset (Fin 4)).card / 2)) → Common.FieldLabel Mode)
+          (ts : Fin (2 * (({a,b} : Finset (Fin 4)).card / 2)) → ℝ),
+          vacuumFreeExternalInsertionDysonSeries ε β g ls ts =
+            connectedExternalInsertionDysonSeries ε β g ls ts := by
+        rw [hK]
+        exact vacuumFreeExternalInsertionDysonSeries_eq_connected_two ε β g
+      exact htwo _ _
+    change (∏ B ∈ ({{0,1}, {2,3}} : Finset (Finset (Fin 4))), M B) = _
+    rw [Finset.prod_insert (by decide : ({0,1} : Finset (Fin 4)) ∉
+      ({{2,3}} : Finset (Finset (Fin 4)))), Finset.prod_singleton,
+      hpair 0 1 (by decide), hpair 2 3 (by decide)]
+    simp only [κ]
     rw [observableSubsetConnected_pair ε β g _ _ 0 1 (by decide),
       observableSubsetConnected_pair ε β g _ _ 2 3 (by decide)]
     simp only [singleObservableDiagramSeries]
     congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
-  rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ observablePairPartition),
-    hsplit, add_sub_cancel_right]
-  have hconn (π : Finpartition (Finset.univ : Finset (Fin 4))) :
-      π.JointlyConnected observablePairPartition ↔ ¬ π ≤ observablePairPartition :=
-    Finpartition.jointlyConnected_iff_not_le_of_two_parts π observablePairPartition (by decide)
-  symm
-  apply Finset.sum_subset
-  · intro π hπ
-    have hn := (hconn π).mp (Finset.mem_filter.mp hπ).2
-    exact Finset.mem_erase.mpr ⟨fun he => hn (he ▸ le_rfl), Finset.mem_univ _⟩
-  · intro π hπ hnot
-    have hle : π ≤ observablePairPartition := by
-      by_contra hn
-      exact hnot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hconn π).mpr hn⟩)
-    by_contra hF
-    have heven (C : Finset (Fin 4)) (hC : C ∈ π.parts) : Even C.card := by
-      by_contra hn
-      have hz := (externalSubsetSeries_eq_zero_of_odd (E := 2) ε β g
-        (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') C hn).2
-      apply hF
-      change PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
-        Finpartition.partitionProduct κ π = 0
-      rw [Finpartition.partitionProduct, Finset.prod_eq_zero hC hz, mul_zero]
-    have hcards : ∀ B : observablePairPartition.parts, B.1.card = 2 := by decide
-    have hrev : observablePairPartition ≤ π := by
-      intro B hB
-      obtain ⟨C, hC, hCB⟩ := Finpartition.exists_le_of_le hle hB
-      have hBcard : B.card = 2 := hcards ⟨B, hB⟩
-      have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts hC)
-      obtain ⟨n, hn⟩ := heven C hC
-      have he := Finset.eq_of_subset_of_card_le hCB (by omega)
-      exact ⟨C, hC, he.symm ▸ le_rfl⟩
-    exact (Finset.mem_erase.mp hπ).1 (le_antisymm hle hrev)
+  rw [hs] at h
+  change M S - _ = _ at h
+  rw [show M S = _ from observableFullSubsetMoment_eq_vacuumFree ε β g _ _] at h
+  exact h
 
 /-- Observable-kernel-weighted single-observable normalized diagram moment. -/
 noncomputable def normalizedSingleObservableDysonSeries
