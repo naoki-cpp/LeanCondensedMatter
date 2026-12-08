@@ -53,6 +53,29 @@ private def declarationModule? (env : Environment) (declName : Name) : Option Na
   let imported ← env.header.modules[moduleIdx.toNat]?
   return imported.module
 
+private abbrev MathlibBaseline := Std.HashMap String String
+
+/-- A missing name or a changed structural type hash is an upgrade candidate.
+Hashes are discovery hints only; all reported replacements still pass Lean's proof checks. -/
+private def inMathlibUpgrade (baseline : Option MathlibBaseline) (candidate : Candidate) : Bool :=
+  match baseline with
+  | none => true
+  | some old =>
+    old.get? candidate.name.toString != some (toString candidate.theoremInfo.type.hash)
+
+private def readMathlibBaseline (path : String) : CommandElabM MathlibBaseline := do
+  let lines ← liftIO <| IO.FS.lines path
+  let mut baseline : MathlibBaseline := {}
+  for line in lines do
+    match line.splitOn "\t" with
+    | [name, fingerprint] =>
+      if name.isEmpty || fingerprint.toNat?.isNone || baseline.contains name then
+        throwError "Invalid or duplicate Mathlib inventory row: {line}"
+      baseline := baseline.insert name fingerprint
+    | _ => throwError "Invalid Mathlib inventory row: {line}"
+  if baseline.isEmpty then throwError "Empty Mathlib baseline inventory."
+  return baseline
+
 private def privateDeclarationName? (declName : Name) : Bool :=
   declName.toString.startsWith "_private."
 
@@ -134,7 +157,8 @@ private structure MathlibDiscoveryIndex where
 
 /-- Index all imported Mathlib theorems, not just the theorems named in project proofs.
 The index is constructed once, instead of scanning every Mathlib theorem for every target. -/
-private def collectMathlibDiscoveryIndex : CommandElabM MathlibDiscoveryIndex := do
+private def collectMathlibDiscoveryIndex (baseline : Option MathlibBaseline) :
+    CommandElabM MathlibDiscoveryIndex := do
   let env ← getEnv
   env.constants.foldM (init := ({} : MathlibDiscoveryIndex)) fun index name info => do
     let .thmInfo theoremInfo := info | return index
@@ -142,7 +166,9 @@ private def collectMathlibDiscoveryIndex : CommandElabM MathlibDiscoveryIndex :=
     unless mathlibModule? moduleName do return index
     if privateDeclarationName? name || extensionTheoremName? name ||
         env.isProjectionFn name then return index
-    let candidate := prepareCandidate { name, moduleName, theoremInfo }
+    let source : Candidate := { name, moduleName, theoremInfo }
+    unless inMathlibUpgrade baseline source do return index
+    let candidate := prepareCandidate source
     if candidate.resultHead.isNone || !(candidate.argumentHeads.any Option.isSome) then return index
     let exactKey := discoveryExactKey candidate
     let exact := index.exact.insert exactKey
@@ -344,8 +370,8 @@ private def auditTarget
     replacements.qsort fun left right => left.name < right.name)
 
 private def collectAuditEntries
-    (prepared : Array PreparedCandidate) (mathlibIndex : MathlibDiscoveryIndex) :
-    CommandElabM (Array AuditEntry) := do
+    (prepared : Array PreparedCandidate) (mathlibIndex : MathlibDiscoveryIndex)
+    (baseline : Option MathlibBaseline) : CommandElabM (Array AuditEntry) := do
   let env ← getEnv
   let byName : NameMap PreparedCandidate :=
     prepared.foldl (init := {}) fun map candidate => map.insert candidate.candidate.name candidate
@@ -357,9 +383,12 @@ private def collectAuditEntries
     let discoveryStart ← IO.monoMsNow
     let (dependencyNames, mathlibDependencyNames) := directTheoremDependencyNames
       env byName target.candidate.name target.candidate.theoremInfo.value
-    let sources := dependencySources target dependencyNames fun name => byName.find? name
-    let mathlibDependencySources := dependencySources target mathlibDependencyNames fun name =>
-      (theoremCandidate? env name).map prepareCandidate
+    let sources :=
+      if baseline.isSome then #[] else
+        dependencySources target dependencyNames fun name => byName.find? name
+    let mathlibDependencySources := dependencySources target mathlibDependencyNames fun name => do
+      let source ← theoremCandidate? env name
+      if inMathlibUpgrade baseline source then some (prepareCandidate source) else none
     let (discovered, shapeMatches, updatedCache) :=
       discoverMathlibCandidates mathlibIndex discoveryCache target mathlibDependencyNames
     discoveryCache := updatedCache
@@ -429,9 +458,13 @@ run_cmd do
   let prepared := candidates.map prepareCandidate
   let count := prepared.size
   let collected ← IO.monoMsNow
-  let mathlibIndex ← collectMathlibDiscoveryIndex
+  let baselinePath ← IO.getEnv "MATHLIB_AUDIT_BASELINE"
+  let baseline ← match baselinePath with
+    | none => pure none
+    | some path => some <$> readMathlibBaseline path
+  let mathlibIndex ← collectMathlibDiscoveryIndex baseline
   let indexed ← IO.monoMsNow
-  let entries ← collectAuditEntries prepared mathlibIndex
+  let entries ← collectAuditEntries prepared mathlibIndex baseline
   let analyzed ← IO.monoMsNow
   logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; Mathlib index {indexed - collected} ms; probing {analyzed - indexed} ms."
   let totalProjectProbed := entries.foldl (init := 0) fun n e => n + e.probedCandidateCount
@@ -450,6 +483,8 @@ run_cmd do
     count + entry.mathlibReplacementCandidates.size
   let outputDir : System.FilePath := "docs" / "generated"
   liftIO <| IO.FS.createDirAll outputDir
-  liftIO <| IO.FS.writeFile (outputDir / "theorem-replacements.json") (json entries).pretty
+  let outputName :=
+    if baseline.isSome then "mathlib-upgrade-replacements.json" else "theorem-replacements.json"
+  liftIO <| IO.FS.writeFile (outputDir / outputName) (json entries).pretty
   logInfo m!"Generated proof-guided replacement audit for {entries.size} declarations; indexed {mathlibIndex.indexedCount} Mathlib theorems; probed {totalProjectProbed} project proof-dependency pairs and {totalMathlibProbed} Mathlib candidate pairs ({totalMathlibDiscoveredProbed} newly discovered); {defEqTargets.size} targets have definitionally equivalent project proof dependencies; {replacementTargets.size} targets have verified project replacements ({replacementEdges} edges); {mathlibDefEqTargets.size} targets have definitionally equivalent Mathlib proof dependencies; {mathlibReplacementTargets.size} targets have verified Mathlib replacements ({mathlibReplacementEdges} edges)"
 end LeanCondensedMatter.TheoremReplacementAudit
