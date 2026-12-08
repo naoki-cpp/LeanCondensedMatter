@@ -1,8 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.Complex.RealDeriv
 
 set_option linter.style.header false
 
@@ -73,66 +71,36 @@ theorem spinMatrix_isHermitian (ℏ : ℝ) (component : SpinSpace) :
     (InternalSpace.pauliCombination_ofReal_isHermitian
       (pauliComponent component)).smul hscale
 
-/-- The half-angle spinor rotation in axis-angle coordinates. For a unit axis this is the
-standard spin-1/2 rotation, with the full spinor phase retained. It is specified independently
-of the dimensionful spin observable. -/
+/-- Spinor rotations are the exponential of the spin-1/2 infinitesimal
+action, independently of the dimensionful spin observable. For a unit axis
+the angle is the physical rotation angle; for a nonunit vector its norm
+rescales that angle. The full spinor phase is retained. -/
 noncomputable def spinRotation (component : SpinSpace) (angle : ℝ) : InternalSpace.PauliMatrix :=
-  (Real.cos (angle / 2) : ℂ) • (1 : InternalSpace.PauliMatrix) +
-    (-Complex.I * (Real.sin (angle / 2) : ℂ)) •
-      InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
+  exponentialRotation ((-Complex.I / 2 : ℂ) •
+    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))) angle
 
-/-- The half-angle matrices compose additively for a unit Pauli axis, expressed by
-the equivalent algebraic condition that its Pauli synthesis squares to the identity.
-This is the fixed-axis one-parameter representation; no global parametrization of
-SU(2) by axis-angle coordinates is required. -/
-theorem spinRotation_add
-    (component : SpinSpace)
-    (hunit : InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) *
-        InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) =
-      (1 : InternalSpace.PauliMatrix)) (t s : ℝ) :
-    spinRotation component (t + s) = spinRotation component t * spinRotation component s := by
-  simp only [spinRotation, add_div, Real.cos_add, Real.sin_add, Complex.ofReal_sub,
-    Complex.ofReal_add, Complex.ofReal_mul, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
-    one_mul, mul_one, hunit, smul_add, smul_smul]
-  rw [show (-Complex.I * (Real.sin (s / 2) : ℂ)) *
-        (-Complex.I * (Real.sin (t / 2) : ℂ)) =
-      -((Real.sin (s / 2) : ℂ) * (Real.sin (t / 2) : ℂ)) by
-        calc
-          _ = Complex.I ^ 2 * ((Real.sin (s / 2) : ℂ) * (Real.sin (t / 2) : ℂ)) := by ring
-          _ = _ := by rw [Complex.I_sq, neg_one_mul]]
-  module
+/-- The spinor action is a one-parameter group for every spin-space vector. -/
+theorem spinRotation_add (component : SpinSpace) (t s : ℝ) :
+    spinRotation component (t + s) = spinRotation component t * spinRotation component s :=
+  exponentialRotation_add _ _ _
 
-/-- Entrywise infinitesimal spinor rotation, allowing a real angular speed (in particular a
-position-dependent angle evaluated at a fixed position). -/
-private theorem hasDerivAt_spinRotation_entry_zero
-    (component : SpinSpace) (speed : ℝ) (i j : Fin 2) :
-    HasDerivAt (fun t : ℝ => spinRotation component (t * speed) i j)
-      ((-Complex.I * ((speed / 2 : ℝ) : ℂ)) *
-        InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j) 0 := by
-  have ht : HasDerivAt (fun t : ℝ => t * speed / 2) (speed / 2) 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const speed).div_const 2
-  have hc : HasDerivAt (fun t : ℝ => (Real.cos (t * speed / 2) : ℂ)) 0 0 := by
-    simpa using ht.cos.ofReal_comp
-  have hs : HasDerivAt (fun t : ℝ => (Real.sin (t * speed / 2) : ℂ))
-      ((speed / 2 : ℝ) : ℂ) 0 := by
-    simpa using ht.sin.ofReal_comp
-  have h := (hc.mul_const ((1 : InternalSpace.PauliMatrix) i j)).add
-    ((hs.const_mul (-Complex.I)).mul_const
-      (InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j))
-  change HasDerivAt (fun t : ℝ => spinRotation component (t * speed) i j) _ 0 at h
-  simpa only [zero_mul, zero_add] using h
-
-/-- The existing spin observable is the physical generator of the half-angle spinor
-rotation, including an arbitrary local angular speed. This is an entrywise derivative,
-not a construction of a global group representation or a Hilbert-space domain theorem. -/
+/-- The spin observable is the physical generator of the spinor action,
+including arbitrary real angular speed. -/
 theorem spinMatrix_eq_rotationDerivative
     (ℏ : ℝ) (component : SpinSpace) (speed : ℝ) (i j : Fin 2) :
     ((speed : ℂ) • spinMatrix ℏ component) i j =
       rotationGenerator ℏ (fun t : ℝ => spinRotation component (t * speed) i j) := by
-  unfold rotationGenerator
-  rw [(hasDerivAt_spinRotation_entry_zero component speed i j).deriv]
+  let G : InternalSpace.PauliMatrix := (-Complex.I / 2 : ℂ) •
+    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
+  have h (t : ℝ) : spinRotation component (t * speed) =
+      exponentialRotation ((speed : ℂ) • G) t := by
+    simp only [spinRotation, exponentialRotation, G, Complex.ofReal_mul, smul_smul, mul_assoc]
+  simp only [h, rotationGenerator_exponentialEntry]
   change (speed : ℂ) * (((ℏ / 2 : ℝ) : ℂ) *
-    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j) = _
+    InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j) =
+      (Complex.I * (ℏ : ℂ)) *
+        ((speed : ℂ) * ((-Complex.I / 2 : ℂ) *
+          InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j))
   push_cast
   ring_nf
   simp only [Complex.I_sq]
