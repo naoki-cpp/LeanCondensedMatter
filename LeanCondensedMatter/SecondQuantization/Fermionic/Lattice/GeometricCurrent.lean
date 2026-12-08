@@ -83,8 +83,8 @@ theorem boundedDirectionalCurrent_eq_bondSum
   have h := congrArg (fun L : (Site → ℂ) →ₗ[ℂ] ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) =>
     D (L f)) B.balance
   change D ((Complex.I / ℏ) • ⁅K.operator, q • Finsupp.diagonalOperator f⁆) =
-    D ((2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-      (f y - f x) • K.oneParticleBondCurrent ℏ q x y + 0) at h
+    D ((2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site,
+      (f y - f x) • K.oneParticleBondCurrent ℏ q x y) + 0) at h
   simp only [add_zero, lie_smul, smul_smul, map_smul, map_sum] at h
   have hc : (Complex.I / ℏ) * q = QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q := by
     unfold QuantumTheory.PeierlsPhase.peierlsCoupling
