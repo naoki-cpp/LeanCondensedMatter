@@ -370,45 +370,6 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
-/-- The separated observable blocks have trivial Koszul sign. The two possible
-orientations of their cross-block inversion count are zero and four. -/
-private theorem externalPartitionSourceSign_observablePairPartition :
-    externalPartitionSourceSign (E := 2) observablePairPartition = 1 := by
-  classical
-  let π := observablePairPartition
-  let shuffle := π.shuffleOfIncreasingOrderFull
-  have hslot (B : π.parts) : shuffle.blockSlotSet B = B.1 := by
-    exact π.shuffleOfIncreasingOrderFull_blockSlotSet B
-  have hInv (B C : π.parts) (hne : B ≠ C) :
-      Even (shuffle.blockInversionCount B C) := by
-    rw [shuffle.blockInversionCount_eq_sum_blockSlotSet hne, hslot, hslot]
-    have hB : B.1 = ({0, 1} : Finset (Fin 4)) ∨ B.1 = {2, 3} := by
-      simpa only [π, observablePairPartition, Finset.mem_insert, Finset.mem_singleton] using B.2
-    have hC : C.1 = ({0, 1} : Finset (Fin 4)) ∨ C.1 = {2, 3} := by
-      simpa only [π, observablePairPartition, Finset.mem_insert, Finset.mem_singleton] using C.2
-    rcases hB with hB | hB <;> rcases hC with hC | hC
-    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
-    · rw [hB, hC]
-      decide
-    · rw [hB, hC]
-      decide
-    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
-  have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
-    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
-    apply Finset.even_sum
-    intro BC hBC
-    by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
-    · rw [ite_eq_left h]
-      exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
-    · rw [ite_eq_right h]
-      decide
-  unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
-  change (Common.Statistics.fermion.zetaInt : ℂ) ^
-    shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
-  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-    neg_one_pow_eq_ite, ite_eq_left hEven]
-
 /-- Vacuum normalization with four external slots, expressed in the ambient
 subset-moment API. -/
 private theorem observableFullSubsetMoment_eq_vacuumFree
@@ -487,7 +448,8 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l := by
     change PowerSeries.C (externalPartitionSourceSign (E := 2) observablePairPartition) *
       Finpartition.partitionProduct κ observablePairPartition = _
-    rw [externalPartitionSourceSign_observablePairPartition, map_one, one_mul]
+    rw [externalPartitionSourceSign_eq_one_of_separated (E := 2) observablePairPartition
+      (by decide) (by decide), map_one, one_mul]
     change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
     rw [Finset.prod_insert (by decide :
       ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]

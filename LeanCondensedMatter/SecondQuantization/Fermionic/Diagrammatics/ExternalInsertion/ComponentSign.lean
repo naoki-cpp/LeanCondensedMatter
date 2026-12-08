@@ -153,6 +153,57 @@ noncomputable def externalPartitionSourceSign
     {S : Finset (Fin (2 * E))} (π : Finpartition S) : ℂ :=
   externalPartitionOrderSign π (Fintype.equivFin π.parts)
 
+/-- Regrouping pairwise order-separated even blocks has trivial fermionic sign.
+Even cardinalities alone would not suffice for interleaved blocks. -/
+theorem externalPartitionSourceSign_eq_one_of_separated
+    {S : Finset (Fin (2 * E))} (π : Finpartition S)
+    (heven : ∀ B : π.parts, Even B.1.card)
+    (hsep : ∀ B C : π.parts, B ≠ C →
+      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
+      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
+    externalPartitionSourceSign π = 1 := by
+  classical
+  let shuffle := π.shuffleOfIncreasingOrder
+  have hInv (B C : π.parts) (hne : B ≠ C) :
+      Even (shuffle.blockInversionCount B C) := by
+    change Even (π.shuffleOfIncreasingOrder.blockInversionCount B C)
+    rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
+    rcases hsep B C hne with h | h
+    · have hz : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = 0 := by
+        apply Finset.sum_eq_zero
+        intro x hx
+        apply Finset.sum_eq_zero
+        intro y hy
+        exact ite_eq_right (not_lt_of_ge (h x hx y hy).le)
+      rw [hz]
+      decide
+    · have hcard : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
+          B.1.card * C.1.card := by
+        calc
+          _ = ∑ x ∈ B.1, ∑ _y ∈ C.1, (1 : ℕ) := by
+            apply Finset.sum_congr rfl
+            intro x hx
+            apply Finset.sum_congr rfl
+            intro y hy
+            exact ite_eq_left (h x hx y hy)
+          _ = _ := by simp
+      rw [hcard]
+      exact (heven B).mul_right _
+  have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
+    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.even_sum
+    intro BC hBC
+    by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
+    · rw [ite_eq_left h]
+      exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
+    · rw [ite_eq_right h]
+      decide
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  change (Common.Statistics.fermion.zetaInt : ℂ) ^
+    shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
+  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+    neg_one_pow_eq_ite, ite_eq_left hEven]
+
 /-- Grouping an external set into a single source block has trivial
 fermionic shuffle sign. This is the diagonal normalization needed for the
 triangular source moment-to-cumulant transform. -/

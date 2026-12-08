@@ -137,9 +137,9 @@ theorem sum_mu_coarsenings_refinementWeights_eq_sum_jointlyConnected
         _ = _ := by
           rw [hU, sum_Icc_mu_left]
           by_cases hj : j = ⊤
-          · rw [if_pos hj, if_pos (hconn.mp hj), one_mul]
+          · rw [ite_eq_left hj, ite_eq_left (hconn.mp hj), one_mul]
           · have hc : ¬ π.JointlyConnected ρ := fun h => hj (hconn.mpr h)
-            rw [if_neg hj, if_neg hc, zero_mul]
+            rw [ite_eq_right hj, ite_eq_right hc, zero_mul]
 
 open Classical in
 /-- The ordinary grouped moment-cumulant formula: Möbius inversion of products
