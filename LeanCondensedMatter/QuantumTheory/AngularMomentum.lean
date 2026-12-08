@@ -172,7 +172,7 @@ theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
       NormedSpace.exp ((t : ℂ) • cartesianRotationGenerator (R := ℂ) axis) := by
   let G := cartesianRotationGenerator (R := ℂ) axis
   have hcube : G * (G * G) = -G :=
-    crossProduct_matrix_cube (Pi.single axis 1) (by rw [Matrix.single_one_dotProduct]; simp)
+    crossProduct_matrix_cube (Pi.single axis 1) (by rw [single_one_dotProduct]; simp)
   let +nondep : NormedAlgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) :=
     .restrictScalars ℝ ℂ _
   simpa [cartesianRotation, G, RCLike.real_smul_eq_coe_smul (K := ℂ)] using
