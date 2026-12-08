@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
 import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 import LeanCondensedMatter.QuantumTheory.PeierlsPhase
 import Mathlib.Tactic.Module
@@ -50,6 +51,32 @@ noncomputable def oneParticleBondCurrent (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
   peierlsCoupling ℏ q • K.bondOperator x y
+
+/-- The charge flux on exact finite-site differences is the full Heisenberg
+evolution of the charge localizer. The tests are arbitrary complex-valued functions;
+no spatial embedding, position coordinate, or statistics is needed. -/
+noncomputable def oneParticleChargeFluxBalance [Fintype Site]
+    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) :
+    ConservationLaw.FluxBalanceLaw
+      ((Complex.I / ℏ) • (LieAlgebra.ad ℂ _ K.operator))
+      (q • (Finsupp.diagonalOperator (R := ℂ) (Config := Site)).toLinearMap)
+      (ConservationLaw.pairDifference (R := ℂ) (I := Site)) where
+  transport := (ConservationLaw.pairFlux (K.oneParticleBondCurrent ℏ q)).comp
+    ConservationLaw.pairDifference
+  transport_depends := fun _ _ h => congrArg
+    (ConservationLaw.pairFlux (K.oneParticleBondCurrent ℏ q)) h
+  source := 0
+  balance := by
+    apply LinearMap.ext
+    intro f
+    change (Complex.I / ℏ) • ⁅K.operator, q • Finsupp.diagonalOperator f⁆ =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (f y - f x) • K.oneParticleBondCurrent ℏ q x y
+    rw [lie_smul, smul_smul, show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
+      unfold peierlsCoupling
+      ring, K.lie_diagonalOperator_eq_bondSum]
+    simp only [oneParticleBondCurrent, ← smul_smul, ← Finset.smul_sum]
+    exact smul_comm _ _ _
 
 /-- The Peierls link Hamiltonian has derivative equal to minus the one-particle bond current. -/
 theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
