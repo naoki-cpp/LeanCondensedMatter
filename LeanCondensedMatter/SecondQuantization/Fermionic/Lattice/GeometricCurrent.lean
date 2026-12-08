@@ -122,8 +122,12 @@ theorem boundedMixedDirectionalContact_eq_bondSum
     (fun x => (measured (geometry.position x) : ℂ))
     (fun x => (source (geometry.position x) : ℂ)) ℏ q)
   simp only [map_smul, map_sum, ← Complex.ofReal_sub] at h
+  change (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
+    D ⁅⁅K.operator, Finsupp.diagonalOperator
+      (fun x => (source (geometry.position x) : ℂ))⁆,
+      Finsupp.diagonalOperator (fun x => (measured (geometry.position x) : ℂ))⁆ = _
   simpa only [LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
-    map_sub] using h
+    map_sub, D, LieHom.coe_toLinearMap, boundedBondContact] using h
 
 /-- Mixed Peierls contacts are symmetric in their geometric directions. -/
 theorem boundedMixedDirectionalContact_swap
