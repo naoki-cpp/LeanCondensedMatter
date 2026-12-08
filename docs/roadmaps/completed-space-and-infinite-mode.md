@@ -98,7 +98,7 @@ The completed free-fermion route includes:
 - grand-canonical pure-point Gibbs states with explicit `μ` and occupation-weight summability;
 - occupation-basis formulas for bounded expectations and an explicit integrability domain for the
   completed total-number expectation;
-- generic unbounded energy expectation through `QuantumTheory.Gibbs.EigenbasisExpectation`;
+- generic unbounded energy expectation through `QuantumTheory.Gibbs.Boltzmann`;
 - a one-particle sufficient condition for free-fermion Gibbs summability and the corresponding
   partition-product identity;
 - bounded thermal ladder packaging, Gibbs intertwining and KMS rotation with factors

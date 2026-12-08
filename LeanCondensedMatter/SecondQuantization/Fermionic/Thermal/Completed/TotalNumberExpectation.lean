@@ -16,7 +16,7 @@ is required only by the bridge back to the density operator.
 The operator and its maximal domain remain owned by `Fermionic.CompletedSpace.Diagonal`. This module
 relates their completed Gibbs matrix elements to the common particle-number spectral expectation,
 using the common grand-canonical integrability condition. Generic pure-point energy expectations
-remain in `QuantumTheory.Gibbs.EigenbasisExpectation`.
+remain in `QuantumTheory.Gibbs.Boltzmann`.
 -/
 
 namespace SecondQuantization

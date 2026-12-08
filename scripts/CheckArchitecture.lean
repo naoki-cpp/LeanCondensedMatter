@@ -324,8 +324,8 @@ private def quantumCoreOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.DensityOperator.expectation_isSelfAdjoint_of_isSymmetric,
       moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation },
     { declaration := `QuantumTheory.bornPMF, moduleName := bornModule },
-    { declaration := `QuantumTheory.real_expectation_eq_tsum_common_eigenbasis,
-      moduleName := `LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisExpectation },
+    { declaration := `QuantumTheory.DensityOperator.hasSum_real_expectation_common_eigenbasis,
+      moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal },
   ]
 
 private def semanticOwnerRequirements : Array OwnerRequirement :=
