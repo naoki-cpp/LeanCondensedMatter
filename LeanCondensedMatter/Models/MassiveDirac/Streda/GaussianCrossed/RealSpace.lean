@@ -442,9 +442,10 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
   have hz : inPlaneSpinRotation angle * sigmaZ * inPlaneSpinRotation (-angle) = sigmaZ :=
     inPlaneSpinRotation_pauliBasis .z angle
   fin_cases source <;>
-    simp [radial, H, gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
-      mul_add, add_mul, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, hx, hy, hz,
-      inPlaneSpinRotation_mul_inverse]
+    simp only [radial, H, gaussianCrossedCurrentCoefficientVector, polarPauliInPlaneHarmonics,
+      Fin.zero_eta, Fin.mk_one, Fin.isValue, one_ne_zero, ↓reduceIte,
+      mul_add, add_mul, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc,
+      mul_one, hx, hy, hz, inPlaneSpinRotation_mul_inverse]
   all_goals match_scalars
   all_goals ring_nf
   all_goals simp only [show c ^ 2 = 1 - s ^ 2 from hcosSq]
