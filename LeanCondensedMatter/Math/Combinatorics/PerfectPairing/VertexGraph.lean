@@ -453,6 +453,7 @@ theorem PairingOn.exists_marked_vertex_of_cut
       left_inv := by intro l; rfl
       right_inv := by
         rintro ⟨⟨v, hv⟩, ⟨l, hl⟩⟩
+        change vertex l = v at hl
         subst v
         rfl }
   have hsum (T : Finset ↥B) :
@@ -476,13 +477,14 @@ counts, a single-pair cut preserves preconnectedness exactly when all marked
 vertices remain mutually reachable. Marking the external vertices recovers
 the external-connectivity criterion for arbitrary even internal arities. -/
 theorem PairingOn.preconnected_withoutPair_iff_marked_connected
-    {Leg Vertex : Type*} [Fintype Leg] [Fintype Vertex]
+    {Leg Vertex : Type*} [Fintype Leg] [Finite Vertex]
     (P : PairingOn Leg) (vertex : Leg → Vertex) (marked : Vertex → Prop)
     (heven : ∀ v, ¬ marked v → Even (Fintype.card {leg : Leg // vertex leg = v}))
     (hconnected : (P.vertexGraph vertex).Preconnected) (cut : Leg) :
     (P.vertexGraphWithoutPair vertex cut).Preconnected ↔
       ∀ u v, marked u → marked v → (P.vertexGraphWithoutPair vertex cut).Reachable u v := by
   classical
+  letI := Fintype.ofFinite Vertex
   constructor
   · intro h u v _ _
     exact h u v
