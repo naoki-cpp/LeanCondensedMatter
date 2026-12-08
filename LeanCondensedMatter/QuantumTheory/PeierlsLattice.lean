@@ -175,33 +175,31 @@ theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
   exact hforward.add hreverse
 
 
-/-- The mixed one-particle Peierls contact is the displacement-weighted bond sum.
-This identity is independent of the statistics and the many-body representation. -/
-theorem oneParticleMixedDirectionalContact_eq_bondSum
-    {E : Type*} [AddCommGroup E] [Module ℝ E] [Fintype Site]
-    (K : LocallyFiniteOperator ℂ Site) (geometry : LatticeGeometry Site E)
-    (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) :
+/-- The mixed Peierls contact is the bond contact evaluated on products of
+arbitrary test differences. Spatial position tests are only a special case. -/
+theorem oneParticleMixedTestContact_eq_bondSum [Fintype Site]
+    (K : LocallyFiniteOperator ℂ Site) (measured source : Site → ℂ) (ℏ q : ℂ) :
     (-(peierlsCoupling ℏ q) ^ 2) •
-        ⁅⁅K.operator, geometry.directionalPosition source⁆,
-          geometry.directionalPosition measured⁆ =
+        ⁅⁅K.operator, Finsupp.diagonalOperator source⁆,
+          Finsupp.diagonalOperator measured⁆ =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        ((geometry.bondCoordinate measured x y : ℂ) *
-          (geometry.bondCoordinate source x y : ℂ)) • K.oneParticleBondContact ℏ q x y := by
-  let X := geometry.directionalPosition measured
-  let Y := geometry.directionalPosition source
-  let w (x y : Site) := (geometry.bondCoordinate measured x y : ℂ)
-  let u (x y : Site) := (geometry.bondCoordinate source x y : ℂ)
+        ((measured y - measured x) * (source y - source x)) •
+          K.oneParticleBondContact ℏ q x y := by
+  let X := Finsupp.diagonalOperator measured
+  let Y := Finsupp.diagonalOperator source
+  let w (x y : Site) := measured y - measured x
+  let u (x y : Site) := source y - source x
   let c := peierlsCoupling ℏ q
   let A (x y : Site) : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
     (w x y * u x y) • (K.amplitude x y • Finsupp.matrixUnit x y)
   have hentry (x y : Site) :
       ⁅⁅K.operator, Y⁆, X⁆ (Finsupp.single y 1) x =
         w x y * (u x y * K.amplitude x y) := by
-    change ⁅⁅K.operator, geometry.directionalPosition source⁆,
-      geometry.directionalPosition measured⁆ (latticeKet y) x = _
-    rw [geometry.lie_directionalPosition_latticeKet,
-      geometry.lie_directionalPosition_latticeKet]
-    simp only [latticeKet, operator_single, one_smul, w, u]
+    change ⁅⁅K.operator, Finsupp.diagonalOperator source⁆,
+      Finsupp.diagonalOperator measured⁆ (Finsupp.single y 1) x = _
+    rw [Finsupp.lie_diagonalOperator_single_apply,
+      Finsupp.lie_diagonalOperator_single_apply]
+    simp only [w, u, operator_single, one_smul]
   have hcomm : ⁅⁅K.operator, Y⁆, X⁆ = ∑ x : Site, ∑ y : Site, A x y := by
     rw [Finsupp.eq_sum_matrixUnit (⁅⁅K.operator, Y⁆, X⁆)]
     simp only [hentry, A, smul_smul, mul_assoc]
@@ -209,11 +207,9 @@ theorem oneParticleMixedDirectionalContact_eq_bondSum
       (w x y * u x y) • K.oneParticleBondContact ℏ q x y =
         (-c ^ 2) • (A x y + A y x) := by
     have hw : w y x = -w x y := by
-      simp [w, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
-        map_sub, Complex.ofReal_sub, neg_sub]
+      simp [w, neg_sub]
     have hu : u y x = -u x y := by
-      simp [u, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
-        map_sub, Complex.ofReal_sub, neg_sub]
+      simp [u, neg_sub]
     rw [K.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero,
       K.peierlsBondHamiltonian_zero]
     simp only [A, hw, hu, neg_mul_neg]
