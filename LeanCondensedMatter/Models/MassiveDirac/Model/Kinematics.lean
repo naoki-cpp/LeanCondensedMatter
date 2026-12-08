@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.GroupVelocity
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -81,6 +82,19 @@ theorem hasDerivAt_energy_radial
   unfold radialEnergyDerivative energy
   convert hsqrt using 1
   field_simp [ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm)]
+
+/-- The explicit radial slope is the general physical-momentum group velocity
+along the one-dimensional radial coordinate, away from the massive Dirac degeneracy. -/
+theorem radialEnergyDerivative_eq_groupVelocityAlong
+    (v m p : ℝ) (hm : m ≠ 0) :
+    radialEnergyDerivative v m p =
+      groupVelocityAlong (fun q : ℝ => energy v m q 0) p 1 := by
+  symm
+  apply groupVelocityAlong_eq_of_hasDerivAt
+  have hline : HasDerivAt (fun t : ℝ => p + t) 1 0 :=
+    (hasDerivAt_id (0 : ℝ)).const_add p
+  have h := (hasDerivAt_energy_radial v m p hm).comp_of_eq 0 hline (by simp)
+  simpa only [Function.comp_apply, smul_eq_mul, mul_one] using h
 
 /-- The radial energy derivative is continuous for nonzero mass. -/
 theorem continuous_radialEnergyDerivative
