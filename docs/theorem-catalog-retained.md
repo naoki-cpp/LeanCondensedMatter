@@ -548,7 +548,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Finpartition.mu_eq_prod_factorial` — closed integer-valued Möbius formula for any interval of the finite-partition lattice, as a product over coarser blocks.
 - `Finpartition.cumulantFromMoment_empty` — canonical empty-set evaluation of the Möbius-defined cumulant transform; it supplies normalization for the bundled moment–cumulant interface.
 - `Finpartition.sum_Iic_mu_partitionProduct_eq` — incidence-algebra convolution identity over a refinement interval, factoring its Möbius-weighted sum into blockwise cumulants.
-- `Combinatorics.PairingOn.componentGeometricCrossingCount_comm` — symmetry of geometric crossing count under exchange of components, unlike its oriented counterpart.
 - `Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions` — parity identification of inter-component crossings with ordered position inversions for arbitrary finite position fibers and injective block order.
 - `Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` — additive crossing decomposition over local normalized-pair fibers into local crossing counts and an inter-component residual, under strict local position monotonicity.
 - `Combinatorics.PairingOn.prod_pairs_eq_prod_components` — generic product factorization over normalized pairing components, assuming kernel compatibility; independent of scalar evaluation weights.
