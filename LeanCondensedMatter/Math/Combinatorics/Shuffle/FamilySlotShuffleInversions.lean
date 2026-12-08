@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.BigOperators.ModEq
@@ -214,6 +215,72 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_blockInversionCo
     exact h ij.1 ij.2 hij.2.2
   · simp only [hlt, ite_false]
     exact Nat.ModEq.refl 0
+
+/-- If the selected slots precede the remaining vertex fibers, only the
+selected-slot inversions contribute modulo two. Each remaining vertex may
+have its own even-sized leg type, including an empty one. Comparisons between
+distinct blocks' remaining vertices depend only on vertex rank. -/
+theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
+    [Fintype ι] {size ext : ι → ℕ} {total totalExt : ℕ}
+    {V : ι → Type*} {L : ∀ i, V i → Type*}
+    [∀ i, Fintype (V i)] [∀ i v, Fintype (L i v)]
+    {κ : Type*} [LinearOrder κ]
+    (σ : FamilySlotShuffleTo size total) (τ : FamilySlotShuffleTo ext totalExt)
+    (order : ι ≃ Fin (Fintype.card ι))
+    (e : ∀ i, (Fin (ext i) ⊕ (Σ v : V i, L i v)) ≃ Fin (size i))
+    (hcard : ∀ i v, 2 ∣ Fintype.card (L i v))
+    (rank : ∀ i, V i → κ)
+    (hext : ∀ i j, i ≠ j → ∀ p q,
+      (σ.slotEquiv ⟨j, e j (.inl q)⟩ < σ.slotEquiv ⟨i, e i (.inl p)⟩) ↔
+        τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩)
+    (hprefix : ∀ i j (p : Fin (ext i)) (v : V j) (q : L j v),
+      σ.slotEquiv ⟨i, e i (.inl p)⟩ < σ.slotEquiv ⟨j, e j (.inr ⟨v, q⟩)⟩)
+    (hint : ∀ i j, i ≠ j → ∀ (v : V i) (w : V j) (p : L i v) (q : L j w),
+      (σ.slotEquiv ⟨j, e j (.inr ⟨w, q⟩)⟩ <
+        σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔ rank j w < rank i v) :
+    Nat.ModEq 2 (σ.orderedBlockInversionCount order) (τ.orderedBlockInversionCount order) := by
+  classical
+  apply σ.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq τ order
+  intro i j hij
+  rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
+  let f (p : Fin (ext i) ⊕ (Σ v : V i, L i v))
+      (q : Fin (ext j) ⊕ (Σ w : V j, L j w)) : ℕ :=
+    if σ.slotEquiv ⟨j, e j q⟩ < σ.slotEquiv ⟨i, e i p⟩ then 1 else 0
+  have hsum :
+      (∑ p : Fin (size i), ∑ q : Fin (size j),
+        if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then (1 : ℕ) else 0) =
+        ∑ p, ∑ q, f p q := by
+    rw [← Equiv.sum_comp (e i)]
+    apply Finset.sum_congr rfl
+    intro p _
+    exact (Equiv.sum_comp (e j) _).symm
+  rw [hsum, Fintype.sum_sum_type]
+  have hselected :
+      (∑ p : Fin (ext i), ∑ q, f (.inl p) q) =
+        ∑ p : Fin (ext i), ∑ q : Fin (ext j),
+          if τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩ then (1 : ℕ) else 0 := by
+    apply Finset.sum_congr rfl
+    intro p _
+    rw [Fintype.sum_sum_type]
+    have hz : (∑ q : Σ w : V j, L j w, f (.inl p) (.inr q)) = 0 := by
+      apply Finset.sum_eq_zero
+      rintro ⟨w, q⟩ _
+      exact if_neg (not_lt_of_ge (le_of_lt (hprefix i j p w q)))
+    rw [hz, add_zero]
+    exact Finset.sum_congr rfl fun q _ => if_congr (hext i j hij p q) rfl rfl
+  have hremaining : 2 ∣ ∑ p : Σ v : V i, L i v, ∑ q, f (.inr p) q := by
+    refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.refl _) _ ?_ (hcard i)
+    rintro ⟨v, p⟩ ⟨w, r⟩ h
+    change v = w at h
+    subst w
+    apply Finset.sum_congr rfl
+    intro q _
+    rcases q with q | ⟨w, q⟩
+    · simp only [f, hprefix j i q v p, hprefix j i q v r, if_true]
+    · simp only [f, hint i j hij v w p q, hint i j hij v w r q]
+  rw [hselected]
+  unfold Nat.ModEq
+  rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hremaining, add_zero, Nat.mod_mod]
 
 /-- Transport the total ordered inter-block inversion count along a block equivalence
 preserving pairwise inversion counts and the chosen block order. The ambient slot
