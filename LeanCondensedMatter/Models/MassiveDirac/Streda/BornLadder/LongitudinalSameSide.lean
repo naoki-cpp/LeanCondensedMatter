@@ -48,7 +48,6 @@ private theorem intervalIntegrable_and_integral_radialQuadraticInverseSquare
     intro p
     dsimp [g]
     convert! ((hasDerivAt_pow 2 (p : ℂ)).const_mul c).const_sub A using 1
-    all_goals ring
   have hF : ∀ p : ℝ,
       HasDerivAt (fun x : ℝ => F (x : ℂ))
         ((p : ℂ) * A * (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) p := by
@@ -175,6 +174,7 @@ theorem tendsto_finiteBroadeningSameSideRadialEndpoint_broadening_zero
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary, mul_assoc] using
     (hconst.mul hA).mul ((hDMax.inv₀ hdenMax).sub (hD0.inv₀ hden0))
 
+set_option maxHeartbeats 800000 in
 private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
     (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ)
     (hmetal : |m| < probeEnergy)
