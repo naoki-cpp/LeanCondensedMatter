@@ -3,6 +3,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Add
 
 set_option linter.style.header false
 
@@ -104,7 +105,9 @@ theorem physicalGenerator_translation {E W : Type*}
     physicalGenerator ℏ (fun t : ℝ => ψ (x - t • v)) =
       (-Complex.I * (ℏ : ℂ)) • D v := by
   have hpath : HasDerivAt (fun t : ℝ => x - t • v) (-v) 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_sub x
+    have hv : HasDerivAt (fun t : ℝ => t • v) v 0 := by
+      simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
+    exact HasDerivAt.const_sub x hv
   have hbase : x - (0 : ℝ) • v = x := by simp
   have hd : HasDerivAt (fun t : ℝ => ψ (x - t • v)) (D (-v)) 0 :=
     (hbase.symm ▸ hψ).comp_hasDerivAt 0 hpath

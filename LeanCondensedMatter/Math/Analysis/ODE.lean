@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -53,26 +54,34 @@ theorem eq_exp_smul_initial_of_hasDerivAt {𝕜 E : Type*} [RCLike 𝕜]
     rw [← NormedSpace.exp_add, add_neg_cancel, NormedSpace.exp_zero]
   rw [← heq, smul_smul, hunit, one_smul]
 
-/-- A cubic generator with `G³ = -G` has a Rodrigues exponential in any real
-Banach algebra. The constant-coefficient differential equation is identified
-using Mathlib's global ODE uniqueness, not a matrix-specific calculation. -/
-theorem exp_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
-    [NormedAlgebra ℝ A] [CompleteSpace A] (G : A)
+/-- A cubic generator with `G³ = -G` has a Rodrigues exponential in any
+complex Banach algebra. The parameter is real; both the exponential and
+polynomial are differentiated with the same complex scalar action. -/
+theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
+    [NormedAlgebra ℂ A] [CompleteSpace A] (G : A)
     (hG : G * (G * G) = -G) (t : ℝ) :
-    NormedSpace.exp (t • G) =
-      1 + Real.sin t • G + (1 - Real.cos t) • (G * G) := by
-  let U (s : ℝ) : A := 1 + Real.sin s • G + (1 - Real.cos s) • (G * G)
+    NormedSpace.exp ((t : ℂ) • G) =
+      1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G) := by
+  let U (s : ℝ) : A := 1 + (Real.sin s : ℂ) • G +
+    (1 - (Real.cos s : ℂ)) • (G * G)
   have hU (s : ℝ) : HasDerivAt U (G * U s) s := by
-    have hs : HasDerivAt Real.sin (Real.cos s) s := Real.hasDerivAt_sin s
-    have hc : HasDerivAt (fun r : ℝ => 1 - Real.cos r) (Real.sin s) s := by
-      simpa using (Real.hasDerivAt_cos s).const_sub 1
+    have hs : HasDerivAt (fun r : ℝ => (Real.sin r : ℂ)) (Real.cos s : ℂ) s :=
+      (Real.hasDerivAt_sin s).ofReal_comp
+    have hc : HasDerivAt (fun r : ℝ => 1 - (Real.cos r : ℂ)) (Real.sin s : ℂ) s := by
+      simpa only [Complex.ofReal_neg, neg_neg] using
+        HasDerivAt.const_sub (1 : ℂ) (Real.hasDerivAt_cos s).ofReal_comp
     have h := ((hs.smul_const G).const_add (1 : A)).add (hc.smul_const (G * G))
     change HasDerivAt U _ s at h
     apply h.congr_deriv
-    change Real.cos s • G + Real.sin s • (G * G) =
-      G * ((1 + Real.sin s • G) + (1 - Real.cos s) • (G * G))
+    change (Real.cos s : ℂ) • G + (Real.sin s : ℂ) • (G * G) =
+      G * ((1 + (Real.sin s : ℂ) • G) + (1 - (Real.cos s : ℂ)) • (G * G))
     rw [mul_add, mul_add, mul_one, mul_smul_comm, mul_smul_comm, hG, smul_neg]
     module
+  have hExp (s : ℝ) : HasDerivAt (fun r : ℝ => NormedSpace.exp ((r : ℂ) • G))
+      (G * NormedSpace.exp ((s : ℂ) • G)) s := by
+    have h := (hasDerivAt_exp_smul_const' G (s : ℂ)).scomp s
+      Complex.ofRealCLM.hasDerivAt
+    simpa only [Function.comp_def, Complex.ofRealCLM_apply, Complex.ofReal_one, one_smul] using h
   have hlip : LipschitzWith ‖G‖₊ (fun x : A => G * x) := by
     apply LipschitzWith.of_dist_le_mul
     intro x y
@@ -81,27 +90,12 @@ theorem exp_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
   have h := ODE_solution_unique_univ
     (v := fun (_ : ℝ) (x : A) => G * x)
     (s := fun _ => Set.univ) (t₀ := 0)
-    (f := fun r : ℝ => NormedSpace.exp (r • G)) (g := U)
+    (f := fun r : ℝ => NormedSpace.exp ((r : ℂ) • G)) (g := U)
     (fun _ => hlip.lipschitzOnWith)
-    (fun r => ⟨hasDerivAt_exp_smul_const' G r, Set.mem_univ _⟩)
+    (fun r => ⟨hExp r, Set.mem_univ _⟩)
     (fun r => ⟨hU r, Set.mem_univ _⟩)
     (by simp [U])
   exact congrFun h t
-
-/-- Complex-coefficient form of the real-parameter Rodrigues identity.
-The scalar restriction is performed on the abstract algebra before any
-matrix representation is chosen. -/
-theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
-    [NormedAlgebra ℂ A] [CompleteSpace A] (G : A)
-    (hG : G * (G * G) = -G) (t : ℝ) :
-    NormedSpace.exp ((t : ℂ) • G) =
-      1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G) := by
-  have h := exp_smul_of_mul_cube_eq_neg G hG t
-  have h' : NormedSpace.exp ((t : ℂ) • G) =
-      1 + (Real.sin t : ℂ) • G + ((1 - Real.cos t : ℝ) : ℂ) • (G * G) := by
-    simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ)] using h
-  rw [Complex.ofReal_sub, Complex.ofReal_one] at h'
-  exact h'
 
 end NormedSpace
 
