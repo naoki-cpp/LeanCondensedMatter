@@ -1227,15 +1227,51 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     cases a with
     | inl e => fin_cases e <;> simp [block, pairedExternalEventBlock]
     | inr v => simp [block, pairedExternalEventBlock]
+  let lower (k : ℕ) := k + min k 2
+  have hlower : Monotone lower := fun _ _ h =>
+    Nat.add_le_add h (min_le_min_right 2 h)
+  have hrank_injective : Function.Injective (externalInsertionTimedEventRank (E := 1) (n := n)) :=
+    fun _ _ h => (finSumFinEquiv : ExternalInsertionTimedEvent 1 n ≃ Fin (2 + n)).injective
+      (Fin.ext h)
+  have hinterval (a : ExternalInsertionTimedEvent 1 n)
+      (x : ExternalInsertionTimedEvent 2 n) (hx : x ∈ block a) :
+      lower (externalInsertionTimedEventRank a) ≤ externalInsertionTimedEventRank x ∧
+        externalInsertionTimedEventRank x < lower (externalInsertionTimedEventRank a + 1) := by
+    cases a with
+    | inl e =>
+        fin_cases e
+        · change x ∈ [Sum.inl 0, Sum.inl 1] at hx
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+          rcases hx with rfl | rfl
+          · change 0 ≤ 0 ∧ 0 < 2
+            decide
+          · change 0 ≤ 1 ∧ 1 < 2
+            decide
+        · change x ∈ [Sum.inl 2, Sum.inl 3] at hx
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+          rcases hx with rfl | rfl
+          · change 2 ≤ 2 ∧ 2 < 4
+            decide
+          · change 2 ≤ 3 ∧ 3 < 4
+            decide
+    | inr v =>
+        have hx' : x = Sum.inr v := by simpa [block, pairedExternalEventBlock] using hx
+        subst x
+        change lower (2 + v.val) ≤ 4 + v.val ∧ 4 + v.val < lower (2 + v.val + 1)
+        dsimp only [lower]
+        omega
+  have hsep (a b : ExternalInsertionTimedEvent 1 n)
+      (hab : externalInsertionTimedEventRank a < externalInsertionTimedEventRank b)
+      (x y : ExternalInsertionTimedEvent 2 n) (hx : x ∈ block a) (hy : y ∈ block b) :
+      externalInsertionTimedEventRank x < externalInsertionTimedEventRank y :=
+    (hinterval a x hx).2.trans_le
+      ((hlower (Nat.succ_le_of_lt hab)).trans (hinterval b y hy).1)
   have hdisjoint (a b : ExternalInsertionTimedEvent 1 n) (hne : a ≠ b) :
       List.Disjoint (block a) (block b) := by
     intro x hx hy
-    cases a <;> cases b
-    case' inl.inl a b => fin_cases a <;> fin_cases b
-    case' inl.inr a b => fin_cases a
-    case' inr.inl a b => fin_cases b
-    all_goals simp_all [block, pairedExternalEventBlock]
-    all_goals aesop
+    rcases lt_or_gt_of_ne (fun h => hne (hrank_injective h)) with hab | hba
+    · exact (lt_irrefl _ (hsep a b hab x x hx hy))
+    · exact (lt_irrefl _ (hsep b a hba x x hy hx))
   have hwithin (a : ExternalInsertionTimedEvent 1 n) :
       (block a).Pairwise r₂ := by
     cases a with
@@ -1278,29 +1314,8 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     rw [htime a x hx, htime b y hy]
     rcases hab with hlt | ⟨heq, hrank⟩
     · exact Or.inl hlt
-    · refine Or.inr ⟨heq, ?_⟩
-      clear heq htime
-      cases a <;> cases b
-      case' inl.inl a b => fin_cases a <;> fin_cases b
-      case' inl.inr a b => fin_cases a
-      case' inr.inl a b => fin_cases b
-      all_goals
-        first
-        | change x ∈ [Sum.inl 0, Sum.inl 1] at hx
-        | change x ∈ [Sum.inl 2, Sum.inl 3] at hx
-        | change x ∈ [Sum.inr _] at hx
-      all_goals
-        first
-        | change y ∈ [Sum.inl 0, Sum.inl 1] at hy
-        | change y ∈ [Sum.inl 2, Sum.inl 3] at hy
-        | change y ∈ [Sum.inr _] at hy
-      all_goals simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hy
-      all_goals
-        first | subst x | (rcases hx with hx | hx) <;> subst x
-      all_goals
-        first | subst y | (rcases hy with hy | hy) <;> subst y
-      all_goals simp_all [externalInsertionTimedEventRank, -Fin.val_fin_le]
-      all_goals omega
+    · exact Or.inr ⟨heq,
+        (hsep a b (lt_of_le_of_ne hrank (fun h => hne (hrank_injective h))) x y hx hy).le⟩
   have hsorted : (source.flatMap block).Pairwise r₂ :=
     List.pairwise_flatMap.mpr
       ⟨fun a _ => hwithin a,
