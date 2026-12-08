@@ -31,7 +31,6 @@ homomorphic normalization rules:
 - `InternalSpace.trace_pauliCombination`
 - `InternalSpace.pauliScalarCoefficient_pauliZ_conjugate`
 - `InternalSpace.pauliVectorCoefficient_pauliZ_conjugate`
-- `symmetrizedProduct_apply`
 - `symmetrizedProduct_one_right`
 - `coe_diagonalExpectationValue_right`
 - `diagonalExpectationValue_add`
@@ -42,7 +41,6 @@ homomorphic normalization rules:
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`
 - `diagonalDet_zero`
 - `ConservationLaw.localizedQuantityFunctional_apply`
-- `zetaCommutator_apply`
 - `orderedSimplexIntegral_zero`
 - `orderedSimplexIntegral_zero_fun`
 - `L2Multiplication.multiplicationOperator_apply`
@@ -256,6 +254,8 @@ These declarations are intentionally ordinary theorems rather than global simp r
 a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
 or a concrete example computation.
 
+- `symmetrizedProduct_apply` — explicit endomorphism representation expansion of the bilinear symmetric product; preserve the bundled product and its linearity by default.
+- `zetaCommutator_apply` — explicit expansion of the scalar exchange bracket into nested endomorphism applications; preserve the bracket for algebraic exchange identities by default.
 - `finiteDimensionalOperatorTrace_apply` — explicit representation bridge from the bundled continuous trace functional to `LinearMap.trace`; preserve the bundled functional for general linearity and trace identities.
 - `PairingOn.restrictAlongEquiv_partner_symm_val` — explicit change of coordinates from a restricted pairing to the ambient partner; retain the basic subtype coercion rule `PairingOn.restrict_partner_val` instead.
 - `PairingOn.partner_splitLeft`, `PairingOn.partner_splitRight` — conditional restriction bridges that introduce local pairing coordinates from an ambient partner; use explicitly when the splitting is part of the argument.
