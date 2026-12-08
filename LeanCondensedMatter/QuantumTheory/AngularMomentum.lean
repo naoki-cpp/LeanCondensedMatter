@@ -1,11 +1,9 @@
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Analysis.Complex.RealDeriv
+import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import LeanCondensedMatter.Math.Analysis.ODE
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 
@@ -20,82 +18,11 @@ to wavefunction evaluations, matrix entries, and differentiable vector
 orbits. Differentiability is an explicit hypothesis; the totalized derivative
 does not itself establish the existence of a physical generator.
 
-For a complexified rotation Lie algebra, its differential representation
-is a Lie homomorphism. Scaling it by `i ℏ` gives the angular momentum map
-and its commutator law. Integrating a Lie algebra representation to a global
-unitary group, proving strong differentiability on an operator domain, and
-identifying a physical rotation symmetry of a Hamiltonian are separate tasks.
+The representation-independent construction and commutator law are imported
+from `InfinitesimalGenerator`.
 -/
 
 namespace QuantumTheory
-
-/-- Physical angular momentum evaluated on a rotation orbit at zero angle.
-The orbit may be a matrix entry or the evaluation of a wavefunction. -/
-noncomputable def rotationGenerator {W : Type*} [NormedAddCommGroup W]
-    [NormedSpace ℝ W] [NormedSpace ℂ W] (ℏ : ℝ) (orbit : ℝ → W) : W :=
-  (Complex.I * (ℏ : ℂ)) • deriv orbit 0
-
-/-- Scale the differential representation of the complexified rotation Lie
-algebra to obtain the physical angular momentum map. -/
-noncomputable def angularMomentumMap {𝔤 A : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) : 𝔤 →ₗ[ℂ] A :=
-  (Complex.I * (ℏ : ℂ)) • ρ.toLinearMap
-
-/-- The angular momentum commutator follows from preservation of the Lie bracket
-by the differential representation, independently of its matrix realization. -/
-theorem angularMomentumMap_lie {𝔤 A : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a b : 𝔤) :
-    ⁅angularMomentumMap ℏ ρ a, angularMomentumMap ℏ ρ b⁆ =
-      (Complex.I * (ℏ : ℂ)) • angularMomentumMap ℏ ρ ⁅a, b⁆ := by
-  change ⁅(Complex.I * (ℏ : ℂ)) • ρ a, (Complex.I * (ℏ : ℂ)) • ρ b⁆ =
-    (Complex.I * (ℏ : ℂ)) • ((Complex.I * (ℏ : ℂ)) • ρ ⁅a, b⁆)
-  rw [smul_lie, lie_smul, ρ.map_lie]
-
-/-- A differentiable realized rotation orbit identifies the algebraic angular
-momentum with the geometric derivative. This permits pointwise realizations
-without assuming an operator-norm differentiable rotation group. -/
-theorem rotationGenerator_eq_angularMomentumMap {𝔤 A W : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a : 𝔤) (realize : A →ₗ[ℂ] W)
-    (orbit : ℝ → W) (h : HasDerivAt orbit (realize (ρ a)) 0) :
-    rotationGenerator ℏ orbit = realize (angularMomentumMap ℏ ρ a) := by
-  change (Complex.I * (ℏ : ℂ)) • deriv orbit 0 =
-    realize ((Complex.I * (ℏ : ℂ)) • ρ a)
-  rw [h.deriv, map_smul]
-
-/-- Commuting differential actions combine to a single Lie representation.
-Its angular momentum and commutator are supplied by the general map API. -/
-def commutingLieHomSum {𝔤 A : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    (ρ τ : 𝔤 →ₗ⁅ℂ⁆ A) (h : ∀ a b, ⁅ρ a, τ b⁆ = 0) : 𝔤 →ₗ⁅ℂ⁆ A where
-  toLinearMap := ρ.toLinearMap + τ.toLinearMap
-  map_lie' := by
-    intro a b
-    change ρ ⁅a, b⁆ + τ ⁅a, b⁆ = ⁅ρ a + τ a, ρ b + τ b⁆
-    have hz : ⁅τ a, ρ b⁆ = 0 := by
-      rw [← lie_skew, h, neg_zero]
-    simp only [ρ.map_lie, τ.map_lie, add_lie, lie_add, h, hz, add_zero, zero_add]
-
-
-/-- A continuous linear realization of an exponential orbit has the physical
-generator obtained by scaling the infinitesimal action. No matrix norm or
-entrywise differentiation theorem is needed in the statement. -/
-theorem rotationGenerator_exp {A : Type*} [NormedRing A]
-    [NormedAlgebra ℂ A] [CompleteSpace A] (ℏ : ℝ) (G : A)
-    (e : A →L[ℂ] ℂ) :
-    rotationGenerator ℏ (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) =
-      (Complex.I * (ℏ : ℂ)) * e G := by
-  have hc : HasDerivAt (fun z : ℂ => NormedSpace.exp (z • G)) G 0 := by
-    simpa only [zero_smul, NormedSpace.exp_zero, mul_one] using
-      (hasDerivAt_exp_smul_const' G (0 : ℂ))
-  have he : HasDerivAt (fun z : ℂ => e (NormedSpace.exp (z • G))) (e G)
-      ((0 : ℝ) : ℂ) := by
-    simpa only [Complex.ofReal_zero, Function.comp_def] using
-      e.hasFDerivAt.comp_hasDerivAt (0 : ℂ) hc
-  simp only [rotationGenerator, he.comp_ofReal.deriv, smul_eq_mul]
 
 section Cartesian
 
@@ -165,7 +92,7 @@ noncomputable def cartesianRotation (axis : Fin 3) (t : ℝ) :
 /-- Dimensionful angular momentum on the Cartesian vector representation. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
-  angularMomentumMap ℏ
+  generatorMap ℏ
     (LieHom.id : Matrix (Fin 3) (Fin 3) ℂ →ₗ⁅ℂ⁆ Matrix (Fin 3) (Fin 3) ℂ)
     (cartesianRotationGenerator axis)
 
@@ -177,27 +104,17 @@ theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
   let G := cartesianRotationGenerator (R := ℂ) axis
   have hcube : G * (G * G) = -G :=
     crossProduct_matrix_cube (Pi.single axis 1) (by rw [single_one_dotProduct]; simp)
-  let A := Matrix (Fin 3) (Fin 3) ℂ
-  let B := RestrictScalars ℝ ℂ A
-  let e : B ≃+* A := RestrictScalars.ringEquiv ℝ ℂ A
-  have h := NormedSpace.exp_smul_of_mul_cube_eq_neg (A := B) (e.symm G)
-    (by apply e.injective; simpa only [map_mul, map_neg, e.apply_symm_apply] using hcube) t
-  have he : ∀ (r : ℝ) (x : B), e (r • x) = (r : ℂ) • e x :=
-    fun r x => RestrictScalars.ringEquiv_map_smul r x
-  have hexp (x : B) : e (NormedSpace.exp x) = NormedSpace.exp (e x) := rfl
-  have h' := congrArg e h
-  simp only [hexp, map_add, map_one, he, map_mul, e.apply_symm_apply,
-    Complex.ofReal_sub, Complex.ofReal_one] at h'
-  exact h'.symm
+  exact (NormedSpace.exp_complex_smul_of_mul_cube_eq_neg G hcube t).symm
 
 open scoped Matrix.Norms.L2Operator in
 /-- The physical generator of the Cartesian exponential action. -/
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
-      rotationGenerator ℏ (fun t => cartesianRotation axis t i j) := by
+      physicalGenerator ℏ (fun t => cartesianRotation axis t i j) := by
   simp only [cartesianRotation_eq_exponential]
   change (Complex.I * (ℏ : ℂ)) * cartesianRotationGenerator (R := ℂ) axis i j = _
-  exact (rotationGenerator_exp ℏ _ (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap).symm
+  simpa only [smul_eq_mul] using
+    (physicalGenerator_exp ℏ _ (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap).symm
 
 open scoped Matrix.Norms.L2Operator in
 /-- Fixed-axis composition is Mathlib's exponential law. -/
@@ -248,7 +165,7 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
   let G := cartesianRotationGenerator (R := ℂ)
   have h : ⁅G axis, G (axis + 1)⁆ = G (axis + 2) :=
     cartesianRotationGenerator_commutator axis
-  have hj := angularMomentumMap_lie ℏ
+  have hj := generatorMap_lie ℏ
     (LieHom.id : Matrix (Fin 3) (Fin 3) ℂ →ₗ⁅ℂ⁆ Matrix (Fin 3) (Fin 3) ℂ)
     (G axis) (G (axis + 1))
   rw [h] at hj
@@ -270,7 +187,7 @@ theorem planarOrbitalMatrix_eq_pauliY :
 
 theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
     planarOrbitalMatrix i j =
-      rotationGenerator 1 (fun t => cartesianRotation 2 t i.castSucc j.castSucc) := by
+      physicalGenerator 1 (fun t => cartesianRotation 2 t i.castSucc j.castSucc) := by
   rw [← cartesianAngularMomentum_eq_rotationGenerator]
   change Complex.I * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc =
     (Complex.I * ((1 : ℝ) : ℂ)) * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc

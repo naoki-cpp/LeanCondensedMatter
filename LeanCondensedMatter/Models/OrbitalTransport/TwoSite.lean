@@ -94,16 +94,16 @@ noncomputable def localOrbitalRotation (site : Fin 2) (θ : ℝ) : OrbitalMatrix
 The derivative of the inactive block vanishes, and the active block is
 identified by the shared Cartesian rotation theorem. -/
 theorem localOrbitalRotation_generator (site : Fin 2) :
-    (fun i j => QuantumTheory.rotationGenerator 1 (fun θ => localOrbitalRotation site θ i j))
+    (fun i j => QuantumTheory.physicalGenerator 1 (fun θ => localOrbitalRotation site θ i j))
       = localOrbitalMoment site := by
   ext i j
-  change QuantumTheory.rotationGenerator 1 (fun θ => localOrbitalRotation site θ i j) =
+  change QuantumTheory.physicalGenerator 1 (fun θ => localOrbitalRotation site θ i j) =
     localOrbitalMoment site i j
   rw [localOrbitalMoment_apply]
   by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
   · simp only [localOrbitalRotation, if_pos h]
     exact (QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator _ _).symm
-  · simp [localOrbitalRotation, h, QuantumTheory.rotationGenerator]
+  · simp [localOrbitalRotation, h, QuantumTheory.physicalGenerator]
 
 /-- Charge within the left two-orbital site, with q=1. -/
 def chargeProjectorZero : OrbitalMatrix :=

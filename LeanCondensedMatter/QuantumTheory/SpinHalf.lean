@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.QuantumTheory.AngularMomentum
+import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 set_option linter.style.header false
@@ -97,7 +97,7 @@ including arbitrary real angular speed. -/
 theorem spinMatrix_eq_rotationDerivative
     (ℏ : ℝ) (component : SpinSpace) (speed : ℝ) (i j : Fin 2) :
     ((speed : ℂ) • spinMatrix ℏ component) i j =
-      rotationGenerator ℏ (fun t : ℝ => spinRotation component (t * speed) i j) := by
+      physicalGenerator ℏ (fun t : ℝ => spinRotation component (t * speed) i j) := by
   let G : InternalSpace.PauliMatrix := (-Complex.I / 2 : ℂ) •
     InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ))
   have h (t : ℝ) : spinRotation component (t * speed) =
@@ -107,7 +107,7 @@ theorem spinMatrix_eq_rotationDerivative
   rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • ((speed : ℂ) • G))) i j) =
     (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
       (NormedSpace.exp ((t : ℂ) • ((speed : ℂ) • G)))) from rfl,
-    rotationGenerator_exp]
+    physicalGenerator_exp, smul_eq_mul]
   change (speed : ℂ) * (((ℏ / 2 : ℝ) : ℂ) *
     InternalSpace.pauliCombination (fun axis => (pauliComponent component axis : ℂ)) i j) =
       (Complex.I * (ℏ : ℂ)) *

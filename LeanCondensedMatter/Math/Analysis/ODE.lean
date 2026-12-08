@@ -88,6 +88,18 @@ theorem exp_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
     (by simp [U])
   exact congrFun h t
 
+/-- Complex-coefficient form of the real-parameter Rodrigues identity.
+The scalar restriction is performed on the abstract algebra before any
+matrix representation is chosen. -/
+theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
+    [NormedAlgebra ℂ A] [CompleteSpace A] (G : A)
+    (hG : G * (G * G) = -G) (t : ℝ) :
+    NormedSpace.exp ((t : ℂ) • G) =
+      1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G) := by
+  have h := exp_smul_of_mul_cube_eq_neg G hG t
+  simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ), Complex.ofReal_sub,
+    Complex.ofReal_one] using h
+
 end NormedSpace
 
 namespace RadialODE
