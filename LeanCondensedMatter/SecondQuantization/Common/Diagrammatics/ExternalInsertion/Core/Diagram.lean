@@ -373,10 +373,10 @@ theorem ExternalInsertionDiagram.vertexDiagramLegEquiv_vertex {S : Finset (Fin N
   rcases l with a | ⟨v, k⟩
   · change (f (g (e (e.symm (Sum.inl a))))).1.1 = externalInsertionVertexOfLeg (e.symm (Sum.inl a))
     rw [show externalInsertionVertexOfLeg (e.symm (Sum.inl a)) = Sum.inl a from
-      externalInsertionVertexOfLeg_externalLeg E S a, e.apply_symm_apply] <;> rfl
+      externalInsertionVertexOfLeg_externalLeg E S a, e.apply_symm_apply]
   · change (f (g (e (e.symm (Sum.inr (v, k)))))).1.1 = externalInsertionVertexOfLeg (e.symm (Sum.inr (v, k)))
     rw [show externalInsertionVertexOfLeg (e.symm (Sum.inr (v, k))) = Sum.inr v from
-      externalInsertionVertexOfLeg_interactionLeg (E := E) v k, e.apply_symm_apply] <;> rfl
+      externalInsertionVertexOfLeg_interactionLeg (E := E) v k, e.apply_symm_apply]
 
 /-- The pairing of the vertex diagram is exactly the transported quartic pairing. -/
 theorem ExternalInsertionDiagram.vertexDiagram_pairing {S : Finset (Fin N)}
