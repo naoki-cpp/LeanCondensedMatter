@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Tactic.Module
+import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
 
@@ -91,6 +91,31 @@ theorem hasDerivAt_average_of_vonNeumann
   dsimp only [F] at hd
   rw [ensemble.average_configuration_lie hcentered] at hd
   exact hd
+
+/-- Subtracting the exact mean equation gives the fluctuation dynamics.
+The last two terms form a centered impurity commutator; neither may be
+dropped in the exact equation. -/
+theorem hasDerivAt_fluctuation_of_vonNeumann
+    (hcentered : ensemble.IsCentered) (hbar : ℝ)
+    (X : Ω → ℝ → Op) (t : ℝ)
+    (hX : ∀ ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω t⁆) t)
+    (ω : Ω) :
+    HasDerivAt (fun s => X ω s - ensemble.average (fun ξ => X ξ s))
+      ((-(Complex.I / (hbar : ℂ))) •
+        (⁅ensemble.baseHamiltonian.1, X ω t - ensemble.average (fun ξ => X ξ t)⁆ +
+          ⁅(ensemble.impurityPotential ω).1, X ω t⁆ -
+          ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1,
+            X ξ t - ensemble.average (fun ζ => X ζ t)⁆))) t := by
+  have hd := (hX ω).sub (ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X t hX)
+  rw [← smul_sub] at hd
+  convert hd using 1
+  rw [show (ensemble.configurationHamiltonian ω).1 =
+    ensemble.baseHamiltonian.1 + (ensemble.impurityPotential ω).1 from rfl]
+  simp only [LieRing.of_associative_ring_bracket, mul_add, add_mul, mul_sub, sub_mul]
+  congr 1
+  abel
 
 /-- The mean equation holds for the actual configuration-wise bounded
 density evolution, with arbitrary initial density operators. -/
