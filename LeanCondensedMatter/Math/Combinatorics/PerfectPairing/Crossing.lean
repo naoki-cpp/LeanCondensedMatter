@@ -159,7 +159,7 @@ theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
     value (fun pr : source.NormalizedPair => value (e pr.1.1) (e pr.1.2))
     (fun pr => by
       rw [source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono target e hpartner hmono pr])
-  rw [source.prod_normalizedPair_eq_prod_pairs] at hprod
+  rw [source.prod_normalizedPair_eq_prod_pairs (fun a b => value (e a) (e b))] at hprod
   simp only [PairingOn.evaluation]
   rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono, hprod]
 
