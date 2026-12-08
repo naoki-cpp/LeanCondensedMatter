@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Ext
@@ -198,8 +199,8 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
     (hPu : evaluate (P u ψ) x = -Complex.I * (ℏ : ℂ) * D (1, 0))
     (hPv : evaluate (P v ψ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
     evaluate (orbitalAngularMomentum X P u v ψ) x =
-      Complex.I * (ℏ : ℂ) *
-        deriv (fun t : ℝ => evaluate ψ (inversePlanarRotation t x)) 0 := by
+      QuantumTheory.rotationGenerator ℏ (fun t : ℝ => evaluate ψ (inversePlanarRotation t x)) := by
+  unfold QuantumTheory.rotationGenerator
   have hd : HasDerivAt (fun t : ℝ => evaluate ψ (inversePlanarRotation t x))
       (D (x.2, -x.1)) 0 := by
     simpa using hasDerivAt_planarRotationPullback_zero (evaluate ψ) x D hψ 1
@@ -207,7 +208,7 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
       x.2 • ((1, 0) : ℝ × ℝ) - x.1 • ((0, 1) : ℝ × ℝ) := by
     ext <;> simp
   rw [hd.deriv]
-  simp only [orbitalAngularMomentum, LinearMap.sub_apply, LinearMap.comp_apply,
+  simp only [smul_eq_mul, orbitalAngularMomentum, LinearMap.sub_apply, LinearMap.comp_apply,
     map_sub, Pi.sub_apply, hXu, hXv, hPu, hPv]
   rw [hv, map_sub, map_smul, map_smul]
   simp only [Complex.real_smul]
@@ -313,9 +314,10 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
       evaluate (P v χ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
     evaluate (LinearMap.symmetrizedProduct (K := ℂ) M
       (orbitalAngularMomentum X P u v) ψ) x =
-      Complex.I * (ℏ : ℂ) * deriv (fun t : ℝ =>
+      QuantumTheory.rotationGenerator ℏ (fun t : ℝ =>
         (Real.sqrt (localPlanarRotationJacobian f x t) : ℂ) *
-          evaluate ψ (inversePlanarRotation (t * f x) x)) 0 := by
+          evaluate ψ (inversePlanarRotation (t * f x) x)) := by
+  unfold QuantumTheory.rotationGenerator
   have hmul : evaluate (M ψ) = f • evaluate ψ := by
     funext y
     change evaluate (M ψ) y = f y • evaluate ψ y
@@ -328,9 +330,10 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
     X P u v evaluate ψ x Dψ ℏ hψ hXu hXv hp.1 hp.2
   have hLM := orbitalAngularMomentum_eq_rotationDerivative
     X P u v evaluate (M ψ) x _ ℏ hMψ hXu hXv hmp.1 hmp.2
+  simp only [QuantumTheory.rotationGenerator, smul_eq_mul] at hL hLM
   simp_rw [hM ψ] at hLM
   rw [halfDensityPlanarRotationDerivative_eq_symmetrized (evaluate ψ) f x Dψ Df hψ hf]
-  simp only [LinearMap.symmetrizedProduct_apply, map_smul, map_add, Pi.smul_apply,
+  simp only [smul_eq_mul, LinearMap.symmetrizedProduct_apply, map_smul, map_add, Pi.smul_apply,
     Pi.add_apply, smul_eq_mul, hM, hL, hLM]
   ring
 
