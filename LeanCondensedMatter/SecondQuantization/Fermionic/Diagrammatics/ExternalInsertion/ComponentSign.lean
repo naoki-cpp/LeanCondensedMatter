@@ -186,14 +186,13 @@ theorem externalPartitionSourceSign_eq_one_of_separated_refinement
     rw [hsum]
     apply Finset.even_sum
     intro T hT
-    have hsub := q.le hT
     obtain ⟨hTne, U, hU, hUT⟩ := Finpartition.mem_restrict_iff.mp hT
     obtain ⟨V, hV, hUV⟩ := hρπ hU
-    obtain ⟨y, hy⟩ := q.nonempty_of_mem_parts hT
-    have hyU : y ∈ U := by
-      rw [← hUT] at hy
-      exact (Finset.mem_inter.mp hy).1
-    have hVC : V = C.1 := π.eq_of_mem_parts hV C.2 (hUV hyU) (hsub hy)
+    have hTV : T ⊆ V := by
+      rw [← hUT]
+      exact inf_le_left.trans hUV
+    have hVC : V = C.1 :=
+      Finpartition.eq_of_inf_ne_bot hV C.2 hTV (q.le hT) hTne
     have hUC : U ⊆ C.1 := hVC ▸ hUV
     have hUeq : U = T := (inf_eq_left.mpr hUC).symm.trans hUT
     rw [← hUeq]

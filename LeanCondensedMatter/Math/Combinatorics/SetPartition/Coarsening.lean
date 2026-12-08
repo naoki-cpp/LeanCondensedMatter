@@ -207,11 +207,9 @@ def JointlyConnected (π ρ : Finpartition a) : Prop :=
 /-- For a grouping with exactly two distinct blocks, joint connectivity means
 that the fine partition does not refine the grouping. -/
 theorem jointlyConnected_iff_not_le_of_two_parts
-    (π ρ : Finpartition a) {A B : Finset α} (hAB : A ≠ B)
-    (hparts : ρ.parts = {A, B}) :
+    (π ρ : Finpartition a) (hcard : ρ.parts.card = 2) :
     π.JointlyConnected ρ ↔ ¬ π ≤ ρ := by
   classical
-  have hcard : ρ.parts.card = 2 := by simp [hparts, hAB]
   have hnt : ρ ≠ ⊤ := by
     intro h
     have hle := Finset.card_le_card (parts_top_subset a)

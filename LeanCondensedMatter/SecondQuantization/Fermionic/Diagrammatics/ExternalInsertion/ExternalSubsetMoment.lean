@@ -169,7 +169,7 @@ theorem externalSubsetConnectedDiagramSeries_eq_of_enumeration
   have hf' : f = fun i => (S.evenOrderIso he i).1 :=
     Finset.orderEmbOfFin_unique hc hm hf
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
-  rw [hf'] <;> rfl
+  rw [hf']; rfl
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered

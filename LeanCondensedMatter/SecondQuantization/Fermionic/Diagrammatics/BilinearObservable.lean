@@ -463,8 +463,7 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     hsplit, add_sub_cancel_right]
   have hconn (π : Finpartition (Finset.univ : Finset (Fin 4))) :
       π.JointlyConnected observablePairPartition ↔ ¬ π ≤ observablePairPartition :=
-    Finpartition.jointlyConnected_iff_not_le_of_two_parts π observablePairPartition
-      (by decide : ({0, 1} : Finset (Fin 4)) ≠ {2, 3}) rfl
+    Finpartition.jointlyConnected_iff_not_le_of_two_parts π observablePairPartition (by decide)
   symm
   apply Finset.sum_subset
   · intro π hπ
@@ -483,18 +482,14 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
       change PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
         Finpartition.partitionProduct κ π = 0
       rw [Finpartition.partitionProduct, Finset.prod_eq_zero hC hz, mul_zero]
+    have hcards : ∀ B : observablePairPartition.parts, B.1.card = 2 := by decide
     have hrev : observablePairPartition ≤ π := by
       intro B hB
       obtain ⟨C, hC, hCB⟩ := Finpartition.exists_le_of_le hle hB
-      have hBcard : B.card = 2 := by
-        have hb : B = ({0, 1} : Finset (Fin 4)) ∨ B = {2, 3} := by
-          simpa only [observablePairPartition, Finset.mem_insert, Finset.mem_singleton] using hB
-        rcases hb with rfl | rfl <;> decide
+      have hBcard : B.card = 2 := hcards ⟨B, hB⟩
       have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts hC)
-      have hlecard := Finset.card_le_card hCB
       obtain ⟨n, hn⟩ := heven C hC
-      have hcard : B.card ≤ C.card := by omega
-      have he := Finset.eq_of_subset_of_card_le hCB hcard
+      have he := Finset.eq_of_subset_of_card_le hCB (by omega)
       exact ⟨C, hC, he.symm ▸ le_rfl⟩
     exact (Finset.mem_erase.mp hπ).1 (le_antisymm hle hrev)
 
