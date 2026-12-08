@@ -233,13 +233,6 @@ noncomputable def PairingOn.componentGeometricCrossingCount (pairing : PairingOn
     (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair) (B C : ι) : ℕ :=
   pairing.componentCrossingCount e B C + pairing.componentCrossingCount e C B
 
-/-- The geometric crossing count between two components does not depend on their order. -/
-theorem PairingOn.componentGeometricCrossingCount_comm (pairing : PairingOn α)
-    (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair) (B C : ι) :
-    pairing.componentGeometricCrossingCount e B C =
-      pairing.componentGeometricCrossingCount e C B := by
-  exact Nat.add_comm _ _
-
 /-- For distinct components, geometric crossing parity is the parity of endpoint-order inversions.
 
 The endpoint equivalences may identify each component's pair endpoints with any finite component
