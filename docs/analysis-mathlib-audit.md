@@ -239,8 +239,10 @@ structural type hashes from `import Mathlib`.
 Setting `MATHLIB_AUDIT_BASELINE` to the inventory TSV makes
 `scripts/TheoremReplacementAudit.lean` index only imported Mathlib theorems whose names
 are absent from the baseline or whose type hashes differ. Existing direct dependencies
-are checked only if they are upgrade candidates; structural discovery retains the
-usual three-probe cap. Project-to-project replacement probes are skipped in this mode.
+are checked only if they are upgrade candidates. Structural discovery defaults to 20 probes
+per target in upgrade mode; set `MATHLIB_AUDIT_PROBES` (1–100), or the workflow's `probes`
+input, to change that budget. Ordinary audits retain their three-probe cap.
+Project-to-project replacement probes are skipped in upgrade mode.
 All proposed matches still pass the existing definitional-equality or direct-specialization
 checks. The ordinary audit runs unchanged when the variable is unset.
 
