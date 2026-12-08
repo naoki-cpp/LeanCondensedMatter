@@ -1,3 +1,7 @@
+import LeanCondensedMatter.QuantumTheory.GroupVelocity
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Basic
 
@@ -44,6 +48,38 @@ def bandEnergy (params : HamiltonianParameters) (px py : ℝ) : ℝ :=
 def velocityComponent
     (params : HamiltonianParameters) (direction : Fin 2) (px py : ℝ) : ℝ :=
   momentumComponent direction px py / params.effectiveMass
+
+/-- The explicit Cartesian group velocity agrees with the directional derivative
+of the parabolic dispersion in physical momentum coordinates. -/
+theorem velocityComponent_eq_groupVelocityAlong
+    (params : HamiltonianParameters) (direction : Fin 2) (px py : ℝ)
+    (hmass : params.effectiveMass ≠ 0) :
+    velocityComponent params direction px py =
+      groupVelocityAlong (fun p : ℝ × ℝ => bandEnergy params p.1 p.2)
+        (px, py) (if direction = 0 then (1, 0) else (0, 1)) := by
+  have hshift (p : ℝ) : HasDerivAt (fun t : ℝ => p + t) 1 0 :=
+    (hasDerivAt_id (0 : ℝ)).const_add p
+  have hsq (p : ℝ) : HasDerivAt (fun t : ℝ => (p + t) ^ 2) (2 * p) 0 := by
+    simpa using (hshift p).pow 2
+  have hx : HasDerivAt (fun t : ℝ => bandEnergy params (px + t) py)
+      (px / params.effectiveMass) 0 := by
+    have h := ((hsq px).add_const (py ^ 2)).div_const (2 * params.effectiveMass)
+    convert h using 1
+    field_simp [hmass]
+  have hy : HasDerivAt (fun t : ℝ => bandEnergy params px (py + t))
+      (py / params.effectiveMass) 0 := by
+    have h := ((hsq py).const_add (px ^ 2)).div_const (2 * params.effectiveMass)
+    convert h using 1
+    field_simp [hmass]
+  by_cases hd : direction = 0
+  · simp only [velocityComponent, momentumComponent, hd, if_true, groupVelocityAlong]
+    change px / params.effectiveMass =
+      deriv (fun t : ℝ => bandEnergy params (px + t * 1) (py + t * 0)) 0
+    simpa only [mul_one, mul_zero, add_zero] using hx.deriv.symm
+  · simp only [velocityComponent, momentumComponent, hd, if_false, groupVelocityAlong]
+    change py / params.effectiveMass =
+      deriv (fun t : ℝ => bandEnergy params (px + t * 0) (py + t * 1)) 0
+    simpa only [mul_one, mul_zero, add_zero] using hy.deriv.symm
 
 /-- One-band Hamiltonian operator, represented as scalar multiplication on `ℂ`. -/
 noncomputable def hamiltonianOperator
