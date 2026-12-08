@@ -92,6 +92,24 @@ theorem diagonalOperator_injective :
     A (Finsupp.single c 1) c) h
   simpa [diagonalOperator_apply] using hc
 
+/-- Project onto the modes belonging to one fiber of a site-label map.
+The mode type and the number of modes at each site need not be finite. -/
+noncomputable def fiberProjection {Site : Type*} [DecidableEq Site]
+    (siteOf : Config → Site) (x : Site) : (Config →₀ R) →ₗ[R] (Config →₀ R) :=
+  diagonalOperator (fun i => if siteOf i = x then 1 else 0)
+
+/-- A finite partition of the modes resolves the identity, even when the
+mode type itself is infinite. -/
+theorem sum_fiberProjection {Site : Type*} [Fintype Site] [DecidableEq Site]
+    (siteOf : Config → Site) :
+    (∑ x : Site, fiberProjection (R := R) siteOf x) = 1 := by
+  unfold fiberProjection
+  rw [← map_sum]
+  have h : (∑ x : Site, (fun i : Config => if siteOf i = x then (1 : R) else 0)) = 1 := by
+    funext i
+    simp [Finset.sum_apply]
+  rw [h, map_one]
+
 /-- A diagonal endomorphism of a finite free module is the weighted sum of its
 diagonal matrix units. -/
 theorem diagonalOperator_eq_sum_matrixUnit [Fintype Config] (a : Config → R) :
