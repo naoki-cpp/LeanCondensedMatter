@@ -197,7 +197,7 @@ noncomputable def componentOrderedLegEquiv (d : VertexDiagram Leg S)
   shuffle.legEquiv (fun B i => Equiv.cast
     (congrArg Leg (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i)))
 
-theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
+private theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
     (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
@@ -215,7 +215,7 @@ theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
 
 /-- The ordered leg equivalence agrees with component inclusion in the original
 vertex coordinates. -/
-theorem orderedLegEquiv_componentOrderedLegEquiv (d : VertexDiagram Leg S)
+private theorem orderedLegEquiv_componentOrderedLegEquiv (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (B : d.vertexGraph.componentPartitionOn.parts)
@@ -233,7 +233,7 @@ theorem orderedLegEquiv_componentOrderedLegEquiv (d : VertexDiagram Leg S)
 
 /-- Local and global ordered pairing partners intertwine under the dependent
 leg equivalence. -/
-theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg S)
+private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (B : d.vertexGraph.componentPartitionOn.parts)
@@ -338,7 +338,7 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
 
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
-theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
+private theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u v : ↥B) :
     (d.restrictComponent hB).vertexGraph.Adj u v ↔
       d.vertexGraph.Adj
@@ -414,7 +414,7 @@ private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
     ((assemblyLegEquiv π F).symm ⟨B, p⟩).1 = π.equivSigmaParts.symm ⟨B, p.1⟩ := rfl
 
 /-- The inclusion of each block into the reassembled diagram preserves adjacency. -/
-noncomputable def reassembleComponentHom (π : Finpartition S)
+private noncomputable def reassembleComponentHom (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) (B : π.parts) :
     (F B).vertexGraph →g (reassemble π F).vertexGraph :=
   (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding

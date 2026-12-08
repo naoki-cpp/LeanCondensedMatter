@@ -29,53 +29,34 @@ theorem lowerBand_isFilled_of_pos_fermiEnergy
   have henergy : 0 ≤ energy v m p.1 p.2 := Real.sqrt_nonneg _
   linarith
 
-/-- Every lower-band state has unit zero-temperature occupation at positive Fermi energy. -/
-theorem lowerBand_zeroTemperatureOccupation_eq_one
-    (v m fermiEnergy : ℝ) (p : ℝ × ℝ) (hfermi : 0 < fermiEnergy) :
-    zeroTemperatureOccupation fermiEnergy (bandEnergyOnMomentum v m .lower p) = 1 :=
-  zeroTemperatureOccupation_eq_one_of_isFilledBand
-    (bandEnergyOnMomentum v m) fermiEnergy .lower
-    (lowerBand_isFilled_of_pos_fermiEnergy v m fermiEnergy hfermi) p
+/-- The occupied upper-band radial region on the nonnegative axis ends at the
+metallic Fermi radius, including the empty occupied interval at the band edge. -/
+theorem upperBand_radialOccupiedRegion_inter_nonneg
+    (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
+    occupiedRegion (radialBandEnergy v m) fermiEnergy .upper ∩ Set.Ici 0 =
+      Set.Iio (metallicFermiRadius v m fermiEnergy) ∩ Set.Ici 0 := by
+  apply occupiedRegion_inter_eq_Iio_inter_of_strictMonoOn
+  · intro p hp q hq hpq
+    change bandEnergy .upper v m p 0 < bandEnergy .upper v m q 0
+    simpa only [bandEnergy_upper] using (strictMonoOn_energy_radial v m hv) hp hq hpq
+  · exact metallicFermiRadius_nonneg v m fermiEnergy
+  · simpa only [radialBandEnergy, bandEnergy_upper] using
+      energy_metallicFermiRadius v m fermiEnergy hv hmF
 
-/-- Upper-band zero-temperature occupation is one exactly below the positive-energy Fermi surface. -/
-theorem upperBand_zeroTemperatureOccupation_eq_one_iff
-    (v m fermiEnergy : ℝ) (p : ℝ × ℝ) :
-    zeroTemperatureOccupation fermiEnergy (bandEnergyOnMomentum v m .upper p) = 1 ↔
-      energy v m p.1 p.2 < fermiEnergy := by
-  rw [zeroTemperatureOccupation_eq_one_iff]
-  simp [bandEnergyOnMomentum]
-
-/-- On the nonnegative radial axis in `|m| ≤ ε_F`, generic upper-band occupation is exactly
-`p < p_F`; at the band edge `ε_F = |m|` this set is empty. -/
-theorem mem_upperBand_radialOccupiedRegion_iff_lt_metallicFermiRadius
-    (v m fermiEnergy p : ℝ) (hv : v ≠ 0)
-    (hmF : |m| ≤ fermiEnergy) (hp : 0 ≤ p) :
-    p ∈ occupiedRegion (radialBandEnergy v m) fermiEnergy .upper ↔
-      p < metallicFermiRadius v m fermiEnergy := by
-  change bandEnergy .upper v m p 0 < fermiEnergy ↔
-    p < metallicFermiRadius v m fermiEnergy
-  exact bandEnergy_upper_lt_fermi_iff_lt_metallicFermiRadius
-    v m fermiEnergy p hv hmF hp
-
-/-- On the nonnegative radial axis in `|m| ≤ ε_F`, the generic upper-band Fermi surface is the
-single explicit `metallicFermiRadius` value. -/
-theorem mem_upperBand_radialFermiSurface_iff_eq_metallicFermiRadius
-    (v m fermiEnergy p : ℝ) (hv : v ≠ 0)
-    (hmF : |m| ≤ fermiEnergy) (hp : 0 ≤ p) :
-    p ∈ fermiSurface (radialBandEnergy v m) fermiEnergy .upper ↔
-      p = metallicFermiRadius v m fermiEnergy := by
-  constructor
-  · intro hfermi
-    change bandEnergy .upper v m p 0 = fermiEnergy at hfermi
-    rw [bandEnergy_upper] at hfermi
-    apply (strictMonoOn_energy_radial v m hv).injOn hp
-      (metallicFermiRadius_nonneg v m fermiEnergy)
-    exact hfermi.trans
-      (energy_metallicFermiRadius v m fermiEnergy hv hmF).symm
-  · intro hpF
-    subst p
-    change bandEnergy .upper v m (metallicFermiRadius v m fermiEnergy) 0 = fermiEnergy
-    simpa using energy_metallicFermiRadius v m fermiEnergy hv hmF
+/-- The upper-band Fermi surface restricted to nonnegative radial momenta
+is the singleton containing the explicit Fermi radius. -/
+theorem upperBand_radialFermiSurface_inter_nonneg
+    (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
+    fermiSurface (radialBandEnergy v m) fermiEnergy .upper ∩ Set.Ici 0 =
+      {metallicFermiRadius v m fermiEnergy} := by
+  apply fermiSurface_inter_eq_singleton_of_injOn
+  · intro p hp q hq heq
+    apply (strictMonoOn_energy_radial v m hv).injOn hp hq
+    change bandEnergy .upper v m p 0 = bandEnergy .upper v m q 0 at heq
+    simpa only [bandEnergy_upper] using heq
+  · exact metallicFermiRadius_nonneg v m fermiEnergy
+  · simpa only [radialBandEnergy, bandEnergy_upper] using
+      energy_metallicFermiRadius v m fermiEnergy hv hmF
 
 end
 
