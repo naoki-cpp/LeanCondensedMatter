@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import Mathlib.Data.Finset.Prod
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
