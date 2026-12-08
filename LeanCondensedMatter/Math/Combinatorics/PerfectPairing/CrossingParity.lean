@@ -5,7 +5,6 @@ import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
 import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
 
 set_option linter.style.header false
 
@@ -404,42 +403,6 @@ theorem PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
     (Nat.ModEq.refl (n := 2) (∑ B, (localPairing B).crossingCount)).add hoff
 
 end ComponentCrossing
-
-/-- The relative sign of two order-preserving family shuffles is the fixed
-inversion-parity weight times the mixed inter-component crossing weight.
-The fixed exponent may be any representative of the fixed inversion parity.
-The mixed endpoint enumeration is allowed to reverse either endpoint pair. -/
-theorem PairingOn.ambientRelabel_sign_eq_fixed_mul_interComponentCrossings
-    {ι : Type*} [Fintype ι] {F : ι → Type*} [∀ B, Fintype (F B)]
-    {size : ι → ℕ} {total : ℕ}
-    (fixed mixed : FamilySlotShuffleTo size total)
-    (blockOrder : ι ≃ Fin (Fintype.card ι)) (fixedExponent : ℕ)
-    (hfixed : fixed.orderedBlockInversionCount blockOrder % 2 = fixedExponent % 2)
-    (pairing : PairingOn (Fin total))
-    (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair)
-    (endpointEquiv : ∀ B, F B × Fin 2 ≃ Fin (size B))
-    (hposition : ∀ B p, (e ⟨B, p⟩).1 =
-        (mixed.slotEquiv ⟨B, endpointEquiv B (p, 0)⟩,
-          mixed.slotEquiv ⟨B, endpointEquiv B (p, 1)⟩) ∨
-      (e ⟨B, p⟩).1 =
-        (mixed.slotEquiv ⟨B, endpointEquiv B (p, 1)⟩,
-          mixed.slotEquiv ⟨B, endpointEquiv B (p, 0)⟩)) :
-    Equiv.Perm.sign (fixed.ambientRelabel mixed) =
-      (-1 : ℤˣ) ^ fixedExponent * (-1 : ℤˣ) ^ pairing.interComponentCrossingCount e := by
-  have hmixed : pairing.interComponentCrossingCount e % 2 =
-      mixed.orderedBlockInversionCount blockOrder % 2 := by
-    refine (pairing.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
-      e endpointEquiv (fun B p => mixed.slotEquiv ⟨B, p⟩)
-      hposition blockOrder blockOrder.injective).trans ?_
-    congr 1
-    unfold FamilySlotShuffleTo.orderedBlockInversionCount
-    apply Finset.sum_congr rfl
-    intro BC hBC
-    rw [mixed.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
-  rw [FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
-    fixed mixed blockOrder, pow_add,
-    pow_eq_pow_of_modEq (n := 2) hfixed (show (-1 : ℤˣ) ^ 2 = 1 by decide),
-    pow_eq_pow_of_modEq (n := 2) hmixed.symm (show (-1 : ℤˣ) ^ 2 = 1 by decide)]
 
 /-- The crossing-weighted evaluation of two independently paired sectors factorizes into their
 local evaluations and the right-before-left ambient position-shuffle weight.

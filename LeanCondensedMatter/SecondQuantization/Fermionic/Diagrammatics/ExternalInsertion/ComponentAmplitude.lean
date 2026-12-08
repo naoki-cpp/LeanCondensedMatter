@@ -43,48 +43,6 @@ open scoped BigOperators
 
 variable {Mode : Type*}
 
-/-- The relative permutation between fixed and mixed component shuffles carries exactly the fixed
-external regrouping sign and the residual mixed inter-component crossing sign. -/
-private theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_external_mul_mixedInter
-    {E n : ℕ}
-    (d : ExternalInsertionWickDiagram Mode E n)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (blockOrder : d.vertexGraph.componentPartition.parts ≃
-      Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    (((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)) =
-      componentExternalOrderSign d blockOrder *
-        (Common.Statistics.fermion.zetaInt : ℂ) ^
-          (d.pairingInMixedOrder externalTime σ).interComponentCrossingCount
-          (d.componentMixedPairEquiv externalTime σ) := by
-  let fixedShuffle :=
-    FamilySlotShuffleTo.castTotalEquiv
-      (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
-      (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle
-  have hfixed :=
-    d.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external blockOrder
-  change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
-    d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 at hfixed
-  let mixedShuffle := d.componentMixedPositionShuffle externalTime σ
-  have hsign := PairingOn.ambientRelabel_sign_eq_fixed_mul_interComponentCrossings
-    fixedShuffle mixedShuffle blockOrder
-    (d.componentExternalShuffle.orderedBlockInversionCount blockOrder) hfixed
-    (d.pairingInMixedOrder externalTime σ)
-    (d.componentMixedPairEquiv externalTime σ)
-    (fun B =>
-      ((d.componentOrderedDiagram B).pairingInMixedOrder
-        (d.componentExternalTime externalTime B)
-        (d.componentInteractionTime σ B)).pairEndpointEquiv)
-    (fun B p => Or.inl (by
-      apply Prod.ext <;>
-        simp [mixedShuffle, ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
-          PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
-          d.componentMixedPairEquiv_apply externalTime σ]))
-  change (((Equiv.Perm.sign (fixedShuffle.ambientRelabel mixedShuffle) : ℤ) : ℂ)) = _
-  rw [hsign]
-  simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
-    Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
-    componentExternalOrderSign, Common.Statistics.zetaInt_fermion]
-
 variable [LinearOrder Mode] [Fintype Mode]
 
 /-- Multiplying the mixed pairing value by the sign that carries fixed component-leg order to
@@ -105,8 +63,51 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
           ExternalInsertionWickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
-  rw [d.relativeComponentShuffleSign_eq_external_mul_mixedInter (blockOrder := blockOrder),
-    mul_assoc]
+  let fixedShuffle :=
+    FamilySlotShuffleTo.castTotalEquiv
+      (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
+      (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle
+  have hfixed :=
+    d.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external blockOrder
+  change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
+    d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 at hfixed
+  let mixedShuffle := d.componentMixedPositionShuffle externalTime σ
+  have hmixed : (d.pairingInMixedOrder externalTime σ).interComponentCrossingCount
+      (d.componentMixedPairEquiv externalTime σ) % 2 =
+        mixedShuffle.orderedBlockInversionCount blockOrder % 2 := by
+    refine (PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
+      (d.pairingInMixedOrder externalTime σ)
+      (d.componentMixedPairEquiv externalTime σ)
+      (fun B =>
+        ((d.componentOrderedDiagram B).pairingInMixedOrder
+          (d.componentExternalTime externalTime B)
+          (d.componentInteractionTime σ B)).pairEndpointEquiv)
+      (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
+      (fun B p => Or.inl (by
+        apply Prod.ext <;>
+          simp [mixedShuffle, ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
+            PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
+            d.componentMixedPairEquiv_apply externalTime σ]))
+      blockOrder blockOrder.injective).trans ?_
+    congr 1
+    unfold FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.sum_congr rfl
+    intro BC hBC
+    rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
+  have hsign :
+      (((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)) =
+        componentExternalOrderSign d blockOrder *
+          (Common.Statistics.fermion.zetaInt : ℂ) ^
+            mixedShuffle.orderedBlockInversionCount blockOrder := by
+    change (((Equiv.Perm.sign (fixedShuffle.ambientRelabel mixedShuffle) : ℤ) : ℂ)) = _
+    rw [FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
+      fixedShuffle mixedShuffle blockOrder]
+    simp only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+      Int.cast_pow, Int.cast_neg, Int.cast_one]
+    rw [pow_add, pow_eq_pow_of_modEq (n := 2) hfixed (show (-1 : ℂ) ^ 2 = 1 by norm_num)]
+    simp only [componentExternalOrderSign, Common.Statistics.zetaInt_fermion,
+      Int.cast_neg, Int.cast_one]
+  rw [hsign, mul_assoc]
   apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
   let pairing := d.pairingInMixedOrder externalTime σ
   let localPairing := fun B : d.vertexGraph.componentPartition.parts =>
@@ -125,14 +126,14 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
   exact PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
     pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-    (pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ))
-    pairValue localPairValue
-    (congrArg (fun k : ℕ => k % 2)
+    (mixedShuffle.orderedBlockInversionCount blockOrder) pairValue localPairValue
+    ((congrArg (fun k : ℕ => k % 2)
       (PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
         pairing localPairing (d.componentMixedPairEquiv externalTime σ)
         (fun B => d.componentMixedPosition externalTime σ B)
         (fun B => d.componentMixedPosition_strictMono externalTime σ B)
-        (d.componentMixedPairEquiv_apply externalTime σ)))
+        (d.componentMixedPairEquiv_apply externalTime σ))).trans
+      ((Nat.ModEq.refl _).add hmixed))
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
       let a := pr.1.1
