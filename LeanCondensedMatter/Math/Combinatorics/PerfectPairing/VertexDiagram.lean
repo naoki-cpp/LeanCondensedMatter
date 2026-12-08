@@ -249,19 +249,9 @@ theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg
   change (d.pairing.transport eG).partner (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
     d.componentOrderedLegEquiv orders shuffle ⟨B, ((d.restrictComponent B.2).pairing.transport eB).partner p⟩
   apply eG.injective
-  simp only [PairingOn.transport_partner, Equiv.apply_symm_apply]
-  change d.pairing.partner (orderedLegEquiv (Leg := Leg) d.vertexLabel
-      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
-      (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩)) =
-    orderedLegEquiv (Leg := Leg) d.vertexLabel
-      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
-      (d.componentOrderedLegEquiv orders shuffle ⟨B, eB.symm ((d.restrictComponent B.2).pairing.partner (eB p))⟩)
-  rw [d.orderedLegEquiv_componentOrderedLegEquiv, d.orderedLegEquiv_componentOrderedLegEquiv]
-  change d.pairing.partner (d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2) (eB p)) =
-    d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2)
-      (eB (eB.symm ((d.restrictComponent B.2).pairing.partner (eB p))))
-  rw [Equiv.apply_symm_apply]
-  exact d.restrictComponent_partner B.2 (eB p)
+  simpa only [eG, eB, PairingOn.transport_partner, Equiv.apply_symm_apply,
+    d.orderedLegEquiv_componentOrderedLegEquiv] using
+    d.restrictComponent_partner B.2 (eB p)
 
 /-- Decompose normalized ordered pairs into the corresponding component-local pairs. -/
 noncomputable def componentOrderedPairEquiv [∀ a, Fintype (Leg a)]
@@ -428,6 +418,15 @@ private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
     ((assemblyLegEquiv π F).symm ⟨B, p⟩).1 = π.equivSigmaParts.symm ⟨B, p.1⟩ := rfl
 
+private theorem reassemble_partner (π : Finpartition S)
+    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
+    (reassemble π F).pairing.partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
+      (assemblyLegEquiv π F).symm ⟨B, (F B).pairing.partner p⟩ := by
+  change ((PairingOn.sigmaCongrRight fun C => (F C).pairing).transport
+    (assemblyLegEquiv π F)).partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
+  rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
+
 /-- The inclusion of each block into the reassembled diagram preserves adjacency. -/
 noncomputable def reassembleComponentHom (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) (B : π.parts) :
@@ -442,11 +441,7 @@ noncomputable def reassembleComponentHom (π : Finpartition S)
       simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh),
       e.symm ⟨B, p⟩, ?_, ?_⟩
     · rw [assemblyLegEquiv_symm_vertex, hp]
-    · change (((PairingOn.sigmaCongrRight fun C => (F C).pairing).transport e).partner
-          (e.symm ⟨B, p⟩)).1 = _
-      rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
-        PairingOn.sigmaCongrRight_partner]
-      rw [assemblyLegEquiv_symm_vertex, hq]
+    · rw [reassemble_partner, assemblyLegEquiv_symm_vertex, hq]
 
 /-- If every input block is connected, reassembly recovers precisely the
 original vertex partition. -/
@@ -508,15 +503,6 @@ private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
   exact eqRec_heq (φ := fun x : Σ C : π.parts, ↥(C : Finset α) =>
     Leg ((F x.1).vertexLabel x.2))
     (π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm p.2
-
-private theorem reassemble_partner (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
-    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
-    (reassemble π F).pairing.partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
-      (assemblyLegEquiv π F).symm ⟨B, (F B).pairing.partner p⟩ := by
-  change ((PairingOn.sigmaCongrRight fun C => (F C).pairing).transport
-    (assemblyLegEquiv π F)).partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
-  rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
 /-- Reassembly of a diagram's own component restrictions recovers the diagram. -/
 theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
