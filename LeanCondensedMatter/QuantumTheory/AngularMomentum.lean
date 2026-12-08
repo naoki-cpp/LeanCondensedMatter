@@ -1,5 +1,9 @@
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 
@@ -85,6 +89,80 @@ def commutingLieHomSum {𝔤 A : Type*}
       rw [← lie_skew, h, neg_zero]
     simp only [ρ.map_lie, τ.map_lie, add_lie, lie_add, h, hz, add_zero, zero_add]
 
+
+section Exponential
+
+open scoped Matrix.Norms.L2Operator
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- The canonical one-parameter matrix action of a supplied infinitesimal
+generator. The generator is independent of the Planck constant. -/
+noncomputable def exponentialRotation (G : Matrix n n ℂ) (t : ℝ) : Matrix n n ℂ :=
+  NormedSpace.exp ((t : ℂ) • G)
+
+/-- Composition is Mathlib's exponential law for commuting multiples of
+the same generator. No trigonometric calculation is needed. -/
+theorem exponentialRotation_add (G : Matrix n n ℂ) (t s : ℝ) :
+    exponentialRotation G (t + s) =
+      exponentialRotation G t * exponentialRotation G s := by
+  let +nondep : NormedAlgebra ℚ (Matrix n n ℂ) :=
+    .restrictScalars ℚ ℂ (Matrix n n ℂ)
+  simpa only [exponentialRotation, Complex.ofReal_add, add_smul] using
+    (NormedSpace.exp_add_of_commute (𝔸 := Matrix n n ℂ)
+      (((Commute.refl G).smul_left (t : ℂ)).smul_right (s : ℂ)))
+
+/-- The matrix exponential satisfies the constant-generator equation. -/
+theorem exponentialRotation_hasDerivAt (G : Matrix n n ℂ) (t : ℝ) :
+    HasDerivAt (exponentialRotation G) (G * exponentialRotation G t) t := by
+  have hc := hasDerivAt_exp_smul_const' G (t : ℂ)
+  have hr := (hc.hasFDerivAt.restrictScalars ℝ).comp t Complex.ofRealCLM.hasFDerivAt
+  simpa [Function.comp_def, exponentialRotation] using hr.hasDerivAt
+
+/-- Every matrix entry inherits the derivative of the same exponential. -/
+theorem exponentialRotation_entry_hasDerivAt (G : Matrix n n ℂ) (t : ℝ) (i j : n) :
+    HasDerivAt (fun s => exponentialRotation G s i j)
+      ((G * exponentialRotation G t) i j) t := by
+  let e := (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
+  have h := (e.restrictScalars ℝ).hasFDerivAt.comp t
+    (exponentialRotation_hasDerivAt G t).hasFDerivAt
+  simpa [Function.comp_def, e] using h.hasDerivAt
+
+/-- The physical rotation generator of a matrix exponential at zero. -/
+theorem rotationGenerator_exponentialEntry (ℏ : ℝ) (G : Matrix n n ℂ) (i j : n) :
+    rotationGenerator ℏ (fun t => exponentialRotation G t i j) =
+      (Complex.I * (ℏ : ℂ)) * G i j := by
+  rw [rotationGenerator, (exponentialRotation_entry_hasDerivAt G 0 i j).deriv]
+  simp [exponentialRotation, smul_eq_mul]
+
+/-- A differentiable matrix action with identity initial condition and
+constant left generator is the exponential action. -/
+theorem eq_exponentialRotation_of_hasDerivAt (G : Matrix n n ℂ)
+    (U : ℝ → Matrix n n ℂ) (hzero : U 0 = 1)
+    (hU : ∀ t, HasDerivAt U (G * U t) t) (t : ℝ) :
+    U t = exponentialRotation G t := by
+  let F (s : ℝ) := exponentialRotation (-G) s * U s
+  have hF (s : ℝ) : HasDerivAt F 0 s := by
+    have h := (exponentialRotation_hasDerivAt (-G) s).mul (hU s)
+    have hc : Commute G (exponentialRotation (-G) s) :=
+      (((Commute.refl G).neg_right).smul_right (s : ℂ)).exp_right
+    have hz : exponentialRotation (-G) s * (G * U s) +
+        (-G * exponentialRotation (-G) s) * U s = 0 := by
+      rw [← mul_assoc, ← hc.eq, neg_mul, neg_mul, add_neg_cancel]
+    exact h.congr_deriv hz
+  have heq := is_const_of_deriv_eq_zero
+    (fun s => (hF s).differentiableAt) (fun s => (hF s).deriv) t 0
+  have h₁ : exponentialRotation (-G) t * U t = 1 := by
+    simpa [F, exponentialRotation, hzero] using heq
+  have hinv : exponentialRotation G t * exponentialRotation (-G) t = 1 := by
+    have hh := exponentialRotation_add G t (-t)
+    simpa [exponentialRotation, smul_neg, neg_smul] using hh.symm
+  calc
+    U t = (exponentialRotation G t * exponentialRotation (-G) t) * U t := by rw [hinv, one_mul]
+    _ = exponentialRotation G t := by rw [mul_assoc, h₁, mul_one]
+
+end Exponential
+
 section Cartesian
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -136,37 +214,55 @@ noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     (LieHom.id : Matrix (Fin 3) (Fin 3) ℂ →ₗ⁅ℂ⁆ Matrix (Fin 3) (Fin 3) ℂ)
     (cartesianRotationGenerator axis)
 
-/-- The physical generator of the full-angle Cartesian rotation, acting in
-the vector (l = 1) representation. -/
+open scoped Matrix.Norms.L2Operator in
+/-- Rodrigues' formula is the exponential of the geometrical rotation generator. -/
+theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
+    cartesianRotation axis t =
+      exponentialRotation (cartesianRotationGenerator (R := ℂ) axis) t := by
+  let G := cartesianRotationGenerator (R := ℂ) axis
+  let P : Matrix (Fin 3) (Fin 3) ℂ :=
+    fun i j => if i = axis ∧ j = axis then 1 else 0
+  have hform (s : ℝ) : cartesianRotation axis s =
+      (Real.cos s : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) +
+        (Real.sin s : ℂ) • G + (1 - (Real.cos s : ℂ)) • P := rfl
+  have hGP : G * P = 0 := by
+    fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+      simp [G, P, cartesianRotationGenerator, Matrix.mul_apply, Fin.sum_univ_three]
+  have hGG : G * G = P - 1 := by
+    fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+      norm_num [G, P, cartesianRotationGenerator, Matrix.mul_apply, Fin.sum_univ_three,
+        Matrix.one_apply]
+  apply eq_exponentialRotation_of_hasDerivAt G (cartesianRotation axis)
+  · simp [hform]
+  · intro s
+    have hc := (hasDerivAt_id s).cos.ofReal_comp
+    have hs := (hasDerivAt_id s).sin.ofReal_comp
+    have hp := (hasDerivAt_const s (1 : ℂ)).sub hc
+    have h := ((hc.smul_const (1 : Matrix (Fin 3) (Fin 3) ℂ)).add
+      (hs.smul_const G)).add (hp.smul_const P)
+    change HasDerivAt (fun r => (Real.cos r : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) +
+      (Real.sin r : ℂ) • G + (1 - (Real.cos r : ℂ)) • P) _ s at h
+    rw [show cartesianRotation axis = (fun r => (Real.cos r : ℂ) •
+      (1 : Matrix (Fin 3) (Fin 3) ℂ) + (Real.sin r : ℂ) • G +
+        (1 - (Real.cos r : ℂ)) • P) from funext hform]
+    convert h using 1
+    simp only [hform, mul_add, mul_smul_comm, mul_one, hGP, hGG, smul_zero,
+      add_zero, one_mul, zero_sub, Complex.ofReal_neg, smul_sub, neg_smul]
+    module
+
+/-- The physical generator of the Cartesian exponential action. -/
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       rotationGenerator ℏ (fun t => cartesianRotation axis t i j) := by
-  have hc : HasDerivAt (fun t : ℝ => (Real.cos t : ℂ)) 0 0 := by
-    simpa using (hasDerivAt_id (0 : ℝ)).cos.ofReal_comp
-  have hs : HasDerivAt (fun t : ℝ => (Real.sin t : ℂ)) 1 0 := by
-    simpa using (hasDerivAt_id (0 : ℝ)).sin.ofReal_comp
-  have hp : HasDerivAt (fun t : ℝ => 1 - (Real.cos t : ℂ)) 0 0 := by
-    have h := (hasDerivAt_const (0 : ℝ) (1 : ℂ)).sub hc
-    change HasDerivAt (fun t : ℝ => 1 - (Real.cos t : ℂ)) _ 0 at h
-    simpa only [sub_zero] using h
-  have h := ((hc.mul_const ((1 : Matrix (Fin 3) (Fin 3) ℂ) i j)).add
-    (hs.mul_const (cartesianRotationGenerator (R := ℂ) axis i j))).add
-    (hp.mul_const (if i = axis ∧ j = axis then 1 else 0))
-  have hd : HasDerivAt (fun t => cartesianRotation axis t i j)
-      (cartesianRotationGenerator (R := ℂ) axis i j) 0 := by
-    change HasDerivAt (fun t => cartesianRotation axis t i j) _ 0 at h
-    simpa only [zero_mul, one_mul, zero_add, add_zero] using h
-  change (Complex.I * (ℏ : ℂ)) * cartesianRotationGenerator (R := ℂ) axis i j =
-    rotationGenerator ℏ (fun t => cartesianRotation axis t i j)
-  simp only [rotationGenerator, hd.deriv, smul_eq_mul]
+  simp only [cartesianRotation_eq_exponential]
+  change (Complex.I * (ℏ : ℂ)) * cartesianRotationGenerator (R := ℂ) axis i j = _
+  exact (rotationGenerator_exponentialEntry ℏ _ i j).symm
 
-
-/-- The Cartesian rotations are a fixed-axis one-parameter matrix action. -/
+/-- Fixed-axis composition follows from the common exponential action. -/
 theorem cartesianRotation_add (axis : Fin 3) (t s : ℝ) :
     cartesianRotation axis (t + s) = cartesianRotation axis t * cartesianRotation axis s := by
-  fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [cartesianRotation, cartesianRotationGenerator, Matrix.mul_apply,
-      Fin.sum_univ_three, Matrix.one_apply, Real.cos_add, Real.sin_add] <;> ring
+  simp only [cartesianRotation_eq_exponential]
+  exact exponentialRotation_add _ _ _
 
 /-- A radial envelope times a linear coordinate function. On real spatial
 points this is the Cartesian p-orbital ansatz, without assuming any particular
