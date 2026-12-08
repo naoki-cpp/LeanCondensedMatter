@@ -74,8 +74,13 @@ theorem ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator
   symm
   apply QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative
     evolution.hbar evolution.hbar_ne_zero
+  have hψ : (⟨evolution.propagator 0 (ψ : ContinuumL2Wavefunction1D),
+      evolution.preserves_domain 0 ψ⟩ : continuumH2Domain1D) = ψ := by
+    apply Subtype.ext
+    rw [evolution.propagator_zero, ContinuousLinearMap.one_apply]
   have h := evolution.hasDerivAt_propagator_apply 0 ψ
-  simpa only [evolution.propagator_zero, ContinuousLinearMap.one_apply] using h
+  rw [hψ] at h
+  exact h
 
 /-- The abstract Schrödinger propagator preserves the physical `L²` norm. -/
 @[simp]

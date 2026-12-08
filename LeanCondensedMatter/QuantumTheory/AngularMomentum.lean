@@ -111,10 +111,14 @@ open scoped Matrix.Norms.L2Operator in
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       physicalGenerator ℏ (fun t => cartesianRotation axis t i j) := by
+  let G : Matrix (Fin 3) (Fin 3) ℂ := cartesianRotationGenerator axis
   simp only [cartesianRotation_eq_exponential]
-  change (Complex.I * (ℏ : ℂ)) * cartesianRotationGenerator (R := ℂ) axis i j = _
-  simpa only [smul_eq_mul] using
-    (physicalGenerator_exp ℏ _ (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap).symm
+  change (Complex.I * (ℏ : ℂ)) * G i j =
+    physicalGenerator ℏ (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j)
+  rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j) =
+    (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
+      (NormedSpace.exp ((t : ℂ) • G))) from rfl,
+    physicalGenerator_exp, smul_eq_mul] <;> rfl
 
 open scoped Matrix.Norms.L2Operator in
 /-- Fixed-axis composition is Mathlib's exponential law. -/
