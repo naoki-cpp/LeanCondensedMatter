@@ -95,6 +95,64 @@ representation. When localizer evolution admits the supplied velocity representa
 flux represents the test-space transport and decomposes into the symmetrized flux plus the
 localization correction.
 
+### Finite-site angular-momentum balance and literature conventions
+
+The projection-based localization follows Go et al.,
+[Phys. Rev. Research 2, 033401 (2020), Appendix F](https://doi.org/10.1103/PhysRevResearch.2.033401).
+Writing `sym(B,A) = (BA+AB)/2` and `δ(A) = i[H,A]/ℏ`, their Eqs. (F1), (F4), and (F6)
+are respectively `A_x = sym(P_x,A)`, `T_x = sym(P_x,δ(A))`, and
+`Φ_x = sym(δ(P_x),A)` (with spin as the example observable).
+
+The implementation in
+[`QuantumTheory.ConservationLaw`](../../LeanCondensedMatter/QuantumTheory/ConservationLaw.lean)
+takes a finite identity resolution and chooses the oriented bond decomposition
+
+```text
+B_xy = (i/ℏ)(P_x H P_y - P_y H P_x)
+J_xy = sym(B_xy,A)
+sum_y J_xy = -Φ_x
+δ(A_x) + sum_y J_xy = T_x.
+```
+
+The third identity is `sum_finiteBondTransport_eq_neg_influx`; the last is the
+algebraic extension of Eq. (F3). The minus sign is necessary because the paper uses influx
+whereas the bond convention here is outgoing. Antisymmetry is exact, but does not
+establish uniqueness among divergence-equivalent bond fields.
+
+For a physical lattice interpretation use mutually orthogonal self-adjoint site projections,
+a self-adjoint Hamiltonian and observable, and nonzero physical ℏ.
+For a site-local internal observable require `[P_x,A] = 0` at every site.
+Then, for distinct sites, the x,y block of the current is
+`i(A_x H_xy + H_xy A_y)/(2ℏ)`, with `H_xy = P_x H P_y`;
+the reverse block is its adjoint. This block formula follows by multiplying the
+symmetric product by the orthogonal projections. Without block locality of A,
+the algebraic bond term need not be supported on the endpoints. The source includes
+hopping-induced torque as well as onsite torque. `Finsupp.fiberProjection` provides
+the canonical coordinate-mode site projectors; the balance theorem itself only needs
+their sum to be the identity.
+
+Aase et al., [Phys. Rev. B 110, 104423 (2024), Eqs. (5)–(8)](https://doi.org/10.1103/PhysRevB.110.104423),
+derive a different site-centered lattice current from angular-momentum gauge coupling.
+Their directional current uses an ordered internal-generator/hopping product and a
+centered spatial difference. For identical internal generators G at the endpoints,
+the block in our bond transport involves `(G H_xy + H_xy G)/2`, whereas the
+ordered term in their Eq. (5) involves `G H_xy`. Their difference at the level of these
+internal matrix factors is `[H_xy,G]/2`. They agree as matrix factors for commuting
+hopping, in particular scalar hopping. This does not identify the complete site-centered
+current or its divergence with our bond sum: lattice spacing, orientation, link counting,
+and the torque convention must also be matched. No such full equivalence is claimed
+for anisotropic hopping; the Aase formulation is a separate representation to compare,
+not a second definition silently identified with the first.
+
+Finally, the proper current is `δ(sym(X,A))`, not the conventional bond transport.
+The existing `properCurrent_eq_transport_add_sourceMoment` separates its velocity
+and torque-dipole terms, following
+[Shi et al., Phys. Rev. Lett. 96, 076604 (2006)](https://doi.org/10.1103/PhysRevLett.96.076604)
+and [Go et al., arXiv:2407.00517](https://arxiv.org/abs/2407.00517).
+Neither definition alone proves a local torque-free current or a bulk Hall response.
+For second quantization, form the one-body products before applying the Lie homomorphism
+dΓ; do not replace the lift of a symmetric product with a product of two lifted observables.
+
 Fermionic second quantization consumes those definitions and owns only representation-specific lifts.
 Mathlib `LieHom`, with the associative-endomorphism Lie bracket, is the canonical bundle for `dGamma`:
 its underlying linear map supplies linear transport APIs, while preservation of the ordinary

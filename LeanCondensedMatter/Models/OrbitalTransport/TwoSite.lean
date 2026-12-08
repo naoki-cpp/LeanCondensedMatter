@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.Transport.Reciprocity.Kubo
@@ -21,7 +22,8 @@ The basis order is `(0,x), (0,y), (1,x), (1,y)`. In units `ℏ = 1`:
 
 * `H_cf = Δ σ_z` independently on both sites,
 * `H_hop = -t` between equal orbitals on different sites,
-* the internal orbital polarization is `L_z = σ_y` on either site.
+* the internal orbital polarization is `L_z = σ_y` on either site, the
+  generator of the full-angle rotation of the two real orbital basis functions.
 
 The bond flux is derived from the hopping commutator, not postulated as an
 independent observable. Both local Heisenberg equations contain an onsite
@@ -70,6 +72,51 @@ def orbitalZOne : OrbitalMatrix :=
      0, 0, 0, 0;
      0, 0, 0, -Complex.I;
      0, 0, Complex.I, 0]
+
+/-- Rotate the real orbital basis at one site while leaving the other site unchanged.
+The columns are the coefficients of the pulled-back coordinate functions
+`p_x(R_{-θ} x)` and `p_y(R_{-θ} x)`; hence this is the full-angle orbital
+representation, not the half-angle spin representation. -/
+noncomputable def localOrbitalRotation (site : Fin 2) (θ : ℝ) : OrbitalMatrix :=
+  let a := QuantumMechanics.SingleParticle.inversePlanarRotation θ (1, 0)
+  let b := QuantumMechanics.SingleParticle.inversePlanarRotation θ (0, 1)
+  if site = 0 then
+    !![(a.1 : ℂ), (a.2 : ℂ), 0, 0;
+       (b.1 : ℂ), (b.2 : ℂ), 0, 0;
+       0, 0, 1, 0;
+       0, 0, 0, 1]
+  else
+    !![1, 0, 0, 0;
+       0, 1, 0, 0;
+       0, 0, (a.1 : ℂ), (a.2 : ℂ);
+       0, 0, (b.1 : ℂ), (b.2 : ℂ)]
+
+/-- The local orbital moments used in the continuity and reciprocity model are
+the infinitesimal generators of rotations of its real orbital basis (`ℏ = 1`).
+This is an internal orbital representation, not a claim about the full spatial
+angular momentum of a hopping electron. -/
+theorem localOrbitalRotation_generator (site : Fin 2) :
+    (fun i j => Complex.I * deriv (fun θ : ℝ => localOrbitalRotation site θ i j) 0)
+      = (if site = 0 then orbitalZZero else orbitalZOne) := by
+  let D₁ := Complex.ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ)
+  let D₂ := Complex.ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)
+  have h₁ (x : ℝ × ℝ) :
+      deriv (fun θ : ℝ =>
+        ((QuantumMechanics.SingleParticle.inversePlanarRotation θ x).1 : ℂ)) 0 =
+        (x.2 : ℂ) := by
+    have h := QuantumMechanics.SingleParticle.hasDerivAt_planarRotationPullback_zero
+      D₁ x D₁ D₁.hasFDerivAt 1
+    simpa [D₁] using h.deriv
+  have h₂ (x : ℝ × ℝ) :
+      deriv (fun θ : ℝ =>
+        ((QuantumMechanics.SingleParticle.inversePlanarRotation θ x).2 : ℂ)) 0 =
+        -(x.1 : ℂ) := by
+    have h := QuantumMechanics.SingleParticle.hasDerivAt_planarRotationPullback_zero
+      D₂ x D₂ D₂.hasFDerivAt 1
+    simpa [D₂] using h.deriv
+  fin_cases site <;>
+    ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [localOrbitalRotation, orbitalZZero, orbitalZOne, h₁, h₂]
 
 /-- Charge within the left two-orbital site, with q=1. -/
 def chargeProjectorZero : OrbitalMatrix :=
@@ -348,7 +395,7 @@ private theorem gibbsState_invariant
     rw [← ContinuousLinearMap.coe_inj]
     apply b.toBasis.ext
     intro i
-    change Θ.conjugateOperator ρ.op (b i) = ρ.op (b i)
+    change Θ (ρ.op (Θ.symm (b i))) = ρ.op (b i)
     have hH := congrArg (fun A : K →L[ℂ] K => A (b i)) hT
     change Θ (H.1 (Θ.symm (b i))) = H.1 (b i) at hH
     have he : H.1 (Θ.symm (b i)) = (E i : ℂ) • Θ.symm (b i) := by
@@ -357,7 +404,7 @@ private theorem gibbsState_invariant
       rw [show (starRingEnd ℂ) (E i : ℂ) = (E i : ℂ) from Complex.conj_ofReal _]
     have hp : ρ.op (Θ.symm (b i)) = c i • Θ.symm (b i) :=
       gibbsState_apply_eigenvector H β he
-    rw [LinearIsometryEquiv.conjugateOperator_apply, hp, map_smulₛₗ,
+    rw [hp, map_smulₛₗ,
       Θ.apply_symm_apply, hc i, hρ i]
 
 /-- Microscopic Onsager data of the explicit two-site orbital Hamiltonian

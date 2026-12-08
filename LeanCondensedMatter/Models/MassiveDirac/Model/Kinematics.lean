@@ -1,4 +1,4 @@
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -37,9 +37,6 @@ factor of `1/2`.
 namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
-
-open MeasureTheory
-open scoped Interval
 
 /-- The massive-Dirac dispersion polynomial is radial in polar momentum coordinates. -/
 @[simp] theorem energySq_polar (v m p θ : ℝ) :
@@ -96,28 +93,18 @@ theorem continuous_radialEnergyDerivative
   exact (continuous_const.mul continuous_id).div hE
     (fun p => ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm))
 
-/-- `x` component obtained by projecting the radial group velocity onto polar angle `θ`. -/
-def radialGroupVelocityX (v m p θ : ℝ) : ℝ :=
-  radialEnergyDerivative v m p * Real.cos θ
-
-/-- Full-angle mean square of the `x` component of the radial group velocity. -/
+/-- Full-angle mean square of the projected radial group velocity. -/
 def isotropicMeanSquareRadialGroupVelocityX (v m p : ℝ) : ℝ :=
-  (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), radialGroupVelocityX v m p θ ^ 2) /
-    (2 * Real.pi)
+  AngularHarmonics.circleMean (fun θ => (radialEnergyDerivative v m p * Real.cos θ) ^ 2)
 
-/-- In two dimensions, the isotropic angular mean of `v_x²` is one half of the squared radial
-velocity.  The factor `1/2` is the explicit full-circle `cos² θ` average. -/
+/-- The two-dimensional isotropic mean is one half of the squared radial velocity,
+by the model-independent quadratic cosine moment. -/
 theorem isotropicMeanSquareRadialGroupVelocityX_eq
     (v m p : ℝ) :
     isotropicMeanSquareRadialGroupVelocityX v m p =
       radialEnergyDerivative v m p ^ 2 / 2 := by
-  unfold isotropicMeanSquareRadialGroupVelocityX radialGroupVelocityX
-  simp_rw [mul_pow]
-  rw [intervalIntegral.integral_const_mul]
-  have hcos : (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), Real.cos θ ^ 2) = Real.pi := by
-    simpa using (integral_cos_sq (a := (0 : ℝ)) (b := 2 * Real.pi))
-  rw [hcos]
-  field_simp [ne_of_gt Real.pi_pos]
+  simpa only [isotropicMeanSquareRadialGroupVelocityX, mul_pow, zero_mul, zero_add] using
+    AngularHarmonics.circleMean_quadraticCosine 0 0 (radialEnergyDerivative v m p ^ 2)
 
 end
 

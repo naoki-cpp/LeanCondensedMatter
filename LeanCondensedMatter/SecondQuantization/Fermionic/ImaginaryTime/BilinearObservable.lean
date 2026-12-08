@@ -124,10 +124,8 @@ theorem timeOrderedBilinearObservables_self_time
     (ε : Mode → ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ : ℝ) :
     timeOrderedBilinearObservables ε leftKernel rightKernel τ τ =
       (2⁻¹ : ℂ) •
-        ((bilinearObservableInsertion ε τ leftKernel).comp
-            (bilinearObservableInsertion ε τ rightKernel) +
-          (bilinearObservableInsertion ε τ rightKernel).comp
-            (bilinearObservableInsertion ε τ leftKernel)) := by
+        (bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ rightKernel +
+          bilinearObservableInsertion ε τ rightKernel * bilinearObservableInsertion ε τ leftKernel) := by
   rw [timeOrderedBilinearObservables,
     Common.timeOrderedProduct_self_time Common.Statistics.boson]
   simp only [Common.Statistics.zetaInt_boson, Int.cast_one, one_smul]

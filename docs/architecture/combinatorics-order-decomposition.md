@@ -76,7 +76,7 @@ and owns the consecutive two-slot permutation sign calculation.
 normalized pairs, allowing either local endpoint orientation. Binary splitting and component
 crossing counts use this same identity to reindex endpoint inversions into position inversions.
 
-`PerfectPairing.ComponentCrossing` owns the general relation between residual inter-component
+`PerfectPairing.CrossingParity` owns the general relation between residual inter-component
 crossing parity and ordered position inversions. `PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions`
 accepts arbitrary finite position fibers, endpoint compatibility up to exchange, and an injective
 block order. A compatible family shuffle supplies these position maps as a specialization.
@@ -167,7 +167,7 @@ summability, KMS rotation, and trace hypotheses remain with their respective the
 `Combinatorics.FintypeProduct` owns finite-product reindexing and counting.
 `Fintype.dvd_sum_equiv_sigma_of_dvd_card` derives divisibility of a fiber-constant sum from
 a common divisor of the dependent fiber cardinalities, including empty fibers.
-`PerfectPairing.ComponentCrossing` combines this counting law with the generic endpoint-inversion
+`PerfectPairing.CrossingParity` combines this counting law with the generic endpoint-inversion
 formula: constant comparison order over an even-sized fiber makes cross-component geometric
 crossing parity vanish. Quartic and TwoPoint supply their own fiber coordinates and uniform-order
 proofs; vertex-slot geometry and mixed-time order geometry remain separate downstream.

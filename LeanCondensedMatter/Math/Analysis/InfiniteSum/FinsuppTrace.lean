@@ -54,40 +54,40 @@ This is a partial trace domain, not a Hilbert-space trace-class or operator-doma
 noncomputable def summableDiagonalTraceDomain
     (B : (Config →₀ R) →ₗ[R] (Config →₀ R)) :
     Submodule R ((Config →₀ R) →ₗ[R] (Config →₀ R)) where
-  carrier := {A | Summable (fun n => (B.comp A) (Finsupp.single n 1) n)}
+  carrier := {A | Summable (fun n => (B * A) (Finsupp.single n 1) n)}
   zero_mem' := by
     change Summable (fun n : Config =>
-      (B.comp (0 : (Config →₀ R) →ₗ[R] (Config →₀ R))) (Finsupp.single n 1) n)
-    simpa [LinearMap.comp_zero] using
+      (B * (0 : (Config →₀ R) →ₗ[R] (Config →₀ R))) (Finsupp.single n 1) n)
+    simpa [mul_zero] using
       (summable_zero : Summable (fun _ : Config => (0 : R)))
   add_mem' := by
     intro A C hA hC
-    change Summable (fun n => (B.comp (A + C)) (Finsupp.single n 1) n)
+    change Summable (fun n => (B * (A + C)) (Finsupp.single n 1) n)
     have h := hA.add hC
-    simpa only [LinearMap.comp_add, LinearMap.add_apply, Finsupp.add_apply] using h
+    simpa only [mul_add, LinearMap.add_apply, Finsupp.add_apply] using h
   smul_mem' := by
     intro c A hA
-    change Summable (fun n => (B.comp (c • A)) (Finsupp.single n 1) n)
+    change Summable (fun n => (B * (c • A)) (Finsupp.single n 1) n)
     have h := hA.mul_left c
-    simpa only [LinearMap.comp_smul, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] using h
+    simpa only [mul_smul_comm, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] using h
 
 /-- Trace ratio as a linear functional on its summability domain.
 A nonzero, summable denominator is needed before interpreting this as a normalized state. -/
 noncomputable def summableDiagonalTraceRatioLinear
     (B : (Config →₀ R) →ₗ[R] (Config →₀ R)) :
     summableDiagonalTraceDomain B →ₗ[R] R where
-  toFun := fun A => tsumTrace (B.comp A.1) / tsumTrace B
+  toFun := fun A => tsumTrace (B * A.1) / tsumTrace B
   map_add' := by
     intro A C
-    change tsumTrace (B.comp (A.1 + C.1)) / tsumTrace B =
-      tsumTrace (B.comp A.1) / tsumTrace B +
-        tsumTrace (B.comp C.1) / tsumTrace B
-    rw [LinearMap.comp_add, tsumTrace_add A.2 C.2, add_div]
+    change tsumTrace (B * (A.1 + C.1)) / tsumTrace B =
+      tsumTrace (B * A.1) / tsumTrace B +
+        tsumTrace (B * C.1) / tsumTrace B
+    rw [mul_add, tsumTrace_add A.2 C.2, add_div]
   map_smul' := by
     intro c A
-    change tsumTrace (B.comp (c • A.1)) / tsumTrace B =
-      c * (tsumTrace (B.comp A.1) / tsumTrace B)
-    rw [LinearMap.comp_smul, tsumTrace_smul, mul_div_assoc]
+    change tsumTrace (B * (c • A.1)) / tsumTrace B =
+      c * (tsumTrace (B * A.1) / tsumTrace B)
+    rw [mul_smul_comm, tsumTrace_smul, mul_div_assoc]
 
 
 /-! ## Selection rules for diagonal traces -/
@@ -97,9 +97,9 @@ theorem tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift
     {G : Type*} [AddCommMonoid G] [IsLeftCancelAdd G] {grading : Config → G}
     {A : (Config →₀ R) →ₗ[R] (Config →₀ R)} {q : G}
     (hA : Finsupp.CarriesShift grading A q) (hq : q ≠ 0) (w : Config → R) :
-    tsumTrace ((Finsupp.diagonalOperator w).comp A) = 0 := by
+    tsumTrace (Finsupp.diagonalOperator w * A) = 0 := by
   unfold tsumTrace
-  simp only [LinearMap.comp_apply, Finsupp.diagonalOperator_apply,
+  simp only [Module.End.mul_eq_comp, LinearMap.comp_apply, Finsupp.diagonalOperator_apply,
     hA.diagonal_eq_zero hq, mul_zero, tsum_zero]
 
 end Trace
@@ -111,7 +111,7 @@ when the double series is summable. -/
 theorem tsum_diagonal_comp_comm (A B : (ι →₀ R) →ₗ[R] (ι →₀ R))
     (h : Summable (Function.uncurry
       (fun n k => A (Finsupp.single k 1) n * B (Finsupp.single n 1) k))) :
-    tsumTrace (A.comp B) = tsumTrace (B.comp A) := by
+    tsumTrace (A * B) = tsumTrace (B * A) := by
   unfold tsumTrace
   calc
     _ = ∑' n, ∑' k, A (Finsupp.single k 1) n * B (Finsupp.single n 1) k :=
@@ -128,8 +128,8 @@ theorem summable_diagonal_comp_of_summable_uncurry
     (A B : (ι →₀ R) →ₗ[R] (ι →₀ R))
     (h : Summable (Function.uncurry
       (fun n k => A (Finsupp.single k 1) n * B (Finsupp.single n 1) k))) :
-    Summable (fun n => (A.comp B) (Finsupp.single n 1) n) := by
-  have hrow : (fun n => (A.comp B) (Finsupp.single n 1) n) =
+    Summable (fun n => (A * B) (Finsupp.single n 1) n) := by
+  have hrow : (fun n => (A * B) (Finsupp.single n 1) n) =
       fun n => ∑' k, A (Finsupp.single k 1) n * B (Finsupp.single n 1) k :=
     funext fun n => linearMap_apply_eq_tsum A (B (Finsupp.single n 1)) n
   rw [hrow]

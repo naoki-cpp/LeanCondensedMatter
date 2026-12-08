@@ -2,8 +2,8 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
 import Mathlib.Order.Sigma
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
@@ -197,7 +197,7 @@ noncomputable def componentOrderedLegEquiv (d : VertexDiagram Leg S)
   shuffle.legEquiv (fun B i => Equiv.cast
     (congrArg Leg (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i)))
 
-theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
+private theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
     (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
@@ -215,7 +215,7 @@ theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
 
 /-- The ordered leg equivalence agrees with component inclusion in the original
 vertex coordinates. -/
-theorem orderedLegEquiv_componentOrderedLegEquiv (d : VertexDiagram Leg S)
+private theorem orderedLegEquiv_componentOrderedLegEquiv (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (B : d.vertexGraph.componentPartitionOn.parts)
@@ -233,7 +233,7 @@ theorem orderedLegEquiv_componentOrderedLegEquiv (d : VertexDiagram Leg S)
 
 /-- Local and global ordered pairing partners intertwine under the dependent
 leg equivalence. -/
-theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg S)
+private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
     (B : d.vertexGraph.componentPartitionOn.parts)
@@ -338,7 +338,7 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
 
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
-theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
+private theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u v : ↥B) :
     (d.restrictComponent hB).vertexGraph.Adj u v ↔
       d.vertexGraph.Adj
@@ -408,40 +408,18 @@ noncomputable def reassemble (π : Finpartition S)
   pairing := (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
     (assemblyLegEquiv π F)
 
-private theorem assemblyLegEquiv_fst (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
-    (p : Σ v : ↥S, Leg ((reassemble π F).vertexLabel v)) :
-    (assemblyLegEquiv π F p).1 = (π.equivSigmaParts p.1).1 := rfl
-
 private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
     ((assemblyLegEquiv π F).symm ⟨B, p⟩).1 = π.equivSigmaParts.symm ⟨B, p.1⟩ := rfl
 
-private theorem reassemble_partner (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
-    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
-    (reassemble π F).pairing.partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
-      (assemblyLegEquiv π F).symm ⟨B, (F B).pairing.partner p⟩ := by
-  change ((PairingOn.sigmaCongrRight fun C => (F C).pairing).transport
-    (assemblyLegEquiv π F)).partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
-  rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
-
 /-- The inclusion of each block into the reassembled diagram preserves adjacency. -/
-noncomputable def reassembleComponentHom (π : Finpartition S)
+private noncomputable def reassembleComponentHom (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) (B : π.parts) :
-    (F B).vertexGraph →g (reassemble π F).vertexGraph where
-  toFun v := π.equivSigmaParts.symm ⟨B, v⟩
-  map_rel' := by
-    intro u v hu
-    obtain ⟨hne, p, hp, hq⟩ := hu
-    let e := assemblyLegEquiv π F
-    refine ⟨fun he => hne (by
-      have hh := π.equivSigmaParts.symm.injective he
-      simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using hh),
-      e.symm ⟨B, p⟩, ?_, ?_⟩
-    · rw [assemblyLegEquiv_symm_vertex, hp]
-    · rw [reassemble_partner, assemblyLegEquiv_symm_vertex, hq]
+    (F B).vertexGraph →g (reassemble π F).vertexGraph :=
+  (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
+    (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
+    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) B).toHom
 
 /-- If every input block is connected, reassembly recovers precisely the
 original vertex partition. -/
@@ -452,10 +430,9 @@ theorem componentPartition_reassemble (π : Finpartition S)
   let G := (reassemble π F).vertexGraph
   have hadj (u v : ↥S) (hu : G.Adj u v) :
       (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 := by
-    obtain ⟨_, p, hp, hq⟩ := hu
-    rw [← hp, ← hq, ← assemblyLegEquiv_fst π F, ← assemblyLegEquiv_fst π F]
-    exact (PairingOn.sigmaCongrRight_transport_partner_fst
-      (fun B => (F B).pairing) (assemblyLegEquiv π F) p).symm
+    exact PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+      (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
+      Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) hu
   have hreach (u v : ↥S) :
       G.Reachable u v ↔ (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 :=
     G.reachable_iff_same_fiber π.equivSigmaParts hadj
@@ -503,6 +480,15 @@ private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
   exact eqRec_heq (φ := fun x : Σ C : π.parts, ↥(C : Finset α) =>
     Leg ((F x.1).vertexLabel x.2))
     (π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm p.2
+
+private theorem reassemble_partner (π : Finpartition S)
+    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
+    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
+    (reassemble π F).pairing.partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) =
+      (assemblyLegEquiv π F).symm ⟨B, (F B).pairing.partner p⟩ := by
+  change ((PairingOn.sigmaCongrRight fun C => (F C).pairing).transport
+    (assemblyLegEquiv π F)).partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
+  rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
 /-- Reassembly of a diagram's own component restrictions recovers the diagram. -/
 theorem reassemble_componentPartition (d : VertexDiagram Leg S) :

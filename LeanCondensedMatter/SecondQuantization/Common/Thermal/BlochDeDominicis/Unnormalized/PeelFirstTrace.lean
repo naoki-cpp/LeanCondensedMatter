@@ -40,49 +40,47 @@ theorem tsumTrace_diagonalEvolution_comp_peel
     (l : List ((AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) × ℂ))
     (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
     (hcomm : ∀ p ∈ l, ScalarExchange.zetaCommutator ζ C1 p.1 =
-      p.2 • (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
+      p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hPeel : Summable (fun n =>
-      matrixCoeff ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) n n))
+      matrixCoeff (diagonalEvolution energy (-β) * (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) n n))
     (hRotate : Summable (Function.uncurry (fun n k =>
-      matrixCoeff ((diagonalEvolution energy (-β)).comp (List.prod (l.map Prod.fst))) n k *
+      matrixCoeff (diagonalEvolution energy (-β) * (List.prod (l.map Prod.fst))) n k *
         matrixCoeff C1 k n))) :
     (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) *
-        Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp
-          (C1.comp (List.prod (l.map Prod.fst)))) =
-      Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) := by
+        Finsupp.tsumTrace (diagonalEvolution energy (-β) *
+          (C1 * (List.prod (l.map Prod.fst)))) =
+      Finsupp.tsumTrace (diagonalEvolution energy (-β) * (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) := by
   have hExchange : ∀ p ∈ l,
       C1 * p.1 = p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) +
         ζ • (p.1 * C1) := by
     intro p hp
     have hcomm' : C1 * p.1 - ζ • (p.1 * C1) =
         p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
-      simpa only [ScalarExchange.zetaCommutator_eq, Module.End.mul_eq_comp,
-        Module.End.one_eq_id] using hcomm p hp
+      simpa only [ScalarExchange.zetaCommutator_eq] using hcomm p hp
     exact (sub_eq_iff_eq_add).mp hcomm'
-  have hopeq : C1.comp ((l.map Prod.fst).prod) =
+  have hopeq : C1 * ((l.map Prod.fst).prod) =
       ScalarExchange.peelSum Prod.fst Prod.snd ζ l +
-        ζ ^ l.length • ((l.map Prod.fst).prod.comp C1) := by
-    simpa only [Module.End.mul_eq_comp, Module.End.one_eq_id] using
-      ScalarExchange.mul_prod_eq_peelSum Prod.fst Prod.snd ζ C1 l hExchange
+        ζ ^ l.length • ((l.map Prod.fst).prod * C1) :=
+    ScalarExchange.mul_prod_eq_peelSum Prod.fst Prod.snd ζ C1 l hExchange
   have hrot := tsumTrace_diagonalEvolution_comp_rotate energy β q1
     (List.prod (l.map Prod.fst)) C1 hC1 hRotate
   have hSummDCjC1 : Summable (fun n => matrixCoeff
-      ((diagonalEvolution energy (-β)).comp ((List.prod (l.map Prod.fst)).comp C1)) n n) := by
+      (diagonalEvolution energy (-β) * (List.prod (l.map Prod.fst) * C1)) n n) := by
     have hdiag : Summable (fun n => matrixCoeff
-        (((diagonalEvolution energy (-β)).comp (List.prod (l.map Prod.fst))).comp C1) n n) :=
+        ((diagonalEvolution energy (-β) * (List.prod (l.map Prod.fst))) * C1) n n) :=
       Finsupp.summable_diagonal_comp_of_summable_uncurry _ _ hRotate
-    simpa only [LinearMap.comp_assoc] using hdiag
+    simpa only [mul_assoc] using hdiag
   have hscaled : Summable (fun n =>
-      matrixCoeff (ζ ^ l.length • ((diagonalEvolution energy (-β)).comp
-        ((List.prod (l.map Prod.fst)).comp C1))) n n) := by
+      matrixCoeff (ζ ^ l.length • (diagonalEvolution energy (-β) *
+        (List.prod (l.map Prod.fst) * C1))) n n) := by
     simpa only [← matrixCoeffLinear_apply, map_smul, smul_eq_mul] using
       hSummDCjC1.mul_left (ζ ^ l.length)
-  have hstep : Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp
-      (C1.comp (List.prod (l.map Prod.fst)))) =
-      Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) +
-        ζ ^ l.length * Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp
-          ((List.prod (l.map Prod.fst)).comp C1)) := by
-    rw [hopeq, LinearMap.comp_add, LinearMap.comp_smul,
+  have hstep : Finsupp.tsumTrace (diagonalEvolution energy (-β) *
+      (C1 * (List.prod (l.map Prod.fst)))) =
+      Finsupp.tsumTrace (diagonalEvolution energy (-β) * (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) +
+        ζ ^ l.length * Finsupp.tsumTrace (diagonalEvolution energy (-β) *
+          (List.prod (l.map Prod.fst) * C1)) := by
+    rw [hopeq, mul_add, mul_smul_comm,
       Finsupp.tsumTrace_add hPeel hscaled, Finsupp.tsumTrace_smul]
   rw [hrot, smul_eq_mul] at hstep
   linear_combination hstep

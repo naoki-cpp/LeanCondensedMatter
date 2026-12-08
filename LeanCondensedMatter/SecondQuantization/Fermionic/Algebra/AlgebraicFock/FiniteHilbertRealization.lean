@@ -94,8 +94,7 @@ theorem star_finiteHilbertOperator_dGamma_of_matrix
       finiteHilbertOperatorAlgEquiv b (dGamma V B) := by
   change star (Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b (dGamma V A))) =
     Common.finiteHilbertOperatorAlgEquiv (occupationConjugate b (dGamma V B))
-  simp only [occupationConjugate_dGamma_eq_sum, map_sum, map_smul,
-    ← Module.End.mul_eq_comp, map_mul]
+  simp only [occupationConjugate_dGamma_eq_sum, map_sum, map_smul, map_mul]
   change star (∑ i : Mode, ∑ j : Mode, b.repr (A (b j)) i •
       (finiteHilbertCreate i * finiteHilbertAnnihilate j)) =
     ∑ i : Mode, ∑ j : Mode, b.repr (B (b j)) i •

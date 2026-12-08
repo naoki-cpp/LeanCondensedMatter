@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
@@ -20,11 +20,9 @@ component data, and mixed-order pairing transport are statistics-independent Com
 
 ## Timed-field semantics for arbitrary external insertions
 
-This module is the first concrete fermionic consumer of the statistics-independent
-`ExternalInsertionMixedOrder` layer.  It attaches a `TimedField` to each canonical external or
-quartic leg, pulls that field family to mixed-time atomic positions, and evaluates the finite-mode
-free-Gibbs pair contraction there. Generic pairing transport and its partner coherence are owned by
-the Common mixed-order pairing module.
+The Common external-insertion field layer supplies the timed field at each mixed atomic
+position. This module evaluates the finite-mode free-Gibbs pair contraction there.
+Generic pairing transport and its partner coherence are owned by the Common mixed-order pairing module.
 
 The external time-ordering sign and the scalar interaction weight are intentionally left to the
 amplitude layer.
@@ -66,25 +64,6 @@ open Common
 
 variable {Mode : Type*} [LinearOrder Mode]
 
-/-- Time-labelled field carried by one canonical external-insertion leg. -/
-def orderedExternalInsertionLegField {E n : ℕ}
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    OrderedExternalInsertionLeg E n → TimedField Mode
-  | .inl e => ⟨externalTime e, externalLabel e⟩
-  | .inr leg => ⟨σ leg.1.1, Common.quarticLocalLeg (q leg.1.1) leg.2⟩
-
-/-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
-position. -/
-noncomputable def externalInsertionMixedTimeOrderedAtomicFieldFamily {E n : ℕ}
-    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    Fin (2 * (2 * n + E)) → TimedField Mode :=
-  fun p => orderedExternalInsertionLegField externalLabel externalTime q σ
-    (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p)
-
 /-- Free Gibbs pair contraction on mixed-time atomic positions. -/
 noncomputable def externalInsertionMixedTimeOrderedAtomicPairValue
     [Fintype Mode] {E n : ℕ}
@@ -97,25 +76,6 @@ noncomputable def externalInsertionMixedTimeOrderedAtomicPairValue
     (externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime q σ a)
     (externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime q σ b)
 
-
-omit [LinearOrder Mode] in
-/-- Relabeling external and interaction slots preserves the concrete time-labelled field
-on each canonical atomic leg. The maps need not be order preserving: this identity
-concerns the identity of the field, not the fermionic permutation sign. -/
-theorem orderedExternalInsertionLegField_map
-    {E₁ E₂ m n : ℕ}
-    (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
-    (fInteraction : Fin m → Fin n)
-    (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
-    (externalTime : Fin (2 * E₂) → ℝ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (leg : OrderedExternalInsertionLeg E₁ m) :
-    orderedExternalInsertionLegField
-        (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
-        (q ∘ fInteraction) (σ ∘ fInteraction) leg =
-      orderedExternalInsertionLegField externalLabel externalTime q σ
-        (orderedExternalInsertionLegMap fExternal fInteraction leg) := by
-  rcases leg with e | ⟨v, l⟩ <;> rfl
 
 /-- The actual finite-mode free-Gibbs contraction is invariant under the induced
 relabeling of atomic legs, with both times and field labels pulled back along the
@@ -162,73 +122,6 @@ noncomputable def ExternalInsertionWickDiagram.mixedPairingValue {E n : ℕ}
       d.externalLabel externalTime d.vertexLabelSequence σ)
 
 
-omit [LinearOrder Mode] [Fintype Mode] in
-/-- Under an injective interaction-time assignment, the *actual*
-mixed-time field at each atomic position is unchanged by a permutation
-of quartic interaction vertices. External times may coincide with
-interaction times: the mixed-time ordering is still preserved by the
-external-first tie convention.
-
-This is an identity of `TimedField` values, before Gibbs contraction
-or fermionic crossing weights are applied. -/
-theorem ExternalInsertionWickDiagram.slotCongr_mixedAtomicFieldFamily_eq_of_injective
-    {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n)))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (hσ : Function.Injective σ) :
-    externalInsertionMixedTimeOrderedAtomicFieldFamily
-        (d.slotCongr e).externalLabel externalTime
-        (d.slotCongr e).vertexLabelSequence
-        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-      externalInsertionMixedTimeOrderedAtomicFieldFamily
-        d.externalLabel externalTime d.vertexLabelSequence σ := by
-  let p := externalInsertionInteractionSlotPerm e
-  have htime :
-      (σ ∘ fun v : Fin n => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-        σ ∘ p.symm := rfl
-  have hlabel : (d.slotCongr e).externalLabel = d.externalLabel := rfl
-  have hvertex :
-      (d.slotCongr e).vertexLabelSequence = d.vertexLabelSequence ∘ p.symm := by
-    funext v
-    rfl
-  funext i
-  simp only [externalInsertionMixedTimeOrderedAtomicFieldFamily, htime, hlabel, hvertex]
-  rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots
-    externalTime σ hσ p i]
-  cases hleg : externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i with
-  | inl a => rfl
-  | inr pair =>
-      rcases pair with ⟨⟨v, hv⟩, l⟩
-      simp [orderedExternalInsertionLegMap, orderedExternalInsertionLegField]
-
-/-- Under distinct interaction times, both the actual physical
-mixed-time Wick pairing and its oriented free-Gibbs pair kernel agree
-pointwise after arbitrary vertex reindexing. Consequently the full
-fermionic pairing evaluation, including its crossing weight, agrees. -/
-theorem ExternalInsertionWickDiagram.slotCongr_mixedPairingValue_eq_of_injective
-    {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n)))
-    (ε : Mode → ℝ) (β : ℝ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (hσ : Function.Injective σ) :
-    ExternalInsertionWickDiagram.mixedPairingValue (d.slotCongr e) ε β externalTime
-        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-      d.mixedPairingValue ε β externalTime σ := by
-  unfold ExternalInsertionWickDiagram.mixedPairingValue
-  rw [d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
-  have hkernel :
-      externalInsertionMixedTimeOrderedAtomicPairValue ε β
-          (d.slotCongr e).externalLabel externalTime
-          (d.slotCongr e).vertexLabelSequence
-          (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-        externalInsertionMixedTimeOrderedAtomicPairValue ε β
-          d.externalLabel externalTime d.vertexLabelSequence σ := by
-    funext a b
-    unfold externalInsertionMixedTimeOrderedAtomicPairValue
-    rw [d.slotCongr_mixedAtomicFieldFamily_eq_of_injective e externalTime σ hσ]
-  rw [hkernel]
 
 end Fermionic
 end SecondQuantization
@@ -276,8 +169,29 @@ theorem ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injectiv
   simp only [ExternalInsertionWickDiagram.fixedTimeAmplitude,
     externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime
       (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) σ,
-    d.slotCongr_vertexWeight e g,
-    d.slotCongr_mixedPairingValue_eq_of_injective e ε β externalTime σ hσ]
+    d.slotCongr_vertexWeight e g]
+  unfold ExternalInsertionWickDiagram.mixedPairingValue
+  rw [d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
+  have hkernel :
+      externalInsertionMixedTimeOrderedAtomicPairValue ε β
+          (d.slotCongr e).externalLabel externalTime
+          (d.slotCongr e).vertexLabelSequence
+          (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
+        externalInsertionMixedTimeOrderedAtomicPairValue ε β
+          d.externalLabel externalTime d.vertexLabelSequence σ := by
+    funext a b
+    unfold externalInsertionMixedTimeOrderedAtomicPairValue
+    have hfields := externalInsertionMixedTimeOrderedAtomicFieldFamily_perm_slots
+      d.externalLabel externalTime d.vertexLabelSequence σ hσ
+      (externalInsertionInteractionSlotPerm e)
+    change externalInsertionMixedTimeOrderedAtomicFieldFamily
+        (d.slotCongr e).externalLabel externalTime
+        (d.slotCongr e).vertexLabelSequence
+        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
+      externalInsertionMixedTimeOrderedAtomicFieldFamily
+        d.externalLabel externalTime d.vertexLabelSequence σ at hfields
+    rw [hfields]
+  rw [hkernel]
 
 end Fermionic
 end SecondQuantization

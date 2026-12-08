@@ -5,6 +5,7 @@ import LeanCondensedMatter.Math.Combinatorics.Order.Stable
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
 import LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap
+import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.List.NodupEquivFin
 import Mathlib.Data.Fintype.EquivFin
@@ -1227,15 +1228,51 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     cases a with
     | inl e => fin_cases e <;> simp [block, pairedExternalEventBlock]
     | inr v => simp [block, pairedExternalEventBlock]
+  let lower (k : ℕ) := k + min k 2
+  have hlower : Monotone lower := fun _ _ h =>
+    Nat.add_le_add h (min_le_min_right 2 h)
+  have hrank_injective : Function.Injective (externalInsertionTimedEventRank (E := 1) (n := n)) :=
+    fun _ _ h => (finSumFinEquiv : ExternalInsertionTimedEvent 1 n ≃ Fin (2 + n)).injective
+      (Fin.ext h)
+  have hinterval (a : ExternalInsertionTimedEvent 1 n)
+      (x : ExternalInsertionTimedEvent 2 n) (hx : x ∈ block a) :
+      lower (externalInsertionTimedEventRank a) ≤ externalInsertionTimedEventRank x ∧
+        externalInsertionTimedEventRank x < lower (externalInsertionTimedEventRank a + 1) := by
+    cases a with
+    | inl e =>
+        fin_cases e
+        · change x ∈ [Sum.inl 0, Sum.inl 1] at hx
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+          rcases hx with rfl | rfl
+          · change 0 ≤ 0 ∧ 0 < 2
+            decide
+          · change 0 ≤ 1 ∧ 1 < 2
+            decide
+        · change x ∈ [Sum.inl 2, Sum.inl 3] at hx
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+          rcases hx with rfl | rfl
+          · change 2 ≤ 2 ∧ 2 < 4
+            decide
+          · change 2 ≤ 3 ∧ 3 < 4
+            decide
+    | inr v =>
+        have hx' : x = Sum.inr v := by simpa [block, pairedExternalEventBlock] using hx
+        subst x
+        change lower (2 + v.val) ≤ 4 + v.val ∧ 4 + v.val < lower (2 + v.val + 1)
+        dsimp only [lower]
+        omega
+  have hsep (a b : ExternalInsertionTimedEvent 1 n)
+      (hab : externalInsertionTimedEventRank a < externalInsertionTimedEventRank b)
+      (x y : ExternalInsertionTimedEvent 2 n) (hx : x ∈ block a) (hy : y ∈ block b) :
+      externalInsertionTimedEventRank x < externalInsertionTimedEventRank y :=
+    (hinterval a x hx).2.trans_le
+      ((hlower (Nat.succ_le_of_lt hab)).trans (hinterval b y hy).1)
   have hdisjoint (a b : ExternalInsertionTimedEvent 1 n) (hne : a ≠ b) :
       List.Disjoint (block a) (block b) := by
     intro x hx hy
-    cases a <;> cases b
-    case' inl.inl a b => fin_cases a <;> fin_cases b
-    case' inl.inr a b => fin_cases a
-    case' inr.inl a b => fin_cases b
-    all_goals simp_all [block, pairedExternalEventBlock]
-    all_goals aesop
+    rcases lt_or_gt_of_ne (fun h => hne (hrank_injective h)) with hab | hba
+    · exact (lt_irrefl _ (hsep a b hab x x hx hy))
+    · exact (lt_irrefl _ (hsep b a hba x x hy hx))
   have hwithin (a : ExternalInsertionTimedEvent 1 n) :
       (block a).Pairwise r₂ := by
     cases a with
@@ -1278,29 +1315,8 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     rw [htime a x hx, htime b y hy]
     rcases hab with hlt | ⟨heq, hrank⟩
     · exact Or.inl hlt
-    · refine Or.inr ⟨heq, ?_⟩
-      clear heq htime
-      cases a <;> cases b
-      case' inl.inl a b => fin_cases a <;> fin_cases b
-      case' inl.inr a b => fin_cases a
-      case' inr.inl a b => fin_cases b
-      all_goals
-        first
-        | change x ∈ [Sum.inl 0, Sum.inl 1] at hx
-        | change x ∈ [Sum.inl 2, Sum.inl 3] at hx
-        | change x ∈ [Sum.inr _] at hx
-      all_goals
-        first
-        | change y ∈ [Sum.inl 0, Sum.inl 1] at hy
-        | change y ∈ [Sum.inl 2, Sum.inl 3] at hy
-        | change y ∈ [Sum.inr _] at hy
-      all_goals simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hy
-      all_goals
-        first | subst x | (rcases hx with hx | hx) <;> subst x
-      all_goals
-        first | subst y | (rcases hy with hy | hy) <;> subst y
-      all_goals simp_all [externalInsertionTimedEventRank, -Fin.val_fin_le]
-      all_goals omega
+    · exact Or.inr ⟨heq,
+        (hsep a b (lt_of_le_of_ne hrank (fun h => hne (hrank_injective h))) x y hx hy).le⟩
   have hsorted : (source.flatMap block).Pairwise r₂ :=
     List.pairwise_flatMap.mpr
       ⟨fun a _ => hwithin a,
@@ -1371,6 +1387,69 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign_twoPoint
   simp only [Fin.sum_univ_two]
   by_cases h : τ < τ' <;> simp [h]
 
+
+/-! ## Time-labelled fields on mixed atomic legs -/
+
+open Combinatorics
+
+variable {Mode : Type*}
+
+/-- Time-labelled field carried by one canonical external-insertion leg. -/
+def orderedExternalInsertionLegField {E n : ℕ}
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ)
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    OrderedExternalInsertionLeg E n → TimedField Mode
+  | .inl e => ⟨externalTime e, externalLabel e⟩
+  | .inr leg => ⟨σ leg.1.1, Common.quarticLocalLeg (q leg.1.1) leg.2⟩
+
+/-- Mixed-time atomic field family obtained by reading the canonical leg represented at each mixed
+position. -/
+noncomputable def externalInsertionMixedTimeOrderedAtomicFieldFamily {E n : ℕ}
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ)
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
+    Fin (2 * (2 * n + E)) → TimedField Mode :=
+  fun p => orderedExternalInsertionLegField externalLabel externalTime q σ
+    (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ p)
+
+/-- Relabeling external and interaction slots preserves the concrete time-labelled field
+on each canonical atomic leg. The maps need not be order preserving: this identity
+concerns the identity of the field, not a permutation sign. -/
+theorem orderedExternalInsertionLegField_map
+    {E₁ E₂ m n : ℕ}
+    (fExternal : Fin (2 * E₁) → Fin (2 * E₂))
+    (fInteraction : Fin m → Fin n)
+    (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E₂) → ℝ)
+    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (leg : OrderedExternalInsertionLeg E₁ m) :
+    orderedExternalInsertionLegField
+        (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
+        (q ∘ fInteraction) (σ ∘ fInteraction) leg =
+      orderedExternalInsertionLegField externalLabel externalTime q σ
+        (orderedExternalInsertionLegMap fExternal fInteraction leg) := by
+  rcases leg with e | ⟨v, l⟩ <;> rfl
+
+/-- Relabeling the interaction slots together with their times and labels leaves
+the mixed-time field family unchanged when the interaction times are injective.
+The external-first tie convention still allows equal external and interaction times. -/
+theorem externalInsertionMixedTimeOrderedAtomicFieldFamily_perm_slots
+    {E n : ℕ} (externalLabel : Fin (2 * E) → FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ)
+    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ)
+    (hσ : Function.Injective σ) (p : Equiv.Perm (Fin n)) :
+    externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime
+        (q ∘ p.symm) (σ ∘ p.symm) =
+      externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel externalTime q σ := by
+  funext i
+  simp only [externalInsertionMixedTimeOrderedAtomicFieldFamily]
+  rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_perm_slots externalTime σ hσ p i]
+  cases externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ i with
+  | inl a => rfl
+  | inr pair =>
+      rcases pair with ⟨⟨v, hv⟩, l⟩
+      simp [orderedExternalInsertionLegMap, orderedExternalInsertionLegField]
 
 end Common
 end SecondQuantization

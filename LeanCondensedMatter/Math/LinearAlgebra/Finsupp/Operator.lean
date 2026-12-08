@@ -3,6 +3,7 @@ import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
 import Mathlib.Data.Finsupp.Pointwise
+import Mathlib.Data.Matrix.Basic
 
 set_option linter.style.header false
 
@@ -21,6 +22,23 @@ variable {R ι : Type*} [CommSemiring R]
 /-- Send the coordinate at `j` to the coordinate at `i`, annihilating the others. -/
 noncomputable abbrev matrixUnit (i j : ι) : (ι →₀ R) →ₗ[R] (ι →₀ R) :=
   (Finsupp.lsingle i).comp (Finsupp.lapply j)
+
+/-- Assemble site-dependent internal matrices using the canonical matrix units.
+The labels are supplied by the caller (for a block-diagonal representation,
+distinct site/internal labels must denote distinct modes). This linear construction
+does not select spin, orbital, or any particular internal dimension. -/
+noncomputable def siteMatrixLinear
+    {Site Internal : Type*} [Fintype Site] [Fintype Internal]
+    (label : Site → Internal → ι) :
+    (Site → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) where
+  toFun S := ∑ x : Site, ∑ a : Internal, ∑ b : Internal,
+    S x a b • matrixUnit (label x a) (label x b)
+  map_add' := by
+    intro S T
+    simp [add_smul, Finset.sum_add_distrib]
+  map_smul' := by
+    intro c S
+    simp [Finset.smul_sum, smul_smul, smul_eq_mul]
 
 /-- Every endomorphism of a finite free module is the sum of its matrix units
 weighted by its coordinate entries. -/
@@ -73,6 +91,24 @@ theorem diagonalOperator_injective :
   have hc := congrArg (fun A : (Config →₀ R) →ₗ[R] (Config →₀ R) =>
     A (Finsupp.single c 1) c) h
   simpa [diagonalOperator_apply] using hc
+
+/-- Project onto the modes belonging to one fiber of a site-label map.
+The mode type and the number of modes at each site need not be finite. -/
+noncomputable def fiberProjection {Site : Type*} [DecidableEq Site]
+    (siteOf : Config → Site) (x : Site) : (Config →₀ R) →ₗ[R] (Config →₀ R) :=
+  diagonalOperator (fun i => if siteOf i = x then 1 else 0)
+
+/-- A finite partition of the modes resolves the identity, even when the
+mode type itself is infinite. -/
+theorem sum_fiberProjection {Site : Type*} [Fintype Site] [DecidableEq Site]
+    (siteOf : Config → Site) :
+    (∑ x : Site, fiberProjection (R := R) siteOf x) = 1 := by
+  unfold fiberProjection
+  rw [← map_sum]
+  have h : (∑ x : Site, (fun i : Config => if siteOf i = x then (1 : R) else 0)) = 1 := by
+    funext i
+    simp [Finset.sum_apply]
+  rw [h, map_one]
 
 /-- A diagonal endomorphism of a finite free module is the weighted sum of its
 diagonal matrix units. -/

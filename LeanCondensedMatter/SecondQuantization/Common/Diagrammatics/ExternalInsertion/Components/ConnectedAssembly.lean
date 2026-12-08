@@ -211,30 +211,13 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlockFamily_injective
       layoutX.assembleDiagram (Finset.univ : Finset (Fin N)) FX =
         layoutY.assembleDiagram (Finset.univ : Finset (Fin N)) FY :=
     congrArg Subtype.val h
-  have hphysical :
-      (layoutX.assembleDiagram (Finset.univ : Finset (Fin N)) FX).externalBlockLayout
-          (layoutX.hasNoVacuumComponent_assembleDiagram
-            (Finset.univ : Finset (Fin N)) FX hX) anchor =
-        (layoutY.assembleDiagram (Finset.univ : Finset (Fin N)) FY).externalBlockLayout
-          (layoutY.hasNoVacuumComponent_assembleDiagram
-            (Finset.univ : Finset (Fin N)) FY hY) anchor := by
-      have transport {d e : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-          (Finset.univ : Finset (Fin N))} (hde : d = e)
-          (hd : HasNoVacuumComponent d.vertexGraph)
-          (he : HasNoVacuumComponent e.vertexGraph) :
-          d.externalBlockLayout hd anchor = e.externalBlockLayout he anchor := by
-        subst e
-        rfl
-      exact transport hdiagram _ _
-  have hlayout : layoutX = layoutY := by
-    calc
-      layoutX =
-          (layoutX.assembleDiagram (Finset.univ : Finset (Fin N)) FX).externalBlockLayout
-            (layoutX.hasNoVacuumComponent_assembleDiagram
-              (Finset.univ : Finset (Fin N)) FX hX) anchor :=
-        (layoutX.externalBlockLayout_assembleDiagram_eq FX hX anchor).symm
-      _ = _ := hphysical
-      _ = layoutY := layoutY.externalBlockLayout_assembleDiagram_eq FY hY anchor
+  have hphysical := congrArg
+    (fun d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
+      (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} =>
+        d.1.externalBlockLayout d.2 anchor) h
+  have hlayout : layoutX = layoutY :=
+    (layoutX.externalBlockLayout_assembleDiagram_eq FX hX anchor).symm.trans
+      (hphysical.trans (layoutY.externalBlockLayout_assembleDiagram_eq FY hY anchor))
   cases hlayout
   have hfam : FX = FY :=
     layoutX.assembleDiagram_injective (Finset.univ : Finset (Fin N)) hdiagram

@@ -25,6 +25,8 @@ Current representations and their extension ambiguity are supplied independently
 Heisenberg dynamics by `Analysis.ConservationLaw.SymmetricLocalizationAlgebra`.
 -/
 
+open scoped BigOperators
+
 namespace QuantumTheory
 namespace ConservationLaw
 
@@ -68,7 +70,8 @@ theorem heisenbergEvolution_symmetrizedProduct
 /-- Proper current component: the Heisenberg derivative of the symmetric
 position--observable dipole. Taking `m` to be a spin or orbital-angular-momentum
 component recovers the corresponding proper current of Shi et al. (2006)
-and Go et al. (arXiv:2407.00517).
+(https://doi.org/10.1103/PhysRevLett.96.076604) and Go et al.
+(https://arxiv.org/abs/2407.00517).
 
 This is a dipole derivative on a common associative operator algebra, not
 an assertion that the transported observable is conserved or that its local
@@ -105,6 +108,73 @@ theorem map_heisenbergEvolution
     (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) (h A : 𝒜) :
     L (heisenbergEvolution ℏ h A) = heisenbergEvolution ℏ (L h) (L A) := by
   simp only [heisenbergEvolution_apply, map_smul, LieHom.map_lie]
+
+section FiniteSites
+
+variable {Site : Type*}
+
+/-- Outgoing bond transport of an arbitrary observable, using the symmetric product
+of that observable with the charge-one bond current. For a partition by orthogonal
+site projections the bond generator uses only the corresponding hopping blocks.
+This is a chosen antisymmetric decomposition of the current influx of Go et al.,
+Phys. Rev. Research 2, 033401 (2020), Appendix F, Eq. (F6)
+(https://doi.org/10.1103/PhysRevResearch.2.033401).
+It is a conventional transport term, not the proper current or a unique local
+current density. A physical bond interpretation requires orthogonal self-adjoint
+site projections, a self-adjoint Hamiltonian and observable, and locality of the
+observable with respect to the projections. The algebraic definition needs none
+of these hypotheses. -/
+noncomputable def finiteBondTransport
+    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) : 𝒜 :=
+  LinearMap.symmetrizedProduct (K := ℂ)
+    (heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) m
+
+/-- Reversing the bond reverses its transported flux. -/
+theorem finiteBondTransport_swap
+    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) :
+    finiteBondTransport ℏ h m P y x = -finiteBondTransport ℏ h m P x y := by
+  unfold finiteBondTransport
+  rw [← neg_sub (P x * h * P y) (P y * h * P x), smul_neg]
+  exact ((LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip m).map_neg _
+
+/-- The sum of outgoing bond terms is the negative of the current influx
+in Go et al. (2020), Appendix F, Eq. (F6), with spin replaced by any observable.
+The partition hypothesis is only an algebraic resolution of the identity. -/
+theorem sum_finiteBondTransport_eq_neg_influx [Fintype Site]
+    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
+    (hP : ∑ y : Site, P y = 1) (x : Site) :
+    (∑ y : Site, finiteBondTransport ℏ h m P x y) =
+      -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h (P x)) m := by
+  classical
+  have hsum : (∑ y : Site, (P x * h * P y - P y * h * P x)) = P x * h - h * P x := by
+    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
+      hP, mul_one, one_mul]
+  have hneg : (∑ y : Site, heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) =
+      -heisenbergEvolution ℏ h (P x) := by
+    rw [← Finset.smul_sum, hsum, heisenbergEvolution_apply,
+      LieRing.of_associative_ring_bracket, ← smul_neg, neg_sub]
+  let F := (LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip m
+  change (∑ y : Site, F (heisenbergScale ℏ • (P x * h * P y - P y * h * P x))) =
+    -F (heisenbergEvolution ℏ h (P x))
+  rw [← map_sum, hneg, map_neg]
+
+/-- Exact finite-site continuity with a source: the algebraic extension of
+Go et al. (2020), Appendix F, Eqs. (F1), (F3), (F4) and (F6).
+If the site localizer commutes with the internal generator, the symmetric
+localization is ordinary multiplication. The source includes hopping-induced
+torque, not only onsite symmetry breaking. No geometric embedding, current
+uniqueness or orbital conservation is asserted. -/
+theorem heisenbergEvolution_localized_add_sum_bondTransport [Fintype Site]
+    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
+    (hP : ∑ y : Site, P y = 1) (x : Site) :
+    heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) (P x) m) +
+      ∑ y : Site, finiteBondTransport ℏ h m P x y =
+      LinearMap.symmetrizedProduct (K := ℂ) (P x) (heisenbergEvolution ℏ h m) := by
+  rw [heisenbergEvolution_symmetrizedProduct,
+    sum_finiteBondTransport_eq_neg_influx ℏ h m P hP x]
+  abel
+
+end FiniteSites
 
 section LocalizedTransport
 

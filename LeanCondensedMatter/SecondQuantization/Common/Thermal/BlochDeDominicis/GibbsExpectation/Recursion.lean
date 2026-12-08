@@ -50,10 +50,9 @@ theorem finiteGibbsExpectation_comp_eq_div_of_zetaCommutator (energy : Config �
   have hZ : Finsupp.tsumTrace (diagonalEvolution energy (-β)) ≠ 0 := by
     simpa only [tsumTrace_eq_traceFock] using
       traceFock_diagonalEvolution_ne_zero energy β
-  simpa only [tsumTrace_eq_traceFock, ← Module.End.mul_eq_comp] using
+  simpa only [tsumTrace_eq_traceFock] using
     normalizedTsumTrace_comp_eq_div_of_zetaCommutator energy β q1 ζ c1j C1 Cj
-      hC1 (by simpa only [← Module.End.one_eq_id] using hcomm)
-      Summable.of_finite Summable.of_finite hZ hne
+      hC1 hcomm Summable.of_finite Summable.of_finite hZ hne
 
 /-- The normalized peel identity, as an indexed `Finset.sum`. -/
 theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)
@@ -72,8 +71,8 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
         finiteGibbsExpectation energy β (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) /
           (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
     have h := tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1
-      (by simpa only [← Module.End.one_eq_id] using hcomm) Summable.of_finite Summable.of_finite
-    simp only [tsumTrace_eq_traceFock, ← Module.End.mul_eq_comp] at h
+      hcomm Summable.of_finite Summable.of_finite
+    simp only [tsumTrace_eq_traceFock] at h
     have hZ := traceFock_diagonalEvolution_ne_zero energy β
     have hne' : (1 : ℂ) - ζ ^ l.length * Complex.exp ((β * q1 : ℝ) : ℂ) ≠ 0 := by
       rwa [mul_comm β q1]

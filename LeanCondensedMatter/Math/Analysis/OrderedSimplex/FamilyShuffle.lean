@@ -36,19 +36,6 @@ def FamilySlotShuffleTo.timeAssignment {size : ι → ℕ} {total : ℕ}
     Fin (size i) → ℝ :=
   fun j => τ (shuffle.slotEquiv ⟨i, j⟩)
 
-@[simp]
-theorem FamilySlotShuffleTo.timeAssignment_apply {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) (τ : Fin total → ℝ)
-    (i : ι) (j : Fin (size i)) :
-    shuffle.timeAssignment τ i j = τ (shuffle.slotEquiv ⟨i, j⟩) :=
-  rfl
-
-/-- Coordinate restriction to one local block is continuous. -/
-private theorem FamilySlotShuffleTo.continuous_timeAssignment {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) (i : ι) :
-    Continuous (fun τ : Fin total → ℝ => shuffle.timeAssignment τ i) := by
-  exact continuous_pi fun j => continuous_apply (shuffle.slotEquiv ⟨i, j⟩)
-
 variable [Fintype ι]
 
 /-- Product of local integrands after embedding their coordinates into an arbitrary ambient total.
@@ -69,7 +56,7 @@ theorem FamilySlotShuffleTo.continuous_ambientIntegrand {size : ι → ℕ} {tot
     Continuous (shuffle.ambientIntegrand localIntegrand) := by
   unfold FamilySlotShuffleTo.ambientIntegrand
   exact continuous_finsetProd _ fun i _ =>
-    (hlocal i).comp (shuffle.continuous_timeAssignment i)
+    (hlocal i).comp (continuous_pi fun j => continuous_apply (shuffle.slotEquiv ⟨i, j⟩))
 
 /-- A finite product of measurable locally bounded local integrands remains measurable locally
 bounded after embedding their coordinates by an arbitrary-total family shuffle. -/
