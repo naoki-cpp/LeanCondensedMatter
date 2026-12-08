@@ -796,14 +796,16 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
       (d.restrictComponent C).pairing.transport
         (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm =
       (F B).pairing := by
-    let k := finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-    apply PairingOn.ext
-    apply Equiv.ext
+    let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
+        Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2)) :=
+      finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
+    suffices h : ∀ i : Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2)),
+        (d.restrictComponent C).pairing.partner (k.symm i) =
+          k.symm ((F B).pairing.partner i) by
+      exact PairingOn.ext (Equiv.ext fun i =>
+        (PairingOn.transport_partner (d.restrictComponent C).pairing k.symm i).trans
+          ((congrArg k (h i)).trans (k.apply_symm_apply _)))
     intro i
-    change ((d.restrictComponent C).pairing.transport k.symm).partner i =
-      (F B).pairing.partner i
-    apply k.symm.injective
-    rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
     apply (d.componentBlockLegEquiv C).symm.injective
     apply Subtype.ext
     change d.componentDiagramLeg C ((d.restrictComponent C).pairing.partner (k.symm i)) =

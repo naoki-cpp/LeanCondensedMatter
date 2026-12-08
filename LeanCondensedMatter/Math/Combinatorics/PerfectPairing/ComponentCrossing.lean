@@ -56,7 +56,6 @@ theorem PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCo
       (∑ p : P B, ∑ q : P C, if position C q < position B p then 1 else 0) % 2 := by
   simp only [PairingOn.componentGeometricCrossingCount, PairingOn.componentCrossingCount,
     Fintype.sum_prod_type]
-  rw [sum_sum_crosses_oriented_add]
   exact pairing.sum_geometricCrossings_mod_two_eq_positionInversions
     (fun p => e ⟨B, p⟩) (fun q => e ⟨C, q⟩)
     (fun _ _ h => hBC (congrArg Sigma.fst (e.injective h)))

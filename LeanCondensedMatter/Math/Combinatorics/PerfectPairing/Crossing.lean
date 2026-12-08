@@ -138,10 +138,9 @@ theorem PairingOn.crossingCount_eq_of_partnerEquiv_strictMono
       (pairEquiv pr).1 = (e pr.1.1, e pr.1.2) :=
     source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono
       target e hpartner hmono pr
-  rw [target.crossingCount_eq_sum_crosses, Fintype.sum_prod_type]
+  rw [target.crossingCount_eq_sum_sum_crosses_of_equiv pairEquiv]
   exact (source.sum_sum_crosses_map_eq_crossingCount e hmono
-    (fun p : target.NormalizedPair => p.1) pairEquiv.symm
-    (fun p => by simpa only [Equiv.apply_symm_apply] using hpair (pairEquiv.symm p))).symm
+    (fun p => (pairEquiv p).1) (Equiv.refl _) hpair).symm
 
 /-- The number of pairs crossing `firstPair`. -/
 def Pairing.crossingsWithFirstPair {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=

@@ -83,9 +83,9 @@ private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
     have hpos (s t : Fin 2) : e ⟨k, s⟩ < e ⟨l, t⟩ :=
       (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
     have hf (i : Fin n) (s : Fin 2) : f ⟨i, s⟩ = blockPos τ (i, s) := rfl
-    simp only [familyBlockDisagreementCount, Fin.sum_univ_two, hpos, ite_true,
-      hf, pairEndpointInversionCount, blockPair]
-    ac_rfl
+    simp only [familyBlockDisagreementCount, hpos, ite_true, hf,
+      pairEndpointInversionCount_eq_sum, Fin.sum_univ_two,
+      pairEndpointAt_zero, pairEndpointAt_one, blockPair]
   rw [hsign]
   simp_rw [hdiag]
   rw [show (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, familyBlockDisagreementCount e f k l) =

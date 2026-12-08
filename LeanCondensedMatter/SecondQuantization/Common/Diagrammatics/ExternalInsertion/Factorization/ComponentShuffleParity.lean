@@ -106,14 +106,20 @@ theorem ExternalInsertionDiagram.componentLegShuffle_orderedBlockInversionCount_
     d.componentLegShuffle.orderedBlockInversionCount blockOrder % 2 =
       d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 := by
   classical
-  let e (B : d.vertexGraph.componentPartition.parts) :=
+  let e (B : d.vertexGraph.componentPartition.parts) :
+      (Fin (2 * d.externalPairCount B) ⊕ (Σ _ : ↥(interactionSector B.1), Fin 4)) ≃
+        Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) :=
     (Equiv.sumCongr (Equiv.refl (Fin (2 * d.externalPairCount B)))
       (Equiv.sigmaEquivProd (↥(interactionSector B.1)) (Fin 4))).trans
       (externalInsertionLegEquiv (d.externalPairCount B) (interactionSector B.1)).symm
-  refine d.componentLegShuffle.orderedBlockInversionCount_modEq_of_even_fibers
+  have heven : 2 ∣ Fintype.card (Fin 4) := by decide
+  refine FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
+    (ι := ↥d.vertexGraph.componentPartition.parts)
+    (size := fun B => 2 * (2 * (interactionSector B.1).card + d.externalPairCount B))
+    (ext := fun B => 2 * d.externalPairCount B)
     (V := fun B => ↥(interactionSector B.1)) (L := fun _ _ => Fin 4)
-    d.componentExternalShuffle blockOrder e (fun _ _ => by decide)
-    (fun B v => d.ambientInteractionVertex B v) ?_ ?_ ?_
+    (κ := ↥S) d.componentLegShuffle d.componentExternalShuffle blockOrder e
+    (fun _ _ => heven) (fun B v => d.ambientInteractionVertex B v) ?_ ?_ ?_
   · intro B C _ p q
     change d.componentLegPosition C (.inl q) < d.componentLegPosition B (.inl p) ↔ _
     simp only [d.componentLegPosition_external, d.componentExternalShuffle_slotEquiv_apply,
