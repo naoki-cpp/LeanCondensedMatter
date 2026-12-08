@@ -62,13 +62,15 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
               .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) := by
   unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
   rw [← mul_sub]
-  congr 1
+  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   rw [finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
     v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
     (fun p : ℝ => (p : ℂ) * polarFourierZerothAngularKernel (p * radius / hbar))
     (Complex.continuous_ofReal.mul
       (continuous_polarFourierZerothAngularKernel.comp (by fun_prop)))]
-  congr 1 <;> apply intervalIntegral.integral_congr <;> intro p _ <;> ring
+  apply intervalIntegral.integral_congr
+  intro p _
+  ring
 
 /-- General K0 spectral-gap bridge. This reduces an *actual finite*
 current integral to the physical scalar Green difference, assuming
@@ -216,6 +218,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
   ring
 
 
+set_option maxHeartbeats 800000 in
+-- The finite-cutoff Hessian and resolvent integral comparison needs extra elaboration budget.
 /-- **Physical traceless K2 current = radial Green Hessian.**
 At any finite momentum cutoff and nonzero external broadening, the
 retarded/advanced spectral-gap-multiplied difference of the two
@@ -291,7 +295,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
               ((p : ℂ) ^ 3 * k2 p * (invR p - invA p)) := by
             unfold finiteCutoffContinuumBornDysonRASpectralGap
             rw [hk2]
-            congr 1
+            apply congrArg (fun z : ℂ => measure * z)
             apply intervalIntegral.integral_congr
             intro p _
             exact hkernel p
@@ -392,6 +396,8 @@ private theorem gaussianCrossed_radialRAProduct_eq_realLorentzian
       push_cast
       ring
 
+set_option maxHeartbeats 800000 in
+-- The explicit finite-cutoff Lorentzian integral comparison needs extra elaboration budget.
 /-- The *physical* finite-broadening Gaussian-crossed K2 current is a
 nonconstant Bessel-weighted **real Lorentzian radial integral**. The
 effective center and width retain the actual cutoff-dependent Born-Dyson
@@ -434,7 +440,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
     _ = measure * ∫ p in (0 : ℝ)..pMax,
         (2 * (v : ℂ) ^ 2 * factor) * kernel p := by
           rw [hdiag]
-          congr 1
+          apply congrArg (fun z : ℂ => measure * z)
           apply intervalIntegral.integral_congr
           intro p _
           dsimp only
