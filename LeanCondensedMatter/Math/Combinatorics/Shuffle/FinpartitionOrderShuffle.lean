@@ -326,7 +326,10 @@ private theorem pow_crossingCount_assemblePairing [LinearOrder α]
     · rw [ite_eq_left h, ite_eq_left h, shuffleOfIncreasingOrder_blockInversionCount
         s π BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2]
       change (∑ x : ↥BC.1.1, ∑ y : ↥BC.2.1, if y.1 < x.1 then (1 : ℕ) else 0) = _
-      simp only [Finset.sum_coe_sort]
+      rw [← Finset.sum_coe_sort BC.1.1
+        (fun x => ∑ y ∈ BC.2.1, if y < x then (1 : ℕ) else 0)]
+      exact Finset.sum_congr rfl fun x _ =>
+        Finset.sum_coe_sort BC.2.1 (fun y => if y < x.1 then (1 : ℕ) else 0)
     · simp [h]
   rw [hsum] at hi
   change ζ ^ P.crossingCount = _
@@ -395,6 +398,7 @@ theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
     simp_rw [Finset.prod_coe_sort]
     change partitionProduct w π = _
     rw [partitionProduct_bind, ← Finset.univ_eq_attach]
+    rfl
   have h := (pow_crossingCount_assemblePairing ζ hζ π F).symm.trans
     ((congrArg (fun P : PairingOn ↥s => ζ ^ P.crossingCount)
       (assemblePairing_bind σ Q F)).trans
