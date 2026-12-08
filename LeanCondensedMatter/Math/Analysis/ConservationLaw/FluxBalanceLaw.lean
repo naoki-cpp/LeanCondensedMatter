@@ -79,6 +79,20 @@ theorem evolution_eq_zero_of_differential_eq_zero_of_source_eq_zero
     δ (Q f) = 0 := by
   rw [B.evolution_eq_source_of_differential_eq_zero hf, hsource]
 
+/-- A source that depends only on differential test data can be absorbed into transport.
+The resulting source-free balance is intrinsic: no extension to all one-forms is chosen. -/
+def absorbSource
+    {δ : Obs →ₗ[𝕜] Obs} {Q : Test →ₗ[𝕜] Obs}
+    {d : Test →ₗ[𝕜] OneForm}
+    (B : FluxBalanceLaw δ Q d)
+    (hsource : Function.FactorsThrough B.source d) : FluxBalanceLaw δ Q d where
+  transport := δ.comp Q
+  transport_depends := by
+    rw [B.balance]
+    exact fun f g hfg => congrArg₂ (· + ·) (B.transport_depends hfg) (hsource hfg)
+  source := 0
+  balance := by rw [add_zero]
+
 /-- Source-free transport is unique as a linear map for fixed evolution and localized quantity,
 even when the differential test spaces and maps differ. -/
 theorem sourceFreeFlux_unique
@@ -132,6 +146,17 @@ No locality or uniqueness claim is bundled into this structure. -/
 abbrev DifferentialCurrentRepresentation
     (d : Test →ₗ[𝕜] OneForm) (Φ : Test →ₗ[𝕜] Obs) :=
   {J : OneForm →ₗ[𝕜] Obs // Φ = J.comp d}
+
+/-- Combining transport and source representations gives a representation of the total
+evolution, i.e. a source-free current on exact differential data. -/
+def FluxBalanceLaw.totalCurrentRepresentation
+    {δ : Obs →ₗ[𝕜] Obs} {Q : Test →ₗ[𝕜] Obs}
+    {d : Test →ₗ[𝕜] OneForm}
+    (B : FluxBalanceLaw δ Q d)
+    (J : DifferentialCurrentRepresentation d B.transport)
+    (P : DifferentialCurrentRepresentation d B.source) :
+    DifferentialCurrentRepresentation d (δ.comp Q) :=
+  ⟨J.val + P.val, by rw [B.balance, J.property, P.property, LinearMap.add_comp]⟩
 
 /-- A transport functional has a local current-density representation relative to a supplied
 bilinear pairing when one density `j` represents `Φ` through `d`. The concrete model
