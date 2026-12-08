@@ -64,7 +64,7 @@ theorem boundedOrbitalMatrix_selfAdjoint (A : OrbitalMatrix)
     (hA : A.IsHermitian) :
     IsSelfAdjoint (boundedOrbitalMatrix A) := by
   rw [boundedOrbitalMatrix_eq_sum]
-  exact isSelfAdjoint_sum_boundedOneBodyOperator (Finsupp.matrixUnit id A) hA
+  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit id A hA
 
 /-- Explicit two-site Hamiltonian is Hermitian for real hopping and splitting. -/
 theorem orbitalHamiltonian_isHermitian (Δ hoppingStrength : ℝ) :
