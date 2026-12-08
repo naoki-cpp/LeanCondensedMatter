@@ -69,8 +69,8 @@ theorem operatorIntervalIntegral_smul (c : ℂ)
   simp only [matrixCoeffLinear_apply, smul_eq_mul, matrixCoeff_operatorIntervalIntegral]
   exact intervalIntegral.integral_const_mul _ _
 
-/-- **Left-composition with a fixed operator commutes with `operatorIntervalIntegral`**:
-`L ∘ (∫ F) = ∫ (L ∘ F)`, given interval-integrability of every matrix coefficient `F` contributes.
+/-- **Left multiplication by a fixed operator commutes with `operatorIntervalIntegral`**:
+`L (∫ F) = ∫ (L F)`, given interval-integrability of every matrix coefficient `F` contributes.
 Both sides reduce, via `matrixCoeff_comp`/`matrixCoeff_operatorIntervalIntegral`, to the same
 `∑ k, matrixCoeff L m k * ∫ σ, matrixCoeff (F σ) k n` vs. `∫ σ, ∑ k, matrixCoeff L m k *
 matrixCoeff (F σ) k n` — the finite-sum/integral interchange `intervalIntegral.integral_finsetSum`
@@ -81,7 +81,7 @@ theorem comp_operatorIntervalIntegral (L : AlgebraicFock Config →ₗ[ℂ] Alge
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ)
     (hF : ∀ (k n : Config), IntervalIntegrable (fun σ => matrixCoeff (F σ) k n)
       MeasureTheory.volume a b) :
-    L.comp (operatorIntervalIntegral F a b) = operatorIntervalIntegral (fun σ => L.comp (F σ)) a b
+    L * operatorIntervalIntegral F a b = operatorIntervalIntegral (fun σ => L * F σ) a b
     := by
   apply matrixCoeff_ext
   intro m n

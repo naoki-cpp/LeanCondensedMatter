@@ -89,8 +89,7 @@ theorem bloch_de_dominicis (data : ExpectationPairingRecursion Operator s) :
             ∏ pr ∈ pairing.pairs, data.pairValue (C pr.1) (C pr.2) := by
   intro n C hC
   have hζ : (s.zetaInt : ℂ) * (s.zetaInt : ℂ) = 1 := by
-    have h := zetaInt_pow_eq_of_mod_two_eq s (a := 2) (b := 0) (by omega)
-    simpa [pow_two] using h
+    exact_mod_cast s.zeta_sq
   have h := moment_eq_pairing_sum_of_first_pair_recursion
     (s.zetaInt : ℂ) hζ
     (fun n C => data.expectation (List.ofFn C))

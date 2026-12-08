@@ -78,8 +78,7 @@ theorem completedCoordinateProjection_tsum_diagonalTerm
         (completedHilbertBasis (Config := Config)).diagonalTerm a c) A) :
     (∑' c : {c : Config // P c},
       (completedHilbertBasis (Config := Config)).diagonalTerm a c.val) =
-      (completedCoordinateProjection P).comp
-        (A.comp (completedCoordinateProjection P)) := by
+      completedCoordinateProjection P * (A * completedCoordinateProjection P) := by
   classical
   let b := completedHilbertBasis (Config := Config)
   let Q := completedCoordinateProjection P
@@ -118,7 +117,7 @@ theorem completedCoordinateProjection_tsum_diagonalTerm
       HasSum (fun c : {c : Config // P c} => b.diagonalTerm a c.val) (L A) :=
     (hasSum_subtype_iff_indicator (s := {c : Config | P c})
       (f := b.diagonalTerm a)).2 hindicator
-  have hL : L A = Q.comp (A.comp Q) := by
+  have hL : L A = Q * (A * Q) := by
     apply ContinuousLinearMap.ext
     intro ψ
     change Q (A (Q ψ)) = Q (A (Q ψ))

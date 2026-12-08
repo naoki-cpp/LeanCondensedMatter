@@ -10,8 +10,7 @@ set_option linter.style.header false
 Imaginary-time ordering of a pair of operators at (generally distinct) imaginary times is generic
 over the occupation-state type. It does not depend on `imaginaryTimeEvolve`, or on which concrete
 occupation-state type the operators act on — it orders whatever two already-time-labelled
-`AlgebraicFock Config` endomorphisms it is given, using only `LinearMap.comp` and scalar
-multiplication.
+`AlgebraicFock Config` endomorphisms it is given, using only operator multiplication and scalar actions.
 
 `timeOrderedProduct s A B τA τB` takes the exchange sign from the quantum statistics
 `s : Statistics` directly. This keeps the public API on the physically meaningful statistics
@@ -47,25 +46,25 @@ imaginary times `τ_A`, `τ_B`: the later time acts first (leftmost), with excha
 noncomputable def timeOrderedProduct {Config : Type*} (s : Statistics)
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τA τB : ℝ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=
-  if τB < τA then A.comp B
-  else if τA < τB then (s.zetaInt : ℂ) • (B.comp A)
-  else (2⁻¹ : ℂ) • (A.comp B + (s.zetaInt : ℂ) • (B.comp A))
+  if τB < τA then A * B
+  else if τA < τB then (s.zetaInt : ℂ) • (B * A)
+  else (2⁻¹ : ℂ) • (A * B + (s.zetaInt : ℂ) • (B * A))
 
 theorem timeOrderedProduct_of_gt {Config : Type*} (s : Statistics)
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) {τA τB : ℝ} (h : τB < τA) :
-    timeOrderedProduct s A B τA τB = A.comp B := by
+    timeOrderedProduct s A B τA τB = A * B := by
   rw [timeOrderedProduct, ite_eq_left h]
 
 theorem timeOrderedProduct_of_lt {Config : Type*} (s : Statistics)
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) {τA τB : ℝ} (h : τA < τB) :
-    timeOrderedProduct s A B τA τB = (s.zetaInt : ℂ) • (B.comp A) := by
+    timeOrderedProduct s A B τA τB = (s.zetaInt : ℂ) • (B * A) := by
   rw [timeOrderedProduct, ite_eq_right (not_lt.2 h.le), ite_eq_left h]
 
 @[simp]
 theorem timeOrderedProduct_self_time {Config : Type*} (s : Statistics)
     (A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
     timeOrderedProduct s A B τ τ =
-      (2⁻¹ : ℂ) • (A.comp B + (s.zetaInt : ℂ) • (B.comp A)) := by
+      (2⁻¹ : ℂ) • (A * B + (s.zetaInt : ℂ) • (B * A)) := by
   rw [timeOrderedProduct, ite_eq_right (lt_irrefl τ), ite_eq_right (lt_irrefl τ)]
 
 /-- **Swapping the pair of operators (with their times) and multiplying by the exchange sign

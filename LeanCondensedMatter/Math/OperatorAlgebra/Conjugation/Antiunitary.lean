@@ -25,15 +25,12 @@ noncomputable def conjugateOperator : (H →L[ℂ] H) ≃L⋆[ℂ] (H →L[ℂ] 
   Θ.toContinuousLinearEquiv.arrowCongrSL Θ.toContinuousLinearEquiv
 
 @[simp]
-theorem conjugateOperator_apply (A : H →L[ℂ] H) (x : H) :
-    Θ.conjugateOperator A x = Θ (A (Θ.symm x)) := rfl
-
-@[simp]
 theorem conjugateOperator_mul (A B : H →L[ℂ] H) :
     Θ.conjugateOperator (A * B) =
       Θ.conjugateOperator A * Θ.conjugateOperator B := by
   ext x
-  simp [conjugateOperator_apply]
+  change Θ (A (B (Θ.symm x))) = Θ (A (Θ.symm (Θ (B (Θ.symm x)))))
+  rw [Θ.symm_apply_apply]
 
 /-- Antiunitary conjugation commutes with bounded-operator exponentiation
 on any complete complex inner-product space. -/
