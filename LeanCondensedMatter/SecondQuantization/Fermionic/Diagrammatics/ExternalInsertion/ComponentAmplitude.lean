@@ -60,45 +60,30 @@ private theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_eq_ext
     FamilySlotShuffleTo.castTotalEquiv
       (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
       (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle
-  change (((Equiv.Perm.sign
-    (fixedShuffle.ambientRelabel
-      (d.componentMixedPositionShuffle externalTime σ)) : ℤ) : ℂ)) = _
-  rw [FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
-    fixedShuffle (d.componentMixedPositionShuffle externalTime σ) blockOrder]
-  simp only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
-    Int.cast_pow, Int.cast_neg, Int.cast_one]
-  rw [pow_add]
-  unfold componentExternalOrderSign
   have hfixed :=
     d.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external blockOrder
   change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
     d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 at hfixed
   let mixedShuffle := d.componentMixedPositionShuffle externalTime σ
-  have hmixed : (d.pairingInMixedOrder externalTime σ).interComponentCrossingCount
-      (d.componentMixedPairEquiv externalTime σ) % 2 =
-        mixedShuffle.orderedBlockInversionCount blockOrder % 2 := by
-    refine (PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
-      (d.pairingInMixedOrder externalTime σ)
-      (d.componentMixedPairEquiv externalTime σ)
-      (fun B =>
-        ((d.componentOrderedDiagram B).pairingInMixedOrder
-          (d.componentExternalTime externalTime B)
-          (d.componentInteractionTime σ B)).pairEndpointEquiv)
-      (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
-      (fun B p => Or.inl (by
-        apply Prod.ext <;>
-          simp [mixedShuffle, ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
-            PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
-            d.componentMixedPairEquiv_apply externalTime σ]))
-      blockOrder blockOrder.injective).trans ?_
-    congr 1
-    unfold FamilySlotShuffleTo.orderedBlockInversionCount
-    apply Finset.sum_congr rfl
-    intro BC hBC
-    rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
-  rw [pow_eq_pow_of_modEq (n := 2) hfixed (show (-1 : ℂ) ^ 2 = 1 by norm_num)]
-  rw [pow_eq_pow_of_modEq (n := 2) hmixed.symm (show (-1 : ℂ) ^ 2 = 1 by norm_num)]
-  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
+  have hsign := PairingOn.ambientRelabel_sign_eq_fixed_mul_interComponentCrossings
+    fixedShuffle mixedShuffle blockOrder
+    (d.componentExternalShuffle.orderedBlockInversionCount blockOrder) hfixed
+    (d.pairingInMixedOrder externalTime σ)
+    (d.componentMixedPairEquiv externalTime σ)
+    (fun B =>
+      ((d.componentOrderedDiagram B).pairingInMixedOrder
+        (d.componentExternalTime externalTime B)
+        (d.componentInteractionTime σ B)).pairEndpointEquiv)
+    (fun B p => Or.inl (by
+      apply Prod.ext <;>
+        simp [mixedShuffle, ExternalInsertionDiagram.componentMixedPositionShuffle_slotEquiv_apply,
+          PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
+          d.componentMixedPairEquiv_apply externalTime σ]))
+  change (((Equiv.Perm.sign (fixedShuffle.ambientRelabel mixedShuffle) : ℤ) : ℂ)) = _
+  rw [hsign]
+  simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+    Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
+    componentExternalOrderSign, Common.Statistics.zetaInt_fermion]
 
 variable [LinearOrder Mode] [Fintype Mode]
 
