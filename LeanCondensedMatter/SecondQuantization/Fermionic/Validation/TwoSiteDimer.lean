@@ -44,14 +44,14 @@ theorem twoSiteDimerHopping_hasHermitianAmplitudes (t : ℂ) :
 ` t |1⟩⟨0| + star t |0⟩⟨1| ` on the finite Fock space. -/
 noncomputable def twoSiteDimerHamiltonian (t : ℂ) :
     TwoSiteHilbertFock →L[ℂ] TwoSiteHilbertFock :=
-  t • boundedDgammaMatrixUnit 1 0 +
-    star t • boundedDgammaMatrixUnit 0 1
+  t • boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +
+    star t • boundedOneBodyOperator (Finsupp.matrixUnit 0 1)
 
 /-- The bounded dimer Hamiltonian uses exactly the amplitudes stored by the hopping model. -/
 theorem twoSiteDimerHamiltonian_eq_hoppingAmplitudes (t : ℂ) :
     twoSiteDimerHamiltonian t =
-      (twoSiteDimerHopping t).amplitude 1 0 • boundedDgammaMatrixUnit 1 0 +
-        (twoSiteDimerHopping t).amplitude 0 1 • boundedDgammaMatrixUnit 0 1 := by
+      (twoSiteDimerHopping t).amplitude 1 0 • boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +
+        (twoSiteDimerHopping t).amplitude 0 1 • boundedOneBodyOperator (Finsupp.matrixUnit 0 1) := by
   simp [twoSiteDimerHamiltonian, LocallyFiniteOperator.amplitude, twoSiteDimerHopping]
 
 /-- Conjugate hopping amplitudes make the bounded dimer Hamiltonian self-adjoint. -/
