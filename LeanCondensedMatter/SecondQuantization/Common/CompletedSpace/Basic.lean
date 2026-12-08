@@ -163,8 +163,8 @@ theorem completedProduct_comp_algebraicToCompleted_of_core
     (T U : CompletedFock Config →L[ℂ] CompletedFock Config)
     (hT : T.toLinearMap.comp algebraicToCompleted = algebraicToCompleted.comp A)
     (hU : U.toLinearMap.comp algebraicToCompleted = algebraicToCompleted.comp B) :
-    (T.comp U).toLinearMap.comp algebraicToCompleted =
-      algebraicToCompleted.comp (A.comp B) := by
+    (T * U).toLinearMap.comp algebraicToCompleted =
+      algebraicToCompleted.comp (A * B) := by
   apply LinearMap.ext
   intro x
   change T (U (algebraicToCompleted x)) = algebraicToCompleted (A (B x))

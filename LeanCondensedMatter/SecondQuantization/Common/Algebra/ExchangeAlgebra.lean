@@ -36,16 +36,15 @@ class ExchangeAlgebra (s : Statistics) (Mode Config : Type*) [DecidableEq Mode] 
 
 variable {s : Statistics} {Mode Config : Type*} [DecidableEq Mode] [ExchangeAlgebra s Mode Config]
 
-/-- Generic reordering `a_i a_i† = id + ζ a_i† a_i`. -/
+/-- Generic reordering `a_i a_i† = 1 + ζ a_i† a_i`. -/
 theorem annihilate_comp_create_self (i : Mode) :
-    (ExchangeAlgebra.annihilate (s := s) (Config := Config) i).comp
-        (ExchangeAlgebra.create (s := s) (Config := Config) i) =
-      (LinearMap.id : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) +
-        (s.zetaInt : ℂ) • ((ExchangeAlgebra.create (s := s) (Config := Config) i).comp
-          (ExchangeAlgebra.annihilate (s := s) (Config := Config) i)) := by
+    ExchangeAlgebra.annihilate (s := s) (Config := Config) i *
+        ExchangeAlgebra.create (s := s) (Config := Config) i =
+      1 + (s.zetaInt : ℂ) • (ExchangeAlgebra.create (s := s) (Config := Config) i *
+        ExchangeAlgebra.annihilate (s := s) (Config := Config) i) := by
   have hcomm := ExchangeAlgebra.annihilate_create (s := s) (Config := Config) i i
   simp only [exchangeCommutator, ScalarExchange.zetaCommutator_eq] at hcomm
-  simpa [Module.End.mul_eq_comp] using (sub_eq_iff_eq_add.mp hcomm)
+  simpa [Module.End.one_eq_id] using (sub_eq_iff_eq_add.mp hcomm)
 
 end Common
 end SecondQuantization
