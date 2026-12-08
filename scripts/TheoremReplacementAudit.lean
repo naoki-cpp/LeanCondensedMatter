@@ -38,7 +38,16 @@ structure AuditEntry where
 private def maxReplacementCandidatesPerTarget : Nat := 4
 
 /-- Bound the extra proof search for each target; proof dependencies remain unbounded. -/
-private def maxMathlibDiscoveryProbesPerTarget : Nat := 3
+private def defaultMathlibDiscoveryProbesPerTarget : Nat := 3
+
+private def mathlibDiscoveryProbeLimit (upgrade : Bool) : CommandElabM Nat := do
+  if !upgrade then return defaultMathlibDiscoveryProbesPerTarget
+  let some value ← IO.getEnv "MATHLIB_AUDIT_PROBES" | return 20
+  let some limit := value.toNat? |
+    throwError "MATHLIB_AUDIT_PROBES must be an integer between 1 and 100."
+  unless 1 ≤ limit && limit ≤ 100 do
+    throwError "MATHLIB_AUDIT_PROBES must be between 1 and 100."
+  return limit
 
 private def projectModule? (moduleName : Name) : Bool :=
   moduleName.toString.startsWith "LeanCondensedMatter"
@@ -229,14 +238,14 @@ If any needed prefix member is excluded, rescan with the actual exclusions.
 Otherwise the prefix is exactly the result of the original bounded selection. -/
 private def selectCachedDiscovered (cache : DiscoveryCache) (target : PreparedCandidate)
     (coarse : Bool) (excluded : NameSet) (candidates : Array PreparedCandidate)
-    (limit : Nat) (accept : PreparedCandidate → Bool) :
+    (capacity limit : Nat) (accept : PreparedCandidate → Bool) :
     Array PreparedCandidate × DiscoveryCache := Id.run do
   let key := (coarse, discoveryExactKey target, target.binderCount)
   let (ranked, cache) := match cache.get? key with
     | some ranked => (ranked, cache)
     | none =>
       let ranked := selectBestDiscovered target NameSet.empty candidates
-        maxMathlibDiscoveryProbesPerTarget accept
+        capacity accept
       (ranked, cache.insert key ranked)
   let selected := ranked.extract 0 limit
   if selected.any (fun candidate => excluded.contains candidate.candidate.name) then
@@ -247,7 +256,7 @@ private def selectCachedDiscovered (cache : DiscoveryCache) (target : PreparedCa
 Exact fingerprints are preferred, and the broad fallback is only probed when slots remain.
 Direct proof dependencies are excluded because they are probed separately below. -/
 private def discoverMathlibCandidates (index : MathlibDiscoveryIndex) (cache : DiscoveryCache)
-    (target : PreparedCandidate) (directDependencies : Array Name) :
+    (target : PreparedCandidate) (directDependencies : Array Name) (probeLimit : Nat) :
     Array PreparedCandidate × Nat × DiscoveryCache := Id.run do
   unless target.resultHead.isSome && target.argumentHeads.any Option.isSome do
     return (#[], 0, cache)
@@ -260,11 +269,11 @@ private def discoverMathlibCandidates (index : MathlibDiscoveryIndex) (cache : D
   let shapeMatches := if coarseKey.isSome then coarseCandidates.size else exactCandidates.size
   let excluded := directDependencies.foldl (init := NameSet.empty) fun names name => names.insert name
   let (selectedExact, cache) := selectCachedDiscovered cache target false excluded exactCandidates
-    maxMathlibDiscoveryProbesPerTarget (fun _ => true)
-  let slots := maxMathlibDiscoveryProbesPerTarget - selectedExact.size
+    probeLimit probeLimit (fun _ => true)
+  let slots := probeLimit - selectedExact.size
   if slots == 0 then return (selectedExact, shapeMatches, cache)
   let (selectedCoarse, cache) := selectCachedDiscovered cache target true excluded coarseCandidates
-    slots (fun candidate => discoveryExactKey candidate != exactKey)
+    probeLimit slots (fun candidate => discoveryExactKey candidate != exactKey)
   return (selectedExact ++ selectedCoarse, shapeMatches, cache)
 
 private def compatibleResultShape (source target : PreparedCandidate) : Bool :=
@@ -371,7 +380,7 @@ private def auditTarget
 
 private def collectAuditEntries
     (prepared : Array PreparedCandidate) (mathlibIndex : MathlibDiscoveryIndex)
-    (baseline : Option MathlibBaseline) : CommandElabM (Array AuditEntry) := do
+    (baseline : Option MathlibBaseline) (probeLimit : Nat) : CommandElabM (Array AuditEntry) := do
   let env ← getEnv
   let byName : NameMap PreparedCandidate :=
     prepared.foldl (init := {}) fun map candidate => map.insert candidate.candidate.name candidate
@@ -390,7 +399,7 @@ private def collectAuditEntries
       let source ← theoremCandidate? env name
       if inMathlibUpgrade baseline source then some (prepareCandidate source) else none
     let (discovered, shapeMatches, updatedCache) :=
-      discoverMathlibCandidates mathlibIndex discoveryCache target mathlibDependencyNames
+      discoverMathlibCandidates mathlibIndex discoveryCache target mathlibDependencyNames probeLimit
     discoveryCache := updatedCache
     let mathlibSources := mathlibDependencySources ++ discovered
     let verificationStart ← IO.monoMsNow
@@ -464,7 +473,9 @@ run_cmd do
     | some path => some <$> readMathlibBaseline path
   let mathlibIndex ← collectMathlibDiscoveryIndex baseline
   let indexed ← IO.monoMsNow
-  let entries ← collectAuditEntries prepared mathlibIndex baseline
+  let probeLimit ← mathlibDiscoveryProbeLimit baseline.isSome
+  logInfo m!"Mathlib structural discovery probe limit per target: {probeLimit}."
+  let entries ← collectAuditEntries prepared mathlibIndex baseline probeLimit
   let analyzed ← IO.monoMsNow
   logInfo m!"Replacement audit: {count} project candidates in {collected - start} ms; Mathlib index {indexed - collected} ms; probing {analyzed - indexed} ms."
   let totalProjectProbed := entries.foldl (init := 0) fun n e => n + e.probedCandidateCount
