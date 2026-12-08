@@ -277,7 +277,7 @@ theorem finiteSecondQuantization_exp_conjugate {b : OrthonormalBasis Mode ℂ H}
       NormedSpace.exp (t • finiteHilbertSecondQuantization b generator) *
         finiteHilbertSecondQuantization b observable *
           NormedSpace.exp (-(t • finiteHilbertSecondQuantization b generator)) := by
-  letI : CompleteSpace H := FiniteDimensional.complete ℂ H
+  letI : CompleteSpace H := FiniteDimensional.completeSpace ℂ H
   apply ContinuousLinearMap.map_exp_conjugate_of_commutator
     ((finiteHilbertSecondQuantization b).restrictScalars ℝ) generator
     (finiteHilbertSecondQuantization b generator) ?_ observable t

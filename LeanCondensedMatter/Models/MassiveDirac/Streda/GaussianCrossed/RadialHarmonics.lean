@@ -323,13 +323,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
   dsimp only at h ⊢
   constructor
   · rw [h.1]
-    congr 1
+    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
     dsimp only [finiteCutoffContinuumBornDysonRadialPauliData]
     rw [finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq]
   · rw [h.2]
-    congr 1
+    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
     dsimp only [finiteCutoffContinuumBornDysonRadialPauliData]

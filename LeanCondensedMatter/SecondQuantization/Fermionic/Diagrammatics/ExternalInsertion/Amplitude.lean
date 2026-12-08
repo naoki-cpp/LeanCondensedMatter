@@ -246,6 +246,8 @@ private theorem ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative
   rw [hlegs]
   ring
 
+set_option maxHeartbeats 800000 in
+-- The finite chamber product continuity proof exceeds the default Lean 4.36 budget.
 /-- The arbitrary-external fermionic Dyson fixed-time integrand is measurable
 and uniformly bounded on each finite interaction-time cube. -/
 theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude

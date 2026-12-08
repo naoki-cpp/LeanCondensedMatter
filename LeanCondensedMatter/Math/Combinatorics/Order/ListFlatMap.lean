@@ -25,7 +25,7 @@ theorem Pairwise.idxOf_lt_iff_of_ne {α : Type*} [DecidableEq α]
         ⟨l.idxOf y, List.idxOf_lt_length_of_mem hy⟩ := h
     simpa only [List.idxOf_get] using hs.rel_get_of_lt hp
   refine ⟨hrel (x := a) (y := b) ha hb, fun h => ?_⟩
-  by_contra! hn
+  by_contra hn
   have hne : l.idxOf a ≠ l.idxOf b :=
     fun heq => hab ((List.idxOf_inj ha).mp heq)
   have hgt : l.idxOf b < l.idxOf a := by omega
@@ -145,7 +145,7 @@ theorem idxOf_flatMap_lt_iff_idxOf_lt
   · intro h
     have hne : events.idxOf a ≠ events.idxOf b :=
       fun heq => hab ((List.idxOf_inj ha).mp heq)
-    by_contra! hnot
+    by_contra hnot
     have hreverse := idxOf_flatMap_lt_of_idxOf_lt f events b a y x
       hFlatNodup hb ha hy hx (show events.idxOf b < events.idxOf a by omega)
     omega

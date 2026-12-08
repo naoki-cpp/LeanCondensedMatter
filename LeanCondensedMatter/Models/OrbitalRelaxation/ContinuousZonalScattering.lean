@@ -100,11 +100,14 @@ theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ)
     (hW : Continuous W) :
     continuousDegreeTwoRate W =
       sphericalAverage 1 (fun q => W (q 2) * (1 - legendreP2 (q 2))) := by
+  have hP : Continuous legendreP2 := by
+    change Continuous (fun μ : ℝ => (3 * μ ^ 2 - 1) / 2)
+    fun_prop
   unfold continuousDegreeTwoRate
   symm
   exact sphericalAverage_zonal
     (fun μ : ℝ => W μ * (1 - legendreP2 μ))
-    (hW.mul (continuous_const.sub (by unfold legendreP2; fun_prop)))
+    (hW.mul (continuous_const.sub hP))
 
 /-- A nonconstant, nonnegative-on-the-sphere zonal scattering kernel for
 `a,c ≥ 0`, including the nontrivial forward/backward anisotropy `c μ²`. -/

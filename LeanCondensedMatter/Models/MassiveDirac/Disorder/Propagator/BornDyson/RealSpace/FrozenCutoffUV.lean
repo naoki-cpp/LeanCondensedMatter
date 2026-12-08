@@ -152,7 +152,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_t
             (finiteCutoffContinuumBornDysonDenominator
               side v m p 0 probeEnergy broadening 0 hbar 0)⁻¹ := by
     unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-    congr 1
+    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
     simp only [finiteCutoffContinuumBornDysonDenominator_zero_disorder]
