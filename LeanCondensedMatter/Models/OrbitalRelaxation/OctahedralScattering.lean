@@ -123,19 +123,6 @@ theorem octahedral_degreeTwoRate_eq_legendre (W : ℝ → ℝ)
   norm_num [legendreP2]
   ring
 
-/-- The analogous finite transport-weighted sum equals the linear
-angular-mode relaxation eigenvalue. -/
-theorem octahedral_momentumRate_eq_transport (W : ℝ → ℝ)
-    (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
-    (p : Fin 6) :
-    (octahedralMoments W hplus hminus horth).momentumRate =
-      ∑ q : Fin 6, octahedralKernel W p q * (1 - octahedralCosine p q) := by
-  rw [octahedral_momentumRate]
-  change 2 * W (-1) + 4 * W 0 = ∑ q, octahedralKernel (fun μ => W μ * (1 - μ)) p q
-  rw [octahedral_sum_kernel]
-  norm_num
-  ring
-
 /-- A diagonal degree-two mode is nonzero on the octahedral grid. -/
 theorem octahedral_quadrupole_nonzero :
     ∃ p : Fin 6, quadrupoleMode octahedralDirection 0 0 p ≠ 0 := by
