@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Algebra.Lie.OfAssociative
 
 set_option linter.style.header false
 
@@ -56,6 +57,14 @@ theorem const_smul {F : 𝕜 → V} {F' : V} {A : 𝕜}
     HasAlgebraicDerivAt (fun z => c • F z) (c • F') A := by
   intro ℓ
   simpa only [map_smul, smul_eq_mul] using (hF ℓ).const_mul c
+
+/-- Taking the Lie bracket with a fixed observable commutes with algebraic differentiation.
+This requires only the linearity of the adjoint action, not a coordinate representation. -/
+theorem lie_const {L : Type*} [LieRing L] [LieAlgebra 𝕜 L]
+    {F : 𝕜 → L} {F' : L} {a : 𝕜}
+    (hF : HasAlgebraicDerivAt F F' a) (D : L) :
+    HasAlgebraicDerivAt (fun z => ⁅F z, D⁆) ⁅F', D⁆ a := by
+  exact hF.map ((LieAlgebra.ad 𝕜 L).toLinearMap.flip D)
 
 /-- Reparametrizing an algebraic-vector-valued family by a scalar differentiable map obeys the
 chain rule. -/
