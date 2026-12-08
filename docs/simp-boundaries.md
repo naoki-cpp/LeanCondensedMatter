@@ -45,7 +45,6 @@ homomorphic normalization rules:
 - `zetaCommutator_apply`
 - `orderedSimplexIntegral_zero`
 - `orderedSimplexIntegral_zero_fun`
-- `finiteDimensionalOperatorTrace_apply`
 - `L2Multiplication.multiplicationOperator_apply`
 - `boundedUnitaryEvolution_zero`
 - `resolventApproximationEvolution_zero`
@@ -257,6 +256,7 @@ These declarations are intentionally ordinary theorems rather than global simp r
 a substantive proof step, a coordinate/representation expansion, a model-specific specialization,
 or a concrete example computation.
 
+- `finiteDimensionalOperatorTrace_apply` — explicit representation bridge from the bundled continuous trace functional to `LinearMap.trace`; preserve the bundled functional for general linearity and trace identities.
 - `PairingOn.restrictAlongEquiv_partner_symm_val` — explicit change of coordinates from a restricted pairing to the ambient partner; retain the basic subtype coercion rule `PairingOn.restrict_partner_val` instead.
 - `PairingOn.partner_splitLeft`, `PairingOn.partner_splitRight` — conditional restriction bridges that introduce local pairing coordinates from an ambient partner; use explicitly when the splitting is part of the argument.
 
