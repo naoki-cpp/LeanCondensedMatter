@@ -88,15 +88,14 @@ theorem rotationGenerator_exp {A : Type*} [NormedRing A]
     (e : A →L[ℂ] ℂ) :
     rotationGenerator ℏ (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) =
       (Complex.I * (ℏ : ℂ)) * e G := by
-  let +nondep : NormedAlgebra ℝ A := .restrictScalars ℝ ℂ A
-  have h : HasDerivAt (fun t : ℝ => NormedSpace.exp (t • G)) G 0 := by
+  have hc : HasDerivAt (fun z : ℂ => NormedSpace.exp (z • G)) G 0 := by
     simpa only [zero_smul, NormedSpace.exp_zero, mul_one] using
-      (hasDerivAt_exp_smul_const' G (0 : ℝ))
-  have hd := (e.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ) h
-  have he : HasDerivAt (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) (e G) 0 := by
-    simpa only [Function.comp_def, ContinuousLinearMap.restrictScalars_apply,
-      RCLike.real_smul_eq_coe_smul (K := ℂ)] using hd
-  simp only [rotationGenerator, he.deriv, smul_eq_mul]
+      (hasDerivAt_exp_smul_const' G (0 : ℂ))
+  have he : HasDerivAt (fun z : ℂ => e (NormedSpace.exp (z • G))) (e G)
+      ((0 : ℝ) : ℂ) := by
+    simpa only [Complex.ofReal_zero, Function.comp_def] using
+      e.hasFDerivAt.comp_hasDerivAt (0 : ℂ) hc
+  simp only [rotationGenerator, he.comp_ofReal.deriv, smul_eq_mul]
 
 section Cartesian
 
@@ -139,7 +138,7 @@ theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : F
   rw [crossProduct_matrix_commutator]
   have h : crossProduct (Pi.single axis (1 : R)) (Pi.single (axis + 1) 1) =
       Pi.single (axis + 2) 1 := by
-    fin_cases axis <;> funext i <;> fin_cases i <;> simp [cross_apply, Pi.single_apply]
+    fin_cases axis <;> funext i <;> fin_cases i <;> simp [cross_apply]
   rw [h]
 
 /-- The cross-product action of a unit axis satisfies the cubic relation.
@@ -181,10 +180,9 @@ theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
   let +nondep : NormedAlgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) :=
     .restrictScalars ℝ ℂ _
   have h := NormedSpace.exp_smul_of_mul_cube_eq_neg G hcube t
-  rw [RCLike.real_smul_eq_coe_smul (K := ℂ) t G,
-    RCLike.real_smul_eq_coe_smul (K := ℂ) (Real.sin t) G,
-    RCLike.real_smul_eq_coe_smul (K := ℂ) (1 - Real.cos t) (G * G),
-    Complex.ofReal_sub, Complex.ofReal_one] at h
+  change NormedSpace.exp ((t : ℂ) • G) =
+    1 + (Real.sin t : ℂ) • G + ((1 - Real.cos t : ℝ) : ℂ) • (G * G) at h
+  rw [Complex.ofReal_sub, Complex.ofReal_one] at h
   exact h.symm
 
 open scoped Matrix.Norms.L2Operator in
