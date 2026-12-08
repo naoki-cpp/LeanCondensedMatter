@@ -116,8 +116,8 @@ theorem boundedBondCurrent_eq_matrixUnit
     (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     boundedBondCurrent ℏ q K x y =
       peierlsCoupling ℏ q •
-        (K.amplitude x y • boundedDgammaMatrixUnit x y -
-          K.amplitude y x • boundedDgammaMatrixUnit y x) := by
+        (K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
+          K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x)) := by
   change boundedOneBodyOperator
     (peierlsCoupling ℏ q •
       (K.amplitude x y • Finsupp.matrixUnit x y -
@@ -133,7 +133,7 @@ theorem isSelfAdjoint_boundedBondCurrent_ofReal
     (ℏ q : ℝ) (x y : Site) :
     IsSelfAdjoint (boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y) := by
   rw [isSelfAdjoint_iff, boundedBondCurrent_eq_matrixUnit]
-  simp only [star_smul, star_sub, star_boundedDgammaMatrixUnit, hK x y, hK y x]
+  simp only [star_smul, star_sub, star_boundedOneBodyMatrixUnit, hK x y, hK y x]
   have hc : star (peierlsCoupling (ℏ : ℂ) (q : ℂ)) =
       -peierlsCoupling (ℏ : ℂ) (q : ℂ) := by
     simp [peierlsCoupling]
