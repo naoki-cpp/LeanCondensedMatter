@@ -95,15 +95,15 @@ remain in generic combinatorics; time ordering and physical exchange weights rem
 
 ## Binary pairing splits
 
-`PerfectPairing.Split` also owns the bipartite side-matching interface for equal finite sides:
+`PerfectPairing.Restriction` also owns the bipartite side-matching interface for equal finite sides:
 all partners cross the side boundary, in contrast to a split pairing's invariant sides.
 The permutation-weighted reduction remains in `Combinatorics.Permutation.PairingBridge`.
 
 `PerfectPairing.Restriction` owns restriction along an injective position map with partner-invariant
-image, including its partner compatibility and uniqueness. `PerfectPairing.Split` applies these
-laws to the two summand injections; assembly and the binary split equivalence remain there.
+image, including its partner compatibility and uniqueness. The same module applies these laws to
+the two summand injections, assembly and the binary split equivalence.
 
-`PerfectPairing.Split` also owns the normalized-pair equivalence for arbitrary binary
+`PerfectPairing.Restriction` also owns the normalized-pair equivalence for arbitrary binary
 position splittings and the endpoint-order law for increasing transported endpoints. It does not
 import crossing geometry. Products use `PairingOn.prod_pairs_eq_prod_of_equiv` directly.
 `PerfectPairing.CrossingParity` expresses global crossing parity as the sum of local crossing
