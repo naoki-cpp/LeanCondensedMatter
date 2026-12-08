@@ -54,7 +54,8 @@ theorem continuumH2Laplacian1D_schwartz_toLp (f : SchwartzMap ℝ ℂ) :
   rw [l2ToTemperedDistribution1D_continuumH2Laplacian1D]
   simp [l2ToTemperedDistribution1D]
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 2400000 in
+-- The adjoint-domain proof elaborates nested L² and distribution coercions in Lean 4.36.
 /-- Every vector in the adjoint domain of the free `H²` Laplacian already belongs to `H²`. -/
 theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
     continuumH2LaplacianPMap1D.adjoint.domain ≤ continuumH2Domain1D := by
