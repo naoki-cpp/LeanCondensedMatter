@@ -1,4 +1,6 @@
 import Mathlib.Algebra.Module.LinearMap.Defs
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Algebra.Module.Pi
 import Mathlib.Logic.Function.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Module
@@ -79,6 +81,20 @@ theorem evolution_eq_zero_of_differential_eq_zero_of_source_eq_zero
     δ (Q f) = 0 := by
   rw [B.evolution_eq_source_of_differential_eq_zero hf, hsource]
 
+/-- A source that depends only on differential test data can be absorbed into transport.
+The resulting source-free balance is intrinsic: no extension to all one-forms is chosen. -/
+def absorbSource
+    {δ : Obs →ₗ[𝕜] Obs} {Q : Test →ₗ[𝕜] Obs}
+    {d : Test →ₗ[𝕜] OneForm}
+    (B : FluxBalanceLaw δ Q d)
+    (hsource : Function.FactorsThrough B.source d) : FluxBalanceLaw δ Q d where
+  transport := δ.comp Q
+  transport_depends := by
+    rw [B.balance]
+    exact fun f g hfg => congrArg₂ (· + ·) (B.transport_depends hfg) (hsource hfg)
+  source := 0
+  balance := by rw [add_zero]
+
 /-- Source-free transport is unique as a linear map for fixed evolution and localized quantity,
 even when the differential test spaces and maps differ. -/
 theorem sourceFreeFlux_unique
@@ -101,6 +117,21 @@ variable [AddCommMonoid T] [Module R T]
 variable [AddCommMonoid F] [Module R F]
 variable [AddCommGroup O] [Module R O]
 variable {δ : O →ₗ[R] O} {Q : T →ₗ[R] O} {d : T →ₗ[R] F}
+
+/-- The source can be absorbed into intrinsic flux exactly when the total evolution
+depends only on differential tests. This does not imply existence of a local density. -/
+theorem source_factorsThrough_iff_evolution
+    (B : FluxBalanceLaw δ Q d) :
+    Function.FactorsThrough B.source d ↔ Function.FactorsThrough (δ.comp Q) d := by
+  constructor
+  · intro hs
+    exact (B.absorbSource hs).transport_depends
+  · intro he f g hfg
+    have h := he hfg
+    rw [B.balance] at h
+    change B.transport f + B.source f = B.transport g + B.source g at h
+    rw [B.transport_depends hfg] at h
+    exact add_left_cancel h
 
 /-- Redistribute a differential-dependent functional from source to transport without changing
 the localized evolution. A shift of a full current by `J` is the special case
@@ -133,6 +164,21 @@ abbrev DifferentialCurrentRepresentation
     (d : Test →ₗ[𝕜] OneForm) (Φ : Test →ₗ[𝕜] Obs) :=
   {J : OneForm →ₗ[𝕜] Obs // Φ = J.comp d}
 
+/-- Combining transport and source representations gives a representation of the total
+evolution, i.e. a source-free current on exact differential data. -/
+def FluxBalanceLaw.totalCurrentRepresentation
+    {δ : Obs →ₗ[𝕜] Obs} {Q : Test →ₗ[𝕜] Obs}
+    {d : Test →ₗ[𝕜] OneForm}
+    (B : FluxBalanceLaw δ Q d)
+    (J : DifferentialCurrentRepresentation d B.transport)
+    (P : DifferentialCurrentRepresentation d B.source) :
+    DifferentialCurrentRepresentation d (δ.comp Q) :=
+  ⟨J.val + P.val, by
+    calc
+      δ.comp Q = B.transport + B.source := B.balance
+      _ = J.val.comp d + P.val.comp d := congrArg₂ (· + ·) J.property P.property
+      _ = (J.val + P.val).comp d := (LinearMap.add_comp _ _ _).symm⟩
+
 /-- A transport functional has a local current-density representation relative to a supplied
 bilinear pairing when one density `j` represents `Φ` through `d`. The concrete model
 supplies the interpretation of this pairing as local or zeroth-order. -/
@@ -153,5 +199,37 @@ theorem localCurrentDensity_unique_of_separates
   hsep (R₁.property.symm.trans R₂.property)
 
 end CurrentRepresentation
+
+
+section FinitePairFlux
+
+variable {R I V : Type*} [Field R] [AddCommGroup V] [Module R V]
+
+/-- Exact differential on ordered pairs of labels, independent of any embedding. -/
+def pairDifference : (I → R) →ₗ[R] (I → I → R) where
+  toFun f x y := f y - f x
+  map_add' f g := by
+    funext x y
+    change f y + g y - (f x + g x) = (f y - f x) + (g y - g x)
+    abel
+  map_smul' c f := by
+    funext x y
+    change c * f y - c * f x = c * (f y - f x)
+    rw [mul_sub]
+
+/-- A finite oriented-pair flux evaluated on arbitrary pair data.
+The half factor accounts for the two orientations of antisymmetric fluxes. -/
+noncomputable def pairFlux [Fintype I] (B : I → I → V) :
+    (I → I → R) →ₗ[R] V where
+  toFun a := (2 : R)⁻¹ • ∑ x : I, ∑ y : I, a x y • B x y
+  map_add' a b := by
+    simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib, smul_add]
+  map_smul' c a := by
+    change (2 : R)⁻¹ • ∑ x : I, ∑ y : I, (c * a x y) • B x y =
+      c • ((2 : R)⁻¹ • ∑ x : I, ∑ y : I, a x y • B x y)
+    simp only [← smul_smul, ← Finset.smul_sum]
+    exact smul_comm _ _ _
+
+end FinitePairFlux
 
 end ConservationLaw

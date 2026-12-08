@@ -53,7 +53,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.toggleOccupationEquiv_symm` — canonical `@[simp]` involution law for the occupation-toggle equivalence, providing a public normalization rule for reversed toggles.
 
 - `QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.totalProbability_eq_initial` — named conservation-of-Born-probability endpoint for the Schwartz representative of a unitary continuum evolution.
-- `QuantumTheory.Models.OrbitalTransport.TwoSite.properOrbitalCurrent_eq` — the explicit two-site orbital displacement derivative equals oriented orbital bond transport plus onsite crystal-field torque.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDipoleDerivative_eq` — the explicit two-site orbital displacement derivative equals oriented orbital bond transport plus onsite crystal-field torque.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalChargeForceResponse_eq_neg_reverse` — the two-site Gibbs model gives the signed orbital/charge force-response exchange with actual coordinate-conjugation time reversal; not a transverse Hall or nonzero-coefficient claim.
 - `QuantumTheory.Transport.KuboTimeReversalData.displacementForceResponse_reverse` — signed fixed-positive-rate reciprocity of intensive current responses to conjugate displacement forces, including the derived contact without a separate covariance assumption.
 - `QuantumTheory.Transport.KuboTimeReversalData.conductivityFamily_reverse` — signed exchange of finite-time mixed transport coefficients with independently chosen observable parities and matching contact covariance.
@@ -396,11 +396,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LocallyFiniteOperator.lie_matrixUnit_self` —
   one-particle local continuity identity expressing the hopping/projector commutator as the finite
   outgoing bond-operator sum.
-- `SecondQuantization.Fermionic.Lattice.bondCurrent_swap` — physical orientation-reversal law for
-  the many-particle bond current; the bounded finite-lattice current transports this algebraic fact.
-- `SecondQuantization.Fermionic.Lattice.discrete_continuity` — canonical algebraic local continuity
-  equation on an arbitrary locally finite lattice and the source theorem for the bounded
-  finite-lattice continuity equation.
+- `LocallyFiniteOperator.map_chargeContinuity` — local continuity in any complex-linear Lie realization, including algebraic and bounded second quantization, without a finite site type.
 - `SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac` — canonical
   finite free-fermion mean-energy identity `⟨E⟩ = ∑ᵢ εᵢ fᵢ`; its current single consumer is the
   entropy endpoint, but the thermodynamic statement is independently meaningful.
@@ -449,7 +445,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Finpartition.cumulantFromMoment_eq_zero_of_isIndependentAcross` — canonical vanishing of mixed connected cumulants for a union of two nonempty independent regions; the physically meaningful independence endpoint specializes the more general straddling-set result.
 - `Combinatorics.pairingSum_eq_permutationSum_of_inl_vanishing` — the central exchange-statistics bridge from crossing-weighted perfect pairings to a cycle-weighted permutation sum under the left-pair selection rule and `ζ² = 1`. The module explicitly identifies this as its canonical public theorem.
 - `ConservationLaw.FluxBalanceLaw.evolution_eq_source_of_differential_eq_zero` — A localized quantity whose differential test vanishes evolves only through the explicit source term; this general balance-law criterion includes nonconserved quantities without assuming a local source-free current.
-- `LatticeGeometry.lie_directionalPosition_eq_bondSum` — The finite position commutator is half the displacement-weighted sum of oriented hopping bond operators; the factor removes double counting, providing the algebraic bridge to geometric charge current.
+- `LocallyFiniteOperator.lie_diagonalOperator_eq_bondSum` — The commutator with an arbitrary diagonal test is the half-sum of test differences times oriented bond operators; the geometric current follows by evaluating the source-free charge balance on position tests.
 - `LatticeGeometry.lie_directionalPosition_latticeKet` — Exact real-space matrix element of the position commutator: any endomorphism's matrix entry is multiplied by the oriented coordinate difference, without a finite-lattice or locality assumption. This is independent of a momentum-derivative velocity representation.
 - `QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian` — A density operator commuting with the bounded free Hamiltonian is stationary under its Schrödinger evolution, without requiring a Gibbs state.
 - `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian` — Conservation of the complex density-state expectation of any bounded operator commuting with the bounded free Hamiltonian, not just its energy.
@@ -498,8 +494,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_eq` — Exact conventional out-of-plane Rashba spin-current matrix: the spin-orbit velocity term cancels in the anticommutator, leaving the parabolic velocity times the z-spin operator; no proper-current identification follows.
 - `QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_retardedKernel` — Finite single-momentum z-spin/charge Kubo selection rule: the retarded kernel at the momentum origin vanishes for arbitrary normalized expectations under the model regularity assumptions; not a bulk spin Hall cancellation.
 - `QuantumTheory.Models.RashbaExchange.no_pointwise_rashba_position_of_nonzero_parabolic_velocity` — Trace obstruction to a pointwise two-by-two position matrix realizing the Rashba velocity by a Hamiltonian commutator whenever the parabolic velocity is nonzero; does not exclude momentum-mixing or spatial position operators.
-- `QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add` — Proper-current retarded response splits into transport and source-moment response (torque dipole for angular momentum) under any complex-linear observable realization; substituting a separate velocity requires an explicit equality. Contact variation is not included.
-- `SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum` — The bounded lift of `LocallyFiniteOperator.oneParticleMixedDirectionalContact_eq_bondSum`; the canonical double-commutator contact equals the geometric mixed Peierls bond sum.
+- `QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add` — Dipole-derivative retarded response splits into transport and source-moment response (torque dipole for angular momentum) under any complex-linear observable realization; substituting a separate velocity requires an explicit equality. Contact variation is not included.
+- `SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum` — The bounded lift of `LocallyFiniteOperator.oneParticleMixedTestContact_eq_bondSum`; the canonical double-commutator contact equals the geometric mixed Peierls bond sum.
 - `SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent` — The scalar one-body charge specialization of the common proper-current channel agrees with all three original geometric bond-sum response data fields, including the unit-source contact.
 - `QuantumTheory.Models.RashbaExchange.trace_bandProjector` — canonical `[simp]` trace-one rule for each Pauli-form band projector, independently useful even when no compiled consumer remains.
 - `QuantumTheory.Models.RashbaExchange.bandEnergy_injective` — nondegeneracy of the two Rashba-exchange bands when the spin-orbit energy is nonzero; this physical spectral endpoint is meaningful without an in-repository consumer.
