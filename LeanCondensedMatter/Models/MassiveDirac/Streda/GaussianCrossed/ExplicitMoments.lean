@@ -202,7 +202,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
   dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
     gaussianCrossedZerothRadialMoment, gaussianCrossedZerothSubSecondRadialMoment] at ⊢
   rw [hscalar .retarded, hscalar .advanced, hz .retarded, hz .advanced, hux]
-  all_goals ring
+  ring
 
 
 /-- The conjugate-symmetric part of the Psi Pauli triple is a real scalar.
@@ -249,6 +249,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
   dsimp only
   rw [psi_conjugate_triple_half_eq_real_channels]
 
+set_option maxHeartbeats 800000 in
+-- The explicit Fourier moment substitutions require additional elaboration budget in Lean 4.36.
 /-- The finite-regulator Psi antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
