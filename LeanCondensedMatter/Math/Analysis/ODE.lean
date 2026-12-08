@@ -68,13 +68,16 @@ theorem exp_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
       simpa using (Real.hasDerivAt_cos s).const_sub 1
     have h := ((hs.smul_const G).const_add (1 : A)).add (hc.smul_const (G * G))
     change HasDerivAt U _ s at h
-    convert h using 1
-    simp only [U, mul_add, mul_smul_comm, mul_one, hG, smul_neg, sub_smul, one_smul]
+    apply h.congr_deriv
+    change Real.cos s • G + Real.sin s • (G * G) =
+      G * ((1 + Real.sin s • G) + (1 - Real.cos s) • (G * G))
+    rw [mul_add, mul_add, mul_one, mul_smul_comm, mul_smul_comm, hG, smul_neg]
     module
   have hlip : LipschitzWith ‖G‖₊ (fun x : A => G * x) := by
     apply LipschitzWith.of_dist_le_mul
     intro x y
-    simpa only [dist_eq_norm, ← mul_sub, NNReal.coe_coe] using norm_mul_le G (x - y)
+    rw [dist_eq_norm, dist_eq_norm, ← mul_sub]
+    exact norm_mul_le G (x - y)
   have h := ODE_solution_unique_univ
     (v := fun (_ : ℝ) (x : A) => G * x)
     (s := fun _ => Set.univ) (t₀ := 0)
