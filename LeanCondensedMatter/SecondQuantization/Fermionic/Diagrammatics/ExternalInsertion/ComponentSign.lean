@@ -168,27 +168,18 @@ theorem externalPartitionSourceSign_eq_one_of_separated
       Even (shuffle.blockInversionCount B C) := by
     change Even (π.shuffleOfIncreasingOrder.blockInversionCount B C)
     rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
+    apply Finset.even_sum
+    intro x hx
     rcases hsep B C hne with h | h
-    · have hz : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = 0 := by
-        apply Finset.sum_eq_zero
-        intro x hx
-        apply Finset.sum_eq_zero
-        intro y hy
-        exact ite_eq_right (not_lt_of_ge (h x hx y hy).le)
-      rw [hz]
+    · rw [Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le))]
       decide
-    · have hcard : (∑ x ∈ B.1, ∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
-          B.1.card * C.1.card := by
+    · have hc : (∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = C.1.card := by
         calc
-          _ = ∑ x ∈ B.1, ∑ _y ∈ C.1, (1 : ℕ) := by
-            apply Finset.sum_congr rfl
-            intro x hx
-            apply Finset.sum_congr rfl
-            intro y hy
-            exact ite_eq_left (h x hx y hy)
+          _ = ∑ _y ∈ C.1, (1 : ℕ) :=
+            Finset.sum_congr rfl fun y hy => ite_eq_left (h x hx y hy)
           _ = _ := by simp
-      rw [hcard]
-      exact (heven B).mul_right _
+      rw [hc]
+      exact heven C
   have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
     unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
     apply Finset.even_sum

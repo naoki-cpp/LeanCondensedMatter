@@ -211,49 +211,33 @@ theorem jointlyConnected_iff_not_le_of_two_parts
     (hparts : ρ.parts = {A, B}) :
     π.JointlyConnected ρ ↔ ¬ π ≤ ρ := by
   classical
-  have hA : A ∈ ρ.parts := by simp [hparts]
-  have hB : B ∈ ρ.parts := by simp [hparts]
+  have hcard : ρ.parts.card = 2 := by simp [hparts, hAB]
   have hnt : ρ ≠ ⊤ := by
     intro h
-    rw [h] at hA hB
-    exact hAB ((Finset.mem_singleton.mp (parts_top_subset a hA)).trans
-      (Finset.mem_singleton.mp (parts_top_subset a hB)).symm)
+    have hle := Finset.card_le_card (parts_top_subset a)
+    rw [← h, hcard, Finset.card_singleton] at hle
+    omega
   constructor
   · intro h hle
     exact hnt (h ρ hle le_rfl)
   · intro h σ hπ hρ
     by_contra hn
-    obtain ⟨C, hC, hAC⟩ := hρ hA
-    obtain ⟨D, hD, hBD⟩ := hρ hB
-    have hcover (x : α) (hx : x ∈ a) : x ∈ A ∨ x ∈ B := by
-      rw [← ρ.biUnion_parts, hparts] at hx
-      simpa [Finset.mem_biUnion] using hx
-    have hCD : C ≠ D := by
-      intro he
-      have hsub : a ⊆ C := by
-        intro x hx
-        rcases hcover x hx with hx | hx
-        · exact hAC hx
-        · exact he.symm ▸ hBD hx
-      exact (part_ssubset_of_ne_top σ hn hC).ne
-        (Finset.Subset.antisymm (σ.le hC) hsub)
-    have hCA : C ⊆ A := by
-      intro x hx
-      rcases hcover x (σ.le hC hx) with hxA | hxB
-      · exact hxA
-      · exact (hCD (σ.eq_of_mem_parts hC hD hx (hBD hxB))).elim
-    have hDB : D ⊆ B := by
-      intro x hx
-      rcases hcover x (σ.le hD hx) with hxA | hxB
-      · exact (hCD (σ.eq_of_mem_parts hC hD (hAC hxA) hx)).elim
-      · exact hxB
     apply h (hπ.trans ?_)
-    intro T hT
-    obtain ⟨x, hx⟩ := σ.nonempty_of_mem_parts hT
-    rcases hcover x (σ.le hT hx) with hxA | hxB
-    · have he := σ.eq_of_mem_parts hT hC hx (hAC hxA)
-      exact ⟨A, hA, he.symm ▸ hCA⟩
-    · have he := σ.eq_of_mem_parts hT hD hx (hBD hxB)
-      exact ⟨B, hB, he.symm ▸ hDB⟩
+    intro C hC
+    have hflat := flatten_blockFiber_eq hρ hC
+    have hsub : blockFiber ρ C ⊆ ρ.parts := Finset.filter_subset _ _
+    have hne : blockFiber ρ C ≠ ρ.parts := by
+      intro he
+      have hCa : C = a := by
+        simpa [flattenBlock, he, ρ.biUnion_parts] using hflat.symm
+      exact (part_ssubset_of_ne_top σ hn hC).ne hCa
+    have hlt := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩)
+    obtain ⟨A, hA, hAC⟩ := exists_le_of_le hρ hC
+    have hpos := Finset.card_pos.mpr
+      (show (blockFiber ρ C).Nonempty from ⟨A, Finset.mem_filter.mpr ⟨hA, hAC⟩⟩)
+    obtain ⟨D, hD⟩ := Finset.card_eq_one.mp
+      (show (blockFiber ρ C).card = 1 by omega)
+    have hm : D ∈ ρ.parts := hsub (by simp [hD])
+    exact ⟨D, hm, by simpa [flattenBlock, hD] using hflat.symm.le⟩
 
 end Finpartition

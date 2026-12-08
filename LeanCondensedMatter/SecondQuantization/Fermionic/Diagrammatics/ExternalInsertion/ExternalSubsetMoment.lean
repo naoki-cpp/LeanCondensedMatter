@@ -147,20 +147,6 @@ noncomputable def externalSubsetConnectedDiagramSeries
       (Finset.restrictEvenOrder times S heven)
   else exact 0
 
-/-- The connected series depends only on the ordered source indices, up to a cast of
-the pair count. -/
-private theorem connectedExternalInsertionDysonSeries_eq_of_index_cast
-    {K L : ℕ} (hKL : K = L)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {ι : Type*} (labels : ι → Common.FieldLabel Mode) (times : ι → ℝ)
-    (f : Fin (2 * K) → ι) (q : Fin (2 * L) → ι)
-    (h : ∀ i, f i = q (Fin.cast (congrArg (2 * ·) hKL) i)) :
-    connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =
-      connectedExternalInsertionDysonSeries ε β g (labels ∘ q) (times ∘ q) := by
-  cases hKL
-  have hf : f = q := funext (fun i => by simpa using h i)
-  rw [hf]
-
 /-- A nonempty even external subset can be evaluated using any increasing
 enumeration of its slots. This is reindexing of fields and times, not
 permutation invariance of Dyson integrals. -/
@@ -179,16 +165,11 @@ theorem externalSubsetConnectedDiagramSeries_eq_of_enumeration
     omega
   have he : Even S.card := ⟨K, by omega⟩
   have hk : S.card / 2 = K := by omega
-  have hf' := Finset.orderEmbOfFin_unique hc hm hf
-  have horder : S.evenOrderIso he =
-      (Fin.castOrderIso (congrArg (2 * ·) hk)).trans (S.orderIsoOfFin hc) :=
-    Subsingleton.elim _ _
+  subst K
+  have hf' : f = fun i => (S.evenOrderIso he i).1 :=
+    Finset.orderEmbOfFin_unique hc hm hf
   simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
-  apply connectedExternalInsertionDysonSeries_eq_of_index_cast hk ε β g labels times
-    (fun i => (S.evenOrderIso he i).1) f
-  intro i
-  rw [hf', horder]
-  rfl
+  rw [hf'] <;> rfl
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
