@@ -448,16 +448,22 @@ noncomputable def ExternalVertexDiagram.componentDecompositionEquiv
             (B : Finset (ExternalInsertionVertex E S)) // d.IsConnected} //
         ∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
           (fun v => (x.2 (x.1.equivSigmaParts v).1).1.vertexLabel
-            (x.1.equivSigmaParts v).2) = externalInsertionCombinedLabel a q} := by
-  let e := VertexDiagram.componentDecompositionEquiv
-    (Leg := Sum.elim (fun _ : ExternalLabel => PUnit) Leg)
-    (S := (Finset.univ : Finset (ExternalInsertionVertex E S)))
-  refine Equiv.subtypeEquiv e (fun d => ?_)
-  change (∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
-    d.vertexLabel = externalInsertionCombinedLabel a q) ↔
-      ∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
-        (e.symm (e d)).vertexLabel = externalInsertionCombinedLabel a q
-  rw [e.symm_apply_apply]
+            (x.1.equivSigmaParts v).2) = externalInsertionCombinedLabel a q} :=
+  VertexDiagram.componentDecompositionEquivWithLabels
+    (fun l => ∃ a : Fin (2 * E) → ExternalLabel, ∃ q : ↥S → InternalLabel,
+      l = externalInsertionCombinedLabel a q)
+
+/-- Group elementary external vertices by an arbitrary observable partition,
+leaving interaction vertices unchanged. The original dependent vertex data
+and pairing are reused; no new diagram syntax is introduced. -/
+noncomputable def ExternalInsertionDiagram.groupedVertexDiagram {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (ρ : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :=
+  (ExternalInsertionDiagram.vertexDiagramEquiv d).1.grouped
+    (T := (Finset.univ : Finset (ρ.parts ⊕ ↥S)))
+    (fun v => ⟨v.1.elim
+      (fun e => Sum.inl ((ρ.equivSigmaParts ⟨e, Finset.mem_univ e⟩).1))
+      Sum.inr, Finset.mem_univ _⟩)
 
 end Common
 end SecondQuantization

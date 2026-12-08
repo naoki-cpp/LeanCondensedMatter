@@ -151,7 +151,7 @@ binary splitting and the uniqueness of a perfect pairing on `Bool`.
 It owns both the product decomposition of the normalized
 pair set and the additive reindexing of sums through `Pairing.equivSigma`. These structural laws
 do not depend on crossing geometry, and the product law also applies when the smaller pairing has
-no pairs. `CrossingEraseZero` uses the residual structure and monotone crossing transport to
+no pairs. `FirstPairRecursion` uses the residual structure and monotone crossing transport to
 derive the crossing-count decomposition.
 
 ## List deletion and indexed sums

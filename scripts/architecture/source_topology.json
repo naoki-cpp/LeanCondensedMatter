@@ -5,7 +5,7 @@
       "sourceRoots": [
         "LeanCondensedMatter/QuantumTheory/DensityOperator",
         "LeanCondensedMatter/QuantumTheory/POVM",
-        "LeanCondensedMatter/QuantumTheory/Entropy",
+        "LeanCondensedMatter/QuantumTheory/Entropy.lean",
         "LeanCondensedMatter/QuantumTheory/Gibbs",
         "LeanCondensedMatter/QuantumTheory/LinearResponse",
         "LeanCondensedMatter/SecondQuantization/Common/Thermal"

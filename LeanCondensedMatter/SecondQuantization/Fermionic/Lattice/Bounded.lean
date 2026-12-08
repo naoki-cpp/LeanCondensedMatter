@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.QuantumTheory.PeierlsLattice
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.DiscreteLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import Mathlib.Analysis.Matrix.Hermitian
@@ -87,13 +86,13 @@ theorem boundedOneBodyOperator_eq
 /-- Bounded many-particle hopping Hamiltonian on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedHoppingHamiltonian (K : LocallyFiniteOperator ℂ Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  boundedLatticeOperator (hoppingHamiltonian K)
+  boundedOneBodyOperator K.operator
 
 /-- Bounded oriented bond-current observable on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
     (x y : Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  boundedLatticeOperator (bondCurrent ℏ q K x y)
+  boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)
 
 /-- Bounded Peierls-coupled link Hamiltonian on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedPeierlsBondHamiltonian (K : LocallyFiniteOperator ℂ Site)
@@ -101,59 +100,25 @@ noncomputable def boundedPeierlsBondHamiltonian (K : LocallyFiniteOperator ℂ S
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.peierlsBondHamiltonian ℏ q x y A)
 
-/-- Canonical bounded realization of the continuity-derived one-particle bond current.
-This identifies the one-body realization with the bounded fermionic current obtained by
-second quantization before transport to the finite Hilbert Fock space. -/
-theorem boundedOneBodyOperator_oneParticleBondCurrent
-    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
-    boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y) =
-      boundedBondCurrent ℏ q K x y := by
-  change (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne)
-      (AlgebraicFock.dGammaLinear ((Site →₀ ℂ))
-        (peierlsCoupling ℏ q • K.bondOperator x y)) =
-    (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne)
-      (peierlsCoupling ℏ q • AlgebraicFock.dGamma ((Site →₀ ℂ)) (K.bondOperator x y))
-  rw [map_smul, AlgebraicFock.dGammaLinear_apply]
-
 /-- The Peierls derivative/current equivalence survives the finite-dimensional bounded transport. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
     (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (boundedPeierlsBondHamiltonian K ℏ q x y)
       (-boundedBondCurrent ℏ q K x y) 0 := by
-  have h :=
+  change HasAlgebraicDerivAt
+    (fun A => boundedOneBodyOperator (Site := Site) (K.peierlsBondHamiltonian ℏ q x y A))
+    (-boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)) 0
+  simpa only [LieHom.coe_toLinearMap, map_neg] using
     (K.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero ℏ q x y).map
       (boundedOneBodyOperator (Site := Site)).toLinearMap
-  have hcurrent :
-      boundedOneBodyOperator (Site := Site) (K.oneParticleBondCurrent ℏ q x y) =
-        boundedBondCurrent ℏ q K x y :=
-    boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y
-  change HasAlgebraicDerivAt
-    (fun A => boundedOneBodyOperator (Site := Site)
-      (K.peierlsBondHamiltonian ℏ q x y A))
-    (-boundedBondCurrent ℏ q K x y) 0
-  simpa only [LieHom.coe_toLinearMap, map_neg, hcurrent] using h
 
 /-- Reversing a bond negates its bounded current observable. -/
 theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
     (x y : Site) :
     boundedBondCurrent ℏ q K y x = -boundedBondCurrent ℏ q K x y := by
-  change (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne) (bondCurrent ℏ q K y x) =
-    -(AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne) (bondCurrent ℏ q K x y)
-  rw [bondCurrent_swap, map_neg]
-
-/-- The algebraic local continuity equation survives exactly in the bounded finite-lattice Hilbert
-representation. -/
-theorem bounded_discrete_continuity (ℏ q : ℂ)
-    (K : LocallyFiniteOperator ℂ Site) (x : Site) :
-    (Complex.I / ℏ) •
-          ⁅boundedHoppingHamiltonian K, boundedLatticeOperator (siteChargeDensity q x)⁆ +
-        ∑ y ∈ K.incident x, boundedBondCurrent ℏ q K x y = 0 := by
-  have h := congrArg (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne)
-    (discrete_continuity ℏ q K x)
-  simpa only [boundedLatticeOperator, boundedHoppingHamiltonian,
-    boundedBondCurrent, LieRing.of_associative_ring_bracket,
-    map_add, map_smul, map_sum, map_zero, map_sub, map_mul] using h
-
+  change boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator y x) =
+    -boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator x y)
+  rw [K.bondOperator_swap x y, smul_neg, map_neg]
 
 /-! ## Matrix units and adjoints -/
 

@@ -26,9 +26,9 @@ variable {Mode : Type*} [LinearOrder Mode]
 theorem grandCanonicalGibbsDensityOperator_comp_create
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) (i : Mode) :
-    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op.comp (completedCreate i) =
+    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op * completedCreate i =
       Complex.exp (-(β : ℂ) * ((ε i - μ : ℝ) : ℂ)) •
-        ((completedCreate i).comp
+        (completedCreate i *
           (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op) := by
   rw [show -(β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
       ((-(ε i - μ) * β : ℝ) : ℂ) by push_cast; ring]
@@ -52,9 +52,9 @@ theorem grandCanonicalGibbsDensityOperator_comp_create
 theorem grandCanonicalGibbsDensityOperator_comp_annihilate
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) (i : Mode) :
-    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op.comp (completedAnnihilate i) =
+    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op * completedAnnihilate i =
       Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) •
-        ((completedAnnihilate i).comp
+        (completedAnnihilate i *
           (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).op) := by
   rw [show (β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
       (((ε i - μ) * β : ℝ) : ℂ) by push_cast; ring]

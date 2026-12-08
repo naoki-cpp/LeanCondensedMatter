@@ -72,8 +72,7 @@ theorem boundedPeierlsBondCurrent_zero (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     boundedPeierlsBondCurrent K ℏ q x y 0 =
       boundedBondCurrent ℏ q K x y := by
-  rw [boundedPeierlsBondCurrent, K.peierlsBondCurrentOperator_zero]
-  exact boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y
+  simp only [boundedPeierlsBondCurrent, K.peierlsBondCurrentOperator_zero, boundedBondCurrent]
 
 /-- The bounded transport preserves the weak algebraic derivative of the Peierls current family. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero
@@ -95,9 +94,7 @@ theorem boundedBondCurrent_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
     Φ (boundedBondCurrent ℏ q K x y) = boundedBondCurrent ℏ q K (e x) (e y) := by
-  rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y,
-    ← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q (e x) (e y)]
-  simp only [LocallyFiniteOperator.oneParticleBondCurrent,
+  simp only [boundedBondCurrent, LocallyFiniteOperator.oneParticleBondCurrent,
     LocallyFiniteOperator.bondOperator, map_smul, map_sub, hUnit, hK]
 
 /-- The same matrix-unit relabeling transports the Peierls contact, including both
@@ -121,7 +118,6 @@ theorem boundedBondCurrent_eq_matrixUnit
       peierlsCoupling ℏ q •
         (K.amplitude x y • boundedDgammaMatrixUnit x y -
           K.amplitude y x • boundedDgammaMatrixUnit y x) := by
-  rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y]
   change boundedOneBodyOperator
     (peierlsCoupling ℏ q •
       (K.amplitude x y • Finsupp.matrixUnit x y -

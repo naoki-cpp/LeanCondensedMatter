@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
@@ -370,6 +369,28 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
+/-- Vacuum normalization with four external slots, expressed in the ambient
+subset-moment API. -/
+private theorem observableFullSubsetMoment_eq_vacuumFree
+    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
+    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ) :
+    externalSubsetMomentSeries (E := 2) ε β g labels times Finset.univ =
+      vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g labels times := by
+  have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
+  have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
+  simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
+  let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
+    Finset.evenOrderIso (α := Fin 4) Finset.univ heven
+  have hidx (e : Fin 4) : (o e).1 = e :=
+    Combinatorics.evenOrderIso_univ_apply heven (by decide) e
+  have hl : Finset.restrictEvenOrder labels Finset.univ heven = labels := by
+    funext e
+    exact congrArg labels (hidx e)
+  have ht : Finset.restrictEvenOrder times Finset.univ heven = times := by
+    funext e
+    exact congrArg times (hidx e)
+  exact congrArg₂ (vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g) hl ht
+
 /-- Fixed-index normalized single-observable moment, in the effective-dispersion
 two-external-leg diagram series. For two external legs, vacuum-free and
 fully externally connected diagrams coincide. -/
@@ -379,83 +400,63 @@ noncomputable def singleObservableDiagramSeries
   connectedExternalInsertionDysonSeries (K := 1) ε β g
     (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
 
-private theorem observableSubsetMoment_pair
+private theorem observableSubsetConnected_pair
     (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
     (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ)
     (a b : Fin 4) (hab : a < b) :
-    externalSubsetMomentSeries (E := 2) ε β g labels times {a, b} =
+    externalSubsetConnectedDiagramSeries (E := 2) ε β g labels times {a, b} =
       connectedExternalInsertionDysonSeries (K := 1) ε β g
         (fun e => labels (if e = 0 then a else b))
         (fun e => times (if e = 0 then a else b)) := by
-  rw [← vacuumFreeExternalInsertionDysonSeries_eq_connected_two]
-  refine (externalSubsetSeries_eq_of_enumeration (E := 2)
+  refine externalSubsetConnectedDiagramSeries_eq_of_enumeration (E := 2)
     ε β g labels times (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
-    (fun e => if e = 0 then a else b) ?_ ?_).1
+    (fun e => if e = 0 then a else b) ?_ ?_
   · intro x y h
     fin_cases x <;> fin_cases y <;> simp_all
   · intro e
     by_cases h : e = 0 <;> simp [h]
 
-open Classical in
 /-- For fixed observable indices, subtracting the product of the two
-single-observable moments retains precisely the partitions jointly connected with the observable grouping.
-The separated two-block term is subtracted; its proper refinements vanish by
-fermion parity. Inter-observable pairings retain their original signs. -/
+single-observable moments deletes exactly the external partition separating
+the observable blocks. Other partitions, including inter-observable pairings
+with two fermion-connected components, are retained with their signs. -/
 theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : Common.QuarticVertexLabel Mode → ℂ)
     (τ τ' : ℝ) (i j k l : Mode) :
     vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g
         (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') -
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l =
-      ∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).filter
-        (fun π => π.JointlyConnected observablePairPartition),
+      ∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
+        observablePairPartition,
         PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
           Finpartition.partitionProduct
             (externalSubsetConnectedDiagramSeries (E := 2) ε β g
               (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π := by
   classical
-  let S : Finset (Fin 4) := Finset.univ
-  let ρ := observablePairPartition
-  let M := externalSubsetMomentSeries (E := 2) ε β g
-    (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
   let κ := externalSubsetConnectedDiagramSeries (E := 2) ε β g
     (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
-  have h := externalSubsetMomentSeries_groupedCumulant_eq_sum (E := 2)
-    ε β hβ g _ _ ρ (by decide) (by decide)
-  change (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
-      IncidenceAlgebra.mu (PowerSeries ℂ) σ ⊤ * Finpartition.partitionProduct M σ) =
-      ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
-        PowerSeries.C (externalPartitionSourceSign π) * Finpartition.partitionProduct κ π at h
-  have hI : Finset.univ.filter (fun σ => ρ ≤ σ) = Finset.Icc ρ ⊤ := by
-    ext σ
-    simp
-  have hp := Finpartition.coarsenings_eq_pair_of_two_parts ρ (by decide)
-  have hn : ρ ≠ ⊤ := by decide
-  have hmu := IncidenceAlgebra.sum_Icc_mu_left (PowerSeries ℂ) ρ ⊤
-  rw [hp, Finset.sum_insert (by simpa using hn), Finset.sum_singleton,
-    IncidenceAlgebra.mu_self, ite_eq_right hn] at hmu
-  have hm : IncidenceAlgebra.mu (PowerSeries ℂ) ρ ⊤ = -1 := by
-    exact eq_neg_of_add_eq_zero_left hmu
-  rw [hI, hp, Finset.sum_insert (by simpa using hn), Finset.sum_singleton,
-    IncidenceAlgebra.mu_self, one_mul, hm, neg_one_mul,
-    Finpartition.partitionProduct_top (by decide : S ≠ ∅)] at h
-  rw [add_comm (-(Finpartition.partitionProduct M ρ)), ← sub_eq_add_neg] at h
-  have hs : Finpartition.partitionProduct M ρ =
+  let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
+    PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
+  rw [← observableFullSubsetMoment_eq_vacuumFree,
+    externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
+    externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
+  change (∑ π, F π) - _ = ∑ π ∈ Finset.univ.erase observablePairPartition, F π
+  have hsplit : F observablePairPartition =
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l := by
-    change (∏ B ∈ ({{0,1}, {2,3}} : Finset (Finset (Fin 4))), M B) = _
-    rw [Finset.prod_insert (by decide : ({0,1} : Finset (Fin 4)) ∉
-      ({{2,3}} : Finset (Finset (Fin 4)))), Finset.prod_singleton]
-    simp only [M]
-    rw [observableSubsetMoment_pair ε β g _ _ 0 1 (by decide),
-      observableSubsetMoment_pair ε β g _ _ 2 3 (by decide)]
+    change PowerSeries.C (externalPartitionSourceSign (E := 2) observablePairPartition) *
+      Finpartition.partitionProduct κ observablePairPartition = _
+    rw [externalPartitionSourceSign_eq_one_of_separated (E := 2) observablePairPartition
+      (by decide) (by decide), map_one, one_mul]
+    change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
+    rw [Finset.prod_insert (by decide :
+      ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
+    simp only [Finset.prod_singleton, κ]
+    rw [observableSubsetConnected_pair ε β g _ _ 0 1 (by decide),
+      observableSubsetConnected_pair ε β g _ _ 2 3 (by decide)]
     simp only [singleObservableDiagramSeries]
     congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
-  rw [hs] at h
-  change M S - _ = _ at h
-  rw [show M S = _ from (externalSubsetSeries_eq_of_enumeration (E := 2)
-    ε β g _ _ (S := Finset.univ) (K := 2) (by decide) (by decide)
-    id strictMono_id (fun _ => Finset.mem_univ _)).1] at h
-  exact h
+  rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ observablePairPartition),
+    hsplit, add_sub_cancel_right]
 
 /-- Observable-kernel-weighted single-observable normalized diagram moment. -/
 noncomputable def normalizedSingleObservableDysonSeries
@@ -505,17 +506,16 @@ noncomputable def connectedBilinearObservableDysonSeries
     normalizedSingleObservableDysonSeries ε β μ τ g leftKernel *
       normalizedSingleObservableDysonSeries ε β μ τ' g rightKernel
 
-open Classical in
 /-- The connected composite-observable series is the weighted sum of the
-vacuum-free four-field series restricted to partitions jointly connected with the observable grouping. -/
+vacuum-free four-field series with the separated observable partition removed. -/
 theorem connectedBilinearObservableDysonSeries_eq_partitionSum
     (ε : Mode → ℝ) (β μ τ τ' : ℝ) (hβ : 0 ≤ β)
     (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
     connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         PowerSeries.C (leftKernel i j * rightKernel k l) *
-          (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).filter
-        (fun π => π.JointlyConnected observablePairPartition),
+          (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
+            observablePairPartition,
             PowerSeries.C (externalPartitionSourceSign (E := 2) π) *
               Finpartition.partitionProduct
                 (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε m - μ) β g
@@ -542,7 +542,7 @@ theorem connectedBilinearObservableDysonSeries_eq_partitionSum
 open Classical in
 /-- At every perturbative order the finite weighted connected-observable coefficient
 is the weighted sum of the signed external-component sum with
-joint connectivity of the observable grouping imposed. Both partition-function
+the separated observable partition removed. Both partition-function
 normalization and the disconnected-observable subtraction occur within each
 configuration. No probability normalization is needed for the linear interchange. -/
 theorem coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum
@@ -555,8 +555,8 @@ theorem coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partit
       LinearMap.finiteWeightedSum w (fun ω =>
         ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
           (leftKernel ω i j * rightKernel ω k l) *
-            (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).filter
-        (fun π => π.JointlyConnected observablePairPartition),
+            (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
+              observablePairPartition,
               externalPartitionSourceSign (E := 2) π *
                 PowerSeries.coeff n (Finpartition.partitionProduct
                   (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε ω m - μ) β (g ω)

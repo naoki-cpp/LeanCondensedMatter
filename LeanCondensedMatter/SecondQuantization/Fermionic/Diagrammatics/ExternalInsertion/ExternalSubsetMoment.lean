@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient
 
@@ -151,14 +150,12 @@ noncomputable def externalSubsetConnectedDiagramSeries
 /-- A nonempty even external subset can be evaluated using any increasing
 enumeration of its slots. This is reindexing of fields and times, not
 permutation invariance of Dyson integrals. -/
-theorem externalSubsetSeries_eq_of_enumeration
+theorem externalSubsetConnectedDiagramSeries_eq_of_enumeration
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
     {S : Finset (Fin (2 * E))} {K : ℕ} (hc : S.card = 2 * K) (hK : 0 < K)
     (f : Fin (2 * K) → Fin (2 * E)) (hf : StrictMono f)
     (hm : ∀ i, f i ∈ S) :
-    externalSubsetMomentSeries ε β g labels times S =
-      vacuumFreeExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧
     externalSubsetConnectedDiagramSeries ε β g labels times S =
       connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) := by
   classical
@@ -171,11 +168,8 @@ theorem externalSubsetSeries_eq_of_enumeration
   subst K
   have hf' : f = fun i => (S.evenOrderIso he i).1 :=
     Finset.orderEmbOfFin_unique hc hm hf
-  constructor
-  · simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left he]
-    rw [hf']; rfl
-  · simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
-    rw [hf']; rfl
+  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
+  rw [hf']; rfl
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
@@ -217,7 +211,7 @@ private theorem externalSubsetConnectedSeries_comp
   change connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =
     externalSubsetConnectedDiagramSeries ε β g labels times T
   symm
-  refine (externalSubsetSeries_eq_of_enumeration ε β g labels times hc hp f ?_ ?_).2
+  apply externalSubsetConnectedDiagramSeries_eq_of_enumeration ε β g labels times hc hp f
   · intro i j hij
     exact e.strictMono ((Finset.evenOrderIso B.1 (hEven B)).strictMono hij)
   · intro i
@@ -396,53 +390,6 @@ theorem externalSubsetMomentSeries_eq_signedConnected
   externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even ε β g labels times
     (externalSubsetMomentSeries_eq_signedConnected_nonempty_even ε β hβ g labels times)
 
-open Classical in
-/-- The connected cumulant of any ordered family of even observables is the
-sum of elementary connected partitions joined by the observable grouping.
-Moments are vacuum-normalized at the fixed configuration before any averaging. -/
-theorem externalSubsetMomentSeries_groupedCumulant_eq_sum
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
-    {S : Finset (Fin (2 * E))} (ρ : Finpartition S)
-    (heven : ∀ B : ρ.parts, Even B.1.card)
-    (hsep : ∀ B C : ρ.parts, B ≠ C →
-      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
-      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
-    (∑ σ ∈ Finset.univ.filter (fun σ => ρ ≤ σ),
-      IncidenceAlgebra.mu (PowerSeries ℂ) σ ⊤ *
-        Finpartition.partitionProduct (externalSubsetMomentSeries ε β g labels times) σ) =
-      ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
-        PowerSeries.C (externalPartitionSourceSign π) *
-          Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π := by
-  classical
-  have hm : externalSubsetMomentSeries ε β g labels times =
-      externalSubsetSignedConnectedMomentSeries ε β g labels times :=
-    funext (externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times)
-  rw [hm]
-  unfold externalSubsetSignedConnectedMomentSeries
-  apply Finpartition.sum_mu_coarsenings_weightedMoment_eq_sum_jointlyConnected
-  intro σ hρσ Q
-  let π := σ.bind fun B hB => Q ⟨B, hB⟩
-  let κ := externalSubsetConnectedDiagramSeries ε β g labels times
-  change PowerSeries.C (externalPartitionSourceSign π) * Finpartition.partitionProduct κ π =
-    ∏ B : σ.parts, PowerSeries.C (externalPartitionSourceSign (Q B)) *
-      Finpartition.partitionProduct κ (Q B)
-  by_cases hEven : ∀ C : π.parts, Even C.1.card
-  · rw [externalPartitionSourceSign_bind σ Q hEven,
-      externalPartitionSourceSign_eq_one_of_separated_refinement ρ σ hρσ heven hsep,
-      one_mul, map_prod, Finpartition.partitionProduct_bind, ← Finset.univ_eq_attach,
-      Finset.prod_mul_distrib]
-  · obtain ⟨C, hC⟩ := not_forall.mp hEven
-    have hz : κ C.1 = 0 :=
-      (externalSubsetSeries_eq_zero_of_odd ε β g labels times C.1 hC).2
-    obtain ⟨B, hB, hCB⟩ := Finpartition.mem_bind.mp C.2
-    have hprod : Finpartition.partitionProduct κ π = 0 := Finset.prod_eq_zero C.2 hz
-    have hlocal : Finpartition.partitionProduct κ (Q ⟨B, hB⟩) = 0 :=
-      Finset.prod_eq_zero hCB hz
-    rw [hprod, mul_zero, Finset.prod_eq_zero (Finset.mem_univ ⟨B, hB⟩)
-      (by rw [hlocal, mul_zero])]
-
 /-- The *physical* signed external-source moment identity holds
 unconditionally for two external fermion insertions. A nonempty even
 subset of two slots has cardinality two, and every proper nonempty
@@ -573,9 +520,9 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
   rw [← map_prod, ← externalFieldFamilyChemicalPotentialFactor]
   apply congrArg (fun z : PowerSeries ℂ =>
     PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) * z)
-  exact (externalSubsetSeries_eq_of_enumeration (E := E)
+  exact externalSubsetConnectedDiagramSeries_eq_of_enumeration (E := E)
     (fun k => ε k - μ) β g labels times (S := Finset.univ) (K := E)
-    (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)).2
+    (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The finite subset product of external factors agrees with the product in

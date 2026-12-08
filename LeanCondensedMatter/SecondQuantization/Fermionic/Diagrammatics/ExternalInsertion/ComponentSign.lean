@@ -153,28 +153,12 @@ noncomputable def externalPartitionSourceSign
     {S : Finset (Fin (2 * E))} (π : Finpartition S) : ℂ :=
   externalPartitionOrderSign π (Fintype.equivFin π.parts)
 
-/-- The sign of an even-block refinement is the coarse sign times its
-block-local signs, by the statistics-independent shuffle factorization. -/
-theorem externalPartitionSourceSign_bind
-    {S : Finset (Fin (2 * E))} (σ : Finpartition S)
-    (Q : ∀ B : σ.parts, Finpartition B.1)
-    (heven : ∀ C : (σ.bind fun B hB => Q ⟨B, hB⟩).parts, Even C.1.card) :
-    externalPartitionSourceSign (σ.bind fun B hB => Q ⟨B, hB⟩) =
-      externalPartitionSourceSign σ * ∏ B : σ.parts, externalPartitionSourceSign (Q B) := by
-  unfold externalPartitionSourceSign externalPartitionOrderSign
-  exact Finpartition.pow_orderedBlockInversionCount_bind
-    (Common.Statistics.fermion.zetaInt : ℂ)
-    (by norm_num [Common.Statistics.zetaInt_fermion])
-    (by norm_num [Common.Statistics.zetaInt_fermion]) σ Q heven
-
-/-- Any coarsening of pairwise order-separated even observable blocks has
-trivial fermionic source sign. The coarser blocks themselves may interleave:
-for each fixed leg, its inversions with a constituent observable block have
-even cardinality. -/
-theorem externalPartitionSourceSign_eq_one_of_separated_refinement
-    {S : Finset (Fin (2 * E))} (ρ π : Finpartition S) (hρπ : ρ ≤ π)
-    (heven : ∀ B : ρ.parts, Even B.1.card)
-    (hsep : ∀ B C : ρ.parts, B ≠ C →
+/-- Regrouping pairwise order-separated even blocks has trivial fermionic sign.
+Even cardinalities alone would not suffice for interleaved blocks. -/
+theorem externalPartitionSourceSign_eq_one_of_separated
+    {S : Finset (Fin (2 * E))} (π : Finpartition S)
+    (heven : ∀ B : π.parts, Even B.1.card)
+    (hsep : ∀ B C : π.parts, B ≠ C →
       (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
       (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
     externalPartitionSourceSign π = 1 := by
@@ -186,46 +170,16 @@ theorem externalPartitionSourceSign_eq_one_of_separated_refinement
     rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
     apply Finset.even_sum
     intro x hx
-    obtain ⟨A, hA, hxA⟩ := ρ.exists_mem (π.le B.2 hx)
-    obtain ⟨D, hD, hAD⟩ := hρπ hA
-    have hDB : D = B.1 := π.eq_of_mem_parts hD B.2 (hAD hxA) hx
-    have hAB : A ⊆ B.1 := hDB ▸ hAD
-    let q := ρ.restrict (π.le C.2)
-    have hsum : (∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) =
-        ∑ T ∈ q.parts, ∑ y ∈ T, if y < x then 1 else 0 := by
-      calc
-        _ = ∑ y ∈ q.parts.biUnion id, if y < x then (1 : ℕ) else 0 := by
-          rw [q.biUnion_parts]
-        _ = _ := Finset.sum_biUnion q.disjoint
-    rw [hsum]
-    apply Finset.even_sum
-    intro T hT
-    obtain ⟨hTne, U, hU, hUT⟩ := Finpartition.mem_restrict_iff.mp hT
-    obtain ⟨V, hV, hUV⟩ := hρπ hU
-    have hTV : T ⊆ V := by
-      rw [← hUT]
-      exact inf_le_left.trans hUV
-    have hVC : V = C.1 :=
-      Finpartition.eq_of_inf_ne_bot hV C.2 hTV (q.le hT) hTne
-    have hUC : U ⊆ C.1 := hVC ▸ hUV
-    have hUeq : U = T := (inf_eq_left.mpr hUC).symm.trans hUT
-    rw [← hUeq]
-    have hAU : (⟨A, hA⟩ : ρ.parts) ≠ ⟨U, hU⟩ := by
-      intro he
-      have hAU' : A = U := congrArg Subtype.val he
-      apply hne
-      apply Subtype.ext
-      exact Finpartition.eq_of_inf_ne_bot B.2 C.2 hAB (hAU'.symm ▸ hUC) (ρ.ne_bot hA)
-    rcases hsep ⟨A, hA⟩ ⟨U, hU⟩ hAU with h | h
-    · rw [Finset.sum_eq_zero (fun y hy' => ite_eq_right (not_lt_of_ge (h x hxA y hy').le))]
+    rcases hsep B C hne with h | h
+    · rw [Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le))]
       decide
-    · have hc : (∑ y ∈ U, if y < x then (1 : ℕ) else 0) = U.card := by
+    · have hc : (∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = C.1.card := by
         calc
-          _ = ∑ _y ∈ U, (1 : ℕ) :=
-            Finset.sum_congr rfl fun y hy' => ite_eq_left (h x hxA y hy')
+          _ = ∑ _y ∈ C.1, (1 : ℕ) :=
+            Finset.sum_congr rfl fun y hy => ite_eq_left (h x hx y hy)
           _ = _ := by simp
       rw [hc]
-      exact heven ⟨U, hU⟩
+      exact heven C
   have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
     unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
     apply Finset.even_sum

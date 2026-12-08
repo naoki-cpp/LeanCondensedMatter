@@ -198,43 +198,4 @@ def coarseningsOrderIsoBlockPartitions (π : Finpartition a) :
     · exact quotientByCoarsening_mono σ.2 τ.2
 
 
-/-- Two partitions jointly connect their support if their only common coarsening
-is the indiscrete partition. This is the join-equals-top criterion without
-choosing a join operation on finite partitions. -/
-def JointlyConnected (π ρ : Finpartition a) : Prop :=
-  ∀ σ : Finpartition a, π ≤ σ → ρ ≤ σ → σ = ⊤
-
-/-- A two-block partition has just two coarsenings. -/
-theorem coarsenings_eq_pair_of_two_parts
-    (ρ : Finpartition a) (hcard : ρ.parts.card = 2) :
-    Finset.Icc ρ ⊤ = {ρ, ⊤} := by
-  classical
-  ext σ
-  simp only [Finset.mem_Icc, le_top, and_true, Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro hρ
-    by_cases hn : σ = ⊤
-    · exact Or.inr hn
-    left
-    apply le_antisymm ?_ hρ
-    intro C hC
-    have hflat := flatten_blockFiber_eq hρ hC
-    have hsub : blockFiber ρ C ⊆ ρ.parts := Finset.filter_subset _ _
-    have hne : blockFiber ρ C ≠ ρ.parts := by
-      intro he
-      have hCa : C = a := by
-        simpa [flattenBlock, he, ρ.biUnion_parts] using hflat.symm
-      exact (part_ssubset_of_ne_top σ hn hC).ne hCa
-    have hlt := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩)
-    obtain ⟨A, hA, hAC⟩ := exists_le_of_le hρ hC
-    have hpos := Finset.card_pos.mpr
-      (show (blockFiber ρ C).Nonempty from ⟨A, Finset.mem_filter.mpr ⟨hA, hAC⟩⟩)
-    obtain ⟨D, hD⟩ := Finset.card_eq_one.mp
-      (show (blockFiber ρ C).card = 1 by omega)
-    have hm : D ∈ ρ.parts := hsub (by simp [hD])
-    exact ⟨D, hm, by simpa [flattenBlock, hD] using hflat.symm.le⟩
-  · rintro (rfl | rfl)
-    · exact le_rfl
-    · exact le_top
-
 end Finpartition
