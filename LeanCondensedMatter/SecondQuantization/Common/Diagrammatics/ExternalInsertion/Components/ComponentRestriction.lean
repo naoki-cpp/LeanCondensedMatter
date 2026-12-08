@@ -378,8 +378,8 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_p
   have hp := D.restrictComponent_partner hB (e p)
   have hlocal : e ((d.restrictComponent B).pairing.partner p) =
       (D.restrictComponent hB).pairing.partner (e p) := by
-    change e (((D.restrictComponent hB).pairing.transport e).partner p) = _
-    rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
+    simp only [ExternalInsertionDiagram.restrictComponent, D, hB, e,
+      PairingOn.transport_partner, Equiv.apply_symm_apply]
   rw [← hlocal] at hp
   change D.pairing.partner (f (d.componentDiagramLeg B p)) =
     f (d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p)) at hp
