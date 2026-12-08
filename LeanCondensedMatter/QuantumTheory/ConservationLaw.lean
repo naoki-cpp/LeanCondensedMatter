@@ -25,6 +25,8 @@ Current representations and their extension ambiguity are supplied independently
 Heisenberg dynamics by `Analysis.ConservationLaw.SymmetricLocalizationAlgebra`.
 -/
 
+open scoped BigOperators
+
 namespace QuantumTheory
 namespace ConservationLaw
 
@@ -105,6 +107,58 @@ theorem map_heisenbergEvolution
     (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) (h A : 𝒜) :
     L (heisenbergEvolution ℏ h A) = heisenbergEvolution ℏ (L h) (L A) := by
   simp only [heisenbergEvolution_apply, map_smul, LieHom.map_lie]
+
+section FiniteSites
+
+variable {Site : Type*} [Fintype Site]
+
+/-- Outgoing bond transport of an arbitrary observable, using the symmetric product
+of that observable with the charge-one bond current. For a partition by orthogonal
+site projections the bond generator uses only the corresponding hopping blocks.
+For nonconserved observables, the remaining Heisenberg evolution is a separate source. -/
+noncomputable def finiteBondTransport
+    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) : 𝒜 :=
+  LinearMap.symmetrizedProduct (K := ℂ)
+    (heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) m
+
+/-- Reversing the bond reverses its transported flux. -/
+theorem finiteBondTransport_swap
+    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) :
+    finiteBondTransport ℏ h m P y x = -finiteBondTransport ℏ h m P x y := by
+  unfold finiteBondTransport
+  rw [← neg_sub (P x * h * P y) (P y * h * P x), smul_neg]
+  exact ((LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip m).map_neg _
+
+/-- Exact finite-site continuity with a source, for any observable and resolution
+of the identity. The localized quantity is the symmetric product with the site
+localizer. If the localizer commutes with an internal rotation generator this is
+ordinary multiplication. The source includes any hopping-induced torque, not
+only onsite symmetry breaking. No spatial geometry or orbital conservation is
+assumed. -/
+theorem heisenbergEvolution_localized_add_sum_bondTransport
+    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
+    (hP : ∑ y : Site, P y = 1) (x : Site) :
+    heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) (P x) m) +
+      ∑ y : Site, finiteBondTransport ℏ h m P x y =
+      LinearMap.symmetrizedProduct (K := ℂ) (P x) (heisenbergEvolution ℏ h m) := by
+  classical
+  have hsum : (∑ y : Site, (P x * h * P y - P y * h * P x)) = P x * h - h * P x := by
+    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
+      hP, mul_one, one_mul]
+  have hneg : (∑ y : Site, heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) =
+      -heisenbergEvolution ℏ h (P x) := by
+    rw [← Finset.smul_sum, hsum, heisenbergEvolution_apply,
+      LieRing.of_associative_ring_bracket, ← smul_neg, neg_sub]
+  let F := (LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip m
+  have hflux : (∑ y : Site, finiteBondTransport ℏ h m P x y) =
+      -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h (P x)) m := by
+    change (∑ y : Site, F (heisenbergScale ℏ • (P x * h * P y - P y * h * P x))) =
+      -F (heisenbergEvolution ℏ h (P x))
+    rw [← map_sum, hneg, map_neg]
+  rw [heisenbergEvolution_symmetrizedProduct, hflux]
+  abel
+
+end FiniteSites
 
 section LocalizedTransport
 
