@@ -170,22 +170,28 @@ theorem ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injectiv
     externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime
       (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) σ,
     d.slotCongr_vertexWeight e g]
-  apply congrArg (fun z : ℂ =>
-    externalInsertionMixedAtomicOrderSign externalTime σ * d.vertexWeight g * z)
   unfold ExternalInsertionWickDiagram.mixedPairingValue
   rw [d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
-  have hfields := externalInsertionMixedTimeOrderedAtomicFieldFamily_perm_slots
-    d.externalLabel externalTime d.vertexLabelSequence σ hσ
-    (externalInsertionInteractionSlotPerm e)
-  change externalInsertionMixedTimeOrderedAtomicFieldFamily
-      (d.slotCongr e).externalLabel externalTime
-      (d.slotCongr e).vertexLabelSequence
-      (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-    externalInsertionMixedTimeOrderedAtomicFieldFamily
-      d.externalLabel externalTime d.vertexLabelSequence σ at hfields
-  let p := d.pairingInMixedOrder externalTime σ
-  exact congrArg (fun fields => p.evaluation (p.weight Common.Statistics.fermion)
-    (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b))) hfields
+  have hkernel :
+      externalInsertionMixedTimeOrderedAtomicPairValue ε β
+          (d.slotCongr e).externalLabel externalTime
+          (d.slotCongr e).vertexLabelSequence
+          (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
+        externalInsertionMixedTimeOrderedAtomicPairValue ε β
+          d.externalLabel externalTime d.vertexLabelSequence σ := by
+    funext a b
+    unfold externalInsertionMixedTimeOrderedAtomicPairValue
+    have hfields := externalInsertionMixedTimeOrderedAtomicFieldFamily_perm_slots
+      d.externalLabel externalTime d.vertexLabelSequence σ hσ
+      (externalInsertionInteractionSlotPerm e)
+    change externalInsertionMixedTimeOrderedAtomicFieldFamily
+        (d.slotCongr e).externalLabel externalTime
+        (d.slotCongr e).vertexLabelSequence
+        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
+      externalInsertionMixedTimeOrderedAtomicFieldFamily
+        d.externalLabel externalTime d.vertexLabelSequence σ at hfields
+    rw [hfields]
+  rw [hkernel]
 
 end Fermionic
 end SecondQuantization
