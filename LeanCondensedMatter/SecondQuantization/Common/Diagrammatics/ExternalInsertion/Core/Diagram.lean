@@ -229,6 +229,13 @@ noncomputable def ExternalInsertionDiagram.vertexGraph {S : Finset (Fin N)}
     SimpleGraph (ExternalInsertionVertex E S) :=
   d.pairing.vertexGraph (externalInsertionVertexOfLeg (E := E))
 
+/-- A proper 1PI diagram has at least one interaction vertex and is irreducible
+under cuts of pairs internal to the interaction sector. -/
+def ExternalInsertionDiagram.IsOneParticleIrreducible {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) : Prop :=
+  S.Nonempty ∧ d.pairing.IsIrreducibleOn (externalInsertionVertexOfLeg (E := E))
+    (fun v => ∃ w : ↥S, v = Sum.inr w)
+
 /-- Two dependent external-insertion diagrams are the same diagram
 after equality of their external sizes and interaction supports, provided
 their three original fields are equal in the heterogeneous sense. -/
