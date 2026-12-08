@@ -245,15 +245,21 @@ condition and the parity of the two one-legged external vertices proves that the
 always coincide.
 
 
-The two-point `Core.OneParticleIrreducible` predicate removes a selected *paired propagator*
-before checking external connectivity. Cutting an edge of the simple vertex graph would be
-incorrect when several propagators connect the same vertices. The definition excludes cuts of
-external propagators and the zero-interaction bare line. The fermionic integrated 1PI
-coefficients and formal series reuse the existing Wick-Dyson amplitudes; these objects still
-carry their unamputated external propagators. Their identification with the proper Dyson
-self-energy requires an amplitude-preserving decomposition into 1PI insertions, external-leg
-amputation, and a frequency/operator representation matching
-`QuantumTheory.Transport.IsSelfEnergy`. These further bridges are not established here.
+`ExternalInsertion.Core.OneParticleIrreducible` owns the statistics-independent 1PI predicate.
+It removes a selected *paired propagator* before checking connectivity. Cutting an edge of the
+simple vertex graph would be incorrect when several propagators connect the same vertices.
+The definition excludes cuts of external propagators and the zero-interaction bare line.
+For two external vertices, the general parity argument identifies the full connectivity criterion
+with reachability of the two external vertices. General cut geometry belongs to
+`PairingOn.vertexGraphWithoutPair` and Mathlib's `SimpleGraph` bridge and component APIs.
+The fermionic integrated 1PI coefficients and formal series reuse the existing Wick-Dyson
+amplitudes; these objects still carry their unamputated external propagators. Their identification
+with the proper Dyson self-energy requires an amplitude-preserving decomposition into 1PI
+insertions, external-leg amputation, and a frequency/operator representation matching
+`QuantumTheory.Transport.IsSelfEnergy`. A general bridge-component decomposition of paired
+vertex diagrams, followed by specialization to the two-external-vertex chain, is the natural
+boundary for the outstanding combinatorial reconstruction. These further bridges are not
+established here.
 
 
 For an external-insertion component, Mathlib's `Finset.toLeft` is the canonical finite external
@@ -344,7 +350,7 @@ pairing identity itself. The graph-sum geometry and vacuum-component corresponde
 external-support connectivity layer; the two-point specialization uses the fixed-leg bridge.
 
 Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
-The two-point 1PI predicate still uses the Common cut geometry through the leg equivalence.
+The two-point 1PI selection uses the Common external-insertion predicate through the leg equivalence.
 
 The Common imaginary-time quartic sequence is the ordered product of evolved vertex operators.
 Its zero and successor equations remain available to recursive consumers; the fermionic flattened
