@@ -114,7 +114,7 @@ theorem infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
   intro τ hτ
   rw [adiabaticFrequencySusceptibilityIntegrand,
     retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-      U hbar expectation A B (le_of_lt hτ)]
+      U hbar expectation A B (le_of_lt (show 0 < τ from hτ))]
 
 /-- A bounded scalar kernel has a vanishing upper adiabatic boundary
 at strictly positive switching rate. No decay of the kernel itself is assumed. -/
@@ -156,7 +156,7 @@ theorem adiabaticLagIntegrable_commutator_of_pos
   · intro τ hτ
     rw [adiabaticFrequencySusceptibilityIntegrand,
       retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-        U system.hbar expectation A B (le_of_lt hτ)]
+        U system.hbar expectation A B (le_of_lt (show 0 < τ from hτ))]
   · exact measurableSet_Ioi
 
 namespace ResponseChannel
@@ -210,7 +210,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
         retardedSusceptibility U system.hbar expectation A B τ 0 +
           retardedSusceptibility U system.hbar expectation C B τ 0 at h
       simp only [retardedSusceptibility_eq_commutatorSusceptibility_of_le
-        U system.hbar expectation _ _ (le_of_lt hτ)] at h
+        U system.hbar expectation _ _ (le_of_lt (show 0 < τ from hτ))] at h
       change adiabaticFrequencyPhase ω η τ *
         commutatorSusceptibility U system.hbar expectation (A + C) B τ 0 = f τ + g τ
       rw [h, mul_add]
@@ -243,7 +243,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
       change retardedSusceptibility U system.hbar expectation (c • A) B τ 0 =
         c • retardedSusceptibility U system.hbar expectation A B τ 0 at h
       simp only [retardedSusceptibility_eq_commutatorSusceptibility_of_le
-        U system.hbar expectation _ _ (le_of_lt hτ)] at h
+        U system.hbar expectation _ _ (le_of_lt (show 0 < τ from hτ))] at h
       change adiabaticFrequencyPhase ω η τ *
         commutatorSusceptibility U system.hbar expectation (c • A) B τ 0 =
         c • (adiabaticFrequencyPhase ω η τ *
@@ -304,7 +304,7 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
   · intro τ hτ
     rw [adiabaticFrequencySusceptibilityIntegrand,
       retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-        U hbar expectation channel.measured channel.source (le_of_lt hτ)]
+        U hbar expectation channel.measured channel.source (le_of_lt (show 0 < τ from hτ))]
   · exact measurableSet_Ioi
 
 /-- For a bounded free system the lag kernel is automatically measurable, so
