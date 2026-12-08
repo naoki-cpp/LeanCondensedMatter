@@ -42,26 +42,26 @@ private noncomputable def completedSignedToggle (i : Mode) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
   (Common.completedPhaseMultiplier
       (fun n : Occupation Mode => fermionPhase i (toggleOccupation i n))
-      (fun n => norm_fermionPhase i (toggleOccupation i n))).toContinuousLinearMap.comp
+      (fun n => norm_fermionPhase i (toggleOccupation i n))).toContinuousLinearMap *
     (Common.completedReindex (toggleOccupationEquiv i)).toContinuousLinearMap
 
 private theorem completedSignedToggle_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     (n : Occupation Mode) :
     completedSignedToggle i ψ n =
       fermionPhase i (toggleOccupation i n) * ψ (toggleOccupation i n) := by
-  simp [completedSignedToggle, toggleOccupationEquiv_apply]
+  simp [completedSignedToggle, ContinuousLinearMap.mul_def, toggleOccupationEquiv_apply]
 
 /-- Bounded fermionic creation on completed Fock space. -/
 noncomputable def completedCreate (i : Mode) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
-  (Common.completedCoordinateProjection (fun n : Occupation Mode => i ∈ n)).comp
-    (completedSignedToggle i)
+  Common.completedCoordinateProjection (fun n : Occupation Mode => i ∈ n) *
+    completedSignedToggle i
 
 /-- Bounded fermionic annihilation on completed Fock space. -/
 noncomputable def completedAnnihilate (i : Mode) :
     CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode :=
-  (Common.completedCoordinateProjection (fun n : Occupation Mode => i ∉ n)).comp
-    (completedSignedToggle i)
+  Common.completedCoordinateProjection (fun n : Occupation Mode => i ∉ n) *
+    completedSignedToggle i
 
 @[simp]
 theorem completedCreate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
@@ -69,7 +69,7 @@ theorem completedCreate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     completedCreate i ψ n =
       if i ∈ n then fermionPhase i (toggleOccupation i n) * ψ (toggleOccupation i n) else 0 := by
   classical
-  simp [completedCreate, completedSignedToggle_apply,
+  simp [completedCreate, ContinuousLinearMap.mul_def, completedSignedToggle_apply,
     Common.completedCoordinateProjection_apply]
 
 @[simp]
@@ -78,7 +78,7 @@ theorem completedAnnihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
     completedAnnihilate i ψ n =
       if i ∈ n then 0 else fermionPhase i (toggleOccupation i n) * ψ (toggleOccupation i n) := by
   classical
-  simp [completedAnnihilate, completedSignedToggle_apply,
+  simp [completedAnnihilate, ContinuousLinearMap.mul_def, completedSignedToggle_apply,
     Common.completedCoordinateProjection_apply]
 
 private theorem completedSignedToggle_basisState (i : Mode) (n : Occupation Mode) :
@@ -98,7 +98,7 @@ private theorem completedSignedToggle_basisState (i : Mode) (n : Occupation Mode
 @[simp]
 theorem completedCreate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
     completedCreate i (completedBasisState n) = 0 := by
-  rw [completedCreate, ContinuousLinearMap.comp_apply,
+  rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
   change fermionPhase i n •
       Common.completedCoordinateProjection (fun m : Occupation Mode => i ∈ m)
@@ -110,7 +110,7 @@ theorem completedCreate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi :
 theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
     completedCreate i (completedBasisState n) =
       fermionPhase i n • completedBasisState (insertOccupation i n) := by
-  rw [completedCreate, ContinuousLinearMap.comp_apply,
+  rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
   change fermionPhase i n •
       Common.completedCoordinateProjection (fun m : Occupation Mode => i ∈ m)
@@ -122,7 +122,7 @@ theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (
 @[simp]
 theorem completedAnnihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
     completedAnnihilate i (completedBasisState n) = 0 := by
-  rw [completedAnnihilate, ContinuousLinearMap.comp_apply,
+  rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
   change fermionPhase i n •
       Common.completedCoordinateProjection (fun m : Occupation Mode => i ∉ m)
@@ -134,7 +134,7 @@ theorem completedAnnihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mod
 theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
     completedAnnihilate i (completedBasisState n) =
       fermionPhase i n • completedBasisState (removeOccupation i n) := by
-  rw [completedAnnihilate, ContinuousLinearMap.comp_apply,
+  rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
   change fermionPhase i n •
       Common.completedCoordinateProjection (fun m : Occupation Mode => i ∉ m)
