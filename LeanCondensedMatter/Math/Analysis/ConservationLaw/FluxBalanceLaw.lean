@@ -171,7 +171,11 @@ def FluxBalanceLaw.totalCurrentRepresentation
     (J : DifferentialCurrentRepresentation d B.transport)
     (P : DifferentialCurrentRepresentation d B.source) :
     DifferentialCurrentRepresentation d (δ.comp Q) :=
-  ⟨J.val + P.val, by rw [B.balance, J.property, P.property, LinearMap.add_comp]⟩
+  ⟨J.val + P.val, by
+    calc
+      δ.comp Q = B.transport + B.source := B.balance
+      _ = J.val.comp d + P.val.comp d := congrArg₂ (· + ·) J.property P.property
+      _ = (J.val + P.val).comp d := (LinearMap.add_comp _ _ _).symm⟩
 
 /-- A transport functional has a local current-density representation relative to a supplied
 bilinear pairing when one density `j` represents `Φ` through `d`. The concrete model
