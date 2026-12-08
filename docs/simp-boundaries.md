@@ -35,7 +35,6 @@ homomorphic normalization rules:
 - `coe_diagonalExpectationValue_right`
 - `diagonalExpectationValue_add`
 - `FiniteComponents.internalOperator_apply`
-- `SchwartzComponents1D.multiplicationOperator_apply`
 - `nonrealResolvent_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_apply`
 - `ConservationLaw.localizationCorrectionCurrentFlux_smul_one`
@@ -43,7 +42,6 @@ homomorphic normalization rules:
 - `ConservationLaw.localizedQuantityFunctional_apply`
 - `orderedSimplexIntegral_zero`
 - `orderedSimplexIntegral_zero_fun`
-- `L2Multiplication.multiplicationOperator_apply`
 - `boundedUnitaryEvolution_zero`
 - `resolventApproximationEvolution_zero`
 - `stoneEvolution_zero`
