@@ -119,7 +119,7 @@ theorem PairingOn.ofSplit_reindex
   cases x <;> simp [PairingOn.ofSplit]
 
 /-- An assembled pairing is split by the splitting it was assembled along. -/
-theorem PairingOn.isSplit_ofSplit (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
+private theorem PairingOn.isSplit_ofSplit (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
     (PairingOn.ofSplit e P Q).IsSplit e := fun i =>
   ⟨P.partner i, PairingOn.ofSplit_partner_inl e P Q i⟩
 
