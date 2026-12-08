@@ -191,7 +191,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
       unfold finiteCutoffContinuumBornBoundaryRealRenormalization
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    try simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
+    simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
   have hwidth0 : Tendsto width l (nhds 0) := by
     have hcont : ContinuousAt width 0 := by
       dsimp [width]
@@ -199,7 +199,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
         continuumBornDampingScale
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    try simp [width, boundaryRAWidth, finiteCutoffContinuumBornBoundaryRealRenormalization,
+    simp [width, boundaryRAWidth, finiteCutoffContinuumBornBoundaryRealRenormalization,
       continuumBornDampingScale]
   have hwidthPos : ∀ᶠ disorderStrength : ℝ in l, 0 < width disorderStrength := by
     filter_upwards [self_mem_nhdsWithin,
@@ -221,7 +221,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
         finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    try simp [center, boundaryRACenter,
+    simp [center, boundaryRACenter,
       finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary,
@@ -289,7 +289,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       unfold finiteCutoffContinuumBornBoundaryRealRenormalization
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    try simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
+    simp [Q, finiteCutoffContinuumBornBoundaryRealRenormalization]
   have hshell := tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
     v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   dsimp only at hshell
@@ -347,7 +347,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    try simp [finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary]
+    simp [finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary]
   have hM (side : SpectralSide) :
       Tendsto
         (fun disorderStrength : ℝ =>
@@ -361,7 +361,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       unfold finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
       fun_prop
     convert hcont.tendsto.mono_left hl using 1
-    try simp [finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary]
+    simp [finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary]
   have hX := (hE .retarded).mul (hE .advanced) |>.sub ((hM .retarded).mul (hM .advanced))
   have hY := (((hE .advanced).mul (hM .retarded)).sub
     ((hE .retarded).mul (hM .advanced))).const_mul Complex.I
