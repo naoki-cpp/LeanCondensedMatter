@@ -47,7 +47,7 @@ private theorem intervalIntegrable_and_integral_radialQuadraticInverseSquare
   have hg : ∀ p : ℝ, HasDerivAt g (-2 * c * (p : ℂ)) (p : ℂ) := by
     intro p
     dsimp [g]
-    convert! ((hasDerivAt_pow 2 (p : ℂ)).const_mul c).const_sub A using 1
+    convert! ((hasDerivAt_pow 2 (p : ℂ)).const_mul c).const_sub A using 1 <;> ring
   have hF : ∀ p : ℝ,
       HasDerivAt (fun x : ℝ => F (x : ℂ))
         ((p : ℂ) * A * (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) p := by
@@ -220,8 +220,7 @@ private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
       (fun disorderStrength : ℝ =>
         finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
           side v m p probeEnergy disorderStrength hbar pMax) 0 := by
-    unfold finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-    fun_prop
+    exact hA.sub continuousAt_const
   unfold zeroBroadeningSameSideRadialEndpoint
   exact (continuousAt_const.mul hA).mul
     (((hD pMax).inv₀ hdenMax).sub ((hD 0).inv₀ hden0))
