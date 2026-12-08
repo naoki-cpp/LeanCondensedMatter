@@ -209,7 +209,7 @@ Peierls contact. The geometric current and mixed contact are defined by the sing
 and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 
-The general `properCurrent_eq_transport_add_sourceMoment` names the two terms
+The general `dipoleDerivative_eq_transport_add_sourceMoment` names the two terms
 by their role in the symmetric-product Heisenberg derivative. The source moment
 is the torque dipole when the transported observable is angular momentum.
 `properCurrentConductivity_eq_add` carries both terms, including contact variations,
