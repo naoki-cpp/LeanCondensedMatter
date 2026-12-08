@@ -29,22 +29,6 @@ theorem lowerBand_isFilled_of_pos_fermiEnergy
   have henergy : 0 ≤ energy v m p.1 p.2 := Real.sqrt_nonneg _
   linarith
 
-/-- Every lower-band state has unit zero-temperature occupation at positive Fermi energy. -/
-theorem lowerBand_zeroTemperatureOccupation_eq_one
-    (v m fermiEnergy : ℝ) (p : ℝ × ℝ) (hfermi : 0 < fermiEnergy) :
-    zeroTemperatureOccupation fermiEnergy (bandEnergyOnMomentum v m .lower p) = 1 :=
-  zeroTemperatureOccupation_eq_one_of_isFilledBand
-    (bandEnergyOnMomentum v m) fermiEnergy .lower
-    (lowerBand_isFilled_of_pos_fermiEnergy v m fermiEnergy hfermi) p
-
-/-- Upper-band zero-temperature occupation is one exactly below the positive-energy Fermi surface. -/
-theorem upperBand_zeroTemperatureOccupation_eq_one_iff
-    (v m fermiEnergy : ℝ) (p : ℝ × ℝ) :
-    zeroTemperatureOccupation fermiEnergy (bandEnergyOnMomentum v m .upper p) = 1 ↔
-      energy v m p.1 p.2 < fermiEnergy := by
-  rw [zeroTemperatureOccupation_eq_one_iff]
-  simp [bandEnergyOnMomentum]
-
 /-- The occupied upper-band radial region on the nonnegative axis ends at the
 metallic Fermi radius, including the empty occupied interval at the band edge. -/
 theorem upperBand_radialOccupiedRegion_inter_nonneg
