@@ -65,10 +65,8 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
   classical
-  let pairing : PairingOn (Fin (2 * (2 * n + E))) :=
-    d.pairingInMixedOrder externalTime σ
-  let localPairing (B : d.vertexGraph.componentPartition.parts) :
-      PairingOn (Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :=
+  let pairing := d.pairingInMixedOrder externalTime σ
+  let localPairing := fun B : d.vertexGraph.componentPartition.parts =>
     (d.componentOrderedDiagram B).pairingInMixedOrder
       (d.componentExternalTime externalTime B)
       (d.componentInteractionTime σ B)
@@ -85,20 +83,14 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
     (m := 2 * (2 * (Finset.univ : Finset (Fin n)).card + E))
     (n := 2 * (2 * n + E)) (by simp) d.componentLegShuffle
   let mixedShuffle := d.componentMixedPositionShuffle externalTime σ
-  let pairEquiv : (Σ B : d.vertexGraph.componentPartition.parts,
-      (localPairing B).NormalizedPair) ≃ pairing.NormalizedPair :=
-    d.componentMixedPairEquiv externalTime σ
-  let position (B : d.vertexGraph.componentPartition.parts) :
-      Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) →
-        Fin (2 * (2 * n + E)) :=
-    d.componentMixedPosition externalTime σ B
-  have hpair (B : d.vertexGraph.componentPartition.parts) (pr : (localPairing B).NormalizedPair) :
-      (pairEquiv ⟨B, pr⟩).1 = (position B pr.1.1, position B pr.1.2) :=
-    d.componentMixedPairEquiv_apply externalTime σ B pr
-  have hvalue (B : d.vertexGraph.componentPartition.parts) (pr : (localPairing B).NormalizedPair) :
-      pairValue (pairEquiv ⟨B, pr⟩).1.1 (pairEquiv ⟨B, pr⟩).1.2 =
-        localPairValue B pr.1.1 pr.1.2 := by
-      rw [hpair B pr]
+  have heval := BlochDeDominicis.PairingOn.evaluation_mul_positionInversions_eq_prod_components
+    Common.Statistics.fermion pairing localPairing (d.componentMixedPairEquiv externalTime σ)
+    (fun B => d.componentMixedPosition externalTime σ B)
+    (fun B => d.componentMixedPosition_strictMono externalTime σ B)
+    (d.componentMixedPairEquiv_apply externalTime σ)
+    blockOrder blockOrder.injective pairValue localPairValue
+    (fun B pr => by
+      rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
       let a := pr.1.1
       let b := pr.1.2
       let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
@@ -126,15 +118,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       rw [hExternalLabel, hExternalTime, hVertexLabel, hInteractionTime] at h
       simp only [externalInsertionMixedTimeOrderedAtomicLegPosition,
         Equiv.symm_apply_apply] at h
-      exact h
-  have hmono (B : d.vertexGraph.componentPartition.parts) : StrictMono (position B) :=
-    d.componentMixedPosition_strictMono externalTime σ B
-  have heval := BlochDeDominicis.PairingOn.evaluation_mul_positionInversions_eq_prod_components
-    (ι := ↥d.vertexGraph.componentPartition.parts) (α := Fin (2 * (2 * n + E)))
-    (δ := fun B => Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)))
-    Common.Statistics.fermion pairing localPairing pairEquiv position
-    hmono (fun B pr => hpair B pr)
-    blockOrder blockOrder.injective pairValue localPairValue (fun B pr => hvalue B pr)
+      exact h)
   have hinv :
       (∑ BC ∈ (Finset.univ : Finset d.vertexGraph.componentPartition.parts).offDiag,
         if blockOrder BC.1 < blockOrder BC.2 then
@@ -145,7 +129,6 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
     apply Finset.sum_congr rfl
     intro BC hBC
     rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2] <;> rfl
-  dsimp only [position] at heval
   rw [hinv] at heval
   have hfixed := d.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external blockOrder
   change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
