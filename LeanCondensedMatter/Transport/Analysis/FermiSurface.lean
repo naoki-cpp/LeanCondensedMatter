@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -50,9 +51,13 @@ theorem hasDerivAt_radialStateCount2D_of_inverseSlope
       (fun E => (momentumMeasurePrefactor hbar * Real.pi) * radius E ^ 2)
       ((momentumMeasurePrefactor hbar * Real.pi) * (2 * radius μ * slope⁻¹)) μ := by
     simpa using (hradius.pow 2).const_mul (momentumMeasurePrefactor hbar * Real.pi)
-  convert h using 1
-  rw [radialDensityOfStates2D, abs_of_pos hslope, div_eq_mul_inv]
-  ring
+  have heq : (momentumMeasurePrefactor hbar * Real.pi) *
+      (2 * radius μ * slope⁻¹) = radialDensityOfStates2D hbar (radius μ) slope := by
+    unfold radialDensityOfStates2D
+    rw [abs_of_pos hslope, div_eq_mul_inv]
+    ring
+  rw [heq] at h
+  exact h
 
 end
 
