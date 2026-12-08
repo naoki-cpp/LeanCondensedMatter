@@ -27,8 +27,11 @@ def BlockContaining (s : Finset α) (a : α) :=
 noncomputable instance blockContainingFintype (s : Finset α) (a : α) :
     Fintype (BlockContaining s a) := by
   classical
-  exact Set.Finite.fintype <|
-    s.powerset.finite_toSet.subset (fun B (hB : B ⊆ s ∧ a ∈ B) => Finset.mem_powerset.mpr hB.1)
+  have hsub : {B : Finset α | B ⊆ s ∧ a ∈ B} ⊆ (↑s.powerset : Set (Finset α)) := by
+    intro B hB
+    change B ⊆ s ∧ a ∈ B at hB
+    exact Finset.mem_powerset.mpr hB.1
+  exact (s.powerset.finite_toSet.subset hsub).fintype
 
 /-- Blocks containing `a` correspond to subsets of `s.erase a`. -/
 def blockContainingEquivPowerset (s : Finset α) (a : α) (ha : a ∈ s) :
