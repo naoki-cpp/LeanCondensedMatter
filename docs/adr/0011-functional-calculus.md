@@ -8,7 +8,7 @@ Use Mathlib's continuous functional calculus to construct functions of bounded s
 
 The trade-off is that consumers must meet functional-calculus hypotheses and prove bridges to their chosen spectral coordinates. Functional calculus alone does not establish trace-classness, summability, or a Gibbs normalization, and a bounded-Hamiltonian construction does not supply an unbounded-Hamiltonian theory.
 
-Evidence: the current [Gibbs operator](../../LeanCondensedMatter/QuantumTheory/Gibbs/State.lean) and [entropy operator](../../LeanCondensedMatter/QuantumTheory/Entropy/Basic.lean).
+Evidence: the current [Gibbs operator](../../LeanCondensedMatter/QuantumTheory/Gibbs/State.lean) and [entropy operator](../../LeanCondensedMatter/QuantumTheory/Entropy.lean).
 
 Applying a scalar function can merge eigenspaces or send nonzero eigenvalues to zero. Do not
 identify the transformed operator's spectral index with the input index without a bridge.
