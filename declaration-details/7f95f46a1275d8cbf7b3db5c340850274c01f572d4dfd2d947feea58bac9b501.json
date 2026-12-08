@@ -1,0 +1,1 @@
+{"QuantumTheory.planckConstantFromReduced":{"version":1,"fields":[],"conclusion":{"text":"ℝ","name":"Real","kind":"const"},"binders":[{"typeText":"ℝ","type":{"name":"Real","kind":"const"},"role":"variable","name":"hbar","instanceRoots":[],"implicit":false,"id":"_uniq.91863"}]}}
