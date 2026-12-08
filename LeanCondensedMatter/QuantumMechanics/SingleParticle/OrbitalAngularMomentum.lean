@@ -173,6 +173,7 @@ private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : 
   simpa [smul_eq_mul] using hd
 
 set_option maxHeartbeats 800000 in
+-- The derivative chain rule needs extra elaboration budget in Lean 4.36.
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
 theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
@@ -183,8 +184,13 @@ theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
       (speed • D (x.2, -x.1)) 0 := by
   have hbase : inversePlanarRotation (0 * speed) x = x := by
     simp [inversePlanarRotation]
-  rw [← map_smul]
-  exact (hbase.symm ▸ hψ).comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
+  have hψ' : HasFDerivAt ψ D (inversePlanarRotation (0 * speed) x) := by
+    rw [hbase]
+    exact hψ
+  have hcomp : HasDerivAt (fun t : ℝ => ψ (inversePlanarRotation (t * speed) x))
+      (D (speed • (x.2, -x.1))) 0 :=
+    hψ'.comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
+  simpa only [map_smul] using hcomp
 
 /-- The physical angular momentum obtained from the pullback derivative is the Cartesian
 position-momentum expression. The representation assumptions concern only the individual
