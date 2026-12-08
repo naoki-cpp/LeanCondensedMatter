@@ -46,44 +46,13 @@ theorem PairingOn.weight_fermion {α : Type*} [Fintype α] [LinearOrder α] (pai
     pairing.weight Statistics.fermion = (-1 : ℂ) ^ pairing.crossingCount := by
   simp [PairingOn.weight]
 
-/-- For fermions, the Bloch--de Dominicis pairing weight is the crossing-parity sign. -/
-theorem PairingOn.weight_fermion_eq_ite {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) :
-    pairing.weight Statistics.fermion =
-      if Even pairing.crossingCount then 1 else -1 := by
-  rw [PairingOn.weight_fermion, neg_one_pow_eq_ite]
-
 /-- The exchange sign `ζ` squares to `1`, so a power of `ζ` only depends on the exponent's
 parity. -/
 theorem zetaInt_pow_eq_of_mod_two_eq (s : Statistics) {a b : ℕ} (h : a % 2 = b % 2) :
     (s.zetaInt : ℂ) ^ a = (s.zetaInt : ℂ) ^ b := by
   apply pow_eq_pow_of_modEq (n := 2) h
-  cases s <;> norm_num
-
-/-- Additive crossing parity gives multiplicative exchange weights for arbitrary
-finite linearly ordered component position types. -/
-theorem PairingOn.weight_eq_prod_of_crossingCount_mod_two_eq (s : Statistics)
-    {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
-    {δ : ι → Type*} [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
-    (pairing : PairingOn α) (localPairing : ∀ B, PairingOn (δ B))
-    (h : pairing.crossingCount % 2 = (∑ B, (localPairing B).crossingCount) % 2) :
-    pairing.weight s = ∏ B, (localPairing B).weight s := by
-  simp only [PairingOn.weight]
-  rw [zetaInt_pow_eq_of_mod_two_eq s h, ← Finset.prod_pow_eq_pow_sum]
-
-/-- An order-preserving equivalence of finite fermion positions that
-intertwines Wick partners preserves the exchange-statistics weight. This
-applies to both fermions and bosons, and depends on the **exact**
-crossing-number invariance, not a replacement of physical pairings by
-formal local variables. -/
-theorem PairingOn.weight_eq_of_partnerEquiv_strictMono
-    (s : Statistics) {α β : Type*} [Fintype α] [LinearOrder α]
-    [Fintype β] [LinearOrder β]
-    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
-    (hmono : StrictMono e) :
-    source.weight s = target.weight s := by
-  unfold PairingOn.weight
-  rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono]
+  rw [pow_two]
+  exact_mod_cast s.zeta_sq
 
 /-- An order-preserving equivalence of paired positions transports the signed evaluation,
 with the oriented pair kernel pulled back along the inverse equivalence. -/
@@ -104,8 +73,8 @@ theorem PairingOn.evaluation_eq_of_partnerEquiv_strictMono
       rw [source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono target e hpartner hmono pr]
       simp only [Equiv.symm_apply_apply])
   rw [source.prod_normalizedPair_eq_prod_pairs] at hprod
-  simp only [PairingOn.evaluation]
-  rw [PairingOn.weight_eq_of_partnerEquiv_strictMono s source target e hpartner hmono, hprod]
+  simp only [PairingOn.evaluation, PairingOn.weight]
+  rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono, hprod]
 
 /-- The signed evaluation of two independently paired sectors factorizes into their
 local evaluations and the right-before-left ambient position-shuffle sign.
@@ -161,21 +130,20 @@ theorem PairingOn.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
       (right.prod_normalizedPair_eq_prod_pairs rightValue))]
   ring
 
-/-- An exact decomposition of the crossing count gives a product of local exchange weights
-times the residual inter-component exchange weight. This is independent of the component
-geometry and applies to either exchange statistics. -/
-theorem PairingOn.weight_eq_inter_mul_prod_of_crossingCount_eq (s : Statistics)
+/-- Crossing parity determines the product of local exchange weights times a residual exchange
+weight. Exact crossing-count decomposition is not needed; the residual may be zero. -/
+theorem PairingOn.weight_eq_inter_mul_prod_of_crossingCount_mod_two_eq (s : Statistics)
     {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
     {δ : ι → Type*} [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
     (pairing : PairingOn α) (localPairing : ∀ B, PairingOn (δ B))
     (inter : ℕ)
-    (hcrossing : pairing.crossingCount =
-      (∑ B, (localPairing B).crossingCount) + inter) :
+    (hcrossing : pairing.crossingCount % 2 =
+      ((∑ B, (localPairing B).crossingCount) + inter) % 2) :
     pairing.weight s =
       (s.zetaInt : ℂ) ^ inter * ∏ B, (localPairing B).weight s := by
   classical
   simp only [PairingOn.weight]
-  rw [hcrossing, pow_add, ← Finset.prod_pow_eq_pow_sum]
+  rw [zetaInt_pow_eq_of_mod_two_eq s hcrossing, pow_add, ← Finset.prod_pow_eq_pow_sum]
   ac_rfl
 
 /-- Four-position sanity check: the three structural pairings have weights `1`, `ζ`, and `1`.
