@@ -127,8 +127,9 @@ theorem crossProduct_matrix_commutator {R : Type*} [CommRing R] (a b : Fin 3 →
       LinearMap.toMatrix' (crossProduct b) * LinearMap.toMatrix' (crossProduct a) =
         LinearMap.toMatrix' (crossProduct (crossProduct a b)) := by
   rw [← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul, ← map_sub]
-  congr 1
-  ext v
+  apply congrArg (fun F : (Fin 3 → R) →ₗ[R] Fin 3 → R => LinearMap.toMatrix' F)
+  apply LinearMap.ext
+  intro v
   exact (cross_cross a b v).symm
 
 /-- Spatial rotation generators are skew with respect to the Cartesian metric. -/
