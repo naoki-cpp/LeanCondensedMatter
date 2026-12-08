@@ -171,6 +171,8 @@ private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : 
   have hd := h.1.prodMk h.2
   simpa [smul_eq_mul] using hd
 
+set_option maxHeartbeats 800000 in
+-- Explicit composition arguments avoid searching through the product norm instances.
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
 theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
@@ -182,7 +184,9 @@ theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
   have hbase : inversePlanarRotation (0 * speed) x = x := by
     simp [inversePlanarRotation]
   rw [← map_smul]
-  exact (hbase.symm ▸ hψ).comp_hasDerivAt 0 (hasDerivAt_inversePlanarRotation_zero x speed)
+  exact HasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ))
+    (f := fun t : ℝ => inversePlanarRotation (t * speed) x)
+    hψ (hasDerivAt_inversePlanarRotation_zero x speed) hbase.symm
 
 /-- The physical angular momentum obtained from the pullback derivative is the Cartesian
 position-momentum expression. The representation assumptions concern only the individual

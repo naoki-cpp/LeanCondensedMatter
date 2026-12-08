@@ -162,7 +162,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessia
         hbroadening hdisorder hpMax))
     (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) pMax hbar radius hhbar
   refine h.trans ?_
-  congr 1
+  apply congrArg (fun z : ℂ => -(radius : ℂ) * (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
   ring

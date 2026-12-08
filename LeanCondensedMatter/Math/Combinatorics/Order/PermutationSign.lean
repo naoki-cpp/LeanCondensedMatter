@@ -97,7 +97,7 @@ theorem sign_relative_eq_pow_orderedFamilyInversions
       dsimp only [d, familyBlockDisagreementCount]
       refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
       rw [ite_eq_right (h i j hji p q)]
-    rw [← hIci, ← Finset.Ioi_insert, Finset.sum_insert (by simp)]
+    rw [← hIci, ← Finset.insert_Ioi, Finset.sum_insert (by simp)]
   rw [sign_relative_eq_pow_familyBlockDisagreementCount]
   change (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j : Fin m, d i j) = _
   simp_rw [hsplit, Finset.sum_add_distrib]

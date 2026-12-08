@@ -84,7 +84,7 @@ theorem iteratedDeriv_clog_eq_factorial_mul_coeff_logOf
   have hcumulant (m : ℕ) :
       iteratedDeriv m G 0 = PowerSeries.egfCoeff (PowerSeries.logOf Z) m := by
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
         cases m with
         | zero =>
             rw [iteratedDeriv_zero]

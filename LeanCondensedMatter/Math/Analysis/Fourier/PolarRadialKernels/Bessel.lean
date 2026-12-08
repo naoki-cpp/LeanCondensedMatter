@@ -441,7 +441,7 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
     polarFourierZerothAngularKernel (-z) =
       polarFourierZerothAngularKernel z := by
   simp only [polarFourierZerothAngularKernel_eq_besselJ, Complex.ofReal_neg]
-  congr 1
+  apply congrArg (fun w : ℂ => ((2 * Real.pi : ℝ) : ℂ) * w)
   simpa only [Int.cast_zero] using
     (Complex.even_besselJ (a := (0 : ℤ)) (by norm_num)) (z : ℂ)
 

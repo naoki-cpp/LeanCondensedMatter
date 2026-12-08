@@ -1,6 +1,6 @@
 import Mathlib.GroupTheory.OrderOfElement
 import LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign
 import Mathlib.Data.Matrix.Basic

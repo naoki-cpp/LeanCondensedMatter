@@ -342,6 +342,8 @@ private theorem inner_finiteRangeApprox_apply {ι : Type*} [DecidableEq ι]
   simp [finiteRangeApprox, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right,
     orthonormal_iff_ite.mp d.orthonormal, ContinuousLinearMap.adjoint_inner_left]
 
+set_option maxHeartbeats 800000 in
+-- The operator-norm estimate and summable tail comparison exceed the default budget in Lean 4.36.
 private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι ℂ H)
     {T : H →L[ℂ] H} (hd : Summable (fun i => ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2))
     (s : Finset ι) :
@@ -365,7 +367,7 @@ private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι 
       ← ContinuousLinearMap.adjoint_inner_left T x (d i), Function.comp_apply, ← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _)
       (norm_inner_le_norm ((ContinuousLinearMap.adjoint T) (d i)) x) 2)
-    htail ((hd.subtype {j | j ∉ s}).hasSum.mul_right (‖x‖ ^ 2))
+    htail ((hd.subtype (fun j => j ∉ s)).hasSum.mul_right (‖x‖ ^ 2))
 
 /-- Every Hilbert--Schmidt operator is compact. -/
 theorem isCompact {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :

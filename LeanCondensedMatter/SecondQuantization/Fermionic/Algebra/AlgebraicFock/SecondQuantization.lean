@@ -297,7 +297,7 @@ private theorem dGamma_lie_raw (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
           rw [hx]
         _ = dGamma 𝓗₁ (⁅S, T⁆) (oneParticle 𝓗₁ f * x) := by
           rw [dGamma_oneParticle_mul]
-          simp [LieRing.of_associative_ring_bracket, Module.End.mul_apply]
+          simp [LieRing.of_associative_ring_bracket]
 
 /-- Fermionic second quantization as a Lie algebra homomorphism between endomorphism algebras. -/
 noncomputable def dGammaLieHom :

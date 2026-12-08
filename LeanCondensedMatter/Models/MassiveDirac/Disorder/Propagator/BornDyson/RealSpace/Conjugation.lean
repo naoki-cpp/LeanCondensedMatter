@@ -68,7 +68,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
             polarFourierZerothAngularKernel (p * radius / hbar))
         (a := (0 : ℝ)) (b := pMax)).symm
   rw [hmove]
-  congr 1
+  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
   simp only [map_mul, Complex.conj_inv, Complex.conj_ofReal,

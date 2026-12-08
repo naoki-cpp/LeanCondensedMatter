@@ -380,7 +380,7 @@ theorem pointGroup_pow_eq_one_of_toMatrix_pow_eq_one
         simp
     | succ k ih =>
         intro x
-        rw [pow_succ, pow_succ, Module.End.mul_apply]
+        rw [pow_succ, pow_succ, mul_apply_eq_comp]
         change (T ^ k) (T x) = (f ^ k) (f x)
         exact ih (f x)
   apply Subtype.ext

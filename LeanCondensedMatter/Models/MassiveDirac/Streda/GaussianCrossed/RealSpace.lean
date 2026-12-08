@@ -89,6 +89,59 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
       polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.firstCosine +
       polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.secondCosine)
 
+private theorem continuous_weighted_harmonicEntries
+    (h : ℝ → AngularHarmonicCoefficients Matrix2) (i j : Fin 2)
+    {k0 k1 k2 : ℝ → ℂ}
+    (hk0 : Continuous k0) (hk1 : Continuous k1) (hk2 : Continuous k2)
+    (hc0 : Continuous fun p => (h p).constant i j)
+    (hc1 : Continuous fun p => (h p).firstCosine i j)
+    (hc2 : Continuous fun p => (h p).secondCosine i j) :
+    Continuous fun p : ℝ =>
+      ((p : ℂ) • (k0 p • (h p).constant + k1 p • (h p).firstCosine +
+        k2 p • (h p).secondCosine)) i j := by
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  exact Complex.continuous_ofReal.mul
+    (((hk0.mul hc0).add (hk1.mul hc1)).add (hk2.mul hc2))
+
+set_option maxHeartbeats 800000 in
+-- Checking the expanded matrix entries requires extra elaboration budget in Lean 4.36.
+private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
+    {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ}
+    (coefficients : InPlaneCoefficientVector) (i j : Fin 2)
+    (haL : Continuous aL) (hbL : Continuous bL) (hdL : Continuous dL)
+    (haR : Continuous aR) (hbR : Continuous bR) (hdR : Continuous dR)
+    (hk0 : Continuous k0) (hk1 : Continuous k1) (hk2 : Continuous k2) :
+    Continuous fun p : ℝ =>
+      let h := polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
+        (aR p) (bR p) (dR p) coefficients
+      ((p : ℂ) • (k0 p • h.constant + k1 p • h.firstCosine +
+        k2 p • h.secondCosine)) i j := by
+  have hc (z : ℂ) : Continuous (fun _ : ℝ => z) := continuous_const
+  have hc0 := (haL.mul haR).sub (hdL.mul hdR)
+  have hcxy := (hc Complex.I).mul ((haR.mul hdL).sub (haL.mul hdR))
+  have hscalar := (haR.mul hbL).add (haL.mul hbR)
+  have hscalarMix := (hbR.mul hdL).sub (hbL.mul hdR)
+  have hmass := (hbR.mul hdL).add (hbL.mul hdR)
+  have hmassMix := (haL.mul hbR).sub (haR.mul hbL)
+  refine continuous_weighted_harmonicEntries
+    (fun p => polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
+      (aR p) (bR p) (dR p) coefficients) i j hk0 hk1 hk2 ?_ ?_ ?_
+  · simp only [polarPauliInPlaneHarmonics, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    exact (((hc0.mul (hc (coefficients 0))).sub
+      (hcxy.mul (hc (coefficients 1)))).mul (hc (sigmaX i j))).add
+      (((hcxy.mul (hc (coefficients 0))).add
+        (hc0.mul (hc (coefficients 1)))).mul (hc (sigmaY i j)))
+  · simp only [polarPauliInPlaneHarmonics, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    exact (((hscalar.mul (hc (coefficients 0))).sub
+      (((hc Complex.I).mul hscalarMix).mul (hc (coefficients 1)))).mul
+        (hc ((1 : Matrix2) i j))).add
+      (((hmass.mul (hc (coefficients 0))).sub
+        (((hc Complex.I).mul hmassMix).mul (hc (coefficients 1)))).mul
+          (hc (sigmaZ i j)))
+  · simp only [polarPauliInPlaneHarmonics, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    exact (((hbL.mul hbR).mul (hc (coefficients 0))).mul (hc (sigmaX i j))).sub
+      (((hbL.mul hbR).mul (hc (coefficients 1))).mul (hc (sigmaY i j)))
+
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current
 entry kernel is continuous in radial momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
@@ -113,10 +166,15 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEnt
   have haR := ha .retarded
   have hbR := hb .x .retarded
   have hdR := hb .z .retarded
-  simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarPauliInPlaneHarmonics, finiteCutoffContinuumBornDysonRadialPauliData,
-    Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-  fun_prop
+  have harg : Continuous (fun p : ℝ => p * radius / hbar) := by fun_prop
+  exact continuous_weighted_polarPauliInPlaneHarmonics_entry
+    (gaussianCrossedCurrentCoefficientVector source
+      (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
+        v m probeEnergy broadening disorderStrength hbar pMax)) i j
+    haA hbA hdA haR hbR hdR
+    (continuous_polarFourierZerothAngularKernel.comp harg)
+    (continuous_polarFourierFirstCosineAngularKernel.comp harg)
+    (continuous_polarFourierSecondCosineAngularKernel.comp harg)
 
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current entry
 kernel is interval integrable on the regulated radial momentum interval. -/
@@ -331,8 +389,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
   fin_cases source <;> cases axis <;>
     simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
       gaussianCrossedCurrentCoefficientVector]
-  all_goals ring_nf
-  all_goals simp
+  ring_nf
+  simp
 
 /-- Each entry of the Gaussian-crossed radial current block is the physical momentum-measure
 prefactor times the integral of its scalar radial kernel. -/
@@ -449,7 +507,7 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
   all_goals match_scalars
   all_goals ring_nf
   all_goals
-    try rw [show c ^ 2 = 1 - s ^ 2 from hcosSq]
+    rw [show c ^ 2 = 1 - s ^ 2 from hcosSq]
     ring
 
 /-- Arbitrary-angle polar Fourier representation of the model's crossed-current
@@ -548,7 +606,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
             source v m probeEnergy broadening disorderStrength hbar pMax
             radius p i j)
-  congr 1
+  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,

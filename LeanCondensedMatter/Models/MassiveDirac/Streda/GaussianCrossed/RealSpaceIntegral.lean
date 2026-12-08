@@ -130,6 +130,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         v m probeEnergy broadening disorderStrength hbar pMax ρ)
     radius
 
+set_option maxHeartbeats 800000 in
+-- Specializing the finite-regulator trace kernel needs extra elaboration budget.
 /-- The physically relevant antisymmetric radial source tensor reduces,
 without regulator assumptions, to one X trace of a difference or one Psi
 trace-difference amplitude plus its Hermitian-conjugate partner. This is the
@@ -177,7 +179,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymme
         gaussianCrossedTraceKernel diagram greenR greenA current radius := by
     change gaussianCrossedTraceKernel diagram greenR greenA
       (fun axis ρ => current (if axis = 0 then 0 else 1) ρ) radius = _
-    congr 1
+    apply congrArg (fun J : Fin 2 → ℝ → Matrix2 =>
+      gaussianCrossedTraceKernel diagram greenR greenA J radius)
     funext axis ρ
     fin_cases axis <;> rfl
   have hyx :
@@ -187,7 +190,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymme
           (fun axis ρ => if axis = 0 then current 1 ρ else current 0 ρ) radius := by
     change gaussianCrossedTraceKernel diagram greenR greenA
       (fun axis ρ => current (if axis = 0 then 1 else 0) ρ) radius = _
-    congr 1
+    apply congrArg (fun J : Fin 2 → ℝ → Matrix2 =>
+      gaussianCrossedTraceKernel diagram greenR greenA J radius)
     funext axis ρ
     fin_cases axis <;> rfl
   rw [hxy, hyx]
@@ -261,6 +265,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
   exact InternalSpace.trace_four_antisymmetric_eq_xz_plane_transverse_minors
     _ _ _ _ hret_y hadv_y htrans
 
+set_option maxHeartbeats 800000 in
+-- Elaborating the finite-regulator trace and parity identities needs extra budget.
 /-- The finite-regulator Psi antisymmetric amplitude has only independent
 transverse crossed-current channels. The exact source symmetry eliminates the
 source-y Pauli-x coefficient. Its conjugate partner remains explicit; no Psi
@@ -305,7 +311,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
     change InternalSpace.pauliVectorCoefficient Jx .y =
       -InternalSpace.pauliVectorCoefficient Jy .x at hxy
     rw [hxy, neg_neg]
-  have hsym : GR 0 1 = GR 1 0 := rfl
+  have hsym : GR 0 1 = GR 1 0 := by
+    dsimp only [GR]
+    rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
+      finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral]
+    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
+    apply intervalIntegral.integral_congr
+    intro p _
+    simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel]
   have hamp := InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors Jx GR Jy hsym htrans
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
     .psi v m probeEnergy broadening disorderStrength hbar pMax radius]
