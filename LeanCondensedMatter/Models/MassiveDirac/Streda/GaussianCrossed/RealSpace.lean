@@ -89,8 +89,37 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
       polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.firstCosine +
       polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.secondCosine)
 
-set_option maxHeartbeats 1200000 in
--- Continuity of the expanded Pauli harmonics exceeds the default Lean 4.36 budget.
+private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
+    {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ}
+    (coefficients : InPlaneCoefficientVector) (i j : Fin 2)
+    (haL : Continuous aL) (hbL : Continuous bL) (hdL : Continuous dL)
+    (haR : Continuous aR) (hbR : Continuous bR) (hdR : Continuous dR)
+    (hk0 : Continuous k0) (hk1 : Continuous k1) (hk2 : Continuous k2) :
+    Continuous fun p : ℝ =>
+      let h := polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
+        (aR p) (bR p) (dR p) coefficients
+      ((p : ℂ) • (k0 p • h.constant + k1 p • h.firstCosine +
+        k2 p • h.secondCosine)) i j := by
+  let h := fun p : ℝ => polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
+    (aR p) (bR p) (dR p) coefficients
+  have hc0 : Continuous fun p => (h p).constant i j := by
+    simp only [h, polarPauliInPlaneHarmonics, Matrix.add_apply, Matrix.smul_apply,
+      smul_eq_mul]
+    fun_prop
+  have hc1 : Continuous fun p => (h p).firstCosine i j := by
+    simp only [h, polarPauliInPlaneHarmonics, Matrix.add_apply, Matrix.smul_apply,
+      smul_eq_mul]
+    fun_prop
+  have hc2 : Continuous fun p => (h p).secondCosine i j := by
+    simp only [h, polarPauliInPlaneHarmonics, Matrix.sub_apply, Matrix.smul_apply,
+      smul_eq_mul]
+    fun_prop
+  change Continuous fun p : ℝ =>
+    ((p : ℂ) • (k0 p • (h p).constant + k1 p • (h p).firstCosine +
+      k2 p • (h p).secondCosine)) i j
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  exact Complex.continuous_ofReal.mul (((hk0.mul hc0).add (hk1.mul hc1)).add (hk2.mul hc2))
+
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current
 entry kernel is continuous in radial momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
@@ -115,10 +144,15 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEnt
   have haR := ha .retarded
   have hbR := hb .x .retarded
   have hdR := hb .z .retarded
-  simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-    polarPauliInPlaneHarmonics, finiteCutoffContinuumBornDysonRadialPauliData,
-    Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-  fun_prop
+  have harg : Continuous (fun p : ℝ => p * radius / hbar) := by fun_prop
+  exact continuous_weighted_polarPauliInPlaneHarmonics_entry
+    (gaussianCrossedCurrentCoefficientVector source
+      (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
+        v m probeEnergy broadening disorderStrength hbar pMax)) i j
+    haA hbA hdA haR hbR hdR
+    (continuous_polarFourierZerothAngularKernel.comp harg)
+    (continuous_polarFourierFirstCosineAngularKernel.comp harg)
+    (continuous_polarFourierSecondCosineAngularKernel.comp harg)
 
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current entry
 kernel is interval integrable on the regulated radial momentum interval. -/
