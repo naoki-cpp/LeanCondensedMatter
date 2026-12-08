@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
@@ -279,5 +281,129 @@ theorem sum_order_eq_mul_prod_sum_partOrders
             (Finset.univ :
               Finset (Fin (B : Finset α).card ≃ ↥(B : Finset α))))
           localWeight).symm
+
+open Combinatorics in
+private def assemblePairing (π : Finpartition s)
+    (P : ∀ B : π.parts, PairingOn ↥B.1) : PairingOn ↥s :=
+  (PairingOn.sigmaCongrRight P).transport π.equivSigmaParts
+
+open Combinatorics in
+private theorem assemblePairing_partner (π : Finpartition s)
+    (P : ∀ B : π.parts, PairingOn ↥B.1) (B : π.parts) (x : ↥B.1) :
+    (assemblePairing π P).partner (π.equivSigmaParts.symm ⟨B, x⟩) =
+      π.equivSigmaParts.symm ⟨B, (P B).partner x⟩ := by
+  simp only [assemblePairing, PairingOn.transport_partner, Equiv.apply_symm_apply,
+    PairingOn.sigmaCongrRight_partner]
+
+open Combinatorics in
+private theorem pow_crossingCount_assemblePairing [LinearOrder α]
+    {R : Type*} [CommMonoid R] (ζ : R) (hζ : ζ ^ 2 = 1)
+    (π : Finpartition s) (F : ∀ B : π.parts, PairingOn ↥B.1) :
+    ζ ^ (assemblePairing π F).crossingCount =
+      ζ ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin π.parts) *
+        ∏ B, ζ ^ (F B).crossingCount := by
+  classical
+  let P := assemblePairing π F
+  let e := π.equivSigmaParts.symm
+  have hp := assemblePairing_partner π F
+  have hm (B : π.parts) : StrictMono (fun x : ↥B.1 => e ⟨B, x⟩) :=
+    fun _ _ h => h
+  let pe := P.normalizedPairSigmaEquiv F e hp
+  have he := P.normalizedPairSigmaEquiv_apply_of_strictMono F e hp hm
+  let order := Fintype.equivFin π.parts
+  have hi := P.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
+    pe (fun B => (F B).pairEndpointEquiv) (fun B x => e ⟨B, x⟩)
+    (fun B p => Or.inl (by simpa only [PairingOn.pairEndpointEquiv_apply,
+      pairEndpointAt_zero, pairEndpointAt_one] using he B p)) order order.injective
+  have hsum : (∑ BC ∈ (Finset.univ : Finset π.parts).offDiag,
+      if order BC.1 < order BC.2 then
+        ∑ x : ↥BC.1.1, ∑ y : ↥BC.2.1, if e ⟨BC.2, y⟩ < e ⟨BC.1, x⟩ then 1 else 0
+      else 0) = π.shuffleOfIncreasingOrder.orderedBlockInversionCount order := by
+    unfold FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.sum_congr rfl
+    intro BC hBC
+    by_cases h : order BC.1 < order BC.2
+    · rw [ite_eq_left h, ite_eq_left h, shuffleOfIncreasingOrder_blockInversionCount
+        s π BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2]
+      change (∑ x : ↥BC.1.1, ∑ y : ↥BC.2.1, if y.1 < x.1 then (1 : ℕ) else 0) = _
+      simp only [Finset.sum_coe_sort]
+    · simp [h]
+  rw [hsum] at hi
+  change ζ ^ P.crossingCount = _
+  rw [P.crossingCount_eq_sum_localCrossingCount_add_inter F pe
+    (fun B x => e ⟨B, x⟩) hm he, pow_add, pow_eq_pow_of_modEq (n := 2) hi hζ,
+    ← Finset.prod_pow_eq_pow_sum, mul_comm]
+
+open Combinatorics in
+private theorem assemblePairing_bind (σ : Finpartition s)
+    (Q : ∀ B : σ.parts, Finpartition B.1)
+    (F : ∀ C : (σ.bind fun B hB => Q ⟨B, hB⟩).parts, PairingOn ↥C.1) :
+    assemblePairing (σ.bind fun B hB => Q ⟨B, hB⟩) F =
+      assemblePairing σ (fun B => assemblePairing (Q B) (fun C =>
+        F ⟨C.1, Finpartition.mem_bind.mpr ⟨B.1, B.2, C.2⟩⟩)) := by
+  classical
+  let π := σ.bind fun B hB => Q ⟨B, hB⟩
+  let local (B : σ.parts) (C : (Q B).parts) : PairingOn ↥C.1 :=
+    F ⟨C.1, Finpartition.mem_bind.mpr ⟨B.1, B.2, C.2⟩⟩
+  apply PairingOn.ext
+  apply Equiv.ext
+  intro x
+  obtain ⟨B, hB, hxB⟩ := σ.exists_mem x.2
+  let b : σ.parts := ⟨B, hB⟩
+  obtain ⟨C, hC, hxC⟩ := (Q b).exists_mem hxB
+  let c : (Q b).parts := ⟨C, hC⟩
+  let d : π.parts := ⟨C, Finpartition.mem_bind.mpr ⟨B, hB, hC⟩⟩
+  let y : ↥C := ⟨x.1, hxC⟩
+  have h₁ := congrArg Subtype.val (assemblePairing_partner π F d y)
+  have h₂ := congrArg Subtype.val
+    (assemblePairing_partner σ (fun B => assemblePairing (Q B) (local B)) b ⟨x.1, hxB⟩)
+  have h₃ := congrArg Subtype.val (assemblePairing_partner (Q b) (local b) c y)
+  apply Subtype.ext
+  exact h₁.trans (h₂.trans h₃).symm
+
+open Combinatorics in
+/-- The exchange weight of an even-block refinement factors into its coarse
+shuffle and the local shuffles. Crossing parity of a compatible perfect
+pairing gives the same exchange weight, independently of the chosen pairing. -/
+theorem pow_orderedBlockInversionCount_bind [LinearOrder α]
+    {R : Type*} [CommGroupWithZero R] (ζ : R) (hζ : ζ ^ 2 = 1) (hζ0 : ζ ≠ 0)
+    (σ : Finpartition s) (Q : ∀ B : σ.parts, Finpartition B.1)
+    (heven : ∀ C : (σ.bind fun B hB => Q ⟨B, hB⟩).parts, Even C.1.card) :
+    let π := σ.bind fun B hB => Q ⟨B, hB⟩
+    ζ ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin π.parts) =
+      ζ ^ σ.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin σ.parts) *
+        ∏ B : σ.parts, ζ ^ (Q B).shuffleOfIncreasingOrder.orderedBlockInversionCount
+          (Fintype.equivFin (Q B).parts) := by
+  classical
+  let π := σ.bind fun B hB => Q ⟨B, hB⟩
+  let P (C : Finset α) (h : Even C.card) : PairingOn ↥C :=
+    (PairingOn.sumSwap (Fin (C.card / 2))).transport
+      (C.equivFin.trans ((finCongr (by
+        have hh := Nat.two_mul_div_two_of_even h
+        omega)).trans finSumFinEquiv.symm))
+  let F (C : π.parts) : PairingOn ↥C.1 := P C.1 (heven C)
+  let local (B : σ.parts) (C : (Q B).parts) : PairingOn ↥C.1 :=
+    F ⟨C.1, Finpartition.mem_bind.mpr ⟨B.1, B.2, C.2⟩⟩
+  let w (C : Finset α) : R := if h : Even C.card then ζ ^ (P C h).crossingCount else 1
+  have hw (C : π.parts) : ζ ^ (F C).crossingCount = w C.1 := by
+    simp [w, F, heven C]
+  have hproducts :
+      (∏ C : π.parts, ζ ^ (F C).crossingCount) =
+        ∏ B : σ.parts, ∏ C : (Q B).parts, ζ ^ (local B C).crossingCount := by
+    simp_rw [hw, local]
+    change (∏ C : π.parts, w C.1) = ∏ B : σ.parts, ∏ C : (Q B).parts, w C.1
+    simp_rw [Finset.prod_coe_sort]
+    change partitionProduct w π = _
+    rw [partitionProduct_bind, ← Finset.univ_eq_attach]
+  have h := (pow_crossingCount_assemblePairing ζ hζ π F).symm.trans
+    ((congrArg (fun P : PairingOn ↥s => ζ ^ P.crossingCount)
+      (assemblePairing_bind σ Q F)).trans
+      (pow_crossingCount_assemblePairing ζ hζ σ
+        (fun B => assemblePairing (Q B) (local B))))
+  simp_rw [pow_crossingCount_assemblePairing ζ hζ (Q _) (local _),
+    Finset.prod_mul_distrib] at h
+  rw [hproducts, ← mul_assoc] at h
+  exact mul_right_cancel₀ (Finset.prod_ne_zero_iff.mpr fun B _ =>
+    Finset.prod_ne_zero_iff.mpr fun C _ => pow_ne_zero _ hζ0) h
 
 end Finpartition
