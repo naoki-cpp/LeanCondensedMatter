@@ -139,14 +139,15 @@ private theorem ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod
       pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ))
     (fun B => (localPairing B).weight Common.Statistics.fermion)
     pairValue localPairValue
-    (BlochDeDominicis.PairingOn.weight_eq_inter_mul_prod_of_crossingCount_eq
+    (BlochDeDominicis.PairingOn.weight_eq_inter_mul_prod_of_crossingCount_mod_two_eq
       Common.Statistics.fermion pairing localPairing
       (pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ))
-      (PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
-        pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-        (fun B => d.componentMixedPosition externalTime σ B)
-        (fun B => d.componentMixedPosition_strictMono externalTime σ B)
-        (d.componentMixedPairEquiv_apply externalTime σ)))
+      (congrArg (fun k : ℕ => k % 2)
+        (PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
+          pairing localPairing (d.componentMixedPairEquiv externalTime σ)
+          (fun B => d.componentMixedPosition externalTime σ B)
+          (fun B => d.componentMixedPosition_strictMono externalTime σ B)
+          (d.componentMixedPairEquiv_apply externalTime σ))))
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
       let a := pr.1.1
