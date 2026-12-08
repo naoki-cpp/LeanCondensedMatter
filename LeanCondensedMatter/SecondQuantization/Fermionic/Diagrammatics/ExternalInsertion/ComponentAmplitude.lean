@@ -97,7 +97,28 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
         fun e => (d.externalSectorOrderIso B e).1
       let fInteraction := fun v =>
         ((interactionSector
-          (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n)))))
+          (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))).orderIsoOfFin
+            rfl v).1
+      have hExternalLabel :
+          d.externalLabel ∘ fExternal = (d.componentOrderedDiagram B).externalLabel := rfl
+      have hExternalTime :
+          externalTime ∘ fExternal = d.componentExternalTime externalTime B := rfl
+      have hVertexLabel :
+          d.vertexLabelSequence ∘ fInteraction =
+            (d.componentOrderedDiagram B).vertexLabelSequence := rfl
+      have hInteractionTime :
+          σ ∘ fInteraction = d.componentInteractionTime σ B := rfl
+      have h :=
+        externalInsertionMixedTimeOrderedAtomicPairValue_map ε β fExternal fInteraction
+          d.externalLabel externalTime d.vertexLabelSequence σ
+          (externalInsertionMixedTimeOrderedAtomicLegEquiv
+            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) a)
+          (externalInsertionMixedTimeOrderedAtomicLegEquiv
+            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) b)
+      rw [hExternalLabel, hExternalTime, hVertexLabel, hInteractionTime] at h
+      simp only [externalInsertionMixedTimeOrderedAtomicLegPosition,
+        Equiv.symm_apply_apply] at h
+      exact h)
   have hinv :
       (∑ BC ∈ (Finset.univ : Finset d.vertexGraph.componentPartition.parts).offDiag,
         if blockOrder BC.1 < blockOrder BC.2 then
@@ -107,8 +128,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
     unfold FamilySlotShuffleTo.orderedBlockInversionCount
     apply Finset.sum_congr rfl
     intro BC hBC
-    rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
-    rfl
+    rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2] <;> rfl
   rw [hinv] at heval
   have hfixed := d.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external blockOrder
   change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
