@@ -122,42 +122,6 @@ noncomputable def ExternalInsertionWickDiagram.mixedPairingValue {E n : ℕ}
       d.externalLabel externalTime d.vertexLabelSequence σ)
 
 
-/-- Under distinct interaction times, both the actual physical
-mixed-time Wick pairing and its oriented free-Gibbs pair kernel agree
-pointwise after arbitrary vertex reindexing. Consequently the full
-fermionic pairing evaluation, including its crossing weight, agrees. -/
-theorem ExternalInsertionWickDiagram.slotCongr_mixedPairingValue_eq_of_injective
-    {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃
-      ↥(Finset.univ : Finset (Fin n)))
-    (ε : Mode → ℝ) (β : ℝ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (hσ : Function.Injective σ) :
-    ExternalInsertionWickDiagram.mixedPairingValue (d.slotCongr e) ε β externalTime
-        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-      d.mixedPairingValue ε β externalTime σ := by
-  unfold ExternalInsertionWickDiagram.mixedPairingValue
-  rw [d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
-  have hkernel :
-      externalInsertionMixedTimeOrderedAtomicPairValue ε β
-          (d.slotCongr e).externalLabel externalTime
-          (d.slotCongr e).vertexLabelSequence
-          (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-        externalInsertionMixedTimeOrderedAtomicPairValue ε β
-          d.externalLabel externalTime d.vertexLabelSequence σ := by
-    funext a b
-    unfold externalInsertionMixedTimeOrderedAtomicPairValue
-    have hfields := externalInsertionMixedTimeOrderedAtomicFieldFamily_perm_slots
-      d.externalLabel externalTime d.vertexLabelSequence σ hσ
-      (externalInsertionInteractionSlotPerm e)
-    change externalInsertionMixedTimeOrderedAtomicFieldFamily
-        (d.slotCongr e).externalLabel externalTime
-        (d.slotCongr e).vertexLabelSequence
-        (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
-      externalInsertionMixedTimeOrderedAtomicFieldFamily
-        d.externalLabel externalTime d.vertexLabelSequence σ at hfields
-    rw [hfields]
-  rw [hkernel]
 
 end Fermionic
 end SecondQuantization
@@ -205,8 +169,23 @@ theorem ExternalInsertionWickDiagram.slotCongr_fixedTimeAmplitude_eq_of_injectiv
   simp only [ExternalInsertionWickDiagram.fixedTimeAmplitude,
     externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime
       (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) σ,
-    d.slotCongr_vertexWeight e g,
-    d.slotCongr_mixedPairingValue_eq_of_injective e ε β externalTime σ hσ]
+    d.slotCongr_vertexWeight e g]
+  apply congrArg (fun z : ℂ =>
+    externalInsertionMixedAtomicOrderSign externalTime σ * d.vertexWeight g * z)
+  unfold ExternalInsertionWickDiagram.mixedPairingValue
+  rw [d.slotCongr_pairingInMixedOrder_eq_of_injective e externalTime σ hσ]
+  have hfields := externalInsertionMixedTimeOrderedAtomicFieldFamily_perm_slots
+    d.externalLabel externalTime d.vertexLabelSequence σ hσ
+    (externalInsertionInteractionSlotPerm e)
+  change externalInsertionMixedTimeOrderedAtomicFieldFamily
+      (d.slotCongr e).externalLabel externalTime
+      (d.slotCongr e).vertexLabelSequence
+      (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
+    externalInsertionMixedTimeOrderedAtomicFieldFamily
+      d.externalLabel externalTime d.vertexLabelSequence σ at hfields
+  let p := d.pairingInMixedOrder externalTime σ
+  exact congrArg (fun fields => p.evaluation (p.weight Common.Statistics.fermion)
+    (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields a) (fields b))) hfields
 
 end Fermionic
 end SecondQuantization
