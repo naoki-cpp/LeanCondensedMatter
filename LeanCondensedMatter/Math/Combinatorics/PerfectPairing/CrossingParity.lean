@@ -459,19 +459,27 @@ theorem PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
       (right.prod_normalizedPair_eq_prod_pairs rightValue))]
   ac_rfl
 
-/-- Crossing parity determines the product of local exchange weights times a residual exchange
-weight. Exact crossing-count decomposition is not needed; the residual may be zero. -/
-theorem PairingOn.pow_crossingCount_eq_inter_mul_prod_of_mod_two_eq
+/-- A component-pair equivalence and locality of the pair kernel factor the crossing-weighted
+evaluation whenever crossing counts add modulo two up to a residual exponent.
+The residual may be zero; exact crossing-count decomposition is not needed. -/
+theorem PairingOn.evaluation_pow_crossingCount_eq_mul_prod_components
     {R : Type*} [CommMonoid R] (ζ : R) (hζ : ζ ^ 2 = 1)
     {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
     {δ : ι → Type*} [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
     (pairing : PairingOn α) (localPairing : ∀ B, PairingOn (δ B))
-    (inter : ℕ)
+    (e : (Σ B, (localPairing B).NormalizedPair) ≃ pairing.NormalizedPair)
+    (inter : ℕ) (pairValue : α → α → R) (localPairValue : ∀ B, δ B → δ B → R)
     (hcrossing : pairing.crossingCount % 2 =
-      ((∑ B, (localPairing B).crossingCount) + inter) % 2) :
-    ζ ^ pairing.crossingCount =
-      ζ ^ inter * ∏ B, ζ ^ (localPairing B).crossingCount := by
+      ((∑ B, (localPairing B).crossingCount) + inter) % 2)
+    (hvalue : ∀ B pr,
+      pairValue (e ⟨B, pr⟩).1.1 (e ⟨B, pr⟩).1.2 =
+        localPairValue B pr.1.1 pr.1.2) :
+    pairing.evaluation (ζ ^ pairing.crossingCount) pairValue =
+      ζ ^ inter * ∏ B, (localPairing B).evaluation
+        (ζ ^ (localPairing B).crossingCount) (localPairValue B) := by
   classical
+  refine pairing.evaluation_eq_mul_prod_components localPairing e
+    _ _ _ pairValue localPairValue ?_ hvalue
   rw [pow_eq_pow_of_modEq (n := 2) hcrossing hζ, pow_add, ← Finset.prod_pow_eq_pow_sum]
   ac_rfl
 

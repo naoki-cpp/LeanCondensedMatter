@@ -59,25 +59,22 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
           (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
     obtain ⟨i, l⟩ := p
     exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
-  simpa only [one_mul] using PairingOn.evaluation_eq_mul_prod_components
-    (((VertexDiagram.orderedDataEquiv
-      (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
-    (fun B => ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
-    (d.componentOrderedPairEquiv orders shuffle)
-    _ (1 : ℂ)
-    (fun B => (((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2).weight s)
-    (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
-    (fun B a b => kernel (field _ a.2 (τ (shuffle.slotEquiv ⟨B, a.1⟩)))
-      (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
-    (by
-      simpa only [PairingOn.weight, pow_zero] using
-        (PairingOn.pow_crossingCount_eq_inter_mul_prod_of_mod_two_eq
-          (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq) _ _ 0 (by
-            rw [Nat.add_zero]
-            exact d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven)))
-    (fun B pr => by
-      rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
-      exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
+  simpa only [PairingOn.weight, pow_zero, one_mul] using
+    PairingOn.evaluation_pow_crossingCount_eq_mul_prod_components
+      (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq)
+      (((VertexDiagram.orderedDataEquiv
+        (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
+      (fun B => ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
+      (d.componentOrderedPairEquiv orders shuffle) 0
+      (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
+      (fun B a b => kernel (field _ a.2 (τ (shuffle.slotEquiv ⟨B, a.1⟩)))
+        (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
+      (by
+        rw [Nat.add_zero]
+        exact d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven)
+      (fun B pr => by
+        rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
+        exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
 
 variable {α Label Field : Type*} {Leg : Label → Type*}
   [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
