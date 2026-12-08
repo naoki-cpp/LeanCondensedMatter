@@ -178,7 +178,9 @@ theorem sum_mu_coarsenings_partitionProduct_moment_eq_sum_jointlyConnected
       ∑ π ∈ Finset.univ.filter (fun π => π.JointlyConnected ρ),
         partitionProduct κ π := by
   classical
-  simpa only [weightedMomentFromCumulant_one, one_mul] using
+  have hw : weightedMomentFromCumulant (fun _ _ => (1 : R)) κ = momentFromCumulant κ :=
+    funext (weightedMomentFromCumulant_one κ)
+  simpa only [hw, one_mul] using
     (sum_mu_coarsenings_weightedMoment_eq_sum_jointlyConnected ρ
       (fun _ _ => 1) κ (by
         intro σ _ Q

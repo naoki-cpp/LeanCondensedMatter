@@ -196,7 +196,7 @@ theorem externalPartitionSourceSign_eq_one_of_separated_refinement
     have hVC : V = C.1 := π.eq_of_mem_parts hV C.2 (hUV hyU) (hsub hy)
     have hUC : U ⊆ C.1 := hVC ▸ hUV
     have hUeq : U = T := (inf_eq_left.mpr hUC).symm.trans hUT
-    subst T
+    rw [← hUeq]
     have hAU : (⟨A, hA⟩ : ρ.parts) ≠ ⟨U, hU⟩ := by
       intro he
       have hAU' : A = U := congrArg Subtype.val he
