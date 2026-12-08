@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
