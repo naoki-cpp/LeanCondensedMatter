@@ -65,20 +65,16 @@ noncomputable def directionalPosition (geometry : LatticeGeometry Site E) :
     funext x
     exact Complex.ofReal_mul _ _
 
-/-- The position commutator of the actual hopping operator has the oriented
-bond displacement as its matrix-element multiplier:
-`[H,X]_{xy} = (X_y - X_x) H_{xy}`.
-Multiplying by `i/ℏ` gives the real-space Heisenberg velocity without
-postulating a momentum-derivative/position identity. -/
-theorem lie_directionalPosition_latticeKet [DecidableEq Site]
+/-- A position commutator multiplies each matrix entry of any endomorphism by its
+oriented bond coordinate. No locality, finite lattice, or particle statistics is needed. -/
+theorem lie_directionalPosition_latticeKet
     (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (x y : Site) :
-    ⁅K.operator, geometry.directionalPosition direction⁆ (latticeKet y) x =
-      (geometry.bondCoordinate direction x y : ℂ) * K.amplitude x y := by
-  simpa only [directionalPosition, LinearMap.coe_mk, AddHom.coe_mk, latticeKet, bondCoordinate, bondDisplacement,
-    map_sub, Complex.ofReal_sub, LocallyFiniteOperator.operator_single, one_smul,
-    LocallyFiniteOperator.amplitude] using
-    Finsupp.lie_diagonalOperator_single_apply K.operator
+    (A : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (x y : Site) :
+    ⁅A, geometry.directionalPosition direction⁆ (latticeKet y) x =
+      (geometry.bondCoordinate direction x y : ℂ) * A (latticeKet y) x := by
+  simpa only [directionalPosition, LinearMap.coe_mk, AddHom.coe_mk, latticeKet,
+    bondCoordinate, bondDisplacement, map_sub, Complex.ofReal_sub] using
+    Finsupp.lie_diagonalOperator_single_apply A
       (fun i => (direction (geometry.position i) : ℂ)) x y
 
 variable [Fintype Site]
@@ -105,6 +101,7 @@ theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
     change (⁅K.operator, geometry.directionalPosition direction⁆ (latticeKet y) x) •
       Finsupp.matrixUnit x y = A x y
     rw [lie_directionalPosition_latticeKet]
+    simp only [latticeKet, LocallyFiniteOperator.operator_single, one_smul]
     exact (smul_smul (geometry.bondCoordinate direction x y : ℂ)
       (K.amplitude x y) (Finsupp.matrixUnit x y)).symm
   have hbond (x y : Site) :

@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Complex.Exponential
 
 /-!
@@ -11,6 +12,7 @@ No Hilbert basis, bounded Hamiltonian, or density operator is required.
 
 The explicit summability hypothesis supports countable energy families; integrability of
 energy-weighted probabilities is a separate condition for finite mean energy.
+Under that condition, the Shannon entropy sum is also finite and obeys the scalar Gibbs identity.
 -/
 
 noncomputable section
@@ -148,6 +150,48 @@ theorem hasSum_eigenbasisGibbsProbability [Nonempty ι] (E : ι → ℝ) (β : �
 normalized probabilities alone does not imply finite mean energy. -/
 def EigenbasisGibbsEnergyIntegrable (E : ι → ℝ) (β : ℝ) : Prop :=
   Summable fun i => ‖eigenbasisGibbsProbability E β i * E i‖
+
+/-- Thermal expectation of potentially unbounded pure-point energy data. -/
+noncomputable def eigenbasisGibbsEnergyExpectation (E : ι → ℝ) (β : ℝ) : ℝ :=
+  ∑' i, eigenbasisGibbsProbability E β i * E i
+
+/-- Energy integrability gives the expected absolutely convergent spectral series. -/
+theorem hasSum_eigenbasisGibbsEnergyExpectation
+    (E : ι → ℝ) (β : ℝ) (hint : EigenbasisGibbsEnergyIntegrable E β) :
+    HasSum (fun i => eigenbasisGibbsProbability E β i * E i)
+      (eigenbasisGibbsEnergyExpectation E β) := by
+  exact (Summable.of_norm hint).hasSum
+
+/-- The pointwise Shannon-entropy identity for normalized pure-point Gibbs weights. -/
+private theorem negMulLog_eigenbasisGibbsProbability [Nonempty ι]
+    (E : ι → ℝ) (β : ℝ) (hsum : EigenbasisGibbsSummable E β) (i : ι) :
+    Real.negMulLog (eigenbasisGibbsProbability E β i) =
+      β * (eigenbasisGibbsProbability E β i * E i) +
+        Real.log (eigenbasisPartitionFunction E β) *
+          eigenbasisGibbsProbability E β i := by
+  have hZpos := eigenbasisPartitionFunction_pos E β hsum
+  have hlog :
+      Real.log (eigenbasisGibbsProbability E β i) =
+        -β * E i - Real.log (eigenbasisPartitionFunction E β) := by
+    rw [eigenbasisGibbsProbability, eigenbasisBoltzmannWeight,
+      Real.log_mul (inv_ne_zero hZpos.ne') (Real.exp_ne_zero _),
+      Real.log_inv, Real.log_exp]
+    ring
+  rw [Real.negMulLog, hlog]
+  ring
+
+/-- Absolute energy integrability gives the Shannon entropy sum of the Gibbs probabilities. -/
+theorem hasSum_negMulLog_eigenbasisGibbsProbability [Nonempty ι]
+    (E : ι → ℝ) (β : ℝ) (hsum : EigenbasisGibbsSummable E β)
+    (hint : EigenbasisGibbsEnergyIntegrable E β) :
+    HasSum (fun i => Real.negMulLog (eigenbasisGibbsProbability E β i))
+      (β * eigenbasisGibbsEnergyExpectation E β +
+        Real.log (eigenbasisPartitionFunction E β)) := by
+  simpa only [mul_one] using HasSum.congr_fun
+    (((hasSum_eigenbasisGibbsEnergyExpectation E β hint).mul_left β).add
+      ((hasSum_eigenbasisGibbsProbability E β hsum).mul_left
+        (Real.log (eigenbasisPartitionFunction E β))))
+    (fun i => negMulLog_eigenbasisGibbsProbability E β hsum i)
 
 /-- On a finite energy index, the Boltzmann summability hypothesis is automatic. -/
 theorem eigenbasisGibbsSummable_of_finite [Finite ι] (E : ι → ℝ) (β : ℝ) :

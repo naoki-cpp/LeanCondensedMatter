@@ -58,22 +58,20 @@ private theorem Pairing.eraseZeroPair_mem_pairs_iff {n : ℕ} (pairing : Pairing
   exact (pairing.eraseZeroPair.mem_pairs_map_iff pairing e
     (fun i => (pairing.eraseZeroOrderIso_partner i).symm) i k).symm
 
-/-- Every normalized pair other than `firstPair` has both endpoints away from `0` and its
-partner. -/
-private theorem Pairing.mem_pairs_endpoints_mem_deletedPositions {n : ℕ} (pairing : Pairing (n + 1))
+/-- The first endpoint of a normalized pair other than `firstPair` is a remaining position. -/
+private theorem Pairing.mem_pairs_firstEndpoint_mem_deletedPositions {n : ℕ}
+    (pairing : Pairing (n + 1))
     {p : Fin (2 * (n + 1)) × Fin (2 * (n + 1))} (hp : p ∈ pairing.pairs)
     (hne : p ≠ pairing.firstPair) :
-    p.1 ∈ deletedPositions (2 * n) (pairing.partner 0) ∧
-      p.2 ∈ deletedPositions (2 * n) (pairing.partner 0) := by
+    p.1 ∈ deletedPositions (2 * n) (pairing.partner 0) := by
   have hne' : (⟨p, hp⟩ : pairing.NormalizedPair) ≠
       ⟨pairing.firstPair, pairing.firstPair_mem_pairs⟩ :=
     fun h => hne (congrArg Subtype.val h)
   have h := pairing.pairEndpoint_ne_of_normalizedPair_ne _ _ hne'
-  have hEnds := And.intro (h 0 0) (And.intro (h 0 1) (And.intro (h 1 0) (h 1 1)))
+  have hEnds := And.intro (h 0 0) (h 0 1)
   simp only [pairEndpointAt_zero, pairEndpointAt_one] at hEnds
-  change p.1 ≠ 0 ∧ p.1 ≠ pairing.partner 0 ∧
-    p.2 ≠ 0 ∧ p.2 ≠ pairing.partner 0 at hEnds
-  simp [deletedPositions, hEnds.1, hEnds.2.1, hEnds.2.2.1, hEnds.2.2.2]
+  change p.1 ≠ 0 ∧ p.1 ≠ pairing.partner 0 at hEnds
+  simp [deletedPositions, hEnds.1, hEnds.2]
 
 /-- Map a pair of remaining positions to its original ambient positions. -/
 noncomputable def Pairing.eraseZeroPairEmbedding {n : ℕ} (pairing : Pairing (n + 1)) :
@@ -91,14 +89,18 @@ theorem Pairing.pairs_erase_firstPair_eq_image {n : ℕ} (pairing : Pairing (n +
   simp only [Finset.mem_erase, Finset.mem_image]
   constructor
   · rintro ⟨hne, hp⟩
-    obtain ⟨h1, h2⟩ := pairing.mem_pairs_endpoints_mem_deletedPositions hp hne
-    refine ⟨(pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩,
-      pairing.eraseZeroOrderIso.symm ⟨p.2, h2⟩), ?_, ?_⟩
-    · rw [pairing.eraseZeroPair_mem_pairs_iff]
-      simpa using hp
-    · change (↑(pairing.eraseZeroOrderIso (pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩)),
-        ↑(pairing.eraseZeroOrderIso (pairing.eraseZeroOrderIso.symm ⟨p.2, h2⟩))) = p
+    have h1 := pairing.mem_pairs_firstEndpoint_mem_deletedPositions hp hne
+    let e : Fin (2 * n) ↪o Fin (2 * (n + 1)) :=
+      OrderEmbedding.ofStrictMono (fun i => pairing.eraseZeroOrderIso i)
+        (fun _ _ h => pairing.eraseZeroOrderIso.strictMono h)
+    have hfirst : ∃ i, e i = p.1 := by
+      refine ⟨pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩, ?_⟩
+      change (↑(pairing.eraseZeroOrderIso (pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩)) :
+        Fin (2 * (n + 1))) = p.1
       simp
+    obtain ⟨q, hq⟩ := pairing.eraseZeroPair.exists_normalizedPairEmbedding_eq_of_firstEndpoint
+      pairing e (fun i => (pairing.eraseZeroOrderIso_partner i).symm) ⟨p, hp⟩ hfirst
+    exact ⟨q.1, q.2, congrArg Subtype.val hq⟩
   · rintro ⟨pr, hpr, rfl⟩
     refine ⟨?_, (pairing.eraseZeroPair_mem_pairs_iff pr.1 pr.2).1 hpr⟩
     intro heq

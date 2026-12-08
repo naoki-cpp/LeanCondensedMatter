@@ -27,7 +27,7 @@ variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
 private theorem ExternalInsertionDiagram.pairing_isSplit_of_support_eq
     (h : T ⊆ S)
     {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S}
-    (hd : d.externallySupportedInteractionPart = T) :
+    (hd : (externallySupportedInteractionPart d.vertexGraph) = T) :
     d.pairing.IsSplit (externalInsertionSlotLegSplitting (E := E) h) := by
   subst hd
   exact d.pairing_isSplit_externallySupportedInteractionPart
@@ -39,7 +39,7 @@ external piece ensures that no supported slot is lost upon reassembly. -/
 noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
     (h : T ⊆ S) :
     {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
-      d.externallySupportedInteractionPart = T} ≃
+      (externallySupportedInteractionPart d.vertexGraph) = T} ≃
       {ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
         HasNoVacuumComponent ext.vertexGraph} ×
         Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) where
@@ -89,13 +89,13 @@ theorem ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber
   classical
   let g (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
       {T : Finset (Fin N) // T ⊆ S} :=
-    ⟨d.externallySupportedInteractionPart, d.externallySupportedInteractionPart_subset⟩
+    ⟨(externallySupportedInteractionPart d.vertexGraph), (externallySupportedInteractionPart_subset d.vertexGraph)⟩
   rw [← Fintype.sum_fiberwise g F]
   refine Finset.sum_congr rfl fun T _ => ?_
   let e : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
-        d.externallySupportedInteractionPart = T.1} ≃ {d // g d = T} :=
+        (externallySupportedInteractionPart d.vertexGraph) = T.1} ≃ {d // g d = T} :=
     (Equiv.refl _).subtypeEquiv (fun d => by
-      change d.externallySupportedInteractionPart = T.1 ↔ g d = T
+      change (externallySupportedInteractionPart d.vertexGraph) = T.1 ↔ g d = T
       exact ⟨fun h => Subtype.ext h, fun h => congrArg (fun t => t.1) h⟩)
   exact (Equiv.sum_comp
     ((ExternalInsertionDiagram.externalSupportFiberEquiv T.2).symm.trans e)

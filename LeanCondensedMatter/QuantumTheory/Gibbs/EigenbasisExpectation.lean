@@ -19,17 +19,6 @@ open ContinuousLinearMap
 
 variable {ι : Type*}
 
-/-- Thermal expectation of potentially unbounded pure-point energy data. -/
-noncomputable def eigenbasisGibbsEnergyExpectation (E : ι → ℝ) (β : ℝ) : ℝ :=
-  ∑' i, eigenbasisGibbsProbability E β i * E i
-
-/-- Energy integrability gives the expected absolutely convergent spectral series. -/
-theorem hasSum_eigenbasisGibbsEnergyExpectation
-    (E : ι → ℝ) (β : ℝ) (hint : EigenbasisGibbsEnergyIntegrable E β) :
-    HasSum (fun i => eigenbasisGibbsProbability E β i * E i)
-      (eigenbasisGibbsEnergyExpectation E β) := by
-  exact (Summable.of_norm hint).hasSum
-
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- If `ρ` and `hamiltonian` are diagonal in the same Hilbert basis, then

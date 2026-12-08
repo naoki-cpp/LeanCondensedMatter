@@ -46,10 +46,7 @@ carries half as many pairs — the hypothesis a two-part splitting of the positi
 theorem PairingOn.even_card_of_partner_mem {α : Type*} (P : PairingOn α) {A : Finset α}
     (hA : ∀ x ∈ A, P.partner x ∈ A) : Even A.card := by
   classical
-  have hinvariant (x : α) : x ∈ A ↔ P.partner x ∈ A := by
-    refine ⟨hA x, fun hx => ?_⟩
-    simpa only [P.partner_partner] using hA (P.partner x) hx
-  have hcard := (P.restrict (fun x => x ∈ A) hinvariant).even_card
+  have hcard := (P.restrict (· ∈ A) (P.partner_invariant_of_closed (· ∈ A) hA)).even_card
   rwa [Fintype.card_coe] at hcard
 
 /-- For a pairing on a disjoint union, an even right-hand cardinality forces an even

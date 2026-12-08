@@ -54,11 +54,12 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
       Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)) ≠ 0 := by
     simpa only [neg_one_mul, sub_neg_eq_add] using
       Complex.one_add_exp_ofReal_ne_zero (C.energyShift ξ * β)
-  simpa only [neg_one_mul, sub_neg_eq_add, ξ] using
+  simpa only [neg_one_mul, sub_neg_eq_add, ξ, Module.End.mul_eq_comp] using
     Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator
       (fermionEnergy ξ) β (C.energyShift ξ) (-1)
       (Common.FieldLabel.exchangeValue .fermion C D)
-      (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC hcomm hne
+      (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
+      (by simpa only [Module.End.one_eq_id] using hcomm) hne
 
 /-- The mixed annihilation-creation contraction in its conventional Fermi-factor form. -/
 theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create

@@ -72,11 +72,11 @@ theorem traceFock_diagonalEvolution_ne_zero [Finite Config] (energy : Config →
 theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     finiteGibbsExpectation energy β A =
-      LinearMap.trace ℂ (AlgebraicFock Config) ((diagonalEvolution energy (-β)).comp A) /
+      LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * A) /
         LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) := by
   rw [finiteGibbsExpectation_eq_sum, traceFock_eq_sum_matrixCoeff,
     traceFock_diagonalEvolution_eq_weightSum]
-  simp_rw [← Module.End.mul_eq_comp, matrixCoeff_diagonalEvolution_comp]
+  simp_rw [matrixCoeff_diagonalEvolution_comp]
   change
     (∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n) =
       (∑ n : Config, boltzmannWeight energy β n * matrixCoeff A n n) /
@@ -106,7 +106,7 @@ theorem finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear
       Finsupp.summableDiagonalTraceRatioLinear (diagonalEvolution energy (-β))
         ⟨A, Summable.of_finite⟩ := by
   change finiteGibbsExpectation energy β A =
-    Finsupp.tsumTrace ((diagonalEvolution energy (-β)).comp A) /
+    Finsupp.tsumTrace (diagonalEvolution energy (-β) * A) /
       Finsupp.tsumTrace (diagonalEvolution energy (-β))
   rw [tsumTrace_eq_traceFock, tsumTrace_eq_traceFock]
   exact finiteGibbsExpectation_eq_trace_div energy β A

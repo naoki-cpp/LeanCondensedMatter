@@ -77,32 +77,16 @@ theorem boundedDirectionalCurrent_eq_bondSum
     boundedDirectionalCurrent geometry ℏ q K direction =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         (geometry.bondCoordinate direction x y : ℂ) • boundedBondCurrent ℏ q K x y := by
-  symm
-  change _ = QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
-    boundedOneBodyOperator ⁅K.operator, geometry.directionalPosition direction⁆
-  rw [geometry.lie_directionalPosition_eq_bondSum direction K]
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  change (2 : ℂ)⁻¹ •
-      (∑ x : Site, ∑ y : Site,
-        (geometry.bondCoordinate direction x y : ℂ) • boundedBondCurrent ℏ q K x y) =
-    QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
-      D ((2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (geometry.bondCoordinate direction x y : ℂ) • K.bondOperator x y)
-  rw [map_smul, smul_comm (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q)]
-  congr 1
-  simp only [map_sum, map_smul, Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  apply Finset.sum_congr rfl
-  intro y _
-  rw [smul_comm (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q)]
-  congr 1
-  change boundedBondCurrent ℏ q K x y =
-    QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
-      boundedOneBodyOperator (K.bondOperator x y)
-  rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y]
-  change D (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • K.bondOperator x y) = _
-  exact D.map_smul _ _
+  let L := QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • D
+  have hbond (x y : Site) : L (K.bondOperator x y) = boundedBondCurrent ℏ q K x y := by
+    rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y]
+    change QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • D (K.bondOperator x y) =
+      D (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • K.bondOperator x y)
+    rw [map_smul]
+  change L ⁅K.operator, geometry.directionalPosition direction⁆ = _
+  rw [geometry.lie_directionalPosition_eq_bondSum direction K]
+  simp only [map_smul, map_sum, hbond]
 
 /-- Mixed geometric contact as a real-bilinear map of measured and source
 directions, obtained from the double position commutator. -/
@@ -125,60 +109,11 @@ theorem boundedMixedDirectionalContact_eq_bondSum
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         ((geometry.bondCoordinate measured x y : ℂ) *
           (geometry.bondCoordinate source x y : ℂ)) • boundedBondContact K ℏ q x y := by
-  symm
-  let X := geometry.directionalPosition measured
-  let Y := geometry.directionalPosition source
-  let w (x y : Site) := (geometry.bondCoordinate measured x y : ℂ)
-  let u (x y : Site) := (geometry.bondCoordinate source x y : ℂ)
-  let c := QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q
-  let A (x y : Site) := (w x y * u x y) •
-    boundedOneBodyOperator (K.amplitude x y • Finsupp.matrixUnit x y)
-  have hentry (x y : Site) :
-      ⁅⁅K.operator, Y⁆, X⁆ (Finsupp.single y 1) x =
-        w x y * (u x y * K.amplitude x y) := by
-    calc
-      _ = w x y * ⁅K.operator, Y⁆ (Finsupp.single y 1) x := by
-        simpa only [X, w, LatticeGeometry.directionalPosition, LinearMap.coe_mk, AddHom.coe_mk,
-          LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
-          map_sub, Complex.ofReal_sub] using
-          Finsupp.lie_diagonalOperator_single_apply (⁅K.operator, Y⁆)
-            (fun i => (measured (geometry.position i) : ℂ)) x y
-      _ = _ := by
-        change w x y * ⁅K.operator, geometry.directionalPosition source⁆
-          (latticeKet y) x = _
-        rw [geometry.lie_directionalPosition_latticeKet source K x y]
-  have hcomm : boundedOneBodyOperator ⁅⁅K.operator, Y⁆, X⁆ =
-      ∑ x : Site, ∑ y : Site, A x y := by
-    rw [Finsupp.eq_sum_matrixUnit (⁅⁅K.operator, Y⁆, X⁆)]
-    simp only [map_sum, map_smul, hentry, A, smul_smul, mul_assoc]
-  have hpair (x y : Site) :
-      (w x y * u x y) • boundedBondContact K ℏ q x y =
-        (-c ^ 2) • (A x y + A y x) := by
-    have hw : w y x = -w x y := by
-      simp [w, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
-        map_sub, Complex.ofReal_sub, neg_sub]
-    have hu : u y x = -u x y := by
-      simp [u, LatticeGeometry.bondCoordinate, LatticeGeometry.bondDisplacement,
-        map_sub, Complex.ofReal_sub, neg_sub]
-    rw [boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero]
-    simp only [boundedPeierlsBondHamiltonian, LocallyFiniteOperator.peierlsBondHamiltonian_zero,
-      map_add, A, hw, hu, neg_mul_neg]
-    change (w x y * u x y) • ((-c ^ 2) •
-      (boundedOneBodyOperator (K.amplitude x y • Finsupp.matrixUnit x y) +
-        boundedOneBodyOperator (K.amplitude y x • Finsupp.matrixUnit y x))) =
-      (-c ^ 2) • ((w x y * u x y) •
-        boundedOneBodyOperator (K.amplitude x y • Finsupp.matrixUnit x y) +
-        (w x y * u x y) •
-          boundedOneBodyOperator (K.amplitude y x • Finsupp.matrixUnit y x))
-    module
-  change (2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site,
-    (w x y * u x y) • boundedBondContact K ℏ q x y) =
-      (-c ^ 2) • boundedOneBodyOperator ⁅⁅K.operator, Y⁆, X⁆
-  rw [hcomm]
-  simp only [hpair, ← Finset.smul_sum, Finset.sum_add_distrib]
-  rw [show (∑ x : Site, ∑ y : Site, A y x) =
-    ∑ x : Site, ∑ y : Site, A x y from Finset.sum_comm]
-  module
+  let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
+  have h := congrArg D (K.oneParticleMixedDirectionalContact_eq_bondSum
+    geometry measured source ℏ q)
+  simp only [map_smul, map_sum] at h
+  exact h
 
 /-- Mixed Peierls contacts are symmetric in their geometric directions. -/
 theorem boundedMixedDirectionalContact_swap

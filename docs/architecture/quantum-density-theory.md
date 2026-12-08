@@ -155,8 +155,8 @@ For a bounded self-adjoint Hamiltonian `hamiltonian`, `gibbsOp hamiltonian β` i
 calculus as `exp (-β hamiltonian)`. The public bounded `gibbsState` API assumes finite dimensionality
 directly; compactness, spectral summability, and strictly positive trace are derived internally.
 
-`Gibbs/Boltzmann.lean` owns real energy-level weights and probabilities independently of
-Hilbert spaces; `Gibbs/Eigenbasis.lean` constructs density operators from those scalar data.
+`Gibbs/Boltzmann.lean` owns real energy-level weights, probabilities, mean energy, and the
+Shannon entropy sum independently of Hilbert spaces; `Gibbs/Eigenbasis.lean` constructs density operators from those scalar data.
 It also owns transport between energy bases with the same energy labels: a bounded map carrying
 one basis to the other intertwines the Gibbs density operators, and a linear isometry equivalence
 preserves expectations when observables are pulled back by its inverse. Statistics-specific Fock

@@ -68,8 +68,7 @@ theorem mem_upperBand_radialFermiSurface_iff_eq_metallicFermiRadius
   · intro hfermi
     change bandEnergy .upper v m p 0 = fermiEnergy at hfermi
     rw [bandEnergy_upper] at hfermi
-    apply energy_radial_eq_imp_eq_of_nonneg
-      v m p (metallicFermiRadius v m fermiEnergy) hv hp
+    apply (strictMonoOn_energy_radial v m hv).injOn hp
       (metallicFermiRadius_nonneg v m fermiEnergy)
     exact hfermi.trans
       (energy_metallicFermiRadius v m fermiEnergy hv hmF).symm

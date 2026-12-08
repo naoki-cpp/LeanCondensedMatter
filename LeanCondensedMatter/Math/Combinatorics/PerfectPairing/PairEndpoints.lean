@@ -96,14 +96,6 @@ theorem PairingOn.card_eq_two_mul_card_normalizedPair {α : Type*} [Fintype α] 
   simpa only [Fintype.card_prod, Fintype.card_fin, Nat.mul_comm] using
     (Fintype.card_congr pairing.pairEndpointEquiv).symm
 
-/-- Counting the `2 * n` ambient positions two at a time: a perfect pairing of `Fin (2 * n)` has
-exactly `n` normalized pairs. -/
-theorem Pairing.card_normalizedPair {n : ℕ} (pairing : Pairing n) :
-    Fintype.card pairing.NormalizedPair = n := by
-  have h := pairing.card_eq_two_mul_card_normalizedPair
-  simp only [Fintype.card_fin] at h
-  omega
-
 private theorem PairingOn.pairEndpointEquiv_symm_pair_eq_or_swap
     {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
     (x y : α) (hpartner : pairing.partner x = y) :
@@ -245,9 +237,10 @@ theorem PairingOn.exists_normalizedPairEmbedding_eq_of_firstEndpoint
   have hpr := (big.mem_pairs_iff pr.1.1 pr.1.2).mp pr.2
   have hb : e (small.partner a) = pr.1.2 := by
     rw [← hpartner, ha, hpr.2]
-  have hab : a < small.partner a := e.lt_iff_lt.mp (by rw [ha, hb]; exact hpr.1)
-  refine ⟨⟨(a, small.partner a), (small.mem_pairs_iff a (small.partner a)).mpr
-    ⟨hab, rfl⟩⟩, ?_⟩
+  have hmem : (a, small.partner a) ∈ small.pairs := by
+    rw [← small.mem_pairs_map_iff big e hpartner, ha, hb]
+    exact pr.2
+  refine ⟨⟨(a, small.partner a), hmem⟩, ?_⟩
   apply Subtype.ext
   exact Prod.ext ha hb
 
