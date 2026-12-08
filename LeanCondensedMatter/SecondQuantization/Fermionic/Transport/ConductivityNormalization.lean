@@ -77,17 +77,9 @@ theorem boundedChargeResponseData_eq_properCurrent
     rw [hcontact, hsource, hq, F.map_lie P X]
     simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hc]
   unfold ResponseChannel.ofDisplacement
-  change ResponseChannel.mk
-      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured)
-      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
-      (boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source) =
-    ResponseChannel.mk
-      (z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆)
-      (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
-      (((1 : ℝ) : ℂ) •
-        (z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
-          F ((q : ℂ) • X)⁆))
-  rw [Complex.ofReal_one, one_smul, hJ, hC]
+  simp only [Complex.ofReal_one, one_smul]
+  exact congrArg₂ (fun J C : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site =>
+    ResponseChannel.mk J (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) C) hJ hC
 
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
 the physically normalized Gibbs Kubo conductivity, including the mixed Peierls
