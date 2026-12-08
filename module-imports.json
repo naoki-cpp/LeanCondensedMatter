@@ -713,14 +713,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/ComponentDecomposition.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Core.lean",
       "imports": [],
@@ -832,7 +824,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
@@ -855,7 +847,6 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentCrossing",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero",
@@ -1240,7 +1231,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Finsupp/Operator.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
@@ -5233,7 +5224,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.ComponentMixedPairEquiv",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Pairing/ComponentMixedPairEquiv.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData"
       ],
       "externalImportCount": 0

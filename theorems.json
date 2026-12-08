@@ -8576,8 +8576,7 @@
       "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "Combinatorics.sum_sum_crosses_oriented_add"
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -8667,7 +8666,7 @@
       "SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_eq_of_partnerEquiv_strictMono"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_crosses",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
       "Combinatorics.PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono",
       "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount"
     ],
@@ -8742,7 +8741,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -8754,17 +8753,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
       "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
       "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8846,6 +8843,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
@@ -8857,12 +8855,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8903,8 +8902,7 @@
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
       "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
       "Combinatorics.pairEndpointAt_one",
-      "Combinatorics.pairEndpointAt_zero",
-      "Combinatorics.sum_sum_crosses_oriented_add"
+      "Combinatorics.pairEndpointAt_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -9025,7 +9023,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.evaluation_eq_mul_prod_components",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
     "externalAxioms": [],
     "docString": "Scalar pairing evaluation factors into a residual factor and component evaluations when both\nits weight and its pair kernel respect the component-pair decomposition. ",
     "directWrapperTargetModule": null,
@@ -9940,7 +9938,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
     "externalAxioms": [],
     "docString": "If each component position map is strictly monotone, the component-pair equivalence preserves\nnormalized endpoint order exactly. ",
     "directWrapperTargetModule": null,
@@ -10644,7 +10642,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.prod_pairs_eq_prod_components",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints",
     "externalAxioms": [],
     "docString": "A product over the pairs of a global pairing factors over component pairings whenever a\ncomponent-pair equivalence identifies the normalized endpoints and the pair kernel is local under\nthat identification. ",
     "directWrapperTargetModule": null,
@@ -11412,7 +11410,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {A : Type u_2} {B : Type u_3} {L : Type u_4} {R : Type u_5} [inst : Fintype α] [inst_1 : LinearOrder α]\n  [inst_2 : Fintype A] [inst_3 : Fintype B] [inst_4 : Fintype L] [inst_5 : Fintype R]\n  (pairing : Combinatorics.PairingOn α) (left : A → pairing.NormalizedPair) (right : B → pairing.NormalizedPair),\n  (∀ (p : A) (q : B), left p ≠ right q) →\n    ∀ (leftEquiv : A × Fin 2 ≃ L) (rightEquiv : B × Fin 2 ≃ R) (leftPos : L → α) (rightPos : R → α),\n      (∀ (p : A),\n          ↑(left p) = (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1))) ∨\n            ↑(left p) = (leftPos (leftEquiv (p, 1)), leftPos (leftEquiv (p, 0)))) →\n        (∀ (q : B),\n            ↑(right q) = (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1))) ∨\n              ↑(right q) = (rightPos (rightEquiv (q, 1)), rightPos (rightEquiv (q, 0)))) →\n          (∑ x,\n                if Combinatorics.Crosses ↑(left x.1) ↑(right x.2) ∨ Combinatorics.Crosses ↑(right x.2) ↑(left x.1) then\n                  1\n                else 0) %\n              2 =\n            (∑ p, ∑ q, if rightPos q < leftPos p then 1 else 0) % 2",
+    "statement": "∀ {α : Type u_1} {A : Type u_2} {B : Type u_3} {L : Type u_4} {R : Type u_5} [inst : Fintype α] [inst_1 : LinearOrder α]\n  [inst_2 : Fintype A] [inst_3 : Fintype B] [inst_4 : Fintype L] [inst_5 : Fintype R]\n  (pairing : Combinatorics.PairingOn α) (left : A → pairing.NormalizedPair) (right : B → pairing.NormalizedPair),\n  (∀ (p : A) (q : B), left p ≠ right q) →\n    ∀ (leftEquiv : A × Fin 2 ≃ L) (rightEquiv : B × Fin 2 ≃ R) (leftPos : L → α) (rightPos : R → α),\n      (∀ (p : A),\n          ↑(left p) = (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1))) ∨\n            ↑(left p) = (leftPos (leftEquiv (p, 1)), leftPos (leftEquiv (p, 0)))) →\n        (∀ (q : B),\n            ↑(right q) = (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1))) ∨\n              ↑(right q) = (rightPos (rightEquiv (q, 1)), rightPos (rightEquiv (q, 0)))) →\n          ((∑ p, ∑ q, if Combinatorics.Crosses ↑(left p) ↑(right q) then 1 else 0) +\n                ∑ q, ∑ p, if Combinatorics.Crosses ↑(right q) ↑(left p) then 1 else 0) %\n              2 =\n            (∑ p, ∑ q, if rightPos q < leftPos p then 1 else 0) % 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11436,7 +11434,11 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
-      "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap"
+      "Combinatorics.pairEndpointAt_one",
+      "Combinatorics.pairEndpointAt_zero",
+      "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
+      "Combinatorics.pairEndpointInversionCount_eq_sum",
+      "Combinatorics.sum_sum_crosses_oriented_add"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -14895,8 +14897,10 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -14905,10 +14909,12 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -14942,8 +14948,10 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -14952,10 +14960,12 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 7,
     "axioms": [
       "propext"
     ],
@@ -15009,7 +15019,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : LT α] [inst_1 : DecidableLT α] (left right : α × α),\n  Combinatorics.pairEndpointInversionCount left right =\n    ∑ i, ∑ j, if Combinatorics.pairEndpointAt right j < Combinatorics.pairEndpointAt left i then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -15028,15 +15038,21 @@
     "docString": "The four endpoint comparisons as a finite double sum. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
     "dependencies": [
       "Combinatorics.pairEndpointAt_one",
       "Combinatorics.pairEndpointAt_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16245,7 +16261,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -16257,8 +16273,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
     ],
     "dependencies": [
       "Combinatorics.crossesIndicator_add"
@@ -16266,10 +16281,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29309,8 +29323,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} [inst : CommSemiring R] {Site : Type u_3} [inst_1 : Fintype Site]\n  [inst_2 : DecidableEq Site] (siteOf : Config → Site), ∑ x, Finsupp.fiberProjection siteOf x = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.sum_fiberProjection",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+    "externalAxioms": [],
+    "docString": "A finite partition of the modes resolves the identity, even when the\nmode type itself is infinite. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A (Finsupp.single k 1)) n * (B (Finsupp.single n 1)) k) →\n    Summable fun n => ((A ∘ₗ B) (Finsupp.single n 1)) n",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A (Finsupp.single k 1)) n * (B (Finsupp.single n 1)) k) →\n    Summable fun n => ((A * B) (Finsupp.single n 1)) n",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29484,7 +29536,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {R : Type u_1} [inst : NormedField R] {Config : Type u_4} {G : Type u_5} [inst_1 : AddCommMonoid G]\n  [IsLeftCancelAdd G] {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → q ≠ 0 → ∀ (w : Config → R), Finsupp.tsumTrace (Finsupp.diagonalOperator w ∘ₗ A) = 0",
+    "statement": "∀ {R : Type u_1} [inst : NormedField R] {Config : Type u_4} {G : Type u_5} [inst_1 : AddCommMonoid G]\n  [IsLeftCancelAdd G] {grading : Config → G} {A : (Config →₀ R) →ₗ[R] Config →₀ R} {q : G},\n  Finsupp.CarriesShift grading A q → q ≠ 0 → ∀ (w : Config → R), Finsupp.tsumTrace (Finsupp.diagonalOperator w * A) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29576,7 +29628,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A (Finsupp.single k 1)) n * (B (Finsupp.single n 1)) k) →\n    Finsupp.tsumTrace (A ∘ₗ B) = Finsupp.tsumTrace (B ∘ₗ A)",
+    "statement": "∀ {R : Type u_1} {ι : Type u_2} [inst : NormedField R] [CompleteSpace R] (A B : (ι →₀ R) →ₗ[R] ι →₀ R),\n  Summable (Function.uncurry fun n k => (A (Finsupp.single k 1)) n * (B (Finsupp.single n 1)) k) →\n    Finsupp.tsumTrace (A * B) = Finsupp.tsumTrace (B * A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54044,7 +54096,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A = QuantumTheory.ConservationLaw.heisenbergScale ℏ • ⁅h, A⁆",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site),\n  QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P y x =\n    -QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54052,6 +54104,44 @@
     ],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.finiteBondTransport_swap",
+    "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+    "externalAxioms": [],
+    "docString": "Reversing the bond reverses its transported flux. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A = QuantumTheory.ConservationLaw.heisenbergScale ℏ • ⁅h, A⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -54062,8 +54152,53 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx"
+    ],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (LinearMap.symmetrizedProduct (P x) m) +\n          ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        LinearMap.symmetrizedProduct (P x) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport",
+    "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+    "externalAxioms": [],
+    "docString": "Exact finite-site continuity with a source: the algebraic extension of\nGo et al. (2020), Appendix F, Eqs. (F1), (F3), (F4) and (F6).\nIf the site localizer commutes with the internal generator, the symmetric\nlocalization is ordinary multiplication. The source includes hopping-induced\ntorque, not only onsite symmetry breaking. No geometric embedding, current\nuniqueness or orbital conservation is asserted. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct",
+      "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -54101,6 +54236,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport",
       "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct",
       "QuantumTheory.ConservationLaw.properCurrent_eq_transport_add_sourceMoment"
     ],
@@ -54110,10 +54246,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport",
       "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct",
       "QuantumTheory.ConservationLaw.properCurrent_eq_transport_add_sourceMoment"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54362,6 +54499,50 @@
       "QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        -LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (P x)) m",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx",
+    "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+    "externalAxioms": [],
+    "docString": "The sum of outgoing bond terms is the negative of the current influx\nin Go et al. (2020), Appendix F, Eq. (F6), with spin replaced by any observable.\nThe partition hypothesis is only an algebraic resolution of the identity. ",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport"
+    ],
+    "dependencies": [
+      "QuantumTheory.ConservationLaw.heisenbergEvolution_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139509,7 +139690,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q : ℝ) (ζ c : ℂ)\n  (C₁ C₂ : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C₁ = Complex.exp ↑(q * -β) • C₁ →\n    ((ScalarExchange.zetaCommutator ζ) C₁) C₂ = c • LinearMap.id →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β)) n n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ C₂) n\n                  k *\n                SecondQuantization.Common.matrixCoeff C₁ k n) →\n          Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) ≠ 0 →\n            1 - ζ * Complex.exp ↑(q * β) ≠ 0 →\n              Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ C₁ ∘ₗ C₂) /\n                  Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) =\n                c / (1 - ζ * Complex.exp ↑(q * β))",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q : ℝ) (ζ c : ℂ)\n  (C₁ C₂ : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C₁ = Complex.exp ↑(q * -β) • C₁ →\n    ((ScalarExchange.zetaCommutator ζ) C₁) C₂ = c • 1 →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β)) n n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) * C₂) n k *\n                SecondQuantization.Common.matrixCoeff C₁ k n) →\n          Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) ≠ 0 →\n            1 - ζ * Complex.exp ↑(q * β) ≠ 0 →\n              Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) * (C₁ * C₂)) /\n                  Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) =\n                c / (1 - ζ * Complex.exp ↑(q * β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141296,7 +141477,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.zetaCommutator ζ) C1) p.1 = p.2 • LinearMap.id) →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff\n            (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ ScalarExchange.peelSum Prod.fst Prod.snd ζ l) n\n            n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff\n                  (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ (List.map Prod.fst l).prod) n k *\n                SecondQuantization.Common.matrixCoeff C1 k n) →\n          (1 - ζ ^ l.length * Complex.exp ↑(q1 * β)) *\n              Finsupp.tsumTrace\n                (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ C1 ∘ₗ (List.map Prod.fst l).prod) =\n            Finsupp.tsumTrace\n              (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ ScalarExchange.peelSum Prod.fst Prod.snd ζ l)",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.zetaCommutator ζ) C1) p.1 = p.2 • 1) →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff\n            (SecondQuantization.Common.diagonalEvolution energy (-β) * ScalarExchange.peelSum Prod.fst Prod.snd ζ l) n\n            n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff\n                  (SecondQuantization.Common.diagonalEvolution energy (-β) * (List.map Prod.fst l).prod) n k *\n                SecondQuantization.Common.matrixCoeff C1 k n) →\n          (1 - ζ ^ l.length * Complex.exp ↑(q1 * β)) *\n              Finsupp.tsumTrace\n                (SecondQuantization.Common.diagonalEvolution energy (-β) * (C1 * (List.map Prod.fst l).prod)) =\n            Finsupp.tsumTrace\n              (SecondQuantization.Common.diagonalEvolution energy (-β) * ScalarExchange.peelSum Prod.fst Prod.snd ζ l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141346,7 +141527,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q : ℝ)\n  (A C : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C = Complex.exp ↑(q * -β) • C →\n    Summable\n        (Function.uncurry fun n k =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ A) n k *\n            SecondQuantization.Common.matrixCoeff C k n) →\n      Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ A ∘ₗ C) =\n        Complex.exp ↑(q * β) • Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) ∘ₗ C ∘ₗ A)",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q : ℝ)\n  (A C : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C = Complex.exp ↑(q * -β) • C →\n    Summable\n        (Function.uncurry fun n k =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) * A) n k *\n            SecondQuantization.Common.matrixCoeff C k n) →\n      Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) * (A * C)) =\n        Complex.exp ↑(q * β) • Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) * (C * A))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167617,6 +167798,9 @@
       "Combinatorics.Pairing.sign_eq_of_presentsPairs"
     ],
     "dependencies": [
+      "Combinatorics.pairEndpointAt_one",
+      "Combinatorics.pairEndpointAt_zero",
+      "Combinatorics.pairEndpointInversionCount_eq_sum",
       "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff"
     ],
