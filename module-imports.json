@@ -867,7 +867,8 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
-        "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition"
+        "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing"
       ],
       "externalImportCount": 0
     },
@@ -938,8 +939,10 @@
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/GraphComponents.lean",
-      "imports": [],
-      "externalImportCount": 5
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing"
+      ],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",

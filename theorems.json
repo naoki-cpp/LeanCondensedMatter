@@ -25623,7 +25623,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.eq_of_part_eq_on",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
     "externalAxioms": [],
     "docString": "A finite partition is determined by the part containing each element of its support. ",
     "directWrapperTargetModule": null,
@@ -25631,7 +25631,8 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
-      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
+      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -25639,9 +25640,10 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
-      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
+      "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26201,31 +26203,35 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} {T : Finset α → Type u_2} (π σ : Finpartition s),\n  π = σ →\n    ∀ (F : (B : ↥π.parts) → T ↑B) (G : (B : ↥σ.parts) → T ↑B),\n      (∀ (B : Finset α) (hB : B ∈ π.parts) (hB' : B ∈ σ.parts), F ⟨B, hB⟩ = G ⟨B, hB'⟩) → F ≍ G",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.partFamily_heq_of_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
     "externalAxioms": [],
     "docString": "Families indexed by the parts of equal partitions agree heterogeneously\nwhen their values agree at every common part. ",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169010,7 +169016,9 @@
     "dependents": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SupportedPerm.apply_eq_self_of_not_mem"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -169050,6 +169058,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SingleOrbitPerm.apply_eq_self_of_not_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq"
     ],
@@ -169057,10 +169066,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SingleOrbitPerm.apply_eq_self_of_not_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitBlock_inter_card_sub_one_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169493,6 +169503,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Finpartition.partFamily_heq_of_eq",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SingleOrbitPerm.apply_eq_self_of_not_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemblePermutation_apply_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_mem",
@@ -169845,6 +169856,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble"
     ],
     "dependencies": [
+      "Finpartition.eq_of_part_eq_on",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_part_eq"
     ],
     "crossModuleDirectWrapper": false,
