@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.SlotSplitMixedSign
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum

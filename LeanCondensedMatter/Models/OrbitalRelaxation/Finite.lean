@@ -73,12 +73,19 @@ noncomputable def orbitalDoubleCommutator (axis : Fin 3) (c₁ c₂ : ℝ)
   let G := QuantumTheory.cartesianRotationGenerator (R := ℝ) axis
   (-Matrix.trace ((H * (H * G - G * H) - (H * G - G * H) * H) * G)) / 2
 
+private theorem cartesianRotationGenerator_entries (axis : Fin 3) :
+    QuantumTheory.cartesianRotationGenerator (R := ℝ) axis =
+      ![!![0, 0, 0; 0, 0, -1; 0, 1, 0],
+        !![0, 0, 1; 0, 0, 0; -1, 0, 0],
+        !![0, -1, 0; 1, 0, 0; 0, 0, 0]] axis := by
+  fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [QuantumTheory.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply]
+
 theorem orbitalDoubleCommutator_eq_polynomial (axis : Fin 3) (c₁ c₂ : ℝ)
     (k : Fin 3 → ℝ) :
     orbitalDoubleCommutator axis c₁ c₂ k = orbitalPolynomial axis c₁ c₂ k := by
   fin_cases axis <;>
-    simp [orbitalDoubleCommutator, orbitalHamiltonian,
-      QuantumTheory.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply, Pi.single_apply,
+    simp [orbitalDoubleCommutator, orbitalHamiltonian, cartesianRotationGenerator_entries,
       orbitalPolynomial, Matrix.trace, Fin.sum_univ_three] <;> ring
 
 /-- Exact fourth-moment cubature for coordinate-even homogeneous quartics.

@@ -124,46 +124,33 @@ noncomputable def bondFluxZeroToOne (t : ℝ) : OrbitalMatrix :=
 noncomputable def bondFluxOneToZero (t : ℝ) : OrbitalMatrix :=
   -Complex.I • (hopping t * (localOrbitalMoment 1) - (localOrbitalMoment 1) * hopping t)
 
-/-- The sum of the two local moments is the identity on the site factor
-tensor the common orbital observable. -/
-private theorem totalOrbitalMoment_eq :
-    localOrbitalMoment 0 + localOrbitalMoment 1 =
-      Matrix.reindex siteOrbitalBasis siteOrbitalBasis
-        (Matrix.kronecker (1 : Matrix (Fin 2) (Fin 2) ℂ)
-          QuantumTheory.planarOrbitalMatrix) := by
-  unfold localOrbitalMoment
-  change Matrix.reindex siteOrbitalBasis siteOrbitalBasis
-    (Matrix.kronecker (fun i j : Fin 2 => if i = 0 ∧ j = 0 then (1 : ℂ) else 0)
-      QuantumTheory.planarOrbitalMatrix +
-     Matrix.kronecker (fun i j : Fin 2 => if i = 1 ∧ j = 1 then (1 : ℂ) else 0)
-      QuantumTheory.planarOrbitalMatrix) = _
-  rw [← Matrix.add_kronecker]
-  have h : (fun i j : Fin 2 => if i = 0 ∧ j = 0 then (1 : ℂ) else 0) +
-      (fun i j : Fin 2 => if i = 1 ∧ j = 1 then (1 : ℂ) else 0) =
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply]
-  rw [h]
+/-- Explicit coordinates for evaluating the finite model, derived from the
+site projector and shared orbital generator rather than defining new operators. -/
+private theorem localOrbitalMoment_entries (site : Fin 2) :
+    localOrbitalMoment site =
+      if site = 0 then
+        !![0, -Complex.I, 0, 0;
+           Complex.I, 0, 0, 0;
+           0, 0, 0, 0;
+           0, 0, 0, 0]
+      else
+        !![0, 0, 0, 0;
+           0, 0, 0, 0;
+           0, 0, 0, -Complex.I;
+           0, 0, Complex.I, 0] := by
+  fin_cases site <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
+      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY,
+      InternalSpace.pauliY]
 
-/-- The hopping and the total orbital moment act on different tensor factors. -/
+/-- The hopping preserves the total internal orbital angular momentum. -/
 theorem hopping_commutes_totalOrbital (t : ℝ) :
     hopping t * (localOrbitalMoment 0 + localOrbitalMoment 1) =
       (localOrbitalMoment 0 + localOrbitalMoment 1) * hopping t := by
-  rw [totalOrbitalMoment_eq]
-  let e := Matrix.reindexAlgEquiv ℂ ℂ siteOrbitalBasis
-  let T : Matrix (Fin 2) (Fin 2) ℂ := !![0, -(t : ℂ); -(t : ℂ), 0]
-  let L := QuantumTheory.planarOrbitalMatrix
-  let I₂ : Matrix (Fin 2) (Fin 2) ℂ := 1
-  have hh : hopping t = e (Matrix.kronecker T I₂) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [hopping, e, T, I₂, Matrix.reindex, siteOrbitalBasis, finProdFinEquiv,
-        Fin.divNat, Fin.modNat, Matrix.kronecker, Matrix.kroneckerMap, Matrix.one_apply]
-  rw [hh]
-  change e (Matrix.kronecker T I₂) * e (Matrix.kronecker I₂ L) =
-    e (Matrix.kronecker I₂ L) * e (Matrix.kronecker T I₂)
-  rw [← map_mul, ← map_mul, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-  simp [I₂]
+  simp only [localOrbitalMoment_entries, if_pos rfl, Fin.one_ne_zero, if_false]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hopping, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
 /-- The two oriented bond fluxes are antisymmetric. -/
 theorem bondFluxOneToZero_eq_neg (t : ℝ) :
@@ -210,10 +197,10 @@ theorem localTorque_zero_eq (Δ : ℝ) :
          2 * (Δ : ℂ), 0, 0, 0;
          0, 0, 0, 0;
          0, 0, 0, 0] := by
+  simp only [localOrbitalMoment_entries, if_pos rfl]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [localTorque, crystalField, Matrix.mul_apply, Fin.sum_univ_four, localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
-      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY] <;> ring_nf <;> simp
+    simp [localTorque, crystalField] <;> ring_nf <;> simp
 
 /-- In particular the site-zero torque is nonzero for nonzero splitting. -/
 theorem localTorque_zero_ne_zero (Δ : ℝ) (hΔ : Δ ≠ 0) :
@@ -251,10 +238,10 @@ at site zero, not a product of two many-body operators. -/
 theorem orbitalDisplacement_eq :
     LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
       (localOrbitalMoment 0) := by
+  simp only [localOrbitalMoment_entries, if_pos rfl, Fin.one_ne_zero, if_false]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero, Matrix.mul_apply, Fin.sum_univ_four, localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
-      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY] <;> ring
+    simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero] <;> ring
 
 /-- For the chosen site coordinate, the proper orbital current contains
 the onsite crystal-field torque in addition to the oriented bond transport.

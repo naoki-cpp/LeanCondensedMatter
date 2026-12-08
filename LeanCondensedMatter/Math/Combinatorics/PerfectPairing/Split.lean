@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 
 set_option linter.style.header false
 
