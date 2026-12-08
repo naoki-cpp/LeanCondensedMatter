@@ -15856,6 +15856,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_zero"
     ],
     "dependencies": [],
@@ -15863,9 +15864,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign",
+      "SecondQuantization.Common.orderedExternalInsertionTimedEvents_paired",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_two_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -139938,6 +139940,7 @@
     ],
     "dependencies": [
       "Combinatorics.stableTimedEventBeforeOrEqual_antisymm",
+      "Combinatorics.stableTimedEventBeforeOrEqual_iff",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_all_mem",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_nodup",
       "SecondQuantization.Common.orderedExternalInsertionTimedEvents_pairwise"
