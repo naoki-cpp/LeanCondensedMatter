@@ -53,9 +53,9 @@ theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
         (1 : ℂ) energy := by
     simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
       (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
-  generalize resolvent hamiltonian = G at hresolvent ⊢
+  generalize (resolvent hamiltonian : ℂ → (H →L[ℂ] H)) = G at hresolvent ⊢
   generalize -(G (spectralParameterOfRegulator energy regulator)) ^ 2 = D at hresolvent ⊢
-  simpa only [one_smul, Function.comp_apply] using
+  simpa only [one_smul] using
     (HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := H →L[ℂ] H)
       energy hresolvent hparameter)
 
