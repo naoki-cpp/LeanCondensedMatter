@@ -132,13 +132,19 @@ theorem crossProduct_matrix_commutator {R : Type*} [CommRing R] (a b : Fin 3 →
   intro v
   exact (cross_cross a b v).symm
 
+/-- Skewness of the cross-product action, independent of the choice of axis. -/
+theorem crossProduct_matrix_transpose {R : Type*} [CommRing R] (a : Fin 3 → R) :
+    (LinearMap.toMatrix' (crossProduct a)).transpose =
+      -LinearMap.toMatrix' (crossProduct a) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [LinearMap.toMatrix'_apply, cross_apply, Pi.single_apply, Matrix.transpose_apply]
+
 /-- Spatial rotation generators are skew with respect to the Cartesian metric. -/
 theorem cartesianRotationGenerator_transpose {R : Type*} [CommRing R] (axis : Fin 3) :
     (cartesianRotationGenerator (R := R) axis).transpose =
-      -cartesianRotationGenerator axis := by
-  fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
-      Pi.single_apply, Matrix.transpose_apply]
+      -cartesianRotationGenerator axis :=
+  crossProduct_matrix_transpose _
 
 /-- The cyclic basis bracket follows from the arbitrary-axis cross-product action. -/
 theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : Fin 3) :
@@ -149,16 +155,26 @@ theorem cartesianRotationGenerator_commutator {R : Type*} [CommRing R] (axis : F
   congr 1
   fin_cases axis <;> ext i <;> fin_cases i <;> simp [cross_apply, Pi.single_apply]
 
-/-- Rodrigues rotation about a Cartesian axis acting on vector coefficients.
-The last term leaves the axial component invariant. For a radial profile
-times Cartesian coordinate functions (the real p-orbital subspace), this
-is the coefficient action of the spatial inverse pullback. No radial
-eigenfunction or atomic Hamiltonian is assumed. -/
+/-- The cross-product action of a unit axis satisfies the cubic relation.
+This follows from the vector triple product, not matrix entry multiplication. -/
+theorem crossProduct_matrix_cube {R : Type*} [CommRing R]
+    (a : Fin 3 → R) (ha : a ⬝ᵥ a = 1) :
+    let G := LinearMap.toMatrix' (crossProduct a)
+    G * (G * G) = -G := by
+  dsimp only
+  apply Matrix.toLin'.injective
+  simp only [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', map_neg]
+  apply LinearMap.ext
+  intro v
+  change crossProduct a (crossProduct a (crossProduct a v)) = -crossProduct a v
+  rw [cross_cross_eq_smul_sub_smul', dot_self_cross, ha, zero_smul, one_smul, zero_sub]
+
+/-- Rodrigues rotation, expressed directly as the polynomial of its infinitesimal
+generator. The axial projector is not an independent input. -/
 noncomputable def cartesianRotation (axis : Fin 3) (t : ℝ) :
     Matrix (Fin 3) (Fin 3) ℂ :=
-  fun i j => (Real.cos t : ℂ) * (1 : Matrix (Fin 3) (Fin 3) ℂ) i j +
-    (Real.sin t : ℂ) * cartesianRotationGenerator (R := ℂ) axis i j +
-    (1 - (Real.cos t : ℂ)) * (if i = axis ∧ j = axis then 1 else 0)
+  let G := cartesianRotationGenerator (R := ℂ) axis
+  1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G)
 
 /-- Dimensionful angular momentum on the Cartesian vector representation. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
@@ -168,38 +184,17 @@ noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     (cartesianRotationGenerator axis)
 
 open scoped Matrix.Norms.L2Operator in
-/-- Rodrigues' formula is the exponential of the vector representation.
-The polynomial identity is a general Banach-algebra theorem. -/
+/-- Rodrigues' formula is the exponential of the vector representation. -/
 theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
     cartesianRotation axis t =
       NormedSpace.exp ((t : ℂ) • cartesianRotationGenerator (R := ℂ) axis) := by
   let G := cartesianRotationGenerator (R := ℂ) axis
-  let P : Matrix (Fin 3) (Fin 3) ℂ :=
-    fun i j => if i = axis ∧ j = axis then 1 else 0
-  have hGG : G * G = P - 1 := by
-    ext i j
-    change ∑ k, G i k * G k j = P i j - (1 : Matrix (Fin 3) (Fin 3) ℂ) i j
-    fin_cases axis <;> fin_cases i <;> fin_cases j <;>
-      norm_num [G, P, cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
-        Pi.single_apply, Fin.sum_univ_three, Matrix.one_apply]
-  have hGP : G * P = 0 := by
-    ext i j
-    change ∑ k, G i k * P k j = 0
-    fin_cases axis <;> fin_cases i <;> fin_cases j <;>
-      simp [G, P, cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
-        Pi.single_apply, Fin.sum_univ_three]
-  have hcube : G * (G * G) = -G := by rw [hGG, mul_sub, hGP, mul_one, zero_sub]
+  have hcube : G * (G * G) = -G :=
+    crossProduct_matrix_cube (Pi.single axis 1) (by rw [Matrix.single_one_dotProduct]; simp)
   let +nondep : NormedAlgebra ℝ (Matrix (Fin 3) (Fin 3) ℂ) :=
     .restrictScalars ℝ ℂ _
-  have h := NormedSpace.exp_smul_of_mul_cube_eq_neg G hcube t
-  change cartesianRotation axis t = NormedSpace.exp ((t : ℂ) • G)
-  rw [← RCLike.real_smul_eq_coe_smul (K := ℂ), h, hGG]
-  ext i j
-  change (Real.cos t : ℂ) * (1 : Matrix (Fin 3) (Fin 3) ℂ) i j +
-    (Real.sin t : ℂ) * G i j + (1 - (Real.cos t : ℂ)) * P i j = _
-  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply,
-    RCLike.real_smul_eq_coe_smul (K := ℂ), Complex.ofReal_sub, Complex.ofReal_one, smul_eq_mul]
-  ring
+  simpa [cartesianRotation, G, RCLike.real_smul_eq_coe_smul (K := ℂ)] using
+    (NormedSpace.exp_smul_of_mul_cube_eq_neg G hcube t).symm
 
 open scoped Matrix.Norms.L2Operator in
 /-- The physical generator of the Cartesian exponential action. -/
@@ -221,27 +216,35 @@ theorem cartesianRotation_add (axis : Fin 3) (t s : ℝ) :
   exact NormedSpace.exp_add_of_commute
     (((Commute.refl G).smul_left (t : ℂ)).smul_right (s : ℂ))
 
-/-- A radial envelope times a linear coordinate function. On real spatial
-points this is the Cartesian p-orbital ansatz, without assuming any particular
-atomic radial equation or normalization. -/
-def cartesianOrbitalFunction (radial : (Fin 3 → ℂ) → ℂ) (c x : Fin 3 → ℂ) : ℂ :=
-  radial x * ∑ i, c i * x i
+/-- Inverse rotations are transposes, by skewness of the generator. -/
+theorem cartesianRotation_transpose (axis : Fin 3) (t : ℝ) :
+    (cartesianRotation axis t).transpose = cartesianRotation axis (-t) := by
+  simp [cartesianRotation, Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_mul,
+    cartesianRotationGenerator_transpose, Real.sin_neg, Real.cos_neg, smul_neg, neg_smul]
 
-/-- Inverse spatial pullback acts on the coefficient vector by the forward
-rotation whenever the envelope is invariant. Thus the vector rotation is
-the action on this orbital subspace, rather than an assigned internal label. -/
+/-- A radial envelope times a linear coordinate function, in any finite dimension. -/
+def cartesianOrbitalFunction {n : Type*} [Fintype n]
+    (radial : (n → ℂ) → ℂ) (c x : n → ℂ) : ℂ :=
+  radial x * (c ⬝ᵥ x)
+
+/-- Pullback of a radial-envelope linear function along a matrix induces the
+transpose on its coefficients, in any finite dimension. -/
+theorem cartesianOrbitalFunction_pullback {n : Type*} [Fintype n]
+    (radial : (n → ℂ) → ℂ) (A : Matrix n n ℂ) (c x : n → ℂ)
+    (hradial : radial (A.mulVec x) = radial x) :
+    cartesianOrbitalFunction radial c (A.mulVec x) =
+      cartesianOrbitalFunction radial (A.transpose.mulVec c) x := by
+  unfold cartesianOrbitalFunction
+  rw [hradial, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+
+/-- The vector rotation acts on the coefficients of the p-orbital subspace. -/
 theorem cartesianOrbitalFunction_rotation (radial : (Fin 3 → ℂ) → ℂ)
     (axis : Fin 3) (t : ℝ) (c x : Fin 3 → ℂ)
     (hradial : radial ((cartesianRotation axis (-t)).mulVec x) = radial x) :
     cartesianOrbitalFunction radial c ((cartesianRotation axis (-t)).mulVec x) =
       cartesianOrbitalFunction radial ((cartesianRotation axis t).mulVec c) x := by
-  unfold cartesianOrbitalFunction
-  rw [hradial]
-  congr 1
-  fin_cases axis <;>
-    simp [cartesianRotation, cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply,
-      Pi.single_apply, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_three, Matrix.one_apply] <;> ring
+  simpa [cartesianRotation_transpose] using
+    cartesianOrbitalFunction_pullback radial (cartesianRotation axis (-t)) c x hradial
 
 /-- The physical Cartesian components inherit the cyclic rotation bracket. -/
 theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
