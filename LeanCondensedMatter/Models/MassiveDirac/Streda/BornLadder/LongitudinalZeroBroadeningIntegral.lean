@@ -110,8 +110,8 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
       (finiteCutoffContinuumBornDysonDenominator
         .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹
     field_simp [hpref]
-    all_goals push_cast
-    all_goals ring_nf
+    push_cast
+    ring_nf
   have hRadialRung (output : Fin 2) :
       IntervalIntegrable (fun p => radialRung p output) volume 0 pMax :=
     (continuous_finiteBroadeningBornCurrentRungRadialIntegrand
