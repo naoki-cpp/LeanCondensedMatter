@@ -335,18 +335,6 @@ private noncomputable def ExternalInsertionDiagram.componentVertexLegEquiv
       right_inv := by rintro ⟨⟨v, h⟩, l⟩; rfl }
   exact (d.componentBlockLegEquiv B).symm.trans (e.trans f)
 
-/-- The local-to-ambient leg inclusion commutes with the coordinate change. -/
-private theorem ExternalInsertionDiagram.componentVertexLegEquiv_include
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts)
-    (p : Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B))) :
-    let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-    D.includeLeg (D.vertexGraph.componentPartitionOn.le (d.vertexDiagram_component_mem B))
-        (d.componentVertexLegEquiv B p) =
-      d.vertexDiagramLegEquiv ((d.componentBlockLegEquiv B).symm p).1 := by
-  rfl
-
 /-- Restrict one connected component to a standalone external-insertion diagram on its local
 external and interaction sectors. -/
 noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)}
@@ -362,34 +350,6 @@ noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)
   pairing :=
     ((ExternalInsertionDiagram.vertexDiagramEquiv d).1.restrictComponent
       (d.vertexDiagram_component_mem B)).pairing.transport (d.componentVertexLegEquiv B)
-
-/-- The intrinsic restriction agrees exactly with the legacy local flat
-pairing. This compatibility is used only by consumers still in flat coordinates. -/
-theorem ExternalInsertionDiagram.restrictComponent_pairing
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    (d.restrictComponent B).pairing =
-      d.pairing.restrictAlongEquiv (d.legInComponent B.1)
-        (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B) := by
-  symm
-  apply d.pairing.restrictAlongEquiv_eq
-  intro p
-  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-  let hB := d.vertexDiagram_component_mem B
-  let e := d.componentVertexLegEquiv B
-  let f := d.vertexDiagramLegEquiv
-  have hp := D.restrictComponent_partner hB (e p)
-  rw [d.componentVertexLegEquiv_include] at hp
-  have hlocal : e ((d.restrictComponent B).pairing.partner p) =
-      (D.restrictComponent hB).pairing.partner (e p) := by
-    change e (((D.restrictComponent hB).pairing.transport e).partner p) = _
-    rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
-  rw [← hlocal, d.componentVertexLegEquiv_include] at hp
-  change D.pairing.partner (f ((d.componentBlockLegEquiv B).symm p).1) = _ at hp
-  have hpair : D.pairing = d.pairing.transport f.symm := d.vertexDiagram_pairing
-  rw [hpair, PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply] at hp
-  exact f.injective hp
 
 /-- Embed a flattened leg of a restricted component into the ambient diagram's fixed flattened-leg
 enumeration. -/
@@ -411,13 +371,21 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_p
       (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))) :
     d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p) =
       d.pairing.partner (d.componentDiagramLeg B p) := by
-  rw [d.restrictComponent_pairing]
-  simpa [ExternalInsertionDiagram.componentDiagramLeg] using
-    d.pairing.restrictAlongEquiv_partner_symm_val
-      (d.legInComponent (B : Finset (ExternalInsertionVertex E S)))
-      (fun i => d.legInComponent_partner_iff
-        (B : Finset (ExternalInsertionVertex E S)) i)
-      (d.componentBlockLegEquiv B) p
+  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
+  let hB := d.vertexDiagram_component_mem B
+  let e := d.componentVertexLegEquiv B
+  let f := d.vertexDiagramLegEquiv
+  have hp := D.restrictComponent_partner hB (e p)
+  have hlocal : e ((d.restrictComponent B).pairing.partner p) =
+      (D.restrictComponent hB).pairing.partner (e p) := by
+    change e (((D.restrictComponent hB).pairing.transport e).partner p) = _
+    rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
+  rw [← hlocal] at hp
+  change D.pairing.partner (f (d.componentDiagramLeg B p)) =
+    f (d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p)) at hp
+  rw [show D.pairing = d.pairing.transport f.symm from d.vertexDiagram_pairing,
+    PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply] at hp
+  exact (f.injective hp).symm
 
 /-- On an external slot, the component leg embedding is the ambient external slot selected by
 the component's increasing external-sector order. -/
