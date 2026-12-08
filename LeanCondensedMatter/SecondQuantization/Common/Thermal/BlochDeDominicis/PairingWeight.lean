@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 import Mathlib.GroupTheory.OrderOfElement
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Examples.Four
 import Mathlib.Basic.Complex.Basic
@@ -13,8 +12,8 @@ set_option linter.style.header false
 `Combinatorics.PerfectPairing` supplies the pairing structure, crossing count, and
 finite reindexing laws independently of statistics. The exchange-statistics weight is
 `ζ ^ crossingCount`, where `ζ = +1` for bosons and `ζ = -1` for fermions
-(`Statistics.zetaInt`). This module proves the corresponding weight and evaluation
-identities under pair deletion, order-preserving transport, and decomposition.
+(`Statistics.zetaInt`). The general crossing-weighted evaluation laws live in the mathematical pairing modules;
+this file specializes the weight to quantum statistics.
 
 At four positions the adjacent, crossing, and nested pairings have weights `1`, `ζ`, and `1`,
 respectively (`four_position_pairings_and_weights`) — the sign pattern the four-point Bloch–de
@@ -53,98 +52,6 @@ theorem zetaInt_pow_eq_of_mod_two_eq (s : Statistics) {a b : ℕ} (h : a % 2 = b
   apply pow_eq_pow_of_modEq (n := 2) h
   rw [pow_two]
   exact_mod_cast s.zeta_sq
-
-/-- An order-preserving equivalence of paired positions transports the signed evaluation,
-with the oriented pair kernel pulled back along the inverse equivalence. -/
-theorem PairingOn.evaluation_eq_of_partnerEquiv_strictMono
-    (s : Statistics) {α β : Type*} [Fintype α] [LinearOrder α]
-    [Fintype β] [LinearOrder β]
-    (source : PairingOn α) (target : PairingOn β) (e : α ≃ β)
-    (hpartner : ∀ p, target.partner (e p) = e (source.partner p))
-    (hmono : StrictMono e) (value : α → α → ℂ) :
-    source.evaluation (source.weight s) value =
-      target.evaluation (target.weight s) (fun a b => value (e.symm a) (e.symm b)) := by
-  classical
-  have hprod := target.prod_pairs_eq_prod_of_equiv
-    (source.normalizedPairEquivOfPartnerEquiv target e hpartner)
-    (fun a b => value (e.symm a) (e.symm b))
-    (fun pr : source.NormalizedPair => value pr.1.1 pr.1.2)
-    (fun pr => by
-      rw [source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono target e hpartner hmono pr]
-      simp only [Equiv.symm_apply_apply])
-  rw [source.prod_normalizedPair_eq_prod_pairs] at hprod
-  simp only [PairingOn.evaluation, PairingOn.weight]
-  rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono, hprod]
-
-/-- The signed evaluation of two independently paired sectors factorizes into their
-local evaluations and the right-before-left ambient position-shuffle sign.
-Both local position embeddings must preserve order, so kernel locality can be
-stated directly on the embedded endpoints of each normalized local pair.
-No symmetry of pair kernels under endpoint exchange is used. -/
-theorem PairingOn.evaluation_ofSplit_eq_positionInversions_mul (s : Statistics)
-    {α β γ : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
-    [Fintype γ] [LinearOrder γ] (e : α ⊕ β ≃ γ)
-    (left : PairingOn α) (right : PairingOn β)
-    (value : γ → γ → ℂ)
-    (leftValue : α → α → ℂ)
-    (rightValue : β → β → ℂ)
-    (hleftMono : StrictMono (fun i : α => e (Sum.inl i)))
-    (hrightMono : StrictMono (fun j : β => e (Sum.inr j)))
-    (hleft : ∀ pr : left.NormalizedPair,
-      value (e (Sum.inl pr.1.1)) (e (Sum.inl pr.1.2)) =
-      leftValue pr.1.1 pr.1.2)
-    (hright : ∀ pr : right.NormalizedPair,
-      value (e (Sum.inr pr.1.1)) (e (Sum.inr pr.1.2)) =
-      rightValue pr.1.1 pr.1.2) :
-    (PairingOn.ofSplit e left right).evaluation
-        (PairingOn.weight s (PairingOn.ofSplit e left right)) value =
-      (s.zetaInt : ℂ) ^
-        (∑ i : α, ∑ j : β,
-          if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *
-        (left.evaluation (left.weight s) leftValue *
-          right.evaluation (right.weight s) rightValue) := by
-  let emb := PairingOn.ofSplitNormalizedPairEquiv e left right
-  have hleftPair (p : left.NormalizedPair) :
-      (emb (Sum.inl p)).1 = (e (Sum.inl p.1.1), e (Sum.inl p.1.2)) :=
-    PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
-      (Sum.inl p) (hleftMono (left.pairs_normalized p.2))
-  have hrightPair (q : right.NormalizedPair) :
-      (emb (Sum.inr q)).1 = (e (Sum.inr q.1.1), e (Sum.inr q.1.2)) :=
-    PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
-      (Sum.inr q) (hrightMono (right.pairs_normalized q.2))
-  have hpar := (PairingOn.ofSplit e left right).crossingCount_mod_two_eq_local_add_positionInversions
-    left right emb (fun i => e (Sum.inl i)) (fun j => e (Sum.inr j))
-    hleftMono hrightMono hleftPair hrightPair
-  have hprod := (PairingOn.ofSplit e left right).prod_pairs_eq_prod_of_equiv
-    emb value
-    (Sum.elim (fun p => leftValue p.1.1 p.1.2) (fun q => rightValue q.1.1 q.1.2))
-    (fun pr => by
-      cases pr with
-      | inl p => rw [hleftPair p]; exact hleft p
-      | inr q => rw [hrightPair q]; exact hright q)
-  rw [Fintype.prod_sum_type] at hprod
-  simp only [PairingOn.evaluation, PairingOn.weight]
-  rw [zetaInt_pow_eq_of_mod_two_eq s hpar, pow_add, pow_add,
-    hprod.trans (congrArg₂ (· * ·)
-      (left.prod_normalizedPair_eq_prod_pairs leftValue)
-      (right.prod_normalizedPair_eq_prod_pairs rightValue))]
-  ring
-
-/-- Crossing parity determines the product of local exchange weights times a residual exchange
-weight. Exact crossing-count decomposition is not needed; the residual may be zero. -/
-theorem PairingOn.weight_eq_inter_mul_prod_of_crossingCount_mod_two_eq (s : Statistics)
-    {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
-    {δ : ι → Type*} [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
-    (pairing : PairingOn α) (localPairing : ∀ B, PairingOn (δ B))
-    (inter : ℕ)
-    (hcrossing : pairing.crossingCount % 2 =
-      ((∑ B, (localPairing B).crossingCount) + inter) % 2) :
-    pairing.weight s =
-      (s.zetaInt : ℂ) ^ inter * ∏ B, (localPairing B).weight s := by
-  classical
-  simp only [PairingOn.weight]
-  rw [zetaInt_pow_eq_of_mod_two_eq s hcrossing, pow_add, ← Finset.prod_pow_eq_pow_sum]
-  ac_rfl
 
 /-- Four-position sanity check: the three structural pairings have weights `1`, `ζ`, and `1`.
 This is the combinatorial sign pattern used by the four-point Bloch--de Dominicis formula. -/

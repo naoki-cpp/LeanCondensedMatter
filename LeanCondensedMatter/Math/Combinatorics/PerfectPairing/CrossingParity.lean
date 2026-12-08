@@ -3,6 +3,8 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
+import Mathlib.GroupTheory.OrderOfElement
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Split
 
 set_option linter.style.header false
 
@@ -401,5 +403,84 @@ theorem PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber
     (Nat.ModEq.refl (n := 2) (∑ B, (localPairing B).crossingCount)).add hoff
 
 end ComponentCrossing
+
+/-- The crossing-weighted evaluation of two independently paired sectors factorizes into their
+local evaluations and the right-before-left ambient position-shuffle weight.
+Both local position embeddings must preserve order, so kernel locality can be
+stated directly on the embedded endpoints of each normalized local pair.
+No symmetry of pair kernels under endpoint exchange is used. -/
+theorem PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
+    {R : Type*} [CommMonoid R] (ζ : R) (hζ : ζ ^ 2 = 1)
+    {α β γ : Type*} [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β]
+    [Fintype γ] [LinearOrder γ] (e : α ⊕ β ≃ γ)
+    (left : PairingOn α) (right : PairingOn β)
+    (value : γ → γ → R)
+    (leftValue : α → α → R)
+    (rightValue : β → β → R)
+    (hleftMono : StrictMono (fun i : α => e (Sum.inl i)))
+    (hrightMono : StrictMono (fun j : β => e (Sum.inr j)))
+    (hleft : ∀ pr : left.NormalizedPair,
+      value (e (Sum.inl pr.1.1)) (e (Sum.inl pr.1.2)) =
+      leftValue pr.1.1 pr.1.2)
+    (hright : ∀ pr : right.NormalizedPair,
+      value (e (Sum.inr pr.1.1)) (e (Sum.inr pr.1.2)) =
+      rightValue pr.1.1 pr.1.2) :
+    (PairingOn.ofSplit e left right).evaluation
+        (ζ ^ (PairingOn.ofSplit e left right).crossingCount) value =
+      ζ ^
+        (∑ i : α, ∑ j : β,
+          if e (Sum.inr j) < e (Sum.inl i) then 1 else 0) *
+        (left.evaluation (ζ ^ left.crossingCount) leftValue *
+          right.evaluation (ζ ^ right.crossingCount) rightValue) := by
+  let emb := PairingOn.ofSplitNormalizedPairEquiv e left right
+  have hleftPair (p : left.NormalizedPair) :
+      (emb (Sum.inl p)).1 = (e (Sum.inl p.1.1), e (Sum.inl p.1.2)) :=
+    PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+      (Sum.inl p) (hleftMono (left.pairs_normalized p.2))
+  have hrightPair (q : right.NormalizedPair) :
+      (emb (Sum.inr q)).1 = (e (Sum.inr q.1.1), e (Sum.inr q.1.2)) :=
+    PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt e left right
+      (Sum.inr q) (hrightMono (right.pairs_normalized q.2))
+  have hpar := (PairingOn.ofSplit e left right).crossingCount_mod_two_eq_local_add_positionInversions
+    left right emb (fun i => e (Sum.inl i)) (fun j => e (Sum.inr j))
+    hleftMono hrightMono hleftPair hrightPair
+  have hprod := (PairingOn.ofSplit e left right).prod_pairs_eq_prod_of_equiv
+    emb value
+    (Sum.elim (fun p => leftValue p.1.1 p.1.2) (fun q => rightValue q.1.1 q.1.2))
+    (fun pr => by
+      cases pr with
+      | inl p => rw [hleftPair p]; exact hleft p
+      | inr q => rw [hrightPair q]; exact hright q)
+  rw [Fintype.prod_sum_type] at hprod
+  simp only [PairingOn.evaluation]
+  rw [pow_eq_pow_of_modEq (n := 2) hpar hζ, pow_add, pow_add,
+    hprod.trans (congrArg₂ (· * ·)
+      (left.prod_normalizedPair_eq_prod_pairs leftValue)
+      (right.prod_normalizedPair_eq_prod_pairs rightValue))]
+  ac_rfl
+
+/-- A component-pair equivalence and locality of the pair kernel factor the crossing-weighted
+evaluation whenever crossing counts add modulo two up to a residual exponent.
+The residual may be zero; exact crossing-count decomposition is not needed. -/
+theorem PairingOn.evaluation_pow_crossingCount_eq_mul_prod_components
+    {R : Type*} [CommMonoid R] (ζ : R) (hζ : ζ ^ 2 = 1)
+    {ι α : Type*} [Fintype ι] [Fintype α] [LinearOrder α]
+    {δ : ι → Type*} [∀ B, Fintype (δ B)] [∀ B, LinearOrder (δ B)]
+    (pairing : PairingOn α) (localPairing : ∀ B, PairingOn (δ B))
+    (e : (Σ B, (localPairing B).NormalizedPair) ≃ pairing.NormalizedPair)
+    (inter : ℕ) (pairValue : α → α → R) (localPairValue : ∀ B, δ B → δ B → R)
+    (hcrossing : pairing.crossingCount % 2 =
+      ((∑ B, (localPairing B).crossingCount) + inter) % 2)
+    (hvalue : ∀ B pr,
+      pairValue (e ⟨B, pr⟩).1.1 (e ⟨B, pr⟩).1.2 =
+        localPairValue B pr.1.1 pr.1.2) :
+    pairing.evaluation (ζ ^ pairing.crossingCount) pairValue =
+      ζ ^ inter * ∏ B, (localPairing B).evaluation
+        (ζ ^ (localPairing B).crossingCount) (localPairValue B) := by
+  classical
+  refine pairing.evaluation_eq_mul_prod_components localPairing e
+    _ _ _ pairValue localPairValue ?_ hvalue
+  rw [pow_eq_pow_of_modEq (n := 2) hcrossing hζ, pow_add, ← Finset.prod_pow_eq_pow_sum]
+  ac_rfl
 
 end Combinatorics

@@ -191,9 +191,10 @@ effective-dispersion theorem by multiplying each block by the product of its ext
 factors. The independent operator normalization bridge identifies the physical subset moments.
 The direct two-external source-cumulant endpoint preserves its stronger absence of a sign
 restriction on `β`. The two-point physical coefficients and series now specialize the general external-insertion
-amplitudes and connected sums directly. The Common two-point cut geometry remains available
-for proper 1PI selection through the semantic leg equivalence; external-leg amputation and
-identification with the Dyson self-energy remain separate problems.
+amplitudes and connected sums directly. The Common external-insertion 1PI predicate supplies
+proper 1PI selection. A general bridge-component decomposition of paired vertex diagrams,
+its two-external-vertex chain specialization, external-leg amputation, and identification
+with the Dyson self-energy remain separate problems.
 
 ## Higher-point diagram-selection boundary
 

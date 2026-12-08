@@ -132,22 +132,17 @@ private theorem ExternalInsertionWickDiagram.mixedPairingValue_eq_inter_mul_prod
       (d.componentExternalTime externalTime B)
       (d.componentOrderedDiagram B).vertexLabelSequence
       (d.componentInteractionTime σ B)
-  exact PairingOn.evaluation_eq_mul_prod_components
+  exact PairingOn.evaluation_pow_crossingCount_eq_mul_prod_components
+    (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
     pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-    (pairing.weight Common.Statistics.fermion)
-    ((Common.Statistics.fermion.zetaInt : ℂ) ^
-      pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ))
-    (fun B => (localPairing B).weight Common.Statistics.fermion)
+    (pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ))
     pairValue localPairValue
-    (BlochDeDominicis.PairingOn.weight_eq_inter_mul_prod_of_crossingCount_mod_two_eq
-      Common.Statistics.fermion pairing localPairing
-      (pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ))
-      (congrArg (fun k : ℕ => k % 2)
-        (PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
-          pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-          (fun B => d.componentMixedPosition externalTime σ B)
-          (fun B => d.componentMixedPosition_strictMono externalTime σ B)
-          (d.componentMixedPairEquiv_apply externalTime σ))))
+    (congrArg (fun k : ℕ => k % 2)
+      (PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
+        pairing localPairing (d.componentMixedPairEquiv externalTime σ)
+        (fun B => d.componentMixedPosition externalTime σ B)
+        (fun B => d.componentMixedPosition_strictMono externalTime σ B)
+        (d.componentMixedPairEquiv_apply externalTime σ)))
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
       let a := pr.1.1

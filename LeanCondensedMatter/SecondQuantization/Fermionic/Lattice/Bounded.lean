@@ -171,8 +171,7 @@ private theorem boundedDgammaMatrixUnit_eq_create_comp_annihilate (x y : Site) :
         (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y))) = _
   rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit,
     finiteHilbertCreate, finiteHilbertAnnihilate]
-  simpa only [← Module.End.mul_eq_comp] using
-    map_mul (Common.finiteHilbertOperatorAlgEquiv (Config := Occupation Site))
+  exact map_mul (Common.finiteHilbertOperatorAlgEquiv (Config := Occupation Site))
       (create x) (annihilate y)
 
 /-- On the one-particle occupation basis, the bounded second-quantized matrix unit sends the

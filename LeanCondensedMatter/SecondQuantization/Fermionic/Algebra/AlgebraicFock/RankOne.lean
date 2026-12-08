@@ -22,7 +22,8 @@ variable (𝓗₁ : Type*) [AddCommGroup 𝓗₁] [Module ℂ 𝓗₁]
 /-- The second quantization of an algebraic rank-one map is creation followed by contraction. -/
 theorem dGamma_dualRankOne (f : 𝓗₁) (d : Module.Dual ℂ 𝓗₁) :
     dGamma 𝓗₁ (d.smulRight f) =
-      (create 𝓗₁ f).comp (annihilateDual 𝓗₁ d) := by
+      create 𝓗₁ f * annihilateDual 𝓗₁ d := by
+  rw [Module.End.mul_eq_comp]
   apply LinearMap.ext
   intro Ψ
   induction Ψ using CliffordAlgebra.left_induction with

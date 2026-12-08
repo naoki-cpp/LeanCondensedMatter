@@ -42,8 +42,8 @@ theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
 
 /-- **`Nᵢ` is idempotent**: its diagonal occupation eigenvalues are zero or one. -/
 theorem numberOperator_comp_self (i : Mode) :
-    (numberOperator i).comp (numberOperator i) = numberOperator i := by
-  simp only [numberOperator, ← Module.End.mul_eq_comp, ← map_mul]
+    numberOperator i * numberOperator i = numberOperator i := by
+  simp only [numberOperator, ← map_mul]
   congr 1
   funext n
   by_cases hi : i ∈ n <;> simp [hi]
