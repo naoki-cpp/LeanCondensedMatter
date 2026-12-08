@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.ComponentDecomposition
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.PairEndpoints
 
 set_option linter.style.header false
 
