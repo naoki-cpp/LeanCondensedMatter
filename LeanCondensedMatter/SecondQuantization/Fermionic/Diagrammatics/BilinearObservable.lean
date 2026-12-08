@@ -43,11 +43,9 @@ noncomputable def pairedObservableTimedEventOperator {n : ℕ}
       OccupationFock Mode →ₗ[ℂ] OccupationFock Mode
   | .inl e =>
       if e = 0 then
-        (externalFieldOperator ε τ (.creation i)).comp
-          (externalFieldOperator ε τ (.annihilation j))
+        (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))
       else
-        (externalFieldOperator ε τ' (.creation k)).comp
-          (externalFieldOperator ε τ' (.annihilation l))
+        (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l))
   | .inr v => Common.interactionPicture (fermionEnergy ε)
       (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
 
@@ -65,8 +63,7 @@ private theorem pairedObservableTimedEventOperator_eq_blockProduct {n : ℕ}
       fin_cases e <;>
         simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
           pairedObservableExternalLabels, Common.pairedExternalTimes,
-          externalInsertionTimedEventOperator, Module.End.mul_eq_comp,
-          Module.End.one_eq_id]
+          externalInsertionTimedEventOperator, Module.End.one_eq_id]
   | inr v =>
       simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
         externalInsertionTimedEventOperator]
@@ -130,10 +127,8 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
     | .inl e => if e = 0 then X else Y
     | .inr v => Common.interactionPicture (fermionEnergy ε)
         (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
-  let x (p : Mode × Mode) := (externalFieldOperator ε τ (.creation p.1)).comp
-    (externalFieldOperator ε τ (.annihilation p.2))
-  let y (p : Mode × Mode) := (externalFieldOperator ε τ' (.creation p.1)).comp
-    (externalFieldOperator ε τ' (.annihilation p.2))
+  let x (p : Mode × Mode) := (externalFieldOperator ε τ (.creation p.1) * externalFieldOperator ε τ (.annihilation p.2))
+  let y (p : Mode × Mode) := (externalFieldOperator ε τ' (.creation p.1) * externalFieldOperator ε τ' (.annihilation p.2))
   let wx (p : Mode × Mode) := leftKernel p.1 p.2
   let wy (p : Mode × Mode) := rightKernel p.1 p.2
   let X := bilinearObservableInsertion ε τ leftKernel
