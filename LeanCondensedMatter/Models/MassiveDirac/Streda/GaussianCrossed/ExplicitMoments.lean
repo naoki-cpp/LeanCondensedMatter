@@ -249,8 +249,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
   dsimp only
   rw [psi_conjugate_triple_half_eq_real_channels]
 
-set_option maxHeartbeats 800000 in
--- The explicit Fourier moment substitutions require additional elaboration budget in Lean 4.36.
+private theorem psi_diagonal_product (t i a : ℂ) :
+    t ^ 2 + ((i + a) / 2) * ((i - a) / 2) =
+      t ^ 2 + (i ^ 2 - a ^ 2) / 4 := by
+  ring
+
+private def psiRealMinorChannels (z q : ℂ) : ℂ :=
+  ((-8 * (z.re * q.im + z.im * q.re) : ℝ) : ℂ)
+
+set_option maxHeartbeats 1200000 in
+-- The model-specific coefficient substitutions require extra elaboration budget in Lean 4.36.
 /-- The finite-regulator Psi antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
@@ -263,50 +271,67 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
         .psi v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2 =
       finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
         v m probeEnergy broadening disorderStrength hbar pMax radius := by
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
-  have hscalar :=
+
+  let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
+    v m probeEnergy broadening disorderStrength hbar pMax radius
+  let S := fun source => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
+    source v m probeEnergy broadening disorderStrength hbar pMax radius
+  let J := fun axis source => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+    axis source v m probeEnergy broadening disorderStrength hbar pMax radius
+  let B := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
+    .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
+  let G := fun axis => finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
+    axis .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
+  let b := gaussianCrossedZerothRadialMoment hbar pMax radius (fun p =>
+    finiteCutoffContinuumBornDysonScalarCoefficient
+      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+  let z := gaussianCrossedZerothRadialMoment hbar pMax radius (fun p =>
+    finiteCutoffContinuumBornDysonPauliCoefficient .z
+      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+  let x := (Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2) *
+    gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius (fun p =>
+      finiteCutoffContinuumBornDysonPauliCoefficient .x
+        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+  have hb : B = b :=
     finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKernel_integral
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have hz :=
+  have hz : G .z = z :=
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
       .z .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have htransverse :=
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
+  have ht : J .y 0 = moments.transverse := by
+    exact finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  dsimp only [finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient,
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient,
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient] at hscalar hz htransverse
-  dsimp only [finiteCutoffContinuumBornDysonRadialGreenScalarKernel,
-    finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData] at hscalar hz
-  simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel, ite_true] at htransverse
-  dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
-    gaussianCrossedZerothRadialMoment, gaussianCrossedZerothSubSecondRadialMoment] at ⊢
-  rw [← hscalar, ← hz, ← htransverse]
-  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor
-    v m probeEnergy broadening disorderStrength hbar pMax radius
-    hbroadening hdisorder hpMax]
-  have hs :=
+  have hx : G .x = x := by
+    simpa only [G, x, gaussianCrossedZerothSubSecondRadialMoment, neg_neg, mul_assoc] using
+      (finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
+        .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+        hbroadening hdisorder hpMax)
+  have hs : S 0 * J .y 1 - S 1 * J .y 0 =
+      moments.firstX * ((moments.isotropic - moments.anisotropic) / 2) -
+        moments.firstY * J .y 0 :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have hdiag :=
+  have hd : (J .x 0 = (moments.isotropic + moments.anisotropic) / 2) ∧
+      (J .y 1 = (moments.isotropic - moments.anisotropic) / 2) :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have hgr :=
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-      hbroadening hdisorder hpMax
-  simp only [neg_neg, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient,
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient,
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient] at hs hgr hdiag ⊢
-  rw [hs, hgr, hdiag.1, hdiag.2]
-  dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments] at ⊢
-  congr 5 <;> ring
+  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor
+    v m probeEnergy broadening disorderStrength hbar pMax radius
+    hbroadening hdisorder hpMax]
+  change psiRealMinorChannels (G .z)
+      (G .x * (S 0 * J .y 1 - S 1 * J .y 0) -
+        B * ((J .y 0) ^ 2 + J .x 0 * J .y 1)) =
+    psiRealMinorChannels z
+      (x * (moments.firstX * ((moments.isotropic - moments.anisotropic) / 2) -
+        moments.firstY * moments.transverse) -
+        b * (moments.transverse ^ 2 + (moments.isotropic ^ 2 - moments.anisotropic ^ 2) / 4))
+  rw [hz, hx, hb, hs, hd.1, hd.2, ht,
+    psi_diagonal_product]
 
 
 end
