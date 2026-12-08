@@ -8,6 +8,11 @@ on:
         type: string
         required: true
         default: v4.35.0
+      probes:
+        description: "Maximum structural discovery probes per project theorem (1–100)"
+        type: number
+        required: true
+        default: 20
   pull_request:
     paths:
       - '.github/workflows/mathlib_upgrade_audit.yml'
@@ -27,6 +32,7 @@ jobs:
     timeout-minutes: 60
     env:
       BASELINE_TAG: ${{ inputs.baseline || 'v4.35.0' }}
+      MATHLIB_AUDIT_PROBES: ${{ inputs.probes || '20' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -102,6 +108,7 @@ jobs:
               summary.write("## Mathlib upgrade replacement audit\n\n")
               summary.write(f"Baseline: {os.environ['BASELINE_TAG']} "
                             f"({(root / 'baseline-revision.txt').read_text().strip()})\n\n")
+              summary.write(f"Structural probe cap: {os.environ['MATHLIB_AUDIT_PROBES']} per target.\n\n")
               summary.write(f"Probed {probes} candidate pairs; {len(rows)} verified matches.\n\n")
               summary.write("Candidates only: hashes and bounded structural search are not semantic equivalence or deletion tests.\n\n")
               for target, name, kind in rows[:50]:
