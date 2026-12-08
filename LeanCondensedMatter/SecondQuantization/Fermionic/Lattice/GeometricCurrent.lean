@@ -94,7 +94,7 @@ theorem boundedDirectionalCurrent_eq_bondSum
     D ⁅K.operator, Finsupp.diagonalOperator f⁆ = _
   simpa only [f, ← Complex.ofReal_sub, LatticeGeometry.bondCoordinate,
     LatticeGeometry.bondDisplacement, map_sub, D, LieHom.coe_toLinearMap,
-    boundedOneBodyOperator_oneParticleBondCurrent] using h
+    boundedBondCurrent] using h
 
 /-- Mixed geometric contact as a real-bilinear map of measured and source
 directions, obtained from the double position commutator. -/
