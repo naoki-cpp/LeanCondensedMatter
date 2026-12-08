@@ -14,7 +14,7 @@ set_option linter.style.header false
 # Angular momentum from highest-weight representations
 
 Use Mathlib's `IsSl2Triple` and `HasPrimitiveVectorWith` directly, with the
-dimensionless conventions `h = 2 J_z/ℏ, e = J_+/ℏ, f = J_-/ℏ`.
+dimensionless conventions `h = 2 J_z/ℏ, e = J₊ / ℏ, f = J₋ / ℏ`.
 The highest weight n = 2j is a natural number in a finite-dimensional
 highest-weight representation by Mathlib's
 `HasPrimitiveVectorWith.exists_nat`. Its lowering chain has n+1 distinct
@@ -57,7 +57,7 @@ theorem lie_deriv_of_rotationCovariance
     (hcov : ∀ s : ℝ, U s * B * U (-s) = Real.cos s • B + Real.sin s • C) :
     ⁅D, B⁆ = C := by
   have hneg : HasDerivAt (fun s : ℝ => U (-s)) (-D) 0 := by
-    have h := hU.comp_of_eq 0 ((hasDerivAt_id (0 : ℝ)).neg) (by simp)
+    have h := hU.scomp_of_eq 0 ((hasDerivAt_id (0 : ℝ)).neg) (by simp)
     simpa [Function.comp_def] using h
   have hleft := (hU.mul_const B).mul hneg
   have hr : HasDerivAt (fun s : ℝ => Real.cos s • B + Real.sin s • C) C 0 := by
@@ -86,11 +86,13 @@ theorem isSl2Triple_of_rotationBrackets
     (hxy : ⁅Dx, Dy⁆ = Dz) (hyz : ⁅Dy, Dz⁆ = Dx) (hzx : ⁅Dz, Dx⁆ = Dy)
     (hz : Dz ≠ 0) :
     IsSl2Triple ((2 * Complex.I) • Dz) (Complex.I • Dx - Dy) (Complex.I • Dx + Dy) := by
-  have hyx : ⁅Dy, Dx⁆ = -Dz := by rw [← hxy, lie_skew]
-  have hzy : ⁅Dz, Dy⁆ = -Dx := by rw [← hyz, lie_skew]
+  have hyx : ⁅Dy, Dx⁆ = -Dz := by
+    rw [← neg_eq_iff_eq_neg, lie_skew, hxy]
+  have hzy : ⁅Dz, Dy⁆ = -Dx := by
+    rw [← neg_eq_iff_eq_neg, lie_skew, hyz]
   refine ⟨smul_ne_zero (mul_ne_zero (by norm_num) Complex.I_ne_zero) hz, ?_, ?_, ?_⟩
   · simp only [sub_lie, add_lie, lie_add, lie_smul, smul_lie, lie_self, smul_zero,
-      hxy, hyx, sub_neg_eq_add, zero_add, sub_zero, add_zero]
+      hxy, hyx, smul_neg, smul_smul, sub_neg_eq_add, zero_add, sub_zero, add_zero]
     module
   · simp only [lie_sub, smul_lie, lie_smul, hzx, hzy, smul_sub, smul_neg,
       smul_smul, two_smul, Complex.I_sq]
