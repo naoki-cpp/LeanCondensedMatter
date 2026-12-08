@@ -49,12 +49,6 @@ noncomputable def multiplicationOperator
     ‖f‖
     (fun ψ => Lp.norm_smul_le f ψ)
 
-@[simp]
-theorem multiplicationOperator_apply
-    (μ : Measure α) (f : ComplexLInf μ) (ψ : ComplexL2 μ) :
-    multiplicationOperator μ f ψ = (f • ψ : ComplexL2 μ) :=
-  rfl
-
 /-- The multiplication operator has operator norm at most the `L∞` norm of its multiplier. -/
 theorem multiplicationOperator_norm_le
     (μ : Measure α) (f : ComplexLInf μ) :
@@ -70,8 +64,7 @@ private theorem multiplicationOperator_coeFn
     (μ : Measure α) (f : ComplexLInf μ) (ψ : ComplexL2 μ) :
     (multiplicationOperator μ f ψ : α → ℂ) =ᵐ[μ]
       fun x => f x * ψ x := by
-  filter_upwards [Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) f ψ] with x hx
-  simpa using hx
+  exact Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) f ψ
 
 /-- The `L²` expectation of a bounded multiplication operator is the integral of the pointwise
 inner-product density. -/
