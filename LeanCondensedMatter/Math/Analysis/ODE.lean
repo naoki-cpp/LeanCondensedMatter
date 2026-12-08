@@ -97,8 +97,11 @@ theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
     NormedSpace.exp ((t : ℂ) • G) =
       1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G) := by
   have h := exp_smul_of_mul_cube_eq_neg G hG t
-  simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ), Complex.ofReal_sub,
-    Complex.ofReal_one] using h
+  have h' : NormedSpace.exp ((t : ℂ) • G) =
+      1 + (Real.sin t : ℂ) • G + ((1 - Real.cos t : ℝ) : ℂ) • (G * G) := by
+    simpa only [RCLike.real_smul_eq_coe_smul (K := ℂ)] using h
+  rw [Complex.ofReal_sub, Complex.ofReal_one] at h'
+  exact h'
 
 end NormedSpace
 
