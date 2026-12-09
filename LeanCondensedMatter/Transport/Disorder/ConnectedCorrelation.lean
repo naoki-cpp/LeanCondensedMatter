@@ -1,17 +1,15 @@
 import LeanCondensedMatter.Transport.Disorder.Finite
-import LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional
+import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 
 set_option linter.style.header false
 
 /-!
 # Quenched connected correlations in a finite disorder ensemble
 
-Each configuration supplies its own normalized expectation before disorder averaging.
-Its two-point connected correlation is the generic
-`connectedCorrelation`; this module only owns
-finite disorder averaging and its relationship to annealed covariance.
-The minimal expectation interface assumes normalization and linearity, not positivity;
-physical density-state constructions can supply stronger hypotheses.
+Each configuration supplies a scalar-valued function on a common multiplicative domain.
+The generic `connectedCorrelation` is averaged before subtracting the disorder covariance.
+The identities require neither normalization nor linearity of those functions; physical
+expectations are a specialization.
 
 The connected product is `⟨A B⟩ω - ⟨A⟩ω ⟨B⟩ω`. Subtracting the product of
 disorder-averaged one-point expectations instead differs by their disorder covariance.
@@ -21,23 +19,22 @@ No Gaussian law, Wick factorization, linked-cluster expansion, or analytic conti
 namespace QuantumTheory.Transport.FiniteDisorderEnsemble
 
 open scoped BigOperators
-open QuantumTheory.LinearResponse
 
 noncomputable section
 
-variable {H Ω : Type*}
+variable {H Ω Obs : Type*} [Mul Obs]
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [Fintype Ω]
 
 /-- Average the connected product after taking the supplied expectation in each configuration. -/
 noncomputable def averagedConnectedCorrelation
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) : ℂ :=
+    (expectation : Ω → Obs → ℂ) (A B : Obs) : ℂ :=
   ensemble.average (fun ω => connectedCorrelation (expectation ω) A B)
 
 /-- The disconnected product remains inside the disorder average. -/
 theorem averagedConnectedCorrelation_eq_average_sub
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) :
+    (expectation : Ω → Obs → ℂ) (A B : Obs) :
     ensemble.averagedConnectedCorrelation expectation A B =
       ensemble.average (fun ω => expectation ω (A * B)) -
         ensemble.average (fun ω => expectation ω A * expectation ω B) := by
@@ -48,7 +45,7 @@ theorem averagedConnectedCorrelation_eq_average_sub
 /-- The connected correlation of averaged one-point functions differs by disorder covariance. -/
 theorem averagedConnectedCorrelation_eq_annealed_sub_covariance
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) :
+    (expectation : Ω → Obs → ℂ) (A B : Obs) :
     ensemble.averagedConnectedCorrelation expectation A B =
       (ensemble.average (fun ω => expectation ω (A * B)) -
         ensemble.average (fun ω => expectation ω A) *
@@ -64,7 +61,7 @@ The expansion is a required hypothesis, not a consequence of the ensemble interf
 theorem averagedConnectedCorrelation_eq_fourLegAverage
     {α : Type*} [Fintype α]
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H)
+    (expectation : Ω → Obs → ℂ) (A B : Obs)
     (coefficient : α → ℂ) (fourLeg : Ω → α → ℂ)
     (hfourLeg : ∀ ω, expectation ω (A * B) =
       ∑ a : α, coefficient a * fourLeg ω a) :

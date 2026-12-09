@@ -278,8 +278,9 @@ configuration-dependent observables. The ensemble-independent connected two-poin
 functional and ordered multiplication of observables, not Gibbs, KMS, or Gaussianity.
 For a normalized expectation it is the physical second cumulant; normalization makes
 identity insertions vanish.
-`Disorder.ConnectedCorrelation` takes a supplied normalized expectation for each configuration
-and averages that connected correlation **after** evaluating each configuration's expectation.
+`Disorder.ConnectedCorrelation` takes a scalar-valued function on any multiplicative domain for each
+configuration and averages the connected subtraction **after** evaluating each configuration's function.
+Normalization and linearity are not needed for these identities; physical expectations specialize them.
 The disconnected product remains inside the average; its difference from the product of
 separately averaged one-point functions is the disorder covariance. A four-leg expansion
 must be supplied explicitly.
