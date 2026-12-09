@@ -1,6 +1,7 @@
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -139,8 +140,8 @@ theorem physicalGenerator_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : �
       (w : ℂ) * z := by
   apply physicalGenerator_eq_of_schrodingerDerivative ℏ hℏ
   let c : ℂ := -(Complex.I / (ℏ : ℂ)) * (w : ℂ)
-  have hc : HasDerivAt (fun s : ℂ => Complex.exp (s * c)) c 0 := by
-    simpa only [id_eq, zero_mul, Complex.exp_zero, one_mul] using
+  have hc : HasDerivAt (fun s : ℂ => Complex.exp (s * c)) c ((0 : ℝ) : ℂ) := by
+    simpa only [Complex.ofReal_zero, id_eq, zero_mul, Complex.exp_zero, one_mul] using
       ((hasDerivAt_id (0 : ℂ)).mul_const c).cexp
   have hr := hc.comp_ofReal
   have hm := hr.mul_const z

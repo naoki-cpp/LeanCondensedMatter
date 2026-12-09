@@ -49,7 +49,7 @@ theorem momentumTranslation_add (geometry : LatticeGeometry Site E)
   intro ψ
   apply Finsupp.ext
   intro x
-  simp only [momentumTranslation, Module.End.mul_apply, Finsupp.diagonalOperator_apply,
+  simp only [momentumTranslation, Module.End.mul_eq_comp, LinearMap.comp_apply, Finsupp.diagonalOperator_apply,
     Complex.ofReal_add, add_mul, Complex.exp_add, mul_assoc]
 
 end LatticeGeometry

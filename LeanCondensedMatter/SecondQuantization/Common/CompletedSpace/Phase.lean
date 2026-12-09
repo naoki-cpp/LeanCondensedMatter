@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnal
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution
 import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 set_option linter.style.header false
 
@@ -57,6 +58,15 @@ theorem completedDiagonalPhase_add (w : Config → ℝ) (t s : ℝ) :
   simp only [completedDiagonalPhase_eq_stoneEvolution]
   exact LinearPMap.stoneEvolution_add _ _ t s
 
+/-- The phase is unitary for every real weight, including unbounded weights. -/
+theorem completedDiagonalPhase_mem_unitary (w : Config → ℝ) (t : ℝ) :
+    completedDiagonalPhase w t ∈ unitary (CompletedFock Config →L[ℂ] CompletedFock Config) := by
+  rw [completedDiagonalPhase_eq_stoneEvolution]
+  exact (LinearPMap.stoneEvolutionUnitaryGroup
+    (completedDiagonalOperator (fun n => (w n : ℂ)))
+    (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp))
+    (Multiplicative.ofAdd t)).property
+
 /-- The strong derivative recovers the existing diagonal operator on its
 maximal weighted domain, without assuming a bounded weight or finite basis. -/
 theorem completedDiagonalPhase_generator (w : Config → ℝ)
@@ -80,6 +90,28 @@ def completedTotalNumberOperator : CompletedFock Config →ₗ.[ℂ] CompletedFo
 the phase `exp(-iθ N(n))`. -/
 def particleNumberPhase (θ : ℝ) : CompletedFock Config →L[ℂ] CompletedFock Config :=
   completedDiagonalPhase (fun n => (particleNumber (Mode := Mode) n : ℝ)) θ
+
+/-- The integer occupation grade makes the number phase genuinely (2π)-periodic,
+rather than merely a representation of real parameter translations. -/
+theorem particleNumberPhase_periodic :
+    Function.Periodic (particleNumberPhase (Mode := Mode) (Config := Config))
+      (2 * Real.pi) := by
+  intro θ
+  apply ContinuousLinearMap.ext
+  intro ψ
+  ext n : 1
+  simp only [particleNumberPhase, completedDiagonalPhase, completedBoundedDiagonalOperator_apply,
+    add_smul, Complex.exp_add]
+  have h : Complex.exp ((2 * Real.pi : ℝ) •
+      ((-Complex.I : ℂ) * ((particleNumber (Mode := Mode) n : ℝ) : ℂ))) = 1 := by
+    rw [Complex.real_smul, Complex.ofReal_natCast]
+    have he : ((↑(2 * Real.pi) : ℂ) *
+        ((-Complex.I) * (particleNumber (Mode := Mode) n : ℂ))) =
+        -((particleNumber (Mode := Mode) n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) := by
+      push_cast
+      ring
+    rw [he, Complex.exp_neg, Complex.exp_nat_mul, Complex.exp_two_pi_mul_I, one_pow, inv_one]
+  rw [h, mul_one]
 
 /-- Particle number is the strong infinitesimal generator of the global
 phase on its operator domain. -/
