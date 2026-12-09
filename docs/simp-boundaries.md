@@ -42,7 +42,7 @@ homomorphic normalization rules:
 - `ConservationLaw.localizedQuantityFunctional_apply`
 - `orderedSimplexIntegral_zero`
 - `orderedSimplexIntegral_zero_fun`
-- `boundedUnitaryEvolution_zero`
+- `boundedEvolution_zero`
 - `resolventApproximationEvolution_zero`
 - `stoneEvolution_zero`
 - `Fredholm.diagonalDet_fintype`
