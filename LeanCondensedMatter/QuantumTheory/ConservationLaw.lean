@@ -17,6 +17,12 @@ of Heisenberg time evolution, not the finite-time automorphism itself. See Bratt
 Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, Chapter 3, and
 Tarasov, *Fractional Heisenberg Equation* (2008), https://arxiv.org/abs/0804.0586.
 
+The ordinary product Leibniz rule identifies this as an inner derivation; see
+*Calculus, Gauge Theory and Noncommutative Worlds* (2022), Eq. (17),
+https://doi.org/10.3390/sym14030430. Mathlib v4.36.0's `Derivation` requires
+commutative multiplication in its domain, so the noncommutative map is retained as
+a linear endomorphism with its Leibniz law proved separately.
+
 Its symmetric-product Leibniz rule gives localized transport and source functionals and
 the intrinsic flux balance when transport factors through differential test data.
 Linear realizations preserve the additive decomposition, while Lie homomorphisms
@@ -57,21 +63,26 @@ theorem heisenbergDerivation_apply
       heisenbergScale ℏ • ⁅h, A⁆ :=
   rfl
 
-/-- The Heisenberg derivation satisfies the symmetric-product Leibniz rule.
-This is the scaled form of the existing associative-algebra commutator identity. -/
+/-- The ordinary noncommutative Leibniz rule: the Heisenberg map is an inner derivation. -/
+theorem heisenbergDerivation_mul (ℏ : ℝ) (h A B : 𝒜) :
+    heisenbergDerivation ℏ h (A * B) =
+      heisenbergDerivation ℏ h A * B + A * heisenbergDerivation ℏ h B := by
+  simp only [heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
+    smul_mul_assoc, mul_smul_comm, ← smul_add]
+  congr 1
+  simp only [sub_mul, mul_sub, mul_assoc]
+  abel
+
+/-- The symmetric-product Leibniz rule follows from the ordinary Leibniz rule and linearity. -/
 theorem heisenbergDerivation_symmetrizedProduct
     (ℏ : ℝ) (h A B : 𝒜) :
     heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A B) =
       LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h A) B +
         LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergDerivation ℏ h B) := by
-  simp only [heisenbergDerivation_apply, LinearMap.lie_symmetrizedProduct, smul_add]
-  have hleft :=
-    (((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip B).map_smul
-      (heisenbergScale ℏ) ⁅h, A⁆).symm
-  have hright :=
-    ((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜) A).map_smul
-      (heisenbergScale ℏ) ⁅h, B⁆).symm
-  exact congrArg₂ (· + ·) hleft hright
+  simp only [LinearMap.symmetrizedProduct_eq, map_smul, map_add,
+    heisenbergDerivation_mul, ← smul_add]
+  congr 1
+  abel
 
 /-- The Heisenberg derivative of the symmetric
 position--observable dipole. Taking `m` to be a spin or orbital-angular-momentum
