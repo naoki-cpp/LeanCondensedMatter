@@ -418,6 +418,7 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
     (S := Finset.univ) (K := 2) (by decide) (by decide) id strictMono_id
     (fun _ => Finset.mem_univ _)).1
+  simp only [Function.comp_id] at hm
   rw [← hm, externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
     externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
   change (∑ π, F π) - _ = ∑ π ∈ Finset.univ.erase observablePairPartition, F π
