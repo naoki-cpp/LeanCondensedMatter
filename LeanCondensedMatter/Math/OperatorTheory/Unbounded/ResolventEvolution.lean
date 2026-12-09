@@ -921,6 +921,24 @@ theorem nonrealResolvent_apply_eq_laplace_integral
   rw [hf0, zero_sub, neg_smul] at hi
   exact (neg_injective hi).symm
 
+open MeasureTheory Set in
+/-- On a bounded realization, the vectorwise Stone Laplace integral agrees with evaluation
+of the operator-norm Bochner integral. The opposite resolvent sign conventions cancel. -/
+theorem integral_stoneEvolution_eq_integral_boundedEvolution_apply
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H)
+    (hB : IsSelfAdjoint B) (hAB : ∀ x : A.domain, A x = B (x : H))
+    (z : ℂ) (hz : 0 < z.im) (hres : z ∈ resolventSet ℂ B) (x : H) :
+    (∫ t : ℝ in Ioi 0, Complex.exp (t • (I * z)) • stoneEvolution A hA t x) =
+      (∫ t : ℝ in Ioi 0, Complex.exp (I * z * (t : ℂ)) • boundedEvolution B t) x := by
+  have he := congrArg (fun T : H →L[ℂ] H => T x)
+    (nonrealResolvent_eq_neg_resolvent_of_apply_eq A hA B hAB z (ne_of_gt hz) hres)
+  change nonrealResolvent A hA z (ne_of_gt hz) x = (-resolvent B z) x at he
+  rw [nonrealResolvent_apply_eq_laplace_integral A hA z hz,
+    resolvent_eq_integral_boundedEvolution B hB z hz] at he
+  simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
+    neg_smul, neg_neg] at he
+  simpa [smul_smul] using congrArg (fun v : H => (-I : ℂ) • v) he
+
 /-- Stone evolution multiplies a real-energy eigenvector by its scalar Schrödinger phase. The
 generator may be unbounded; only the eigenvector is required to lie in its domain. -/
 theorem stoneEvolution_eigenvector
