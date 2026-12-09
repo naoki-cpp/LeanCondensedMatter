@@ -295,9 +295,9 @@ theorem retardedResolvent_eq_integral_boundedUnitaryEvolution
         (1 : ℝ) * Real.exp (0 * t) := by
     rw [hU]
     simp only [zero_mul, Real.exp_zero, mul_one]
-    have hnorm := CStarRing.norm_mem_unitary_mul (1 : H →L[ℂ] H)
-      (LinearPMap.boundedUnitaryEvolution_mem_unitary hamiltonian hself t)
-    simpa only [mul_one] using hnorm.le.trans norm_one_le
+    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro x
+    rw [LinearPMap.boundedUnitaryEvolution_apply_norm hamiltonian hself t x, one_mul]
   have hL := NormedSpace.integral_exp_smul_eq_resolvent
     ((-Complex.I) • hamiltonian) ((-Complex.I) * z) 1 0 hz hb
   have hscale : ((↑r⁻¹ : ℂ) • resolvent hamiltonian z) =

@@ -71,12 +71,15 @@ theorem exp_neg_apply_eq_initial_add_integral_of_hasDerivAt {E : Type*}
       ∫ s in t₀..t, exp ((-s) • A) (F s) := by
   have hd (s : ℝ) : HasDerivAt (fun u : ℝ => exp ((-u) • A) (X u))
       (exp ((-s) • A) (F s)) s := by
-    have h := (hasDerivAt_exp_smul_const (-A) s).clm_apply (hX s)
-    simp only [smul_neg] at h
-    simp only [neg_smul]
+    have h : HasDerivAt (fun u : ℝ => exp ((-u) • A) (X u))
+        ((exp ((-s) • A) * (-A)) (X s) +
+          exp ((-s) • A) (A (X s) + F s)) s := by
+      simpa only [smul_neg, neg_smul] using
+        (hasDerivAt_exp_smul_const (-A) s).clm_apply (hX s)
     apply h.congr_deriv
-    simp only [ContinuousLinearMap.mul_apply_eq_comp, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.neg_apply, map_add, map_neg]
+    change exp ((-s) • A) ((-A) (X s)) +
+      exp ((-s) • A) (A (X s) + F s) = exp ((-s) • A) (F s)
+    simp only [neg_apply, map_neg, map_add]
     abel
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s) hF
   rw [h]
@@ -92,12 +95,13 @@ theorem hasDerivAt_apply_add_iff_exp_add_integral {E : Type*}
     (X t₀ = x₀ ∧ ∀ t : ℝ, HasDerivAt X (A (X t) + F t) t) ↔
       ∀ t : ℝ, X t = exp ((t - t₀) • A) x₀ +
         ∫ s in t₀..t, exp ((t - s) • A) (F s) := by
+  let +nondep : NormedAlgebra ℚ (E →L[ℝ] E) := .restrictScalars ℚ ℝ _
   have hgroup (t s : ℝ) (x : E) :
       exp (t • A) (exp (s • A) x) = exp ((t + s) • A) x := by
     change (exp (t • A) * exp (s • A)) x = _
     rw [add_smul, exp_add_of_commute (((Commute.refl A).smul_left t).smul_right s)]
   have hunit (t : ℝ) (x : E) : exp (t • A) (exp ((-t) • A) x) = x := by
-    rw [hgroup, add_neg_cancel, zero_smul, exp_zero, ContinuousLinearMap.one_apply_eq_self]
+    rw [hgroup, add_neg_cancel, zero_smul, exp_zero] <;> rfl
   have hcont : Continuous (fun s : ℝ => exp ((-s) • A) (F s)) :=
     (exp_continuous.comp (continuous_neg.smul continuous_const)).clm_apply hF
   let J (t : ℝ) := ∫ s in t₀..t, exp ((-s) • A) (F s)
@@ -132,8 +136,10 @@ theorem hasDerivAt_apply_add_iff_exp_add_integral {E : Type*}
       have hd := (hasDerivAt_exp_smul_const' A t).clm_apply
         (hJ.const_add (exp ((-t₀) • A) x₀))
       apply hd.congr_deriv
-      simp only [Y, ContinuousLinearMap.mul_apply_eq_comp, ContinuousLinearMap.comp_apply,
-        hunit]
+      change A (exp (t • A) (exp ((-t₀) • A) x₀ + J t)) +
+        exp (t • A) (exp ((-t) • A) (F t)) =
+        A (exp (t • A) (exp ((-t₀) • A) x₀ + J t)) + F t
+      rw [hunit]
 
 /-- A cubic generator with `G³ = -G` has a Rodrigues exponential in any
 complex Banach algebra. The parameter is real; both the exponential and
@@ -159,10 +165,10 @@ theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
     rw [mul_add, mul_add, mul_one, mul_smul_comm, mul_smul_comm, hG, smul_neg]
     module
   let L := ContinuousLinearMap.mul ℝ A G
+  have hU' (s : ℝ) : HasDerivAt U (L (U s) + 0) s := by
+    simpa only [L, ContinuousLinearMap.mul_apply', add_zero] using hU s
   have h := (hasDerivAt_apply_add_iff_exp_add_integral L (1 : A) U
-    (fun _ => 0) 0 continuous_const).mp
-    ⟨by simp [U], fun s => by simpa only [L, ContinuousLinearMap.mul_apply', add_zero]
-      using hU s⟩ t
+    (fun _ => 0) 0 continuous_const).mp ⟨by simp [U], hU'⟩ t
   have hExp (s : ℝ) : HasDerivAt (fun r : ℝ => exp (r • G))
       (L (exp (s • G)) + 0) s := by
     simpa only [L, ContinuousLinearMap.mul_apply', add_zero] using
