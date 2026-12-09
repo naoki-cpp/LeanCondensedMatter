@@ -44,14 +44,14 @@ theorem twoSiteDimerHopping_hasHermitianAmplitudes (t : ℂ) :
 ` t |1⟩⟨0| + star t |0⟩⟨1| ` on the finite Fock space. -/
 noncomputable def twoSiteDimerHamiltonian (t : ℂ) :
     TwoSiteHilbertFock →L[ℂ] TwoSiteHilbertFock :=
-  t • boundedDgammaMatrixUnit 1 0 +
-    star t • boundedDgammaMatrixUnit 0 1
+  t • boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +
+    star t • boundedOneBodyOperator (Finsupp.matrixUnit 0 1)
 
 /-- The bounded dimer Hamiltonian uses exactly the amplitudes stored by the hopping model. -/
 theorem twoSiteDimerHamiltonian_eq_hoppingAmplitudes (t : ℂ) :
     twoSiteDimerHamiltonian t =
-      (twoSiteDimerHopping t).amplitude 1 0 • boundedDgammaMatrixUnit 1 0 +
-        (twoSiteDimerHopping t).amplitude 0 1 • boundedDgammaMatrixUnit 0 1 := by
+      (twoSiteDimerHopping t).amplitude 1 0 • boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +
+        (twoSiteDimerHopping t).amplitude 0 1 • boundedOneBodyOperator (Finsupp.matrixUnit 0 1) := by
   simp [twoSiteDimerHamiltonian, LocallyFiniteOperator.amplitude, twoSiteDimerHopping]
 
 /-- Conjugate hopping amplitudes make the bounded dimer Hamiltonian self-adjoint. -/
@@ -120,11 +120,9 @@ theorem twoSiteDimerCurrent_zero_hopping :
 @[simp]
 theorem twoSiteDimerContact_zero_hopping :
     twoSiteDimerContact 0 = 0 := by
-  have hzero : AlgebraicFock.dGamma (TwoSite →₀ ℂ) 0 = 0 :=
-    (AlgebraicFock.dGammaLinear _).map_zero
   unfold twoSiteDimerContact boundedBondContact
   simp [LocallyFiniteOperator.oneParticleBondContact, twoSiteDimerHopping,
-    LocallyFiniteOperator.amplitude, peierlsCoupling, boundedLatticeOperator, hzero]
+    LocallyFiniteOperator.amplitude, peierlsCoupling]
 
 /-- At zero charge, the dimer bond carries no Peierls current. -/
 @[simp]
@@ -137,11 +135,8 @@ theorem twoSiteDimerBondCurrent_zero_charge (t : ℂ) :
 @[simp]
 theorem twoSiteDimerBondContact_zero_charge (t : ℂ) :
     boundedBondContact (twoSiteDimerHopping t) (1 : ℂ) 0 0 1 = 0 := by
-  have hzero : AlgebraicFock.dGamma (TwoSite →₀ ℂ) 0 = 0 :=
-    (AlgebraicFock.dGammaLinear _).map_zero
   unfold boundedBondContact
-  simp [LocallyFiniteOperator.oneParticleBondContact, peierlsCoupling,
-    boundedLatticeOperator, hzero]
+  simp [LocallyFiniteOperator.oneParticleBondContact, peierlsCoupling]
 
 end ZeroParameterChecks
 

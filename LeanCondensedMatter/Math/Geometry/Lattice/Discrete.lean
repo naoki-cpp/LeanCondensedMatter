@@ -77,45 +77,4 @@ theorem lie_directionalPosition_latticeKet
     Finsupp.lie_diagonalOperator_single_apply A
       (fun i => (direction (geometry.position i) : ℂ)) x y
 
-variable [Fintype Site]
-
-/-- The position commutator equals the displacement-weighted sum of oriented
-bond operators. The half removes the double counting of opposite orientations. -/
-theorem lie_directionalPosition_eq_bondSum [DecidableEq Site]
-    (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) :
-    ⁅K.operator, geometry.directionalPosition direction⁆ =
-      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (geometry.bondCoordinate direction x y : ℂ) • K.bondOperator x y := by
-  let A (x y : Site) : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-    (geometry.bondCoordinate direction x y : ℂ) •
-      (K.amplitude x y • Finsupp.matrixUnit x y)
-  have hcomm : ⁅K.operator, geometry.directionalPosition direction⁆ =
-      ∑ x : Site, ∑ y : Site, A x y := by
-    rw [Finsupp.eq_sum_matrixUnit
-      (⁅K.operator, geometry.directionalPosition direction⁆)]
-    apply Finset.sum_congr rfl
-    intro x _
-    apply Finset.sum_congr rfl
-    intro y _
-    change (⁅K.operator, geometry.directionalPosition direction⁆ (latticeKet y) x) •
-      Finsupp.matrixUnit x y = A x y
-    rw [lie_directionalPosition_latticeKet]
-    simp only [latticeKet, LocallyFiniteOperator.operator_single, one_smul]
-    exact (smul_smul (geometry.bondCoordinate direction x y : ℂ)
-      (K.amplitude x y) (Finsupp.matrixUnit x y)).symm
-  have hbond (x y : Site) :
-      (geometry.bondCoordinate direction x y : ℂ) • K.bondOperator x y =
-        A x y + A y x := by
-    have hswap : (geometry.bondCoordinate direction y x : ℂ) =
-        -(geometry.bondCoordinate direction x y : ℂ) := by
-      simp [bondCoordinate, bondDisplacement, map_sub, Complex.ofReal_sub, neg_sub]
-    simp only [A, LocallyFiniteOperator.bondOperator, hswap, neg_smul,
-      sub_eq_add_neg, smul_add, smul_neg]
-  rw [hcomm]
-  simp only [hbond, Finset.sum_add_distrib]
-  rw [show (∑ x : Site, ∑ y : Site, A y x) = ∑ x : Site, ∑ y : Site, A x y
-    from Finset.sum_comm, ← two_smul ℂ, smul_smul]
-  norm_num
-
 end LatticeGeometry

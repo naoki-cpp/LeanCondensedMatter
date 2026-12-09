@@ -10,7 +10,7 @@ Taking an arbitrary complex expression's real part would silently discard inform
 
 The canonical APIs include the complex expectation with proved-real conversion, `bornProbability` for measurable events, `bornPMF` for countable measurements, and `vonNeumannEntropy : ENNReal`. Their codomains express different guarantees; finite entropy requires a separate finiteness result.
 
-Evidence: [physical scalar policy](../architecture/physical-real-scalar-boundary.md), [observable definitions](../../LeanCondensedMatter/QuantumTheory/Postulates.lean), [entropy definition](../../LeanCondensedMatter/QuantumTheory/Entropy/Basic.lean), and [measurement architecture](../architecture/quantum-density-theory.md).
+Evidence: [physical scalar policy](../architecture/physical-real-scalar-boundary.md), [observable definitions](../../LeanCondensedMatter/QuantumTheory/Postulates.lean), [entropy definition](../../LeanCondensedMatter/QuantumTheory/Entropy.lean), and [measurement architecture](../architecture/quantum-density-theory.md).
 
 Totalized scalar functions do not remove analytic or physical side conditions. For example,
 `Real.log 0 = 0` does not justify an unrestricted relative-entropy interpretation. Keep support,

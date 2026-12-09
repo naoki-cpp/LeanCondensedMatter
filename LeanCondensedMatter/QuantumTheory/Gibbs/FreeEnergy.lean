@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs
 import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
-import LeanCondensedMatter.QuantumTheory.Entropy.Basic
+import LeanCondensedMatter.QuantumTheory.Entropy
 import LeanCondensedMatter.Math.Analysis.Inequalities.PeierlsBogoliubov
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral

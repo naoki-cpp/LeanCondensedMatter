@@ -66,9 +66,8 @@ theorem boundedFiniteMomentumBlockOneBody_eq_sum
     (blocks : Grid → InternalSpace.PauliMatrix) :
     boundedOneBodyOperator (finiteMomentumBlockOneBody blocks) =
       ∑ k : Grid, ∑ a : Fin 2, ∑ b : Fin 2,
-        blocks k a b • boundedDgammaMatrixUnit (spinfulSite k a) (spinfulSite k b) := by
-  simp only [finiteMomentumBlockOneBody, map_sum, map_smul,
-    boundedOneBodyOperator_eq, boundedDgammaMatrixUnit]
+        blocks k a b • boundedOneBodyOperator (Finsupp.matrixUnit (spinfulSite k a) (spinfulSite k b)) := by
+  simp only [finiteMomentumBlockOneBody, map_sum, map_smul]
 
 /-- Hermitian momentum blocks yield a self-adjoint full-Fock observable
 by the shared bounded matrix-unit theorem. -/
@@ -79,7 +78,7 @@ theorem boundedFiniteMomentumBlockOneBody_selfAdjoint
   rw [boundedFiniteMomentumBlockOneBody_eq_sum]
   apply isSelfAdjoint_sum
   intro k _
-  exact isSelfAdjoint_sum_boundedDgammaMatrixUnit (spinfulSite k) (blocks k) (hblocks k)
+  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit (spinfulSite k) (blocks k) (hblocks k)
 
 /-- The full-Fock Rashba Hamiltonian is the direct second quantization of
 its sampled one-body Hamiltonian; no artificial hopping representation is needed. -/

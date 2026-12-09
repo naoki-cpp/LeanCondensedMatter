@@ -118,7 +118,7 @@ theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fi
   rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j) =
     (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
       (NormedSpace.exp ((t : ℂ) • G))) from rfl,
-    physicalGenerator_exp, smul_eq_mul] <;> rfl
+    physicalGenerator_exp, smul_eq_mul]; rfl
 
 open scoped Matrix.Norms.L2Operator in
 /-- Fixed-axis composition is Mathlib's exponential law. -/

@@ -6,7 +6,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingEraseZero
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
 
 set_option linter.style.header false
@@ -17,6 +17,5 @@ set_option linter.style.header false
 Fixed-point-free involutions on arbitrary types, normalized pairs on finite ordered types,
 matching and pairing evaluation, restriction and reindexing, component decompositions,
 crossing parity, and first-pair deletion and insertion.
-For abstract first-pair recursion, import `Combinatorics.PerfectPairing.FirstPairRecursion`;
-for crossing-weighted permutation sums, import `Combinatorics.Permutation.PairingBridge`.
+For crossing-weighted permutation sums, import `Combinatorics.Permutation.PairingBridge`.
 -/

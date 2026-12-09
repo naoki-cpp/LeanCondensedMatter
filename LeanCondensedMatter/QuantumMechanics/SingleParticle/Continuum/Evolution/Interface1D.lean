@@ -79,7 +79,7 @@ theorem ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator
       evolution.preserves_domain 0 ψ⟩ : H.domain) = (show H.domain from ψ) := by
     apply Subtype.ext
     change evolution.propagator 0 (ψ : ContinuumL2Wavefunction1D) = ψ.val
-    rw [evolution.propagator_zero, ContinuousLinearMap.one_apply]
+    rw [evolution.propagator_zero, one_apply_eq_self]
   have h := evolution.hasDerivAt_propagator_apply 0 ψ
   have he := congrArg (fun z : H.domain => (-(Complex.I / (evolution.hbar : ℂ))) • H z) hψ
   exact HasDerivAt.congr_deriv h he

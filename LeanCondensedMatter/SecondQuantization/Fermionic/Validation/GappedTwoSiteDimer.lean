@@ -46,8 +46,8 @@ noncomputable def twoSiteGappedHamiltonian (t : ℂ) (gap : ℝ) :
     TwoSiteHilbertFock →L[ℂ] TwoSiteHilbertFock :=
   twoSiteDimerHamiltonian t +
     (gap : ℂ) •
-      (boundedDgammaMatrixUnit (0 : TwoSite) 0 -
-        boundedDgammaMatrixUnit (1 : TwoSite) 1)
+      (boundedOneBodyOperator (Finsupp.matrixUnit (0 : TwoSite) 0) -
+        boundedOneBodyOperator (Finsupp.matrixUnit (1 : TwoSite) 1))
 
 private theorem twoSiteGappedHamiltonian_apply_site_zero (t : ℂ) (gap : ℝ) :
     twoSiteGappedHamiltonian t gap (twoSiteDimerSiteState 0) =

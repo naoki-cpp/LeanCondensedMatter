@@ -97,8 +97,6 @@ theorem localOrbitalRotation_generator (site : Fin 2) :
     (fun i j => QuantumTheory.physicalGenerator 1 (fun θ => localOrbitalRotation site θ i j))
       = localOrbitalMoment site := by
   ext i j
-  change QuantumTheory.physicalGenerator 1 (fun θ => localOrbitalRotation site θ i j) =
-    localOrbitalMoment site i j
   rw [localOrbitalMoment_apply]
   by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
   · simp only [localOrbitalRotation, ite_eq_left h]
@@ -147,8 +145,7 @@ private theorem localOrbitalMoment_entries (site : Fin 2) :
 theorem hopping_commutes_totalOrbital (t : ℝ) :
     hopping t * (localOrbitalMoment 0 + localOrbitalMoment 1) =
       (localOrbitalMoment 0 + localOrbitalMoment 1) * hopping t := by
-  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-    ite_eq_left rfl]
+  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [hopping, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
@@ -198,7 +195,7 @@ theorem localTorque_zero_eq (Δ : ℝ) :
          2 * (Δ : ℂ), 0, 0, 0;
          0, 0, 0, 0;
          0, 0, 0, 0] := by
-  simp only [localOrbitalMoment_entries, ite_eq_left rfl]
+  simp only [localOrbitalMoment_entries]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [localTorque, crystalField] <;> ring_nf <;> simp
@@ -239,22 +236,21 @@ at site zero, not a product of two many-body operators. -/
 theorem orbitalDisplacement_eq :
     LinearMap.symmetrizedProduct (K := ℂ) chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
       (localOrbitalMoment 0) := by
-  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-    ite_eq_left rfl]
+  simp only [localOrbitalMoment_entries, show (1 : Fin 2) ≠ 0 by decide, ite_false]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero] <;> ring
 
-/-- For the chosen site coordinate, the proper orbital current contains
+/-- For the chosen site coordinate, the orbital dipole derivative contains
 the onsite crystal-field torque in addition to the oriented bond transport.
 For nonzero splitting the extra term is nonzero by `localTorque_zero_ne_zero`. -/
-theorem properOrbitalCurrent_eq :
+theorem orbitalDipoleDerivative_eq :
     ∀ Δ t : ℝ,
-      QuantumTheory.ConservationLaw.properCurrent 1 (hamiltonian Δ t)
+      QuantumTheory.ConservationLaw.dipoleDerivative 1 (hamiltonian Δ t)
         chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
       localTorque Δ (localOrbitalMoment 0) - bondFluxZeroToOne t := by
   intro Δ t
-  rw [QuantumTheory.ConservationLaw.properCurrent, orbitalDisplacement_eq]
+  rw [QuantumTheory.ConservationLaw.dipoleDerivative, orbitalDisplacement_eq]
   simp only [QuantumTheory.ConservationLaw.heisenbergEvolution_apply,
     QuantumTheory.ConservationLaw.heisenbergScale, Complex.ofReal_one, div_one,
     LieRing.of_associative_ring_bracket]

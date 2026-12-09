@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.Entropy.Diagonal
+import LeanCondensedMatter.QuantumTheory.Entropy
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 
 /-!

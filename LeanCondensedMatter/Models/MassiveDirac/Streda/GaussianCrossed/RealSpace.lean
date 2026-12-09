@@ -708,17 +708,38 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
           finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
             source v m probeEnergy broadening disorderStrength hbar pMax radius *
           sigmaZ) := by
+  let kernel (r p : ℝ) :=
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax r p
   have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
+  have hkernel (p : ℝ) : kernel (-radius) p = -(sigmaZ * kernel radius p * sigmaZ) := by
+    simp only [kernel, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
+      harg, polarFourierZerothAngularKernel_neg, polarFourierFirstCosineAngularKernel_neg,
+      polarFourierSecondCosineAngularKernel_neg]
+    generalize finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
+      v m probeEnergy broadening disorderStrength hbar pMax = factor
+    generalize finiteCutoffContinuumBornDysonRadialPauliData
+      .advanced v m p probeEnergy broadening disorderStrength hbar pMax = advanced
+    generalize finiteCutoffContinuumBornDysonRadialPauliData
+      .retarded v m p probeEnergy broadening disorderStrength hbar pMax = retarded
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
+        Matrix.neg_apply, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul] <;>
+      simp [polarPauliInPlaneHarmonics, sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX,
+        InternalSpace.pauliY, InternalSpace.pauliZ]
   ext i j
+  simp only [Matrix.neg_apply, sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply,
+    Fin.sum_univ_two,
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral]
+  change (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
+    (∫ p in (0 : ℝ)..pMax, kernel (-radius) p i j) = _
+  simp_rw [hkernel]
   fin_cases i <;> fin_cases j <;>
-    simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.neg_apply,
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral,
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
-      Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, harg] <;>
-    simp [polarPauliInPlaneHarmonics,
-      sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
-      InternalSpace.pauliZ]
+    simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.neg_apply] <;>
+    simp [kernel]
+
 
 /-- Massive-Dirac finite-cutoff finite-`η` realization of the pointwise Gaussian crossed trace
 kernel. The remaining real-space integral and conductivity normalization stay downstream. -/

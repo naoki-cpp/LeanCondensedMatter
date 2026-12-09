@@ -17,9 +17,10 @@ the intrinsic flux balance when transport factors through differential test data
 Linear realizations preserve the additive decomposition, while Lie homomorphisms
 also intertwine the generator. Neither statement requires preservation of products.
 
-The proper current is the Heisenberg derivative of a symmetric position--observable
-dipole; absorbing the local torque into a differential flux requires a separate
-representation hypothesis.
+A source-free flux is constructed by `FluxBalanceLaw.absorbSource` when the source
+factors through differential tests. A symmetric position--observable dipole derivative
+is an evaluation of the full localized evolution; it agrees with a source-free
+current on an exact differential only when that current represents the evolution.
 
 Current representations and their extension ambiguity are supplied independently of
 Heisenberg dynamics by `Analysis.ConservationLaw.SymmetricLocalizationAlgebra`.
@@ -67,26 +68,26 @@ theorem heisenbergEvolution_symmetrizedProduct
       (heisenbergScale ℏ) ⁅h, B⁆).symm
   exact congrArg₂ (· + ·) hleft hright
 
-/-- Proper current component: the Heisenberg derivative of the symmetric
+/-- The Heisenberg derivative of the symmetric
 position--observable dipole. Taking `m` to be a spin or orbital-angular-momentum
-component recovers the corresponding proper current of Shi et al. (2006)
+component recovers the dipole-derivative observable used for the proper current of Shi et al. (2006)
 (https://doi.org/10.1103/PhysRevLett.96.076604) and Go et al.
 (https://arxiv.org/abs/2407.00517).
 
 This is a dipole derivative on a common associative operator algebra, not
 an assertion that the transported observable is conserved or that its local
 torque has a differential current representation. -/
-noncomputable def properCurrent
+noncomputable def dipoleDerivative
     (ℏ : ℝ) (h X m : 𝒜) : 𝒜 :=
   heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) X m)
 
-/-- Proper current equals the transport term plus the symmetrized source moment.
+/-- The dipole derivative equals the transport term plus the symmetrized source moment.
 For angular momentum the source is torque, and its moment is the torque dipole.
 This is distinct from the double-commutator localization correction and does not
 assert origin independence or a local source-free balance. -/
-theorem properCurrent_eq_transport_add_sourceMoment
+theorem dipoleDerivative_eq_transport_add_sourceMoment
     (ℏ : ℝ) (h X m : 𝒜) :
-    properCurrent ℏ h X m =
+    dipoleDerivative ℏ h X m =
       LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h X) m +
         LinearMap.symmetrizedProduct (K := ℂ) X (heisenbergEvolution ℏ h m) :=
   heisenbergEvolution_symmetrizedProduct ℏ h X m
@@ -216,29 +217,6 @@ theorem heisenbergSourceFunctional_apply
       _root_.LinearMap.symmetrizedProduct (K := ℂ) (M f) (heisenbergEvolution ℏ h m) :=
   rfl
 
-/-- If both the transport and the torque admit differential current
-representations, their sum represents the full localized evolution without
-a separate source. The torque representation is an additional hypothesis;
-the dipole-derivative identity alone does not imply it.
-
-On a position test, the full evolution is the corresponding proper current.
-No locality or uniqueness of the chosen current extension is asserted. -/
-theorem heisenbergLocalizedEvolution_eq_flux_add_torqueFlux
-    (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
-    (d : Test →ₗ[ℂ] OneForm) (J P : OneForm →ₗ[ℂ] 𝒜)
-    (hJ : heisenbergTransportFunctional ℏ h M m = J.comp d)
-    (hP : heisenbergSourceFunctional ℏ h M m = P.comp d) :
-    (heisenbergEvolution ℏ h).comp
-        (_root_.ConservationLaw.localizedQuantityFunctional M m) =
-      (J + P).comp d := by
-  apply LinearMap.ext
-  intro f
-  change properCurrent ℏ h (M f) m = (J + P) (d f)
-  rw [properCurrent_eq_transport_add_sourceMoment]
-  change heisenbergTransportFunctional ℏ h M m f +
-      heisenbergSourceFunctional ℏ h M m f = (J + P) (d f)
-  simp only [hJ, hP, LinearMap.comp_apply, LinearMap.add_apply]
-
 /-- Heisenberg evolution of a symmetrically localized quantity gives the intrinsic balance
 law as soon as its transport functional depends only on differential test data.  No extension of
 that transport to arbitrary one-form-like data is chosen here. -/
@@ -260,6 +238,36 @@ noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
     apply LinearMap.ext
     intro f
     exact heisenbergEvolution_symmetrizedProduct ℏ h (M f) m
+
+
+/-- The coordinate evaluation of a source-free current representation is the
+dipole derivative, not an independent definition of the current.
+The representation hypothesis is essential for this interpretation. -/
+theorem dipoleDerivative_eq_current
+    (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
+    (d : Test →ₗ[ℂ] OneForm)
+    (R : _root_.ConservationLaw.DifferentialCurrentRepresentation d
+      ((heisenbergEvolution ℏ h).comp
+        (_root_.ConservationLaw.localizedQuantityFunctional M m))) (f : Test) :
+    dipoleDerivative ℏ h (M f) m = R.val (d f) :=
+  congrArg (fun L : Test →ₗ[ℂ] 𝒜 => L f) R.property
+
+/-- If transport and source both have differential representations, their sum
+represents the full evolution. This is the generic flux-balance construction
+specialized to symmetric quantum localization. -/
+theorem heisenbergLocalizedEvolution_eq_flux_add_torqueFlux
+    (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
+    (d : Test →ₗ[ℂ] OneForm) (J P : OneForm →ₗ[ℂ] 𝒜)
+    (hJ : heisenbergTransportFunctional ℏ h M m = J.comp d)
+    (hP : heisenbergSourceFunctional ℏ h M m = P.comp d) :
+    (heisenbergEvolution ℏ h).comp
+        (_root_.ConservationLaw.localizedQuantityFunctional M m) =
+      (J + P).comp d := by
+  have htransport : Function.FactorsThrough (heisenbergTransportFunctional ℏ h M m) d := by
+    rw [hJ]
+    exact fun f g hfg => congrArg J hfg
+  let B := heisenbergIntrinsicSymmetricLocalizationBalanceLaw ℏ h M m d htransport
+  exact (B.totalCurrentRepresentation ⟨J, hJ⟩ ⟨P, hP⟩).property
 
 end LocalizedTransport
 

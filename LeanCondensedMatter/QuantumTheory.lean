@@ -16,8 +16,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse
 import LeanCondensedMatter.QuantumTheory.DensityOperator
 import LeanCondensedMatter.QuantumTheory.POVM
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
-import LeanCondensedMatter.QuantumTheory.Entropy.Basic
-import LeanCondensedMatter.QuantumTheory.Entropy.Diagonal
+import LeanCondensedMatter.QuantumTheory.Entropy
 import LeanCondensedMatter.QuantumTheory.Gibbs
 
 set_option linter.style.header false
