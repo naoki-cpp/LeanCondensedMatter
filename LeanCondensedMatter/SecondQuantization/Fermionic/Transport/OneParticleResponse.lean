@@ -136,9 +136,9 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
         (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedFunctional A B ω η := by
   let ψmany := oneParticleFockState (Site := Site) ψ
-  let ρmany : NormalizedFunctional (FiniteLatticeHilbertFock Site) :=
+  let ρmany : NormalizedFunctional (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
     (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site) ψmany).toNormalizedFunctional
-  let ρone : NormalizedFunctional (EuclideanSpace ℂ Site) :=
+  let ρone : NormalizedFunctional (EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) :=
     (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedFunctional
   change adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
     ρmany (finiteSecondQuantization (Mode := Site) A) (finiteSecondQuantization (Mode := Site) B) ω η =

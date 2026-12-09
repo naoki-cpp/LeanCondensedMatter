@@ -6,7 +6,7 @@ directory layout.
 
 ```text
 LinearResponse/
-├── Expectation/    normalized continuous functionals and the density-state bridge
+├── Expectation/    density-state bridge
 ├── Dynamics/       bounded free evolution, pictures, stationarity, equations and conservation
 ├── Perturbation/   time-dependent Dyson evolution, Hermitian laws and first density variation
 ├── Response.lean   focused public response-formula package
@@ -44,7 +44,7 @@ their shared upstream dynamics, density-state, or perturbation prerequisites:
 a smaller project-local closure is **not** proof of a smaller elaboration time
 or full Mathlib dependency graph.
 
-`Expectation.Basic` is independent of free dynamics. `Expectation.Density` realizes that interface
+`Math.FunctionalAnalysis.NormalizedFunctional` is independent of quantum theory. `Expectation.Density` realizes that interface
 from a physical density operator. `Dynamics` owns the free system and its action on states and
 observables. `Perturbation` supplies time-dependent evolution; `Response` relates its first variation
 to measured/source observables, including an explicit affine observable variation.

@@ -86,12 +86,12 @@ private def boundaryRules : Array BoundaryRule := #[
     forbiddenModulePrefixes := #[]
   },
   {
-    id := "linear-response expectation layering"
-    modulePrefixes := #[`LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic]
+    id := "normalized functional layering"
+    modulePrefixes := #[`LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional]
     forbiddenConstants := #[]
     forbiddenModulePrefixes := #[
       `LeanCondensedMatter.Math.Analysis.Dyson,
-      `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
+      `LeanCondensedMatter.QuantumTheory,
     ]
   },
   {

@@ -77,7 +77,7 @@ is minus its displacement/source susceptibility per physical volume. The
 unit-source contact cancels the lower integration boundary. -/
 theorem displacementConductivity_eq
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
@@ -112,7 +112,7 @@ No local torque cancellation, thermodynamic or DC limit is asserted. -/
 theorem properCurrentConductivity_eq_add
     {A : Type*} [Ring A] [Algebra ℂ A]
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (F : A →ₗ⁅ℂ⁆ (H →L[ℂ] H)) (h X m B : A)
     (hH : system.hamiltonian.1 = F h) (ω η : ℝ) (hη : 0 < η) :
     let J := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)

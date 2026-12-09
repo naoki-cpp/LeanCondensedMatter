@@ -87,7 +87,7 @@ theorem commute_hamiltonian_eigenbasisDensityOperator
 /-- The normalized response expectation is the canonical expectation of the eigenbasis density
 operator. -/
 noncomputable def eigenbasisNormalizedFunctional
-    (data : EnergyEigenbasisLehmannData system ι) : NormalizedFunctional H :=
+    (data : EnergyEigenbasisLehmannData system ι) : NormalizedFunctional (H →L[ℂ] H) :=
   (eigenbasisDensityOperator system data).toNormalizedFunctional
 
 @[simp]
@@ -139,7 +139,7 @@ theorem eigenbasisNormalizedFunctional_eq_pure_of_single
     have hnonpos : data.probability i ≤ 0 := by
       simpa [hi, hoccupied] using hle
     exact le_antisymm hnonpos (data.probability_nonneg i)
-  have hext (p q : NormalizedFunctional H)
+  have hext (p q : NormalizedFunctional (H →L[ℂ] H))
       (h : p.toContinuousLinearMap = q.toContinuousLinearMap) : p = q := by
     cases p
     cases q

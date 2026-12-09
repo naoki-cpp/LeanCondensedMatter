@@ -115,7 +115,7 @@ expectation, positive ℏ, source direction, and pair of times. -/
 theorem rashbaSpinChargePointChannel_z_origin_retardedKernel
     (params : Parameters) (hparams : params.IsRegular)
     (spinScale : ℝ) (measured source : Fin 2)
-    (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2)))
+    (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)))
     (t s : ℝ) :
     (rashbaSpinChargePointChannel params spinScale
       (QuantumTheory.SpinHalf.cartesianBasisVector .z)
