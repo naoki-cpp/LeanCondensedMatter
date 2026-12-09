@@ -126,8 +126,10 @@ theorem hasDerivAt_mul_add_iff_exp_add_integral {A : Type*} [NormedRing A]
   have hY (t : ℝ) : HasDerivAt Y (a * Y t + F t) t := by
     have h := (hasDerivAt_exp_smul_const' a t).mul ((hJ t).const_add x₀)
     apply h.congr_deriv
-    simp only [Y, mul_assoc, ← mul_assoc (exp (t • a)) (exp ((-t) • a)), hunit,
-      one_mul]
+    change (a * exp (t • a)) * (x₀ + J t) +
+        exp (t • a) * (exp ((-t) • a) * F t) =
+      a * (exp (t • a) * (x₀ + J t)) + F t
+    rw [mul_assoc a, ← mul_assoc (exp (t • a)) (exp ((-t) • a)), hunit, one_mul]
   have hYzero : Y 0 = x₀ := by simp [Y, J]
   have hformula (t : ℝ) : Y t = exp (t • a) * x₀ +
       ∫ s in (0 : ℝ)..t, exp ((t - s) • a) * F s := by
