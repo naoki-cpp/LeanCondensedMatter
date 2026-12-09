@@ -233,7 +233,7 @@ noncomputable def ExternalInsertionDiagram.vertexGraph {S : Finset (Fin N)}
 under cuts of pairs internal to the interaction sector. -/
 def ExternalInsertionDiagram.IsOneParticleIrreducible {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) : Prop :=
-  S.Nonempty ∧ d.pairing.IsIrreducibleOn (externalInsertionVertexOfLeg (E := E))
+  S.Nonempty ∧ d.pairing.IsBridgeFreeOn (externalInsertionVertexOfLeg (E := E))
     (fun v => ∃ w : ↥S, v = Sum.inr w)
 
 /-- Two dependent external-insertion diagrams are the same diagram

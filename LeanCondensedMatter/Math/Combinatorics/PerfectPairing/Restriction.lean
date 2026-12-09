@@ -559,6 +559,26 @@ theorem PairingOn.even_card {α : Type*} [Fintype α] (P : PairingOn α) :
   refine ⟨Fintype.card P.NormalizedPair, ?_⟩
   rw [P.card_eq_two_mul_card_normalizedPair, two_mul]
 
+open Classical in
+/-- Cut parity: the number of selected half-edges has the same parity as the
+number of pairs crossing the cut. Each crossing pair has exactly one selected
+endpoint; the remaining selected half-edges form complete pairs. -/
+theorem PairingOn.card_mod_two_eq_card_boundary {α : Type*} [Fintype α]
+    (P : PairingOn α) (p : α → Prop) :
+    Fintype.card {i // p i} % 2 =
+      Fintype.card {i // p i ∧ ¬ p (P.partner i)} % 2 := by
+  classical
+  have hcard := Fintype.card_congr (Equiv.sumCompl (fun i : {i // p i} => p (P.partner i.1)))
+  rw [Fintype.card_sum,
+    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => p (P.partner i))),
+    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => ¬ p (P.partner i)))]
+    at hcard
+  have hinv (i : α) : (p i ∧ p (P.partner i)) ↔
+      (p (P.partner i) ∧ p (P.partner (P.partner i))) := by
+    rw [P.partner_partner, and_comm]
+  obtain ⟨k, hk⟩ := (P.restrict (fun i => p i ∧ p (P.partner i)) hinv).even_card
+  omega
+
 /-- A fixed-point-free involution forces even cardinality. -/
 theorem even_card_of_fixedPointFreeInvolution {α : Type*} [Fintype α]
     (p : Equiv.Perm α) (hp : Function.Involutive p) (hne : ∀ x, p x ≠ x) :
