@@ -3847,17 +3847,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs/MinimizerUniqueness.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
-        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.Variational"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.State",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs/State.lean",
       "imports": [
@@ -3886,7 +3875,6 @@
         "LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy",
         "LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy",
         "LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Variational"
       ],

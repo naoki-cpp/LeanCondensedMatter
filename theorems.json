@@ -10702,7 +10702,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
@@ -10711,7 +10711,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 2,
@@ -12874,6 +12874,44 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} [inst : DecidableEq β]\n  {T : Finset β} [inst_1 : (a : Label) → Fintype (Leg a)] (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T)\n  (b : ↥T), Fintype.card (d.groupedLeg f b) = ∑ v, Fintype.card (Leg (d.vertexLabel ↑v))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.card_groupedLeg",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "The number of legs of a composite vertex is the sum of its constituent arities.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) (p : (v : ↥S) × Leg (d.vertexLabel v)),\n  d.vertexGraph.componentBlockOn p.fst = d.vertexGraph.componentBlockOn (d.pairing.partner p).fst",
     "standardAxioms": [
@@ -12939,7 +12977,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components"
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono",
@@ -12950,7 +12988,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components"
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -13346,8 +13384,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
-      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono"
     ],
     "dependencies": [
@@ -13356,11 +13393,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
-      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.componentOrderedLegEquiv_strictMono"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18600,7 +18636,6 @@
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.entropyOp_isCompact",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.isPureDensity_iff_purity_eq_one",
@@ -18623,14 +18658,13 @@
       "QuantumTheory.bornMeasure_isProbabilityMeasure",
       "QuantumTheory.entropyOp_isCompact",
       "QuantumTheory.hasSum_negMulLog_eigenvalues",
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.isPureDensity_iff_purity_eq_one",
       "QuantumTheory.measurementExpectation_eq_real_expectation",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
     ],
-    "compiledConsumerCount": 15,
+    "compiledConsumerCount": 14,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18755,7 +18789,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_diagonalExpectationValue_eq_traceNorm",
@@ -18765,7 +18799,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -19029,7 +19063,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.traceNorm_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.hasSum_diagonalExpectationValue_eq_traceNorm",
@@ -19042,7 +19076,7 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.traceNorm_eq_one",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -19818,9 +19852,7 @@
       "QuantumTheory.DensityOperator.hasSum_real_expectation_diagonal",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure.0.POVM.eventDiagonal_hasSum",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure.0.POVM.eventDiagonal_hasSum"
     ],
     "dependencies": [
       "ContinuousLinearMap.coe_diagonalExpectationValue"
@@ -19847,11 +19879,9 @@
       "QuantumTheory.DensityOperator.hasSum_real_expectation_diagonal",
       "QuantumTheory.bornMeasure_pure",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure.0.POVM.eventDiagonal_hasSum",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure.0.POVM.eventDiagonal_hasSum"
     ],
-    "compiledConsumerCount": 22,
+    "compiledConsumerCount": 20,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108341,7 +108371,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "dependencies": [
       "ContinuousLinearMap.coe_diagonalExpectationValue",
@@ -108352,7 +108382,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -108692,7 +108722,6 @@
       "QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy",
       "QuantumTheory.gibbsState_op",
       "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.realTrace_gibbsOp_eq_eigenbasisPartitionFunction",
@@ -108700,8 +108729,7 @@
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -108716,7 +108744,6 @@
       "QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy",
       "QuantumTheory.gibbsState_op",
       "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.realTrace_gibbsOp_eq_eigenbasisPartitionFunction",
@@ -108724,10 +108751,9 @@
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
-    "compiledConsumerCount": 19,
+    "compiledConsumerCount": 17,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108767,7 +108793,6 @@
       "QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy",
       "QuantumTheory.gibbsState_op",
       "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.realTrace_gibbsOp_eq_eigenbasisPartitionFunction",
@@ -108775,7 +108800,7 @@
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
     "dependencies": [
       "ContinuousLinearMap.isTraceClass_of_finiteDimensional"
@@ -108790,7 +108815,6 @@
       "QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy",
       "QuantumTheory.gibbsState_op",
       "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
       "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top",
       "QuantumTheory.realTrace_gibbsOp_eq_eigenbasisPartitionFunction",
@@ -108798,9 +108822,9 @@
       "QuantumTheory.vonNeumannEntropy_gibbsState",
       "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
     ],
-    "compiledConsumerCount": 16,
+    "compiledConsumerCount": 15,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109557,53 +109581,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H)\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ),\n  β ≠ 0 →\n    hamiltonian.measurementExpectation ρ - 1 / β * (QuantumTheory.vonNeumannEntropy ρ).toReal =\n        -(1 / β) * Real.log (⋯.realTrace ⋯) →\n      ∑' (a : ρ.op.EigenvectorIndex),\n            (QuantumTheory.gibbsOp hamiltonian β).diagonalExpectationValue ⋯\n              (ContinuousLinearMap.eigenvectorFamily ⋯ a) =\n          ⋯.realTrace ⋯ ∧\n        (∀ (a : ρ.op.EigenvectorIndex),\n            ↑a.fst =\n              (QuantumTheory.gibbsOp hamiltonian β).diagonalExpectationValue ⋯\n                  (ContinuousLinearMap.eigenvectorFamily ⋯ a) /\n                ⋯.realTrace ⋯) ∧\n          ∀ (a : ρ.op.EigenvectorIndex),\n            Real.exp (-β * (↑hamiltonian).diagonalExpectationValue ⋯ (ContinuousLinearMap.eigenvectorFamily ⋯ a)) =\n              (QuantumTheory.gibbsOp hamiltonian β).diagonalExpectationValue ⋯\n                (ContinuousLinearMap.eigenvectorFamily ⋯ a)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.helmholtzFreeEnergy_eq_components",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy",
-    "externalAxioms": [],
-    "docString": "For nonzero inverse temperature, equality in the Helmholtz bound forces the three equality\ncomponents needed for uniqueness: the Gibbs diagonal sum saturates the trace, every density\neigenvalue equals the normalized Gibbs diagonal weight, and every Peierls–Bogoliubov bound is\nsaturated.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.IsTraceClass.isCompact",
-      "QuantumTheory.gibbsOp_isPositive",
-      "QuantumTheory.gibbsOp_isTraceClass",
-      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : Nontrivial H] [inst_4 : FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H)\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ),\n  β ≠ 0 →\n    (hamiltonian.measurementExpectation ρ - 1 / β * (QuantumTheory.vonNeumannEntropy ρ).toReal =\n        -(1 / β) * Real.log (⋯.realTrace ⋯) ↔\n      ρ = QuantumTheory.gibbsState hamiltonian β)",
     "standardAxioms": [
@@ -109618,7 +109595,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.Variational",
     "externalAxioms": [],
     "docString": "For nonzero inverse temperature, the Helmholtz equality case is attained exactly by the\nnormalized Gibbs state.",
     "directWrapperTargetModule": null,
@@ -109638,8 +109615,8 @@
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_helmholtzFreeEnergy_eq",
       "QuantumTheory.gibbsState_op",
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace",
+      "QuantumTheory.vonNeumannEntropy_le_gibbs_and_eq_components",
+      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace",
       "gibbs_peierls_bogoliubov_eq_iff_eigenvector"
     ],
     "crossModuleDirectWrapper": false,
@@ -111571,7 +111548,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top"
     ],
     "dependencies": [
@@ -111597,7 +111574,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.helmholtzFreeEnergy_eq_components",
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
       "QuantumTheory.helmholtzFreeEnergy_ge_and_entropy_ne_top"
     ],
     "compiledConsumerCount": 2,
@@ -117041,7 +117018,8 @@
       "SecondQuantization.Bosonic.coeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Common.continuous_vertexTimeFactor"
+      "SecondQuantization.Common.continuous_vertexTimeFactor",
+      "intervalIntegral.Continuous.measurableLocallyBounded"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
@@ -126357,7 +126335,7 @@
     "dependents": [
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis",
       "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
       "SecondQuantization.Common.timeOrderedProduct_swap"
     ],
     "dependencies": [],
@@ -126366,7 +126344,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis",
       "SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq",
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
       "SecondQuantization.Common.timeOrderedProduct_swap"
     ],
     "compiledConsumerCount": 4,
@@ -139590,7 +139568,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} [inst : DecidableEq α] {Leg : Label → Type u_4}\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ)\n  {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (inter : ℕ),\n  ((Combinatorics.VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount +\n          inter) %\n        2 →\n    ∀ (τ : Fin S.card → ℝ),\n      ↑s.zetaInt ^ inter *\n          SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d\n            (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =\n        ∏ B,\n          SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel (d.restrictComponent ⋯) (orders B)\n            fun i => τ (shuffle.slotEquiv ⟨B, i⟩)",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} [inst : DecidableEq α] {Leg : Label → Type u_4}\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)] (f : Label → ℝ → ℂ)\n  (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field) (kernel : Field → Field → ℂ)\n  {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) (inter : ℕ),\n  ((Combinatorics.VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount +\n          inter) %\n        2 →\n    ∀ (τ : Fin S.card → ℝ),\n      ↑s.zetaInt ^ inter *\n          (SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel d\n              (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ *\n            SecondQuantization.Common.sequenceTimeFactor f\n              (fun i => d.vertexLabel ((d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) i)) τ) =\n        ∏ B,\n          SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel (d.restrictComponent ⋯) (orders B)\n              (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B) *\n            SecondQuantization.Common.sequenceTimeFactor f (fun i => (d.restrictComponent ⋯).vertexLabel ((orders B) i))\n              (Combinatorics.FamilySlotShuffleTo.timeAssignment shuffle τ B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139602,10 +139580,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
+    "name": "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
     "externalAxioms": [],
-    "docString": "Ordered evaluations factor after cancellation of a residual crossing-parity weight.",
+    "docString": "Fixed-time ordered vertex integrands factor after cancellation of the residual crossing-parity\nweight. Vertex times may be fixed external parameters or integration variables.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -141094,7 +141072,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} {Leg : Label → Type u_4} [inst : (a : Label) → Fintype (Leg a)]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] [inst_2 : DecidableEq α],\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ∀ (g : Label → ℂ) (f : Label → ℝ → ℂ),\n      (∀ (q : Label), Continuous (f q)) →\n        ∀ (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field)\n          (kernel : Field → Field → ℂ),\n          (∀ {T : Finset α} (e : Combinatorics.VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),\n              Continuous (SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel e order)) →\n            ∀ {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (t : ℝ),\n              SecondQuantization.Common.vertexDysonAmplitude g f s field kernel d t =\n                ∏ B, SecondQuantization.Common.vertexDysonAmplitude g f s field kernel (d.restrictComponent ⋯) t",
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Field : Type u_3} {Leg : Label → Type u_4} [inst : (a : Label) → Fintype (Leg a)]\n  [inst_1 : (a : Label) → LinearOrder (Leg a)] [inst_2 : DecidableEq α],\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ∀ (g : Label → ℂ) (f : Label → ℝ → ℂ),\n      (∀ (q : Label), Continuous (f q)) →\n        ∀ (s : SecondQuantization.Common.Statistics) (field : (q : Label) → Leg q → ℝ → Field)\n          (kernel : Field → Field → ℂ),\n          (∀ {T : Finset α} (e : Combinatorics.VertexDiagram Leg T) (order : Fin T.card ≃ ↥T),\n              intervalIntegral.MeasurableLocallyBounded\n                (SecondQuantization.Common.orderedVertexPairingEvaluation s field kernel e order)) →\n            ∀ {S : Finset α} (d : Combinatorics.VertexDiagram Leg S) (t : ℝ),\n              SecondQuantization.Common.vertexDysonAmplitude g f s field kernel d t =\n                ∏ B, SecondQuantization.Common.vertexDysonAmplitude g f s field kernel (d.restrictComponent ⋯) t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141109,18 +141087,18 @@
     "name": "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.VertexDysonAmplitude",
     "externalAxioms": [],
-    "docString": "The Dyson amplitude factors over connected components for even-leg vertices and continuous\nordered integrands.",
+    "docString": "The Dyson amplitude factors over connected components for even-leg vertices and measurable,\nlocally bounded ordered pairing evaluations.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components",
       "Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components",
-      "Combinatorics.VertexDiagram.restrictComponent_vertexLabel_assembleOrder",
       "Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders",
       "SecondQuantization.Common.continuous_sequenceTimeFactor",
-      "SecondQuantization.Common.pow_mul_orderedVertexPairingEvaluation_eq_prod_components",
-      "intervalIntegral.Continuous.measurableLocallyBounded"
+      "SecondQuantization.Common.pow_mul_orderedVertexIntegrand_eq_prod_components",
+      "intervalIntegral.Continuous.measurableLocallyBounded",
+      "intervalIntegral.MeasurableLocallyBounded.mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": true,
@@ -181045,52 +181023,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : QuantumTheory.Observable H) (β : ℝ) (v : H),\n  ‖v‖ = 1 → 0 < inner ℂ v ((QuantumTheory.gibbsOp hamiltonian β) v)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness",
-    "externalAxioms": [],
-    "docString": "The Gibbs operator has a strictly positive diagonal matrix element on every unit vector.\n\nThe conclusion uses the complex positive order directly: it asserts both that the matrix element is\nreal and that its real value is strictly positive, rather than merely projecting it with `.re`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.coe_diagonalExpectationValue_right",
-      "QuantumTheory.exp_neg_beta_energy_le_gibbs_diagonal",
-      "QuantumTheory.gibbsOp_isPositive"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (hamiltonian : QuantumTheory.Observable H) (β : ℝ) {ι : Type u_2} {d : ι → H},\n  Orthonormal ℂ d →\n    ∑' (i : ι), (QuantumTheory.gibbsOp hamiltonian β).diagonalExpectationValue ⋯ (d i) = ⋯.realTrace ⋯ →\n      (Submodule.span ℂ (Set.range d))ᗮ = ⊥",
     "standardAxioms": [
       "Classical.choice",
@@ -181103,8 +181035,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace",
-    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness",
+    "name": "_private.LeanCondensedMatter.QuantumTheory.Gibbs.Variational.0.QuantumTheory.gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace",
+    "module": "LeanCondensedMatter.QuantumTheory.Gibbs.Variational",
     "externalAxioms": [],
     "docString": "If an orthonormal family saturates the Gibbs real trace, its span has trivial orthogonal\ncomplement.",
     "directWrapperTargetModule": null,
@@ -181115,10 +181047,9 @@
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm",
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
-      "ContinuousLinearMap.coe_diagonalExpectationValue_right",
+      "QuantumTheory.exp_neg_beta_energy_le_gibbs_diagonal",
       "QuantumTheory.gibbsOp_isPositive",
-      "QuantumTheory.gibbsOp_isTraceClass",
-      "_private.LeanCondensedMatter.QuantumTheory.Gibbs.MinimizerUniqueness.0.QuantumTheory.gibbsOp_inner_pos_of_norm_eq_one"
+      "QuantumTheory.gibbsOp_isTraceClass"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -191083,6 +191014,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
     ],
@@ -191092,10 +191024,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191451,6 +191384,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_four_fields",
       "SecondQuantization.Fermionic.measurableLocallyBounded_externalInsertionVertexDysonIntegrand",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum",
@@ -191461,13 +191395,14 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.bilinearObservableDysonCoefficient_eq_four_fields",
       "SecondQuantization.Fermionic.measurableLocallyBounded_externalInsertionVertexDysonIntegrand",
       "SecondQuantization.Fermionic.sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.BinaryShuffle.measurableLocallyBounded_slotShuffleIntegrand",
       "intervalIntegral.MeasurableLocallyBounded.finsetProd"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
