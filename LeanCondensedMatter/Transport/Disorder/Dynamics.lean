@@ -628,9 +628,9 @@ theorem tendsto_finiteTimeRegularizedBornCollisionIntegral
       Filter.atTop (nhds (ensemble.average (fun ω => ∫ τ in Set.Ioi (0 : ℝ), f ω τ))) := by
     simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
     exact tendsto_finsetSum _ fun ω _ =>
-      Filter.tendsto_const_nhds.smul (hω ω)
-  exact ((Filter.tendsto_const_nhds (x := c)).smul
-    ((Filter.tendsto_const_nhds (x := c)).smul hmean)).neg
+      tendsto_const_nhds.smul (hω ω)
+  exact ((tendsto_const_nhds (x := c)).smul
+    ((tendsto_const_nhds (x := c)).smul hmean)).neg
 
 /-- If the earlier mean operator is reconstructed by free backward
 evolution of its present value, the time-nonlocal Born scattering term
