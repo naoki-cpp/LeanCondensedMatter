@@ -26,19 +26,24 @@ namespace QuantumTheory.Transport
 
 noncomputable section
 
+/-- The signed spectral parameter has unit derivative along the real axis. -/
+private theorem hasDerivAt_spectralParameterOfRegulator (energy regulator : ℝ) :
+    HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator) (1 : ℂ) energy := by
+  simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
+    (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
+
 /-- Restrict a complex derivative to the real-energy path at fixed regulator. -/
 private theorem hasDerivAt_realEnergy {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F]
     (energy regulator : ℝ) {f : ℂ → F} {d : F}
     (hf : HasDerivAt f d (spectralParameterOfRegulator energy regulator)) :
     HasDerivAt (fun x : ℝ => f (spectralParameterOfRegulator x regulator)) d energy := by
-  have hparameter :
-      HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator)
-        (1 : ℂ) energy := by
-    simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
-      (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
-  simpa only [one_smul, Function.comp_def] using
-    (HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := F) energy hf hparameter)
+  have h : HasDerivAt (f ∘ fun x : ℝ => spectralParameterOfRegulator x regulator)
+      ((1 : ℂ) • d) energy :=
+    HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := F) energy hf
+      (hasDerivAt_spectralParameterOfRegulator energy regulator)
+  rw [one_smul] at h
+  exact h
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
