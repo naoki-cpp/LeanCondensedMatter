@@ -363,13 +363,13 @@ private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι 
     · exact sub_self _
     · rw [sub_zero, ContinuousLinearMap.adjoint_inner_left]
   have hzero : ∑ i ∈ s, ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 = 0 :=
-    Finset.sum_eq_zero fun i hi => by rw [hentry, if_pos hi, norm_zero, zero_pow (by decide)]
+    Finset.sum_eq_zero fun i hi => by rw [hentry, ite_eq_left hi, norm_zero, zero_pow (by decide)]
   have htail := s.hasSum_iff_compl.mp (d.hasSum_norm_sq_inner y)
   rw [hzero, sub_zero] at htail
   have hbound (i : {j // j ∉ s}) :
       ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 ≤
         ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2 * ‖x‖ ^ 2 := by
-    rw [hentry, if_neg i.2, ← mul_pow]
+    rw [hentry, ite_eq_right i.2, ← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
   exact hasSum_le hbound htail ((hd.subtype (fun j => j ∉ s)).hasSum.mul_right (‖x‖ ^ 2))
 
