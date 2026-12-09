@@ -25,7 +25,7 @@ set_option linter.style.header false
 # Strongly continuous Stone evolution
 
 This module constructs the unitary evolution of a self-adjoint LinearPMap and proves its group,
-continuity, domain-preservation, and generator laws. Resolvent approximation and strong-limit
+continuity, domain-preservation, and exact generator-domain laws. Resolvent approximation and strong-limit
 arguments are implementation details kept private here.
 -/
 
@@ -751,6 +751,47 @@ theorem stoneEvolution_apply_hasDerivAt_zero
     ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr (x : H))
     ((-I : ℂ) • A x)
   exact lt_of_le_of_lt htri (by linarith)
+
+/-- A differentiable Stone orbit at zero must belong to the original generator domain.
+Apply a bounded nonreal resolvent to the derivative, then use its inverse identity.
+This recovers the domain without a spectral-measure construction. -/
+theorem mem_domain_of_stoneEvolution_hasDerivAt_zero
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x v : H)
+    (hv : HasDerivAt (fun t : ℝ => stoneEvolution A hA t x) v 0) :
+    x ∈ A.domain := by
+  let z : ℂ := I
+  have hz : z.im ≠ 0 := by simpa [z] using I_im_ne_zero
+  let R : H →L[ℂ] H := nonrealResolvent A hA z hz
+  let rx : A.domain := ⟨R x, nonrealResolvent_mem_domain A hA z hz x⟩
+  have hcomm : (fun t : ℝ => R (stoneEvolution A hA t x)) =
+      (fun t : ℝ => stoneEvolution A hA t (R x)) := by
+    funext t
+    exact (stoneEvolution_nonrealResolvent_apply A hA t z hz x).symm
+  have hmapped := (R.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 hv
+  have hmapped' : HasDerivAt (fun t : ℝ => R (stoneEvolution A hA t x)) (R v) 0 :=
+    hmapped
+  rw [hcomm] at hmapped'
+  have hderiv : R v = (-I : ℂ) • A rx :=
+    hmapped'.unique (stoneEvolution_apply_hasDerivAt_zero A hA rx)
+  have hgen : I • R v = A rx := by
+    rw [hderiv, smul_smul]
+    simp
+  have hrepr : R (I • v - z • x) = x := by
+    rw [R.map_sub, R.map_smul, R.map_smul, hgen]
+    exact apply_nonrealResolvent_sub_smul A hA z hz x
+  rw [← hrepr]
+  exact nonrealResolvent_mem_domain A hA z hz _
+
+/-- The domain of a self-adjoint generator is exactly the set of vectors with a
+strongly differentiable Stone orbit at zero (the generator-domain part of Stone's theorem). -/
+theorem mem_domain_iff_stoneEvolution_differentiableAt_zero
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : H) :
+    x ∈ A.domain ↔ DifferentiableAt ℝ (fun t : ℝ => stoneEvolution A hA t x) 0 := by
+  constructor
+  · intro hx
+    exact (stoneEvolution_apply_hasDerivAt_zero A hA ⟨x, hx⟩).differentiableAt
+  · intro hx
+    exact mem_domain_of_stoneEvolution_hasDerivAt_zero A hA x _ hx.hasDerivAt
 
 /-- The limiting evolution satisfies its strong generator equation at arbitrary time, with the
 right-hand side written as the evolved generator. -/

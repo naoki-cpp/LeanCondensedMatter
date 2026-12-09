@@ -298,13 +298,13 @@ averaged Green operator on an arbitrary complete complex Hilbert space and defin
 `Disorder.Born` owns `bornSelfEnergyOfRegulator`, the conventional first-Born self-energy obtained by
 applying the exact second-moment action to the clean Green operator at arbitrary `γ`.
 
-`Disorder.SCBA` records supplied self-consistent approximation data and derives its side-indexed
-consequences. The retarded imaginary quadratic form is required to be nonpositive; a fixed-point
-equation alone does not select the physical branch (Alt, Erdős and Krüger,
-[The Dyson Equation with Linear Self-Energy](https://arxiv.org/abs/1804.07752), with `m = -G`).
-This is a sign condition at a supplied spectral parameter, not an existence or analyticity theorem.
-The second moment represents the centered-disorder covariance only when `IsCentered` holds.
-SCBA remains explicitly `SpectralSide`-aware rather than being an analytic regulator wrapper. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
+`Disorder.SCBA` records supplied algebraic self-consistent approximation equations and derives
+their side-indexed consequences. The second-moment map represents the centered covariance only
+for centered disorder. The retarded/advanced labels specify the regulator and adjoint convention;
+the Green and self-energy spectral-sign conditions are equivalent but not automatic.
+The exact bounded resolvent has the time-evolution representation in `Transport.Resolvent.Basic`;
+no corresponding Stieltjes-transform representation or controlled microscopic approximation is
+proved for the algebraic SCBA data. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
 fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
 and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
 represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the
