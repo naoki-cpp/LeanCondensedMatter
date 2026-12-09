@@ -183,9 +183,10 @@ theorem Pairing.prod_pairs_eq_firstPair_mul {n : ℕ} {M : Type*} [CommMonoid M]
       pairing.eraseZeroPairEmbedding := by
     rw [← pairing.pairs_erase_firstPair_eq_map]
     simp
+  change (∏ pr ∈ pairing.pairs, f pr) =
+    f pairing.firstPair * ∏ pr ∈ pairing.eraseZeroPair.pairs, f (pairing.eraseZeroPairEmbedding pr)
   rw [← Finset.insert_erase pairing.firstPair_mem_pairs,
     pairing.pairs_erase_firstPair_eq_map, Finset.prod_insert hnot, Finset.prod_map]
-  rfl
 
 /-- A sum over `Pairing (n + 1)`, reindexed as a double sum over a peeled position and the smaller
 pairing. -/
