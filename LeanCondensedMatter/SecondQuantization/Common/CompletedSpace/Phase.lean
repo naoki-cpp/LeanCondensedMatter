@@ -42,8 +42,7 @@ theorem stoneEvolution_completedDiagonalOperator_apply (w : Config → ℝ)
       (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun c => by simp))
       ⟨completedBasisState c, completedBasisState_mem_completedDiagonalDomain _ c⟩
       (w c) (completedDiagonalOperator_basisState _ c) t).symm
-  rw [← hB]
-  rfl
+  exact congrArg (fun T : CompletedFock Config →L[ℂ] CompletedFock Config => T ψ n) hB.symm
 
 local instance (priority := 2000) : NormedSpace ℝ (CompletedFock Config) :=
   NormedSpace.complexToReal
