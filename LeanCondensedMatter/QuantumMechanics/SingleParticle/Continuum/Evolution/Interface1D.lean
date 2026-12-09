@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D
+import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Analysis.Calculus.Deriv.Basic
 
 set_option linter.style.header false
@@ -62,6 +63,26 @@ variable (evolution : ContinuumSchrodingerEvolution1D κ potential hpotential)
 /-- Positivity of `ℏ` implies the nonzero hypothesis used by Schrödinger scaling. -/
 theorem ContinuumSchrodingerEvolution1D.hbar_ne_zero : evolution.hbar ≠ 0 :=
   ne_of_gt evolution.hbar_pos
+
+/-- On the Hamiltonian domain, the unbounded Hamiltonian is the same physical
+infinitesimal generator of time translations as in bounded quantum theory. -/
+theorem ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator
+    (ψ : continuumH2Domain1D) :
+    continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential ψ =
+      QuantumTheory.physicalGenerator evolution.hbar
+        (fun t : ℝ => evolution.propagator t (ψ : ContinuumL2Wavefunction1D)) := by
+  symm
+  apply QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative
+    evolution.hbar evolution.hbar_ne_zero
+  let H := continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
+  have hψ : (⟨evolution.propagator 0 (ψ : ContinuumL2Wavefunction1D),
+      evolution.preserves_domain 0 ψ⟩ : H.domain) = (show H.domain from ψ) := by
+    apply Subtype.ext
+    change evolution.propagator 0 (ψ : ContinuumL2Wavefunction1D) = ψ.val
+    rw [evolution.propagator_zero, one_apply_eq_self]
+  have h := evolution.hasDerivAt_propagator_apply 0 ψ
+  have he := congrArg (fun z : H.domain => (-(Complex.I / (evolution.hbar : ℂ))) • H z) hψ
+  exact HasDerivAt.congr_deriv h he
 
 /-- The abstract Schrödinger propagator preserves the physical `L²` norm. -/
 @[simp]

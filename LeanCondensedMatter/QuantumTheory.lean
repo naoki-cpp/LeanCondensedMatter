@@ -2,6 +2,8 @@ import LeanCondensedMatter.QuantumTheory.ScatteringRate
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.QuantumTheory.Postulates
+import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.SpinHalf.Finite
 import LeanCondensedMatter.QuantumTheory.SpinfulLattice

@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
 import LeanCondensedMatter.QuantumTheory.Postulates
+import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.Hom
@@ -68,6 +69,17 @@ theorem freePropagator_eq_exp (t : ℝ) :
   simp only [schrodingerGenerator, smul_smul, div_eq_mul_inv]
   congr 1
   ring
+
+/-- The Hamiltonian is the physical infinitesimal generator of time translations
+on every vector, with the same definition as other continuous transformations. -/
+theorem hamiltonian_eq_physicalGenerator (x : H) :
+    system.hamiltonian.1 x =
+      physicalGenerator system.hbar (fun t : ℝ => freePropagator system t x) := by
+  symm
+  apply physicalGenerator_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
+  have hd := LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt
+    (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x
+  simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using hd
 
 @[simp]
 theorem freePropagator_zero : freePropagator system 0 = 1 := by

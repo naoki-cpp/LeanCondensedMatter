@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.LinearAlgebra.Alternating.Basic
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Ext
 import Mathlib.Tactic.Module
@@ -50,46 +52,43 @@ variable {E V : Type*}
 variable [AddCommGroup E] [Module ℂ E]
 variable [AddCommGroup V] [Module ℂ V]
 
-/-- The oriented-plane orbital-angular-momentum component
-`L(u,v) = X(u) P(v) - X(v) P(u)`.
+open scoped Matrix
 
-`E` models complexified spatial directions; concrete continuum models can
-supply position and momentum maps on a common invariant test-function space. -/
+/-- The orbital angular momentum is an alternating bilinear operator-valued
+map on spatial directions, requiring no metric or choice of axes.
+Its value on `![u, v]` is `X(u) P(v) - X(v) P(u)`.
+The usual alternation and change-of-directions operations are provided by
+Mathlib's `AlternatingMap`. -/
 noncomputable def orbitalAngularMomentum
-    (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E) : V →ₗ[ℂ] V :=
-  (X u).comp (P v) - (X v).comp (P u)
+    (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) : AlternatingMap ℂ E (V →ₗ[ℂ] V) (Fin 2) where
+  toFun w := (X (w 0)).comp (P (w 1)) - (X (w 1)).comp (P (w 0))
+  map_update_add' := by
+    intro _ w i a b
+    fin_cases i <;> ext z <;>
+      simp [Function.update, map_add] <;> module
+  map_update_smul' := by
+    intro _ w i c a
+    fin_cases i <;> ext z <;>
+      simp [Function.update, map_smul] <;> module
+  map_eq_zero_of_eq' := by
+    intro w i j h hij
+    fin_cases i <;> fin_cases j <;> simp_all
 
-/-- Orbital angular momentum vanishes on two equal directions. -/
-@[simp] theorem orbitalAngularMomentum_self
-    (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u : E) :
-    orbitalAngularMomentum X P u u = 0 := by
-  simp [orbitalAngularMomentum]
-
-/-- Reversing the orientation of a plane reverses its orbital component. -/
-theorem orbitalAngularMomentum_swap
+/-- Coordinate evaluation of the alternating orbital map. -/
+theorem orbitalAngularMomentum_apply
     (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E) :
-    orbitalAngularMomentum X P v u = -orbitalAngularMomentum X P u v := by
-  unfold orbitalAngularMomentum
-  module
-
-/-- The orbital component is natural under any linear reparametrization of
-directions; it therefore does not depend on a chosen coordinate frame. -/
-theorem orbitalAngularMomentum_comp
-    {F : Type*} [AddCommGroup F] [Module ℂ F]
-    (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (T : F →ₗ[ℂ] E) (u v : F) :
-    orbitalAngularMomentum (X.comp T) (P.comp T) u v =
-      orbitalAngularMomentum X P (T u) (T v) := by
-  rfl
+    orbitalAngularMomentum X P ![u, v] =
+      (X u).comp (P v) - (X v).comp (P u) := rfl
 
 /-- Product expansion of a localization commutator with orbital angular momentum
 in an arbitrary oriented plane. -/
 theorem lie_orbitalAngularMomentum
     (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E) :
-    ⁅M, orbitalAngularMomentum X P u v⁆ =
+    ⁅M, orbitalAngularMomentum X P ![u, v]⁆ =
       ((⁅M, X u⁆).comp (P v) + (X u).comp (⁅M, P v⁆)) -
         ((⁅M, X v⁆).comp (P u) + (X v).comp (⁅M, P u⁆)) := by
   ext w
-  simp [orbitalAngularMomentum, LieRing.of_associative_ring_bracket,
+  simp [orbitalAngularMomentum_apply, LieRing.of_associative_ring_bracket,
     Module.End.mul_eq_comp]
   module
 
@@ -98,7 +97,7 @@ only the momentum-localization commutators remain. -/
 theorem lie_orbitalAngularMomentum_of_commutes_position
     (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] (V →ₗ[ℂ] V)) (u v : E)
     (hXu : ⁅M, X u⁆ = 0) (hXv : ⁅M, X v⁆ = 0) :
-    ⁅M, orbitalAngularMomentum X P u v⁆ =
+    ⁅M, orbitalAngularMomentum X P ![u, v]⁆ =
       (X u).comp (⁅M, P v⁆) - (X v).comp (⁅M, P u⁆) := by
   rw [lie_orbitalAngularMomentum, hXu, hXv]
   simp
@@ -112,7 +111,7 @@ theorem lie_position_orbitalAngularMomentum_of_canonical
     (hXu : ⁅X w, X u⁆ = 0) (hXv : ⁅X w, X v⁆ = 0)
     (hPu : ⁅X w, P u⁆ = a • LinearMap.id)
     (hPv : ⁅X w, P v⁆ = b • LinearMap.id) :
-    ⁅X w, orbitalAngularMomentum X P u v⁆ = b • X u - a • X v := by
+    ⁅X w, orbitalAngularMomentum X P ![u, v]⁆ = b • X u - a • X v := by
   rw [lie_orbitalAngularMomentum_of_commutes_position (X w) X P u v hXu hXv,
     hPu, hPv]
   ext z
@@ -201,9 +200,9 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
     (hXv : ∀ χ : V, evaluate (X v χ) x = (x.2 : ℂ) * evaluate χ x)
     (hPu : evaluate (P u ψ) x = -Complex.I * (ℏ : ℂ) * D (1, 0))
     (hPv : evaluate (P v ψ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
-    evaluate (orbitalAngularMomentum X P u v ψ) x =
-      Complex.I * (ℏ : ℂ) *
-        deriv (fun t : ℝ => evaluate ψ (inversePlanarRotation t x)) 0 := by
+    evaluate (orbitalAngularMomentum X P ![u, v] ψ) x =
+      QuantumTheory.physicalGenerator ℏ (fun t : ℝ => evaluate ψ (inversePlanarRotation t x)) := by
+  unfold QuantumTheory.physicalGenerator
   have hd : HasDerivAt (fun t : ℝ => evaluate ψ (inversePlanarRotation t x))
       (D (x.2, -x.1)) 0 := by
     simpa using hasDerivAt_planarRotationPullback_zero (evaluate ψ) x D hψ 1
@@ -211,7 +210,7 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
       x.2 • ((1, 0) : ℝ × ℝ) - x.1 • ((0, 1) : ℝ × ℝ) := by
     ext <;> simp
   rw [hd.deriv]
-  simp only [orbitalAngularMomentum, LinearMap.sub_apply, LinearMap.comp_apply,
+  simp only [smul_eq_mul, orbitalAngularMomentum_apply, LinearMap.sub_apply, LinearMap.comp_apply,
     map_sub, Pi.sub_apply, hXu, hXv, hPu, hPv]
   rw [hv, map_sub, map_smul, map_smul]
   simp only [Complex.real_smul]
@@ -316,10 +315,11 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
       evaluate (P u χ) x = -Complex.I * (ℏ : ℂ) * D (1, 0) ∧
       evaluate (P v χ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
     evaluate (LinearMap.symmetrizedProduct (K := ℂ) M
-      (orbitalAngularMomentum X P u v) ψ) x =
-      Complex.I * (ℏ : ℂ) * deriv (fun t : ℝ =>
+      (orbitalAngularMomentum X P ![u, v]) ψ) x =
+      QuantumTheory.physicalGenerator ℏ (fun t : ℝ =>
         (Real.sqrt (localPlanarRotationJacobian f x t) : ℂ) *
-          evaluate ψ (inversePlanarRotation (t * f x) x)) 0 := by
+          evaluate ψ (inversePlanarRotation (t * f x) x)) := by
+  unfold QuantumTheory.physicalGenerator
   have hmul : evaluate (M ψ) = f • evaluate ψ := by
     funext y
     change evaluate (M ψ) y = f y • evaluate ψ y
@@ -332,9 +332,10 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
     X P u v evaluate ψ x Dψ ℏ hψ hXu hXv hp.1 hp.2
   have hLM := orbitalAngularMomentum_eq_rotationDerivative
     X P u v evaluate (M ψ) x _ ℏ hMψ hXu hXv hmp.1 hmp.2
+  simp only [QuantumTheory.physicalGenerator, smul_eq_mul] at hL hLM
   simp_rw [hM ψ] at hLM
   rw [halfDensityPlanarRotationDerivative_eq_symmetrized (evaluate ψ) f x Dψ Df hψ hf]
-  simp only [LinearMap.symmetrizedProduct_apply, map_smul, map_add, Pi.smul_apply,
+  simp only [smul_eq_mul, LinearMap.symmetrizedProduct_apply, map_smul, map_add, Pi.smul_apply,
     Pi.add_apply, smul_eq_mul, hM, hL, hLM]
   ring
 

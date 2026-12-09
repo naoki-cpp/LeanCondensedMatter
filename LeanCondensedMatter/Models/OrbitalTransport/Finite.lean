@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import Mathlib.Tactic.FinCases
@@ -29,14 +30,10 @@ open scoped BigOperators
 noncomputable def crystalFieldHamiltonian (Δ : ℝ) : InternalSpace.PauliMatrix :=
   (Δ : ℂ) • InternalSpace.pauliZ
 
-/-- The two-orbital angular momentum `L_z` in units `ℏ = 1`. -/
-def orbitalZ : InternalSpace.PauliMatrix :=
-  InternalSpace.pauliY
-
 /-- The local Heisenberg torque `i[H_cf,L_z]` in units `ℏ = 1`. -/
 noncomputable def crystalFieldOrbitalTorque (Δ : ℝ) : InternalSpace.PauliMatrix :=
   Complex.I •
-    (crystalFieldHamiltonian Δ * orbitalZ - orbitalZ * crystalFieldHamiltonian Δ)
+    (crystalFieldHamiltonian Δ * QuantumTheory.planarOrbitalMatrix - QuantumTheory.planarOrbitalMatrix * crystalFieldHamiltonian Δ)
 
 /-- Explicit nonconservation of local orbital angular momentum by the
 crystal field, even in the absence of spin-orbit coupling. -/
@@ -44,7 +41,7 @@ theorem crystalFieldOrbitalTorque_eq (Δ : ℝ) :
     crystalFieldOrbitalTorque Δ = (2 * (Δ : ℂ)) • InternalSpace.pauliX := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [crystalFieldOrbitalTorque, crystalFieldHamiltonian, orbitalZ,
+    simp [crystalFieldOrbitalTorque, crystalFieldHamiltonian, QuantumTheory.planarOrbitalMatrix_eq_pauliY,
       InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ] <;> ring_nf <;> simp [pow_two, Complex.I_mul_I]
 
 /-- The crystal-field torque is nonzero in a concrete two-orbital site. -/
