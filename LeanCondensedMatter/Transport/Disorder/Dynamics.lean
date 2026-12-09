@@ -793,11 +793,9 @@ theorem norm_deriv_average_add_collisionIntegral_le
     calc
       _ ≤ 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t * (t - s) := by
         simpa only [c, norm_neg] using h
-      _ ≤ D := by
-        have hst : t - s ≤ t := sub_le_self t hs.1.le
-        dsimp only [D]
-        rw [pow_two, ← mul_assoc]
-        exact mul_le_mul_of_nonneg_left hst (by positivity)
+      _ ≤ (12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t) * t :=
+        mul_le_mul_of_nonneg_left (sub_le_self t hs.1.le) (by positivity)
+      _ = D := by dsimp only [D]; ring
   have hlocal := ensemble.norm_bornScatteringTerm_sub_le hbar hbar_pos m n
     hm hn M D hpotential t hD
   have heq : ensemble.bornScatteringTerm hbar hbar_pos n t =
