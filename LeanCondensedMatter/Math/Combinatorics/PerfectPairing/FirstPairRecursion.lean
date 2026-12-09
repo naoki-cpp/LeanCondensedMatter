@@ -37,9 +37,12 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
       ¬ Crosses p pairing.firstPair := by
     rintro ⟨h, -, -⟩
     exact absurd h (by simp [Pairing.firstPair])
-  simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair,
-    Finset.card_filter, Finset.sum_product]
-  rw [hsplit (fun p => ∑ q ∈ pairing.pairs, if Crosses p q then 1 else 0), Nat.add_comm]
+  simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair, Finset.card_filter]
+  rw [Finset.sum_product' pairing.pairs pairing.pairs
+      (fun p q => if Crosses p q then (1 : ℕ) else 0),
+    Finset.sum_product' pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs
+      (fun p q => if Crosses p q then (1 : ℕ) else 0),
+    hsplit (fun p => ∑ q ∈ pairing.pairs, if Crosses p q then 1 else 0), Nat.add_comm]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [hsplit (fun q => if Crosses (pairing.eraseZeroPairEmbedding p) q then 1 else 0),
