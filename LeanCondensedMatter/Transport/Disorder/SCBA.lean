@@ -397,7 +397,7 @@ theorem exists_dissipative_scbaSolution_of_contracting
   let γ := SpectralSide.retarded.regulator broadening
   let z := spectralParameter .retarded energy broadening
   let D : Set (H →L[ℂ] H) :=
-    fun sigma => ∀ ψ : H, γ * (inner ℂ ψ (sigma ψ)).im ≤ 0
+    {sigma : H →L[ℂ] H | ∀ ψ : H, γ * (inner ℂ ψ (sigma ψ)).im ≤ 0}
   have hzero : (0 : H →L[ℂ] H) ∈ D := by
     change ∀ ψ : H, γ * (inner ℂ ψ ((0 : H →L[ℂ] H) ψ)).im ≤ 0
     simp
