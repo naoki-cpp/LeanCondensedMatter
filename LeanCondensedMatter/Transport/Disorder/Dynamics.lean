@@ -338,7 +338,7 @@ theorem norm_fluctuation_le_of_common_initial
       ((-(Complex.I / (hbar : ℂ))) •
         ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
     (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
-    (M B : ℝ) (hB : 0 ≤ B)
+    (M B : ℝ)
     (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
     (htrajectory : ∀ s ω, ‖X ω s‖ ≤ B) (ω : Ω) (t : ℝ) :
     ‖X ω t - ensemble.average (fun ξ => X ξ t)‖ ≤
@@ -349,7 +349,6 @@ theorem norm_fluctuation_le_of_common_initial
   let c : ℂ := -(Complex.I / (hbar : ℂ))
   let F : ℝ → Op := fun s => c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
     ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
-  have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
   have hg₀ (ξ : Ω) : ‖g ξ 0‖ = 0 := by
     dsimp only [g]
     simp only [hinit, ensemble.average_const, sub_self, norm_zero]
@@ -418,7 +417,7 @@ theorem norm_born_memory_remainder_le
     have hsAbs : |s| ≤ |t| := by
       simpa using abs_sub_left_of_mem_uIcc (Set.uIoc_subset_uIcc hs)
     have h := ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
-      X hX X₀ hinit M B hB hpotential htrajectory ξ s
+      X hX X₀ hinit M B hpotential htrajectory ξ s
     change ‖g ξ s‖ ≤ _ at h
     dsimp only [D]
     calc
