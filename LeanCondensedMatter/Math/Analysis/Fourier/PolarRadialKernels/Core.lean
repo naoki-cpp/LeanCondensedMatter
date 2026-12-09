@@ -438,11 +438,15 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
       have hint (f : ℝ → ℂ) (hf : Continuous f) :
           IntervalIntegrable f volume 0 (2 * Real.pi) :=
         hf.intervalIntegrable _ _
-      have i0 := hint _ h0
-      have i1 := hint _ h1
-      have i2 := hint _ h2
-      have i3 := hint _ h3
-      have i4 := hint _ h4
+      have i0 := hint (fun θ => polarFourierRadialPhase z θ * coefficients.constant) h0
+      have i1 := hint (fun θ => polarFourierRadialPhase z θ *
+        (Real.cos θ : ℂ) * coefficients.firstCosine) h1
+      have i2 := hint (fun θ => polarFourierRadialPhase z θ *
+        (Real.sin θ : ℂ) * coefficients.firstSine) h2
+      have i3 := hint (fun θ => polarFourierRadialPhase z θ *
+        ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) * coefficients.secondCosine) h3
+      have i4 := hint (fun θ => polarFourierRadialPhase z θ *
+        (Real.cos θ : ℂ) * (Real.sin θ : ℂ) * coefficients.secondMixed) h4
       rw [intervalIntegral.integral_add (((i0.add i1).add i2).add i3) i4,
         intervalIntegral.integral_add ((i0.add i1).add i2) i3,
         intervalIntegral.integral_add (i0.add i1) i2,
