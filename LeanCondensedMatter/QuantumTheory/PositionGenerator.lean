@@ -13,7 +13,7 @@ The real-space representation of a momentum translation multiplies each
 configuration by its position phase. The existing lattice position
 operator is recovered coordinatewise on the algebraic finite-support
 space. The continuum momentum-space derivative is supplied by
-`physicalGenerator_momentumTranslation`; Fourier equivalence on a
+`physicalGenerator_affinePullback`; Fourier equivalence on a
 specified analytic domain is a separate statement.
 -/
 
@@ -48,12 +48,11 @@ theorem momentumTranslation_add (geometry : LatticeGeometry Site E)
     (d : E →ₗ[ℝ] ℝ) (ℏ t s : ℝ) :
     geometry.momentumTranslation d ℏ (t + s) =
       geometry.momentumTranslation d ℏ t * geometry.momentumTranslation d ℏ s := by
-  apply LinearMap.ext
-  intro ψ
-  apply Finsupp.ext
-  intro x
-  simp only [momentumTranslation, Module.End.mul_eq_comp, LinearMap.comp_apply, Finsupp.diagonalOperator_apply,
-    Complex.ofReal_add, add_mul, Complex.exp_add, mul_assoc]
+  unfold momentumTranslation
+  rw [← map_mul]
+  congr 1
+  funext x
+  simp only [Pi.mul_apply, Complex.ofReal_add, add_mul, Complex.exp_add]
 
 end LatticeGeometry
 
@@ -101,9 +100,6 @@ theorem lie_position_momentum_of_translationCovariance
         (k * inner ℂ (j φ) (j (P ψ))) 0 := by
     have hd := (hasDerivAt_const (0 : ℝ) (j φ)).inner ℂ (hP ψ)
     simpa only [inner_smul_right, inner_zero_left, add_zero] using hd
-  have ht : HasDerivAt (fun t : ℝ => (t : ℂ)) (1 : ℂ) 0 := by
-    simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one] using
-      (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ)))
   apply LinearMap.ext
   intro ψ
   change X (P ψ) - P (X ψ) = (Complex.I * (ℏ : ℂ) * (c : ℂ)) • ψ
@@ -112,13 +108,16 @@ theorem lie_position_momentum_of_translationCovariance
     have hfun :
         (fun t : ℝ => inner ℂ (j (X φ)) (j (U t ψ))) =
           (fun t : ℝ => inner ℂ (j φ) (j (U t (X ψ))) +
-            ((t : ℂ) * (c : ℂ)) * inner ℂ (j φ) (j (U t ψ))) := by
+            (t * c) • inner ℂ (j φ) (j (U t ψ))) := by
       funext t
-      rw [hsym, hcov, map_add, map_smul, inner_add_right, inner_smul_right]
+      rw [hsym, hcov, map_add, map_smul, inner_add_right, inner_smul_right,
+        Complex.real_smul, Complex.ofReal_mul]
     have hproduct : HasDerivAt
-        (fun t : ℝ => ((t : ℂ) * (c : ℂ)) * inner ℂ (j φ) (j (U t ψ)))
+        (fun t : ℝ => (t * c) • inner ℂ (j φ) (j (U t ψ)))
         ((c : ℂ) * inner ℂ (j φ) (j ψ)) 0 := by
-      simpa [hzero] using (ht.mul_const (c : ℂ)).mul (hinner φ ψ)
+      have ht : HasDerivAt (fun t : ℝ => t * c) c 0 := by
+        simpa only [id_eq, one_mul] using (hasDerivAt_id (0 : ℝ)).mul_const c
+      simpa [hzero, Complex.real_smul] using ht.smul (hinner φ ψ)
     have hl := hinner (X φ) ψ
     rw [hfun] at hl
     have he := hl.unique ((hinner φ (X ψ)).add hproduct)
@@ -132,7 +131,7 @@ theorem lie_position_momentum_of_translationCovariance
     rw [he']
     ring
   have hzero' : j z = 0 := inner_self_eq_zero.mp (hz z)
-  have hz' : z = 0 := hj (by simpa only [map_zero] using hzero')
+  have hz' : z = 0 := hj (by rw [map_zero]; exact hzero')
   exact sub_eq_zero.mp hz'
 
 end QuantumTheory

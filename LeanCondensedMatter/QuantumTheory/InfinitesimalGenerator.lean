@@ -95,41 +95,23 @@ theorem physicalGenerator_eq_of_schrodingerDerivative {W : Type*} [NormedAddComm
   rw [hc, one_smul]
 
 set_option maxHeartbeats 800000 in
--- Explicit composition arguments prevent expensive normed-space instance search.
-/-- Translation by a displacement acts on a wavefunction by inverse pullback.
-Its physical generator is the usual directional momentum, in any real
-normed configuration space. This is a pointwise identity, not a claim of
-self-adjointness of an unbounded momentum operator. -/
-theorem physicalGenerator_translation {E W : Type*}
+/-- The generator of an affine pullback. Spatial translations use direction
+`-v` and momentum translations use `v` under the negative Fourier phase
+convention. No operator-domain or self-adjointness claim is implicit. -/
+theorem physicalGenerator_affinePullback {E W : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
     (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W)
     (hψ : HasFDerivAt ψ D x) :
-    physicalGenerator ℏ (fun t : ℝ => ψ (x - t • v)) =
-      (-Complex.I * (ℏ : ℂ)) • D v := by
-  have hpath : HasDerivAt (fun t : ℝ => x - t • v) (-v) 0 := by
-    have hv : HasDerivAt (fun t : ℝ => t • v) v 0 := by
-      simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
-    exact HasDerivAt.const_sub x hv
-  have hbase : x - (0 : ℝ) • v = x := by simp
-  have hd : HasDerivAt (fun t : ℝ => ψ (x - t • v)) (D (-v)) 0 :=
-    HasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ))
-      (f := fun t : ℝ => x - t • v) hψ hpath hbase.symm
-  rw [physicalGenerator_of_hasDerivAt ℏ hd, map_neg, smul_neg, ← neg_smul, neg_mul]
-
-/-- Momentum-space translation acts by forward pullback for the Fourier convention
-`ψ̃(p) = ∫ exp(-i p·x/ℏ) ψ(x) dx`. The directional position generator is
-`+iℏ D_v`, in contrast to the sign of the spatial translation generator.
-This statement is pointwise and does not assert an unbounded operator domain. -/
-theorem physicalGenerator_momentumTranslation {E W : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    (ℏ : ℝ) (ψ : E → W) (p v : E) (D : E →L[ℝ] W)
-    (hψ : HasFDerivAt ψ D p) :
-    physicalGenerator ℏ (fun t : ℝ => ψ (p + t • v)) =
+    physicalGenerator ℏ (fun t : ℝ => ψ (x + t • v)) =
       (Complex.I * (ℏ : ℂ)) • D v := by
-  have h := physicalGenerator_translation ℏ ψ p (-v) D hψ
-  simpa only [smul_neg, sub_neg_eq_add, map_neg, neg_mul, neg_smul, neg_neg] using h
+  have hp : HasDerivAt (fun t : ℝ => t • v) v 0 := by
+    simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
+  have hpath : HasDerivAt (fun t : ℝ => x + t • v) v 0 := hp.const_add x
+  have hd : HasDerivAt (fun t : ℝ => ψ (x + t • v)) (D v) 0 :=
+    HasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ))
+      (f := fun t : ℝ => x + t • v) hψ hpath (by simp)
+  exact physicalGenerator_of_hasDerivAt ℏ hd
 
 /-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,
 recovers multiplication by that weight. This includes position in

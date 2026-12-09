@@ -1,6 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
-import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Phase
 
 set_option linter.style.header false
 
@@ -42,7 +41,7 @@ noncomputable def completedTotalNumberDomain :
 /-- Total particle-number operator as an unbounded diagonal partial linear map. -/
 noncomputable def completedTotalNumberOperator :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode :=
-  Common.completedTotalNumberOperator (Mode := Mode) (Config := Occupation Mode)
+  Common.completedDiagonalOperator fun n : Occupation Mode => (particleNumber n : ℂ)
 
 /-- Every occupation-basis vector lies in the domain of the completed total-number operator. -/
 theorem completedBasisState_mem_completedTotalNumberDomain (n : Occupation Mode) :
