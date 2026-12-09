@@ -93,8 +93,6 @@ theorem physicalGenerator_eq_of_schrodingerDerivative {W : Type*} [NormedAddComm
     simp [Complex.I_sq]
   rw [hc, one_smul]
 
-set_option maxHeartbeats 800000 in
--- Explicit composition arguments prevent expensive normed-space instance search.
 /-- Translation by a displacement acts on a wavefunction by inverse pullback.
 Its physical generator is the usual directional momentum, in any real
 normed configuration space. This is a pointwise identity, not a claim of
@@ -112,9 +110,12 @@ theorem physicalGenerator_translation {E W : Type*}
     exact HasDerivAt.const_sub x hv
   have hbase : x - (0 : ℝ) • v = x := by simp
   have hd : HasDerivAt (fun t : ℝ => ψ (x - t • v)) (D (-v)) 0 :=
-    HasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ))
-      (f := fun t : ℝ => x - t • v) hψ hpath hbase.symm
-  rw [physicalGenerator_of_hasDerivAt ℏ hd, map_neg, smul_neg, ← neg_smul, neg_mul]
+    HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := E) (E := W)
+      (l := ψ) (l' := D) (f := fun t : ℝ => x - t • v) (f' := -v)
+      0 hψ hpath hbase.symm
+  calc
+    _ = (Complex.I * (ℏ : ℂ)) • D (-v) := physicalGenerator_of_hasDerivAt ℏ hd
+    _ = _ := by rw [map_neg, smul_neg, ← neg_smul, neg_mul]
 
 /-- An exponential orbit can be realized in any complex normed vector space
 by a continuous linear map, including evaluation of an operator on a vector. -/
