@@ -59892,6 +59892,7 @@
       "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
@@ -59904,10 +59905,11 @@
       "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
       "QuantumTheory.LinearResponse.heisenbergEquation",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61116,6 +61118,7 @@
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "QuantumTheory.LinearResponse.vonNeumannEquation",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
@@ -61131,10 +61134,11 @@
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "QuantumTheory.LinearResponse.vonNeumannEquation",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.KuboTimeReversalData.transform_heisenbergEvolution",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90706,7 +90710,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Grid : Type u_1} [inst : LinearOrder Grid] [inst_1 : Fintype Grid] (blocks : Grid → InternalSpace.PauliMatrix),\n  SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator\n      (QuantumTheory.Models.RashbaExchange.finiteMomentumBlockOneBody blocks) =\n    ∑ k,\n      ∑ a,\n        ∑ b,\n          blocks k a b •\n            SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit (QuantumTheory.SpinfulLattice.spinfulSite k a)\n              (QuantumTheory.SpinfulLattice.spinfulSite k b)",
+    "statement": "∀ {Grid : Type u_1} [inst : LinearOrder Grid] [inst_1 : Fintype Grid] (blocks : Grid → InternalSpace.PauliMatrix),\n  SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator\n      (QuantumTheory.Models.RashbaExchange.finiteMomentumBlockOneBody blocks) =\n    ∑ k,\n      ∑ a,\n        ∑ b,\n          blocks k a b •\n            SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator\n              (Finsupp.matrixUnit (QuantumTheory.SpinfulLattice.spinfulSite k a)\n                (QuantumTheory.SpinfulLattice.spinfulSite k b))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90771,7 +90775,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.RashbaExchange.boundedFiniteMomentumBlockOneBody_eq_sum",
-      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -96156,6 +96160,49 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → H →L[ℂ] H),\n      (∀ (s : ℝ) (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n        ∀ (ω : Ω) (t₀ t : ℝ),\n          have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n          have g := fun s => X ω s - ensemble.average fun ξ => X ξ s;\n          have F := fun s =>\n            -(Complex.I / ↑hbar) •\n              (⁅↑(ensemble.impurityPotential ω), X ω s⁆ -\n                ensemble.average fun ξ => ⁅↑(ensemble.impurityPotential ξ), X ξ s - ensemble.average fun ζ => X ζ s⁆);\n          IntervalIntegrable\n              (fun s =>\n                (QuantumTheory.LinearResponse.heisenbergEvolution\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system) s)\n                  (F s))\n              MeasureTheory.volume t₀ t →\n            (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                  t)\n                (g t) =\n              (QuantumTheory.LinearResponse.heisenbergEvolution\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system) t₀)\n                  (g t₀) +\n                ∫ (s : ℝ) in t₀..t,\n                  (QuantumTheory.LinearResponse.heisenbergEvolution\n                      (QuantumTheory.LinearResponse.freePropagatorGroup system) s)\n                    (F s)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "Exact finite-time interaction-picture fluctuation equation. The source\nretains the entire impurity commutator minus its ensemble mean; the initial\nfluctuation is not assumed to vanish. This is prior to the Born truncation\nin Culcer, Sekine and MacDonald (2017), Sec. IV.\n\nThe transformed source is required to be interval-integrable. No infinite-time\nintegral or time-local approximation is asserted.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.freePropagator_eq_exp",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_fluctuation_of_vonNeumann",
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (hbar_pos : 0 < hbar) (ρ : Ω → QuantumTheory.DensityOperator H) (t : ℝ),\n      have X := fun ω s =>\n        (QuantumTheory.LinearResponse.evolveDensityOperator (ensemble.configurationSystem hbar hbar_pos ω) (ρ ω) s).op;\n      HasDerivAt (fun s => ensemble.average fun ω => X ω s)\n        (-(Complex.I / ↑hbar) •\n          (⁅↑ensemble.baseHamiltonian, ensemble.average fun ω => X ω t⁆ +\n            ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), X ω t - ensemble.average fun ξ => X ξ t⁆))\n        t",
     "standardAxioms": [
       "Classical.choice",
@@ -96242,7 +96289,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (X : Ω → ℝ → H →L[ℂ] H) (t : ℝ),\n      (∀ (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω t⁆) t) →\n        ∀ (ω : Ω),\n          HasDerivAt (fun s => X ω s - ensemble.average fun ξ => X ξ s)\n            (-(Complex.I / ↑hbar) •\n              (⁅↑ensemble.baseHamiltonian, X ω t - ensemble.average fun ξ => X ξ t⁆ +\n                  ⁅↑(ensemble.impurityPotential ω), X ω t⁆ -\n                ensemble.average fun ξ => ⁅↑(ensemble.impurityPotential ξ), X ξ t - ensemble.average fun ζ => X ζ t⁆))\n            t",
     "standardAxioms": [
       "Classical.choice",
@@ -96250,7 +96297,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -96261,14 +96308,18 @@
     "docString": "Subtracting the exact mean equation gives the fluctuation dynamics.\nThe last two terms form a centered impurity commutator; neither may be\ndropped in the exact equation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral"
+    ],
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_of_vonNeumann"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142141,7 +142192,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_eq_create_comp_annihilate"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_eq_create_comp_annihilate"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_dualRankOne"
@@ -142150,7 +142201,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_eq_create_comp_annihilate"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_eq_create_comp_annihilate"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -144411,7 +144462,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ)\n  (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y =\n    QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •\n      (K.amplitude x y • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y -\n        K.amplitude y x • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit y x)",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ)\n  (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y =\n    QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •\n      (K.amplitude x y • SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y) -\n        K.amplitude y x • SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit y x))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144531,119 +144582,6 @@
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_reverse"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  (SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y)\n      (SecondQuantization.Common.finiteHilbertBasisState {y}) =\n    SecondQuantization.Common.finiteHilbertBasisState {x}",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
-    "externalAxioms": [],
-    "docString": "On the one-particle occupation basis, the bounded second-quantized matrix unit sends the\nsingleton state at `y` to the singleton state at `x`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.fermionSign_insertOccupation_of_not_lt",
-      "SecondQuantization.Fermionic.fermionSign_vacuum",
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
-      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_eq_create_comp_annihilate"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
-    ],
-    "compiledConsumerCount": 6,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y z : Site),\n  z ≠ y →\n    (SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y)\n        (SecondQuantization.Common.finiteHilbertBasisState {z}) =\n      0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
-    "externalAxioms": [],
-    "docString": "A bounded second-quantized matrix unit kills a one-particle singleton state whose occupied site\nis not its source site.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_not_mem",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_eq_create_comp_annihilate"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
-    ],
-    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145058,8 +144996,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (operator : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator operator =\n    SecondQuantization.Fermionic.Lattice.boundedLatticeOperator\n      (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Site →₀ ℂ) operator)",
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y))\n      (SecondQuantization.Common.finiteHilbertBasisState {y}) =\n    SecondQuantization.Common.finiteHilbertBasisState {x}",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145071,18 +145009,93 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator_eq",
+    "name": "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
     "externalAxioms": [],
-    "docString": "Canonical computation rule for the bounded realization of a one-body operator.",
+    "docString": "On the one-particle occupation basis, the bounded second-quantized matrix unit sends the\nsingleton state at `y` to the singleton state at `x`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.fermionSign_insertOccupation_of_not_lt",
+      "SecondQuantization.Fermionic.fermionSign_vacuum",
+      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_mem",
+      "SecondQuantization.Fermionic.finiteHilbertCreate_basisState_of_not_mem",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_eq_create_comp_annihilate"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
+    ],
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y z : Site),\n  z ≠ y →\n    (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y))\n        (SecondQuantization.Common.finiteHilbertBasisState {z}) =\n      0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
+    "externalAxioms": [],
+    "docString": "A bounded second-quantized matrix unit kills a one-particle singleton state whose occupied site\nis not its source site.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.finiteHilbertAnnihilate_basisState_of_not_mem",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_eq_create_comp_annihilate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_apply_site_zero",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_one",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_site_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_one",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedHamiltonian_apply_site_zero"
+    ],
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145433,7 +145446,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_eq_matrixUnit",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -145542,7 +145555,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] {Label : Type u_2} [inst_2 : Fintype Label]\n  (site : Label → Site) (A : Matrix Label Label ℂ),\n  A.IsHermitian →\n    IsSelfAdjoint (∑ i, ∑ j, A i j • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit (site i) (site j))",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] {Label : Type u_2} [inst_2 : Fintype Label]\n  (site : Label → Site) (A : Matrix Label Label ℂ),\n  A.IsHermitian →\n    IsSelfAdjoint\n      (∑ i,\n        ∑ j, A i j • SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit (site i) (site j)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145554,7 +145567,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit",
+    "name": "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
     "externalAxioms": [],
     "docString": "A Hermitian coefficient matrix yields a self-adjoint Fock observable for any\nassignment of its labels to modes. No injectivity of the assignment is needed.",
@@ -145565,7 +145578,7 @@
       "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse.boundedOrbitalMatrix_selfAdjoint"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -145588,7 +145601,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  star (SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y) =\n    SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit y x",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  star (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n    SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit y x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145600,7 +145613,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit",
+    "name": "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
     "externalAxioms": [],
     "docString": "Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit.",
@@ -145608,19 +145621,19 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal",
-      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit",
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_selfAdjoint"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.star_finiteHilbertAnnihilate",
       "SecondQuantization.Fermionic.star_finiteHilbertCreate",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_eq_create_comp_annihilate"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_eq_create_comp_annihilate"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedBondCurrent_ofReal",
-      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit",
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_selfAdjoint"
     ],
     "compiledConsumerCount": 3,
@@ -146127,7 +146140,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (A : QuantumTheory.Models.OrbitalTransport.TwoSite.OrbitalMatrix),\n  SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse.boundedOrbitalMatrix A =\n    ∑ i, ∑ j, A i j • SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit i j",
+    "statement": "∀ (A : QuantumTheory.Models.OrbitalTransport.TwoSite.OrbitalMatrix),\n  SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse.boundedOrbitalMatrix A =\n    ∑ i, ∑ j, A i j • SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit i j)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146235,7 +146248,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit",
+      "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit",
       "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse.boundedOrbitalMatrix_eq_sum"
     ],
     "crossModuleDirectWrapper": false,
@@ -146924,8 +146937,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_current_apply_ground"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_eq_matrixUnits"
     ],
     "crossModuleDirectWrapper": false,
@@ -146976,8 +146989,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_current_apply_ground"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_one_eq_matrixUnits"
     ],
     "crossModuleDirectWrapper": false,
@@ -147003,7 +147016,7 @@
   },
   {
     "terminal": false,
-    "statement": "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent 1 =\n  Complex.I •\n    (SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit 0 1 -\n      SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit 1 0)",
+    "statement": "SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent 1 =\n  Complex.I •\n    (SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit 0 1) -\n      SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit 1 0))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147854,7 +147867,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (t : ℂ),\n  SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian t =\n    (SecondQuantization.Fermionic.Validation.twoSiteDimerHopping t).amplitude 1 0 •\n        SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit 1 0 +\n      (SecondQuantization.Fermionic.Validation.twoSiteDimerHopping t).amplitude 0 1 •\n        SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit 0 1",
+    "statement": "∀ (t : ℂ),\n  SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian t =\n    (SecondQuantization.Fermionic.Validation.twoSiteDimerHopping t).amplitude 1 0 •\n        SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit 1 0) +\n      (SecondQuantization.Fermionic.Validation.twoSiteDimerHopping t).amplitude 0 1 •\n        SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit 0 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148008,8 +148021,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_contact_decomposition"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148057,8 +148070,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer.0.SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_contact_decomposition"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148104,7 +148117,7 @@
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_selfAdjoint"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -155639,7 +155652,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
       "SecondQuantization.Fermionic.anticomm_annihilate_create_basisState",
       "SecondQuantization.Fermionic.fermionSign_toggleOccupation",
       "SecondQuantization.Fermionic.star_matrixCoeff_create_eq_matrixCoeff_annihilate"
@@ -155648,7 +155661,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
       "SecondQuantization.Fermionic.anticomm_annihilate_create_basisState",
       "SecondQuantization.Fermionic.fermionSign_toggleOccupation",
       "SecondQuantization.Fermionic.star_matrixCoeff_create_eq_matrixCoeff_annihilate"
@@ -155918,14 +155931,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
       "SecondQuantization.Fermionic.create_fockVacuum"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
       "SecondQuantization.Fermionic.create_fockVacuum"
     ],
     "compiledConsumerCount": 2,
@@ -156202,7 +156215,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton"
     ],
     "dependencies": [
       "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
@@ -156212,7 +156225,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -156248,7 +156261,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne"
     ],
     "dependencies": [
       "SecondQuantization.Common.finiteHilbertOperator_basisState",
@@ -156257,7 +156270,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -156334,7 +156347,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton"
     ],
     "dependencies": [
       "SecondQuantization.Common.finiteHilbertFockEquiv_basisState",
@@ -156344,7 +156357,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -158869,7 +158882,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.star_finiteHilbertCreate"
@@ -158878,7 +158891,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -158916,7 +158929,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit",
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit",
       "SecondQuantization.Fermionic.star_finiteHilbertAnnihilate"
     ],
     "dependencies": [
@@ -158928,7 +158941,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create",
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit",
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit",
       "SecondQuantization.Fermionic.star_finiteHilbertAnnihilate"
     ],
     "compiledConsumerCount": 4,
@@ -187054,7 +187067,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit x y =\n    SecondQuantization.Fermionic.finiteHilbertCreate x * SecondQuantization.Fermionic.finiteHilbertAnnihilate y",
+    "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedOneBodyOperator (Finsupp.matrixUnit x y) =\n    SecondQuantization.Fermionic.finiteHilbertCreate x * SecondQuantization.Fermionic.finiteHilbertAnnihilate y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187066,16 +187079,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_eq_create_comp_annihilate",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded.0.SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_eq_create_comp_annihilate",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
     "externalAxioms": [],
     "docString": "The bounded matrix-unit realization is the finite-Hilbert creation-annihilation bilinear.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne",
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_matrixUnit"
@@ -187083,9 +187096,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne",
-      "SecondQuantization.Fermionic.Lattice.star_boundedDgammaMatrixUnit"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne",
+      "SecondQuantization.Fermionic.Lattice.star_boundedOneBodyMatrixUnit"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -188289,8 +188302,8 @@
       "SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_ground_eigenvector"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -188336,8 +188349,8 @@
       "SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_ground_eigenvector"
     ],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton",
-      "SecondQuantization.Fermionic.Lattice.boundedDgammaMatrixUnit_apply_singleton_of_ne"
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton",
+      "SecondQuantization.Fermionic.Lattice.boundedOneBodyMatrixUnit_apply_singleton_of_ne"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -189221,6 +189234,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A] (a : A) (X F : ℝ → A) (t₀ t : ℝ),\n  (∀ (s : ℝ), HasDerivAt X (a * X s - X s * a + F s) s) →\n    IntervalIntegrable (fun s => NormedSpace.exp (s • -a) * F s * NormedSpace.exp (s • a)) MeasureTheory.volume t₀ t →\n      NormedSpace.exp (t • -a) * X t * NormedSpace.exp (t • a) =\n        NormedSpace.exp (t₀ • -a) * X t₀ * NormedSpace.exp (t₀ • a) +\n          ∫ (s : ℝ) in t₀..t, NormedSpace.exp (s • -a) * F s * NormedSpace.exp (s • a)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "exp_conjugate_eq_initial_add_integral_of_forced_commutator",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
+    "externalAxioms": [],
+    "docString": "Integrated interaction-picture equation for a forced commutator flow.\nThe integrability hypothesis concerns only the transformed source; no\ninvertibility or long-time limit is assumed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral"
+    ],
+    "dependencies": [
+      "hasDerivAt_exp_conjugate_of_forced_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (β x₀ x : ℝ), -β * Real.exp (-β * x₀) * x + (Real.exp (-β * x₀) - -β * Real.exp (-β * x₀) * x₀) ≤ Real.exp (-β * x)",
     "standardAxioms": [
       "Classical.choice",
@@ -189562,6 +189619,48 @@
       "QuantumTheory.LinearResponse.heisenbergEquation"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A] (a : A) (X : ℝ → A) (F : A)\n  (t : ℝ),\n  HasDerivAt X (a * X t - X t * a + F) t →\n    HasDerivAt (fun s => NormedSpace.exp (s • -a) * X s * NormedSpace.exp (s • a))\n      (NormedSpace.exp (t • -a) * F * NormedSpace.exp (t • a)) t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "hasDerivAt_exp_conjugate_of_forced_commutator",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
+    "externalAxioms": [],
+    "docString": "In the interaction picture, a forced commutator equation loses its\nhomogeneous commutator term.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

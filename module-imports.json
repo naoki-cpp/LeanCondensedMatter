@@ -152,7 +152,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/ExponentialConjugation.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.FinsuppIntegral",
@@ -6751,6 +6751,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.Dynamics",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Dynamics.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Disorder.Moments"
       ],
