@@ -171,11 +171,11 @@ reciprocity, and bulk/device limits require additional model-specific hypotheses
 grid with two spin modes per sampled momentum**, then constructs the finite fermionic
 Fock Hamiltonian **directly** via `boundedOneBodyOperator`, without a
 fictitious real-space hopping adapter. The shared finite-Fock
-`Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit` proves self-adjointness
+`Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` proves self-adjointness
 for Hermitian coefficient matrices with arbitrary mode assignments; summing these blocks is used by
 `boundedFiniteMomentumBlockOneBody_selfAdjoint` and
 `finiteRashbaMomentumFockHamiltonian_selfAdjoint`. The related
-`Lattice.isSelfAdjoint_sum_boundedDgammaMatrixUnit` also replaces the
+`Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
 older, repeated proof in `Validation.TwoSiteOrbitalResponse`.
 Its mixed response channel uses the bounded lift of the symmetric velocity/spin product
 and a signed charge velocity source `dΓ(q v_j)`. An observable-variation/contact operator is an
