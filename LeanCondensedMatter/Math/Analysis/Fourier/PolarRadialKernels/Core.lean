@@ -396,8 +396,6 @@ theorem integral_polarFourierRadialPhase_mul_cos_mul_sin_zero (z : ℝ) :
   push_cast
   ring
 
-set_option maxHeartbeats 800000 in
--- Repeated interval-integrability side conditions exceed the default budget in Lean 4.36.
 /-- Phase-weighted full-angle integration of the canonical constant/first/second harmonic
 decomposition. The first-sine and mixed-second channels vanish on the radial axis. -/
 theorem integral_polarFourierRadialPhase_harmonicCoefficients
@@ -421,9 +419,28 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
       congr 1
       simp only [AngularHarmonicCoefficients.eval, smul_eq_mul]
       simp_rw [mul_add, ← mul_assoc]
-      repeat' rw [intervalIntegral.integral_add
-        (by apply Continuous.intervalIntegrable; unfold polarFourierRadialPhase; fun_prop)
-        (by apply Continuous.intervalIntegrable; unfold polarFourierRadialPhase; fun_prop)]
+      have hphase : Continuous (polarFourierRadialPhase z) := by
+        unfold polarFourierRadialPhase
+        fun_prop
+      have hc : Continuous (fun θ : ℝ => (Real.cos θ : ℂ)) :=
+        Complex.continuous_ofReal.comp Real.continuous_cos
+      have hs : Continuous (fun θ : ℝ => (Real.sin θ : ℂ)) :=
+        Complex.continuous_ofReal.comp Real.continuous_sin
+      have h0 := hphase.mul continuous_const (g := fun _ => coefficients.constant)
+      have h1 := (hphase.mul hc).mul continuous_const
+        (g := fun _ => coefficients.firstCosine)
+      have h2 := (hphase.mul hs).mul continuous_const
+        (g := fun _ => coefficients.firstSine)
+      have h3 := (hphase.mul ((hc.pow 2).sub (hs.pow 2))).mul continuous_const
+        (g := fun _ => coefficients.secondCosine)
+      have h4 := (hphase.mul (hc.mul hs)).mul continuous_const
+        (g := fun _ => coefficients.secondMixed)
+      rw [intervalIntegral.integral_add (((h0.add h1).add h2).add h3).intervalIntegrable
+          h4.intervalIntegrable,
+        intervalIntegral.integral_add ((h0.add h1).add h2).intervalIntegrable
+          h3.intervalIntegrable,
+        intervalIntegral.integral_add (h0.add h1).intervalIntegrable h2.intervalIntegrable,
+        intervalIntegral.integral_add h0.intervalIntegrable h1.intervalIntegrable]
       simp only [intervalIntegral.integral_mul_const]
       simp_rw [mul_assoc]
       simp only [integral_polarFourierRadialPhase_mul_sin_zero,
