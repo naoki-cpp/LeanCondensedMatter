@@ -44132,6 +44132,120 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {A : Type u_1} [inst : NormedAddCommGroup A] [inst_1 : NormedSpace ℂ A] [inst_2 : MulOneClass A]\n  (f : NormalizedFunctional A) (a : A), connectedCorrelation (⇑f.toContinuousLinearMap) 1 a = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormalizedFunctional.connectedCorrelation_one_left",
+    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {A : Type u_1} [inst : NormedAddCommGroup A] [inst_1 : NormedSpace ℂ A] [inst_2 : MulOneClass A]\n  (f : NormalizedFunctional A) (a : A), connectedCorrelation (⇑f.toContinuousLinearMap) a 1 = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormalizedFunctional.connectedCorrelation_one_right",
+    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] [inst_2 : One V]\n  [inst_3 : NormedAddCommGroup W] [inst_4 : NormedSpace ℂ W] [inst_5 : One W] (f : NormalizedFunctional W)\n  (Φ : V →L[ℂ] W) (hΦ : Φ 1 = 1) (v : V), (f.pullback Φ hΦ).toContinuousLinearMap v = f.toContinuousLinearMap (Φ v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormalizedFunctional.pullback_apply",
+    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} {E : Type u_2} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup E] [inst_2 : NormedSpace ℝ E]\n  [inst_3 : NormedSpace 𝕜 E] [IsScalarTower ℝ 𝕜 E] (c : 𝕜) (f : ℝ → E),\n  (∀ (t : ℝ), HasDerivAt f (c • f t) t) → ∀ (t : ℝ), f t = NormedSpace.exp (t • c) • f 0",
     "standardAxioms": [
@@ -56293,7 +56407,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  {expectation : QuantumTheory.LinearResponse.NormalizedFunctional H} {A B : H →L[ℂ] H} {ω η : ℝ},\n  QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω η →\n    MeasureTheory.Integrable\n      (QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)\n      MeasureTheory.volume",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {expectation : NormalizedFunctional (H →L[ℂ] H)}\n  {A B : H →L[ℂ] H} {ω η : ℝ},\n  QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω η →\n    MeasureTheory.Integrable\n      (QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)\n      MeasureTheory.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56339,7 +56453,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {expectation : QuantumTheory.LinearResponse.NormalizedFunctional H},\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t : ℝ),\n      expectation.toContinuousLinearMap (A * (QuantumTheory.LinearResponse.heisenbergEvolution U (-t)) B) =\n        expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A * B)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {expectation : NormalizedFunctional (H →L[ℂ] H)},\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t : ℝ),\n      expectation.toContinuousLinearMap (A * (QuantumTheory.LinearResponse.heisenbergEvolution U (-t)) B) =\n        expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A * B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56606,121 +56720,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A : H →L[ℂ] H),\n  connectedCorrelation (⇑expectation.toContinuousLinearMap) 1 A = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.NormalizedFunctional.connectedCorrelation_one_left",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
-    "externalAxioms": [],
-    "docString": "The connected correlation with the identity in the first slot vanishes for a normalized\nfunctional.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A : H →L[ℂ] H),\n  connectedCorrelation (⇑expectation.toContinuousLinearMap) A 1 = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.NormalizedFunctional.connectedCorrelation_one_right",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
-    "externalAxioms": [],
-    "docString": "The connected correlation with the identity in the second slot vanishes for a normalized\nfunctional.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {K : Type u_2} [inst_3 : NormedAddCommGroup K] [inst_4 : InnerProductSpace ℂ K] [inst_5 : CompleteSpace K]\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional K) (Φ : (H →L[ℂ] H) →L[ℂ] K →L[ℂ] K) (hΦ : Φ 1 = 1)\n  (A : H →L[ℂ] H), (expectation.pullback Φ hΦ).toContinuousLinearMap A = expectation.toContinuousLinearMap (Φ A)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.NormalizedFunctional.pullback_apply",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (variation : I → J → H →L[ℂ] H) (p : I ≃ I) (q : J ≃ J),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = measured (p i)) →\n          (∀ (j : J), Φ (source j) = source (q j)) →\n            (∀ (i : I) (j : J), Φ (variation i j) = variation (p i) (q j)) →\n              ∀ (i : I) (j : J) (f : ℝ → ℝ) (t : ℝ),\n                { measured := measured (p i), source := source (q j),\n                        observableVariation := variation (p i) (q j) }.causalResponse\n                    U hbar expectation f t =\n                  { measured := measured i, source := source j, observableVariation := variation i j }.causalResponse U\n                    hbar expectation f t",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (variation : I → J → H →L[ℂ] H) (p : I ≃ I) (q : J ≃ J),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = measured (p i)) →\n          (∀ (j : J), Φ (source j) = source (q j)) →\n            (∀ (i : I) (j : J), Φ (variation i j) = variation (p i) (q j)) →\n              ∀ (i : I) (j : J) (f : ℝ → ℝ) (t : ℝ),\n                { measured := measured (p i), source := source (q j),\n                        observableVariation := variation (p i) (q j) }.causalResponse\n                    U hbar expectation f t =\n                  { measured := measured i, source := source j, observableVariation := variation i j }.causalResponse U\n                    hbar expectation f t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56760,7 +56760,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H)\n  (variation : I → J → H →L[ℂ] H) (R : I → I → ℂ) (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : J), Φ (source j) = ∑ l, S j l • source l) →\n            (∀ (i : I) (j : J), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              ∀ (i : I) (j : J) (f : ℝ → ℝ) (t : ℝ),\n                { measured := ∑ k, R i k • measured k, source := ∑ l, S j l • source l,\n                        observableVariation := ∑ k, ∑ l, (R i k * S j l) • variation k l }.causalResponse\n                    U hbar expectation f t =\n                  { measured := measured i, source := source j, observableVariation := variation i j }.causalResponse U\n                    hbar expectation f t",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H)\n  (variation : I → J → H →L[ℂ] H) (R : I → I → ℂ) (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : J), Φ (source j) = ∑ l, S j l • source l) →\n            (∀ (i : I) (j : J), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              ∀ (i : I) (j : J) (f : ℝ → ℝ) (t : ℝ),\n                { measured := ∑ k, R i k • measured k, source := ∑ l, S j l • source l,\n                        observableVariation := ∑ k, ∑ l, (R i k * S j l) • variation k l }.causalResponse\n                    U hbar expectation f t =\n                  { measured := measured i, source := source j, observableVariation := variation i j }.causalResponse U\n                    hbar expectation f t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56800,7 +56800,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (f : ℝ → ℝ) (t : ℝ),\n          { measured := Φ channel.measured, source := Φ channel.source,\n                  observableVariation := Φ channel.observableVariation }.causalResponse\n              U hbar expectation f t =\n            channel.causalResponse U hbar expectation f t",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (f : ℝ → ℝ) (t : ℝ),\n          { measured := Φ channel.measured, source := Φ channel.source,\n                  observableVariation := Φ channel.observableVariation }.causalResponse\n              U hbar expectation f t =\n            channel.causalResponse U hbar expectation f t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56847,7 +56847,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (ω η : ℝ) {T : ℝ},\n      0 ≤ T →\n        channel.finiteTimeAdiabaticResponse U hbar expectation ω η T =\n          QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform\n              (fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation channel.measured channel.source\n                  τ 0)\n              ω η T +\n            expectation.toContinuousLinearMap channel.observableVariation",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (ω η : ℝ) {T : ℝ},\n      0 ≤ T →\n        channel.finiteTimeAdiabaticResponse U hbar expectation ω η T =\n          QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform\n              (fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation channel.measured channel.source\n                  τ 0)\n              ω η T +\n            expectation.toContinuousLinearMap channel.observableVariation",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56893,7 +56893,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {G : Type u_2} {I : Type u_3} {J : Type u_4} [inst_3 : Group G]\n  [inst_4 : Fintype I] [inst_5 : Fintype J] [inst_6 : DecidableEq I] [inst_7 : DecidableEq J]\n  (ρin : Representation ℂ G (J → ℂ)) (ρout : Representation ℂ G (I → ℂ)) (symmetry : G → (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (variation : I → J → H →L[ℂ] H),\n  (∀ (g : G) (t : ℝ), (symmetry g) ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (g : G) (A : H →L[ℂ] H),\n          expectation.toContinuousLinearMap ((symmetry g) A) = expectation.toContinuousLinearMap A) →\n        (∀ (g : G) (i : I), (symmetry g) (measured i) = ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k) →\n          (∀ (g : G) (j : J), (symmetry g) (source j) = ∑ l, LinearMap.toMatrix' (ρin g⁻¹) l j • source l) →\n            (∀ (g : G) (i : I) (j : J),\n                (symmetry g) (variation i j) =\n                  ∑ k, ∑ l, (LinearMap.toMatrix' (ρout g) i k * LinearMap.toMatrix' (ρin g⁻¹) l j) • variation k l) →\n              ∀ (ω η T : ℝ),\n                (∀ (k : I) (l : J),\n                    IntervalIntegrable\n                      (fun s =>\n                        QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                          QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l)\n                            T s)\n                      MeasureTheory.volume 0 T) →\n                  ∃ F,\n                    F.toLinearMap =\n                      Matrix.toLin' fun i j =>\n                        { measured := measured i, source := source j,\n                              observableVariation := variation i j }.finiteTimeAdiabaticResponse\n                          U hbar expectation ω η T",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {G : Type u_2} {I : Type u_3} {J : Type u_4} [inst_3 : Group G]\n  [inst_4 : Fintype I] [inst_5 : Fintype J] [inst_6 : DecidableEq I] [inst_7 : DecidableEq J]\n  (ρin : Representation ℂ G (J → ℂ)) (ρout : Representation ℂ G (I → ℂ)) (symmetry : G → (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (variation : I → J → H →L[ℂ] H),\n  (∀ (g : G) (t : ℝ), (symmetry g) ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (g : G) (A : H →L[ℂ] H),\n          expectation.toContinuousLinearMap ((symmetry g) A) = expectation.toContinuousLinearMap A) →\n        (∀ (g : G) (i : I), (symmetry g) (measured i) = ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k) →\n          (∀ (g : G) (j : J), (symmetry g) (source j) = ∑ l, LinearMap.toMatrix' (ρin g⁻¹) l j • source l) →\n            (∀ (g : G) (i : I) (j : J),\n                (symmetry g) (variation i j) =\n                  ∑ k, ∑ l, (LinearMap.toMatrix' (ρout g) i k * LinearMap.toMatrix' (ρin g⁻¹) l j) • variation k l) →\n              ∀ (ω η T : ℝ),\n                (∀ (k : I) (l : J),\n                    IntervalIntegrable\n                      (fun s =>\n                        QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                          QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l)\n                            T s)\n                      MeasureTheory.volume 0 T) →\n                  ∃ F,\n                    F.toLinearMap =\n                      Matrix.toLin' fun i j =>\n                        { measured := measured i, source := source j,\n                              observableVariation := variation i j }.finiteTimeAdiabaticResponse\n                          U hbar expectation ω η T",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56937,7 +56937,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (measured source : H →L[ℂ] H) (ω η T : ℝ),\n  (QuantumTheory.LinearResponse.ResponseChannel.fixed measured source).finiteTimeAdiabaticResponse U hbar expectation ω\n      η T =\n    ∫ (s : ℝ) in 0..T,\n      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation measured source T s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (measured source : H →L[ℂ] H) (ω η T : ℝ),\n  (QuantumTheory.LinearResponse.ResponseChannel.fixed measured source).finiteTimeAdiabaticResponse U hbar expectation ω\n      η T =\n    ∫ (s : ℝ) in 0..T,\n      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation measured source T s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56977,7 +56977,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H)\n  (variation : I → J → H →L[ℂ] H) (R : I → I → ℂ) (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : J), Φ (source j) = ∑ l, S j l • source l) →\n            (∀ (i : I) (j : J), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              ∀ (ω η T : ℝ),\n                (∀ (k : I) (l : J),\n                    IntervalIntegrable\n                      (fun s =>\n                        QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                          QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l)\n                            T s)\n                      MeasureTheory.volume 0 T) →\n                  ∀ (i : I) (j : J),\n                    ∑ k,\n                        ∑ l,\n                          R i k * S j l *\n                            { measured := measured k, source := source l,\n                                  observableVariation := variation k l }.finiteTimeAdiabaticResponse\n                              U hbar expectation ω η T =\n                      { measured := measured i, source := source j,\n                            observableVariation := variation i j }.finiteTimeAdiabaticResponse\n                        U hbar expectation ω η T",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H)\n  (variation : I → J → H →L[ℂ] H) (R : I → I → ℂ) (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : J), Φ (source j) = ∑ l, S j l • source l) →\n            (∀ (i : I) (j : J), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              ∀ (ω η T : ℝ),\n                (∀ (k : I) (l : J),\n                    IntervalIntegrable\n                      (fun s =>\n                        QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                          QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l)\n                            T s)\n                      MeasureTheory.volume 0 T) →\n                  ∀ (i : I) (j : J),\n                    ∑ k,\n                        ∑ l,\n                          R i k * S j l *\n                            { measured := measured k, source := source l,\n                                  observableVariation := variation k l }.finiteTimeAdiabaticResponse\n                              U hbar expectation ω η T =\n                      { measured := measured i, source := source j,\n                            observableVariation := variation i j }.finiteTimeAdiabaticResponse\n                        U hbar expectation ω η T",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57024,7 +57024,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H),\n      channel.measured = (Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, D⁆ →\n        channel.observableVariation = (Complex.I / ↑system.hbar) • ⁅-channel.source, D⁆ →\n          ∀ (ω η : ℝ) {T : ℝ},\n            0 ≤ T →\n              have K := fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source τ\n                  0;\n              channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n                  expectation ω η T =\n                QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η T * K T -\n                  (Complex.I * ↑ω - ↑η) * QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform K ω η T",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H),\n      channel.measured = (Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, D⁆ →\n        channel.observableVariation = (Complex.I / ↑system.hbar) • ⁅-channel.source, D⁆ →\n          ∀ (ω η : ℝ) {T : ℝ},\n            0 ≤ T →\n              have K := fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source τ\n                  0;\n              channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n                  expectation ω η T =\n                QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η T * K T -\n                  (Complex.I * ↑ω - ↑η) * QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform K ω η T",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57075,7 +57075,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (measured source : H →L[ℂ] H) (f : ℝ → ℝ) (t : ℝ),\n  (QuantumTheory.LinearResponse.ResponseChannel.fixed measured source).causalResponse U hbar expectation f t =\n    ∫ (s : ℝ) in 0..t,\n      ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation measured source t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (measured source : H →L[ℂ] H) (f : ℝ → ℝ) (t : ℝ),\n  (QuantumTheory.LinearResponse.ResponseChannel.fixed measured source).causalResponse U hbar expectation f t =\n    ∫ (s : ℝ) in 0..t,\n      ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation measured source t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57113,7 +57113,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H)\n  (measured source : H →L[ℂ] H) (t : ℝ),\n  (QuantumTheory.LinearResponse.ResponseChannel.fixed measured source).contactExpectation U expectation t = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (measured source : H →L[ℂ] H) (t : ℝ),\n  (QuantumTheory.LinearResponse.ResponseChannel.fixed measured source).contactExpectation U expectation t = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57155,7 +57155,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (f : ℝ → ℝ),\n  IsSelfAdjoint channel.source →\n    ∀ {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  QuantumTheory.LinearResponse.affinePerturbedExpectation U hbar expectation\n                    (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) channel.measured\n                    channel.observableVariation lam t)\n                (channel.causalResponse U hbar expectation f t) 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)) (f : ℝ → ℝ),\n  IsSelfAdjoint channel.source →\n    ∀ {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  QuantumTheory.LinearResponse.affinePerturbedExpectation U hbar expectation\n                    (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) channel.measured\n                    channel.observableVariation lam t)\n                (channel.causalResponse U hbar expectation f t) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57198,7 +57198,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (ω η : ℝ),\n      0 < η →\n        QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n          (channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n            expectation ω η)\n          (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n            expectation ω η)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (ω η : ℝ),\n      0 < η →\n        QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n          (channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n            expectation ω η)\n          (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n            expectation ω η)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57241,7 +57241,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (ω η : ℝ),\n      QuantumTheory.LinearResponse.AdiabaticLagIntegrable\n          (fun τ =>\n            QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation channel.measured channel.source τ\n              0)\n          ω η →\n        QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n          (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)\n          (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (ω η : ℝ),\n      QuantumTheory.LinearResponse.AdiabaticLagIntegrable\n          (fun τ =>\n            QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation channel.measured channel.source τ\n              0)\n          ω η →\n        QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n          (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)\n          (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57288,7 +57288,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (ω η : ℝ),\n      0 < η →\n        Measurable\n            (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation channel.measured\n              channel.source) →\n          QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n            (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)\n            (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (ω η : ℝ),\n      0 < η →\n        Measurable\n            (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation channel.measured\n              channel.source) →\n          QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n            (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)\n            (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57335,7 +57335,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H) (ω η : ℝ),\n      0 < η →\n        (∀ (T : ℝ),\n            0 ≤ T →\n              have K := fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source τ\n                  0;\n              channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n                  expectation ω η T =\n                QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η T * K T -\n                  (Complex.I * ↑ω - ↑η) * QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform K ω η T) →\n          channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η =\n            -(Complex.I * ↑ω - ↑η) *\n              QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source ω η",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H) (ω η : ℝ),\n      0 < η →\n        (∀ (T : ℝ),\n            0 ≤ T →\n              have K := fun τ =>\n                QuantumTheory.LinearResponse.commutatorSusceptibility\n                  (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source τ\n                  0;\n              channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n                  expectation ω η T =\n                QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η T * K T -\n                  (Complex.I * ↑ω - ↑η) * QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform K ω η T) →\n          channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η =\n            -(Complex.I * ↑ω - ↑η) *\n              QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source ω η",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57384,7 +57384,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H),\n      channel.measured = (Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, D⁆ →\n        channel.observableVariation = (Complex.I / ↑system.hbar) • ⁅-channel.source, D⁆ →\n          ∀ (ω η : ℝ),\n            0 < η →\n              channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                  system.hbar expectation ω η =\n                -(Complex.I * ↑ω - ↑η) *\n                  QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source ω\n                    η",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D : H →L[ℂ] H),\n      channel.measured = (Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, D⁆ →\n        channel.observableVariation = (Complex.I / ↑system.hbar) • ⁅-channel.source, D⁆ →\n          ∀ (ω η : ℝ),\n            0 < η →\n              channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                  system.hbar expectation ω η =\n                -(Complex.I * ↑ω - ↑η) *\n                  QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D channel.source ω\n                    η",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57573,7 +57573,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (η : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η =\n    ∫ (τ : ℝ),\n      Complex.exp (-↑η * ↑τ) * QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (η : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η =\n    ∫ (τ : ℝ),\n      Complex.exp (-↑η * ↑τ) * QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57779,7 +57779,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω η : ℝ) {τ : ℝ},\n  τ < 0 → QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η : ℝ) {τ : ℝ},\n  τ < 0 → QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57823,7 +57823,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (η τ : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ =\n    Complex.exp (-↑η * ↑τ) * QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (η τ : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ =\n    Complex.exp (-↑η * ↑τ) * QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57863,7 +57863,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω τ : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ =\n    QuantumTheory.LinearResponse.frequencySusceptibilityIntegrand U hbar expectation A B ω τ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω τ : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ =\n    QuantumTheory.LinearResponse.frequencySusceptibilityIntegrand U hbar expectation A B ω τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57907,7 +57907,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    Measurable (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B) →\n      QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω η",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    Measurable (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B) →\n      QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω η",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57959,7 +57959,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    QuantumTheory.LinearResponse.AdiabaticLagIntegrable\n      (fun τ =>\n        QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n          system.hbar expectation A B τ 0)\n      ω η",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    QuantumTheory.LinearResponse.AdiabaticLagIntegrable\n      (fun τ =>\n        QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n          system.hbar expectation A B τ 0)\n      ω η",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58177,7 +58177,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n      QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s =\n        QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B (t - s) 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n      QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s =\n        QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B (t - s) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58222,7 +58222,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n          QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation (Φ A) (Φ B) t s =\n            QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n          QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation (Φ A) (Φ B) t s =\n            QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58493,7 +58493,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H),\n  (Continuous fun τ => (QuantumTheory.LinearResponse.heisenbergEvolution U τ) A) →\n    Continuous fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H),\n  (Continuous fun τ => (QuantumTheory.LinearResponse.heisenbergEvolution U τ) A) →\n    Continuous fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59172,7 +59172,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n  IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t →\n    expectation.toContinuousLinearMap\n        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n          QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆ =\n      -(Complex.I / ↑hbar) •\n        ∫ (s : ℝ) in 0..t,\n          expectation.toContinuousLinearMap\n            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n              QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n  IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t →\n    expectation.toContinuousLinearMap\n        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n          QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆ =\n      -(Complex.I / ↑hbar) •\n        ∫ (s : ℝ) in 0..t,\n          expectation.toContinuousLinearMap\n            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n              QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59302,7 +59302,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (variation : I → J → H →L[ℂ] H) (R : I → I → ℂ) (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I) (j : J), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n          ∀ (i : I) (j : J) (t : ℝ),\n            ∑ k,\n                ∑ l,\n                  R i k * S j l *\n                    expectation.toContinuousLinearMap\n                      ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (variation k l)) =\n              expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (variation i j))",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (variation : I → J → H →L[ℂ] H) (R : I → I → ℂ) (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I) (j : J), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n          ∀ (i : I) (j : J) (t : ℝ),\n            ∑ k,\n                ∑ l,\n                  R i k * S j l *\n                    expectation.toContinuousLinearMap\n                      ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (variation k l)) =\n              expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (variation i j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59346,7 +59346,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (C : H →L[ℂ] H) (t : ℝ),\n          expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (Φ C)) =\n            expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) C)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (C : H →L[ℂ] H) (t : ℝ),\n          expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (Φ C)) =\n            expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) C)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59742,7 +59742,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] {Test : Type u_3} {OneForm : Type u_4}\n  [inst_5 : AddCommGroup Test] [inst_6 : _root_.Module ℂ Test] [inst_7 : AddCommGroup OneForm]\n  [inst_8 : _root_.Module ℂ OneForm] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (source : H →L[ℂ] H)\n  (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A) (velocity m : A) (N : OneForm →ₗ[ℂ] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    ∀ (t s : ℝ),\n      QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source Φ t s =\n        QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n              (ConservationLaw.symmetrizedCurrentFlux velocity m N) t s ∘ₗ\n            d +\n          QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n              (ConservationLaw.localizationCorrectionCurrentFlux velocity m N) t s ∘ₗ\n            d",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] {Test : Type u_3} {OneForm : Type u_4}\n  [inst_5 : AddCommGroup Test] [inst_6 : _root_.Module ℂ Test] [inst_7 : AddCommGroup OneForm]\n  [inst_8 : _root_.Module ℂ OneForm] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)\n  (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A) (velocity m : A) (N : OneForm →ₗ[ℂ] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    ∀ (t s : ℝ),\n      QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source Φ t s =\n        QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n              (ConservationLaw.symmetrizedCurrentFlux velocity m N) t s ∘ₗ\n            d +\n          QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n              (ConservationLaw.localizationCorrectionCurrentFlux velocity m N) t s ∘ₗ\n            d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59788,7 +59788,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] {Test : Type u_3} {OneForm : Type u_4}\n  [inst_5 : AddCommGroup Test] [inst_6 : _root_.Module ℂ Test] [inst_7 : AddCommGroup OneForm]\n  [inst_8 : _root_.Module ℂ OneForm] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (source : H →L[ℂ] H)\n  (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A) (velocity m : A) (N : OneForm →ₗ[ℂ] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    (∀ (α : OneForm), ⁅N α, m⁆ = 0) →\n      ∀ (t s : ℝ),\n        QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source Φ t s =\n          QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n              (ConservationLaw.symmetrizedCurrentFlux velocity m N) t s ∘ₗ\n            d",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] {Test : Type u_3} {OneForm : Type u_4}\n  [inst_5 : AddCommGroup Test] [inst_6 : _root_.Module ℂ Test] [inst_7 : AddCommGroup OneForm]\n  [inst_8 : _root_.Module ℂ OneForm] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)\n  (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A) (velocity m : A) (N : OneForm →ₗ[ℂ] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    (∀ (α : OneForm), ⁅N α, m⁆ = 0) →\n      ∀ (t s : ℝ),\n        QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source Φ t s =\n          QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n              (ConservationLaw.symmetrizedCurrentFlux velocity m N) t s ∘ₗ\n            d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59829,7 +59829,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] {Test : Type u_3} {OneForm : Type u_4}\n  [inst_5 : AddCommGroup Test] [inst_6 : _root_.Module ℂ Test] [inst_7 : AddCommGroup OneForm]\n  [inst_8 : _root_.Module ℂ OneForm] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (source : H →L[ℂ] H)\n  (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A) (velocity : A) (N : OneForm →ₗ[ℂ] A) (q : ℂ),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity (q • 1) N ∘ₗ d →\n    ∀ (t s : ℝ),\n      QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source Φ t s =\n        QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n            (ConservationLaw.symmetrizedCurrentFlux velocity (q • 1) N) t s ∘ₗ\n          d",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] {Test : Type u_3} {OneForm : Type u_4}\n  [inst_5 : AddCommGroup Test] [inst_6 : _root_.Module ℂ Test] [inst_7 : AddCommGroup OneForm]\n  [inst_8 : _root_.Module ℂ OneForm] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)\n  (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A) (velocity : A) (N : OneForm →ₗ[ℂ] A) (q : ℂ),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity (q • 1) N ∘ₗ d →\n    ∀ (t s : ℝ),\n      QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source Φ t s =\n        QuantumTheory.LinearResponse.fluxRetardedResponse U hbar realize expectation source\n            (ConservationLaw.symmetrizedCurrentFlux velocity (q • 1) N) t s ∘ₗ\n          d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60095,7 +60095,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H),\n  QuantumTheory.LinearResponse.frequencyDomainSusceptibility U hbar expectation A B 0 =\n    ∫ (τ : ℝ), QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H),\n  QuantumTheory.LinearResponse.frequencyDomainSusceptibility U hbar expectation A B 0 =\n    ∫ (τ : ℝ), QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60217,7 +60217,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω : ℝ) {τ : ℝ},\n  τ < 0 → QuantumTheory.LinearResponse.frequencySusceptibilityIntegrand U hbar expectation A B ω τ = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω : ℝ) {τ : ℝ},\n  τ < 0 → QuantumTheory.LinearResponse.frequencySusceptibilityIntegrand U hbar expectation A B ω τ = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60257,7 +60257,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (τ : ℝ),\n  QuantumTheory.LinearResponse.frequencySusceptibilityIntegrand U hbar expectation A B 0 τ =\n    QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (τ : ℝ),\n  QuantumTheory.LinearResponse.frequencySusceptibilityIntegrand U hbar expectation A B 0 τ =\n    QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60386,7 +60386,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A₀ A₁ : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam => QuantumTheory.LinearResponse.affinePerturbedExpectation U hbar expectation V A₀ A₁ lam t)\n                ((-(Complex.I / ↑hbar) •\n                    ∫ (s : ℝ) in 0..t,\n                      expectation.toContinuousLinearMap\n                        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A₀,\n                          QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆) +\n                  expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A₁))\n                0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A₀ A₁ : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam => QuantumTheory.LinearResponse.affinePerturbedExpectation U hbar expectation V A₀ A₁ lam t)\n                ((-(Complex.I / ↑hbar) •\n                    ∫ (s : ℝ) in 0..t,\n                      expectation.toContinuousLinearMap\n                        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A₀,\n                          QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆) +\n                  expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A₁))\n                0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60433,7 +60433,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (D B : H →L[ℂ] H) (t : ℝ),\n  HasDerivAt\n    (fun s =>\n      QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n        system.hbar expectation D B s 0)\n    (QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n      system.hbar expectation ((Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, D⁆) B t 0)\n    t",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (D B : H →L[ℂ] H) (t : ℝ),\n  HasDerivAt\n    (fun s =>\n      QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n        system.hbar expectation D B s 0)\n    (QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n      system.hbar expectation ((Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, D⁆) B t 0)\n    t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60564,7 +60564,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (f : ℝ → ℝ) {B : H →L[ℂ] H},\n  IsSelfAdjoint B →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation\n                      (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) lam t)\n                    A)\n                ((Complex.I / ↑hbar) •\n                  ∫ (s : ℝ) in 0..t,\n                    ↑(f s) *\n                      expectation.toContinuousLinearMap\n                        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                          (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆)\n                0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) {B : H →L[ℂ] H},\n  IsSelfAdjoint B →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation\n                      (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) lam t)\n                    A)\n                ((Complex.I / ↑hbar) •\n                  ∫ (s : ℝ) in 0..t,\n                    ↑(f s) *\n                      expectation.toContinuousLinearMap\n                        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                          (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆)\n                0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60610,7 +60610,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (f : ℝ → ℝ) {B : H →L[ℂ] H},\n  IsSelfAdjoint B →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation\n                      (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) lam t)\n                    A)\n                (∫ (s : ℝ) in 0..t,\n                  ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s)\n                0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) {B : H →L[ℂ] H},\n  IsSelfAdjoint B →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation\n                      (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) lam t)\n                    A)\n                (∫ (s : ℝ) in 0..t,\n                  ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s)\n                0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60700,7 +60700,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) {V : ℝ → H →L[ℂ] H} (A : H →L[ℂ] H) {β M t : ℝ},\n  0 ≤ M →\n    (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n      t ∈ Set.Icc 0 β →\n        HasDerivAt\n          (fun lam =>\n            (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A)\n          (expectation.toContinuousLinearMap\n            (star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) *\n                (QuantumTheory.LinearResponse.heisenbergEvolution U t) A +\n              (QuantumTheory.LinearResponse.heisenbergEvolution U t) A *\n                QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t))\n          0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H} (A : H →L[ℂ] H) {β M t : ℝ},\n  0 ≤ M →\n    (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n      t ∈ Set.Icc 0 β →\n        HasDerivAt\n          (fun lam =>\n            (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A)\n          (expectation.toContinuousLinearMap\n            (star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) *\n                (QuantumTheory.LinearResponse.heisenbergEvolution U t) A +\n              (QuantumTheory.LinearResponse.heisenbergEvolution U t) A *\n                QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t))\n          0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60748,7 +60748,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t)\n                    A)\n                (-(Complex.I / ↑hbar) •\n                  ∫ (s : ℝ) in 0..t,\n                    expectation.toContinuousLinearMap\n                      ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                        QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆)\n                0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t)\n                    A)\n                (-(Complex.I / ↑hbar) •\n                  ∫ (s : ℝ) in 0..t,\n                    expectation.toContinuousLinearMap\n                      ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                        QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆)\n                0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60795,7 +60795,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            HasDerivAt\n              (fun lam =>\n                (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A)\n              (expectation.toContinuousLinearMap\n                ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                  QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆)\n              0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            HasDerivAt\n              (fun lam =>\n                (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A)\n              (expectation.toContinuousLinearMap\n                ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                  QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆)\n              0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61534,7 +61534,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω η : ℝ),\n  QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform\n      (fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0) ω η =\n    QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility U hbar expectation A B ω η",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η : ℝ),\n  QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform\n      (fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0) ω η =\n    QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility U hbar expectation A B ω η",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61764,7 +61764,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (omega eta : ℝ),\n  ∫ (τ : ℝ), QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ =\n    ∫ (τ : ℝ) in Set.Ioi 0,\n      QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (omega eta : ℝ),\n  ∫ (τ : ℝ), QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ =\n    ∫ (τ : ℝ) in Set.Ioi 0,\n      QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61812,7 +61812,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω : ℝ),\n  ∫ (τ : ℝ), QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ =\n    QuantumTheory.LinearResponse.frequencyDomainSusceptibility U hbar expectation A B ω",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω : ℝ),\n  ∫ (τ : ℝ), QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ =\n    QuantumTheory.LinearResponse.frequencyDomainSusceptibility U hbar expectation A B ω",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61989,7 +61989,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω η T : ℝ),\n  0 ≤ T →\n    IntervalIntegrable\n      (fun s =>\n        QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n          QuantumTheory.LinearResponse.retardedSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            system.hbar expectation A B T s)\n      MeasureTheory.volume 0 T",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η T : ℝ),\n  0 ≤ T →\n    IntervalIntegrable\n      (fun s =>\n        QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n          QuantumTheory.LinearResponse.retardedSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            system.hbar expectation A B T s)\n      MeasureTheory.volume 0 T",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62491,7 +62491,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H),\n  (Measurable fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0) →\n    Measurable (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H),\n  (Measurable fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0) →\n    Measurable (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62539,7 +62539,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (t s : ℝ),\n  ‖QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s‖ ≤\n    ‖Complex.I / ↑hbar‖ * ‖expectation.toContinuousLinearMap‖ * (2 * ‖A‖ * ‖B‖)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (t s : ℝ),\n  ‖QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s‖ ≤\n    ‖Complex.I / ↑hbar‖ * ‖expectation.toContinuousLinearMap‖ * (2 * ‖A‖ * ‖B‖)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62811,7 +62811,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (τ : ℝ),\n  ‖QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ‖ ≤\n    QuantumTheory.LinearResponse.retardedTimeDifferenceKernelNormBound hbar expectation A B",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (τ : ℝ),\n  ‖QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ‖ ≤\n    QuantumTheory.LinearResponse.retardedTimeDifferenceKernelNormBound hbar expectation A B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63067,7 +63067,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (ω : ℝ),\n  ¬QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω : ℝ), ¬QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63265,7 +63265,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) {t s : ℝ},\n  s ≤ t →\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s =\n      QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) {t s : ℝ},\n  s ≤ t →\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s =\n      QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63311,7 +63311,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s =\n        QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B (t - s)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s =\n        QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B (t - s)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63351,7 +63351,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s =\n        if 0 ≤ t - s then QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B (t - s) 0 else 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s =\n        if 0 ≤ t - s then QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B (t - s) 0 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63397,7 +63397,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) {t s : ℝ},\n  t < s → QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) {t s : ℝ},\n  t < s → QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63439,7 +63439,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (p : I ≃ I) (q : J ≃ J),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = measured (p i)) →\n          (∀ (j : J), Φ (source j) = source (q j)) →\n            ∀ (i : I) (j : J) (t s : ℝ),\n              QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured (p i)) (source (q j)) t\n                  s =\n                QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured i) (source j) t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (p : I ≃ I) (q : J ≃ J),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = measured (p i)) →\n          (∀ (j : J), Φ (source j) = source (q j)) →\n            ∀ (i : I) (j : J) (t s : ℝ),\n              QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured (p i)) (source (q j)) t\n                  s =\n                QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured i) (source j) t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63479,7 +63479,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (R : I → I → ℂ)\n  (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : J), Φ (source j) = ∑ l, S j l • source l) →\n            ∀ (i : I) (j : J) (t s : ℝ),\n              ∑ k,\n                  ∑ l,\n                    R i k * S j l *\n                      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) t\n                        s =\n                QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured i) (source j) t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2} {J : Type u_3}\n  [inst_3 : Fintype I] [inst_4 : Fintype J] (measured : I → H →L[ℂ] H) (source : J → H →L[ℂ] H) (R : I → I → ℂ)\n  (S : J → J → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : J), Φ (source j) = ∑ l, S j l • source l) →\n            ∀ (i : I) (j : J) (t s : ℝ),\n              ∑ k,\n                  ∑ l,\n                    R i k * S j l *\n                      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) t\n                        s =\n                QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured i) (source j) t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63523,7 +63523,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (source : H →L[ℂ] H)\n  (h X m : A) (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) X) m)) source\n        t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize (LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) m))) source\n        t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H) (h X m : A)\n  (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) X) m)) source\n        t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize (LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) m))) source\n        t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63563,7 +63563,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (D B : H →L[ℂ] H) (factor : ℂ) (t : ℝ),\n  expectation.toContinuousLinearMap\n      ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (factor • (Complex.I / ↑hbar) • ⁅-B, D⁆)) =\n    factor * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation D B t t",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (D B : H →L[ℂ] H) (factor : ℂ) (t : ℝ),\n  expectation.toContinuousLinearMap\n      ((QuantumTheory.LinearResponse.heisenbergEvolution U t) (factor • (Complex.I / ↑hbar) • ⁅-B, D⁆)) =\n    factor * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation D B t t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63609,7 +63609,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n          QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (Φ A) (Φ B) t s =\n            QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        ∀ (A B : H →L[ℂ] H) (t s : ℝ),\n          QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (Φ A) (Φ B) t s =\n            QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63744,7 +63744,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) {τ : ℝ},\n  0 ≤ τ →\n    QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ =\n      QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) {τ : ℝ},\n  0 ≤ τ →\n    QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ =\n      QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63794,7 +63794,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) {τ : ℝ},\n  τ < 0 → QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ = 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) {τ : ℝ},\n  τ < 0 → QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B τ = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63923,7 +63923,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (f : ℝ → ℝ) (B A : H →L[ℂ] H) (t : ℝ),\n  -(Complex.I / ↑hbar) •\n      ∫ (s : ℝ) in 0..t,\n        expectation.toContinuousLinearMap\n          ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n            QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n              (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s⁆ =\n    (Complex.I / ↑hbar) •\n      ∫ (s : ℝ) in 0..t,\n        ↑(f s) *\n          expectation.toContinuousLinearMap\n            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n              (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) (B A : H →L[ℂ] H) (t : ℝ),\n  -(Complex.I / ↑hbar) •\n      ∫ (s : ℝ) in 0..t,\n        expectation.toContinuousLinearMap\n          ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n            QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n              (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s⁆ =\n    (Complex.I / ↑hbar) •\n      ∫ (s : ℝ) in 0..t,\n        ↑(f s) *\n          expectation.toContinuousLinearMap\n            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n              (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63969,7 +63969,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ},\n  0 ≤ t →\n    (Complex.I / ↑hbar) •\n        ∫ (s : ℝ) in 0..t,\n          ↑(f s) *\n            expectation.toContinuousLinearMap\n              ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆ =\n      ∫ (s : ℝ) in 0..t, ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ},\n  0 ≤ t →\n    (Complex.I / ↑hbar) •\n        ∫ (s : ℝ) in 0..t,\n          ↑(f s) *\n            expectation.toContinuousLinearMap\n              ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆ =\n      ∫ (s : ℝ) in 0..t, ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64378,7 +64378,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (omega eta : ℝ),\n  MeasureTheory.Integrable\n      (QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)\n      MeasureTheory.volume →\n    Filter.Tendsto\n      (fun T =>\n        QuantumTheory.LinearResponse.finiteTimeAdiabaticFrequencyDomainSusceptibility U hbar expectation A B omega eta\n          T)\n      Filter.atTop\n      (nhds (QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility U hbar expectation A B omega eta))",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (omega eta : ℝ),\n  MeasureTheory.Integrable\n      (QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)\n      MeasureTheory.volume →\n    Filter.Tendsto\n      (fun T =>\n        QuantumTheory.LinearResponse.finiteTimeAdiabaticFrequencyDomainSusceptibility U hbar expectation A B omega eta\n          T)\n      Filter.atTop\n      (nhds (QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility U hbar expectation A B omega eta))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64735,7 +64735,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (lam t : ℝ),\n  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A =\n    expectation.toContinuousLinearMap (QuantumTheory.LinearResponse.timeDependentPerturbedObservable U hbar V A lam t)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (lam t : ℝ),\n  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A =\n    expectation.toContinuousLinearMap (QuantumTheory.LinearResponse.timeDependentPerturbedObservable U hbar V A lam t)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64787,7 +64787,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t) A =\n    expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t) A =\n    expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64828,7 +64828,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n      (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t) A =\n        expectation.toContinuousLinearMap A",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n      (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t) A =\n        expectation.toContinuousLinearMap A",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64869,7 +64869,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) {V : ℝ → H →L[ℂ] H}\n  (hVself : ∀ (s : ℝ), IsSelfAdjoint (V s)) (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)\n  (hVcont : Continuous (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V))\n  (hVbound : ∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M)\n  (ht : t ∈ Set.Icc 0 β) (A : H →L[ℂ] H),\n  (QuantumTheory.LinearResponse.timeDependentPerturbedNormalizedFunctional U hbar expectation hVself lam hβ hM hVcont\n          hVbound ht).toContinuousLinearMap\n      A =\n    expectation.toContinuousLinearMap (QuantumTheory.LinearResponse.timeDependentPerturbedObservable U hbar V A lam t)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H} (hVself : ∀ (s : ℝ), IsSelfAdjoint (V s)) (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)\n  (hVcont : Continuous (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V))\n  (hVbound : ∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M)\n  (ht : t ∈ Set.Icc 0 β) (A : H →L[ℂ] H),\n  (QuantumTheory.LinearResponse.timeDependentPerturbedNormalizedFunctional U hbar expectation hVself lam hβ hM hVcont\n          hVbound ht).toContinuousLinearMap\n      A =\n    expectation.toContinuousLinearMap (QuantumTheory.LinearResponse.timeDependentPerturbedObservable U hbar V A lam t)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92541,7 +92541,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (hparams : params.IsRegular) (spinScale : ℝ)\n  (measured source : Fin 2) (expectation : QuantumTheory.LinearResponse.NormalizedFunctional (EuclideanSpace ℂ (Fin 2)))\n  (t s : ℝ),\n  (QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel params spinScale\n          (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z) measured source 0 0).retardedKernel\n      (QuantumTheory.LinearResponse.freePropagatorGroup\n        (QuantumTheory.Models.RashbaExchange.rashbaPointFreeSystem params 0 0 hparams))\n      params.hbar expectation t s =\n    0",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (hparams : params.IsRegular) (spinScale : ℝ)\n  (measured source : Fin 2)\n  (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))) (t s : ℝ),\n  (QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel params spinScale\n          (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z) measured source 0 0).retardedKernel\n      (QuantumTheory.LinearResponse.freePropagatorGroup\n        (QuantumTheory.Models.RashbaExchange.rashbaPointFreeSystem params 0 0 hparams))\n      params.hbar expectation t s =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95294,7 +95294,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (expectation : Ω → QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    ((ensemble.average fun ω => (expectation ω).toContinuousLinearMap (A * B)) -\n        (ensemble.average fun ω => (expectation ω).toContinuousLinearMap A) *\n          ensemble.average fun ω => (expectation ω).toContinuousLinearMap B) -\n      ((ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B) -\n        (ensemble.average fun ω => (expectation ω).toContinuousLinearMap A) *\n          ensemble.average fun ω => (expectation ω).toContinuousLinearMap B)",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    ((ensemble.average fun ω => (expectation ω).toContinuousLinearMap (A * B)) -\n        (ensemble.average fun ω => (expectation ω).toContinuousLinearMap A) *\n          ensemble.average fun ω => (expectation ω).toContinuousLinearMap B) -\n      ((ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B) -\n        (ensemble.average fun ω => (expectation ω).toContinuousLinearMap A) *\n          ensemble.average fun ω => (expectation ω).toContinuousLinearMap B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95334,7 +95334,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (expectation : Ω → QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    (ensemble.average fun ω => (expectation ω).toContinuousLinearMap (A * B)) -\n      ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    (ensemble.average fun ω => (expectation ω).toContinuousLinearMap (A * B)) -\n      ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95378,7 +95378,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] {α : Type u_3} [inst_4 : Fintype α]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (expectation : Ω → QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (coefficient : α → ℂ)\n  (fourLeg : Ω → α → ℂ),\n  (∀ (ω : Ω), (expectation ω).toContinuousLinearMap (A * B) = ∑ a, coefficient a * fourLeg ω a) →\n    ensemble.averagedConnectedCorrelation expectation A B =\n      (∑ a, coefficient a * ensemble.average fun ω => fourLeg ω a) -\n        ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] {α : Type u_3} [inst_4 : Fintype α]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (coefficient : α → ℂ) (fourLeg : Ω → α → ℂ),\n  (∀ (ω : Ω), (expectation ω).toContinuousLinearMap (A * B) = ∑ a, coefficient a * fourLeg ω a) →\n    ensemble.averagedConnectedCorrelation expectation A B =\n      (∑ a, coefficient a * ensemble.average fun ω => fourLeg ω a) -\n        ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100322,7 +100322,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (volume : QuantumTheory.Transport.PositiveVolume) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D B : H →L[ℂ] H) (ω η : ℝ),\n      0 < η →\n        QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            ((QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian) D B\n                  1).infiniteTimeAdiabaticResponse\n              (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation ω η) =\n          -QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D B ω η /\n            ↑volume.volume",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (volume : QuantumTheory.Transport.PositiveVolume) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (D B : H →L[ℂ] H) (ω η : ℝ),\n      0 < η →\n        QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            ((QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian) D B\n                  1).infiniteTimeAdiabaticResponse\n              (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation ω η) =\n          -QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility\n                (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar expectation D B ω η /\n            ↑volume.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101041,7 +101041,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {G : Type u_2} {I : Type u_3} [inst_3 : Group G] [inst_4 : Fintype I]\n  [inst_5 : DecidableEq I] (ρin ρout : Representation ℂ G (I → ℂ)) (symmetry : G → (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (measured source : I → H →L[ℂ] H) (variation : I → I → H →L[ℂ] H),\n  (∀ (g : G) (t : ℝ), (symmetry g) ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η T : ℝ)\n      (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (g : G) (A : H →L[ℂ] H),\n          expectation.toContinuousLinearMap ((symmetry g) A) = expectation.toContinuousLinearMap A) →\n        (∀ (g : G) (i : I), (symmetry g) (measured i) = ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k) →\n          (∀ (g : G) (j : I), (symmetry g) (source j) = ∑ l, LinearMap.toMatrix' (ρin g⁻¹) l j • source l) →\n            (∀ (g : G) (i j : I),\n                (symmetry g) (variation i j) =\n                  ∑ k, ∑ l, (LinearMap.toMatrix' (ρout g) i k * LinearMap.toMatrix' (ρin g⁻¹) l j) • variation k l) →\n              (∀ (k l : I),\n                  IntervalIntegrable\n                    (fun s =>\n                      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) T\n                          s)\n                    MeasureTheory.volume 0 T) →\n                ∃ F,\n                  F.toLinearMap =\n                    Matrix.toLin'\n                      (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source variation\n                          volume hbar ω η T expectation).component",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {G : Type u_2} {I : Type u_3} [inst_3 : Group G] [inst_4 : Fintype I]\n  [inst_5 : DecidableEq I] (ρin ρout : Representation ℂ G (I → ℂ)) (symmetry : G → (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H)\n  (measured source : I → H →L[ℂ] H) (variation : I → I → H →L[ℂ] H),\n  (∀ (g : G) (t : ℝ), (symmetry g) ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η T : ℝ)\n      (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (g : G) (A : H →L[ℂ] H),\n          expectation.toContinuousLinearMap ((symmetry g) A) = expectation.toContinuousLinearMap A) →\n        (∀ (g : G) (i : I), (symmetry g) (measured i) = ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k) →\n          (∀ (g : G) (j : I), (symmetry g) (source j) = ∑ l, LinearMap.toMatrix' (ρin g⁻¹) l j • source l) →\n            (∀ (g : G) (i j : I),\n                (symmetry g) (variation i j) =\n                  ∑ k, ∑ l, (LinearMap.toMatrix' (ρout g) i k * LinearMap.toMatrix' (ρin g⁻¹) l j) • variation k l) →\n              (∀ (k l : I),\n                  IntervalIntegrable\n                    (fun s =>\n                      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) T\n                          s)\n                    MeasureTheory.volume 0 T) →\n                ∃ F,\n                  F.toLinearMap =\n                    Matrix.toLin'\n                      (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source variation\n                          volume hbar ω η T expectation).component",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101081,7 +101081,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2}\n  [inst_3 : Fintype I] (measured source : I → H →L[ℂ] H) (variation : I → I → H →L[ℂ] H) (R S : I → I → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η T : ℝ)\n      (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : I), Φ (source j) = ∑ l, S j l • source l) →\n            (∀ (i j : I), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              (∀ (k l : I),\n                  IntervalIntegrable\n                    (fun s =>\n                      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) T\n                          s)\n                    MeasureTheory.volume 0 T) →\n                ∀ (i j : I),\n                  ∑ k,\n                      ∑ l,\n                        R i k * S j l *\n                          (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source\n                                variation volume hbar ω η T expectation).component\n                            k l =\n                    (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source variation\n                          volume hbar ω η T expectation).component\n                      i j",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] H →L[ℂ] H) {I : Type u_2}\n  [inst_3 : Fintype I] (measured source : I → H →L[ℂ] H) (variation : I → I → H →L[ℂ] H) (R S : I → I → ℂ),\n  (∀ (t : ℝ), Φ ↑(U (Multiplicative.ofAdd t)) = ↑(U (Multiplicative.ofAdd t))) →\n    ∀ (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η T : ℝ)\n      (expectation : NormalizedFunctional (H →L[ℂ] H)),\n      (∀ (A : H →L[ℂ] H), expectation.toContinuousLinearMap (Φ A) = expectation.toContinuousLinearMap A) →\n        (∀ (i : I), Φ (measured i) = ∑ k, R i k • measured k) →\n          (∀ (j : I), Φ (source j) = ∑ l, S j l • source l) →\n            (∀ (i j : I), Φ (variation i j) = ∑ k, ∑ l, (R i k * S j l) • variation k l) →\n              (∀ (k l : I),\n                  IntervalIntegrable\n                    (fun s =>\n                      QuantumTheory.LinearResponse.adiabaticFrequencyPhase ω η (T - s) *\n                        QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation (measured k) (source l) T\n                          s)\n                    MeasureTheory.volume 0 T) →\n                ∀ (i j : I),\n                  ∑ k,\n                      ∑ l,\n                        R i k * S j l *\n                          (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source\n                                variation volume hbar ω η T expectation).component\n                            k l =\n                    (QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor U measured source variation\n                          volume hbar ω η T expectation).component\n                      i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103055,7 +103055,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_3} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (F : A →ₗ⁅ℂ⁆ H →L[ℂ] H) (h X m B : A),\n  ↑system.hamiltonian = F h →\n    ∀ (ω η : ℝ),\n      0 < η →\n        have J := fun k =>\n          F (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) X) m);\n        have P := fun k =>\n          F (LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) m));\n        have σ := fun channel =>\n          QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η);\n        σ\n            (QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian)\n              (F (LinearMap.symmetrizedProduct X m)) (F B) 1) =\n          σ { measured := J h, source := F B, observableVariation := J (-B) } +\n            σ { measured := P h, source := F B, observableVariation := P (-B) }",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_3} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (F : A →ₗ⁅ℂ⁆ H →L[ℂ] H) (h X m B : A),\n  ↑system.hamiltonian = F h →\n    ∀ (ω η : ℝ),\n      0 < η →\n        have J := fun k =>\n          F (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) X) m);\n        have P := fun k =>\n          F (LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) m));\n        have σ := fun channel =>\n          QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η);\n        σ\n            (QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian)\n              (F (LinearMap.symmetrizedProduct X m)) (F B) 1) =\n          σ { measured := J h, source := F B, observableVariation := J (-B) } +\n            σ { measured := P h, source := F B, observableVariation := P (-B) }",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181175,7 +181175,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A B : H →L[ℂ] H) (omega eta : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta =\n    (Set.Ici 0).indicator\n      (QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (omega eta : ℝ),\n  QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta =\n    (Set.Ici 0).indicator\n      (QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181483,7 +181483,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (expectation : QuantumTheory.LinearResponse.NormalizedFunctional H) (A X : H →L[ℂ] H),\n  (QuantumTheory.LinearResponse.commutatorExpectation✝ expectation A) X = expectation.toContinuousLinearMap ⁅A, X⁆",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (expectation : NormalizedFunctional (H →L[ℂ] H)) (A X : H →L[ℂ] H),\n  (QuantumTheory.LinearResponse.commutatorExpectation✝ expectation A) X = expectation.toContinuousLinearMap ⁅A, X⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",

@@ -1096,11 +1096,20 @@
       "externalImportCount": 7
     },
     {
+      "name": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+      "sourceFile": "LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.Math.FunctionalAnalysis",
       "sourceFile": "LeanCondensedMatter/Math/FunctionalAnalysis.lean",
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Antiunitary",
-        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis"
+        "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional"
       ],
       "externalImportCount": 0
     },
@@ -3930,8 +3939,8 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Stationarity.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic"
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary"
       ],
       "externalImportCount": 0
     },
@@ -3942,19 +3951,11 @@
       "externalImportCount": 5
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Expectation/Basic.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Expectation/Density.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic"
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation"
       ],
       "externalImportCount": 0
     },
@@ -4253,12 +4254,12 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse.lean",
       "imports": [
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime",
@@ -6699,7 +6700,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/ConnectedCorrelation.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic",
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
         "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
       "externalImportCount": 0
