@@ -9,7 +9,8 @@ set_option linter.style.header false
 # Ordered vertex evaluations and Dyson amplitudes
 
 The scalar vertex evolution and local field contraction are independent inputs.
-Component factorization applies to arbitrary even local leg types.
+Ordered evaluations factor with a residual crossing-parity weight; even leg types
+allow the unsigned integrated factorization.
 -/
 
 namespace SecondQuantization
@@ -27,18 +28,21 @@ noncomputable def orderedVertexPairingEvaluation {α Label Field : Type*} {Leg :
   p.evaluation (p.weight s) (fun a b =>
     kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
 
-/-- Local fields on arbitrary even-leg vertices give multiplicative ordered pairing evaluations.
-The even-cardinality hypothesis is needed for the crossing-parity factorization. -/
-theorem orderedVertexPairingEvaluation_eq_prod_components
+/-- Ordered evaluations factor after cancellation of a residual crossing-parity weight. -/
+theorem pow_mul_orderedVertexPairingEvaluation_eq_prod_components
     {α Label Field : Type*} [DecidableEq α] {Leg : Label → Type*}
     [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
-    (heven : ∀ a, 2 ∣ Fintype.card (Leg a))
     (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
     {S : Finset α} (d : VertexDiagram Leg S)
     (orders : d.vertexGraph.componentPartitionOn.PartOrders)
     (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
+    (inter : ℕ)
+    (hcrossing :
+      ((VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.crossingCount % 2 =
+        ((∑ B : d.vertexGraph.componentPartitionOn.parts,
+          ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount) + inter) % 2)
     (τ : Fin S.card → ℝ) :
-    orderedVertexPairingEvaluation s field kernel d
+    (s.zetaInt : ℂ) ^ inter * orderedVertexPairingEvaluation s field kernel d
         (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) τ =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2)
@@ -59,19 +63,17 @@ theorem orderedVertexPairingEvaluation_eq_prod_components
           (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
     obtain ⟨i, l⟩ := p
     exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
-  simpa only [PairingOn.weight, pow_zero, one_mul] using
+  simpa only [PairingOn.weight] using
     PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
       (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq)
       (((VertexDiagram.orderedDataEquiv
         (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2)
       (fun B => ((VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
-      (d.componentOrderedPairEquiv orders shuffle) 0
+      (d.componentOrderedPairEquiv orders shuffle) inter
       (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
       (fun B a b => kernel (field _ a.2 (τ (shuffle.slotEquiv ⟨B, a.1⟩)))
         (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
-      (by
-        rw [Nat.add_zero]
-        exact d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven)
+      hcrossing
       (fun B pr => by
         rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
         exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
@@ -124,7 +126,12 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
           obtain ⟨B, i⟩ := x
           simp only [FamilySlotShuffleTo.timeAssignment,
             ← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
-        rw [orderedVertexPairingEvaluation_eq_prod_components heven s field kernel d orders shuffle τ, htime]
+        have hpair := pow_mul_orderedVertexPairingEvaluation_eq_prod_components
+          s field kernel d orders shuffle 0
+          (by simpa only [Nat.add_zero] using
+            d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven) τ
+        simp only [pow_zero, one_mul] at hpair
+        rw [hpair, htime]
         simp only [FamilySlotShuffleTo.ambientIntegrand, Finset.prod_mul_distrib]
         rfl)
       (fun B order => intervalIntegral.Continuous.measurableLocallyBounded

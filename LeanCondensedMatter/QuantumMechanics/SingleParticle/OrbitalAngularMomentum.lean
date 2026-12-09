@@ -33,7 +33,7 @@ continuum orbital quantity does not automatically satisfy the commutation
 hypothesis of the conventional localized-current theorem.
 
 Orbital currents use the generic `ConservationLaw.localizationCorrectionCurrentFlux`
-and `QuantumTheory.ConservationLaw.heisenbergTransportFunctional` and `properCurrent`
+and `QuantumTheory.ConservationLaw.heisenbergTransportFunctional` and `dipoleDerivative`
 with the orbital observable substituted for the transported quantity. A nonzero
 localization commutator alone does not imply a nonzero double-commutator correction.
 

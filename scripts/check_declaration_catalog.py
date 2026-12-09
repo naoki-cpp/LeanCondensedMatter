@@ -209,11 +209,17 @@ def main():
     assert {row["name"].split(".")[-1] for row in rows} == expected
     assert all(row["kind"] == "def" for row in rows)
     assert all(row["dependencies"] for row in rows), "definitions must retain dependency edges"
-    rows = [row for row in declarations if row["sourceFile"].endswith("/Schwartz1D.lean")
-            and row["name"].startswith("SchwartzComponents1D.")
-            and not row["generated"]]
-    assert any(row["kind"] == "theorem" for row in rows), "missing SchwartzComponents1D theorems"
-    assert any(row["kind"] in {"def", "abbrev"} for row in rows), "missing SchwartzComponents1D definitions"
+    # Componentwise multiplication uses the generic FiniteComponents API; the
+    # scalar Schwartz product rules remain in SchwartzKinetic1D.
+    rows = {row["name"]: row for row in declarations
+            if row["sourceFile"].endswith("/Schwartz1D.lean") and not row["generated"]}
+    for name in ("SchwartzComponents1D.multiplicationOperator",
+                 "SchwartzComponents1D.multiplicationLinear"):
+        assert name in rows and rows[name]["kind"] == "def", name
+        assert rows[name]["dependencies"], name
+    for name in ("SchwartzKinetic1D.derivative_multiplication_apply",
+                 "SchwartzKinetic1D.secondDerivative_multiplication_apply"):
+        assert name in rows and rows[name]["kind"] == "theorem", name
     print(f"Validated {len(declarations)} declarations and {len(theorems)} theorem audit entries")
 
 
