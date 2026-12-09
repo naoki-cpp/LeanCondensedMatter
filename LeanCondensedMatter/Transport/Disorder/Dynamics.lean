@@ -717,7 +717,6 @@ theorem norm_average_sub_free_backward_le
       dsimp only [a, schrodingerGenerator, system, F, g, m, c]
       simp only [LieRing.of_associative_ring_bracket, smul_mul_assoc, mul_smul_comm,
         smul_sub, smul_add]
-      abel
     simpa only [hevol] using
       hasDerivAt_exp_conjugate_of_forced_commutator a m (F u) u hx
   have hi : IntervalIntegrable (fun u => E u (F u)) MeasureTheory.volume s t :=
