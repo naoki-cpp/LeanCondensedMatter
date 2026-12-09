@@ -139,7 +139,7 @@ and permutation-sign statements retain their explicit finite-index coordinates.
 arbitrary position equivalences, as well as the first pair containing position zero.
 `PerfectPairing.FirstPair` owns the smaller pairing, its increasing position map, and the residual
 pair structure. `eraseZeroPairEmbedding` maps both endpoints back to ambient positions;
-`pairs_erase_firstPair_eq_image` identifies all ambient pairs other than the first pair with the
+`pairs_erase_firstPair_eq_map` identifies all ambient pairs other than the first pair with the
 image of the smaller pairing's pairs. Its membership proofs reuse the core order-embedding law
 and endpoint separation from `PerfectPairing.Core`. Inverse-coordinate proofs remain
 private to that owner.

@@ -27,60 +27,34 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     pairing.crossingCount =
       pairing.eraseZeroPair.crossingCount + pairing.crossingsWithFirstPair := by
   classical
-  set F := pairing.firstPair with hF
-  set S := pairing.pairs with hS
-  set A := S.erase F with hA
-  have hFmem : F ∈ S := pairing.firstPair_mem_pairs
-  have hFnotA : F ∉ A := fun h => (Finset.mem_erase.mp h).1 rfl
-  have hsplit : S = insert F A := (Finset.insert_erase hFmem).symm
-  have hcount {α : Type} [LinearOrder α] (B C : Finset (α × α)) :
-      ((B.product C).filter fun pq => Crosses pq.1 pq.2).card =
-        ∑ p ∈ B, (C.filter fun q => Crosses p q).card := by
-    rw [Finset.card_filter]
-    change (∑ i ∈ B ×ˢ C, if Crosses i.1 i.2 then 1 else 0) =
-      ∑ p ∈ B, (C.filter fun q => Crosses p q).card
-    rw [Finset.sum_product]
-    simp_rw [Finset.card_filter]
-  have hsum : pairing.crossingCount =
-      (S.filter (fun q => Crosses F q)).card + ∑ p ∈ A, (S.filter (fun q => Crosses p q)).card := by
-    rw [PairingOn.crossingCount, ← hS, hcount S S, hsplit,
-      Finset.sum_insert hFnotA, ← hsplit]
-  have hFterm : (S.filter (fun q => Crosses F q)).card = pairing.crossingsWithFirstPair := rfl
-  have hAterm : ∀ p ∈ A, S.filter (fun q => Crosses p q) = A.filter (fun q => Crosses p q) := by
-    intro p _
-    have hnot : ¬ Crosses p pairing.firstPair := by
-      rintro ⟨h1, -, -⟩
-      exact absurd h1 (by simp [Pairing.firstPair])
-    rw [hsplit, Finset.filter_insert, ite_eq_right hnot]
-  have hsum' : pairing.crossingCount =
-      pairing.crossingsWithFirstPair + ∑ p ∈ A, (A.filter (fun q => Crosses p q)).card := by
-    rw [hsum, hFterm]
-    congr 1
-    exact Finset.sum_congr rfl fun p hp => by rw [hAterm p hp]
-  have hAcross : ((A.product A).filter (fun pp => Crosses pp.1 pp.2)).card =
-      ∑ p ∈ A, (A.filter (fun q => Crosses p q)).card :=
-    hcount A A
-  have hbij :
-      ((pairing.eraseZeroPair.pairs.product pairing.eraseZeroPair.pairs).filter
-        (fun pp => Crosses pp.1 pp.2)).card =
-      ((A.product A).filter (fun pp => Crosses pp.1 pp.2)).card := by
-    let mapPair := pairing.eraseZeroPairEmbedding
-    have hAimage : A = pairing.eraseZeroPair.pairs.image mapPair :=
-      pairing.pairs_erase_firstPair_eq_image
-    have hmap : A = pairing.eraseZeroPair.pairs.map mapPair := by
-      rw [Finset.map_eq_image]
-      exact hAimage
-    rw [hcount pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs, hcount A A]
-    simp_rw [Finset.card_filter, hmap, Finset.sum_map]
-    refine Finset.sum_congr rfl fun P _ => ?_
-    refine Finset.sum_congr rfl fun Q _ => ?_
-    change (if Crosses P Q then (1 : ℕ) else 0) =
-      (if Crosses (mapPair P) (mapPair Q) then 1 else 0)
-    exact if_congr (crosses_map_iff
-      (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
-      pairing.eraseZeroOrderIso.strictMono P.1 P.2 Q.1 Q.2).symm rfl rfl
-  rw [hsum', ← hAcross, PairingOn.crossingCount, hbij]
-  omega
+  have hsplit (f : Fin (2 * (n + 1)) × Fin (2 * (n + 1)) → ℕ) :
+      (∑ p ∈ pairing.pairs, f p) =
+        f pairing.firstPair + ∑ p ∈ pairing.eraseZeroPair.pairs,
+          f (pairing.eraseZeroPairEmbedding p) := by
+    rw [← Finset.sum_erase_add pairing.pairs f pairing.firstPair_mem_pairs,
+      pairing.pairs_erase_firstPair_eq_map, Finset.sum_map, add_comm]
+  have hnot (p : Fin (2 * (n + 1)) × Fin (2 * (n + 1))) :
+      ¬ Crosses p pairing.firstPair := by
+    rintro ⟨h, -, -⟩
+    exact absurd h (by simp [Pairing.firstPair])
+  simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair, Finset.card_filter]
+  change (∑ pq ∈ pairing.pairs ×ˢ pairing.pairs, if Crosses pq.1 pq.2 then (1 : ℕ) else 0) =
+    (∑ pq ∈ pairing.eraseZeroPair.pairs ×ˢ pairing.eraseZeroPair.pairs,
+      if Crosses pq.1 pq.2 then (1 : ℕ) else 0) +
+      ∑ q ∈ pairing.pairs, if Crosses pairing.firstPair q then 1 else 0
+  rw [Finset.sum_product' pairing.pairs pairing.pairs
+      (fun p q => if Crosses p q then (1 : ℕ) else 0),
+    Finset.sum_product' pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs
+      (fun p q => if Crosses p q then (1 : ℕ) else 0),
+    hsplit (fun p => ∑ q ∈ pairing.pairs, if Crosses p q then 1 else 0), Nat.add_comm]
+  congr 1
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [hsplit (fun q => if Crosses (pairing.eraseZeroPairEmbedding p) q then 1 else 0),
+    if_neg (hnot _), zero_add]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  exact if_congr (crosses_map_iff
+    (fun i => (pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))))
+    pairing.eraseZeroOrderIso.strictMono p.1 p.2 q.1 q.2) rfl rfl
 
 /-- The number of positions strictly between `0` and its partner. -/
 def Pairing.interveningPositionCount {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
