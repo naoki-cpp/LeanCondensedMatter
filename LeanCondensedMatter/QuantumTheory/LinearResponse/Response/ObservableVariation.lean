@@ -42,7 +42,7 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 /-- The source-dependent measured expectation for the affine observable family
 `A(λ) = A₀ + λ A₁`. -/
 noncomputable def affinePerturbedExpectation
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (V : ℝ → (H →L[ℂ] H)) (A₀ A₁ : H →L[ℂ] H)
     (lam t : ℝ) : ℂ :=
   expectation
@@ -51,7 +51,7 @@ noncomputable def affinePerturbedExpectation
 /-- General bounded Kubo formula for an affine source-dependent measured observable. The response
 is the usual commutator integral plus the explicit observable-variation/contact contribution. -/
 theorem hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
     (A₀ A₁ : H →L[ℂ] H)
     {β M t : ℝ} (hM : 0 ≤ M)
@@ -88,7 +88,7 @@ response. The observable variation is the actual affine coefficient, including a
 specified by the caller; it is not automatically multiplied by the profile at observation time. -/
 theorem ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (f : ℝ → ℝ) (hB : IsSelfAdjoint channel.source)
     {β M t : ℝ} (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,

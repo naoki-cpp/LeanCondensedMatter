@@ -69,7 +69,7 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
 /-- The switched response observed only over the finite causal window `(0,T]`. -/
 noncomputable def finiteTimeAdiabaticFrequencyDomainSusceptibility
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (A B : H →L[ℂ] H) (omega eta T : ℝ) : ℂ :=
   ∫ τ : ℝ in Ioc 0 T,
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ
@@ -77,7 +77,7 @@ noncomputable def finiteTimeAdiabaticFrequencyDomainSusceptibility
 /-- Integrability of the switched integrand makes growing observation windows converge to its
 causal whole-line transform. No sign condition on the rate is needed beyond integrability. -/
 theorem tendsto_finiteTimeAdiabaticFrequencyDomainSusceptibility_atTop
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (A B : H →L[ℂ] H) (omega eta : ℝ)
     (hInt : Integrable
       (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)) :
@@ -102,7 +102,7 @@ theorem tendsto_finiteTimeAdiabaticFrequencyDomainSusceptibility_atTop
 /-- On the causal half-line the commutator lag transform equals the whole-line retarded
 susceptibility. This is an identity of totalized integrals, not a regulator-removal limit. -/
 theorem infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
-    (expectation : NormalizedExpectation H) (A B : H →L[ℂ] H) (ω η : ℝ) :
+    (expectation : NormalizedFunctional H) (A B : H →L[ℂ] H) (ω η : ℝ) :
     infiniteTimeAdiabaticTransform
         (fun τ => commutatorSusceptibility U hbar
           expectation A B τ 0) ω η =
@@ -139,7 +139,7 @@ theorem tendsto_adiabaticFrequencyPhase_mul_of_bounded
 /-- For bounded free dynamics, every commutator lag kernel is automatically
 integrable at positive switching rate. -/
 theorem adiabaticLagIntegrable_commutator_of_pos
-    (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional H)
     (A B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     AdiabaticLagIntegrable
       (fun τ => commutatorSusceptibility (freePropagatorGroup system)
@@ -165,7 +165,7 @@ namespace ResponseChannel
 contact expectation. Its interpretation as an observation-time limit requires stationarity. -/
 noncomputable def infiniteTimeAdiabaticResponse
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedExpectation H) (ω η : ℝ) : ℂ :=
+    (expectation : NormalizedFunctional H) (ω η : ℝ) : ℂ :=
   infiniteTimeAdiabaticTransform
       (fun τ => commutatorSusceptibility U hbar expectation
         channel.measured channel.source τ 0) ω η +
@@ -175,7 +175,7 @@ noncomputable def infiniteTimeAdiabaticResponse
 complex-linear functional of the measured observable and contact variation.
 Bounded free dynamics supply the integrability required for additivity. -/
 noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
-    (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional H)
     (B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     ((H →L[ℂ] H) × (H →L[ℂ] H)) →ₗ[ℂ] ℂ where
   toFun p := infiniteTimeAdiabaticResponse
@@ -263,7 +263,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
 limit. No sign restriction on the switching rate is imposed beyond that integrability hypothesis. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (hstationary : IsStationary U expectation) (ω η : ℝ)
     (hInt : AdiabaticLagIntegrable
       (fun τ => commutatorSusceptibility U hbar expectation
@@ -286,7 +286,7 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
 observation-time limit in a stationary state. Rate removal and volume limits remain separate. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (hstationary : IsStationary U expectation) (ω η : ℝ) (hη : 0 < η)
     (hMeas : Measurable
       (retardedTimeDifferenceKernel U hbar expectation channel.measured channel.source)) :
@@ -312,7 +312,7 @@ stationarity and positive switching rate alone give the observation-time limit
 for any response channel. A fixed scalar normalization preserves this limit. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos
     (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (ω η : ℝ) (hη : 0 < η) :
     HasInfiniteObservationTimeLimit
@@ -335,7 +335,7 @@ the finite-time identity, so model-level realizations do not have to repeat
 their measured-operator and contact proofs. -/
 theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
     (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η)
     (hfinite : ∀ T : ℝ, 0 ≤ T →
@@ -392,7 +392,7 @@ displacement susceptibility at positive switching rate. This is the
 infinite-observation-time limit, not the zero-rate or DC limit. -/
 theorem infiniteTimeAdiabaticResponse_of_displacement
     (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D : H →L[ℂ] H)
     (hJ : channel.measured =

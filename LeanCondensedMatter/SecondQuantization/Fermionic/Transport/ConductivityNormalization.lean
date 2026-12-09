@@ -105,7 +105,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
       (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
       (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
       volume system.hbar ω η T
-      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation
+      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
       σ.component i j := by
   classical
@@ -182,7 +182,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
       (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
       (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
       volume system.hbar ω η T
-      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation
+      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
       σ.component i j := by
   classical

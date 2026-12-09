@@ -451,7 +451,7 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedExpectation ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedFunctional ω η /
           (volume.volume : ℂ)
     R 1 0 = -R 0 1 := by
   intro data sys R

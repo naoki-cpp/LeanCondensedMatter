@@ -20,7 +20,7 @@ self-adjoint generator. It still acts on bounded observables: allowing an unboun
 generator does not make the measured observable, current, or perturbation unbounded.
 The Stone generator must incorporate the chosen physical time scaling explicitly.
 
-`Expectation.Basic` defines `NormalizedExpectation` as a continuous complex-linear functional
+`Expectation.Basic` defines `NormalizedFunctional` as a continuous complex-linear functional
 on bounded operators with value one on the identity; positivity is not a field of this minimal
 interface. `DensityOperator` realizations provide physical expectations separately.
 `Response.Channel` stores bounded measured, source, and explicit observable-variation operators,

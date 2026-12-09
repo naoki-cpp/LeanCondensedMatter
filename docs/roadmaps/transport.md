@@ -44,7 +44,7 @@ Hilbert-space antiunitary inducing conjugation on bounded operators,
 and the transformation laws of the Hamiltonian, density, independently selected
 observables with signs of time reversal. The independently supplied contact
 operators and their covariance are arguments only to the current/current
-conductivity results. The canonical `DensityOperator.expectation` and `toNormalizedExpectation` APIs
+conductivity results. The canonical `DensityOperator.expectation` and `toNormalizedFunctional` APIs
 supply state expectations without choosing an eigenbasis. In particular, there is no
 same-label pairing requirement that would exclude Kramers systems.
 
