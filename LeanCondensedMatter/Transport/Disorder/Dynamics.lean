@@ -119,13 +119,32 @@ theorem hasDerivAt_fluctuation_of_vonNeumann
   congr 1
   abel
 
+private theorem continuous_average_operators (Y : Ω → ℝ → Op)
+    (hY : ∀ ω, Continuous (Y ω)) :
+    Continuous (fun s => ensemble.average (fun ω => Y ω s)) := by
+  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
+  exact continuous_finsetSum _ fun ω _ => continuous_const.smul (hY ω)
+
+private theorem continuous_heisenberg_source (system : BoundedFreeSystem H)
+    (F : ℝ → Op) (hF : Continuous F) :
+    Continuous (fun s => heisenbergEvolution (freePropagatorGroup system) s (F s)) := by
+  simp only [heisenbergEvolution_freePropagatorGroup_apply]
+  exact (((continuous_freePropagator system).comp continuous_neg).mul hF).mul
+    (continuous_freePropagator system)
+
+private theorem continuous_impurity_lie (ω : Ω) (Y : ℝ → Op)
+    (hY : Continuous Y) :
+    Continuous (fun s => ⁅(ensemble.impurityPotential ω).1, Y s⁆) := by
+  simp only [LieRing.of_associative_ring_bracket]
+  exact (continuous_const.mul hY).sub (hY.mul continuous_const)
+
 /-- Exact finite-time interaction-picture fluctuation equation. The source
 retains the entire impurity commutator minus its ensemble mean; the initial
 fluctuation is not assumed to vanish. This is prior to the Born truncation
 in Culcer, Sekine and MacDonald (2017), Sec. IV.
 
-The transformed source is required to be interval-integrable. No infinite-time
-integral or time-local approximation is asserted. -/
+The microscopic differentiability hypothesis guarantees finite-time source
+integrability. No infinite-time integral or time-local approximation is asserted. -/
 theorem fluctuation_interactionPicture_eq_initial_add_integral
     (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
     (X : Ω → ℝ → Op)
@@ -139,12 +158,23 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
       (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
         ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1,
           X ξ s - ensemble.average (fun ζ => X ζ s)⁆))
-    IntervalIntegrable (fun s => heisenbergEvolution (freePropagatorGroup system) s (F s))
-      MeasureTheory.volume t₀ t →
     heisenbergEvolution (freePropagatorGroup system) t (g t) =
       heisenbergEvolution (freePropagatorGroup system) t₀ (g t₀) +
         ∫ s in t₀..t, heisenbergEvolution (freePropagatorGroup system) s (F s) := by
-  intro system g F hF
+  intro system g F
+  have hcont (ξ : Ω) : Continuous (X ξ) :=
+    continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
+  have hmean := ensemble.continuous_average_operators X hcont
+  have hsource : Continuous F := by
+    dsimp only [F]
+    exact continuous_const.smul
+      ((ensemble.continuous_impurity_lie ω (X ω) (hcont ω)).sub
+        (ensemble.continuous_average_operators
+          (fun ξ s => ⁅(ensemble.impurityPotential ξ).1,
+            X ξ s - ensemble.average (fun ζ => X ζ s)⁆)
+          (fun ξ => ensemble.continuous_impurity_lie ξ _
+            ((hcont ξ).sub hmean))))
+  have hF := (continuous_heisenberg_source system F hsource).intervalIntegrable t₀ t
   let a := schrodingerGenerator system
   have hg (s : ℝ) : HasDerivAt g (a * g s - g s * a + F s) s := by
     have hd := ensemble.hasDerivAt_fluctuation_of_vonNeumann hcentered hbar X s (hX s) ω
@@ -160,6 +190,66 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
       a, Complex.coe_smul, neg_smul, smul_neg]
   simp_rw [hevol] at hF ⊢
   exact exp_conjugate_eq_initial_add_integral_of_forced_commutator a g F t₀ t hg hF
+
+/-- Exact separation of the first impurity insertion in the fluctuation
+from its initial value and the remaining centered fluctuation source.
+This is a finite-time identity preceding the Born approximation of
+Culcer, Sekine and MacDonald (2017), Sec. IV. The last integral is retained,
+not assumed small. -/
+theorem fluctuation_interactionPicture_eq_born_add_remainder
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (ω : Ω) (t₀ t : ℝ) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let m := fun s => ensemble.average (fun ξ => X ξ s)
+    let g := fun ξ s => X ξ s - m s
+    let c : ℂ := -(Complex.I / (hbar : ℂ))
+    heisenbergEvolution (freePropagatorGroup system) t (g ω t) =
+      heisenbergEvolution (freePropagatorGroup system) t₀ (g ω t₀) +
+        (∫ s in t₀..t, heisenbergEvolution (freePropagatorGroup system) s
+          (c • ⁅(ensemble.impurityPotential ω).1, m s⁆)) +
+        ∫ s in t₀..t, heisenbergEvolution (freePropagatorGroup system) s
+          (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
+            ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) := by
+  intro system m g c
+  let A : ℝ → Op := fun s => c • ⁅(ensemble.impurityPotential ω).1, m s⁆
+  let B : ℝ → Op := fun s => c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
+    ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
+  have hcont (ξ : Ω) : Continuous (X ξ) :=
+    continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
+  have hm : Continuous m := ensemble.continuous_average_operators X hcont
+  have hg (ξ : Ω) : Continuous (g ξ) := (hcont ξ).sub hm
+  have hA : Continuous A :=
+    continuous_const.smul (ensemble.continuous_impurity_lie ω m hm)
+  have hB : Continuous B := continuous_const.smul
+    ((ensemble.continuous_impurity_lie ω (g ω) (hg ω)).sub
+      (ensemble.continuous_average_operators
+        (fun ξ s => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)
+        (fun ξ => ensemble.continuous_impurity_lie ξ (g ξ) (hg ξ))))
+  have hsplit (s : ℝ) :
+      c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)) =
+        A s + B s := by
+    dsimp only [A, B, g]
+    simp only [LieRing.of_associative_ring_bracket, mul_sub, sub_mul,
+      smul_sub, smul_add]
+    abel
+  have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
+    hcentered hbar hbar_pos X hX ω t₀ t
+  change heisenbergEvolution (freePropagatorGroup system) t (g ω t) =
+    heisenbergEvolution (freePropagatorGroup system) t₀ (g ω t₀) +
+      ∫ s in t₀..t, heisenbergEvolution (freePropagatorGroup system) s
+        (c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
+          ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) at h
+  simp_rw [hsplit, map_add] at h
+  rw [intervalIntegral.integral_add
+    ((continuous_heisenberg_source system A hA).intervalIntegrable t₀ t)
+    ((continuous_heisenberg_source system B hB).intervalIntegrable t₀ t)] at h
+  rw [← add_assoc] at h
+  exact h
 
 /-- The mean equation holds for the actual configuration-wise bounded
 density evolution, with arbitrary initial density operators. -/
