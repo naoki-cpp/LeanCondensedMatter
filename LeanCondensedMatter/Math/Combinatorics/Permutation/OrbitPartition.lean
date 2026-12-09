@@ -21,7 +21,9 @@ is the exponent used by the project's generic `ζ`-weighted permutation sum. Mat
 omits fixed-point 1-cycles, which contribute zero to this sum, so the native definition is
 `cycleType.sum - cycleType.card`. The theorem `cycleDefect_eq_sum_orbitFinpartition` identifies this
 with the same excess summed over the canonical orbit partition, including singleton fixed-point
-orbits with zero contribution.
+orbits with zero contribution. The closed formula `n - c(σ)` is proved in
+`cycleDefect_eq_card_sub_card_orbitFinpartition`. This is the classical formula for reflection
+length with respect to all transpositions; the word-length characterization is not yet formalized.
 
 The decidability of `SameCycle` is taken as an instance argument by the structural partition API.
 The cycle-factor comparison uses Mathlib's canonical decidability instance supplied by the finite
@@ -250,5 +252,28 @@ theorem cycleDefect_eq_sum_orbitFinpartition (σ : Perm α) :
     _ = ∑ B ∈ (orbitFinpartition σ).parts.filter (fun B => 1 < B.card), (B.card - 1) :=
       hbij.symm
     _ = ∑ B ∈ (orbitFinpartition σ).parts, (B.card - 1) := hfilter
+
+/-- The cycle defect is the cardinality of the underlying finite set minus
+the number of permutation orbits, including singleton fixed-point orbits.
+
+This is the standard closed formula for reflection length in a symmetric
+group (Petersen and Tenner, *The depth of a permutation*, §2,
+https://arxiv.org/abs/1202.4765). The characterization as the minimum number
+of transpositions is a separate statement, not asserted by this theorem. -/
+theorem cycleDefect_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
+    cycleDefect σ = Fintype.card α - (orbitFinpartition σ).parts.card := by
+  classical
+  let P := orbitFinpartition σ
+  calc
+    cycleDefect σ = ∑ B ∈ P.parts, (B.card - 1) :=
+      cycleDefect_eq_sum_orbitFinpartition σ
+    _ = (∑ B ∈ P.parts, B.card) - ∑ _B ∈ P.parts, (1 : ℕ) :=
+      Finset.sum_tsub_distrib P.parts
+        (f := fun B => B.card) (g := fun _ => 1)
+        (fun B hB => Finset.one_le_card.mpr (P.nonempty_of_mem_parts hB))
+    _ = Fintype.card α - P.parts.card := by
+      rw [P.sum_card_parts]
+      simp
+
 
 end Combinatorics
