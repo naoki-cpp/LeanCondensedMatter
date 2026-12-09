@@ -433,14 +433,20 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
         (g := fun _ => coefficients.firstSine)
       have h3 := (hphase.mul ((hc.pow 2).sub (hs.pow 2))).mul continuous_const
         (g := fun _ => coefficients.secondCosine)
-      have h4 := (hphase.mul (hc.mul hs)).mul continuous_const
+      have h4 := ((hphase.mul hc).mul hs).mul continuous_const
         (g := fun _ => coefficients.secondMixed)
-      rw [intervalIntegral.integral_add (((h0.add h1).add h2).add h3).intervalIntegrable
-          h4.intervalIntegrable,
-        intervalIntegral.integral_add ((h0.add h1).add h2).intervalIntegrable
-          h3.intervalIntegrable,
-        intervalIntegral.integral_add (h0.add h1).intervalIntegrable h2.intervalIntegrable,
-        intervalIntegral.integral_add h0.intervalIntegrable h1.intervalIntegrable]
+      have hint (f : ℝ → ℂ) (hf : Continuous f) :
+          IntervalIntegrable f volume 0 (2 * Real.pi) :=
+        hf.intervalIntegrable _ _
+      have i0 := hint _ h0
+      have i1 := hint _ h1
+      have i2 := hint _ h2
+      have i3 := hint _ h3
+      have i4 := hint _ h4
+      rw [intervalIntegral.integral_add (((i0.add i1).add i2).add i3) i4,
+        intervalIntegral.integral_add ((i0.add i1).add i2) i3,
+        intervalIntegral.integral_add (i0.add i1) i2,
+        intervalIntegral.integral_add i0 i1]
       simp only [intervalIntegral.integral_mul_const]
       simp_rw [mul_assoc]
       simp only [integral_polarFourierRadialPhase_mul_sin_zero,
