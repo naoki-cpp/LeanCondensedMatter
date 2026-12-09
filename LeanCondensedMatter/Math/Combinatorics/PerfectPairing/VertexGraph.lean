@@ -426,19 +426,14 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
       exact i.2.2 ((hm i.1 hi hp).1 i.2.1)
   letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} :=
     { default := x, uniq := hx }
-  -- The generic cut theorem uses classical subtype enumeration. Transport
-  -- cardinalities explicitly, rather than rewriting with a polymorphic lemma.
-  letI : DecidablePred p := Classical.decPred p
-  letI : DecidablePred (fun i : Leg => p i ∧ ¬ p (P.partner i)) :=
-    Classical.decPred _
   have hboundary : Fintype.card {i : Leg // p i ∧ ¬ p (P.partner i)} = 1 :=
     Fintype.card_unique
-  have hcard := (P.card_mod_two_eq_card_boundary p).trans
-    (congrArg (fun n : ℕ => n % 2) hboundary)
-  have hodd : Odd (Fintype.card {i : Leg // p i}) :=
-    ⟨Fintype.card {i : Leg // p i} / 2, by omega⟩
-  convert hodd using 1
-  exact Fintype.card_congr (Equiv.refl _)
+  have hcard := P.card_mod_two_eq_card_boundary p
+  -- Use intrinsic cardinalities, independent of the decidable predicates
+  -- chosen by the two subtype enumerations.
+  simp only [← Nat.card_eq_fintype_card] at hboundary hcard ⊢
+  change Odd (Nat.card {i : Leg // p i})
+  exact ⟨Nat.card {i : Leg // p i} / 2, by omega⟩
 
 open Classical in
 /-- If every unmarked vertex has an even number of incident legs, a component
