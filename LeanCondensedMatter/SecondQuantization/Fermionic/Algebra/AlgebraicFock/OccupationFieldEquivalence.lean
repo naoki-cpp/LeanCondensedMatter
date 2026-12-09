@@ -60,6 +60,12 @@ private theorem exteriorBasis_eq_sort_prod
       rw [Finset.listMap_orderEmbOfFin_finRange]
       rfl
 
+/-- A singleton exterior basis vector is the canonical degree-one embedding. -/
+theorem exteriorBasis_singleton (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) :
+    b.ExteriorAlgebra ({i} : Finset Mode) = oneParticle 𝓗₁ (b i) := by
+  rw [exteriorBasis_eq_sort_prod]
+  simp
+
 private theorem create_exteriorBasis_of_lt
     (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) (n : Finset Mode)
     (hi : ∀ x ∈ n, i < x) :
