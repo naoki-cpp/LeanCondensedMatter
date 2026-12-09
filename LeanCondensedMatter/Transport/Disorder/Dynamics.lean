@@ -572,7 +572,7 @@ theorem integrableOn_regularizedBornCollisionKernel
   have hi : IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
     integrableOn_backwardHeisenbergLaplaceIntegrand system η hη V
   have h := L.integrable_comp hi
-  simpa only [Function.comp_def, L, f, map_smul, bornCollisionLinearMap_apply,
+  simpa only [IntegrableOn, Function.comp_def, L, f, map_smul, bornCollisionLinearMap_apply,
     bornCollisionKernel, system, V] using h
 
 /-- The regularized Born collision integral is the double commutator
