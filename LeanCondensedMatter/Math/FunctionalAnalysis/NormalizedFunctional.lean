@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Math.Algebra.ConnectedCorrelation
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
 
@@ -39,23 +38,5 @@ theorem pullback_apply (f : NormalizedFunctional W) (Φ : V →L[ℂ] W)
     (hΦ : Φ 1 = 1) (v : V) :
     f.pullback Φ hΦ v = f (Φ v) :=
   rfl
-
-end NormalizedFunctional
-
-namespace NormalizedFunctional
-
-variable {A : Type*} [NormedAddCommGroup A] [NormedSpace ℂ A] [MulOneClass A]
-
-@[simp]
-theorem connectedCorrelation_one_left (f : NormalizedFunctional A) (a : A) :
-    connectedCorrelation f 1 a = 0 := by
-  change f (1 * a) - f.toContinuousLinearMap 1 * f a = 0
-  simp only [one_mul, f.map_one, sub_self]
-
-@[simp]
-theorem connectedCorrelation_one_right (f : NormalizedFunctional A) (a : A) :
-    connectedCorrelation f a 1 = 0 := by
-  change f (a * 1) - f a * f.toContinuousLinearMap 1 = 0
-  simp only [mul_one, f.map_one, sub_self]
 
 end NormalizedFunctional
