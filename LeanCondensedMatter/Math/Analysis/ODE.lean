@@ -13,13 +13,16 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 set_option linter.style.header false
 
 /-!
 # Ordinary differential equations
 
-Explicit solutions of scalar linear equations on normed vector spaces and a Lyapunov energy estimate
+Explicit solutions of scalar linear equations on normed vector spaces, variation of constants
+in Banach algebras, and a Lyapunov energy estimate
 for the two-component radial first-order system.
 -/
 
@@ -96,6 +99,68 @@ theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
     (fun r => ⟨hU r, Set.mem_univ _⟩)
     (by simp [U])
   exact congrFun h t
+
+
+/-- Variation of constants is equivalent to the forced initial-value problem in a Banach
+algebra. The exponential kernel reproduces every continuous forcing, and the solution is
+unique; for nonnegative time the integral is causal. The interval form avoids a distribution
+or inverse-Laplace assumption. -/
+theorem hasDerivAt_mul_add_iff_exp_add_integral {A : Type*} [NormedRing A]
+    [NormedAlgebra ℝ A] [CompleteSpace A] (a x₀ : A) (X F : ℝ → A)
+    (hF : Continuous F) :
+    (X 0 = x₀ ∧ ∀ t : ℝ, HasDerivAt X (a * X t + F t) t) ↔
+      ∀ t : ℝ, X t = exp (t • a) * x₀ +
+        ∫ s in (0 : ℝ)..t, exp ((t - s) • a) * F s := by
+  let +nondep : NormedAlgebra ℚ A := .restrictScalars ℚ ℝ A
+  let J (t : ℝ) := ∫ s in (0 : ℝ)..t, exp ((-s) • a) * F s
+  let Y (t : ℝ) := exp (t • a) * (x₀ + J t)
+  have hgroup (t s : ℝ) :
+      exp (t • a) * exp (s • a) = exp ((t + s) • a) := by
+    rw [add_smul, exp_add_of_commute (((Commute.refl a).smul_left t).smul_right s)]
+  have hunit (t : ℝ) : exp (t • a) * exp ((-t) • a) = 1 := by
+    rw [hgroup, add_neg_cancel, zero_smul, exp_zero]
+  have hcont : Continuous (fun s : ℝ => exp ((-s) • a) * F s) :=
+    (exp_continuous.comp (continuous_neg.smul continuous_const)).mul hF
+  have hJ (t : ℝ) : HasDerivAt J (exp ((-t) • a) * F t) t :=
+    (hcont.integral_hasStrictDerivAt 0 t).hasDerivAt
+  have hY (t : ℝ) : HasDerivAt Y (a * Y t + F t) t := by
+    have h := (hasDerivAt_exp_smul_const' a t).mul ((hJ t).const_add x₀)
+    apply h.congr_deriv
+    simp only [Y, mul_assoc, ← mul_assoc (exp (t • a)) (exp ((-t) • a)), hunit,
+      one_mul]
+  have hYzero : Y 0 = x₀ := by simp [Y, J]
+  have hformula (t : ℝ) : Y t = exp (t • a) * x₀ +
+      ∫ s in (0 : ℝ)..t, exp ((t - s) • a) * F s := by
+    dsimp only [Y, J]
+    rw [mul_add]
+    congr 1
+    change (ContinuousLinearMap.mul ℝ A (exp (t • a)))
+      (∫ s in (0 : ℝ)..t, exp ((-s) • a) * F s) = _
+    rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ (hcont.intervalIntegrable 0 t)]
+    apply intervalIntegral.integral_congr
+    intro s _
+    change exp (t • a) * (exp ((-s) • a) * F s) = _
+    rw [← mul_assoc, hgroup, sub_eq_add_neg]
+  constructor
+  · rintro ⟨hzero, hX⟩ t
+    have hlip (s : ℝ) : LipschitzWith ‖a‖₊ (fun x : A => a * x + F s) := by
+      apply LipschitzWith.of_dist_le_mul
+      intro x y
+      rw [dist_eq_norm, dist_eq_norm]
+      rw [show a * x + F s - (a * y + F s) = a * (x - y) by rw [mul_sub]; abel]
+      exact norm_mul_le a (x - y)
+    have heq := ODE_solution_unique_univ
+      (v := fun s x => a * x + F s) (s := fun _ => Set.univ) (t₀ := 0)
+      (f := X) (g := Y)
+      (fun s => (hlip s).lipschitzOnWith)
+      (fun s => ⟨hX s, Set.mem_univ _⟩)
+      (fun s => ⟨hY s, Set.mem_univ _⟩)
+      (hzero.trans hYzero.symm)
+    exact (congrFun heq t).trans (hformula t)
+  · intro h
+    have heq : X = Y := funext fun t => (h t).trans (hformula t).symm
+    rw [heq]
+    exact ⟨hYzero, hY⟩
 
 end NormedSpace
 
