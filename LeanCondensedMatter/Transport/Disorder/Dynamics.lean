@@ -251,6 +251,63 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
   rw [← add_assoc] at h
   exact h
 
+/-- Exact finite-time memory decomposition of the mean equation in the
+Schrödinger picture. The initial-fluctuation contribution, the two impurity
+commutators (Born memory term), and the remaining centered source are all
+retained. In particular no weak-disorder remainder estimate is claimed. -/
+theorem hasDerivAt_average_eq_born_memory_add_remainder
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (t₀ t : ℝ) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let m := fun s => ensemble.average (fun ξ => X ξ s)
+    let g := fun ξ s => X ξ s - m s
+    let c : ℂ := -(Complex.I / (hbar : ℂ))
+    let E := heisenbergEvolution (freePropagatorGroup system)
+    let initial := fun ω => E (t₀ - t) (g ω t₀)
+    let born := fun ω => E (-t) (∫ s in t₀..t, E s
+      ⁅(ensemble.impurityPotential ω).1, m s⁆)
+    let remainder := fun ω => E (-t) (∫ s in t₀..t, E s
+      (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))))
+    HasDerivAt m
+      (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+        c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, initial ω⁆) +
+        c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, born ω⁆)) +
+        c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)) t := by
+  intro system m g c E initial born remainder
+  have hsplit (ω : Ω) : g ω t = initial ω + c • born ω + remainder ω := by
+    have h := ensemble.fluctuation_interactionPicture_eq_born_add_remainder
+      hcentered hbar hbar_pos X hX ω t₀ t
+    change E t (g ω t) = E t₀ (g ω t₀) +
+      (∫ s in t₀..t, E s (c • ⁅(ensemble.impurityPotential ω).1, m s⁆)) +
+      ∫ s in t₀..t, E s (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) at h
+    simp_rw [map_smul] at h
+    rw [intervalIntegral.integral_smul] at h
+    have he := congrArg (E (-t)) h
+    simp only [map_add, map_smul, E, heisenbergEvolution_heisenbergEvolution,
+      add_neg_cancel, heisenbergEvolution_zero] at he
+    simpa only [initial, born, remainder, E, sub_eq_add_neg] using he
+  have hd := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X t (hX t)
+  change HasDerivAt m (c • (⁅ensemble.baseHamiltonian.1, m t⁆ +
+    ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, g ω t⁆))) t at hd
+  have hfun : (fun ω => ⁅(ensemble.impurityPotential ω).1, g ω t⁆) =
+      (fun ω => ⁅(ensemble.impurityPotential ω).1, initial ω⁆) +
+      c • (fun ω => ⁅(ensemble.impurityPotential ω).1, born ω⁆) +
+      (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆) := by
+    funext ω
+    rw [hsplit ω]
+    simp only [Pi.add_apply, Pi.smul_apply, LieRing.of_associative_ring_bracket,
+      mul_add, add_mul, mul_smul_comm, smul_mul_assoc, smul_sub]
+    abel
+  rw [hfun, map_add, map_add, map_smul] at hd
+  simp only [smul_add] at hd
+  convert hd using 1 <;> abel
+
 /-- The mean equation holds for the actual configuration-wise bounded
 density evolution, with arbitrary initial density operators. -/
 theorem hasDerivAt_average_evolveDensityOperator
