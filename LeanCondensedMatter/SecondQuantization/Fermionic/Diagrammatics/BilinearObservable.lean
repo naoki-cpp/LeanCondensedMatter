@@ -1,5 +1,4 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable
-import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment
@@ -369,67 +368,6 @@ def observablePairPartition : Finpartition (Finset.univ : Finset (Fin 4)) where
   sup_parts := by decide
   bot_notMem := by decide
 
-/-- The separated observable blocks have trivial Koszul sign. The two possible
-orientations of their cross-block inversion count are zero and four. -/
-private theorem externalPartitionSourceSign_observablePairPartition :
-    externalPartitionSourceSign (E := 2) observablePairPartition = 1 := by
-  classical
-  let π := observablePairPartition
-  let shuffle := π.shuffleOfIncreasingOrderFull
-  have hslot (B : π.parts) : shuffle.blockSlotSet B = B.1 := by
-    exact π.shuffleOfIncreasingOrderFull_blockSlotSet B
-  have hInv (B C : π.parts) (hne : B ≠ C) :
-      Even (shuffle.blockInversionCount B C) := by
-    rw [shuffle.blockInversionCount_eq_sum_blockSlotSet hne, hslot, hslot]
-    have hB : B.1 = ({0, 1} : Finset (Fin 4)) ∨ B.1 = {2, 3} := by
-      simpa only [π, observablePairPartition, Finset.mem_insert, Finset.mem_singleton] using B.2
-    have hC : C.1 = ({0, 1} : Finset (Fin 4)) ∨ C.1 = {2, 3} := by
-      simpa only [π, observablePairPartition, Finset.mem_insert, Finset.mem_singleton] using C.2
-    rcases hB with hB | hB <;> rcases hC with hC | hC
-    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
-    · rw [hB, hC]
-      decide
-    · rw [hB, hC]
-      decide
-    · exact (hne (Subtype.ext (hB.trans hC.symm))).elim
-  have hEven : Even (shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts)) := by
-    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
-    apply Finset.even_sum
-    intro BC hBC
-    by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
-    · rw [ite_eq_left h]
-      exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
-    · rw [ite_eq_right h]
-      decide
-  unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
-  change (Common.Statistics.fermion.zetaInt : ℂ) ^
-    shuffle.orderedBlockInversionCount (Fintype.equivFin π.parts) = 1
-  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-    neg_one_pow_eq_ite, ite_eq_left hEven]
-
-/-- Vacuum normalization with four external slots, expressed in the ambient
-subset-moment API. -/
-private theorem observableFullSubsetMoment_eq_vacuumFree
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ) :
-    externalSubsetMomentSeries (E := 2) ε β g labels times Finset.univ =
-      vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g labels times := by
-  have hne : (Finset.univ : Finset (Fin 4)) ≠ ∅ := by decide
-  have heven : Even (Finset.univ : Finset (Fin 4)).card := by decide
-  simp only [externalSubsetMomentSeries, dite_eq_right hne, dite_eq_left heven]
-  let o : Fin 4 ≃o ↥(Finset.univ : Finset (Fin 4)) :=
-    Finset.evenOrderIso (α := Fin 4) Finset.univ heven
-  have hidx (e : Fin 4) : (o e).1 = e :=
-    Combinatorics.evenOrderIso_univ_apply heven (by decide) e
-  have hl : Finset.restrictEvenOrder labels Finset.univ heven = labels := by
-    funext e
-    exact congrArg labels (hidx e)
-  have ht : Finset.restrictEvenOrder times Finset.univ heven = times := by
-    funext e
-    exact congrArg times (hidx e)
-  exact congrArg₂ (vacuumFreeExternalInsertionDysonSeries (E := 2) ε β g) hl ht
-
 /-- Fixed-index normalized single-observable moment, in the effective-dispersion
 two-external-leg diagram series. For two external legs, vacuum-free and
 fully externally connected diagrams coincide. -/
@@ -439,70 +377,22 @@ noncomputable def singleObservableDiagramSeries
   connectedExternalInsertionDysonSeries (K := 1) ε β g
     (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)
 
-/-- An increasing enumeration of two distinct slots must send its two
-indices to the lower and upper slots respectively. -/
-private theorem observablePairOrderIso_endpoints {a b : Fin 4} (hab : a < b)
-    (e : Fin 2 ≃o ↥({a, b} : Finset (Fin 4))) :
-    (e 0).1 = a ∧ (e 1).1 = b := by
-  have hlt : (e 0).1 < (e 1).1 := e.strictMono (by decide : (0 : Fin 2) < 1)
-  have h0 : (e 0).1 = a ∨ (e 0).1 = b := by
-    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 0).2
-  have h1 : (e 1).1 = a ∨ (e 1).1 = b := by
-    simpa only [Finset.mem_insert, Finset.mem_singleton] using (e 1).2
-  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
-  · rw [h0, h1] at hlt
-    exact (lt_irrefl _ hlt).elim
-  · exact ⟨h0, h1⟩
-  · rw [h0, h1] at hlt
-    exact (not_lt_of_ge hab.le hlt).elim
-  · rw [h0, h1] at hlt
-    exact (lt_irrefl _ hlt).elim
-
-private theorem observableSubsetConnected_left
+private theorem observableSubsetConnected_pair
     (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (τ τ' : ℝ) (i j k l : Mode) :
-    externalSubsetConnectedDiagramSeries (E := 2) ε β g
-      (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') {0, 1} =
-      singleObservableDiagramSeries ε β g τ i j := by
-  have hn : ({0, 1} : Finset (Fin 4)) ≠ ∅ := by decide
-  have he : Even ({0, 1} : Finset (Fin 4)).card := by decide
-  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
-    singleObservableDiagramSeries]
-  have hidx := observablePairOrderIso_endpoints (by decide : (0 : Fin 4) < 1)
-    (Finset.evenOrderIso (α := Fin 4) {0, 1} he)
-  congr 1
-  · funext e
-    fin_cases e
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.1
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.2
-  · funext e
-    fin_cases e
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
+    (labels : Fin 4 → Common.FieldLabel Mode) (times : Fin 4 → ℝ)
+    (a b : Fin 4) (hab : a < b) :
+    externalSubsetConnectedDiagramSeries (E := 2) ε β g labels times {a, b} =
+      connectedExternalInsertionDysonSeries (K := 1) ε β g
+        (fun e => labels (if e = 0 then a else b))
+        (fun e => times (if e = 0 then a else b)) := by
+  refine (externalSubsetSeries_eq_of_enumeration (E := 2)
+    ε β g labels times (S := {a, b}) (K := 1) (by simp [hab.ne]) Nat.zero_lt_one
+    (fun e => if e = 0 then a else b) ?_ ?_).2
+  · intro x y h
+    fin_cases x <;> fin_cases y <;> simp_all
+  · intro e
+    by_cases h : e = 0 <;> simp [h]
 
-private theorem observableSubsetConnected_right
-    (ε : Mode → ℝ) (β : ℝ) (g : Common.QuarticVertexLabel Mode → ℂ)
-    (τ τ' : ℝ) (i j k l : Mode) :
-    externalSubsetConnectedDiagramSeries (E := 2) ε β g
-      (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') {2, 3} =
-      singleObservableDiagramSeries ε β g τ' k l := by
-  have hn : ({2, 3} : Finset (Fin 4)) ≠ ∅ := by decide
-  have he : Even ({2, 3} : Finset (Fin 4)).card := by decide
-  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hn, dite_eq_left he,
-    singleObservableDiagramSeries]
-  have hidx := observablePairOrderIso_endpoints (by decide : (2 : Fin 4) < 3)
-    (Finset.evenOrderIso (α := Fin 4) {2, 3} he)
-  congr 1
-  · funext e
-    fin_cases e
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.1
-    · exact congrArg (pairedObservableExternalLabels i j k l) hidx.2
-  · funext e
-    fin_cases e
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.1
-    · exact congrArg (Common.pairedExternalTimes τ τ') hidx.2
-
-open Classical in
 /-- For fixed observable indices, subtracting the product of the two
 single-observable moments deletes exactly the external partition separating
 the observable blocks. Other partitions, including inter-observable pairings
@@ -524,21 +414,28 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
   let F (π : Finpartition (Finset.univ : Finset (Fin 4))) :=
     PowerSeries.C (externalPartitionSourceSign (E := 2) π) * Finpartition.partitionProduct κ π
-  rw [← observableFullSubsetMoment_eq_vacuumFree,
-    externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
+  have hm := (externalSubsetSeries_eq_of_enumeration (E := 2) ε β g
+    (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')
+    (S := Finset.univ) (K := 2) (by decide) (by decide) id strictMono_id
+    (fun _ => Finset.mem_univ _)).1
+  simp only [Function.comp_id] at hm
+  rw [← hm, externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
     externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
   change (∑ π, F π) - _ = ∑ π ∈ Finset.univ.erase observablePairPartition, F π
   have hsplit : F observablePairPartition =
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l := by
     change PowerSeries.C (externalPartitionSourceSign (E := 2) observablePairPartition) *
       Finpartition.partitionProduct κ observablePairPartition = _
-    rw [externalPartitionSourceSign_observablePairPartition, map_one, one_mul]
+    rw [externalPartitionSourceSign_eq_one_of_separated (E := 2) observablePairPartition
+      (by decide) (by decide), map_one, one_mul]
     change (∏ B ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 4))), κ B) = _
     rw [Finset.prod_insert (by decide :
       ({0, 1} : Finset (Fin 4)) ∉ ({{2, 3}} : Finset (Finset (Fin 4))))]
     simp only [Finset.prod_singleton, κ]
-    rw [observableSubsetConnected_left ε β g τ τ' i j k l,
-      observableSubsetConnected_right ε β g τ τ' i j k l]
+    rw [observableSubsetConnected_pair ε β g _ _ 0 1 (by decide),
+      observableSubsetConnected_pair ε β g _ _ 2 3 (by decide)]
+    simp only [singleObservableDiagramSeries]
+    congr 1 <;> congr 1 <;> funext e <;> fin_cases e <;> rfl
   rw [← Finset.sum_erase_add Finset.univ F (Finset.mem_univ observablePairPartition),
     hsplit, add_sub_cancel_right]
 

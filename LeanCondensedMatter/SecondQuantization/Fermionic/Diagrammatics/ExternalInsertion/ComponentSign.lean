@@ -153,6 +153,45 @@ noncomputable def externalPartitionSourceSign
     {S : Finset (Fin (2 * E))} (π : Finpartition S) : ℂ :=
   externalPartitionOrderSign π (Fintype.equivFin π.parts)
 
+/-- Regrouping pairwise order-separated even blocks has trivial fermionic sign.
+Even cardinalities alone would not suffice for interleaved blocks. -/
+theorem externalPartitionSourceSign_eq_one_of_separated
+    {S : Finset (Fin (2 * E))} (π : Finpartition S)
+    (heven : ∀ B : π.parts, Even B.1.card)
+    (hsep : ∀ B C : π.parts, B ≠ C →
+      (∀ x ∈ B.1, ∀ y ∈ C.1, x < y) ∨
+      (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
+    externalPartitionSourceSign π = 1 := by
+  classical
+  have hInv (B C : π.parts) (hne : B ≠ C) :
+      Even (π.shuffleOfIncreasingOrder.blockInversionCount B C) := by
+    rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
+    apply Finset.even_sum
+    intro x hx
+    rcases hsep B C hne with h | h
+    · rw [Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le))]
+      decide
+    · have hc : (∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = C.1.card := by
+        calc
+          _ = ∑ _y ∈ C.1, (1 : ℕ) :=
+            Finset.sum_congr rfl fun y hy => ite_eq_left (h x hx y hy)
+          _ = _ := by simp
+      rw [hc]
+      exact heven C
+  have hEven : Even (π.shuffleOfIncreasingOrder.orderedBlockInversionCount
+      (Fintype.equivFin π.parts)) := by
+    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.even_sum
+    intro BC hBC
+    by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
+    · rw [ite_eq_left h]
+      exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
+    · rw [ite_eq_right h]
+      decide
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+    neg_one_pow_eq_ite, ite_eq_left hEven]
+
 /-- Grouping an external set into a single source block has trivial
 fermionic shuffle sign. This is the diagonal normalization needed for the
 triangular source moment-to-cumulant transform. -/

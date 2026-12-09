@@ -147,19 +147,34 @@ noncomputable def externalSubsetConnectedDiagramSeries
       (Finset.restrictEvenOrder times S heven)
   else exact 0
 
-/-- The connected series depends only on the ordered source indices, up to a cast of
-the pair count. -/
-private theorem connectedExternalInsertionDysonSeries_eq_of_index_cast
-    {K L : ℕ} (hKL : K = L)
+/-- A nonempty even external subset can be evaluated using any increasing
+enumeration of its slots. This is reindexing of fields and times, not
+permutation invariance of Dyson integrals. -/
+theorem externalSubsetSeries_eq_of_enumeration
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {ι : Type*} (labels : ι → Common.FieldLabel Mode) (times : ι → ℝ)
-    (f : Fin (2 * K) → ι) (q : Fin (2 * L) → ι)
-    (h : ∀ i, f i = q (Fin.cast (congrArg (2 * ·) hKL) i)) :
-    connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =
-      connectedExternalInsertionDysonSeries ε β g (labels ∘ q) (times ∘ q) := by
-  cases hKL
-  have hf : f = q := funext (fun i => by simpa using h i)
-  rw [hf]
+    (labels : Fin (2 * E) → Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)
+    {S : Finset (Fin (2 * E))} {K : ℕ} (hc : S.card = 2 * K) (hK : 0 < K)
+    (f : Fin (2 * K) → Fin (2 * E)) (hf : StrictMono f)
+    (hm : ∀ i, f i ∈ S) :
+    externalSubsetMomentSeries ε β g labels times S =
+      vacuumFreeExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧
+    externalSubsetConnectedDiagramSeries ε β g labels times S =
+      connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) := by
+  classical
+  have hS : S ≠ ∅ := by
+    intro h
+    have hz : S.card = 0 := by simp [h]
+    omega
+  have he : Even S.card := ⟨K, by omega⟩
+  have hk : S.card / 2 = K := by omega
+  subst K
+  have hf' : f = fun i => (S.evenOrderIso he i).1 :=
+    Finset.orderEmbOfFin_unique hc hm hf
+  constructor
+  · simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left he]
+    rw [hf']; rfl
+  · simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left he]
+    rw [hf']; rfl
 
 open Classical in
 /-- The physical fully connected Dyson series of a locally numbered
@@ -183,34 +198,31 @@ private theorem externalSubsetConnectedSeries_comp
       externalSubsetConnectedDiagramSeries ε β g labels times
         ((externalSubsetPartsEquiv S heven π B).1) := by
   classical
-  let σ := externalSubsetPartitionEquiv S heven π
-  let be := externalSubsetPartsEquiv S heven π
   let e := Finset.evenOrderIso S heven
-  let T := (be B).1
+  let T := (externalSubsetPartsEquiv S heven π B).1
   have hImage :
       T = B.1.map (S.orderEmbOfFin
         (Nat.two_mul_div_two_of_even heven).symm).toEmbedding := rfl
   have hcard : T.card = B.1.card :=
     Finpartition.reindexUnivPartsEquiv_card S e.toEquiv π B
-  have hEvenT : Even T.card := hcard.symm ▸ hEven B
-  have hNotEmpty : T ≠ ∅ := σ.ne_empty (be B).2
-  change _ = externalSubsetConnectedDiagramSeries ε β g labels times T
-  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hNotEmpty, dite_eq_left hEvenT]
-  have hK : B.1.card / 2 = T.card / 2 := congrArg (· / 2) hcard.symm
-  let localIndex (i : Fin (2 * (B.1.card / 2))) : Fin (2 * E) :=
+  let f (i : Fin (2 * (B.1.card / 2))) : Fin (2 * E) :=
     (e ((Finset.evenOrderIso B.1 (hEven B)) i).1).1
-  let ambientIndex (i : Fin (2 * (T.card / 2))) : Fin (2 * E) :=
-    (Finset.evenOrderIso T hEvenT i).1
-  have horder (i : Fin (2 * (B.1.card / 2))) :
-      localIndex i = ambientIndex (Fin.cast (congrArg (2 * ·) hK) i) :=
-    Finset.evenOrderIso_comp_of_eq S heven B.1 (hEven B)
-      T hEvenT hImage i
-  change connectedExternalInsertionDysonSeries ε β g
-      (fun i => labels (localIndex i)) (fun i => times (localIndex i)) =
-    connectedExternalInsertionDysonSeries ε β g
-      (fun i => labels (ambientIndex i)) (fun i => times (ambientIndex i))
-  exact connectedExternalInsertionDysonSeries_eq_of_index_cast
-    hK ε β g labels times localIndex ambientIndex horder
+  have hc : T.card = 2 * (B.1.card / 2) :=
+    hcard.trans (Nat.two_mul_div_two_of_even (hEven B)).symm
+  have hp : 0 < B.1.card / 2 := by
+    have hpos := Finset.card_pos.mpr (π.nonempty_of_mem_parts B.2)
+    have htwo := Nat.two_mul_div_two_of_even (hEven B)
+    omega
+  change connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =
+    externalSubsetConnectedDiagramSeries ε β g labels times T
+  symm
+  refine (externalSubsetSeries_eq_of_enumeration ε β g labels times hc hp f ?_ ?_).2
+  · intro i j hij
+    exact e.strictMono ((Finset.evenOrderIso B.1 (hEven B)).strictMono hij)
+  · intro i
+    rw [hImage]
+    exact Finset.mem_map.mpr ⟨(Finset.evenOrderIso B.1 (hEven B) i).1,
+      (Finset.evenOrderIso B.1 (hEven B) i).2, rfl⟩
 
 /-- The Koszul-signed external-partition moment transform of fully
 connected physical Dyson diagram contributions. -/
@@ -506,33 +518,16 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
       PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) *
         connectedExternalInsertionDysonSeries (fun k => ε k - μ) β g labels times := by
   classical
-  let S : Finset (Fin (2 * E)) := Finset.univ
-  have hcard : S.card = 2 * E := by simp [S]
-  have hK : S.card / 2 = E := by omega
-  have hS : S ≠ ∅ := by
-    intro h
-    have hz : S.card = 0 := by simp [h]
-    omega
-  have heven : Even S.card := ⟨E, by omega⟩
-  let e := Finset.evenOrderIso S heven
-  let localIndex (p : Fin (2 * (S.card / 2))) : Fin (2 * E) := (e p).1
-  have horder (p : Fin (2 * (S.card / 2))) :
-      localIndex p = id (Fin.cast (congrArg (2 * ·) hK) p) :=
-    Combinatorics.evenOrderIso_univ_apply heven (congrArg (2 * ·) hK) p
   unfold grandCanonicalExternalSubsetConnectedDiagramSeries
   change (∏ p : Fin (2 * E), PowerSeries.C
     (externalFieldChemicalPotentialFactor μ (times p) (labels p))) *
-      externalSubsetConnectedDiagramSeries (fun k => ε k - μ) β g labels times S = _
+      externalSubsetConnectedDiagramSeries (fun k => ε k - μ) β g labels times Finset.univ = _
   rw [← map_prod, ← externalFieldFamilyChemicalPotentialFactor]
   apply congrArg (fun z : PowerSeries ℂ =>
     PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ labels times) * z)
-  simp only [externalSubsetConnectedDiagramSeries, dite_eq_right hS, dite_eq_left heven]
-  change connectedExternalInsertionDysonSeries (fun k => ε k - μ) β g
-      (fun p => labels (localIndex p)) (fun p => times (localIndex p)) =
-    connectedExternalInsertionDysonSeries (fun k => ε k - μ) β g
-      (fun p => labels (id p)) (fun p => times (id p))
-  exact connectedExternalInsertionDysonSeries_eq_of_index_cast
-    hK (fun k => ε k - μ) β g labels times localIndex id horder
+  exact (externalSubsetSeries_eq_of_enumeration (E := E)
+    (fun k => ε k - μ) β g labels times (S := Finset.univ) (K := E)
+    (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)).2
 
 omit [LinearOrder Mode] [Fintype Mode] in
 /-- The finite subset product of external factors agrees with the product in
