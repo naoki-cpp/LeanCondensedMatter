@@ -36203,7 +36203,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (h a b : A),\n  ⁅h, (LinearMap.symmetrizedProduct a) b⁆ =\n    (LinearMap.symmetrizedProduct ⁅h, a⁆) b + (LinearMap.symmetrizedProduct a) ⁅h, b⁆",
     "standardAxioms": [
       "Classical.choice",
@@ -36211,7 +36211,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -36222,18 +36222,14 @@
     "docString": "The commutator is a derivation of the symmetric product.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
-    ],
+    "dependents": [],
     "dependencies": [
       "LinearMap.symmetrizedProduct_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -36656,6 +36652,7 @@
       "LinearMap.symmetrizedProduct_comm",
       "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
       "LinearMap.symmetrizedProduct_nested",
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
     ],
     "dependencies": [
@@ -36669,9 +36666,10 @@
       "LinearMap.symmetrizedProduct_comm",
       "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
       "LinearMap.symmetrizedProduct_nested",
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -54452,6 +54450,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A B : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) (A * B) =\n    (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A * B +\n      A * (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.heisenbergDerivation_mul",
+    "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+    "externalAxioms": [],
+    "docString": "The ordinary noncommutative Leibniz rule: the Heisenberg map is an inner derivation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A B : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) ((LinearMap.symmetrizedProduct A) B) =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A)) B +\n      (LinearMap.symmetrizedProduct A) ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) B)",
     "standardAxioms": [
       "Classical.choice",
@@ -54467,7 +54507,7 @@
     "name": "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
     "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
     "externalAxioms": [],
-    "docString": "The Heisenberg derivation satisfies the symmetric-product Leibniz rule.\nThis is the scaled form of the existing associative-algebra commutator identity.",
+    "docString": "The symmetric-product Leibniz rule follows from the ordinary Leibniz rule and linearity.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -54476,7 +54516,8 @@
       "QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct"
     ],
     "dependencies": [
-      "LinearMap.lie_symmetrizedProduct"
+      "LinearMap.symmetrizedProduct_eq",
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
