@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Algebra.Group.TypeTags.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
@@ -136,6 +137,45 @@ theorem norm_boundedEvolution_apply_sub_le
       (s := Set.univ) (x := (0 : ℝ)) (y := t)
       (fun τ _ => (boundedEvolution_apply_hasDerivAt B τ x).hasDerivWithinAt)
       (fun τ _ => hbound τ) convex_univ (Set.mem_univ 0) (Set.mem_univ t))
+
+open MeasureTheory Set in
+/-- The upper-half-plane resolvent of a bounded self-adjoint operator is the Laplace integral
+of its exponential evolution in operator norm. This is the specialization of the Banach-algebra
+resolvent integral to the generator `-i B`, with the convention `resolvent B z = (z - B)⁻¹`.
+See Engel–Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, II.1.10. -/
+theorem resolvent_eq_integral_boundedEvolution
+    (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (z : ℂ) (hz : 0 < z.im) :
+    resolvent B z =
+      (-I : ℂ) • ∫ t : ℝ in Ioi 0, Complex.exp (I * z * (t : ℂ)) •
+        boundedEvolution B t := by
+  let r : ℂˣ := Units.mk0 (-Complex.I) (neg_ne_zero.mpr Complex.I_ne_zero)
+  have hz' : (0 : ℝ) < ((-Complex.I) * z).re := by
+    simpa [Complex.mul_re] using hz
+  have hU (t : ℝ) :
+      NormedSpace.exp (t • ((-Complex.I) • B)) =
+        boundedEvolution B t := by
+    simp only [boundedEvolution, ← Complex.coe_smul, smul_smul]
+    congr 1
+    module
+  have hb (t : ℝ) (_ : 0 ≤ t) :
+      ‖NormedSpace.exp (t • ((-Complex.I) • B))‖ ≤
+        (1 : ℝ) * Real.exp (0 * t) := by
+    rw [hU]
+    simp only [zero_mul, Real.exp_zero, mul_one]
+    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro x
+    rw [boundedEvolution_apply_norm B hB t x, one_mul]
+  have hL := NormedSpace.integral_exp_smul_eq_resolvent
+    ((-Complex.I) • B) ((-Complex.I) * z) 1 0 hz' hb
+  have hscale : ((↑r⁻¹ : ℂ) • resolvent B z) =
+      resolvent ((-Complex.I) • B) ((-Complex.I) * z) := by
+    simpa only [inv_inv, Units.smul_def, smul_eq_mul, r, Units.val_mk0] using
+      (spectrum.units_smul_resolvent (r := r⁻¹) (s := z) (a := B))
+  rw [← hscale] at hL
+  have he := congrArg (fun x : H →L[ℂ] H => (↑r : ℂ) • x) hL
+  rw [smul_smul, show (↑r : ℂ) * (↑r⁻¹ : ℂ) = 1 from r.mul_inv, one_smul] at he
+  simpa only [r, Units.val_mk0, hU,
+    neg_mul, neg_neg] using he.symm
 
 end
 
