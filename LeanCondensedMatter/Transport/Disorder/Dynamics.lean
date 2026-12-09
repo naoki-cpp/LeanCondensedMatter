@@ -520,7 +520,7 @@ theorem norm_deriv_average_sub_born_le
       c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)) t at hd
   have hg (ω : Ω) : g ω 0 = 0 := by
     simp only [g, m, hinit, ensemble.average_const, sub_self]
-  simp only [hg, map_zero, lie_zero, smul_zero, add_zero] at hd
+  simp only [hg, map_zero, lie_zero, ensemble.average_const, smul_zero, add_zero] at hd
   rw [hd.deriv, add_sub_cancel_left]
   exact ensemble.norm_born_remainder_le hcentered hbar hbar_pos X hX X₀ hinit M hpotential t
 
