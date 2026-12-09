@@ -230,6 +230,24 @@ noncomputable def pairFlux [Fintype I] (B : I → I → V) :
     simp only [← smul_smul, ← Finset.smul_sum]
     exact smul_comm _ _ _
 
+/-- A relabeling of both pair arguments transports the weighted flux.
+The target module and linear realization need not carry operator or spatial structure. -/
+theorem map_pairFlux_of_equiv {W : Type*} [AddCommGroup W] [Module R W]
+    [Fintype I] (e : Equiv.Perm I) (T : V →ₗ[R] W)
+    (B : I → I → V) (C : I → I → W) (a b : I → I → R)
+    (hB : ∀ x y, T (B x y) = C (e x) (e y))
+    (ha : ∀ x y, a x y = b (e x) (e y)) :
+    T (pairFlux B a) = pairFlux C b := by
+  change T ((2 : R)⁻¹ • ∑ x : I, ∑ y : I, a x y • B x y) =
+    (2 : R)⁻¹ • ∑ x : I, ∑ y : I, b x y • C x y
+  simp only [map_smul, map_sum, hB, ha]
+  apply congrArg ((2 : R)⁻¹ • ·)
+  refine Fintype.sum_equiv e _ _ ?_
+  intro x
+  refine Fintype.sum_equiv e _ _ ?_
+  intro y
+  rfl
+
 end FinitePairFlux
 
 end ConservationLaw
