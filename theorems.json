@@ -36223,7 +36223,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
     ],
     "dependencies": [
       "LinearMap.symmetrizedProduct_eq"
@@ -36231,7 +36231,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -54249,7 +54249,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} {OneForm : Type u_3}\n  [inst_2 : AddCommGroup Test] [inst_3 : _root_.Module ℂ Test] [inst_4 : AddCommGroup OneForm]\n  [inst_5 : _root_.Module ℂ OneForm] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (d : Test →ₗ[ℂ] OneForm)\n  (R :\n    ConservationLaw.DifferentialCurrentRepresentation d\n      (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h ∘ₗ (ConservationLaw.localizedQuantityFunctional M) m))\n  (f : Test), QuantumTheory.ConservationLaw.dipoleDerivative ℏ h (M f) m = ↑R (d f)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} {OneForm : Type u_3}\n  [inst_2 : AddCommGroup Test] [inst_3 : _root_.Module ℂ Test] [inst_4 : AddCommGroup OneForm]\n  [inst_5 : _root_.Module ℂ OneForm] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (d : Test →ₗ[ℂ] OneForm)\n  (R :\n    ConservationLaw.DifferentialCurrentRepresentation d\n      (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h ∘ₗ (ConservationLaw.localizedQuantityFunctional M) m))\n  (f : Test), QuantumTheory.ConservationLaw.dipoleDerivative ℏ h (M f) m = ↑R (d f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54287,7 +54287,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h X m : 𝒜),\n  QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) X)) m +\n      (LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h X m : 𝒜),\n  QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) X)) m +\n      (LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54304,12 +54304,12 @@
     "externalAxioms": [],
     "docString": "The dipole derivative equals the transport term plus the symmetrized source moment.\nFor angular momentum the source is torque, and its moment is the torque dipole.\nThis is distinct from the double-commutator localization correction and does not\nassert origin independence or a local source-free balance.",
     "directWrapperTargetModule": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
-    "directWrapperOf": "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct",
+    "directWrapperOf": "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
     "dependents": [
       "QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add"
     ],
     "dependencies": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -54369,7 +54369,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A = QuantumTheory.ConservationLaw.heisenbergScale ℏ • ⁅h, A⁆",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A = QuantumTheory.ConservationLaw.heisenbergScale ℏ • ⁅h, A⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54381,7 +54381,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.ConservationLaw.heisenbergEvolution_apply",
+    "name": "QuantumTheory.ConservationLaw.heisenbergDerivation_apply",
     "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
     "externalAxioms": [],
     "docString": null,
@@ -54411,7 +54411,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) ((LinearMap.symmetrizedProduct (P x)) m) +\n          ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        (LinearMap.symmetrizedProduct (P x)) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) ((LinearMap.symmetrizedProduct (P x)) m) +\n          ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        (LinearMap.symmetrizedProduct (P x)) ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54423,7 +54423,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport",
+    "name": "QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport",
     "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
     "externalAxioms": [],
     "docString": "Exact finite-site continuity with a source: the algebraic extension of\nGo et al. (2020), Appendix F, Eqs. (F1), (F3), (F4) and (F6).\nIf the site localizer commutes with the internal generator, the symmetric\nlocalization is ordinary multiplication. The source includes hopping-induced\ntorque, not only onsite symmetry breaking. No geometric embedding, current\nuniqueness or orbital conservation is asserted.",
@@ -54431,7 +54431,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct",
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
       "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx"
     ],
     "crossModuleDirectWrapper": false,
@@ -54452,7 +54452,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A B : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) ((LinearMap.symmetrizedProduct A) B) =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A)) B +\n      (LinearMap.symmetrizedProduct A) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) B)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A B : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) ((LinearMap.symmetrizedProduct A) B) =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A)) B +\n      (LinearMap.symmetrizedProduct A) ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54464,16 +54464,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct",
+    "name": "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
     "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
     "externalAxioms": [],
-    "docString": "Heisenberg evolution satisfies the symmetric-product Leibniz rule.\nThis is the scaled form of the existing associative-algebra commutator identity.",
+    "docString": "The Heisenberg derivation satisfies the symmetric-product Leibniz rule.\nThis is the scaled form of the existing associative-algebra commutator identity.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment",
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport",
-      "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport",
+      "QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct"
     ],
     "dependencies": [
       "LinearMap.lie_symmetrizedProduct"
@@ -54482,8 +54482,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment",
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport",
-      "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport",
+      "QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -54500,7 +54500,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} {OneForm : Type u_3}\n  [inst_2 : AddCommGroup Test] [inst_3 : _root_.Module ℂ Test] [inst_4 : AddCommGroup OneForm]\n  [inst_5 : _root_.Module ℂ OneForm] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (d : Test →ₗ[ℂ] OneForm)\n  (J P : OneForm →ₗ[ℂ] 𝒜),\n  QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ h M m = J ∘ₗ d →\n    QuantumTheory.ConservationLaw.heisenbergSourceFunctional ℏ h M m = P ∘ₗ d →\n      QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h ∘ₗ (ConservationLaw.localizedQuantityFunctional M) m =\n        (J + P) ∘ₗ d",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} {OneForm : Type u_3}\n  [inst_2 : AddCommGroup Test] [inst_3 : _root_.Module ℂ Test] [inst_4 : AddCommGroup OneForm]\n  [inst_5 : _root_.Module ℂ OneForm] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (d : Test →ₗ[ℂ] OneForm)\n  (J P : OneForm →ₗ[ℂ] 𝒜),\n  QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ h M m = J ∘ₗ d →\n    QuantumTheory.ConservationLaw.heisenbergSourceFunctional ℏ h M m = P ∘ₗ d →\n      QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h ∘ₗ (ConservationLaw.localizedQuantityFunctional M) m =\n        (J + P) ∘ₗ d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54538,7 +54538,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergSourceFunctional ℏ h M m) f =\n    (LinearMap.symmetrizedProduct (M f)) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergSourceFunctional ℏ h M m) f =\n    (LinearMap.symmetrizedProduct (M f)) ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54576,7 +54576,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ h M m) f =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (M f))) m",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ h M m) f =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) (M f))) m",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54614,7 +54614,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : Ring B] [inst_3 : Algebra ℂ B]\n  (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) (h A : 𝒜),\n  L ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A) =\n    (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ (L h)) (L A)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : Ring B] [inst_3 : Algebra ℂ B]\n  (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) (h A : 𝒜),\n  L ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A) =\n    (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ (L h)) (L A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54626,7 +54626,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.ConservationLaw.map_heisenbergEvolution",
+    "name": "QuantumTheory.ConservationLaw.map_heisenbergDerivation",
     "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
     "externalAxioms": [],
     "docString": "A complex Lie algebra homomorphism intertwines the infinitesimal Heisenberg generators.\nUnlike the linear realization of a decomposition, this uses preservation of the Lie bracket.",
@@ -54656,7 +54656,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : AddCommGroup B]\n  [inst_3 : _root_.Module ℂ B] (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h A C : 𝒜),\n  L ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) ((LinearMap.symmetrizedProduct A) C)) =\n    L ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A)) C) +\n      L ((LinearMap.symmetrizedProduct A) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) C))",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : AddCommGroup B]\n  [inst_3 : _root_.Module ℂ B] (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h A C : 𝒜),\n  L ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) ((LinearMap.symmetrizedProduct A) C)) =\n    L ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A)) C) +\n      L ((LinearMap.symmetrizedProduct A) ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) C))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54668,7 +54668,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct",
+    "name": "QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct",
     "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
     "externalAxioms": [],
     "docString": "A linear observable realization preserves the additive decomposition of the\none-body symmetric-product derivative. No multiplication or Lie-bracket preservation is needed.",
@@ -54678,7 +54678,7 @@
       "QuantumTheory.Transport.properCurrentConductivity_eq_add"
     ],
     "dependencies": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -54700,7 +54700,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        -(LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (P x))) m",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        -(LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) (P x))) m",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54719,15 +54719,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport"
     ],
     "dependencies": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_apply"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.ConservationLaw.heisenbergEvolution_localized_add_sum_bondTransport"
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -63472,7 +63472,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H) (h X m : A)\n  (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) X)) m))\n        source t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) m)))\n        source t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H) (h X m : A)\n  (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation hbar h) X)) m))\n        source t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation hbar h) m)))\n        source t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90125,7 +90125,7 @@
   },
   {
     "terminal": true,
-    "statement": "have X :=\n  (QuantumTheory.SpinfulLattice.spinfulGeometry\n        QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n    (LinearMap.snd ℝ ℝ ℝ);\nhave m :=\n  (QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n    (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z);\nhave B :=\n  QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n    ⁅QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator,\n      (QuantumTheory.SpinfulLattice.spinfulGeometry\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n        (LinearMap.fst ℝ ℝ ℝ)⁆;\nhave F := SecondQuantization.Fermionic.boundedOneBodyOperator;\nhave many :=\n  SecondQuantization.Fermionic.Transport.finiteHoppingFreeSystem\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint 1 ⋯;\nhave data :=\n  QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied;\nhave ψ := ⟨data.basis QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied, ⋯⟩;\nhave J := fun k => F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution 1 k) X)) m);\nhave P := fun k => F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution 1 k) m));\nhave σ := fun channel =>\n  QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential { volume := 6, volume_pos := ⋯ } (7 / 10) (1 / 5)\n    (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup many) 1\n      (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n      (7 / 10) (1 / 5));\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  σ\n      { measured := J QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := J (-B) } +\n    σ\n      { measured := P QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := P (-B) }",
+    "statement": "have X :=\n  (QuantumTheory.SpinfulLattice.spinfulGeometry\n        QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n    (LinearMap.snd ℝ ℝ ℝ);\nhave m :=\n  (QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n    (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z);\nhave B :=\n  QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n    ⁅QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator,\n      (QuantumTheory.SpinfulLattice.spinfulGeometry\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n        (LinearMap.fst ℝ ℝ ℝ)⁆;\nhave F := SecondQuantization.Fermionic.boundedOneBodyOperator;\nhave many :=\n  SecondQuantization.Fermionic.Transport.finiteHoppingFreeSystem\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint 1 ⋯;\nhave data :=\n  QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied;\nhave ψ := ⟨data.basis QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied, ⋯⟩;\nhave J := fun k => F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k) X)) m);\nhave P := fun k => F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k) m));\nhave σ := fun channel =>\n  QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential { volume := 6, volume_pos := ⋯ } (7 / 10) (1 / 5)\n    (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup many) 1\n      (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n      (7 / 10) (1 / 5));\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  σ\n      { measured := J QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := J (-B) } +\n    σ\n      { measured := P QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := P (-B) }",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103005,7 +103005,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_3} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (F : A →ₗ⁅ℂ⁆ H →L[ℂ] H) (h X m B : A),\n  ↑system.hamiltonian = F h →\n    ∀ (ω η : ℝ),\n      0 < η →\n        have J := fun k =>\n          F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) X)) m);\n        have P := fun k =>\n          F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) m));\n        have σ := fun channel =>\n          QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η);\n        σ\n            (QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian)\n              (F ((LinearMap.symmetrizedProduct X) m)) (F B) 1) =\n          σ { measured := J h, source := F B, observableVariation := J (-B) } +\n            σ { measured := P h, source := F B, observableVariation := P (-B) }",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_3} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (F : A →ₗ⁅ℂ⁆ H →L[ℂ] H) (h X m B : A),\n  ↑system.hamiltonian = F h →\n    ∀ (ω η : ℝ),\n      0 < η →\n        have J := fun k =>\n          F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation system.hbar k) X)) m);\n        have P := fun k =>\n          F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation system.hbar k) m));\n        have σ := fun channel =>\n          QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η);\n        σ\n            (QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian)\n              (F ((LinearMap.symmetrizedProduct X) m)) (F B) 1) =\n          σ { measured := J h, source := F B, observableVariation := J (-B) } +\n            σ { measured := P h, source := F B, observableVariation := P (-B) }",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103027,8 +103027,8 @@
       "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_conventional_add_torque"
     ],
     "dependencies": [
-      "QuantumTheory.ConservationLaw.map_heisenbergEvolution",
-      "QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct"
+      "QuantumTheory.ConservationLaw.map_heisenbergDerivation",
+      "QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
