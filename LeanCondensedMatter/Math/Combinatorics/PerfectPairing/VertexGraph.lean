@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Combinatorics.SimpleGraph.Operations

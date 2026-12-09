@@ -5,7 +5,6 @@ import Mathlib.Logic.Equiv.Sum
 import Mathlib.Logic.Equiv.Prod
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import Mathlib.Data.Finset.Sort
 

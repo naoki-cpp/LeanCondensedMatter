@@ -1,3 +1,6 @@
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Algebra.Group.Nat.Even
+import Mathlib.Logic.Equiv.Sum
 import Mathlib.Logic.Equiv.Basic
 import Mathlib.Logic.Equiv.Set
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
@@ -16,7 +19,8 @@ responsible only for the invariant predicate and their domain-specific reindexin
 
 For a binary splitting, restriction and assembly are inverse constructions. The normalized
 pairs of the assembly are equivalent to the sum of the local normalized pairs. Bipartite
-pairings instead exchange the two sides and induce a matching permutation.
+pairings instead exchange the two sides and induce a matching permutation. Invariant finite
+subsets have even cardinality, as follows from the normalized endpoint equivalence.
 -/
 
 namespace Combinatorics
@@ -543,5 +547,40 @@ theorem Pairing.partner_sideMatching (e : SideSplitting m) {P : Pairing m}
 end Bipartite
 
 end BinaryDecomposition
+
+section Cardinality
+
+/-- A finite type carrying a perfect pairing has even cardinality. An auxiliary linear
+order selects one normalized representative per pair, independently of the original type. -/
+theorem PairingOn.even_card {α : Type*} [Fintype α] (P : PairingOn α) :
+    Even (Fintype.card α) := by
+  letI : LinearOrder α :=
+    LinearOrder.lift' (Fintype.equivFin α) (Fintype.equivFin α).injective
+  refine ⟨Fintype.card P.NormalizedPair, ?_⟩
+  rw [P.card_eq_two_mul_card_normalizedPair, two_mul]
+
+/-- A fixed-point-free involution forces even cardinality. -/
+theorem even_card_of_fixedPointFreeInvolution {α : Type*} [Fintype α]
+    (p : Equiv.Perm α) (hp : Function.Involutive p) (hne : ∀ x, p x ≠ x) :
+    Even (Fintype.card α) :=
+  (PairingOn.ofPartner p ⟨hp, hne⟩).even_card
+
+/-- **A set of positions closed under `partner` has even size.** Its elements come in pairs, so it
+carries half as many pairs — the hypothesis a two-part splitting of the positions needs. -/
+theorem PairingOn.even_card_of_partner_mem {α : Type*} (P : PairingOn α) {A : Finset α}
+    (hA : ∀ x ∈ A, P.partner x ∈ A) : Even A.card := by
+  classical
+  have hcard := (P.restrict (· ∈ A) (P.partner_invariant_of_closed (· ∈ A) hA)).even_card
+  rwa [Fintype.card_coe] at hcard
+
+/-- For a pairing on a disjoint union, an even right-hand cardinality forces an even
+left-hand cardinality. No closure of either summand under the partner map is required. -/
+theorem PairingOn.even_card_left {α β : Type*} [Fintype α] [Fintype β]
+    (P : PairingOn (α ⊕ β)) (hβ : Even (Fintype.card β)) : Even (Fintype.card α) := by
+  have h := P.even_card
+  rw [Fintype.card_sum, Nat.even_add] at h
+  exact h.mpr hβ
+
+end Cardinality
 
 end Combinatorics
