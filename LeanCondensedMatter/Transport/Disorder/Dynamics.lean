@@ -2,7 +2,7 @@ import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Positivity
@@ -507,37 +507,14 @@ noncomputable def bornCollisionKernel (hbar : ℝ) (hbar_pos : 0 < hbar)
     (⁅heisenbergEvolution (freePropagatorGroup system) (-τ)
       (ensemble.impurityPotential ω).1, A⁆)⁆
 
-private theorem continuous_bornCollisionKernel
-    (hbar : ℝ) (hbar_pos : 0 < hbar) (ω : Ω) (A : Op) :
-    Continuous (ensemble.bornCollisionKernel hbar hbar_pos ω A) := by
-  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
-  let V := (ensemble.impurityPotential ω).1
-  have hV : Continuous (fun τ => heisenbergEvolution (freePropagatorGroup system) (-τ) V) :=
-    (continuous_heisenbergEvolution system V).comp continuous_neg
-  apply ensemble.continuous_impurity_lie
-  simp only [LieRing.of_associative_ring_bracket]
-  exact (hV.mul continuous_const).sub (continuous_const.mul hV)
+private noncomputable def bornCollisionLinearMap (ω : Ω) (A : Op) : Op →L[ℂ] Op :=
+  (ContinuousLinearMap.mul ℂ Op (ensemble.impurityPotential ω).1 -
+    (ContinuousLinearMap.mul ℂ Op).flip (ensemble.impurityPotential ω).1).comp
+      ((ContinuousLinearMap.mul ℂ Op).flip A - ContinuousLinearMap.mul ℂ Op A)
 
-private theorem norm_bornCollisionKernel_le
-    (hbar : ℝ) (hbar_pos : 0 < hbar) (ω : Ω) (A : Op) (τ : ℝ) :
-    ‖ensemble.bornCollisionKernel hbar hbar_pos ω A τ‖ ≤
-      4 * ‖(ensemble.impurityPotential ω).1‖ ^ 2 * ‖A‖ := by
-  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
-  let V := (ensemble.impurityPotential ω).1
-  let W := heisenbergEvolution (freePropagatorGroup system) (-τ) V
-  have hW : ‖W‖ = ‖V‖ := norm_heisenbergEvolution _ _ _
-  have hi : ‖⁅W, A⁆‖ ≤ 2 * ‖V‖ * ‖A‖ := by
-    change ‖W * A - A * W‖ ≤ _
-    calc
-      _ ≤ ‖W * A‖ + ‖A * W‖ := norm_sub_le _ _
-      _ ≤ ‖W‖ * ‖A‖ + ‖A‖ * ‖W‖ :=
-        add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-      _ = _ := by rw [hW]; ring
-  change ‖⁅V, ⁅W, A⁆⁆‖ ≤ _
-  calc
-    _ ≤ 2 * ‖V‖ * (2 * ‖V‖ * ‖A‖) :=
-      ensemble.norm_impurity_lie_le ω _ ‖V‖ _ le_rfl hi
-    _ = _ := by dsimp only [V]; ring
+private theorem bornCollisionLinearMap_apply (ω : Ω) (A W : Op) :
+    ensemble.bornCollisionLinearMap ω A W =
+      ⁅(ensemble.impurityPotential ω).1, (⁅W, A⁆)⁆ := rfl
 
 /-- Finite upper-time-cutoff version of the collision integral in the Born
 approximation (Culcer, Sekine and MacDonald, Eq. (24)). The sign convention
@@ -587,22 +564,45 @@ theorem integrableOn_regularizedBornCollisionKernel
     IntegrableOn (fun τ : ℝ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
       ensemble.bornCollisionKernel hbar hbar_pos ω A τ)
       (Set.Ioi 0) MeasureTheory.volume := by
-  let p : ℝ → ℂ := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ))
-  let K := ensemble.bornCollisionKernel hbar hbar_pos ω A
-  let C : ℝ := 4 * ‖(ensemble.impurityPotential ω).1‖ ^ 2 * ‖A‖
-  have hp : IntegrableOn p (Set.Ioi 0) MeasureTheory.volume := by
-    exact integrableOn_exp_mul_complex_Ioi (a := -(η : ℂ))
-      (by simpa using neg_lt_zero.mpr hη) 0
-  have hmajor : IntegrableOn (fun τ => C * ‖p τ‖) (Set.Ioi 0) MeasureTheory.volume :=
-    hp.norm.const_mul C
-  have hc : Continuous (fun τ => p τ • K τ) :=
-    (show Continuous p by dsimp only [p]; fun_prop).smul
-      (ensemble.continuous_bornCollisionKernel hbar hbar_pos ω A)
-  apply hmajor.mono' hc.aestronglyMeasurable
-  refine Filter.Eventually.of_forall fun τ => ?_
-  rw [norm_smul, mul_comm C]
-  exact mul_le_mul_of_nonneg_left
-    (ensemble.norm_bornCollisionKernel_le hbar hbar_pos ω A τ) (norm_nonneg _)
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let V := (ensemble.impurityPotential ω).1
+  let L := ensemble.bornCollisionLinearMap ω A
+  let f : ℝ → Op := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+    heisenbergEvolution (freePropagatorGroup system) (-τ) V
+  have hi : IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
+    integrableOn_backwardHeisenbergLaplaceIntegrand system η hη V
+  have h := L.integrable_comp hi
+  simpa only [Function.comp_def, L, f, map_smul, bornCollisionLinearMap_apply,
+    bornCollisionKernel, system, V] using h
+
+/-- The regularized Born collision integral is the double commutator
+with the backward Heisenberg Laplace transform of each impurity potential.
+The scalar energy-gap law for this transform is independent of disorder. -/
+theorem regularizedBornCollisionIntegral_eq_laplaceTransform
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let c : ℂ := -(Complex.I / (hbar : ℂ))
+    ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A =
+      -(c • (c • ensemble.average (fun ω =>
+        ⁅(ensemble.impurityPotential ω).1,
+          (⁅backwardHeisenbergLaplaceTransform system η
+            (ensemble.impurityPotential ω).1, A⁆)⁆))) := by
+  intro system c
+  have h (ω : Ω) :
+      (∫ τ in Set.Ioi (0 : ℝ), Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+        ensemble.bornCollisionKernel hbar hbar_pos ω A τ) =
+      ⁅(ensemble.impurityPotential ω).1,
+        (⁅backwardHeisenbergLaplaceTransform system η (ensemble.impurityPotential ω).1, A⁆)⁆ := by
+    let V := (ensemble.impurityPotential ω).1
+    let L := ensemble.bornCollisionLinearMap ω A
+    let f : ℝ → Op := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+      heisenbergEvolution (freePropagatorGroup system) (-τ) V
+    have hi : IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
+      integrableOn_backwardHeisenbergLaplaceIntegrand system η hη V
+    have heq := L.integral_comp_comm hi
+    simpa only [L, f, map_smul, bornCollisionLinearMap_apply,
+      bornCollisionKernel, backwardHeisenbergLaplaceTransform, system, V] using heq
+  simp only [regularizedBornCollisionIntegral, h, c]
 
 /-- At fixed positive switching rate, the finite observation-time
 collision integral converges in operator norm to the half-line integral.
