@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.ODE
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Tactic.NoncommRing
@@ -36,28 +37,22 @@ theorem hasDerivAt_exp_conjugate (a b : A) (t : ℝ) :
   rw [neg_mul, hc.eq]
   noncomm_ring
 
-/-- In the interaction picture, a forced commutator equation loses its
-homogeneous commutator term. -/
-theorem hasDerivAt_exp_conjugate_of_forced_commutator
-    (a : A) (X : ℝ → A) (F : A) (t : ℝ)
-    (hX : HasDerivAt X (a * X t - X t * a + F) t) :
-    HasDerivAt (fun s : ℝ => exp (s • (-a)) * X s * exp (s • a))
-      (exp (t • (-a)) * F * exp (t • a)) t := by
-  have hc : Commute a (exp (t • (-a))) :=
-    ((Commute.refl a).neg_right.smul_right t).exp_right
-  have h := ((hasDerivAt_exp_smul_const' (-a) t).mul hX).mul
-    (hasDerivAt_exp_smul_const' a t)
-  change HasDerivAt (fun s : ℝ => exp (s • (-a)) * X s * exp (s • a))
-    (((-a) * exp (t • (-a)) * X t +
-      exp (t • (-a)) * (a * X t - X t * a + F)) * exp (t • a) +
-      (exp (t • (-a)) * X t) * (a * exp (t • a))) t at h
-  convert h using 1
-  rw [neg_mul, hc.eq]
-  noncomm_ring
+/-- The exponential of the bounded commutator operator acts by conjugation. -/
+private theorem exp_commutator_apply (a b : A) (t : ℝ) :
+    exp (t • (ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a)) b =
+      exp (t • a) * b * exp (-(t • a)) := by
+  let D := ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a
+  let X (s : ℝ) := exp (s • a) * b * exp (-(s • a))
+  have hX (s : ℝ) : HasDerivAt X (D (X s) + 0) s := by
+    change HasDerivAt X (a * X s - X s * a + 0) s
+    simpa only [X, add_zero] using hasDerivAt_exp_conjugate a b s
+  have h := (hasDerivAt_apply_add_iff_exp_add_integral D b X
+    (fun _ => 0) 0 continuous_const).mp ⟨by simp [X], hX⟩ t
+  simpa only [X, D, sub_zero, map_zero, intervalIntegral.integral_zero, add_zero] using h.symm
 
 /-- Integrated interaction-picture equation for a forced commutator flow.
 The integrability hypothesis concerns only the transformed source; no
-invertibility or long-time limit is assumed. -/
+long-time limit is assumed. -/
 theorem exp_conjugate_eq_initial_add_integral_of_forced_commutator
     (a : A) (X F : ℝ → A) (t₀ t : ℝ)
     (hX : ∀ s, HasDerivAt X (a * X s - X s * a + F s) s)
@@ -66,10 +61,13 @@ theorem exp_conjugate_eq_initial_add_integral_of_forced_commutator
     exp (t • (-a)) * X t * exp (t • a) =
       exp (t₀ • (-a)) * X t₀ * exp (t₀ • a) +
         ∫ s in t₀..t, exp (s • (-a)) * F s * exp (s • a) := by
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun s _ => hasDerivAt_exp_conjugate_of_forced_commutator a X (F s) s (hX s)) hF
-  rw [h]
-  abel
+  let D := ContinuousLinearMap.mul ℝ A a - (ContinuousLinearMap.mul ℝ A).flip a
+  have he (s : ℝ) (x : A) : exp ((-s) • D) x =
+      exp (s • (-a)) * x * exp (s • a) := by
+    simpa only [D, neg_smul, smul_neg, neg_neg] using exp_commutator_apply a x (-s)
+  have h := exp_neg_apply_eq_initial_add_integral_of_hasDerivAt D X F t₀ t
+    (fun s => hX s) (by simpa only [he] using hF)
+  simpa only [he] using h
 
 /-- Intertwining commutators with fixed generators implies intertwining their exponential
 conjugations. This applies to continuous realizations of Lie algebra homomorphisms. -/
@@ -79,36 +77,15 @@ theorem ContinuousLinearMap.map_exp_conjugate_of_commutator
     (b : A) (t : ℝ) :
     F (exp (t • a) * b * exp (-(t • a))) =
       exp (t • c) * F b * exp (-(t • c)) := by
-  let X (s : ℝ) := exp (s • a) * b * exp (-(s • a))
-  let g (s : ℝ) := exp (s • (-c)) * F (X s) * exp (s • c)
-  have hg (s : ℝ) : HasDerivAt g 0 s := by
-    have hX := F.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_conjugate a b s)
-    have hc : Commute c (exp (s • (-c))) :=
-      ((Commute.refl c).neg_right.smul_right s).exp_right
-    have h := ((hasDerivAt_exp_smul_const' (-c) s).mul hX).mul
-      (hasDerivAt_exp_smul_const' c s)
-    have hzero :
-        (((-c) * exp (s • (-c))) * F (X s) +
-            exp (s • (-c)) * (c * F (X s) - F (X s) * c)) * exp (s • c) +
-          (exp (s • (-c)) * F (X s)) * (c * exp (s • c)) = 0 := by
-      rw [neg_mul, hc.eq]
-      noncomm_ring
-    simp only [Function.comp_def, hF] at h
-    exact h.congr_deriv hzero
-  have hconst := is_const_of_deriv_eq_zero
-    (fun s => (hg s).differentiableAt) (fun s => (hg s).deriv) t 0
-  have heq : exp (-(t • c)) * F (X t) * exp (t • c) = F b := by
-    simpa [g, X, smul_neg] using hconst
-  have hunit (z : B) : exp z * exp (-z) = 1 := by
-    letI : NormedAlgebra ℚ B := .restrictScalars ℚ ℝ B
-    letI : Invertible (exp z) := invertibleExp z
-    rw [← invOf_exp z, mul_invOf_self]
-  change F (X t) = _
-  calc
-    F (X t) = (exp (t • c) * exp (-(t • c))) * F (X t) *
-        (exp (t • c) * exp (-(t • c))) := by simp only [hunit, one_mul, mul_one]
-    _ = exp (t • c) * (exp (-(t • c)) * F (X t) * exp (t • c)) *
-        exp (-(t • c)) := by simp only [mul_assoc]
-    _ = exp (t • c) * F b * exp (-(t • c)) := by rw [heq]
+  let D := ContinuousLinearMap.mul ℝ B c - (ContinuousLinearMap.mul ℝ B).flip c
+  let X (s : ℝ) := F (exp (s • a) * b * exp (-(s • a)))
+  have hX (s : ℝ) : HasDerivAt X (D (X s) + 0) s := by
+    have h := F.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_exp_conjugate a b s)
+    change HasDerivAt X (c * X s - X s * c + 0) s
+    simpa only [X, Function.comp_def, hF, add_zero] using h
+  have h := (hasDerivAt_apply_add_iff_exp_add_integral D (F b) X
+    (fun _ => 0) 0 continuous_const).mp ⟨by simp [X], hX⟩ t
+  simpa only [X, D, sub_zero, map_zero, intervalIntegral.integral_zero, add_zero,
+    exp_commutator_apply] using h
 
 end
