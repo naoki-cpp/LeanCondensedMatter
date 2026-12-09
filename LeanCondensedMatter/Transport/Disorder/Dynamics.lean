@@ -485,6 +485,45 @@ theorem norm_born_remainder_le
       mul_le_mul_of_nonneg_left havg (norm_nonneg _)
     _ = _ := by dsimp only [D]; ring
 
+/-- The averaged microscopic equation differs from its clean and second-order
+Born scattering terms by at most a cubic impurity contribution for a common
+initial operator. This is an estimate on the equation itself, at fixed time,
+not a bound on the difference between solutions of two evolution equations. -/
+theorem norm_deriv_average_sub_born_le
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M) (t : ℝ) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let m := fun s => ensemble.average (fun ξ => X ξ s)
+    let c : ℂ := -(Complex.I / (hbar : ℂ))
+    let E := heisenbergEvolution (freePropagatorGroup system)
+    let born := fun ω => E (-t) (∫ s in (0 : ℝ)..t, E s
+      ⁅(ensemble.impurityPotential ω).1, m s⁆)
+    ‖deriv m t - (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+      c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, born ω⁆)))‖ ≤
+      48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2 := by
+  intro system m c E born
+  let g := fun ξ s => X ξ s - m s
+  let remainder := fun ω => E (-t) (∫ s in (0 : ℝ)..t, E s
+      (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))))
+  have hd := ensemble.hasDerivAt_average_eq_born_add_remainder
+    hcentered hbar hbar_pos X hX 0 t
+  change HasDerivAt m
+    (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+      c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, E (0 - t) (g ω 0)⁆) +
+      c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, born ω⁆)) +
+      c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)) t at hd
+  have hg (ω : Ω) : g ω 0 = 0 := by
+    simp only [g, m, hinit, ensemble.average_const, sub_self]
+  simp only [hg, map_zero, lie_zero, smul_zero, add_zero] at hd
+  rw [hd.deriv, add_sub_cancel_left]
+  exact ensemble.norm_born_remainder_le hcentered hbar hbar_pos X hX X₀ hinit M hpotential t
+
 /-- The mean equation holds for the actual configuration-wise bounded
 density evolution, with arbitrary initial density operators. -/
 theorem hasDerivAt_average_evolveDensityOperator
